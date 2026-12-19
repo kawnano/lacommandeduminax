@@ -18,6 +18,8 @@ async function ouvrir(page: Page, chemin = "/jeux/lucarne") {
 }
 
 test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, classement", async ({ page }) => {
+  // Long parcours en 3D (figurine, tournoi, match, pause, classement) : comme les deux autres tests de La lucarne, il a plus que les 30 s par défaut.
+  test.setTimeout(60_000);
   await page.goto("/jeux");
   await page.locator(".carte-jeu[data-jeu=lucarne]").click();
   await expect(page).toHaveURL(/\/jeux\/lucarne$/);

@@ -34,7 +34,9 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   // Les règles ne sont plus à l'écran : elles sont derrière le « ? » (le PO, 19/12).
   await hote.getByRole("button", { name: "Comment jouer" }).click();
   await expect(hote.getByRole("dialog", { name: "Comment jouer" }).getByText("La majorité")).toBeVisible();
-  await hote.keyboard.press("Escape");
+  const aide = hote.getByRole("dialog", { name: "Comment jouer" });
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toBeHidden();
   await hote.getByRole("button", { name: "Ouvrir une cabine" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
@@ -80,11 +82,12 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   await expect(invite.locator(".de-pions img")).toHaveCount(0);
   await reponses(invite).nth(1).click();
   // Le vote double de l'invité l'emporte : le groupe répond B, chacun voit les votes.
+  // Seulement ce qui est à l'écran : la page d'accueil du jeu, quittée, reste cachée dans le document avec sa démo qui joue.
   for (const p of [hote, invite]) {
-    await expect(p.locator(".de-choix button[data-groupe]")).toHaveText(/^B/);
-    await expect(p.locator(".de-choix .de-pions img")).toHaveCount(2);
+    await expect(p.locator(".de-choix button[data-groupe]").filter({ visible: true })).toHaveText(/^B/);
+    await expect(p.locator(".de-choix .de-pions img").filter({ visible: true })).toHaveCount(2);
   }
-  await expect(hote.locator(".de-choix button[data-juste]")).toHaveCount(1, { timeout: 5000 });
+  await expect(hote.locator(".de-choix button[data-juste]").filter({ visible: true })).toHaveCount(1, { timeout: 5000 });
   await sansDefiler(hote, "révélation");
 
   // Ensuite : si la cabine est montée, on descend avec le gain ; sinon elle tombe. Dans les deux cas, la fin.
