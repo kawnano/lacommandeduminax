@@ -1,11 +1,11 @@
 "use client";
 
-import { FIGURINE_BASE, FIGURINES } from "@/lib/figurines";
+import { A_CHOISIR, FIGURINE_BASE } from "@/lib/figurines";
 import { sansArticle, surnomDe } from "@/lib/bande";
 import { Avatar } from "@/components/ui/Avatar";
 
-/** Toutes les figurines qu'on peut prendre : la base d'abord, puis la bande. Plusieurs comptes peuvent avoir la même. */
-const TOUTES = [FIGURINE_BASE, ...FIGURINES];
+/** Toutes les figurines qu'on peut prendre : la base d'abord, puis les membres et les spéciales. Plusieurs comptes peuvent avoir la même. */
+const TOUTES = A_CHOISIR;
 
 /**
  * Choisir sa figurine. `noms` : rôle → surnom, écrit sous chaque figurine ;

@@ -11,13 +11,13 @@ import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
 import Link from "next/link";
 import type { Apparence } from "@/lib/atelier";
-import { FIGURINE_BASE, FIGURINES, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
+import { A_CHOISIR, FIGURINE_BASE, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { FigurinePerso } from "@/components/atelier/FigurinePerso";
 import { surnomDe } from "@/lib/bande";
 import { Icone } from "@/components/ui/Icone";
 
-/** Toutes les figurines qu'on peut prendre : la base d'abord, puis les autres. Plusieurs comptes peuvent avoir la même. */
-const TOUTES = [FIGURINE_BASE, ...FIGURINES];
+/** Toutes les figurines qu'on peut prendre : la base d'abord, puis les membres et les spéciales. Plusieurs comptes peuvent avoir la même. */
+const TOUTES = A_CHOISIR;
 
 /** Cadrage d'une figurine entière, debout, dans une toile en portrait (3 de large pour 4 de haut) : celui de l'accueil. */
 const CADRE = { hauteur: 0.02, zoom: 4.85 };
