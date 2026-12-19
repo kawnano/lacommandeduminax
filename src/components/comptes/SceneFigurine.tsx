@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { A_CHOISIR, FIGURINE_BASE, imageBande, portraitFigurine } from "@/lib/figurines";
 import { surnomDe } from "@/lib/bande";
 import { Icone } from "@/components/ui/Icone";
 
-/** Toutes les figurines qu'on peut prendre : la neutre d'abord, puis celles du groupe. Plusieurs comptes peuvent avoir la même. */
-const TOUTES = [FIGURINE_BASE, ...FIGURINES];
+/** Toutes les figurines qu'on peut prendre : la neutre d'abord, puis celles du groupe et les spéciales. Plusieurs comptes peuvent avoir la même. */
+const TOUTES = A_CHOISIR;
 const nomFigurine = (f: string) => (f === FIGURINE_BASE ? "Figurine neutre" : surnomDe(f));
 
 const entiere = (f: string) => imageBande(`/bande/entiere/${f}.webp`);

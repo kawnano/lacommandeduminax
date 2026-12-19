@@ -45,4 +45,14 @@ Le site affiche le surnom de la figurine, jamais un prénom (le PO, 18/12) : `SU
 
 La liste des personnages se lit dans `bande.json`, elle n'est jamais écrite en dur dans un écran. Les images suivent toujours les mêmes noms : `<id>.webp` en entier, `tete-<id>.webp` pour le rond, `tour-<id>.webp` pour la rotation (24 vues, 6 colonnes sur 4 lignes). Une personne sans figurine garde son initiale : un nouveau membre peut donc s'inscrire avant que la sienne existe.
 
+## Les figurines spéciales
+Des personnages tout faits, hors des membres, que n'importe quel compte peut prendre à l'inscription, dans son profil et dans les salons (le PO, 19/12 : des figurines féminines). La première est la petite IA du randonneur (`fee.glsl`, surnom « La Fée »), qui est aussi un personnage à gagner dans La lucarne. Jamais de prénom : un surnom seulement.
+
+1. Le modèle : `<id>.glsl`, avec `map`, `mat`, `//@tete` (et `//@corps` si besoin). **Pas** dans `bande.json` : `cuire.mjs` en ferait un membre (logo, Tierlist des membres, danse).
+2. Le bonnet de Noël : une ligne dans `BONNETS` de `noel.mjs`.
+3. Les images : `node portraits.mjs <id>`, `NOEL=1 node portraits.mjs <id>`, `node cuire-corps.mjs <id>`, `NOEL=1 node cuire-corps.mjs <id>`, puis `node speciale.mjs <id>` (image entière et tour de l'inscription, têtes de la Tierlist et des jeux). Une demi-heure en tout sans carte graphique, en parallèle.
+4. Dans le site : son id dans `SPECIALES` et son surnom dans `SURNOMS` (`src/lib/bande.ts`). Le test `bande.test.ts` vérifie que toutes ses images existent.
+
+Les autres personnages de La lucarne (`arbitre`, `controleur`, `dore`, `livreur`, `pere-noel`, `rat`, `troll`) ne sont ni des membres ni des figurines spéciales : seulement des personnages du jeu, avec leur corps et leurs portraits. Changer la taille d'un personnage du jeu oblige à recaler ses `proportions` dans `src/lib/lucarne/regles.ts`.
+
 `sonnette.glsl` et `vierge.glsl` ne sont pas des membres : la sonnette du comptoir et une silhouette blanche.

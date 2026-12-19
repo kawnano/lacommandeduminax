@@ -1,6 +1,9 @@
 // La Fée, la petite IA du Randonneur, en grand (La lucarne). Personnage à gagner, pas un membre.
 // Même modèle que le compagnon de randonneur.glsl : un changement là-bas se reporte ici à la main.
-H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
+// Aussi une figurine de compte (SPECIALES, src/lib/bande.ts) : TAILLE la ramène à la hauteur des membres, bonnet de Noël compris.
+// La changer oblige à recaler ses proportions dans La lucarne (src/lib/lucarne/regles.ts).
+const float TAILLE=.8;
+H map(vec3 p){p/=TAILLE;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
  U(h,smax(ell(q-vec3(.15,.12,.06),vec3(.135,.125,.2)),-p.y+.004,.03),5);U(h,cap(q,vec3(.15,.16,0),vec3(.13,.42,0),.065),4);U(h,length(vec2(length((q-vec3(.145,.25,0)).xz)-.07,p.y-.25))-.026,5);
  // robe, cœur
  float an=atan(p.x,p.z);float ro=length(p.xz)-mix(.42,.17,smoothstep(.34,.98,p.y))-.012*sin(an*10.)*smoothstep(.8,.34,p.y);ro=smax(ro,max(p.y-.98,.35-p.y),.05);U(h,ro*.75,7);
@@ -21,7 +24,7 @@ H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
  // antenne (sous le bonnet à Noël)
  U(h,cap(p,vec3(0,1.9,0),vec3(.02,2.08,0),.018),9);U(h,length(p-vec3(.02,2.13,0))-.065,8);
  //@corps
- return h;}
-vec3 mat(int m,vec3 p,out float g){g=.5;
+ h.d*=TAILLE;return h;}
+vec3 mat(int m,vec3 p,out float g){g=.5;p/=TAILLE;
  if(m==4){g=.7;return vec3(.82,.81,.77);}if(m==5){g=.5;return vec3(.13,.04,.24);}if(m==6){g=.5;return vec3(.75,.42,.05);}if(m==7){g=.3;return vec3(.66,.045,.06);}if(m==8){g=.8;return vec3(.7,.035,.04);}if(m==9){g=.6;return vec3(.25,.12,.05);}
  if(m==10){g=.2;return vec3(.35,.95,1.);}if(m==12){g=1.;return vec3(.95);}g=1.;return vec3(.006,.01,.022);}
