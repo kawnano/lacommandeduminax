@@ -30,7 +30,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .bouton.large{width:100%}
 .bouton:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default;transform:none}
 .bouton[aria-busy=true]{pointer-events:none}.bouton[aria-busy=true]::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:tourne .8s linear infinite}
-.rond{display:inline-grid;place-items:center;width:var(--cible);height:var(--cible);border-radius:50%;transition:background var(--vite)}
+.rond{display:inline-grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;transition:background var(--vite)}
 @media (hover:hover){.bouton:not(.second,.texte,:disabled):hover{background:var(--action-presse)}.bouton.second:not(:disabled):hover,.rond:hover{background:var(--creux)}.bouton.texte:not(:disabled):hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
 /* Un lien au milieu d'une phrase : une petite pilule teintée, pas de soulignement. */
 .lien{display:inline-flex;align-items:center;gap:var(--e1);padding:.05em .6em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);color:var(--texte);font-weight:var(--fort);transition:background var(--vite)}

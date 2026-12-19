@@ -6,6 +6,9 @@ import { adresseAuHasard, creerCompte, pageAdmin } from "./aide";
  *  (la cible est tirée au hasard parmi tous les comptes de la base des tests). */
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+// Ces tests partagent la pile : l'admin qui retire une mission annule le contrat qui l'a tirée. Joués l'un après l'autre,
+// le retrait ne tombe plus sur le contrat qu'un autre test est en train de remplir.
+test.describe.configure({ mode: "default" });
 
 /** Lire et remplir un contrat se fait sans défiler (le PO, 17/12) : la carte et l'action tiennent dans l'écran. */
 async function toutTientSansDefiler(page: Page, action: string) {

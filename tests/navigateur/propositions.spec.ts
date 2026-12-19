@@ -189,7 +189,7 @@ test("mouvements réduits : pas de cloche, on passe tout de suite", async ({ pag
   await expect(page.locator(".plateau.ferme")).toHaveCount(0);
 });
 
-test("Terminer : l'écran de fin, ce qui reste à faire, Mes réponses et retour à une question", async ({ page }) => {
+test("Terminer : l'écran de fin, ce qui reste à faire, Mes réponses et retour à une question", async ({ page, isMobile }) => {
   await creerCompte(page, "merci");
   await page.goto("/jungles?q=pred");
   await expect(titre(page)).toHaveText("Ta prédiction");
@@ -216,8 +216,9 @@ test("Terminer : l'écran de fin, ce qui reste à faire, Mes réponses et retour
   await page.getByRole("button", { name: "40 questions sans réponse" }).click();
   await expect(titre(page)).toHaveText("Note de ton année");
 
-  // L'accueil montre l'avancement.
-  await page.goto("/");
+  // L'affiche montre l'avancement : sur l'accueil à l'ordinateur ; au téléphone, l'accueil laisse la place aux jeux
+  // et l'avancement reste sur la page The Jungles (accueil.css, maquette du 19/12).
+  await page.goto(isMobile ? "/jungles" : "/");
   await expect(page.getByText("1 / 41")).toBeVisible();
 });
 
