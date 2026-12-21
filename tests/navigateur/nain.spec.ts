@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil } from "./aide";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil } from "./aide";
 
 /**
  * Le nain et les 5 questions (docs/design/nain-5-questions/README.md) : un duel en direct entre deux appareils.
@@ -24,7 +24,7 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
-  await hote.locator(".carte-jeu[data-jeu=nain]").click();
+  await ouvrirJeuAccueil(hote, "nain");
   await expect(hote).toHaveURL(/\/jouer\/nain$/);
   await expect(hote.getByRole("heading", { name: /Le nain/ })).toBeVisible();
   await sansDefiler(hote, "accueil", ".j-accueil");

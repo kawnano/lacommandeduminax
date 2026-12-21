@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, sansDefilementHorizontal } from "./aide";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
 
 /**
  * La course du rat (docs/design/course-du-rat/README.md) : un jeu solo en plein écran, sans compte ou avec.
@@ -24,7 +24,7 @@ async function courirJusquALaFin(page: Page): Promise<string> {
 test("sans compte : la carte mène au jeu, pause, course, record gardé sur l'appareil", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/jeux");
-  await page.locator(".carte-jeu[data-jeu=course]").click();
+  await ouvrirJeuAccueil(page, "course");
   await expect(page).toHaveURL(/\/jeux\/course-du-rat$/);
   await expect(page.getByRole("heading", { name: "La course du rat" })).toBeVisible();
   await expect(page.getByText("Fuis le fisc.")).toBeVisible();

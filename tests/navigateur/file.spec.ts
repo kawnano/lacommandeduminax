@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil } from "./aide";
+import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
 
 /**
  * La file (docs/design/la-file/README.md) : un salon en direct entre deux appareils, sans compte.
@@ -32,7 +32,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
-  await hote.locator(".carte-jeu[data-jeu=file]").click();
+  await ouvrirJeuAccueil(hote, "file");
   await expect(hote).toHaveURL(/\/jouer\/file$/);
   await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);

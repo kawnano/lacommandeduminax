@@ -179,3 +179,27 @@ export async function sansDefilementHorizontal(page: Page, chemin: string) {
   });
   expect(l.contenu, `${chemin} : défilement de côté, dépassent : ${l.depassent.join(", ")}`).toBeLessThanOrEqual(l.ecran);
 }
+
+/**
+ * Sur l'accueil, ouvre un jeu depuis le carrousel : les affiches tournent en cercle et seule celle du milieu s'ouvre (le PO, 21/12).
+ * Fait tourner le cercle au clavier jusqu'à elle (ce qui met aussi l'avance automatique en pause), puis la touche.
+ */
+export async function ouvrirJeuAccueil(page: Page, jeu: string) {
+  const carrousel = page.locator(".carrousel-jeux");
+  const auMilieu = carrousel.locator(`li[data-centre] [data-jeu=${jeu}]`);
+  await expect(carrousel.locator(`[data-jeu=${jeu}]`)).toHaveCount(1);
+  await carrousel.evaluate((u, id) => {
+    const lis = [...u.children];
+    const n = lis.length;
+    const cible = lis.findIndex((li) => li.querySelector(`[data-jeu=${id}]`));
+    const centre = lis.findIndex((li) => li.hasAttribute("data-centre"));
+    const pas = (cible - centre + n) % n;
+    const touche = (key: string) => u.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    if (pas === 0) {
+      touche("ArrowRight");
+      touche("ArrowLeft");
+    } else for (let i = 0; i < pas; i++) touche("ArrowRight");
+  }, jeu);
+  await expect(auMilieu).toHaveCount(1);
+  await auMilieu.click();
+}

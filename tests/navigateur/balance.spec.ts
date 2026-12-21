@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil } from "./aide";
+import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
 
 /**
  * La balance (docs/briefs/la-balance.md) : un salon en direct entre deux appareils, sans compte.
@@ -23,7 +23,7 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/");
-  await hote.locator(".carte-jeu[data-jeu=balance]").click();
+  await ouvrirJeuAccueil(hote, "balance");
   await expect(hote).toHaveURL(/\/jouer$/);
   // L'accueil : la démo joue, les règles sont derrière le « ? », une seule action.
   await expect(hote.getByRole("heading", { name: "La balance" })).toBeVisible();
