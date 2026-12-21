@@ -16,14 +16,20 @@ function envois(page: Page): Request[] {
   return liste;
 }
 
-test("un compte envoie son temps une fois par minute, rien au chargement", async ({ page }) => {
+test("un compte envoie son temps une fois par minute, rien au chargement", async ({ page, context }) => {
   await page.clock.install();
-  const liste = envois(page);
   await creerCompte(page, "temps");
+  // L'inscription recharge la page : en la quittant, elle envoie le temps passé sur le formulaire (pagehide), ce que
+  // Safari montre au test. On regarde donc un chargement tout neuf, dans un autre onglet du même compte.
+  await page.close();
+  page = await context.newPage();
+  const liste = envois(page);
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
   expect(liste, "rien au chargement").toHaveLength(0);
 
-  await page.mouse.wheel(0, 100);
+  // Un geste (Safari sur téléphone ne connaît pas la molette) : la page compte le temps.
+  await page.keyboard.press("Shift");
   const reponse = page.waitForResponse((r) => r.url().endsWith("/api/temps"));
   await page.clock.fastForward(61_000);
   expect(await (await reponse).json()).toEqual({ suivre: true });

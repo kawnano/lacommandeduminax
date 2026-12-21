@@ -4,7 +4,8 @@ import { adresseAuHasard, creerCompte } from "./aide";
 // Le site s'habille selon la période (Noël, Nouvel An) : décor, têtes à bonnet, musique.
 // Les tests tournent à la vraie date : on choisit la période par l'adresse (?periode=…), gardée le temps de l'onglet.
 
-test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+// Le reste de la suite tourne décor coupé (playwright.config.ts, sansDecor) : ici, l'appareil part des réglages par défaut, décor allumé.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() }, storageState: { cookies: [], origins: [] } });
 
 test("à Noël : guirlande, neige et scène du bas ; ?periode=aucune rend le comptoir de tous les jours", async ({ page }) => {
   await page.goto("/?periode=noel");

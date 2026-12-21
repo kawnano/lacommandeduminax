@@ -5,13 +5,14 @@ import { moi } from "@/server/lecture/comptes";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
 import { Avatar } from "@/components/ui/Avatar";
-import { LiensNavigation } from "./LiensNavigation";
+import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { Defis } from "./Defis";
 import { BoutonReglages } from "./Reglages";
 import { Guirlande } from "./Decor";
 
-/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter, les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux. */
+/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter, les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux.
+ *  Le menu est le même pour tous : il arrive avec la page, sans attendre le compte (qui arrive ensuite, en différé). */
 export function EnTete() {
   return (
     <header className="haut w-full">
@@ -24,6 +25,9 @@ export function EnTete() {
           du Minax
         </span>
       </Link>
+      <Suspense fallback={<Liens chemin={null} />}>
+        <LiensNavigation />
+      </Suspense>
       <Suspense fallback={<span className="tete grande" aria-hidden="true" />}>
         <Compte />
       </Suspense>
@@ -37,7 +41,6 @@ async function Compte() {
   if (!m) {
     return (
       <>
-        <LiensNavigation />
         <BoutonInviter />
         <BoutonReglages />
         <LienEntree vers="/connexion" className="bouton second">
@@ -48,7 +51,6 @@ async function Compte() {
   }
   return (
     <>
-      <LiensNavigation />
       <BoutonInviter />
       <BoutonReglages />
       <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>

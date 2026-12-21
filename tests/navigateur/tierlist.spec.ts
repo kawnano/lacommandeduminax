@@ -73,6 +73,8 @@ test("sans compte : créer, classer et récupérer l'image", async ({ page, requ
 });
 
 test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ browser }) => {
+  // Deux comptes, deux tierlists classées carte par carte : sans carte graphique, Safari dépasse les 30 s habituelles.
+  test.slow();
   const a = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
   const pseudoA = await creerCompte(a, "tla");
   const chemin = await creerTierlistDeLaBande(a, "Qui arrive à l'heure", ["Nain", "Chat", "Roi du mercato", "Gorille"]);

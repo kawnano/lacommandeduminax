@@ -19,7 +19,7 @@ test("un membre simple n'a ni le lien ni la page admin", async ({ page }) => {
   await expect(page.locator("main").getByRole("link", { name: "Retour à l'accueil" })).toBeVisible();
 });
 
-test("étapes, dates affichées à tous, participation", async ({ browser }) => {
+test("étapes, dates affichées à tous, participation", async ({ browser, isMobile }) => {
   const { contexte, page } = await pageAdmin(browser);
   const membre = await nouvelAppareil(browser);
   const pseudo = await creerCompte(membre.page, "participe");
@@ -51,7 +51,8 @@ test("étapes, dates affichées à tous, participation", async ({ browser }) => 
   await feuille.getByLabel("Lien de la cérémonie").fill("https://discord.gg/exemple");
   await feuille.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuille).toBeHidden();
-  await membre.page.goto("/");
+  // Au téléphone, l'accueil laisse la place aux jeux : la consigne datée est sur la page The Jungles (accueil.css, maquette du 19/12).
+  await membre.page.goto(isMobile ? "/jungles" : "/");
   await expect(membre.page.getByText("Propose tes candidats jusqu'au samedi 26 décembre, 21 h.")).toBeVisible();
 
   await membre.contexte.close();

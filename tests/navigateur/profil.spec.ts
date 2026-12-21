@@ -12,6 +12,8 @@ const vitrine = (page: Page) => page.getByRole("region", { name: "Ma figurine" }
 
 // Pendant Noël (les tests tournent à la vraie date), les portraits portent le bonnet : <id>-noel-128.webp.
 test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
+  // Deux comptes et une dizaine de figurines 3D dessinées : sans carte graphique, Safari dépasse les 30 s habituelles.
+  test.slow();
   // À l'inscription : la figurine neutre est prise d'office, on en choisit une autre (par sa tête, puis par les flèches).
   const pseudo = pseudoNeuf("figurine");
   await page.goto("/inscription");
@@ -135,16 +137,22 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
 test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvrir le choix précharge les autres", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await creerCompte(page, "vitrine");
+  // Les figurines suivantes restent « en téléchargement » tant que le test ne les lâche pas : sans carte graphique,
+  // Safari peut mettre plus d'une seconde à faire le clic suivant, et la figurine serait déjà là.
   const demandes: string[] = [];
-  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await new Promise((f) => setTimeout(f, 1500)); await r.continue(); });
+  let lacher = () => {};
+  let porte = Promise.resolve();
+  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
   await page.goto("/profil");
   const v = page.getByRole("region", { name: "Ma figurine" });
   await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
+  porte = new Promise((f) => (lacher = f));
   await v.getByRole("button", { name: "Changer de figurine" }).click();
   await v.getByRole("button", { name: "Figurine suivante" }).click();
   // Pendant le téléchargement : l'ancienne est effacée (pas de chute de l'ancienne).
   await expect(page.locator(".pf-anim.attend")).toHaveCount(1);
   await expect(page.locator(".pf-anim.arrive")).toHaveCount(0);
+  lacher();
   await expect(page.locator(".pf-anim.attend")).toHaveCount(0, { timeout: 15000 });
   // Préchargement : toutes les autres finissent demandées, chacune une seule fois.
   await expect.poll(() => new Set(demandes).size, { timeout: 30000 }).toBe(10);
