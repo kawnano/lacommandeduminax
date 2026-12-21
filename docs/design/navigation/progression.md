@@ -1,6 +1,6 @@
 # Navigation et progression : deux organisations, un même décor
 
-*21/12/2026 (designer). Organisation validée par le PO (« j'aime beaucoup ») : `docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md`. Mode sombre et vue sans compte : proposés, à valider. Rien n'est construit sur le site.*
+*21/12/2026 (designer). Validé par le PO : l’organisation (« j'aime beaucoup »), puis l’ensemble avec le mode sombre et la vue sans compte (« c'est magnifique ») : `docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md`. Construction en cours : `docs/taches/T-navigation-progression.md`. Le profil a été redessiné ensuite et attend son avis.*
 
 Maquette cliquable : https://claude.ai/artifact/717hV9uwX7mRasDGWeWdpj. Sources : `maquette/`. Pour l'assembler : `python3 docs/design/navigation/maquette/construire.py <dossier>`, puis ouvrir `<dossier>/index.html`.
 
@@ -19,7 +19,7 @@ Le PO a demandé de justifier la page Défis. Elle ne tenait pas : on vient joue
 | Menu | Colonne à gauche, avec profil, niveau et solde | Barre en bas ; solde et profil en haut |
 | Défis | Le ticket entier, à droite sous les jeux ; The Jungles garde toute la hauteur à gauche | Le prochain défi et « Jouer », entre The Jungles et les jeux ; le reste se déplie |
 | Bazar | Survoler essaie sur la figurine, cliquer affiche le prix sous elle | Deux cartes par ligne ; une feuille monte du bas, la figurine porte l'objet |
-| Profil | Figurine fixe à gauche ; niveaux, collection et exploit à droite | Figurine, niveaux, collection, l'un après l'autre |
+| Profil | Figurine fixe à gauche avec sa tenue ; figurines, niveaux, exploits et souvenirs à droite, sans défiler | Figurine et sa tenue en haut, puis un onglet à la fois : Ma tenue, Niveaux, Souvenirs |
 | Gain | Figurine à gauche, récompenses à droite | La feuille, figurine en grand |
 
 ## La logique
@@ -29,6 +29,16 @@ Le PO a demandé de justifier la page Défis. Elle ne tenait pas : on vient joue
 - Une fois la commande finie, le ticket propose un objet que l'on peut déjà payer.
 - S'il manque des Minax, le bouton dit comment les gagner.
 - Ce qui se vend est au Bazar, ce qui est à soi est dans le profil. Un seul endroit pour chaque chose.
+
+## Le profil (22/12, à valider)
+Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal de choses et on peut améliorer au passage le reste ». Avant : sept blocs l'un sous l'autre, le nom de la personne absent, les réglages du compte tout en bas.
+- **La tenue autour de la figurine** : cinq emplacements (figurine, pose, lunettes, compagnon, aura). On en touche un, son rayon s'ouvre. Un emplacement vide montre ce que le Bazar propose. À soi : un seul geste pour porter.
+- **Le nom en grand**, le titre et le niveau dessous ; le crayon change le nom et le titre.
+- **Les niveaux sont un chemin** ; au téléphone il part du niveau où l'on est.
+- **Les exploits sont des médailles** qui se remplissent (les noms sont des exemples).
+- **Les souvenirs** : récaps et Tierlists ensemble.
+- **Connexion, admin et déconnexion passent dans les Réglages** (la roue) : le profil ne parle plus que de soi.
+- Les figurines d'aujourd'hui restent gratuites, comme sur le site.
 
 ## Mode sombre
 Le jaune devient un projecteur sur une scène sombre, comme sur le site : la figurine et les illustrations gardent toutes leurs couleurs. Les fonds pastel baissent, le rouge reste l'action, le bouton noir devient clair. Les couleurs sont des réglages en tête de `maquette/app.css` (clair et sombre) ; textes à 4,5 de contraste au moins.

@@ -14,7 +14,7 @@ for n in ["index.html", "site.css", "app.css", "app.js"]:
 for d in ["objets", "figurine", "icones"]:
     shutil.copytree(ici / d, sortie / d, dirs_exist_ok=True)
 voulus = set(re.findall(r"(?:partage|bande|polices|decor|jeux|awards)/[\w./-]+\.(?:webp|woff2|png|jpg|svg)", "\n".join(textes)))
-voulus |= {"bande/portraits/nain-128.webp"} | {f"bande/entiere/{p}.webp" for p in ("chat", "gobelin", "nain", "ours", "fee")} | {f"bande/tetes/{p}.webp" for p in ("nain", "parrain", "chat", "gobelin")}
+voulus |= {"bande/portraits/nain-128.webp", "bande/portraits/base-128.webp"} | {f"bande/{d}/{p.name}" for d in ("entiere", "tetes") for p in (public / "bande" / d).glob("*.webp") if "-" not in p.stem}
 for v in sorted(voulus):
     if (public / v).exists():
         (sortie / v).parent.mkdir(parents=True, exist_ok=True); shutil.copy(public / v, sortie / v)
