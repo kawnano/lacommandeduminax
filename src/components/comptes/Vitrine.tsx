@@ -114,12 +114,15 @@ export function Vitrine({
           onGlisser={enChoix ? avancer : undefined}
         />
       )}
-      {!enChoix && (
-        <Link href="/profil/figurine" className="pf-pinceau">
+      <Link href="/profil/figurine" className="pf-atelier">
+        <span className="pf-modele" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- portrait local de l’atelier */}
+          <img src={portraitFigurine(perso?.id ?? FIGURINE_BASE, 128)} width={40} height={40} alt="" />
           <Icone nom="pinceau" />
-          {perso ? "Modifier ma figurine" : "Créer ma figurine"}
-        </Link>
-      )}
+        </span>
+        {perso ? "Modifier ma figurine" : "Créer ma figurine"}
+        <Icone nom="droite" />
+      </Link>
       {enChoix && (
         <>
           <button
@@ -154,13 +157,6 @@ export function Vitrine({
       {enChoix ? (
         <>
           <ul ref={rangee} className="pf-tetes" aria-label="Les figurines">
-            {!perso && (
-              <li>
-                <Link href="/profil/figurine" className="pf-creer" aria-label="Créer ma figurine">
-                  <Icone nom="plus" />
-                </Link>
-              </li>
-            )}
             {toutes.map((f) => (
               <li key={f}>
                 <button
