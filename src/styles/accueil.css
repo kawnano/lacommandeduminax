@@ -331,6 +331,7 @@ a.carte-jeu:active{transform:scale(.97)}
   .accueil:has(.rangee-jeux){gap:clamp(10px,calc(10dvh - 56px),28px)}
   .accueil:has(.rangee-jeux) .affiche[data-perso]{container-type:inline-size;grid-template-columns:minmax(0,1fr) 30%;padding-block:1.25rem var(--e3);row-gap:6px}
   .accueil .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.5cqi,3rem)}
+  .accueil .nom-edition-tampon{top:-.1em}
   .accueil .affiche[data-perso] .perso{grid-row:2/4;max-width:6.5rem;justify-self:end}
   .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;display:flex;justify-content:space-between;gap:2px;align-self:end}
   .accueil .affiche[data-perso] .temps li{gap:3px}
