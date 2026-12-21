@@ -1,141 +1,172 @@
 // Navigation et progression · maquette. Tout est simulé : aucun compte, aucun serveur. Les chiffres sont des exemples.
+// Base : l'exploration de Codex (menu illustré, carte jaune, ticket, cartes d'objets). Ordinateur et téléphone ont chacun leurs écrans.
 {
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
-const trait = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const trait = (d) => `<svg class="m-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC = {
   inviter: trait('<circle cx="9" cy="8" r="4"/><path d="M2 21v-1q0-5 7-5t7 5v1M19 7v6m-3-3h6"/>'),
-  reglages: trait('<path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'),
-  habiller: trait('<path d="M12 9V8a2.500 2.500 0 1 1 2.300-3.500M12 9 2.500 16.500q-.8 1.500 1 1.500h17q1.800 0 1-1.500z"/>'),
-  coche: trait('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
-  retour: trait('<path d="M15 5l-7 7 7 7"/>'),
-  fermer: trait('<path d="M6 6l12 12M18 6L6 18"/>'),
-  cadenas: trait('<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/>'),
+  coche: trait('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), suite: trait('<path d="M9.500 5l7 7-7 7"/>'), retour: trait('<path d="M15 5l-7 7 7 7"/>'),
+  fermer: trait('<path d="M6 6l12 12M18 6L6 18"/>'), cadenas: trait('<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/>'),
 };
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const attendre = (ms) => new Promise((r) => setTimeout(r, reduit ? 0 : ms));
 const ordi = () => innerWidth >= 1100;
 
-// --- Le Bazar : une seule chose à la fois par place (tête, ami, mur, pose) ---
-const LOTS = [
-  { id: "etoiles", nom: "Lunettes étoiles", place: "tete", img: "etoiles", prix: 100, teinte: "#f3b7c6" },
-  { id: "casque", nom: "Casque du DJ", place: "tete", img: "casque", prix: 120, teinte: "#f6d7a2" },
-  { id: "chapeau", nom: "Haut-de-forme", place: "tete", img: "chapeau", prix: 180, teinte: "#c3cfe6" },
-  { id: "frime", nom: "La frime", place: "pose", niveau: 10, teinte: "#bfe0d4" },
-  { id: "canard", nom: "Le canard", place: "ami", img: "canard", prix: 75, teinte: "#a9d4ea" },
-  { id: "cactus", nom: "Le cactus", place: "ami", img: "cactus", prix: 60, teinte: "#f2cfb4" },
-  { id: "rideau", nom: "Le rideau", place: "mur", prix: 90, teinte: "#64101a" },
-  { id: "neon", nom: "Le néon", place: "mur", prix: 140, teinte: "#191c3f" },
-  { id: "pluie", nom: "Pluie de Minax", place: "mur", niveau: 15, teinte: "#e6bf53" },
-  { id: "trophee", nom: "Le trophée", place: "ami", img: "trophee", exploit: "Gagner un trophée aux Jungles", teinte: "#dcd3f0" },
+// --- Les dessins d'objets de Codex ---
+const ballon = (or) => `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="b${or}" cx=".32" cy=".23" r=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="${or ? "#ffdd6b" : "#f5f5f5"}"/><stop offset="1" stop-color="${or ? "#bc6806" : "#a1adbb"}"/></radialGradient></defs><circle cx="50" cy="50" r="45" fill="url(#b${or})"/><g fill="${or ? "#b16a0b" : "#222932"}"><path d="M48 30l18 12-6 20H38l-6-20zM22 15Q37 3 61 7L48 16 33 14zM6 43l9-11 5 17L8 61zM81 25l9 5 5 23-12-5-5-15zM19 82l4-11 16 8 4 15zM64 92l2-13 15-12 7 7z"/><path fill="none" stroke="${or ? "#bf8412" : "#525863"}" stroke-width="1.5" d="M48 30V16M32 42l-15 3M38 62L27 74M59 60l12 17M66 42l15-8M15 33l9-18M57 8l24 18M86 45l-5 23M39 86l28-1M9 58l14 16"/></g></svg>`;
+const verres = (monture, bord, verre) => `<svg viewBox="0 0 150 63" aria-hidden="true"><path d="M2 8Q40-3 75 9Q111-3 148 8V20L142 23Q137 61 108 59Q85 59 80 31Q75 21 70 31Q64 59 42 59Q12 60 8 23L2 19Z" fill="${monture}" stroke="${bord}" stroke-width="2"/><path fill="${verre}" d="M15 15Q38 8 62 16Q62 49 40 51Q20 51 15 15M88 16Q112 8 135 15Q130 51 110 51Q88 49 88 16"/><path stroke="#8191a3" stroke-width="6" d="M23 36l21-21M96 36l21-21"/><path stroke="#bacada" stroke-width="2.500" d="M31 40l23-23M104 40l23-23"/><path stroke="#f3cf7b" stroke-width="3" d="M4 14h6M140 14h6"/></svg>`;
+const eclat = (c) => `<svg viewBox="0 0 110 110" fill="none" stroke="${c}" aria-hidden="true"><circle cx="55" cy="55" r="36" stroke-width="12" opacity=".28"/><circle cx="55" cy="55" r="36" stroke-width="4"/><path fill="${c}" d="M83 2l4 19 16 4-16 4-4 16-5-16-14-4 14-4zM23 63l4 13 12 3-12 3-4 14-4-14-12-3 12-3z"/></svg>`;
+const icone = (n) => `<img class="m-jouet" src="icones/${n}.webp" alt="">`;
+const piece = '<span class="m-piece" aria-hidden="true">M</span>', minax = (n) => `<span class="m-prix">${piece}${n}</span>`;
+const entier = (n, c = "") => `<img class="${c}" src="bande/entiere/${n}.webp" alt="">`, tete = (n) => `<img src="bande/tetes/${n}.webp" alt="">`;
+
+const OBJETS = [
+  { id: "fumees", nom: "Les fumées", rayon: "Lunettes", prix: 100, teinte: "#f6cf79", dessin: verres("#151923", "#080d15", "#354355") },
+  { id: "ours", nom: "Mini-ours", rayon: "Compagnon", prix: 75, teinte: "#f9c9b9", dessin: entier("ours") },
+  { id: "solaire", nom: "Éclat solaire", rayon: "Aura", prix: 140, teinte: "#8194c5", dessin: eclat("#fff8d6") },
+  { id: "boreale", nom: "Boréale", rayon: "Aura", prix: 120, teinte: "#488982", dessin: eclat("#a5fff4") },
+  { id: "ia", nom: "L’IA", rayon: "Compagnon", prix: 200, teinte: "#d6c5ed", dessin: entier("fee") },
+  { id: "cerise", nom: "Cerise", rayon: "Lunettes", prix: 85, teinte: "#f8d1d4", dessin: verres("#c42a26", "#7c1814", "#582b3b") },
+  { id: "frime", nom: "La frime", rayon: "Pose", teinte: "#c5d6f8", dessin: '<img class="m-en-pied" src="figurine/frime.webp" alt="">' },
+  { id: "nain", nom: "Le Nain", rayon: "Figurine", teinte: "#e3cebc", dessin: entier("nain", "m-en-pied") },
+  { id: "gobelin", nom: "Le Roi gobelin", rayon: "Figurine", teinte: "#bee0ad", dessin: entier("gobelin") },
 ];
-const lot = (id) => LOTS.find((l) => l.id === id);
-const RAYONS = [["", "Tout"], ["tete", "Tête"], ["ami", "Compagnon"], ["mur", "Mur"], ["pose", "Pose"], ["moi", "À moi"]];
+const objet = (id) => OBJETS.find((o) => o.id === id);
+const RAYONS = [["", "Tout"], ["Lunettes", "Lunettes"], ["Compagnon", "Compagnons"], ["Aura", "Auras"]];
 const NIVEAUX = [
-  { n: 8, nom: "Le cactus", img: "cactus" }, { n: 9, nom: "Titre", mot: "L’habitué" }, { n: 10, nom: "La frime", lot: "frime" },
-  { n: 11, nom: "30 Minax", img: "minax" }, { n: 12, nom: "Titre", mot: "Le pilier" }, { n: 15, nom: "Pluie de Minax", lot: "pluie" },
+  { n: 9, nom: "25 Minax", teinte: "#f8e5aa", dessin: '<span class="m-piece m-grande">M</span>' },
+  { n: 10, nom: "La frime", teinte: "#c5d6f8", dessin: '<img class="m-en-pied" src="figurine/frime.webp" alt="">' },
+  { n: 11, nom: "30 Minax", teinte: "#f8e5aa", dessin: '<span class="m-piece m-grande">M</span>' },
+  { n: 15, nom: "Titre", teinte: "#d6c5ed", dessin: "<b class='m-enseigne'>Le client douteux</b>" },
+];
+const DEFIS = [
+  { nom: "Jouer à La balance", court: "La balance", detail: "1 partie", xp: 30, teinte: "#f8e5aa", dessin: tete("chat") },
+  { nom: "Classer une Tierlist", court: "Tierlist", detail: "1 classement", xp: 20, teinte: "#c5d7f2", dessin: tete("gobelin") },
+  { nom: "Marquer 3 buts", court: "3 buts", detail: "La lucarne", xp: 50, teinte: "#b3deca", dessin: ballon(false) },
 ];
 
-let e, page, rayon = "", essai = null, survol = null, visiteur = false, auto = true, tourne = null;
-const neuf = () => ({ niveau: 9, xp: 460, palier: 500, solde: 125, servi: false, a: ["cactus"], porte: { tete: null, ami: "cactus", mur: null, pose: null } });
-e = neuf();
+let e, page, essai, survol = null, rayon = "", auto = true, tourne;
+const neuf = () => ({ niveau: 9, xp: 460, palier: 500, solde: 125, fini: false, a: ["nain", "gobelin"], porte: { Figurine: "nain" }, neuf: null });
+e = neuf(); page = "accueil"; essai = null;
+const titre = () => (e.niveau > 9 ? "Le pilier du comptoir" : "L’habitué");
+const buts = () => (e.fini ? 38 : 37);
 
-// --- La scène ---
-const mur = (id) => id === "neon" ? '<div class="mur mur-neon"><b>MINAX</b></div>' : id === "rideau" ? '<div class="mur mur-rideau"></div>'
-  : id === "pluie" ? `<div class="mur mur-pluie">${[[8, 12, 9], [80, 8, -20], [22, 36, 30], [88, 40, 12], [6, 62, -14], [70, 24, 25], [40, 5, -8]].map(([x, y, r]) => `<i style="left:${x}%;top:${y}%;rotate:${r}deg"></i>`).join("")}</div>`
-  : '<div class="mur mur-carreaux"></div>';
-const corps = (p) => visiteur ? "figurine/neutre.webp" : `figurine/${p.pose ? "frime" : "nu"}-${p.tete ?? "rien"}.webp`;
-const vu = () => { const l = lot(survol ?? essai); return l ? { ...e.porte, [l.place]: l.id } : e.porte; };
-const scene = (p, plus = "") => `<div class="scene">${mur(p.mur)}<div class="planche"></div><button class="corps" data-fig aria-label="Ma figurine"><img src="${corps(p)}" alt=""></button>${p.ami && !visiteur ? `<img class="ami" src="objets/${p.ami}.webp" alt="">` : ""}${plus}</div>`;
-
-// --- Les morceaux partagés ---
-const minax = (n) => `<img src="objets/minax.webp" alt="">${n}`;
-const solde = () => `<button class="n-solde" data-va="bazar" aria-label="${e.solde} Minax, ouvrir le Bazar">${minax(e.solde)}</button>`;
-const titre = () => "L’habitué";
-const niveau = () => {
-  const l = NIVEAUX.find((x) => x.n === e.niveau + 1);
-  return `<div class="niveau"><span class="mon-rang" aria-label="Niveau ${e.niveau}">${e.niveau}</span><span class="titre-joueur">${titre()}</span>
-  <span class="ma-jauge" style="--xp:${(e.xp / e.palier) * 100}%"><i></i></span>
-  <span class="prochain" aria-hidden="true"><i>${l.lot ? `<img src="figurine/frime-rien.webp" alt="">` : `<img class="objet" src="objets/${l.img}.webp" alt="">`}</i><b>${l.n}</b></span>
-  <small>Plus que ${e.palier - e.xp} XP pour ${l.lot ? "la pose « La frime »" : l.nom}</small></div>`;
-};
-const LIGNES = [["Jouer à La balance", "", 30], ["Classer une Tierlist", "", 20], ["Marquer 3 buts", "La lucarne", 50]];
-const ticket = (o = {}) => {
-  const fait = o.fait ?? e.servi;
-  return `<section class="ticket ${o.tombe ? "tombe" : ""}" aria-label="La commande du jour"><h2>La commande du jour <span>${fait ? 3 : 2}/3</span></h2><ul>
-  ${LIGNES.map(([t, s, xp], i) => {
-    const ok = i < 2 || fait;
-    return `<li ${ok ? "data-fait" : ""}><span class="case">${IC.coche}</span><span><b>${t}</b>${s ? `<small>${s} · ${fait ? "3/3" : "2/3"}</small>` : ""}</span>${!ok && !o.muet ? '<button class="jouer" data-va="match">Jouer</button>' : `<span class="xp">+${xp} XP</span>`}</li>`;
-  }).join("")}</ul><p class="total">${fait ? "La prochaine demain" : "Commande complète"}<span>${minax("+25")}</span></p>${fait ? '<b class="servi">Servi</b>' : ""}</section>`;
-};
-const accueillir = () => `<section class="accueillir"><h2>Il te manque une tête</h2><p>Crée ta figurine pour gagner des niveaux et des Minax.</p><div class="rangee"><button class="n-btn plein" data-dit="L’atelier de la figurine, déjà sur le site">Créer ma figurine</button><button class="n-btn fin" data-dit="La page de connexion du site">Connexion</button></div></section>`;
-const caisse = () => {
-  const l = lot(essai); if (!l) return "";
-  const a = e.a.includes(l.id), sur = e.porte[l.place] === l.id;
-  const [mot, bouton] = sur ? ["C’est sur toi", '<button class="bouton second" data-porter>Enlever</button>']
-    : a ? ["À toi", '<button class="bouton" data-porter>Mettre</button>']
-    : l.exploit ? [l.exploit, '<button class="bouton second" data-va="jungles">The Jungles</button>']
-    : l.niveau ? [`Au niveau ${l.niveau}`, '<button class="bouton second" data-va="moi">Mes niveaux</button>']
-    : e.solde >= l.prix ? [`Il te restera ${e.solde - l.prix} Minax`, `<button class="bouton" data-acheter>${minax(l.prix)} Acheter</button>`]
-    : [`Il te manque ${l.prix - e.solde} Minax`, e.servi ? '<button class="bouton" disabled>Pas encore</button>' : '<button class="bouton second" data-va="match">En gagner 25</button>'];
-  return `<div><b>${l.nom}</b><small>${mot}</small></div>${bouton}<button class="n-rond laisser" data-lot="${l.id}" aria-label="Reposer">${IC.fermer}</button>`;
-};
-
-// --- Le menu ---
-const ONGLETS = [["accueil", "Accueil", "sonnette"], ["jungles", "The Jungles", "trophee"], ["jeux", "Jeux", "manette"]];
-function coque() {
-  const ici = (p) => (page === p || (p === "moi" && page === "bazar" && !ordi()) ? 'aria-current="page"' : "");
-  $("#haut").innerHTML = `<button class="n-logo" data-va="accueil"><img src="bande/tetes/randonneur.webp" alt=""><span>La Commande<br>du Minax</span></button>
-    <nav class="menu-ordi" aria-label="Navigation principale">${ONGLETS.map(([p, t, o]) => `<button data-va="${p}" ${ici(p)}><img class="objet" src="objets/${o}.webp" alt="">${t}</button>`).join("")}</nav>
-    <div class="n-outils">${ordi() ? `<button class="n-pilule" data-inviter>${IC.inviter}Inviter</button>` : `<button class="n-rond" data-inviter aria-label="Inviter">${IC.inviter}</button>`}${ordi() || visiteur ? `<button class="n-rond" data-reglages aria-label="Réglages">${IC.reglages}</button>` : ""}${visiteur ? "" : solde()}</div>`;
-  $("#comptoir").innerHTML = ONGLETS.map(([p, t, o]) => `<button data-va="${p}" ${ici(p)}><img class="objet" src="objets/${o}.webp" alt=""><span>${t}</span></button>`).join("")
-    + `<button data-va="moi" ${ici("moi")}><i class="moi-boite"><img class="objet moi-tete" src="bande/portraits/${visiteur ? "base" : "nain"}-128.webp" alt=""></i>${visiteur || e.servi ? "" : '<b class="n-reste" aria-label="1 ligne à finir">1</b>'}<span>Moi</span></button>`;
-  place();
+// --- La figurine sur son socle ---
+const porte = () => { const o = objet(survol ?? essai); return o && page !== "defis" ? { ...e.porte, [o.rayon]: o.id } : e.porte; };
+function scene(p = e.porte) {
+  const gob = p.Figurine === "gobelin", l = p.Lunettes;
+  const src = gob ? "bande/entiere/gobelin.webp" : l ? `figurine/${p.Pose ? "frime" : "nain"}-${l}.webp` : p.Pose ? "figurine/frime.webp" : "bande/entiere/nain.webp";
+  return `<div class="m-scene"><i class="m-etoile e1"></i><i class="m-etoile e2"></i><i class="m-etoile e3"></i><div class="m-socle"></div>${p.Aura ? `<div class="m-aura" data-aura="${p.Aura}"></div>` : ""}
+    <div class="m-modele ${gob ? "grand" : ""}"><img src="${src}" alt="">${gob && l ? `<span class="m-verres">${objet(l).dessin}</span>` : ""}</div>${p.Compagnon ? `<img class="m-ami" src="bande/entiere/${p.Compagnon === "ours" ? "ours" : "fee"}.webp" alt="">` : ""}</div>`;
 }
-function place() {
-  const achat = page === "bazar" && essai && !visiteur, l = lot(survol);
-  $("#place").innerHTML = scene(vu(), `<button class="n-logo" data-va="accueil"><img src="bande/tetes/randonneur.webp" alt=""><span>La Commande<br>du Minax</span></button>${visiteur ? "" : solde() + (page === "bazar" ? (l && e.porte[l.place] !== l.id ? `<span class="essai">Essayage</span>` : "") : `<button class="n-btn habiller" data-va="bazar">${IC.habiller}Habiller</button>`)}`)
-    + `<div class="sous">${visiteur ? accueillir() : achat ? `<div class="caisse">${caisse()}</div>` : `<button class="qui-suis-je" data-va="moi" aria-label="Ma page" ${page === "moi" ? 'aria-current="page"' : ""}>${niveau()}</button>${ticket()}`}</div>`;
+const jauge = () => `<div class="m-jauge"><i style="width:${(e.xp / e.palier) * 100}%"></i></div>`;
+const identite = (plus = "") => `<div class="m-info"><span class="m-sur">Ton titre</span><h2>${titre()}</h2><div class="m-ligne"><b>${e.xp} / ${e.palier} XP</b><span>Niv. ${e.niveau + 1}</span></div>${jauge()}<small>Plus que ${e.palier - e.xp} XP pour ${e.niveau === 9 ? "la pose La frime" : "30 Minax"}</small>${plus}</div>`;
+
+// Ce que l'on peut faire d'un objet : un seul bouton, toujours au même endroit.
+function achat(o) {
+  const a = e.a.includes(o.id), sur = e.porte[o.rayon] === o.id;
+  const b = sur ? (o.rayon === "Figurine" ? '<button class="m-btn m-gris" disabled>C’est toi</button>' : '<button class="m-btn m-sombre" data-porter>Retirer</button>')
+    : a ? `<button class="m-btn m-rouge" data-porter>${o.rayon === "Figurine" ? "Choisir" : "Équiper"}</button>`
+    : e.solde >= o.prix ? `<button class="m-btn m-rouge" data-acheter>Acheter ${minax(o.prix)}</button>`
+    : e.fini ? `<button class="m-btn m-gris" disabled>Il manque ${o.prix - e.solde} Minax</button>`
+    : '<button class="m-btn m-sombre" data-va="match">Marquer un but : +25 Minax</button>';
+  const mot = sur ? "Sur ta figurine" : a ? "À toi" : e.solde >= o.prix ? `Il te restera ${e.solde - o.prix} Minax` : `Il te manque ${o.prix - e.solde} Minax`;
+  return `<span class="m-sur">${o.rayon}</span><h2>${o.nom}</h2><small>${mot}</small>${b}`;
+}
+function heros() {
+  const o = page === "bazar" || page === "collection" ? objet(essai) : null, vu = objet(survol);
+  const pastille = vu && e.porte[vu.rayon] !== vu.id || o && e.porte[o.rayon] !== o.id ? '<span class="m-essai">Essayage</span>' : "";
+  return `<section class="m-heros" aria-label="Ma figurine"><span class="m-niv">Niv. ${e.niveau}</span>${pastille}${scene(porte())}${o ? `<div class="m-info m-achat">${achat(o)}<button class="m-rond" data-objet="${o.id}" aria-label="Reposer">${IC.fermer}</button></div>`
+    : identite(page === "profil" ? '<div class="m-actions"><button class="m-btn m-sombre" data-va="collection">Changer</button><button class="m-btn m-clair" data-dit="L’atelier de la figurine, déjà sur le site">Créer la mienne</button></div>' : "")}</section>`;
 }
 
-// --- Les pages ---
+// --- La commande du jour : large sur ordinateur, le défi à finir d'abord au téléphone ---
+const fait = `<span class="m-fait">${IC.coche}</span>`;
+const vignette = (d) => `<span class="m-vignette" style="--teinte:${d.teinte}">${d.dessin}</span>`;
+const points = () => `<span class="m-buts" aria-label="${e.fini ? 3 : 2} buts sur 3">${[0, 1, 2].map((i) => `<i ${i < 2 || e.fini ? "data-ok" : ""}>${ballon(false)}</i>`).join("")}</span>`;
+const tampon = () => `<span class="m-tampon ${e.neuf ? "tombe" : ""}">${e.fini ? 3 : 2} / 3</span>`;
+const bonus = () => `<div class="m-bonus"><b>${e.fini ? "Bonus reçu" : "Commande complète"}</b>${minax("+25 Minax")}</div>`;
+function ticket() {
+  return `<section class="m-ticket" aria-label="La commande du jour"><header><h2>La commande du jour</h2>${tampon()}</header><ul>${DEFIS.map((d, i) => {
+    const ok = i < 2 || e.fini;
+    return `<li ${ok ? "data-ok" : ""}>${vignette(d)}<span><b>${d.nom}</b><small>${d.detail}${i === 2 ? ` · ${e.fini ? 3 : 2}/3` : ""} · +${d.xp} XP</small></span>${ok ? fait : '<button class="m-btn m-rouge" data-va="match">Jouer</button>'}</li>`;
+  }).join("")}</ul>${bonus()}</section>`;
+}
+const bande = () => `<section class="m-bande" aria-label="La commande du jour"><button class="m-bande-titre" data-va="defis">${icone("liste")}<span><b>La commande du jour</b><small>${e.fini ? "Terminée" : "Plus qu’un but"}</small></span></button><ul data-reste="${e.fini ? 0 : 1}">${DEFIS.map((d, i) => {
+  const ok = i < 2 || e.fini;
+  return ok ? `<li data-ok title="${d.nom}">${vignette(d)}${fait}<span><b>${d.court}</b></span></li>` : `<li><button data-va="match">${vignette(d)}<span><b>Encore un but !</b>${points()}</span><em>Jouer</em></button></li>`;
+}).join("")}</ul>${e.fini && portee() ? `<button class="m-bande-gain" data-objet="${portee().id}" data-aller="bazar">${vignette(portee())}<span><b>À ta portée</b>${minax(portee().prix)}</span></button>` : `<div class="m-bande-gain">${piece.replace("m-piece", "m-piece m-grande")}<span><b>+25 Minax</b><small>${e.fini ? "reçus" : "à la fin"}</small></span></div>`}</section>`;
+// Une fois la commande finie, on montre ce que les Minax permettent déjà.
+const portee = () => { const l = OBJETS.filter((o) => o.prix && o.prix <= e.solde && !e.a.includes(o.id)); return l.find((o) => o.id === "fumees") ?? l[0]; };
+const aFinir = () => e.fini
+  ? portee() ? `<button class="m-afinir" data-objet="${portee().id}" data-aller="bazar"><span class="m-afinir-dessin" style="--teinte:${portee().teinte}">${portee().dessin}</span><span class="m-afinir-bas"><b>${portee().nom}</b><small>À ta portée : tu as ${e.solde} Minax</small><span class="m-btn m-rouge">Essayer</span></span></button>` : ""
+  : `<section class="m-afinir"><span class="m-afinir-dessin" style="--teinte:#b3deca">${ballon(false)}</span><div class="m-afinir-bas"><b>Plus qu’un but</b><small>La lucarne · +50 XP</small>${points()}<button class="m-btn m-rouge" data-va="match">Jouer</button></div></section>`;
+const niveaux = () => `<section class="m-bloc"><h2>Mes niveaux</h2><ol class="m-niveaux">${NIVEAUX.map((n) => {
+  const etat = n.n <= e.niveau ? "pris" : n.n === e.niveau + 1 ? "ici" : "apres";
+  return `<li class="m-carte" data-etat="${etat}"><span class="m-art" style="--teinte:${n.teinte}">${n.dessin}</span><span class="m-etiq">${etat === "pris" ? IC.coche : etat === "apres" ? IC.cadenas : ""}Niv. ${n.n}</span><b>${n.nom}</b></li>`;
+}).join("")}</ol></section>`;
+const exploit = () => `<section class="m-exploit"><span class="m-afinir-dessin" style="--teinte:#b2dbc7">${ballon(true)}</span><div><b>Ballon d’or</b><small>Un exploit, il ne s’achète pas</small><div class="m-jauge"><i style="width:${buts()}%"></i></div><small>${buts()} / 100 buts dans La lucarne</small></div></section>`;
+
+// --- Le Bazar et la collection ---
+function etal() {
+  const mienne = page === "collection", l = OBJETS.filter((o) => (mienne ? e.a.includes(o.id) : o.prix) && (!rayon || mienne || o.rayon === rayon));
+  return `<ul class="m-etal">${l.map((o) => {
+    const a = e.a.includes(o.id), sur = e.porte[o.rayon] === o.id;
+    return `<li><button class="m-carte" data-objet="${o.id}" aria-pressed="${essai === o.id}"><span class="m-art" style="--teinte:${o.teinte}">${o.dessin}</span>${sur ? `<span class="m-etiq">${IC.coche}Équipé</span>` : ""}<b>${o.nom}</b>${a ? `<small>${mienne ? o.rayon : "À toi"}</small>` : `<span class="${o.prix > e.solde ? "m-cher" : ""}">${minax(o.prix)}</span>`}</button></li>`;
+  }).join("")}</ul>`;
+}
+const enseigne = () => `<header class="m-enseigne-bazar">${icone("bazar")}<h1>${page === "collection" ? "Ma collection" : "Le Bazar"}</h1><button class="m-solde" data-compte aria-label="${e.solde} Minax, voir le détail">${minax(e.solde)}</button></header>`;
+const bascule = () => `<div class="m-bascule" role="group" aria-label="Bazar"><button data-va="bazar" aria-pressed="${page === "bazar"}">À vendre</button><button data-va="collection" aria-pressed="${page === "collection"}">À moi</button></div>`;
+const rayons = () => page === "collection" ? "" : `<div class="m-rayons" role="group" aria-label="Rayons">${RAYONS.map(([id, t]) => `<button data-rayon="${id}" aria-pressed="${rayon === id}">${t}</button>`).join("")}</div>`;
+
+// --- Les écrans ---
 const modele = (n) => $(`#p-${n}`).innerHTML;
-const PAGES = {
-  accueil: () => modele("accueil"), jungles: () => modele("jungles"), jeux: () => modele("jeux"),
-  moi: () => visiteur
-    ? `<div class="moi">${scene(e.porte)}<div class="moi-corps"><div class="large">${ordi() ? "" : accueillir()}</div></div></div>`
-    : `<div class="moi">${scene(e.porte, `<button class="n-btn habiller" data-va="bazar">${IC.habiller}Habiller</button>`)}<div class="moi-corps"><div>${niveau()}</div>${ticket()}
-      <section class="large" style="display:grid;gap:12px;min-width:0"><h2 class="partie">Mes niveaux</h2><ol class="chemin">${NIVEAUX.map((n) => {
-        const l = lot(n.lot), etat = n.n <= e.niveau ? "pris" : n.n === e.niveau + 1 ? "ici" : "apres";
-        const dessin = l?.place === "pose" ? '<img class="buste" src="figurine/frime-rien.webp" alt="">' : l ? mur(l.id) : n.mot ? `<b class="enseigne" style="font-size:18px;line-height:1.05;padding:0 6px">${n.mot}</b>` : `<img class="objet" src="objets/${n.img}.webp" alt="">`;
-        return `<li data-etat="${etat}"><span class="rond-lot">${dessin}</span><em>${n.n}</em>${n.nom}</li>`;
-      }).join("")}</ol></section><div class="large">${modele("profil")}</div></div></div>`,
-  bazar: () => `<div class="bazar">${scene(vu())}<div class="bazar-tete"><h1 class="cache">Le Bazar</h1><div class="rayons" role="group" aria-label="Rayons">${RAYONS.map(([id, t]) => `<button data-rayon="${id}" aria-pressed="${rayon === id}">${t}</button>`).join("")}</div></div>
-    <div class="etal">${LOTS.filter((l) => !rayon || (rayon === "moi" ? e.a.includes(l.id) : l.place === rayon)).map((l) => {
-      const a = e.a.includes(l.id), sur = e.porte[l.place] === l.id;
-      const dessin = l.place === "mur" ? mur(l.id) : l.place === "pose" ? '<img class="buste" src="figurine/frime-rien.webp" alt="">' : `<img class="objet" src="objets/${l.img}.webp" alt="">`;
-      return `<button class="lot" data-lot="${l.id}" aria-pressed="${essai === l.id}"><span class="vitre" style="--teinte:${l.teinte}">${dessin}</span>${sur ? `<i class="porte" aria-label="Sur toi">${IC.coche}</i>` : ""}<b>${l.nom}</b>${a ? "<small>À toi</small>" : l.prix ? `<span class="prix ${l.prix > e.solde ? "non" : ""}">${minax(l.prix)}</span>` : `<small>${l.niveau ? "Niveau " + l.niveau : "Exploit"}</small>`}</button>`;
-    }).join("")}</div>${essai && !ordi() ? `<div class="caisse caisse-tel">${caisse()}</div>` : ""}</div>`,
+const deux = (droite) => `<div class="m-deux">${heros()}<div class="m-droite">${droite}</div></div>`;
+const ECRANS = {
+  accueil: () => modele("accueil") + (ordi() ? bande() : ""),
+  jungles: () => modele("jungles"), jeux: () => modele("jeux"),
+  defis: () => ordi() ? deux(ticket() + niveaux() + exploit()) : `<div class="m-pile">${heros()}${aFinir()}${ticket()}${niveaux()}${exploit()}</div>`,
+  bazar: () => ordi() ? deux(enseigne() + rayons() + etal()) : `<div class="m-pile">${enseigne()}${bascule()}${rayons()}${etal()}</div>`,
+  profil: () => ordi() ? deux(modele("profil")) : `<div class="m-pile">${heros()}${modele("profil")}</div>`,
 };
+ECRANS.collection = ECRANS.bazar;
+
+// --- Le menu : une colonne sur ordinateur, au pouce sur téléphone ---
+const JOUER = [["accueil", "Accueil", "maison"], ["jungles", "The Jungles", "trophee"], ["jeux", "Jeux", "manette"]], GAGNER = [["defis", "Défis", "liste"], ["bazar", "Bazar", "bazar"]];
+function menu() {
+  const ici = (p) => (page === p || (p === "bazar" && page === "collection" && !ordi()) ? 'aria-current="page"' : "");
+  const b = ([p, t, i]) => `<button data-va="${p}" ${ici(p)}>${icone(i)}<span>${t}</span>${p === "defis" ? `<em aria-label="${e.fini ? "terminés" : "2 défis sur 3"}">${e.fini ? IC.coche : "2/3"}</em>` : ""}</button>`;
+  const logo = '<button class="m-logo" data-va="accueil"><img src="bande/tetes/randonneur.webp" alt=""><span>La Commande<br>du Minax</span></button>';
+  const moi = `<button class="m-moi" data-va="profil" ${ici("profil")} aria-label="Mon profil, niveau ${e.niveau}"><span class="m-portrait"><img src="${e.porte.Figurine === "gobelin" ? "bande/tetes/gobelin" : "bande/portraits/nain-128"}.webp" alt=""><b>${e.niveau}</b></span>${ordi() ? `<span class="m-moi-txt"><b>Mon profil</b><small>${e.xp} / ${e.palier} XP</small>${jauge()}</span>` : ""}</button>`;
+  const solde = `<button class="m-solde" data-va="bazar" aria-label="${e.solde} Minax, ouvrir le Bazar">${minax(e.solde)}</button>`;
+  $("#menu").innerHTML = ordi()
+    ? `<div class="m-colonne">${logo}<nav aria-label="Navigation principale">${JOUER.map(b).join("")}<hr>${GAGNER.map(b).join("")}<button data-va="collection" ${ici("collection")}><span class="m-duo">${tete("gobelin")}${tete("chat")}</span><span>Collection</span></button></nav><div class="m-pied">${moi}<div class="m-outils">${solde}<button class="m-rond" data-inviter aria-label="Inviter" title="Inviter">${IC.inviter}</button><button class="m-rond" data-reglages aria-label="Réglages" title="Réglages">${icone("reglages")}</button></div></div></div>`
+    : `<header class="m-haut">${logo}<button class="m-rond" data-inviter aria-label="Inviter">${IC.inviter}</button>${solde}${moi}</header><i class="m-voile"></i><nav class="m-pouce" aria-label="Navigation principale">${[...JOUER, ...GAGNER].map(b).join("")}</nav>`;
+}
 function dessiner() {
-  if (visiteur && page === "bazar") page = "moi";
-  if (visiteur && page === "moi" && ordi()) page = "accueil";
-  $("#page").innerHTML = PAGES[page]();
-  coque();
+  document.body.dataset.page = page; $("#page").innerHTML = ECRANS[page](); menu();
   if (page === "accueil") {
     const b = $(".perso-bouton"); b.innerHTML = '<img src="bande/entiere/gobelin.webp" alt="" style="inset:0;width:100%;height:100%;border-radius:0;object-fit:contain;background:none">';
     b.onclick = () => { const g = $("img", b), chat = g.src.includes("gobelin"); g.src = `bande/entiere/${chat ? "chat" : "gobelin"}.webp`; $(".phrase span").textContent = chat ? "Habiboo" : "Est-ce que t'as une tour ?"; };
-    if (!visiteur && !e.servi) $(".rangee-jeux").insertAdjacentHTML("beforeend", '<button class="rappel" data-va="moi"><img src="objets/ticket.webp" alt=""><span><b>Plus qu’un but</b><small>La commande du jour · 2/3</small></span><span class="xp">+50 XP</span></button>');
+    if (!ordi()) $(".rangee-jeux").insertAdjacentHTML("beforeend", e.fini
+      ? portee() ? `<button class="m-rappel" data-objet="${portee().id}" data-aller="bazar">${vignette(portee())}<span><b>${portee().nom}</b><small>À ta portée au Bazar</small></span>${minax(portee().prix)}</button>` : ""
+     
+      : `<button class="m-rappel" data-va="match">${vignette(DEFIS[2])}<span><b>Encore un but !</b>${points()}</span><strong>+50 XP</strong></button>`);
     cercle();
   }
-  if ((page === "accueil" || page === "jeux") && !visiteur && !e.servi) $$('#page [data-jeu="lucarne"]').forEach((c) => c.insertAdjacentHTML("beforeend", '<span class="pastille-defi">2/3 buts</span>'));
-  if (page === "moi") $$("#page .pf-suite .ligne").forEach((l) => { if (l.textContent.includes("Réglages")) l.dataset.reglages = ""; });
+  if (page === "jungles" && ordi()) { $(".editions .affiche").insertAdjacentHTML("beforeend", entier("gobelin", "m-roi")); $(".carte-edition .nom-edition").insertAdjacentHTML("afterend", icone("trophee")); }
+  if (page === "jeux" && !e.fini) $(".jeux-barre").insertAdjacentHTML(ordi() ? "beforeend" : "beforebegin", `<button class="m-rappel" data-va="match">${vignette(DEFIS[2])}<span><b>Encore un but !</b>${ordi() ? "<small>La lucarne · +50 XP</small>" : points()}</span>${ordi() ? "" : "<strong>+50 XP</strong>"}</button>`);
+  if ((page === "accueil" || page === "jeux") && !e.fini) $$('#page [data-jeu="lucarne"]').forEach((c) => c.insertAdjacentHTML("beforeend", '<span class="m-pastille">Défi · 2/3 buts</span>'));
+  if (page === "profil") $$("#page .pf-suite .ligne").forEach((l) => { if (l.textContent.includes("Réglages")) l.dataset.reglages = ""; });
+  e.neuf = null;
 }
 function aller(p, noter = true) {
   if (p === "match") return match();
   if (noter && p !== page) history.pushState({ p }, "");
-  page = p; survol = null; if (p !== "bazar") essai = null;
-  dessiner(); scrollTo(0, 0);
+  page = p; survol = essai = null; $("#feuille").close(); $("#msg").hidden = true; dessiner(); scrollTo(0, 0);
 }
+// Au survol, seule la figurine change : la grille ne bouge pas.
+const rhabiller = () => { const h = $(".m-heros"); if (h) h.outerHTML = heros(); };
 
 // --- Le cercle des jeux, comme sur le site ---
 function cercle() {
@@ -146,7 +177,7 @@ function cercle() {
     els.forEach((el, i) => {
       let d = (i - pos + n) % n; if (d > n / 2) d -= n;
       const a = Math.min(1, Math.abs(d)), s = Math.sign(d), loin = Math.abs(d) > 1;
-      el.style.cssText = `transform:translateX(${s * (ordi() ? 42 : 72)}%) rotateY(${-s * 16}deg) scale(${a ? 0.8 : 1});filter:blur(${a * 3}px) brightness(${1 - a * 0.18});opacity:${loin ? 0 : 1};visibility:${loin ? "hidden" : "visible"};z-index:${10 - Math.abs(d)}`;
+      el.style.cssText = `transform:translateX(${s * (ordi() ? 50 : 72)}%) rotateY(${-s * 16}deg) scale(${a ? 0.8 : 1});filter:blur(${a * 3}px) brightness(${1 - a * 0.18});opacity:${loin ? 0 : 1};visibility:${loin ? "hidden" : "visible"};z-index:${10 - Math.abs(d)}`;
       el.dataset.pas = d; if (d) delete el.dataset.centre; else el.dataset.centre = "true";
     });
   };
@@ -160,106 +191,83 @@ function cercle() {
   tourne = setInterval(() => { if (auto && !reduit && u.isConnected && !document.hidden && Date.now() > repos && !u.matches(":hover,:focus-within")) poser(1); }, 3200);
 }
 
-// --- Le match, puis la fête ---
-async function match() {
-  const m = $("#plein");
-  const score = (a) => `<div class="score"><img src="bande/tetes/nain.webp" alt="Le Nain">${a} – 2<img src="bande/tetes/parrain.webp" alt="Le Parrain"></div>`;
-  m.innerHTML = `<div class="match"><button class="n-rond quitter" data-quitter aria-label="Quitter">${IC.retour}</button><h1>Dernière action</h1>${score(2)}<button class="bouton" data-but>Marquer le but</button></div>`;
+// --- Le match, puis le gain ---
+function match() {
+  const m = $("#plein"), deja = e.fini;
+  const score = (a) => `<div class="m-score">${tete("nain")}${a} – 2${tete("parrain")}</div>`;
+  $("#feuille").close();
+  m.innerHTML = `<div class="m-match"><button class="m-rond m-quitter" data-quitter aria-label="Quitter">${IC.retour}</button><small>La lucarne</small><h1>Dernière action</h1>${score(2)}<button class="m-btn m-jaune" data-but>Marquer le but</button></div>`;
   $("[data-but]", m).focus();
   $("[data-but]", m).onclick = async () => {
-    const z = $(".match", m); $("[data-but]", z).disabled = true;
-    z.insertAdjacentHTML("beforeend", '<img class="ballon-vole" src="objets/ballon.svg" alt="">'); await attendre(700);
-    const deja = e.servi;
-    z.innerHTML = `<h1>Victoire !</h1>${score(3)}${ticket({ fait: deja, muet: true })}<button class="bouton" data-suite ${deja ? "" : "disabled"}>${deja ? "Continuer" : "Voir ma figurine"}</button>`;
-    if (!deja) { await attendre(1100); $(".ticket", z).outerHTML = ticket({ fait: true, tombe: true }).replace('class="ticket', 'style="animation:none" class="ticket'); await attendre(350); $("[data-suite]", z).disabled = false; }
+    const z = $(".m-match", m); $("[data-but]", z).disabled = true;
+    z.insertAdjacentHTML("beforeend", `<span class="m-vole">${ballon(false)}</span>`); await attendre(700);
+    z.innerHTML = `<small>La lucarne · Fin du match</small><h1>Victoire !</h1>${score(3)}<div class="m-resultat">${vignette(DEFIS[2])}<span><b>Marquer 3 buts</b><small>${deja ? "Déjà récompensé" : "Défi terminé"}</small></span><strong>${deja ? "3/3" : "+50 XP"}</strong></div><button class="m-btn m-jaune" data-suite>${deja ? "Continuer" : "Voir mes récompenses"}</button>`;
     $("[data-suite]", z).focus();
-    $("[data-suite]", z).onclick = () => { if (deja) { m.innerHTML = ""; aller("accueil"); } else fete(); };
+    $("[data-suite]", z).onclick = () => { m.innerHTML = ""; if (deja) return aller("defis"); aller("defis"); gain(); };
   };
 }
-async function fete() {
-  const m = $("#plein"), avant = { ...e, porte: { ...e.porte } };
-  Object.assign(e, { niveau: 10, xp: 10, palier: 550, solde: e.solde + 25, servi: true }); e.a.push("frime");
-  const apres = { ...e }; Object.assign(e, avant);
-  m.innerHTML = `<div class="fete">${scene(e.porte)}<div class="cri"><h1>Servi !</h1><p></p></div><div class="gain-solde">${solde()}</div><div class="bas-fete"><div class="panneau">${niveau()}</div><div class="actions attend"><button class="bouton" data-pose>Garder la pose</button><button class="n-btn" data-sans>Plus tard</button></div></div></div>`;
-  const f = $(".fete", m); const montrer = (o) => { Object.assign(e, o); };
-  await attendre(600);
-  // 1. la barre se remplit, les Minax rejoignent la bourse
-  $(".ma-jauge", f).style.setProperty("--xp", "100%");
-  if (!reduit) for (let i = 0; i < 5; i++) {
-    const p = document.createElement("img"); p.src = "objets/minax.webp"; p.className = "piece-vole"; f.append(p);
-    const b = $(".n-solde", f).getBoundingClientRect(), x = f.clientWidth / 2 + (i - 2) * 26, y = f.clientHeight * 0.62;
-    p.animate([{ transform: `translate(${x}px,${y}px) scale(.3)` }, { transform: `translate(${x + (i - 2) * 24}px,${y - 90}px) scale(1.2)`, offset: 0.35 }, { transform: `translate(${b.left}px,${b.top}px) scale(.7)` }], { duration: 850, delay: i * 80, easing: "cubic-bezier(.4,0,.5,1)", fill: "both" }).onfinish = () => p.remove();
-  }
-  await attendre(950);
-  $(".n-solde", f).innerHTML = minax(apres.solde); $(".n-solde", f).classList.add("gagne");
-  await attendre(250);
-  // 2. le niveau passe, la figurine prend la pose
-  montrer(apres);
-  $(".scene", f).outerHTML = scene({ ...e.porte, pose: "frime" }); $(".corps", f).classList.add("saute");
-  $(".cri h1", f).textContent = "Niveau 10"; $(".cri p", f).textContent = "Nouvelle pose : La frime"; f.classList.add("pop");
-  $(".panneau", f).innerHTML = niveau();
-  if (!reduit) f.insertAdjacentHTML("beforeend", Array.from({ length: 60 }, (_, i) => `<i class="confetti" style="left:${(i * 37) % 100}%;background:${["#c62a1b", "#f5c742", "#1f7f7a", "#2d62b8", "#f08db0"][i % 5]};--d:${2 + (i % 7) * 0.25}s;--r:${(i % 11) * 0.07}s;--x:${((i * 53) % 120) - 60}px;--t:${(i * 97) % 900}deg"></i>`).join(""));
-  await attendre(700);
-  $(".actions", f).classList.add("la"); $("[data-pose]", f).focus();
-  // 3. la fête retourne à sa place : la colonne sur ordinateur, l'onglet Moi au téléphone
-  const fin = async (garder) => {
-    if (garder) e.porte.pose = "frime";
-    page = ordi() ? "accueil" : "moi"; history.pushState({ p: page }, ""); dessiner(); scrollTo(0, 0);
-    $$(".cri,.bas-fete,.gain-solde,.confetti", f).forEach((x) => x.remove());
-    if (ordi()) f.style.width = $("#place").offsetWidth + "px"; else { f.style.opacity = 0; }
-    await attendre(ordi() ? 620 : 400); m.innerHTML = "";
-    $$(".corps").forEach((c) => c.classList.add("saute"));
-  };
-  $("[data-pose]", f).onclick = () => fin(true); $("[data-sans]", f).onclick = () => fin(false);
+async function gain() {
+  const f = $("#feuille");
+  f.className = "m-feuille m-gain"; f.setAttribute("aria-label", "Tes récompenses");
+  f.innerHTML = `<div class="m-gain-scene">${scene()}</div><div class="m-gain-txt"><span class="m-sur">Commande terminée</span><h2>Niveau 9</h2><div class="m-gain-xp"><div class="m-ligne"><b>+50 XP</b><span>Niv. 10</span></div><div class="m-jauge"><i style="width:92%"></i></div></div><ul class="m-recus"></ul><div class="m-actions"></div></div>`;
+  f.showModal();
+  await attendre(500); $(".m-jauge i", f).style.width = "100%"; await attendre(750);
+  Object.assign(e, { niveau: 10, xp: 10, palier: 550, solde: e.solde + 25, fini: true, neuf: true }); e.a.push("frime");
+  if (!f.open) return aller("defis");
+  f.classList.add("pop"); $("h2", f).textContent = "Niveau 10 !"; $(".m-ligne span", f).textContent = "Niv. 11"; const j = $(".m-jauge i", f); j.style.transition = "none"; j.style.width = "2%";
+  $(".m-gain-scene", f).innerHTML = scene({ ...e.porte, Figurine: "nain", Pose: "frime" });
+  $(".m-recus", f).innerHTML = `<li>${vignette(objet("frime"))}<span><b>La frime</b><small>Nouvelle pose</small></span></li><li><span class="m-vignette" style="--teinte:#f8e5aa">${piece}</span><span><b>+25 Minax</b><small>Tu en as ${e.solde}</small></span></li><li><span class="m-vignette" style="--teinte:#d6c5ed">${tete("nain")}</span><span><b>${titre()}</b><small>Nouveau titre</small></span></li>`;
+  if (!reduit) f.insertAdjacentHTML("beforeend", Array.from({ length: 36 }, (_, i) => `<i class="m-confetti" style="left:${(i * 37) % 100}%;background:${["#c62a1b", "#f5c742", "#1f7f7a", "#2d62b8", "#f08db0"][i % 5]};--d:${1.8 + (i % 7) * 0.22}s;--r:${(i % 11) * 0.06}s;--t:${(i * 97) % 900}deg"></i>`).join(""));
+  await attendre(450);
+  $(".m-actions", f).innerHTML = '<button class="m-btn m-rouge" data-pose>Équiper la pose</button><button class="m-btn m-gris" data-fermer>Plus tard</button>'; $("[data-pose]", f).focus();
+  menu();
 }
 
-// --- Messages et feuilles ---
-let minuteur;
-function dire(t) { const n = $("#msg"); n.textContent = t; n.hidden = false; clearTimeout(minuteur); minuteur = setTimeout(() => (n.hidden = true), 2400); }
-function feuille(html) { const d = $("#feuille"); d.innerHTML = html; if (!d.open) d.showModal(); }
-const entete = (t) => `<header><h2>${t}</h2><button class="rond" data-fermer aria-label="Fermer">${IC.fermer}</button></header>`;
-function reglages() {
-  const nuit = document.documentElement.dataset.theme === "sombre";
-  feuille(`${entete("Réglages")}<ul class="lignes"><li><button data-nuit>Apparence<small>${nuit ? "Sombre" : "Claire"}</small></button></li><li><button data-auto>Les jeux tournent tout seuls<small>${auto ? "Oui" : "Non"}</small></button></li><li><button data-visiteur>Maquette : voir le site<small>${visiteur ? "Sans compte" : "Avec un compte"}</small></button></li><li><button data-zero>Maquette : recommencer</button></li></ul>`);
+// --- Les feuilles : au téléphone, un objet s'essaie en grand, au pouce ---
+function feuille(html, nom, c = "") { const f = $("#feuille"); f.className = `m-feuille ${c}`; f.setAttribute("aria-label", nom); f.innerHTML = `<button class="m-rond m-fermer" data-fermer aria-label="Fermer">${IC.fermer}</button>${html}`; if (!f.open) f.showModal(); }
+const essayer = () => feuille(`<div class="m-gain-scene">${scene(porte())}</div><div class="m-gain-txt m-achat">${achat(objet(essai))}</div>`, objet(essai).nom, "m-essayage");
+let fin; const dire = (t) => { const s = $("#msg"); s.textContent = t; s.hidden = false; clearTimeout(fin); fin = setTimeout(() => (s.hidden = true), 2200); };
+const rester = () => { const y = scrollY; dessiner(); scrollTo(0, y); };
+function porter(o) {
+  const mis = e.porte[o.rayon] !== o.id; if (mis) e.porte[o.rayon] = o.id; else delete e.porte[o.rayon];
+  $("#feuille").close(); essai = survol = null; rester(); $(".m-modele")?.classList.add("saute"); if (!$(".m-heros")) dire(mis ? `Équipé : ${o.nom}` : `Retiré : ${o.nom}`);
 }
-const theme = (n) => { if (n) document.documentElement.dataset.theme = "sombre"; else delete document.documentElement.dataset.theme; };
-function recommencer() { e = neuf(); essai = survol = null; rayon = ""; $("#plein").innerHTML = ""; $("#feuille").close(); aller("accueil", false); }
-
-function porter(l) { e.porte[l.place] = e.porte[l.place] === l.id ? null : l.id; }
-function essayer(id) {
-  const y = scrollY; essai = essai === id ? null : id; survol = null; $("#page").innerHTML = PAGES.bazar(); place(); scrollTo(0, y); $(`[data-lot="${id}"]`)?.focus({ preventScroll: true });
-}
-const sauter = () => $$(".corps").forEach((c) => { c.classList.remove("saute"); void c.offsetWidth; c.classList.add("saute"); });
 
 document.addEventListener("click", (v) => {
-  const b = v.target.closest("button,a"); if (!b) return;
+  const b = v.target.closest("button,a"); if (!b) { if (v.target === $("#feuille") && !$(".m-gain")) $("#feuille").close(); return; }
   if (b.tagName === "A") v.preventDefault();
   const d = b.dataset;
-  if ("fig" in d) { b.classList.remove("saute"); void b.offsetWidth; b.classList.add("saute"); return; }
-  if (d.va) return aller(d.va);
-  if (d.dit) return dire(d.dit);
-  if (d.rayon !== undefined) { rayon = d.rayon; essai = null; return dessiner(); }
-  if (d.lot) return essayer(d.lot);
-  if ("acheter" in d) { const l = lot(essai); if (!l || e.a.includes(l.id) || e.solde < l.prix) return; e.solde -= l.prix; e.a.push(l.id); porter(l); essai = null; dessiner(); sauter(); $$(".n-solde").forEach((x) => x.classList.add("gagne")); return dire(`${l.nom} : c’est à toi`); }
-  if ("porter" in d) { porter(lot(essai)); essai = null; dessiner(); return sauter(); }
-  if ("inviter" in d) return feuille(`${entete("Inviter")}<p>La feuille d’invitation du site, inchangée.</p>`);
-  if ("reglages" in d) return reglages();
-  if ("fermer" in d) return $("#feuille").close();
+  if (b.onclick) return;
   if ("quitter" in d) return ($("#plein").innerHTML = "");
-  if ("nuit" in d) { theme(document.documentElement.dataset.theme !== "sombre"); return reglages(); }
-  if ("auto" in d) { auto = !auto; return reglages(); }
-  if ("visiteur" in d) { visiteur = !visiteur; $("#feuille").close(); return dessiner(); }
-  if ("zero" in d) return recommencer();
-  const lien = { "/": "accueil", "/jungles": "jungles", "/jeux": "jeux", "/jeux/lucarne": "match" }[b.getAttribute("href")];
-  if (lien) return aller(lien);
-  if (b.closest("#page")) dire("Cet écran existe déjà sur le site, il ne change pas");
+  if ("fermer" in d) { $("#feuille").close(); return; }
+  if ("pose" in d) { e.neuf = true; return porter(objet("frime")); }
+  if ("acheter" in d) { const o = objet(essai); if (e.a.includes(o.id) || e.solde < o.prix) return; e.solde -= o.prix; e.a.push(o.id); return porter(o); }
+  if ("porter" in d) return porter(objet(essai));
+  if (d.objet) {
+    if (d.aller) aller(d.aller);
+    if (page === "profil" || page === "defis") return;
+    essai = essai === d.objet && ordi() ? null : d.objet; survol = null; rester(); if (!ordi()) essayer(); else $(`.m-etal [data-objet="${d.objet}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  if ("rayon" in d) { rayon = d.rayon; return rester(); }
+  if ("compte" in d) return feuille(`<div class="m-gain-txt"><h2>Mes Minax</h2><ul class="m-recus">${[["Solde de départ", "+120"], ["Première partie", "+5"], ...(e.fini ? [["Commande du jour", "+25"]] : []), ...OBJETS.filter((o) => o.prix && e.a.includes(o.id)).map((o) => [o.nom, "−" + o.prix])].reverse().map(([n, x]) => `<li><b>${n}</b>${minax(x)}</li>`).join("")}</ul></div>`, "Mes Minax");
+  if ("inviter" in d) return feuille('<div class="m-gain-txt"><h2>Inviter</h2><p>Le lien d’invitation du site s’ouvre ici.</p></div>', "Inviter");
+  if ("reglages" in d) { feuille(`<div class="m-gain-txt"><h2>Réglages</h2><label class="m-option">Défilement des jeux<input type="checkbox" ${auto ? "checked" : ""}></label></div>`, "Réglages"); $("#feuille input").onchange = (x) => (auto = x.target.checked); return; }
+  if (d.dit) return dire(d.dit);
+  if (d.va) return aller(d.va);
+  const h = b.getAttribute("href"); if (!h) return;
+  if (h === "/jeux/lucarne") return match(); if (h === "/jeux") return aller("jeux"); if (h.startsWith("/jungles?")) return dire("Les questions des Jungles, déjà sur le site");
+  dire("Déjà sur le site, hors de cette maquette");
 });
 document.addEventListener("submit", (v) => v.preventDefault());
-// Ordinateur : survoler un objet l'essaie tout de suite sur la figurine
-const survoler = (id) => { if (page !== "bazar" || !ordi() || id === survol) return; survol = id; place(); };
-document.addEventListener("pointerover", (v) => { if (v.pointerType === "mouse") survoler(v.target.closest("[data-lot]")?.dataset.lot ?? (v.target.closest("#page") ? null : survol)); });
+document.addEventListener("pointerover", (v) => {
+  if (v.pointerType !== "mouse" || !ordi()) return;
+  const id = v.target.closest?.(".m-etal [data-objet]")?.dataset.objet ?? null;
+  if (id !== survol && (page === "bazar" || page === "collection")) { survol = id; rhabiller(); }
+});
+$("#feuille").addEventListener("close", () => { if (page === "defis" && e.neuf) dessiner(); if (!ordi() && essai) { essai = null; rester(); } });
 addEventListener("popstate", (v) => { $("#plein").innerHTML = ""; aller(v.state?.p ?? "accueil", false); });
-let large = ordi(); addEventListener("resize", () => { if (ordi() !== large) { large = ordi(); dessiner(); } });
-addEventListener("message", (v) => { if (v.source !== parent) return; const o = v.data ?? {}; if (o.nuit !== undefined) theme(o.nuit); if (o.visiteur !== undefined) { visiteur = o.visiteur; $("#plein").innerHTML = ""; dessiner(); } if (o.zero) recommencer(); });
-aller("accueil", false);
+let large = ordi(); addEventListener("resize", () => { if (ordi() !== large) { large = ordi(); $("#feuille").close(); dessiner(); } });
+addEventListener("message", (v) => { if (v.source === parent && v.data?.zero) { e = neuf(); $("#plein").innerHTML = ""; rayon = ""; aller("accueil", false); } });
+dessiner();
 }

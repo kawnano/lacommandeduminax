@@ -1,7 +1,7 @@
-# python3 finir.py travail/<image>.png … : enlève le grain, recadre et range les images dans ../maquette (OpenCV et Pillow).
+# python3 finir.py travail/<image>.png … : enlève le grain et range les figurines dans ../maquette/figurine (OpenCV et Pillow).
 import cv2,sys,glob,os,numpy as np
 from PIL import Image
-M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../maquette/')
+M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../maquette/figurine/')
 def lire(f):
     a=cv2.imread(f,cv2.IMREAD_UNCHANGED); bgr,al=a[...,:3],a[...,3]
     k=(al>40).astype(np.float32); c=bgr.astype(np.float32)*k[...,None]; fond=bgr.astype(np.float32).copy(); reste=k<.5; q=k.copy()
@@ -16,13 +16,4 @@ def lire(f):
     return Image.fromarray(np.dstack([d[...,::-1],al]))
 H=6
 for o in sys.argv[1:]:
-    n=os.path.basename(o)[:-4]; im=lire(o)
-    if n[0]=='n' and n[1] in '01b':
-        nom={'n0':'nu','n1':'frime','nb':'neutre'}[n[:2]]+('' if n[:2]=='nb' else '-'+n[3:].replace('nu','rien'))
-        im.resize((480,640),Image.LANCZOS).save(M+f'figurine/{nom}.webp',quality=84,method=6)
-    else:
-        im=im.crop(im.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox()); c=max(im.size)
-        if n in('canard','cactus'): s=im; s.thumbnail((256,256),Image.LANCZOS)
-        else:
-            s=Image.new('RGBA',(c,c)); s.paste(im,((c-im.width)//2,(c-im.height)//2)); s=s.resize((224,224),Image.LANCZOS)
-        s.save(M+f"objets/{n.replace('s-','')}.webp",quality=86,method=6)
+    lire(o).resize((480,640),Image.LANCZOS).save(M+os.path.basename(o)[:-4]+'.webp',quality=86,method=6)

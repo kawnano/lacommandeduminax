@@ -11,4 +11,4 @@ Proposition : `docs/design/navigation/progression.md`. Questions : `docs/decisio
 
 Fichiers : `docs/design/navigation/`. Aucun fichier du site avant la validation du PO.
 
-Fini quand : le PO a validé la maquette et répondu aux trois questions ; les décisions sont écrites et la construction est découpée en tâches.
+Fini quand : le PO a validé la maquette et répondu aux questions ; les décisions sont écrites et la construction est découpée en tâches.

@@ -11,10 +11,10 @@ pages = "".join(f'<template id="p-{p.stem}">{p.read_text()}</template>\n' for p 
 textes = [pages]
 for n in ["index.html", "site.css", "app.css", "app.js"]:
     shutil.copy(ici / n, sortie / n); textes.append((ici / n).read_text())
-for d in ["objets", "figurine"]:
+for d in ["objets", "figurine", "icones"]:
     shutil.copytree(ici / d, sortie / d, dirs_exist_ok=True)
 voulus = set(re.findall(r"(?:partage|bande|polices|decor|jeux|awards)/[\w./-]+\.(?:webp|woff2|png|jpg|svg)", "\n".join(textes)))
-voulus |= {f"bande/portraits/{p}-128.webp" for p in ("base", "nain")} | {f"bande/entiere/{p}.webp" for p in ("chat", "gobelin")}
+voulus |= {"bande/portraits/nain-128.webp"} | {f"bande/entiere/{p}.webp" for p in ("chat", "gobelin", "nain", "ours", "fee")} | {f"bande/tetes/{p}.webp" for p in ("nain", "parrain", "chat", "gobelin")}
 for v in sorted(voulus):
     if (public / v).exists():
         (sortie / v).parent.mkdir(parents=True, exist_ok=True); shutil.copy(public / v, sortie / v)

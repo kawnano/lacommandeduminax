@@ -8,6 +8,7 @@ validée par le PO: non
 
 Maquette et raisons : `docs/design/navigation/progression.md`.
 
-1. **Structure.** La version de Codex ajoutait Défis et Bazar au menu ; la décision du 18/12 fixe trois onglets. Recommandation : garder les trois onglets et faire vivre la progression avec la figurine (colonne sur ordinateur, « Moi » sur téléphone).
-2. **Rythme de la commande.** Tous les jours (maquette) ou toutes les semaines. Recommandation : toutes les semaines, pour ne pas punir ceux qui ne passent pas chaque jour.
-3. **Ce que vend le Bazar.** L'atelier offre déjà lunettes, coiffures et habits. Recommandation : le Bazar ne vend que ce que l'atelier n'a pas, et rien ne donne d'avantage dans les jeux.
+1. **Cinq entrées.** La décision du 18/12 fixe trois onglets. La maquette suit l'exploration de Codex et ajoute Défis et Bazar. Recommandation : cinq avec un compte, trois sans compte.
+2. **Le mot « Défis ».** Il sert déjà aux défis entre joueurs. Recommandation : le garder dans le menu et renommer les invitations entre joueurs au moment de construire.
+3. **Rythme de la commande.** Tous les jours (maquette) ou toutes les semaines.
+4. **Lunettes.** L'atelier en offre déjà. Recommandation : le Bazar ne vend que des modèles que l'atelier n'a pas, sans avantage dans les jeux.
