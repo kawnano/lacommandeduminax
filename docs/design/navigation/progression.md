@@ -36,4 +36,4 @@ Maquette cliquable : https://claude.ai/artifact/717hV9uwX7mRasDGWeWdpj. Sources 
 ## Vérifié
 Parcours complet à 320, 390 (664 et 844 de haut), 820, 1100, 1280 et 1440 px, en clair et en sombre pour 390 et 1440 : aucun débordement, aucune erreur. Clavier, retour arrière et mouvements réduits vérifiés dans Chromium. Safari non vérifié.
 
-Les objets et accessoires 3D se recalculent avec `objets-3d/` (`modeles.cjs`, `rendre.cjs`, `finir.py`).
+Les objets et accessoires 3D se recalculent avec `objets-3d/` (`modeles.mjs`, `rendre.mjs`, `finir.py`).

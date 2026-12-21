@@ -1,6 +1,6 @@
 // Objets du comptoir, accessoires et pose « La frime » de la maquette « Navigation et progression ».
-// node modeles.cjs [fin] : écrit les listes de rendu dans travail/ (essais rapides sans « fin »).
-const fs=require('fs'),path=require('path');const F=path.join(__dirname,'../../comptoir/figurines'),T=path.join(__dirname,'travail');fs.mkdirSync(T,{recursive:true});const nain=fs.readFileSync(F+'/nain.glsl','utf8');
+// node modeles.mjs [fin] : écrit les listes de rendu dans travail/ (essais rapides sans « fin »).
+import fs from 'node:fs';import path from 'node:path';const ICI=import.meta.dirname,F=path.join(ICI,'../../comptoir/figurines'),T=path.join(ICI,'travail');fs.mkdirSync(T,{recursive:true});const nain=fs.readFileSync(F+'/nain.glsl','utf8');
 const STAR=`float st(vec2 p,float r,float rf){const vec2 k1=vec2(.809016994,-.587785252),k2=vec2(-.809016994,-.587785252);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;vec2 ba=rf*vec2(.587785252,.809016994)-vec2(0,1);float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}
 float cyl(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.xz)-r,abs(p.y)-h)+e;return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}
 `;
@@ -39,7 +39,7 @@ const O={
  vec3 a=vec3(abs(p.x),p.y,abs(p.z)-.1);float d=min(box(a-vec3(.24,0,0),vec3(.062,.25,.045),.02),max(abs(dot(a.xy-vec2(0,-.02),normalize(vec2(-.27,.2)))-.0)-.06,max(max(a.x-.26,abs(a.z)-.045),abs(a.y-.09)-.16))*.8);U(h,d,3);h.d*=1.15;return h;}
  vec3 mat(int m,vec3 p,out float g){g=.95;if(m==1)return vec3(.84,.37,.025);if(m==2)return vec3(.92,.44,.04);return vec3(.4,.11,.01);}`,
  ticket:`H map(vec3 p){H h=H(1e3,0);p=(p-vec3(0,1.15,0))/1.1;p.xy=rot(.1)*p.xy;p.z+=.28*p.y*p.y-.1*p.y;float z=.045*abs(fract(p.x*6.2+.5)-.5)*2.;vec2 e=vec2(abs(p.x)-.42,abs(p.y)-.58+z);U(h,(max(max(e.x,e.y),abs(p.z)-.018)-.012)*.7,1);h.d*=1.1;return h;}
- vec3 mat(int m,vec3 p,out float g){g=.4;p=(p-vec3(0,1.15,0))/1.1;p.xy=rot(.1)*p.xy;vec3 b=vec3(.9,.88,.82);if(p.z<0.&&false)return b;if(p.y>.27&&p.y<.42&&abs(p.x)<.3)return vec3(.74,.055,.03);
+ vec3 mat(int m,vec3 p,out float g){g=.4;p=(p-vec3(0,1.15,0))/1.1;p.xy=rot(.1)*p.xy;vec3 b=vec3(.9,.88,.82);if(p.y>.27&&p.y<.42&&abs(p.x)<.3)return vec3(.74,.055,.03);
  for(int i=0;i<3;i++){float y=.13-.2*float(i);if(abs(p.y-y)<.032&&p.x>-.08&&p.x<.31)return vec3(.2,.23,.26);vec2 c=p.xy-vec2(-.24,y);float k=min(length(c-vec2(-.06,0.)-vec2(.05,-.05)*clamp(dot(c-vec2(-.06,0.),vec2(.05,-.05))/.005,0.,1.)),length(c-vec2(-.01,-.05)-vec2(.09,.12)*clamp(dot(c-vec2(-.01,-.05),vec2(.09,.12))/.0225,0.,1.)));if(k<.026)return vec3(.04,.36,.16);}return b;}`,
  canard:`H map(vec3 p){H h=H(1e3,0);p/=1.25;vec3 q=vec3(abs(p.x),p.yz);float b=ell(p-vec3(0,.3,-.02),vec3(.37,.27,.44));b=smin(b,rc(p,vec3(0,.42,-.36),vec3(0,.56,-.5),.12,.05),.12);b=smax(b,.04-p.y,.05);b=smin(b,length(p-vec3(0,.76,.17))-.265,.1);b=smin(b,ell(p-vec3(0,1.03,.08),vec3(.05,.07,.09)),.06);U(h,b,1);
  U(h,smin(ell(q-vec3(.35,.34,-.05),vec3(.07,.13,.23)),ell(q-vec3(.37,.4,-.24),vec3(.05,.07,.12)),.08),1);
@@ -52,7 +52,7 @@ const O={
  vec3 f=p-vec3(.05,1.4,.05);for(int i=0;i<6;i++){float a=float(i)*1.047;U(h,ell(f-vec3(cos(a)*.08,.0,sin(a)*.08),vec3(.065,.045,.065)),4);}U(h,length(f-vec3(0,.035,0))-.05,5);
  yeux(h,p,.075,.98,.19,.62,6,7);{vec2 s=p.xy-vec2(0,.9);U(h,max(max(abs(length(s)-.05)-.01,s.y+.01),abs(p.z-.2)-.02),6);}h.d*=1.15;return h;}
  vec3 mat(int m,vec3 p,out float g){g=.6;if(m==1){return vec3(.05,.33,.14);}if(m==2){g=.5;return vec3(.62,.2,.09);}if(m==3){g=.1;return vec3(.09,.05,.03);}if(m==4)return vec3(.85,.2,.36);if(m==5)return vec3(.92,.6,.07);g=1.;if(m==7)return vec3(.95);return vec3(.008);}`};
-const mode=process.argv[2],out=[[],[],[]];const N=mode==='fin';
+const mode=process.argv[2];const N=mode==='fin';
 const ic=(nom,src,o={})=>({nom,src,w:N?384:200,h:N?384:200,n:N?90:14,angle:.3,zoom:4.4,vue:[1.1,7.5,1.15],sol:false,out:`${T}/${nom}${N?'':'-t'}.png`,...o});
 const son=fs.readFileSync(F+'/sonnette.glsl','utf8');
 const A=[ic('sonnette',son,{vue:[2.6,7.5,.62],zoom:3.5}),ic('trophee',O.trophee,{zoom:3.75,angle:.25}),ic('manette',O.manette,{angle:.25,zoom:4.6}),ic('minax',O.minax,{angle:.5,zoom:4.7}),ic('ticket',O.ticket,{angle:.45,zoom:4.6}),
