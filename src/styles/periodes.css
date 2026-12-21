@@ -163,9 +163,3 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   content:"";position:absolute;inset:auto 0 auto 0;top:calc(var(--haut-plateau) - 100px);height:112px;pointer-events:none;
   background:var(--sapin) left 4% bottom/auto 96px no-repeat,var(--cadeaux) right 4% bottom 4px/auto 40px no-repeat
 }
-/* Accueil, à côté du titre « Jeux » : le bonhomme de neige et des cadeaux, avant les points du carrousel. */
-:root[data-periode=noel] .rangee-jeux-tete h2{position:relative;margin-right:66px}
-:root[data-periode=noel] .rangee-jeux-tete h2::after{
-  content:"";position:absolute;left:calc(100% + var(--e2));bottom:-4px;width:62px;height:46px;pointer-events:none;
-  background:var(--bonhomme) left bottom/auto 46px no-repeat,var(--cadeaux) right bottom/auto 22px no-repeat
-}

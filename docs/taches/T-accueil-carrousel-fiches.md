@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer et dev-front), reprise possible par Codex
-statut: construit (21/12) : carrousel et accueil (PR 92), fiches des 8 jeux (PR suivante)
+statut: construit (21/12) : carrousel et accueil (PR 92), fiches des 8 jeux (PR 94), accueil simplifié pour la préproduction
 dépend de: demande du PO le 21/12 (docs/decisions/validees/2026-12-21-carrousel-en-cercle-et-jungles-en-avant.md)
 branche: claude/project-thread-jnkpq5
 ---
@@ -9,13 +9,14 @@ branche: claude/project-thread-jnkpq5
 ## 1. Carrousel en cercle (fait)
 - Code : `src/components/jeux/Carrousel.tsx` (tout le comportement), utilisé par `RangeeJeux` dans `src/components/jeux/CarteJeu.tsx`.
 - Principe : une position `pos` qui ne fait que monter ou descendre ; le décalage de chaque affiche sur le cercle = `decalage(i, pos, n)`, entre -n/2 et n/2. `place(o)` donne la place : au milieu net, à ±1 plus petite (0,8), tournée de 16°, floue (3 px) et assombrie, à ±2 cachée derrière (jamais hors de l'écran, sinon le test « pas de défilement de côté » échoue).
-- Gestes : glisser (souris ou doigt, `touch-action: pan-y` pour garder le défilement vertical), flèches du clavier, boutons « Jeu précédent / suivant » (ordinateur), toucher une voisine = elle vient au milieu sans s'ouvrir. Un clic juste après un glissé n'ouvre rien (`vientDeGlisser`). Le focus clavier (Tab) fait tourner aussi, mais pas le focus donné par un clic (`:focus-visible`), sinon la voisine s'ouvrait.
+- Gestes : glisser (souris ou doigt, `touch-action: pan-y` pour garder le défilement vertical), flèches du clavier, toucher une voisine = elle vient au milieu sans s'ouvrir. Un clic juste après un glissé n'ouvre rien (`vientDeGlisser`). Le focus clavier (Tab) fait tourner aussi, mais pas le focus donné par un clic (`:focus-visible`), sinon la voisine s'ouvrait.
 - Avance seule toutes les 3,2 s ; pause au survol, au toucher, au focus, hors écran, onglet caché ; jamais seule en « mouvements réduits ».
-- Styles : `src/styles/accueil.css`, bloc « Le carrousel des affiches ». `--l` = largeur de l'affiche du milieu (10,25 rem au téléphone, 15 rem tablette, `min(19rem, 50cqi)` dans la colonne de droite sur ordinateur). Le décalage des voisines (72 % de `--l`) est la constante `PAS` du composant.
+- « Tout voir » est une affiche du cercle, à gauche du premier jeu. Encore à gauche, Inviter. Le menu Jeux reste direct. Le titre de région reste accessible aux lecteurs d’écran.
+- Styles dans `src/styles/accueil.css`. Le décalage des voisines (72 % de la largeur de l’affiche) reste la constante `PAS`.
 
 ## 2. The Jungles en avant (fait)
-- `src/styles/accueil.css` : téléphone (bloc `max-width:47.99rem`) titre 2,5 rem et figurine sur 31 % ; ordinateur (bloc `min-width:64rem`) colonnes 1,3 / 1, titre sur toute la largeur de l'affiche, figurine à droite aussi grande que l'écran le permet (`max-width: clamp(10rem, (100dvh - 30rem) * .75, 100%)`).
-- Le téléphone tient au pixel près (iPhone 14 : 390 x 664 utiles, menu du bas à 597 px) : toute ligne ajoutée sur l'accueil fera défiler. Le test `membre : l'accueil…` de `tests/navigateur/accueil.spec.ts` le vérifie.
+- Sur ordinateur les étapes sont à gauche de la figurine et le carrousel est centré à droite. Sur téléphone le titre occupe la largeur et le bouton partage sa ligne avec la progression.
+- Vérifier à 390 × 664 que le bas des affiches reste au-dessus du menu.
 
 ## 3. Fiche de chaque jeu (fait)
 - Ce que c'est : dans « Comment jouer », une fiche qui se lit en 5 secondes : **le but** (une grande vignette et une ligne), **3 ou 4 étapes** (une vignette dessinée numérotée et quelques mots chacune), **à combien on joue**. Les commandes au clavier restent dessous sur ordinateur seulement (`<Gestes clavierSeulement>`), puisque la fiche montre déjà les gestes au doigt.

@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { imageBande } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
-import { Icone } from "@/components/ui/Icone";
 import { Carrousel } from "./Carrousel";
 import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
@@ -207,27 +206,26 @@ export function CarteJeu({ carte, taille, tot = false }: { carte: Carte; taille:
   );
 }
 
-/**
- * Le carrousel de l'accueil : le titre « Jeux », « Tout voir », puis les affiches qui tournent en cercle, une au milieu (le PO, 21/12).
- * `avant` : une carte de plus à la fin (Inviter), donc à gauche de la première.
- */
+/** À gauche du premier jeu, la grille complète. Inviter reste accessible juste avant. */
 export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.ReactNode }) {
   return (
-    <section className="rangee-jeux" aria-labelledby="rangee-jeux-titre">
-      <Carrousel
-        titre={<h2 id="rangee-jeux-titre">Jeux</h2>}
-        fin={
-          <Link href="/jeux" className="rangee-jeux-tout">
-            Tout voir
-            <Icone nom="droite" />
-          </Link>
-        }
-      >
-        {/* Visibles dès l'arrivée : celle du milieu et sa voisine de droite (à gauche, Inviter ou la dernière). */}
+    <section className="rangee-jeux" aria-label="Jeux">
+      <Carrousel>
         {cartes.map((c, i) => (
-          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2 || (!avant && i === cartes.length - 1)} />
+          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} />
         ))}
         {avant}
+        <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
+          <span className="cj-mosaique" aria-hidden="true">
+            {["chat", "gobelin", "ours", "nain"].map((f) => (
+              <Tete key={f} f={f} ch="eager" />
+            ))}
+          </span>
+          <span className="cj-bas">
+            <b className="carte-jeu-nom">Tout voir</b>
+            <span className="carte-jeu-accroche">Les {cartes.length} jeux</span>
+          </span>
+        </Link>
       </Carrousel>
     </section>
   );
