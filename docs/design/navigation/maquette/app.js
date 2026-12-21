@@ -53,7 +53,7 @@ const DEFIS = [
   { nom: "Marquer 3 buts", court: "3 buts", detail: "La lucarne", xp: 50, teinte: "#b3deca", dessin: ballon(false) },
 ];
 
-let e, page, essai, survol = null, rayon = "", auto = true, deplie = false, place = "Figurine", onglet = "tenue", compte = true, garde = false, tourne; // compte : avec ou sans ; garde : un visiteur a des gains à garder
+let e, page, essai, survol = null, rayon = "", auto = true, deplie = false, place = "Figurine", vue = "", compte = true, garde = false, tourne; // compte : avec ou sans ; garde : un visiteur a des gains à garder
 const neuf = () => ({ niveau: 9, xp: 460, palier: 500, solde: 125, fini: false, a: [...FIGURINES], porte: { Figurine: "f-nain" }, neuf: null });
 e = neuf(); page = "accueil"; essai = null;
 const titre = () => (e.niveau > 9 ? "Le pilier du comptoir" : "L’habitué");
@@ -90,13 +90,17 @@ function heros() {
   return `<section class="m-heros" aria-label="Ma figurine"><span class="m-niv">Niv. ${e.niveau}</span>${pastille}${scene(ordi() ? porte() : e.porte)}${o ? `<div class="m-info m-achat">${achat(o)}<button class="m-rond" data-objet="${o.id}" aria-label="Reposer">${IC.fermer}</button></div>`
     : identite()}</section>`;
 }
-// Le profil : la même scène, avec ce que l'on porte autour. Toucher un emplacement ouvre son rayon.
-function vitrine() {
-  const p = porte();
-  const emplacement = ([id, nom]) => { const o = objet(p[id]); return `<button class="m-place" data-place="${id}" aria-pressed="${place === id}" aria-label="${nom} : ${o?.nom ?? "rien"}"><span ${o ? `style="--teinte:${o.teinte}"` : "data-vide"}>${o ? o.dessin : IC.plus}</span><small>${nom}</small></button>`; };
-  return `<section class="m-heros m-vitrine" aria-label="Ma figurine">${scene(p)}<div class="m-places">${TENUE.slice(0, 2).map(emplacement).join("")}</div><div class="m-places m-a-droite">${TENUE.slice(2).map(emplacement).join("")}</div>
-    <div class="m-info"><button class="m-nom" data-nom aria-label="Changer mon nom ou mon titre"><h1>Momo</h1>${IC.crayon}</button><div class="m-ligne"><span>${titre()}</span><b class="m-niv">Niv. ${e.niveau}</b></div>${jauge()}<small>${e.xp} / ${e.palier} XP · ${e.niveau === 9 ? "La frime" : "30 Minax"} au niveau ${e.niveau + 1}</small></div></section>`;
+// Le profil est une loge : la figurine et le nom, rien d'autre. Chaque porte ouvre un seul sujet, à la même place, sans quitter la figurine.
+const VUES = { tenue: "Ma tenue", niveaux: "Mes niveaux", exploits: "Mes exploits", souvenirs: "Mes souvenirs" };
+const cadeau = () => NIVEAUX.find((n) => n.n === e.niveau + 1);
+function presentation() {
+  const c = cadeau(), porteVers = (v, t, art) => `<button class="m-porte ${v === "tenue" ? "m-rouge" : ""}" data-vue="${v}"><span>${art}</span><b>${t}</b></button>`;
+  return `<div class="m-identite"><button class="m-nom" data-nom aria-label="Changer mon nom ou mon titre"><h1>Momo</h1>${IC.crayon}</button><p>${titre()}</p>
+    <button class="m-palier" data-vue="niveaux" title="${c.nom}, au niveau ${c.n}" aria-label="Niveau ${e.niveau}. Plus que ${e.palier - e.xp} XP pour ${c.nom}. Voir mes niveaux"><span class="m-ligne"><b class="m-niv">Niv. ${e.niveau}</b><span>Plus que ${e.palier - e.xp} XP</span></span>${jauge()}<span class="m-etape" style="--teinte:${c.teinte}">${c.dessin}</span></button>
+    <div class="m-portes">${porteVers("tenue", "Ma tenue", objet("fumees").dessin)}${porteVers("exploits", "Exploits", ballon(true))}${porteVers("souvenirs", "Souvenirs", '<i class="m-mini"><i></i><i></i><i></i></i>')}</div></div>`;
 }
+const loge = () => `<section class="m-loge" ${vue ? "data-ouverte" : ""} aria-label="Mon profil"><div class="m-estrade">${scene(porte())}</div>${vue
+  ? `<div class="m-tiroir"><header><button class="m-rond" data-vue="" aria-label="Retour au profil">${IC.retour}</button><h1>${VUES[vue]}</h1>${vue === "tenue" ? `<span id="quoi">${nomRayon()}</span>` : ""}</header>${{ tenue, niveaux, exploits, souvenirs }[vue]()}</div>` : presentation()}</section>`;
 
 // --- La commande du jour vit sur l'accueil : tout ouverte sous les jeux sur ordinateur, repliée sur le prochain défi au téléphone ---
 const fait = `<span class="m-fait">${IC.coche}</span>`;
@@ -126,32 +130,30 @@ function ticket() {
   return `<section class="m-ticket" aria-label="La commande du jour" ${deplie ? "data-ouvert" : ""}><div class="m-suivant"><button data-deplier aria-expanded="${deplie}" aria-controls="reste">${quoi}<span><small>${o ? "3/3 · À ta portée" : `Commande du jour · ${e.fini ? 3 : 2}/3`}</small><b>${nom}</b></span>${IC.suite}</button>${agir}</div>
     <div class="m-reste" id="reste" ${deplie ? "" : "inert"}><div><ul>${DEFIS.map((d, i) => `<li>${vignette(d)}<span><b>${d.nom}</b><small>${d.detail} · +${d.xp} XP</small></span>${i < 2 || e.fini ? fait : points()}</li>`).join("")}</ul>${bonus()}</div></div></section>`;
 }
-// Le chemin entier sur ordinateur ; au téléphone, il part du niveau où l'on est.
-const cote = (n) => NIVEAUX.filter((x) => ordi() || x.n >= e.niveau).findIndex((x) => x.n === n);
-const niveaux = () => `<section class="m-bloc m-chemin"><h2>Mes niveaux</h2><ol style="--fait:${(cote(e.niveau) + e.xp / e.palier) / (NIVEAUX.filter((x) => ordi() || x.n >= e.niveau).length - 1)}">${NIVEAUX.filter((n) => ordi() || n.n >= e.niveau).map((n) => {
-  const etat = n.n <= e.niveau ? "pris" : n.n === e.niveau + 1 ? "ici" : "apres";
-  return `<li data-etat="${etat}"><span class="m-etape" style="--teinte:${n.teinte}">${n.dessin}${etat === "ici" ? "" : `<i>${etat === "pris" ? IC.coche : IC.cadenas}</i>`}</span><span><small>Niveau ${n.n}</small><b>${n.nom}</b>${etat === "ici" ? `<em>Plus que ${e.palier - e.xp} XP</em>` : ""}</span></li>`;
-}).join("")}</ol></section>`;
+// Le chemin part du niveau où l'on est : ce qui est passé n'aide pas à décider.
+const niveaux = () => `<ol class="m-chemin">${NIVEAUX.filter((n) => n.n >= e.niveau).map((n) => {
+  const etat = n.n === e.niveau ? "pris" : n.n === e.niveau + 1 ? "ici" : "apres";
+  return `<li data-etat="${etat}" style="--p:${(e.xp / e.palier) * 100}%"><span class="m-etape" style="--teinte:${n.teinte}">${n.dessin}${etat === "pris" ? `<i>${IC.coche}</i>` : ""}</span><span><small>Niveau ${n.n}</small><b>${n.nom}</b>${etat === "ici" ? `<em>Plus que ${e.palier - e.xp} XP</em>` : ""}</span></li>`;
+}).join("")}</ol>`;
 const cadran = '<svg viewBox="0 0 112 64" aria-hidden="true"><path d="M4 58a52 52 0 0 1 104 0z" fill="#3b0c16" stroke="#d6ad57" stroke-width="5"/><path d="M56 56 82 22" stroke="#f2d690" stroke-width="5" stroke-linecap="round"/><circle cx="56" cy="56" r="6" fill="#d6ad57"/></svg>';
-const EXPLOITS = () => [["Ballon d’or", "La lucarne", buts(), 100, "buts", "#b2dbc7", ballon(true)], ["Le grand patron", "Le contrat", 4, 10, "contrats remplis", "#b9c4dc", tete("parrain")], ["Tout en haut", "Dernier étage", 11, 15, "étages", "#e9c0c4", cadran]];
-const exploits = () => `<section class="m-bloc m-exploits"><h2>Mes exploits</h2><ul>${EXPLOITS().map(([nom, jeu, n, sur, quoi, teinte, dessin]) => `<li><span class="m-medaille" style="--p:${n / sur};--teinte:${teinte}"><span>${dessin}</span></span><span><b>${nom}</b><small>${n} / ${sur} ${quoi}</small><small class="m-jeu">${jeu}</small></span></li>`).join("")}</ul></section>`;
+const EXPLOITS = () => [["Ballon d’or", "La lucarne", buts(), 100, "buts", "#b2dbc7", ballon(true)], ["Le grand patron", "Le contrat", 4, 10, "contrats", "#b9c4dc", tete("parrain")], ["Tout en haut", "Dernier étage", 11, 15, "étages", "#e9c0c4", cadran]];
+const exploits = () => `<ul class="m-exploits">${EXPLOITS().map(([nom, jeu, n, sur, quoi, teinte, dessin]) => `<li><span class="m-medaille" style="--p:${n / sur};--teinte:${teinte}"><span>${dessin}</span></span><span><b>${nom}</b><small>${n} / ${sur} ${quoi}</small><small class="m-jeu">${jeu}</small></span></li>`).join("")}</ul>`;
 
-// --- Ma tenue : le rayon de l'emplacement choisi. Survoler essaie, toucher équipe. ---
+// --- Ma tenue : cinq emplacements, et le rayon de celui que l'on a choisi. Survoler essaie, toucher équipe. ---
 const nomRayon = () => { const o = objet(survol) ?? objet(e.porte[place]); return o ? o.nom : ""; };
 function tenue() {
   const l = OBJETS.filter((o) => o.rayon === place && (o.prix || e.a.includes(o.id))).sort((a, b) => e.a.includes(b.id) - e.a.includes(a.id)); // ce que l'on a, puis ce qui se gagne au Bazar
   const bout = place === "Figurine" ? '<li><button class="m-case m-bout" data-dit="L’atelier de la figurine, déjà sur le site"><span class="m-crayon">' + IC.crayon + "</span><b>Créer la mienne</b></button></li>"
     : place === "Pose" ? (e.a.includes("frime") ? "" : `<li><span class="m-case m-bout" data-ferme><span class="m-art" style="--teinte:#c5d6f8">${objet("frime").dessin}</span><b>${IC.cadenas}Niv. 10</b></span></li>`)
     : `<li><button class="m-case m-bout" data-va="bazar" data-vers="${place}">${icone("bazar")}<b>Au Bazar</b></button></li>`;
-  return `<section class="m-bloc m-tenue"><header><h2>${{ Figurine: "Ma figurine", Pose: "Ma pose", Lunettes: "Mes lunettes", Compagnon: "Mon compagnon", Aura: "Mon aura" }[place]}</h2><span id="quoi">${nomRayon()}</span></header>
-    <ul class="m-casier ${place === "Figurine" ? "" : "large"}">${l.map((o) => `<li><button class="m-case" data-objet="${o.id}" aria-pressed="${e.porte[o.rayon] === o.id}" aria-label="${o.nom}${e.a.includes(o.id) ? "" : `, ${o.prix} Minax`}" title="${o.nom}"><span class="m-art" style="--teinte:${o.teinte}">${o.dessin}</span>${e.porte[o.rayon] === o.id ? `<i>${IC.coche}</i>` : e.a.includes(o.id) ? "" : `<em>${minax(o.prix)}</em>`}</button></li>`).join("")}${bout}</ul></section>`;
+  const p = porte(), emplacement = ([id, nom]) => { const o = objet(p[id]); return `<button class="m-place" data-place="${id}" aria-pressed="${place === id}" aria-label="${nom} : ${o?.nom ?? "rien"}"><span ${o ? `style="--teinte:${o.teinte}"` : "data-vide"}>${o ? o.dessin : IC.plus}</span><small>${nom}</small></button>`; };
+  return `<div class="m-places" role="group" aria-label="Ce que je porte">${TENUE.map(emplacement).join("")}</div>
+    <ul class="m-casier ${place === "Figurine" ? "" : "large"}">${l.map((o) => `<li><button class="m-case" data-objet="${o.id}" aria-pressed="${e.porte[o.rayon] === o.id}" aria-label="${o.nom}${e.a.includes(o.id) ? "" : `, ${o.prix} Minax`}" title="${o.nom}"><span class="m-art" style="--teinte:${o.teinte}">${o.dessin}</span>${e.porte[o.rayon] === o.id ? `<i>${IC.coche}</i>` : e.a.includes(o.id) ? "" : `<em>${minax(o.prix)}</em>`}</button></li>`).join("")}${bout}</ul>`;
 }
-const souvenirs = () => `<section class="m-bloc m-souvenirs"><h2>Mes souvenirs</h2><ul>
-  <li><span class="m-affichette"><b>The Jungles</b><i>2026</i><small>Récap après la cérémonie</small></span></li>
+const souvenirs = () => `<ul class="m-souvenirs">
   <li><a class="m-ardoise" href="/tierlist/1"><span><b>S</b>${tete("gobelin")}</span><span><b>A</b>${tete("chat")}${tete("nain")}</span><span><b>B</b>${tete("ours")}</span><small>Qui arrive en retard</small></a></li>
-  <li><a class="m-ardoise m-creer" href="/tierlist/creer">${IC.plus}<small>Créer une Tierlist</small></a></li></ul></section>`;
-const ONGLETS = [["tenue", "Ma tenue"], ["niveaux", "Niveaux"], ["souvenirs", "Souvenirs"]];
-const onglets = () => `<div class="m-onglets" role="group" aria-label="Mon profil">${ONGLETS.map(([id, t]) => `<button data-onglet="${id}" aria-pressed="${onglet === id}">${t}</button>`).join("")}</div>`;
+  <li><span class="m-affichette"><b>The Jungles</b><i>2026</i><small>Récap après la cérémonie</small></span></li>
+  <li><a class="m-ardoise m-creer" href="/tierlist/creer">${IC.plus}<small>Créer une Tierlist</small></a></li></ul>`;
 
 // --- Le Bazar ---
 function etal() {
@@ -169,9 +171,7 @@ const deux = (droite) => `<div class="m-deux">${heros()}<div class="m-droite">${
 const ECRANS = {
   accueil: () => modele("accueil"), jungles: () => modele("jungles"), jeux: () => modele("jeux"),
   bazar: () => ordi() ? deux(enseigne() + rayons() + etal()) : `<div class="m-pile">${enseigne()}${rayons()}${etal()}</div>`,
-  // Ordinateur : tout d'un coup d'œil. Téléphone : la figurine, puis une chose à la fois.
-  profil: () => ordi() ? `<div class="m-deux m-profil">${vitrine()}<div class="m-droite">${tenue()}${niveaux()}<div class="m-duo">${exploits()}${souvenirs()}</div></div></div>`
-    : `<div class="m-pile m-profil">${vitrine()}${onglets()}${{ tenue, niveaux: () => niveaux() + exploits(), souvenirs }[onglet]()}</div>`,
+  profil: loge,
 };
 
 // --- Le menu : une colonne sur ordinateur, au pouce sur téléphone ---
@@ -182,7 +182,7 @@ function menu() {
   // Le rappel ne s'affiche que s'il reste un défi et que l'on n'est pas déjà devant le ticket.
   const b = ([p, t, i]) => `<button data-va="${p}" ${ici(p)}>${icone(i)}<span>${t}</span>${p === "accueil" && page !== p && compte && !e.fini ? '<em aria-label="2 défis sur 3">2/3</em>' : ""}</button>`;
   const logo = '<button class="m-logo" data-va="accueil"><img src="bande/tetes/randonneur.webp" alt=""><span>La Commande<br>du Minax</span></button>';
-  const moi = `<button class="m-moi" data-va="profil" ${ici("profil")} aria-label="Mon profil, niveau ${e.niveau}"><span class="m-portrait"><img src="${portrait()}" alt=""><b>${e.niveau}</b></span>${ordi() ? `<span class="m-moi-txt"><b>Mon profil</b><small>${e.xp} / ${e.palier} XP</small>${jauge()}</span>` : ""}</button>`;
+  const moi = `<button class="m-moi" data-va="profil" ${ici("profil")} aria-label="Mon profil, niveau ${e.niveau}"><span class="m-portrait"><img src="${portrait()}" alt=""><b>${e.niveau}</b></span>${ordi() ? `<span class="m-moi-txt"><b>Mon profil</b>${page === "profil" ? "" : `<small>${e.xp} / ${e.palier} XP</small>${jauge()}`}</span>` : ""}</button>`;
   const inviter = `<button class="m-rond" data-inviter aria-label="Inviter" title="Inviter">${IC.inviter}</button>`, reglages = `<button class="m-rond" data-reglages aria-label="Réglages" title="Réglages">${icone("reglages")}</button>`;
   if (!compte) {
     const l = ENTREES.slice(0, 3).map(b).join("");
@@ -217,10 +217,11 @@ function aller(p, noter = true) {
   if (p === "match") return match();
   if (!compte && (p === "bazar" || p === "profil")) p = "accueil";
   if (noter && p !== page) history.pushState({ p }, "");
+  if (p !== page) vue = "";
   page = p; survol = essai = null; $("#feuille").close(); $("#msg").hidden = true; dessiner(); scrollTo(0, 0);
 }
 // Au survol, seule la figurine change : la grille ne bouge pas.
-const rhabiller = () => { const h = $(".m-heros"); if (h) h.outerHTML = page === "profil" ? vitrine() : heros(); if ($("#quoi")) $("#quoi").textContent = nomRayon(); };
+const rhabiller = () => { const h = $(page === "profil" ? ".m-loge .m-scene" : ".m-heros"); if (h) h.outerHTML = page === "profil" ? scene(porte()) : heros(); if ($("#quoi")) $("#quoi").textContent = nomRayon(); };
 
 // --- Le cercle des jeux, comme sur le site ---
 function cercle() {
@@ -286,10 +287,15 @@ async function gain() {
 function feuille(html, nom, c = "") { const f = $("#feuille"); f.className = `m-feuille ${c}`; f.setAttribute("aria-label", nom); f.innerHTML = `<button class="m-rond m-fermer" data-fermer aria-label="Fermer">${IC.fermer}</button>${html}`; if (!f.open) f.showModal(); }
 const essayer = () => feuille(`<div class="m-gain-scene">${scene(porte())}</div><div class="m-gain-txt m-achat">${achat(objet(essai))}</div>`, objet(essai).nom, "m-essayage");
 let fin; const dire = (t) => { const s = $("#msg"); s.textContent = t; s.hidden = false; clearTimeout(fin); fin = setTimeout(() => (s.hidden = true), 2200); };
-const rester = () => { const y = scrollY; dessiner(); scrollTo(0, y); };
+function ouvrir(v) {
+  const avant = vue; vue = v; place = "Figurine"; survol = null; dessiner(); viser(); $(v ? ".m-tiroir" : ".m-identite").classList.add("entre");
+  (v ? $(".m-tiroir .m-rond") : $(`.m-portes [data-vue="${avant}"]`) ?? $(".m-palier")).focus({ preventScroll: true });
+}
+const viser = () => { const l = $(".m-casier"), c = l && $('[aria-pressed="true"]', l); if (c) l.scrollLeft = c.offsetLeft - (l.clientWidth - c.offsetWidth) / 2; };
+const rester = () => { const y = scrollY, x = $(".m-casier")?.scrollLeft ?? 0; dessiner(); scrollTo(0, y); if ($(".m-casier")) $(".m-casier").scrollLeft = x; }; // la rangée ne bouge pas quand on s'équipe
 function porter(o) {
   const mis = e.porte[o.rayon] !== o.id; if (mis) e.porte[o.rayon] = o.id; else delete e.porte[o.rayon];
-  $("#feuille").close(); essai = survol = null; rester(); $(".m-modele")?.classList.add("saute"); if (!$(".m-heros")) dire(mis ? `Équipé : ${o.nom}` : `Retiré : ${o.nom}`);
+  $("#feuille").close(); essai = survol = null; rester(); $(".m-modele")?.classList.add("saute"); if (!$(".m-heros,.m-loge")) dire(mis ? `Équipé : ${o.nom}` : `Retiré : ${o.nom}`);
 }
 
 document.addEventListener("click", (v) => {
@@ -302,12 +308,12 @@ document.addEventListener("click", (v) => {
   if ("entrer" in d) return entrer(true);
   if ("creer" in d) return feuille('<div class="m-gain-txt"><h2>Créer mon compte</h2><p>L’écran d’inscription du site s’ouvre ici : un pseudo, une figurine, et c’est tout.</p><button class="m-btn m-rouge" data-entrer>Voir avec un compte</button></div>', "Créer mon compte");
   if ("fermer" in d) { $("#feuille").close(); return; }
-  if ("pose" in d) { e.neuf = null; place = "Pose"; onglet = "tenue"; aller("profil"); return porter(objet("frime")); }
+  if ("pose" in d) { e.neuf = null; place = "Pose"; aller("profil"); vue = "tenue"; return porter(objet("frime")); }
   if ("deplier" in d) { deplie = !deplie; const t = $(".m-ticket"); t.toggleAttribute("data-ouvert", deplie); b.setAttribute("aria-expanded", deplie); $("#reste").inert = !deplie; return; }
   if ("acheter" in d) { const o = objet(essai); if (e.a.includes(o.id) || e.solde < o.prix) return; e.solde -= o.prix; e.a.push(o.id); return porter(o); }
   if ("porter" in d) return porter(objet(essai));
-  if (d.place) { place = d.place; onglet = "tenue"; survol = null; rester(); return $(`[data-place="${place}"]`).focus({ preventScroll: true }); }
-  if (d.onglet) { onglet = d.onglet; rester(); return $(`[data-onglet="${onglet}"]`).focus({ preventScroll: true }); }
+  if (d.place) { place = d.place; survol = null; rester(); viser(); return $(`[data-place="${place}"]`).focus({ preventScroll: true }); }
+  if ("vue" in d) return ouvrir(d.vue);
   if (d.vers) rayon = d.vers;
   if ("nom" in d) return feuille(`<div class="m-gain-txt"><h2>Mon nom</h2><input class="m-champ" value="Momo" aria-label="Mon nom"><b>Mon titre</b><div class="m-rayons">${["Le nouveau", "L’habitué", ...(e.niveau > 9 ? ["Le pilier du comptoir"] : [])].map((t) => `<button data-titre aria-pressed="${t === titre()}">${t}</button>`).join("")}</div><button class="m-btn m-rouge" data-fermer>Enregistrer</button></div>`, "Mon nom");
   if ("titre" in d) return $$("[data-titre]").forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -331,6 +337,7 @@ document.addEventListener("click", (v) => {
   if (h === "/jeux/lucarne") return match(); if (h === "/jeux") return aller("jeux"); if (h.startsWith("/jungles?")) return dire("Les questions des Jungles, déjà sur le site");
   dire("Déjà sur le site, hors de cette maquette");
 });
+document.addEventListener("keydown", (v) => { if (v.key === "Escape" && page === "profil" && vue && !$("#feuille").open) ouvrir(""); });
 document.addEventListener("submit", (v) => v.preventDefault());
 document.addEventListener("pointerover", (v) => {
   if (v.pointerType !== "mouse" || !ordi()) return;
@@ -340,6 +347,6 @@ document.addEventListener("pointerover", (v) => {
 $("#feuille").addEventListener("close", () => { if (page === "accueil" && e.neuf) { deplie = true; dessiner(); } if (!ordi() && essai) { essai = null; rester(); } });
 addEventListener("popstate", (v) => { $("#plein").innerHTML = ""; aller(v.state?.p ?? "accueil", false); });
 let large = ordi(); addEventListener("resize", () => { if (ordi() !== large) { large = ordi(); $("#feuille").close(); dessiner(); } });
-addEventListener("message", (v) => { if (v.source !== parent || !v.data) return; if ("sombre" in v.data) nuit(v.data.sombre); if ("compte" in v.data && v.data.compte !== compte) entrer(v.data.compte); if (v.data.zero) { garde = false; e = neuf(); $("#plein").innerHTML = ""; rayon = ""; place = "Figurine"; onglet = "tenue"; deplie = false; aller("accueil", false); } });
+addEventListener("message", (v) => { if (v.source !== parent || !v.data) return; if ("sombre" in v.data) nuit(v.data.sombre); if ("compte" in v.data && v.data.compte !== compte) entrer(v.data.compte); if (v.data.zero) { garde = false; e = neuf(); $("#plein").innerHTML = ""; rayon = ""; place = "Figurine"; vue = ""; deplie = false; aller("accueil", false); } });
 dessiner();
 }
