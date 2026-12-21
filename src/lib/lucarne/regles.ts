@@ -69,7 +69,7 @@ export const FIGURINES: readonly Figurine[] = [
   { id: "gobelin", nom: "Le Roi gobelin", gabarit: 2.55, v: 1, s: 1, f: 1, pouvoir: "La tour", texte: "Une tour de pierre garde ton but pendant 6 secondes.", phrase: "Est-ce que tu as une tour ?", proportions: { hr: 0.52, cou: -0.36, hanche: -1.12, larg: 0.38, zmin: -0.25, tete: 1.4, corps: 0.8, bas: -1.45 } },
   { id: "chat", nom: "Le Chat", gabarit: 2.5, v: 1.05, s: 1.02, f: 0.96, pouvoir: "Le chat bondit", texte: "Le chat saute sur la tête de l'adversaire : sonné 3 secondes.", phrase: "Habiboo !", proportions: { hr: 0.55, cou: -0.27, hanche: -1.0, larg: 0.4, zmax: 0.22, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "parrain", nom: "Le Parrain", gabarit: 2.55, v: 0.92, s: 0.92, f: 1.14, pouvoir: "La valise", texte: "Une valise de billets attire l'adversaire loin de son but.", proportions: { hr: 0.6, cou: -0.18, hanche: -1.28, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.45 } },
-  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "La fée", tir: true, texte: "La fée frappe à ta place, en pleine lucarne.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.45 } },
+  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "L'IA", tir: true, texte: "L'IA frappe à ta place, en pleine lucarne.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.45 } },
   { id: "coureur", nom: "Le Roi du mercato", gabarit: 2.5, v: 1.2, s: 1, f: 0.92, pouvoir: "Le transfert", texte: "Tu prends la place de l'adversaire, et tu files.", proportions: { hr: 0.55, cou: -0.04, hanche: -1.0, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.44 } },
   { id: "gorille", nom: "Le Gorille", gabarit: 2.5, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent.", proportions: { hr: 0.42, cou: 0.0, hanche: -1.1, larg: 0.48, tete: 1.85, corps: 0.78, bas: -1.44 } },
   { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes.", proportions: { hr: 0.62, cou: -0.25, hanche: -1.0, larg: 0.42, tete: 1.45, corps: 0.8, bas: -1.44 } },
@@ -160,7 +160,7 @@ export type Ballon = {
   /** Le dernier qui l'a touché, et comment (pour « contre son camp »). */
   dernier: 0 | 1 | null;
   dernierType: "tete" | "corps" | "frappe" | null;
-  /** La galerie : où il ressort ; la fée : sa courbe. */
+  /** La galerie : où il ressort ; l'IA : sa courbe. */
   cible: number;
   t: number;
   duree: number;

@@ -19,7 +19,7 @@ Jeu de foot en un contre un, vu de côté, avec nos figurines 3D à grosse tête
 | Le Roi gobelin | La tour | Une tour de pierre garde le but 6 s (« Est-ce que tu as une tour ? »). |
 | Le Chat | Le chat bondit | Le chat saute sur la tête de l'adversaire : sonné 3 s (« Habiboo ! »). |
 | Le Parrain | La valise | Une valise de billets attire l'adversaire loin de son but. |
-| Le Randonneur | La fée | La fée frappe à sa place, en pleine lucarne ; une tête peut la contrer. |
+| Le Randonneur | L'IA | L'IA frappe à sa place, en pleine lucarne ; une tête peut la contrer. |
 | Le Roi du mercato | Le transfert | Il prend la place de l'adversaire et file plus vite 3 s. |
 | Le Gorille | Le séisme | Coup au sol : l'adversaire est sonné et le ballon s'envole. |
 | L'Ours | Le grizzli | Il devient géant 6 s. |
