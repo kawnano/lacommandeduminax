@@ -32,8 +32,13 @@ test("Inviter, sur ordinateur : l'aperçu, le lien à copier et le code à scann
   test.skip(browserName !== "chromium" || !!test.info().project.use.isMobile, "la fenêtre est celle de l'ordinateur");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  // La carte Inviter du carrousel des jeux, et l'accueil tient toujours dans l'écran.
-  await page.locator(".carrousel-jeux [data-jeu=inviter]").click();
+  // La carte Inviter du carrousel des jeux (la dernière, donc à gauche de la première) : un premier clic l'amène au milieu,
+  // le second l'ouvre. L'accueil tient toujours dans l'écran.
+  const inviter = page.locator(".carrousel-jeux [data-jeu=inviter]");
+  await inviter.click();
+  await expect(page.locator(".carrousel-jeux li[data-centre] [data-jeu=inviter]")).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
+  await inviter.click();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   const fenetre = page.getByRole("dialog", { name: "Inviter" });
   await expect(fenetre).toBeVisible();

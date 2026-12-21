@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil } from "./aide";
+import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
 
 /**
  * Dernier étage (docs/design/quiz-paliers/README.md) : un quiz à paliers joué ensemble, en direct, sur deux appareils.
@@ -27,7 +27,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
-  await hote.locator(".carte-jeu[data-jeu=etage]").click();
+  await ouvrirJeuAccueil(hote, "etage");
   await expect(hote).toHaveURL(/\/jouer\/etage$/);
   await expect(hote.getByRole("heading", { name: "Dernier étage" })).toBeVisible();
   await sansDefiler(hote, "accueil");

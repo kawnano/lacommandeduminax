@@ -207,12 +207,14 @@ export function CarteJeu({ carte, taille, tot = false }: { carte: Carte; taille:
   );
 }
 
-/** Le carrousel de l'accueil : le titre « Jeux », « Tout voir », puis les affiches qui défilent seules. `avant` : une carte de plus à la fin (Inviter). */
+/**
+ * Le carrousel de l'accueil : le titre « Jeux », « Tout voir », puis les affiches qui tournent en cercle, une au milieu (le PO, 21/12).
+ * `avant` : une carte de plus à la fin (Inviter), donc à gauche de la première.
+ */
 export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.ReactNode }) {
   return (
     <section className="rangee-jeux" aria-labelledby="rangee-jeux-titre">
       <Carrousel
-        nombre={cartes.length + (avant ? 1 : 0)}
         titre={<h2 id="rangee-jeux-titre">Jeux</h2>}
         fin={
           <Link href="/jeux" className="rangee-jeux-tout">
@@ -221,12 +223,11 @@ export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.R
           </Link>
         }
       >
+        {/* Visibles dès l'arrivée : celle du milieu et sa voisine de droite (à gauche, Inviter ou la dernière). */}
         {cartes.map((c, i) => (
-          <li key={c.id}>
-            <CarteJeu carte={c} taille="petite" tot={i < 2} />
-          </li>
+          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2 || (!avant && i === cartes.length - 1)} />
         ))}
-        {avant && <li>{avant}</li>}
+        {avant}
       </Carrousel>
     </section>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, sansDefilementHorizontal } from "./aide";
+import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
 
 /**
  * La lucarne (docs/design/lucarne/README.md) : foot à grosses têtes en plein écran, solo sans compte ou avec,
@@ -21,7 +21,7 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   // Long parcours en 3D (figurine, tournoi, match, pause, classement) : comme les deux autres tests de La lucarne, il a plus que les 30 s par défaut.
   test.setTimeout(60_000);
   await page.goto("/jeux");
-  await page.locator(".carte-jeu[data-jeu=lucarne]").click();
+  await ouvrirJeuAccueil(page, "lucarne");
   await expect(page).toHaveURL(/\/jeux\/lucarne$/);
   await expect(page.locator(".lu-chargement")).toHaveCount(0, { timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "La lucarne" })).toBeVisible();

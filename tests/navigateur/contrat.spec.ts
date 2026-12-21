@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, pageAdmin } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirJeuAccueil, pageAdmin } from "./aide";
 
 /** Le contrat (docs/briefs/contrat.md) : demander, lire, accepter, prouver, écrire pour la pile, retirer (admin).
  *  L'aveu, le vote de la bande et la détection sur le site sont couverts par tests/unitaires/back/contrat.test.ts
@@ -52,7 +52,7 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   // L'accueil tient toujours sans défiler au téléphone, avec le contrat.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 
-  await carteJeu.click();
+  await ouvrirJeuAccueil(page, "contrat");
   await expect(page).toHaveURL(/\/contrat$/);
   // Sans contrat, l'accueil du jeu : écrire en rouge, demander à côté, les règles derrière « ? ».
   await expect(page.getByRole("heading", { name: "Le contrat", level: 1 })).toBeVisible();

@@ -1,100 +1,138 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Children, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone } from "@/components/ui/Icone";
 
 /** Le temps passé sur chaque affiche avant la suivante. */
 const PAUSE_AFFICHE = 3200;
-/** Après un geste (doigt, souris, molette, clavier), le carrousel attend avant de repartir seul. */
+/** Après un geste (doigt, souris, clavier), le carrousel attend avant de repartir seul. */
 const REPRISE = 4000;
+/** Le doigt doit glisser de tant de pixels avant que le carrousel le suive (en dessous : un simple toucher). */
+const SEUIL_GLISSE = 8;
+/** L'écart entre le centre de l'affiche du milieu et celui d'une voisine, en largeur d'affiche (repris dans accueil.css). */
+const PAS = 0.72;
+
+/** Le décalage d'une affiche par rapport au milieu, sur le cercle : entre -n/2 et n/2, jamais de « retour au début ». */
+function decalage(i: number, pos: number, n: number) {
+  const d = (((i - pos) % n) + n) % n;
+  return d > n / 2 ? d - n : d;
+}
 
 /**
- * Le carrousel des affiches de l'accueil (le PO, 19/12) : il avance seul d'une affiche toutes les 3,2 s, revient au début à la fin,
- * et s'arrête dès qu'on le touche, le survole, le fait glisser ou y entre au clavier. Il ne bouge pas seul avec « mouvements réduits »,
- * hors de l'écran ou quand l'onglet est caché. On peut toujours le faire glisser du doigt (défilement natif, aimanté).
+ * La place d'une affiche selon son décalage : au milieu, en grand et nette ; à gauche et à droite, plus petite, tournée vers le milieu,
+ * floue et derrière ; au-delà, cachée derrière ses voisines (jamais hors de l'écran).
  */
-export function Carrousel({ nombre, titre, fin, children }: { nombre: number; titre: React.ReactNode; fin: React.ReactNode; children: React.ReactNode }) {
+function place(o: number): CSSProperties {
+  const a = Math.abs(o);
+  const proche = Math.min(a, 1);
+  const cote = Math.max(-1, Math.min(1, o));
+  return {
+    transform: `translateX(${cote * PAS * 100}%) rotateY(${-cote * 16}deg) scale(${1 - 0.2 * proche - 0.12 * Math.max(0, Math.min(a, 2) - 1)})`,
+    filter: a < 0.02 ? undefined : `blur(${(proche * 3 + Math.max(0, a - 1) * 2).toFixed(2)}px) brightness(${(1 - 0.18 * proche).toFixed(3)})`,
+    opacity: Math.max(0, Math.min(1, 2 - a)),
+    zIndex: 10 - Math.round(a * 3),
+    visibility: a >= 2 ? "hidden" : undefined,
+  };
+}
+
+/**
+ * Le carrousel des affiches de l'accueil (le PO, 21/12) : les jeux tournent en cercle, sans fin et sans retour au début. Un seul jeu
+ * au milieu, en avant ; ses voisins de gauche et de droite derrière, flous. Il avance seul d'une affiche toutes les 3,2 s et s'arrête
+ * dès qu'on le touche, le survole ou y entre au clavier. On le fait tourner du doigt (glisser), avec les flèches, ou en touchant une
+ * voisine. Il ne bouge pas seul avec « mouvements réduits », hors de l'écran ou quand l'onglet est caché.
+ */
+export function Carrousel({ titre, fin, children }: { titre: ReactNode; fin: ReactNode; children: ReactNode }) {
+  const items = Children.toArray(children);
+  const n = items.length;
   const liste = useRef<HTMLUListElement>(null);
-  const [actif, setActif] = useState(0);
+  /** La position sur le cercle : un nombre qui ne fait que monter ou descendre (le jeu du milieu = pos modulo n). */
+  const [pos, setPos] = useState(0);
+  const [glisse, setGlisse] = useState(false);
+  const pause = useRef({ geste: false, survol: false, reprise: undefined as ReturnType<typeof setTimeout> | undefined });
+  const actif = ((Math.round(pos) % n) + n) % n;
 
-  useEffect(() => {
-    const ul = liste.current;
-    if (!ul) return;
-    const reduit = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = true;
-    let geste = false;
-    let dernierAuto = 0;
-    let reprise: ReturnType<typeof setTimeout> | undefined;
-
-    const debut = () => parseFloat(getComputedStyle(ul).scrollPaddingInlineStart) || 0;
-    const items = () => Array.from(ul.children) as HTMLElement[];
-    const courant = () => {
-      const x = ul.scrollLeft + debut();
-      let meilleur = 0;
-      items().forEach((li, i) => {
-        if (Math.abs(li.offsetLeft - x) < Math.abs(items()[meilleur].offsetLeft - x)) meilleur = i;
-      });
-      return meilleur;
-    };
-    const arreter = (pourToujours = false) => {
-      geste = true;
-      clearTimeout(reprise);
-      if (!pourToujours) reprise = setTimeout(() => (geste = false), REPRISE);
-    };
-    const avancer = () => {
-      if (geste || !visible || document.hidden || reduit.matches) return;
-      const fin = ul.scrollLeft >= ul.scrollWidth - ul.clientWidth - 2;
-      const suivant = fin ? 0 : (courant() + 1) % items().length;
-      dernierAuto = Date.now();
-      ul.scrollTo({ left: items()[suivant].offsetLeft - debut(), behavior: "smooth" });
-    };
-    const surDefilement = () => {
-      setActif(courant());
-      // Un défilement qui ne vient pas du carrousel lui-même : quelqu'un le fait glisser.
-      if (Date.now() - dernierAuto > 900) arreter();
-    };
-    const surSortie = () => arreter();
-    const surEntree = () => arreter(true);
-
-    const minuteur = setInterval(avancer, PAUSE_AFFICHE);
-    const vu = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.5 });
-    vu.observe(ul);
-    ul.addEventListener("scroll", surDefilement, { passive: true });
-    ul.addEventListener("pointerenter", surEntree);
-    ul.addEventListener("pointerleave", surSortie);
-    ul.addEventListener("pointerdown", surEntree);
-    ul.addEventListener("pointerup", surSortie);
-    ul.addEventListener("focusin", surEntree);
-    ul.addEventListener("focusout", surSortie);
-    return () => {
-      clearInterval(minuteur);
-      clearTimeout(reprise);
-      vu.disconnect();
-      ul.removeEventListener("scroll", surDefilement);
-      ul.removeEventListener("pointerenter", surEntree);
-      ul.removeEventListener("pointerleave", surSortie);
-      ul.removeEventListener("pointerdown", surEntree);
-      ul.removeEventListener("pointerup", surSortie);
-      ul.removeEventListener("focusin", surEntree);
-      ul.removeEventListener("focusout", surSortie);
-    };
+  /** Un geste arrête le carrousel ; il repart seul après un moment, sauf tant que la souris ou le focus est dessus. */
+  const toucher = useCallback(() => {
+    const p = pause.current;
+    p.geste = true;
+    clearTimeout(p.reprise);
+    p.reprise = setTimeout(() => (p.geste = false), REPRISE);
   }, []);
 
-  const aller = (sens: 1 | -1) => {
+  const aller = useCallback(
+    (sens: number) => {
+      toucher();
+      setPos((p) => Math.round(p) + sens);
+    },
+    [toucher],
+  );
+
+  // L'avance automatique.
+  useEffect(() => {
     const ul = liste.current;
-    if (!ul) return;
-    const items = Array.from(ul.children) as HTMLElement[];
-    const i = Math.max(0, Math.min(items.length - 1, actif + sens));
-    const debut = parseFloat(getComputedStyle(ul).scrollPaddingInlineStart) || 0;
-    ul.scrollTo({ left: items[i].offsetLeft - debut, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
+    if (!ul || n < 2) return;
+    const reduit = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = true;
+    const vu = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.5 });
+    vu.observe(ul);
+    const minuteur = setInterval(() => {
+      const p = pause.current;
+      if (p.geste || p.survol || !visible || document.hidden || reduit.matches) return;
+      setPos((x) => Math.round(x) + 1);
+    }, PAUSE_AFFICHE);
+    const p = pause.current;
+    return () => {
+      clearInterval(minuteur);
+      clearTimeout(p.reprise);
+      vu.disconnect();
+    };
+  }, [n]);
+
+  // Le doigt (ou la souris) fait tourner le cercle : l'affiche suit, puis se pose sur la plus proche.
+  const glisser = useRef<{ x: number; depart: number; largeur: number; id: number; parti: boolean; bloque: boolean } | null>(null);
+  /** Le moment où le dernier glissé s'est terminé : le « clic » qui le suit n'ouvre rien. */
+  const finGlisse = useRef(-1e9);
+  const vientDeGlisser = () => performance.now() - finGlisse.current < 350;
+  function surAppui(e: React.PointerEvent<HTMLUListElement>) {
+    if (e.button !== 0 || n < 2) return;
+    const largeur = (liste.current?.querySelector("li")?.offsetWidth ?? 200) * PAS;
+    glisser.current = { x: e.clientX, depart: pos, largeur, id: e.pointerId, parti: false, bloque: false };
+    pause.current.survol = true;
+    toucher();
+  }
+  function surMouvement(e: React.PointerEvent<HTMLUListElement>) {
+    const g = glisser.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    if (!g.parti) {
+      if (Math.abs(dx) < SEUIL_GLISSE) return;
+      g.parti = true;
+      setGlisse(true);
+      liste.current?.setPointerCapture(e.pointerId);
+    }
+    setPos(g.depart - dx / g.largeur);
+  }
+  function surRelache(e: React.PointerEvent<HTMLUListElement>) {
+    const g = glisser.current;
+    if (!g || g.id !== e.pointerId) return;
+    glisser.current = null;
+    if (e.pointerType !== "mouse") pause.current.survol = false;
+    toucher();
+    if (!g.parti) return;
+    finGlisse.current = performance.now();
+    setGlisse(false);
+    const dx = e.clientX - g.x;
+    // Un petit coup de doigt suffit à passer au suivant ; un grand geste fait tourner de plusieurs affiches.
+    const brut = g.depart - dx / g.largeur;
+    setPos(Math.abs(dx) < g.largeur / 2 && Math.abs(dx) > 24 ? g.depart - Math.sign(dx) : Math.round(brut));
+  }
 
   return (
     <>
       <div className="rangee-jeux-tete">
         {titre}
         <span className="carrousel-points" aria-hidden="true">
-          {Array.from({ length: nombre }, (_, i) => (
+          {items.map((_, i) => (
             <i key={i} data-actif={i === actif || undefined} />
           ))}
         </span>
@@ -108,8 +146,60 @@ export function Carrousel({ nombre, titre, fin, children }: { nombre: number; ti
         </span>
         {fin}
       </div>
-      <ul ref={liste} className="carrousel-jeux">
-        {children}
+      <ul
+        ref={liste}
+        className="carrousel-jeux"
+        data-glisse={glisse || undefined}
+        onPointerDown={surAppui}
+        onPointerMove={surMouvement}
+        onPointerUp={surRelache}
+        onPointerCancel={surRelache}
+        onClickCapture={(e) => {
+          if (!vientDeGlisser()) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        onDragStart={(e) => e.preventDefault()}
+        onPointerEnter={(e) => e.pointerType === "mouse" && (pause.current.survol = true)}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "mouse") return;
+          pause.current.survol = false;
+          toucher();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            aller(e.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+        onFocus={() => (pause.current.survol = true)}
+        onBlur={() => {
+          pause.current.survol = false;
+          toucher();
+        }}
+      >
+        {items.map((enfant, i) => {
+          const o = decalage(i, pos, n);
+          const centre = Math.abs(o) < 0.5;
+          return (
+            <li
+              key={i}
+              style={place(o)}
+              data-centre={centre || undefined}
+              // Une voisine touchée vient au milieu (elle ne s'ouvre pas) ; le focus clavier fait de même.
+              onClickCapture={(e) => {
+                if (centre) return;
+                e.preventDefault();
+                e.stopPropagation();
+                aller(Math.round(o));
+              }}
+              // Au clavier seulement : un appui de souris donne aussi le focus, mais c'est le clic qui décide.
+              onFocus={(e) => !centre && (e.target as HTMLElement).matches(":focus-visible") && setPos((p) => Math.round(p) + Math.round(o))}
+            >
+              {enfant}
+            </li>
+          );
+        })}
       </ul>
     </>
   );
