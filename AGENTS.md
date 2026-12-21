@@ -12,6 +12,9 @@ Première fonctionnalité : **The Jungles**, les awards annuels de la bande (2e 
 - **Claude** fait tout le reste, avec ses agents (`.claude/agents/`) : coordination, recherche, R&D, DA et design system avec le PO, maquettes, architecture, backend, interface, tests (unitaires, accès, navigateur), sécurité, infrastructure, intégration (seul à fusionner dans `main`).
 - **Codex** est un outil d'exploration design, appelé ponctuellement par le PO ou par Claude quand on en sent le besoin (une piste visuelle, un prototype à comparer). Il ne travaille que sur demande, n'écrit que dans `docs/design/explorations/`, sur une branche `codex/…`, et ne touche pas au code du site. Claude décide avec le PO de ce qui en est repris.
 
+## Relais : quand Claude est à court (le PO, 21/12/2026)
+Quand la limite de Claude est atteinte, le PO continue avec Codex sur les chantiers en cours, code du site compris : « il faut que je puisse continuer le travail sur codex naturellement ». Codex suit alors le même règlement que Claude (rituel, un fichier = un propriétaire, PR décrite simplement, tâche et journal à jour), travaille sur une branche `codex/…`, et part de `docs/etat.md` (section « Reprendre sur Codex ») et de la tâche du chantier dans `docs/taches/`. Le PO fusionne lui-même tant que Claude n'est pas revenu. Décision : `docs/decisions/validees/2026-12-21-relais-codex.md`.
+
 ## Ce qui revient toujours au PO
 1. La DA et le design system (validation des choix visuels).
 2. Une décision produit qui change ce que verront les amis.

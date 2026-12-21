@@ -83,8 +83,9 @@ export type Commande = {
   visuel?: ReactNode;
 };
 /** Les commandes du jeu, en cases : le geste au doigt, ou les touches au clavier, selon l'appareil. */
-export function Gestes({ commandes }: { commandes: Commande[] }) {
+export function Gestes({ commandes, clavierSeulement = false }: { commandes: Commande[]; /** Sous une fiche qui montre déjà les gestes : rien au doigt, les touches au clavier. */ clavierSeulement?: boolean }) {
   const clavier = useClavier();
+  if (clavierSeulement && !clavier) return null;
   const vues = commandes.filter((c) => (clavier ? c.touches?.length : c.doigt));
   return (
     <ul className="j-gestes" style={{ ["--n" as string]: Math.min(vues.length, 4) }}>

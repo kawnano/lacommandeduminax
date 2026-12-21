@@ -1,0 +1,234 @@
+/* eslint-disable @next/next/no-img-element -- têtes des figurines, petites images fixes */
+/**
+ * La fiche d'un jeu (le PO, 21/12 : « simple et visuelle, pas verbeuse, pour que tout le monde comprenne, en plus de la vidéo ») :
+ * le but en une image et une ligne, puis 3 ou 4 étapes, chacune une vignette dessinée et quelques mots, et à combien on joue.
+ * Elle s'ouvre dans « Comment jouer » (le « ? » et le bouton de l'accueil du jeu). Les vignettes se composent avec les petits
+ * dessins de ce fichier ; les fiches des jeux sont dans fiches.tsx. Les couleurs viennent du jeu (--fond, --surface, --texte, --action).
+ */
+import type { ReactNode } from "react";
+import { portraitFigurine } from "@/lib/figurines";
+import { DessinGeste, type Doigt } from "./aide";
+
+export type Fiche = {
+  /** À combien et comment on joue : « 2 à 12, à distance ». */
+  joueurs: string;
+  seul: boolean;
+  but: { image: ReactNode; texte: string };
+  /** 3 ou 4 étapes : quelques mots chacune, l'image dit le reste. */
+  etapes: { image: ReactNode; texte: string }[];
+};
+
+/** La fiche : le but en grand, les étapes en vignettes numérotées, à combien on joue. */
+export function FicheJeu({ fiche }: { fiche: Fiche }) {
+  return (
+    <div className="jf">
+      <div className="jf-but">
+        <span className="jf-vis jf-vis-grand" aria-hidden="true">
+          {fiche.but.image}
+        </span>
+        <p>
+          <small>Le but</small>
+          <b>{fiche.but.texte}</b>
+        </p>
+      </div>
+      <ol className="jf-etapes" style={{ ["--n" as string]: fiche.etapes.length }}>
+        {fiche.etapes.map((e, i) => (
+          <li key={e.texte}>
+            <span className="jf-vis" aria-hidden="true">
+              {e.image}
+              <i className="jf-num">{i + 1}</i>
+            </span>
+            <b>{e.texte}</b>
+          </li>
+        ))}
+      </ol>
+      <p className="jf-joueurs">
+        <Joueurs seul={fiche.seul} />
+        {fiche.joueurs}
+      </p>
+    </div>
+  );
+}
+
+function Joueurs({ seul }: { seul: boolean }) {
+  return seul ? (
+    <svg className="jf-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6" />
+    </svg>
+  ) : (
+    <svg className="jf-ic" viewBox="0 0 28 24" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.6" />
+      <circle cx="19.5" cy="8.5" r="3.2" />
+      <path d="M2 21c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6M17 15.6c3.6-.4 7.2 1.4 8.4 5.4" />
+    </svg>
+  );
+}
+
+/* ---------- Les petits dessins des vignettes ---------- */
+
+/** Une tête de figurine. */
+export function Tete({ f, taille = "m" }: { f: string; taille?: "s" | "m" | "l" }) {
+  return <img className="jf-tete" data-taille={taille} src={portraitFigurine(f, 128)} alt="" width={128} height={128} loading="lazy" decoding="async" draggable={false} />;
+}
+
+/** Des éléments côte à côte (ou l'un sur l'autre avec `colonne`). */
+export function Ligne({ children, colonne = false, serre = false }: { children: ReactNode; colonne?: boolean; serre?: boolean }) {
+  return (
+    <span className="jf-ligne" data-colonne={colonne || undefined} data-serre={serre || undefined}>
+      {children}
+    </span>
+  );
+}
+
+/** Un mot ou un chiffre en lettres d'enseigne. */
+export function Gros({ children, petit = false, action = false }: { children: ReactNode; petit?: boolean; action?: boolean }) {
+  return (
+    <b className="jf-gros" data-petit={petit || undefined} data-action={action || undefined}>
+      {children}
+    </b>
+  );
+}
+
+/** Une bulle de paroles. */
+export function Bulle({ children }: { children: ReactNode }) {
+  return <span className="jf-bulle">{children}</span>;
+}
+
+/** Un tampon penché (« Nul », « Eu »). */
+export function Tampon({ children }: { children: ReactNode }) {
+  return <span className="jf-tampon">{children}</span>;
+}
+
+/** Une carte et ses deux bouts (La file, La balance). */
+export function Carte({ titre, gauche, droite }: { titre?: string; gauche: string; droite: string }) {
+  return (
+    <span className="jf-carte">
+      {titre && <b>{titre}</b>}
+      <span>
+        <i>{gauche}</i>
+        <i>{droite}</i>
+      </span>
+    </span>
+  );
+}
+
+/** Un ticket numéroté. */
+export function Ticket({ n }: { n: string }) {
+  return (
+    <span className="jf-ticket">
+      <small>N°</small>
+      <b>{n}</b>
+    </span>
+  );
+}
+
+/** Le cadran de La balance : la zone de la cible, l'aiguille. */
+export function Cadran({ zone = true, aiguille = 30 }: { zone?: boolean; aiguille?: number }) {
+  const a = ((aiguille - 90) * Math.PI) / 180;
+  return (
+    <svg className="jf-cadran" viewBox="0 0 120 70">
+      <path className="jf-cadran-face" d="M6 64a54 54 0 0 1 108 0z" />
+      {zone && <path className="jf-cadran-zone" d="M60 64 L86 17 A54 54 0 0 1 103 32 Z" />}
+      <path className="jf-cadran-aiguille" d={`M60 64 L${(60 + Math.cos(a) * 44).toFixed(1)} ${(64 + Math.sin(a) * 44).toFixed(1)}`} />
+      <circle className="jf-cadran-pivot" cx="60" cy="64" r="5" />
+    </svg>
+  );
+}
+
+/** Quatre réponses, une juste. */
+export function Choix({ bon = 1 }: { bon?: number }) {
+  return (
+    <span className="jf-choix">
+      {["A", "B", "C", "D"].map((l, i) => (
+        <i key={l} data-bon={i === bon || undefined}>
+          {l}
+        </i>
+      ))}
+    </span>
+  );
+}
+
+/** Un chrono et ses secondes. */
+export function Chrono({ s }: { s: number }) {
+  return (
+    <span className="jf-chrono">
+      <svg viewBox="0 0 40 40">
+        <circle cx="20" cy="22" r="15" />
+        <path d="M20 22V13M16 4h8" />
+      </svg>
+      <b>{s}</b>
+    </span>
+  );
+}
+
+/** Une flèche qui monte, descend ou avance. */
+export function Fleche({ sens }: { sens: "haut" | "bas" | "droite" }) {
+  const d = { haut: "M20 32V8M11 17l9-9 9 9", bas: "M20 8v24M11 23l9 9 9-9", droite: "M6 20h28M25 11l9 9-9 9" }[sens];
+  return (
+    <svg className="jf-fleche" viewBox="0 0 40 40">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** Le geste au doigt, comme dans les commandes. */
+export function Geste({ doigt }: { doigt: Doigt }) {
+  return <DessinGeste doigt={doigt} />;
+}
+
+/** Les étages d'une tour, de plus en plus hauts ; les `faits` premiers allumés. */
+export function Etages({ n = 15, faits = 6 }: { n?: number; faits?: number }) {
+  return (
+    <span className="jf-etages">
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} data-ok={i < faits || undefined} style={{ height: `${28 + (i * 72) / (n - 1)}%` }} />
+      ))}
+    </span>
+  );
+}
+
+/** Une mini tierlist : des rangs et des têtes. */
+export function Rangs({ lignes }: { lignes: [string, string[]][] }) {
+  return (
+    <span className="jf-rangs">
+      {lignes.map(([r, fs]) => (
+        <span key={r}>
+          <b>{r}</b>
+          {fs.map((f) => (
+            <Tete key={f} f={f} taille="s" />
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Un ballon, avec la cage derrière s'il le faut. */
+export function Ballon({ cage = false }: { cage?: boolean }) {
+  return (
+    <span className="jf-ballon" data-cage={cage || undefined}>
+      <svg viewBox="0 0 64 64">
+        <circle className="jf-ballon-cuir" cx="32" cy="32" r="28" />
+        <path className="jf-ballon-pan" d="M32 21l10.5 7.6-4 12.4h-13l-4-12.4z" />
+        <path className="jf-ballon-pan" d="M32 4.5V12M8 23l6 4.5M56 23l-6 4.5M17 54l4-7M47 54l-4-7" />
+      </svg>
+    </span>
+  );
+}
+
+/** Un petit pictogramme au trait (contrat, photo, partage, jauge). */
+export function Picto({ nom }: { nom: "contrat" | "photo" | "partage" | "jauge" | "lettre" }) {
+  const traits: Record<typeof nom, ReactNode> = {
+    contrat: <path d="M12 6h14l6 6v22H12zM26 6v6h6M16 18h12M16 23h12M16 28h7" />,
+    photo: <path d="M7 13h6l3-4h8l3 4h6v18H7zM20 27a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />,
+    partage: <path d="M20 25V7M13 13l7-7 7 7M10 19v13h20V19" />,
+    jauge: <path d="M8 26a12 12 0 0 1 24 0M20 26l6-8M8 31h24" />,
+    lettre: <path d="M6 11h28v19H6zM6 11l14 11 14-11" />,
+  };
+  return (
+    <svg className="jf-picto" viewBox="0 0 40 40">
+      {traits[nom]}
+    </svg>
+  );
+}

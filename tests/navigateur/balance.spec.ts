@@ -33,6 +33,12 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   const aide = hote.getByRole("dialog", { name: "Comment jouer" });
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toBeHidden();
+  // La fiche du jeu, en vue sous la phrase (le PO, 21/12) : le but et les étapes en images.
+  await hote.getByRole("button", { name: "La fiche du jeu" }).click();
+  await expect(aide.getByText("Le but")).toBeVisible();
+  await expect(aide.locator(".jf-etapes li")).toHaveCount(4);
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toBeHidden();
   await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;

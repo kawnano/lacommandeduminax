@@ -36,7 +36,7 @@ test("sans compte : la carte mène au jeu, pause, course, record gardé sur l'ap
   await expect(page.locator(".cr-demo .j-legende")).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
-  await expect(aide.getByText("Changer de couloir")).toBeVisible();
+  await expect(aide.getByText("Change de couloir", { exact: true })).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toBeHidden();
   await page.locator(".cr-abattre").click();

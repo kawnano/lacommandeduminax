@@ -92,21 +92,6 @@
 .de-arche[data-ouverte] .de-battant[data-cote=d]{transform:translateX(96%)}
 
 /* Les règles en images */
-.de-regles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);width:100%}
-.de-regles li{display:grid;justify-items:center;align-content:start;gap:6px;font-size:var(--t-mini);line-height:1.25;color:var(--texte-doux);text-align:center}
-.de-regles b{display:block;font-size:var(--t-petit);font-weight:var(--fort);color:var(--ivoire)}
-.de-vis{display:grid;place-items:center;height:36px}
-.de-vis-etages{display:flex;align-items:flex-end;gap:2px;height:34px}
-.de-vis-etages i{width:5px;border-radius:2px;background:var(--laiton-fonce)}
-.de-vis-etages i[data-ok]{background:var(--laiton-clair)}
-.de-vis-vote{display:flex;align-items:center}
-.de-vis-vote img{width:26px;height:26px;margin-left:-9px;border-radius:50%;background:var(--velours-clair);box-shadow:0 0 0 2px var(--velours)}
-.de-vis-vote img:first-child{margin-left:0}
-.de-vis-vote span{margin-left:6px;font:800 1.125rem var(--de-chiffres);color:var(--laiton-clair)}
-.de-vis-surete{position:relative;width:5.5rem;height:30px;border-left:2px solid var(--laiton-fonce)}
-.de-vis-surete i{position:absolute;left:-2px;right:0;height:3px;border-radius:2px;background:var(--laiton-clair)}
-.de-vis-surete i:nth-child(1){bottom:8px}
-.de-vis-surete i:nth-child(2){bottom:20px}
 
 /* Rejoindre sans compte */
 .de-rejoindre{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"haut" "." "." "." "." "bas"}
@@ -326,7 +311,6 @@
   .de-feuille{width:26rem}
 }
 @media (max-height:620px){
-  .de-regles{display:none}
   .de-enonce{min-height:0}
   .de-titre small{display:none}
   .de-entree{grid-template-rows:auto auto minmax(6.5rem,1fr) auto auto}

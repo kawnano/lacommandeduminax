@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
 import { Gestes, type Commande } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import { habitDeSaison } from "@/components/site/periode";
 import { demarrerMoteur, type GesteDemo, type GesteIndice, type Moteur, type Tableau, type Touche } from "./moteur";
@@ -283,8 +285,8 @@ export const COMMANDES: Commande[] = [
 export function CommentJouer({ jouer }: { jouer?: ReactNode }) {
   return (
     <>
-      <Gestes commandes={COMMANDES} />
-      <p>Chaque figurine a son pouvoir. La jauge se remplit en jouant.</p>
+      <FicheJeu fiche={FICHES.lucarne} />
+      <Gestes clavierSeulement commandes={COMMANDES} />
       {jouer}
     </>
   );

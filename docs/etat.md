@@ -1,8 +1,10 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 19/12/2026, 12 h 15 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 21/12/2026, 10 h 30 (heure de Paris).*
 
 ## En bref
+**21/12 : reprendre sur Codex.** La limite de Claude approche ; le PO continue avec Codex (`docs/decisions/validees/2026-12-21-relais-codex.md`). Voir la section « Reprendre sur Codex » plus bas.
+
 **17/12 : nouveau dépôt public, sans aucun nom réel** : `kawnano/lacommandeduminax` (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). Le compte GitHub du PO s'appelle désormais `kawnano`. L'ancien dépôt, avec tout l'historique et les anciennes PR, est `kawnano/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les figurines s'affichent par leur surnom (`src/lib/bande.ts`, le PO, 18/12) ; le réglage `BANDE_PRENOMS` du serveur ne sert plus qu'à reconnaître un pseudo. La vitesse ressentie sur téléphone est refaite ici (#2). Fusion dans `main` : garder des commits signés `Claude`, car une fusion « squash » par l'API prend le nom affiché du compte du PO.
 
 Backend V1 fini, serveur et préproduction en service, tous les écrans habillés avec « Le comptoir », les awards avec le jaune et la cloche. Sécurité : feu vert pour la production. Dossier de livraison prêt : le PO peut lancer la première mise en production depuis son Mac quand il le souhaite. Le logo animé est revenu, allégé (#39).
@@ -42,6 +44,8 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | Dernier étage (18/12, PR 70) : quiz à paliers joué ensemble en direct, cabine d'ascenseur Art déco, 15 étages, vote à la majorité, capitaine, étages de sécurité, jokers Confiance, Palier et Service, « Descendre avec le gain », sans compte ; sur les salons de La balance ; musique de thé dansant validée par le PO | `src/server/salons/etage/`, `src/components/etage/`, `docs/design/quiz-paliers/`, `docs/taches/T-dernier-etage.md` |
 | La lucarne (19/12, PR 73) : foot à grosses têtes en un contre un avec les figurines 3D et leurs 9 pouvoirs, stade de quartier la nuit ; solo (tournoi de 8 matchs, match rapide), classement du meilleur tournoi (table `score_lucarne`, migration 0020), duel en direct par les salons (le serveur fait tourner le match) ; funk de tribune validé par le PO | `src/lib/lucarne/`, `src/components/lucarne/`, `src/server/salons/lucarne/`, `docs/design/lucarne/`, `docs/taches/T-lucarne.md` |
 | Accueil des jeux (19/12, PR 75 et suivante) : kit commun (« ? » et Comment jouer, gestes selon l'appareil, indices de première partie, accueil avec démo qui joue seule, Qui es-tu ? / salon / fin communs, démo à droite sur ordinateur) ; appliqué à La course du rat, La file et Dernier étage ; La balance, Le nain, Le contrat, la Tierlist et La lucarne en cours dans leurs fils | `src/components/jeux/`, `src/styles/jeux.css`, `docs/design/accueil-jeux/`, `docs/taches/T-accueil-jeux.md` |
+| Accueil en cercle (21/12, PR 92) : les jeux tournent sans fin, un seul au milieu, voisins flous ; l'affiche des Jungles en vedette | `src/components/jeux/Carrousel.tsx`, `src/styles/accueil.css`, `docs/taches/T-accueil-carrousel-fiches.md` |
+| Fiche de chaque jeu (21/12) : le but et 3 ou 4 étapes en vignettes dans « Comment jouer », pastille « La fiche du jeu » sur l'accueil des jeux | `src/components/jeux/fiche.tsx`, `src/components/jeux/fiches.tsx`, `docs/taches/T-accueil-carrousel-fiches.md` |
 
 **Backend V1 : fini** (B0 à B8).
 
@@ -52,6 +56,13 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
 - Production : pas encore lancée, dossier prêt (`docs/livraison/2026-12-16-premiere-production.md`, pas-à-pas `deploy/MISE-EN-PRODUCTION.md`). Elle part uniquement du Mac du PO, par le PO. Juste après, fusionner une PR pour remettre la préproduction en route (#31).
 - Mise en production d'un clic (18/12) : app « Mise en production » (sonnette dans le Dock du Mac du PO), installée par `deploy/mac/installer-bouton.sh` ; même script et même clé que dans Terminal (`deploy/mac/`, `deploy/MISE-EN-PRODUCTION.md`).
+
+## Reprendre sur Codex
+1. Lire `AGENTS.md` (section « Relais »), ce fichier, puis la tâche du chantier dans `docs/taches/` (la plus récente : `T-accueil-carrousel-fiches.md`, qui explique le carrousel et les fiches fichier par fichier).
+2. En local : Node 26 (`.nvmrc`), PostgreSQL. Variables comme dans `.github/workflows/verifier.yml` : `DATABASE_URL`, `ORIGINE_SITE=http://localhost:3000`, `RP_ID=localhost`, `DOSSIER_FICHIERS`, `NOM_ENVIRONNEMENT=test`, `CLE_REPONSES` (au moins 32 caractères), `CATALOGUE_EXTERNE=non`. Puis `npm ci`, `npm run db:migrate`, `npm run db:importer`, `npm run dev`. Ouvrir http://localhost:3000 (pas 127.0.0.1 : les salons refusent).
+3. Avant une PR : `npm run lint`, `npm run typecheck`, `npm test`, et les tests navigateur touchés (`npx playwright test tests/navigateur/<fichier> --project=ordinateur`, qui construit le site et prépare la base). Vérifier le rendu à 390 px : l'accueil tient sans défiler au téléphone (390 x 664).
+4. Une PR par tâche sur une branche `codex/…`, décrite simplement ; tâche et journal (`docs/journal/`) à jour. Aucun prénom, aucun emoji, jamais « la bande » dans les textes visibles.
+5. Ouvert au 21/12 : retours du PO sur l'accueil en cercle et les fiches (préproduction) ; PR #90 (figurine IA) et #71 (maquette de la tour, en pause) ne sont pas à fusionner sans lui.
 
 ## Qui fait quoi maintenant
 | Qui | Quoi | Tâche |

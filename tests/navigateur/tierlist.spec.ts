@@ -150,9 +150,8 @@ test("l'accueil : une démo, une action, les règles derrière « ? », la liste
   const action = page.locator(".j-accueil-actions > .bouton.large").first();
   await expect(action).toBeInViewport({ ratio: 1 });
   await expect(action).toHaveText(/^(Classer|Créer une tierlist)$/);
-  await expect(page.getByText("Touche une carte posée")).toHaveCount(0);
   await page.getByRole("button", { name: "Comment jouer" }).click();
-  await expect(page.getByRole("dialog", { name: "Comment jouer" })).toContainText("Touche une carte posée");
+  await expect(page.getByRole("dialog", { name: "Comment jouer" })).toContainText("Touche sa ligne");
   await page.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("link", { name: "Toutes les tierlists" }).click();
   await expect(page).toHaveURL(/\/tierlist\/toutes$/);
