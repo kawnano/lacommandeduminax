@@ -181,13 +181,16 @@ export async function sansDefilementHorizontal(page: Page, chemin: string) {
 }
 
 /**
- * Sur l'accueil, ouvre un jeu depuis le carrousel : les affiches tournent en cercle et seule celle du milieu s'ouvre (le PO, 21/12).
- * Fait tourner le cercle au clavier jusqu'à elle (ce qui met aussi l'avance automatique en pause), puis la touche.
+ * Ouvre un jeu depuis son affiche. Dans la grille de Jeux, un simple toucher. Sur l'accueil, les affiches tournent en cercle
+ * et seule celle du milieu s'ouvre (le PO, 21/12) : on fait tourner le cercle au clavier jusqu'à elle (ce qui met aussi
+ * l'avance automatique en pause), puis on la touche.
  */
 export async function ouvrirJeuAccueil(page: Page, jeu: string) {
+  const carte = page.locator(`.carte-jeu[data-jeu=${jeu}]`);
+  await expect(carte).toHaveCount(1);
   const carrousel = page.locator(".carrousel-jeux");
+  if (!(await carrousel.count())) return carte.click();
   const auMilieu = carrousel.locator(`li[data-centre] [data-jeu=${jeu}]`);
-  await expect(carrousel.locator(`[data-jeu=${jeu}]`)).toHaveCount(1);
   await carrousel.evaluate((u, id) => {
     const lis = [...u.children];
     const n = lis.length;
