@@ -46,7 +46,7 @@ Le site affiche le surnom de la figurine, jamais un prénom (le PO, 18/12) : `SU
 La liste des personnages se lit dans `bande.json`, elle n'est jamais écrite en dur dans un écran. Les images suivent toujours les mêmes noms : `<id>.webp` en entier, `tete-<id>.webp` pour le rond, `tour-<id>.webp` pour la rotation (24 vues, 6 colonnes sur 4 lignes). Une personne sans figurine garde son initiale : un nouveau membre peut donc s'inscrire avant que la sienne existe.
 
 ## Les figurines spéciales
-Des personnages tout faits, hors des membres, que n'importe quel compte peut prendre à l'inscription, dans son profil et dans les salons (le PO, 19/12 : des figurines féminines). La première est la petite IA du randonneur (`fee.glsl`, surnom « La Fée »), qui est aussi un personnage à gagner dans La lucarne. Jamais de prénom : un surnom seulement.
+Des personnages tout faits, hors des membres, que n'importe quel compte peut prendre à l'inscription, dans son profil et dans les salons (le PO, 19/12 : des figurines féminines). La première est la petite IA du randonneur (`fee.glsl`, surnom « L'IA », id technique `fee`), qui est aussi un personnage à gagner dans La lucarne. Jamais de prénom : un surnom seulement.
 
 1. Le modèle : `<id>.glsl`, avec `map`, `mat`, `//@tete` (et `//@corps` si besoin). **Pas** dans `bande.json` : `cuire.mjs` en ferait un membre (logo, Tierlist des membres, danse).
 2. Le bonnet de Noël : une ligne dans `BONNETS` de `noel.mjs`.

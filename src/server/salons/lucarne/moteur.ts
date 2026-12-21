@@ -182,7 +182,7 @@ export function joueurPresent(code: string, jeton: string): boolean {
 
 /**
  * La figurine de jeu par défaut : celle du compte si c'est une figurine de départ de La lucarne, sinon une de départ au hasard, différente de l'autre.
- * Une figurine de compte qui est aussi à gagner dans le jeu (la Fée) ne se prend pas par défaut : elle se gagne.
+ * Une figurine de compte qui est aussi à gagner dans le jeu (l'IA) ne se prend pas par défaut : elle se gagne.
  */
 function persoParDefaut(s: Salon, identite: Identite, voulu?: IdFigurine): IdFigurine {
   if (voulu) return voulu;

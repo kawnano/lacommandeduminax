@@ -71,7 +71,7 @@ describe("figurines spéciales", () => {
       expect(surnomDe(id)).not.toBe(id.charAt(0).toUpperCase() + id.slice(1));
       expect(nomsFigurines()[id]).toBe(surnomDe(id));
     }
-    expect(surnomDe("fee")).toBe("La Fée");
+    expect(surnomDe("fee")).toBe("L'IA");
   });
 
   it("ont toutes leurs images : portraits, tête, image entière, tour et versions de Noël", async () => {

@@ -31,7 +31,7 @@ export const SURNOMS: Readonly<Record<string, string>> = {
   gorille: "Le Gorille",
   ours: "L'Ours",
   durag: "Le Dealer",
-  fee: "La Fée",
+  fee: "L'IA",
 };
 
 /** « Élodie » → « elodie » : pour comparer un pseudo à un prénom. */

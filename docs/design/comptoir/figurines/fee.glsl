@@ -1,4 +1,4 @@
-// La Fée, la petite IA du Randonneur, en grand (La lucarne). Personnage à gagner, pas un membre.
+// L'IA, la petite IA du Randonneur (id technique « fee »), en grand (La lucarne). Personnage à gagner, pas un membre.
 // Même modèle que le compagnon de randonneur.glsl : un changement là-bas se reporte ici à la main.
 // Aussi une figurine de compte (SPECIALES, src/lib/bande.ts) : TAILLE la ramène à la hauteur des membres, bonnet de Noël compris.
 // La changer oblige à recaler ses proportions dans La lucarne (src/lib/lucarne/regles.ts).

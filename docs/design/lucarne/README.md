@@ -32,7 +32,7 @@ Demandés par le PO (« des personnages débloquables avec des objectifs », pui
 |---|---|---|---|
 | Le Rat | Le sprint | Deux fois plus vite 3 s, le ballon collé au pied. | 5 buts de la tête |
 | Le Contrôleur | L'amende | L'adversaire figé 2 s, sa jauge vidée. | 3 matchs gagnés sans encaisser |
-| La Fée | Le bug | L'adversaire a les commandes à l'envers 4 s. | 5 matchs gagnés |
+| L'IA | Le bug | L'adversaire a les commandes à l'envers 4 s. | 5 matchs gagnés |
 | Le Troll | Les gros bras | Un bras sort du sol et bouche le but 4 s. | 10 matchs gagnés |
 | La Livreuse | La commande | Un colis tombe sur l'adversaire : sonné 2 s. | Un duel gagné contre un ami |
 | L'Arbitre | Carton rouge | L'adversaire sort du terrain 3 s. | Gagner le tournoi |

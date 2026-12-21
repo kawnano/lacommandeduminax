@@ -3,7 +3,7 @@
 // public/bande/tours/<id>.webp (12 vues, 6 × 2), public/bande/figurines/<id>.webp et public/bande/tetes/<id>.webp (la tête et le haut du corps),
 // plus images/<id>.webp et images/tete-<id>.webp. Trois navigateurs à la fois : une dizaine de minutes sans carte graphique.
 // Les portraits (portraits.mjs) et le corps 3D (cuire-corps.mjs) se font à part, avec NOEL=1 pour les versions de Noël.
-// node speciale.mjs <id> [gauche haut côté] : le carré de la tête dans l'image de 900 × 1200 (par défaut 210 290 480, celui de la Fée).
+// node speciale.mjs <id> [gauche haut côté] : le carré de la tête dans l'image de 900 × 1200 (par défaut 210 290 480, celui de l'IA, id « fee »).
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import fs from "node:fs";
