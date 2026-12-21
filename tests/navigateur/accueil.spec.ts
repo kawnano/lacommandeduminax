@@ -197,8 +197,28 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   expect(t.x + t.width).toBeLessThanOrEqual(a.x + a.width);
   expect(t.y).toBeGreaterThanOrEqual(a.y);
 
-  // Une carte mène à son jeu.
-  await cartes.filter({ hasText: "Tierlist" }).click();
+  // Le carrousel tourne en cercle (le PO, 21/12) : une seule affiche au milieu, nette ; ses deux voisines floues ; les autres cachées.
+  // Après la dernière vient la première, sans retour en arrière. (Mouvements réduits : il ne tourne pas seul pendant le test.)
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const centre = rangee.locator("li[data-centre]");
+  await expect(centre).toHaveCount(1);
+  await expect(rangee.locator("li:not([data-centre])").filter({ visible: true })).toHaveCount(2);
+  const premier = await centre.locator(".carte-jeu").getAttribute("data-jeu");
+  if (!isMobile) {
+    for (let i = 0; i < 9; i++) await rangee.getByRole("button", { name: "Jeu suivant" }).click();
+    await expect(centre.locator(".carte-jeu")).toHaveAttribute("data-jeu", premier!);
+  }
+  // Toucher une voisine l'amène au milieu, sans l'ouvrir.
+  const droite = (await rangee.locator(".carrousel-jeux").boundingBox())!;
+  await page.mouse.click(droite.x + droite.width - 12, droite.y + droite.height / 2);
+  await expect(centre.locator(".carte-jeu")).not.toHaveAttribute("data-jeu", premier!);
+  await expect(page).toHaveURL(/\/$/);
+
+  // L'affiche du milieu mène à son jeu.
+  await rangee.locator(".carte-jeu[data-jeu=tierlist]").evaluate((c) => c.closest("li")!.setAttribute("data-cible", ""));
+  for (let i = 0; i < 9 && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
+    await rangee.locator(".carrousel-jeux").evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+  await centre.locator(".carte-jeu").click();
   await expect(page).toHaveURL(/\/tierlist$/);
   await expect(menu.getByRole("link", { name: "Jeux" })).toHaveAttribute("aria-current", "page");
 });
