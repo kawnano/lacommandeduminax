@@ -136,22 +136,13 @@
 /* L'étiquette d'une édition sur la page The Jungles : « En cours », « Terminée ». */
 .etiquette-edition{justify-self:start;align-self:start;padding:.2rem .65rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-size:var(--t-petit);font-weight:var(--fort);line-height:1.3}
 
-/* Le carrousel des affiches de l'accueil (le PO, 21/12) : le titre, les points, « Tout voir », puis les affiches qui tournent en cercle
-   (src/components/jeux/Carrousel.tsx). Une seule au milieu ; ses voisines derrière, plus petites et floues ; les autres cachées
-   derrière elles. --l : la largeur de l'affiche du milieu. Les voisines restent dans l'écran (décalage de 72 % d'affiche). */
-.rangee-jeux{display:grid;gap:var(--e1);min-width:0;container-type:inline-size}
-.rangee-jeux-tete{display:flex;align-items:center;gap:var(--e3)}
-.rangee-jeux-tete h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste)}
-.rangee-jeux-tout{margin-left:auto;display:inline-flex;align-items:center;gap:var(--e1);min-height:2.25rem;padding:0 var(--e2) 0 var(--e4);border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte);transition:background var(--vite)}.rangee-jeux-tout::before{content:"";position:absolute;inset:-6px 0}.rangee-jeux-tout{position:relative}.rangee-jeux-tout:active{background:color-mix(in srgb,currentColor 18%,transparent)}
-.rangee-jeux-tout .ic{width:16px;height:16px}
-@media (hover:hover){.rangee-jeux-tout:hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
-.carrousel-points{display:flex;align-items:center;gap:4px}
-.carrousel-points i{display:block;width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--texte) 28%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
-.carrousel-points i[data-actif]{width:16px;background:var(--texte)}
-.carrousel-fleches{display:none;gap:var(--e2);margin-left:auto}
-.carrousel-fleches .rond{background:color-mix(in srgb,currentColor 8%,transparent);color:var(--texte)}
-.carrousel-fleches+.rangee-jeux-tout{margin-left:0}
-@media (hover:hover){.carrousel-fleches .rond:hover{background:color-mix(in srgb,currentColor 14%,transparent)}}
+/* Une seule affiche nette. Les voisines floues sont les commandes du cercle. */
+.rangee-jeux{min-width:0;container-type:inline-size}
+.cj-mosaique{display:grid;grid-template-columns:1fr 1fr;gap:4cqi;margin:12cqi}
+.cj-mosaique img{width:100%;height:auto;border-radius:6cqi;background:#f5d987;rotate:-5deg}
+.cj-mosaique img:nth-child(2){background:#a4bddc;rotate:6deg}
+.cj-mosaique img:nth-child(3){background:#ed9e89;rotate:4deg}
+.cj-mosaique img:nth-child(4){background:#a2c8b2;rotate:-4deg}
 .carrousel-jeux{--l:12rem;position:relative;height:calc(var(--l)*4/3);margin:var(--e1) calc(var(--marge)*-1) var(--e5);perspective:60rem;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .carrousel-jeux>li{position:absolute;top:0;left:50%;width:var(--l);margin-left:calc(var(--l)/-2);transition:transform .7s var(--courbe),filter .7s var(--courbe),opacity .5s ease;will-change:transform}
 .carrousel-jeux[data-glisse]>li{transition:none}
@@ -328,8 +319,6 @@ a.carte-jeu:active{transform:scale(.97)}
    et celles d'avant) tiennent au-dessus du menu du bas. Les trois temps passent sur une ligne, la figurine rapetisse. */
 @media (max-width:47.99rem){
   .accueil:has(.rangee-jeux),.editions{gap:var(--e3)}
-  .rangee-jeux-tete{height:2rem}
-  .rangee-jeux-tout{min-height:2rem}
   .carrousel-jeux{margin-bottom:var(--e1)}
   .carte-edition{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--e4) var(--e4) var(--e4) var(--e5)}
   .carte-edition .etiquette-edition{grid-column:2;grid-row:1;align-self:center}
@@ -339,18 +328,20 @@ a.carte-jeu:active{transform:scale(.97)}
   /* Le bas de la page garde la place du menu ; la rangée des jeux s'arrête juste au-dessus : rien ne défile. */
   .accueil:has(.rangee-jeux){margin-top:calc(var(--e4)*-1);margin-bottom:-1.75rem}
   .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 26%;column-gap:var(--e1)}
-  /* L'accueil laisse la place aux affiches des jeux (maquette du 19/12) : la consigne datée et l'avancement restent sur la page The Jungles. */
-  .accueil:has(.rangee-jeux) .affiche :is(.affiche-quand,.avance){display:none}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{padding-block:var(--e3)}
-  /* The Jungles d'abord (le PO, 21/12) : le titre et la figurine en plus grand ; les jeux, une affiche au milieu, prennent moins de place. */
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 31%}
-  .accueil:has(.rangee-jeux){gap:6px}
-  .accueil:has(.rangee-jeux) .phrase{margin-bottom:-1.1rem}
-  .accueil:has(.rangee-jeux) .rangee-jeux-tete{height:1.75rem}
-  .carrousel-jeux{--l:10.25rem;margin-top:0}
-  .accueil .affiche[data-perso] .affiche-nom{font-size:2rem}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{font-size:2.5rem}
-  .accueil .affiche[data-perso] .perso{margin-top:-.25rem}
+  .accueil:has(.rangee-jeux){gap:clamp(10px,calc(10dvh - 56px),28px)}
+  .accueil:has(.rangee-jeux) .affiche[data-perso]{container-type:inline-size;grid-template-columns:minmax(0,1fr) 30%;padding-block:1.25rem var(--e3);row-gap:6px}
+  .accueil .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.5cqi,3rem)}
+  .accueil .affiche[data-perso] .perso{grid-row:2/4;max-width:6.5rem;justify-self:end}
+  .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;display:flex;justify-content:space-between;gap:2px;align-self:end}
+  .accueil .affiche[data-perso] .temps li{gap:3px}
+  .accueil .affiche[data-perso] .temps i{width:1rem;height:1rem;font-size:.625rem}
+  .accueil .affiche[data-perso] .temps b{font-size:clamp(.6rem,3.35cqi,.8rem)}
+  .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .accueil .affiche-actions .affiche-quand{grid-column:1/-1;justify-self:start;text-align:left;text-wrap:pretty}
+  .accueil .affiche-actions .avance{grid-column:2;grid-row:2;gap:6px;font-size:.75rem}
+  .accueil .affiche-actions:has(.avance) .bouton{grid-column:1;grid-row:2;padding-inline:12px;font-size:.875rem}
+  .accueil .avance progress{min-width:0}
+  .carrousel-jeux{--l:min(44vw,clamp(9rem,60dvh - 15rem,12rem));margin-top:0}
   .editions .affiche .affiche-nom{font-size:2rem}
   .editions .affiche .affiche-annee{font-size:1.25rem}
   :is(.accueil,.editions) .affiche-actions{gap:var(--e2)}
@@ -359,7 +350,13 @@ a.carte-jeu:active{transform:scale(.97)}
   :is(.accueil,.editions) .temps::before{display:none}
   :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
-  .accueil .phrase{max-width:calc(100vw - 9rem)}
+  .accueil .phrase{position:absolute;right:98%;top:0;max-width:min(33vw,10rem);min-height:0}
+  @container (width < 285px){
+    .accueil .affiche-annee{font-size:1rem}
+    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
+    .accueil .affiche-actions .avance progress{display:none}
+  }
+  .accueil .phrase>span::after{right:0;rotate:-35deg}
   .accueil .phrase>span{padding:var(--e1) var(--e2);font-size:.8125rem}
   .affiche-entree{flex-wrap:nowrap;justify-content:space-between}
   .affiche-entree .bouton.large{flex:1 1 auto;padding-inline:var(--e4)}
@@ -376,7 +373,6 @@ a.carte-jeu:active{transform:scale(.97)}
   .classements-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Ordinateur : la rangée des jeux finit l'écran (son propre retrait garde l'ombre des cartes) ; la marge du bas de page ferait défiler pour rien. */
   .accueil:has(.rangee-jeux){margin-bottom:-2.5rem}
-  .carrousel-fleches{display:flex}
   .carrousel-jeux{--l:15rem;margin-inline:0;margin-bottom:3rem}
   /* L'accueil sur ordinateur : l'affiche en une bande, les trois temps en ligne, l'action et l'avancement côte à côte ;
      le carrousel reste dans l'écran dessous. */
@@ -405,24 +401,27 @@ a.carte-jeu:active{transform:scale(.97)}
   .grille-jeux{grid-template-columns:repeat(4,minmax(0,1fr))}
   /* L'accueil sur ordinateur (le PO, 21/12 : « plus d'accent sur The Jungles ») : l'affiche des Jungles en grand à gauche, le titre
      et la figurine en vedette ; à droite, les jeux qui tournent, un seul au milieu. */
-  .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:2.5rem;align-items:stretch}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto auto 1fr auto auto;row-gap:var(--e4);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:clamp(3rem,11cqi,5rem)}
+  .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,.92fr) minmax(0,1fr);column-gap:3%;align-items:center}
+  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto auto 1fr auto;row-gap:var(--e4);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.8cqi,5rem)}
   .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;margin:0}
   /* La figurine aussi grande que la colonne le permet, sans que l'affiche dépasse de l'écran (portable de 720 px de haut). */
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{grid-column:2;grid-row:2/4;max-width:clamp(10rem,calc((100dvh - 30rem)*.75),100%);align-self:end}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-actions{grid-column:1/-1;grid-row:5}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{grid-column:2;grid-row:2/4;max-width:clamp(10rem,calc((100dvh - 23rem)*.75),100%);align-self:end}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .temps{grid-column:1;grid-row:3;grid-template-columns:1fr;align-self:end}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-actions{grid-column:1/-1;grid-row:4}
   .accueil:has(.rangee-jeux) .affiche::before{right:-2rem;width:30rem}
   .accueil:has(.rangee-jeux) .phrase{max-width:13rem}
-  .accueil:has(.rangee-jeux) .rangee-jeux{grid-template-rows:auto minmax(0,1fr);gap:var(--e3)}
-  .accueil:has(.rangee-jeux) .rangee-jeux-tete h2{font-size:1.375rem}
-  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(19rem,50cqi);align-self:center;margin-block:0 var(--e5)}
+  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:44cqi;margin:0}
+  @container (width < 480px){
+    .affiche-entree{flex-wrap:nowrap}
+    .affiche-entree .bouton.large{min-width:0;flex:1;padding-inline:var(--e3)}
+    .affiche-entree .bouton.texte{padding-inline:var(--e2)}
+  }
   .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
   .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
 }
 
 @media (prefers-reduced-motion:reduce){
   .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
-  .carte-jeu,.carrousel-points i,.carrousel-jeux>li{transition:none}
+  .carte-jeu,.carrousel-jeux>li{transition:none}
 }

@@ -32,8 +32,9 @@ test("Inviter, sur ordinateur : l'aperçu, le lien à copier et le code à scann
   test.skip(browserName !== "chromium" || !!test.info().project.use.isMobile, "la fenêtre est celle de l'ordinateur");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  // La carte Inviter du carrousel des jeux (la dernière, donc à gauche de la première) : un premier clic l'amène au milieu,
+  // À gauche de Tout voir, un premier clic amène Inviter au milieu,
   // le second l'ouvre. L'accueil tient toujours dans l'écran.
+  await page.locator(".carrousel-jeux [data-jeu=catalogue]").click();
   const inviter = page.locator(".carrousel-jeux [data-jeu=inviter]");
   await inviter.click();
   await expect(page.locator(".carrousel-jeux li[data-centre] [data-jeu=inviter]")).toHaveCount(1);

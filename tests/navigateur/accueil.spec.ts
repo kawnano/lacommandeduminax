@@ -163,13 +163,14 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   // 2025 n'est plus sur l'affiche : il a sa carte dans l'onglet The Jungles.
   await expect(page.getByRole("link", { name: "Revoir 2025" })).toHaveCount(0);
 
-  // Les jeux : une affiche par jeu (le PO, 19/12), qui dit à combien on joue ; le contrat pour les membres ; Inviter au bout.
+  // Les jeux : une affiche par jeu (le PO, 19/12), qui dit à combien on joue ; le contrat pour les membres ; Inviter et Tout voir au bout.
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu");
   for (const nom of ["Le contrat", "La course du rat", "La lucarne", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
     await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
-  await expect(cartes.filter({ hasText: "Tous les jeux" })).toHaveCount(0);
+  await expect(cartes).toHaveCount(10);
+  await expect(rangee.getByRole("heading")).toHaveCount(0);
   await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
   await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-joueurs")).toHaveText("2 à 12");
   await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-direct")).toHaveText("En direct");
@@ -204,19 +205,20 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   await expect(centre).toHaveCount(1);
   await expect(rangee.locator("li:not([data-centre])").filter({ visible: true })).toHaveCount(2);
   const premier = await centre.locator(".carte-jeu").getAttribute("data-jeu");
-  if (!isMobile) {
-    for (let i = 0; i < 9; i++) await rangee.getByRole("button", { name: "Jeu suivant" }).click();
-    await expect(centre.locator(".carte-jeu")).toHaveAttribute("data-jeu", premier!);
+  const cercle = rangee.locator(".carrousel-jeux");
+  for (let i = 0; i < 10; i++) {
+    await cercle.evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
   }
+  await expect(centre.locator(".carte-jeu")).toHaveAttribute("data-jeu", premier!);
   // Toucher une voisine l'amène au milieu, sans l'ouvrir.
-  const droite = (await rangee.locator(".carrousel-jeux").boundingBox())!;
-  await page.mouse.click(droite.x + droite.width - 12, droite.y + droite.height / 2);
+  const droite = (await centre.boundingBox())!;
+  await page.mouse.click(droite.x + droite.width + 24, droite.y + droite.height / 2);
   await expect(centre.locator(".carte-jeu")).not.toHaveAttribute("data-jeu", premier!);
   await expect(page).toHaveURL(/\/$/);
 
   // L'affiche du milieu mène à son jeu.
   await rangee.locator(".carte-jeu[data-jeu=tierlist]").evaluate((c) => c.closest("li")!.setAttribute("data-cible", ""));
-  for (let i = 0; i < 9 && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
+  for (let i = 0; i < 10 && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
     await rangee.locator(".carrousel-jeux").evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
   await centre.locator(".carte-jeu").click();
   await expect(page).toHaveURL(/\/tierlist$/);
@@ -283,4 +285,17 @@ test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un"
   await sansDefilementHorizontal(page);
   await page.getByRole("link", { name: "Retour aux jeux" }).click();
   await expect(page).toHaveURL(/\/jeux$/);
+});
+
+test("Tout voir passe au centre puis ouvre la grille", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".perso")).toHaveClass(/prete/);
+  const catalogue = page.getByRole("region", { name: "Jeux" }).getByRole("link", { name: "Tout voir" });
+  await catalogue.click();
+  await expect(page.locator("li[data-centre] [data-jeu=catalogue]")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await catalogue.click();
+  await expect(page).toHaveURL(/\/jeux$/);
+  await expect(page.locator(".grille-jeux")).toBeVisible();
 });

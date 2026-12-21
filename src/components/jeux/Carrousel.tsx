@@ -1,7 +1,6 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Icone } from "@/components/ui/Icone";
 
 /** Le temps passé sur chaque affiche avant la suivante. */
 const PAUSE_AFFICHE = 3200;
@@ -41,7 +40,7 @@ function place(o: number): CSSProperties {
  * dès qu'on le touche, le survole ou y entre au clavier. On le fait tourner du doigt (glisser), avec les flèches, ou en touchant une
  * voisine. Il ne bouge pas seul avec « mouvements réduits », hors de l'écran ou quand l'onglet est caché.
  */
-export function Carrousel({ titre, fin, children }: { titre: ReactNode; fin: ReactNode; children: ReactNode }) {
+export function Carrousel({ children }: { children: ReactNode }) {
   const items = Children.toArray(children);
   const n = items.length;
   const liste = useRef<HTMLUListElement>(null);
@@ -49,7 +48,6 @@ export function Carrousel({ titre, fin, children }: { titre: ReactNode; fin: Rea
   const [pos, setPos] = useState(0);
   const [glisse, setGlisse] = useState(false);
   const pause = useRef({ geste: false, survol: false, reprise: undefined as ReturnType<typeof setTimeout> | undefined });
-  const actif = ((Math.round(pos) % n) + n) % n;
 
   /** Un geste arrête le carrousel ; il repart seul après un moment, sauf tant que la souris ou le focus est dessus. */
   const toucher = useCallback(() => {
@@ -128,79 +126,60 @@ export function Carrousel({ titre, fin, children }: { titre: ReactNode; fin: Rea
   }
 
   return (
-    <>
-      <div className="rangee-jeux-tete">
-        {titre}
-        <span className="carrousel-points" aria-hidden="true">
-          {items.map((_, i) => (
-            <i key={i} data-actif={i === actif || undefined} />
-          ))}
-        </span>
-        <span className="carrousel-fleches">
-          <button type="button" className="rond" aria-label="Jeu précédent" onClick={() => aller(-1)}>
-            <Icone nom="gauche" />
-          </button>
-          <button type="button" className="rond" aria-label="Jeu suivant" onClick={() => aller(1)}>
-            <Icone nom="droite" />
-          </button>
-        </span>
-        {fin}
-      </div>
-      <ul
-        ref={liste}
-        className="carrousel-jeux"
-        data-glisse={glisse || undefined}
-        onPointerDown={surAppui}
-        onPointerMove={surMouvement}
-        onPointerUp={surRelache}
-        onPointerCancel={surRelache}
-        onClickCapture={(e) => {
-          if (!vientDeGlisser()) return;
+    <ul
+      ref={liste}
+      className="carrousel-jeux"
+      data-glisse={glisse || undefined}
+      onPointerDown={surAppui}
+      onPointerMove={surMouvement}
+      onPointerUp={surRelache}
+      onPointerCancel={surRelache}
+      onClickCapture={(e) => {
+        if (!vientDeGlisser()) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onDragStart={(e) => e.preventDefault()}
+      onPointerEnter={(e) => e.pointerType === "mouse" && (pause.current.survol = true)}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        pause.current.survol = false;
+        toucher();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
-          e.stopPropagation();
-        }}
-        onDragStart={(e) => e.preventDefault()}
-        onPointerEnter={(e) => e.pointerType === "mouse" && (pause.current.survol = true)}
-        onPointerLeave={(e) => {
-          if (e.pointerType !== "mouse") return;
-          pause.current.survol = false;
-          toucher();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            e.preventDefault();
-            aller(e.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-        onFocus={() => (pause.current.survol = true)}
-        onBlur={() => {
-          pause.current.survol = false;
-          toucher();
-        }}
-      >
-        {items.map((enfant, i) => {
-          const o = decalage(i, pos, n);
-          const centre = Math.abs(o) < 0.5;
-          return (
-            <li
-              key={i}
-              style={place(o)}
-              data-centre={centre || undefined}
-              // Une voisine touchée vient au milieu (elle ne s'ouvre pas) ; le focus clavier fait de même.
-              onClickCapture={(e) => {
-                if (centre) return;
-                e.preventDefault();
-                e.stopPropagation();
-                aller(Math.round(o));
-              }}
-              // Au clavier seulement : un appui de souris donne aussi le focus, mais c'est le clic qui décide.
-              onFocus={(e) => !centre && (e.target as HTMLElement).matches(":focus-visible") && setPos((p) => Math.round(p) + Math.round(o))}
-            >
-              {enfant}
-            </li>
-          );
-        })}
-      </ul>
-    </>
+          aller(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+      onFocus={() => (pause.current.survol = true)}
+      onBlur={() => {
+        pause.current.survol = false;
+        toucher();
+      }}
+    >
+      {items.map((enfant, i) => {
+        const o = decalage(i, pos, n);
+        const centre = Math.abs(o) < 0.5;
+        return (
+          <li
+            key={i}
+            style={place(o)}
+            data-centre={centre || undefined}
+            // Une voisine touchée vient au milieu (elle ne s'ouvre pas) ; le focus clavier fait de même.
+            onClickCapture={(e) => {
+              if (centre) return;
+              e.preventDefault();
+              e.stopPropagation();
+              aller(Math.round(o));
+            }}
+            // Au clavier seulement : un appui de souris donne aussi le focus, mais c'est le clic qui décide.
+            onFocus={(e) => !centre && (e.target as HTMLElement).matches(":focus-visible") && setPos((p) => Math.round(p) + Math.round(o))}
+          >
+            {enfant}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
