@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: en cours (maquette à valider par le PO)
+statut: en cours (organisation validée ; mode sombre et vue sans compte à valider)
 dépend de: —
 branche: claude/project-thread-gynorr
 pr: 97

@@ -45,11 +45,14 @@ const DEFIS = [
   { nom: "Marquer 3 buts", court: "3 buts", detail: "La lucarne", xp: 50, teinte: "#b3deca", dessin: ballon(false) },
 ];
 
-let e, page, essai, survol = null, rayon = "", auto = true, deplie = false, tourne;
+let e, page, essai, survol = null, rayon = "", auto = true, deplie = false, compte = true, garde = false, tourne; // compte : avec ou sans ; garde : un visiteur a des gains à garder
 const neuf = () => ({ niveau: 9, xp: 460, palier: 500, solde: 125, fini: false, a: ["nain", "gobelin"], porte: { Figurine: "nain" }, neuf: null });
 e = neuf(); page = "accueil"; essai = null;
 const titre = () => (e.niveau > 9 ? "Le pilier du comptoir" : "L’habitué");
 const buts = () => (e.fini ? 38 : 37);
+const sombre = () => document.documentElement.dataset.theme === "sombre";
+const annoncer = () => parent !== window && parent.postMessage({ etat: { compte, sombre: sombre() } }, "*");
+function nuit(oui) { if (oui) document.documentElement.dataset.theme = "sombre"; else delete document.documentElement.dataset.theme; annoncer(); }
 
 // --- La figurine sur son socle ---
 const porte = () => { const o = objet(survol ?? essai); return o ? { ...e.porte, [o.rayon]: o.id } : e.porte; };
@@ -88,7 +91,16 @@ const bonus = () => `<div class="m-bonus"><b>${e.fini ? "Bonus reçu" : "Command
 // Une fois la commande finie, le même emplacement montre ce que les Minax permettent déjà.
 const portee = () => { const l = OBJETS.filter((o) => o.prix && o.prix <= e.solde && !e.a.includes(o.id)); return l.find((o) => o.id === "fumees") ?? l[0]; };
 const faits = () => DEFIS.slice(0, e.fini ? 3 : 2);
+// Sans compte, on joue quand même : les gains attendent que le compte soit créé.
+function ticketVisiteur() {
+  const suivant = garde ? `${vignette({ teinte: "#f8e5aa", dessin: tete("nain") })}<span><b>50 XP à garder</b><small>Avec ton compte</small></span>` : `${vignette(DEFIS[2])}<span><b>Marque 3 buts</b><small>Sans compte · +50 XP</small></span>`;
+  const agir = garde ? '<button class="m-btn m-sombre" data-creer>Garder</button>' : '<button class="m-btn m-sombre" data-va="match">Jouer</button>';
+  if (!ordi()) return `<section class="m-ticket" aria-label="La commande du jour"><div class="m-suivant"><span class="m-fixe">${suivant}</span>${agir}</div></section>`;
+  return `<section class="m-ticket" aria-label="La commande du jour"><header>${icone("liste")}<h2>La commande du jour</h2></header>
+    <ul>${DEFIS.slice(0, 2).map((d) => `<li title="${d.nom}">${vignette(d)}<span><b>${d.court}</b><small>+${d.xp} XP</small></span></li>`).join("")}</ul><div class="m-suivant">${suivant}${agir}</div>${bonus()}</section>`;
+}
 function ticket() {
+  if (!compte) return ticketVisiteur();
   const o = e.fini ? portee() : null, grand = ordi();
   const tampon = `<span class="m-tampon ${e.neuf ? "tombe" : ""}">${e.fini ? 3 : 2} / 3</span>`;
   const agir = o ? `<button class="m-btn m-sombre" data-objet="${o.id}" data-aller="bazar">Essayer</button>` : e.fini ? "" : '<button class="m-btn m-sombre" data-va="match">Jouer</button>';
@@ -132,30 +144,43 @@ const ENTREES = [["accueil", "Accueil", "maison"], ["jungles", "The Jungles", "t
 function menu() {
   const ici = (p) => (page === p ? 'aria-current="page"' : "");
   // Le rappel ne s'affiche que s'il reste un défi et que l'on n'est pas déjà devant le ticket.
-  const b = ([p, t, i]) => `<button data-va="${p}" ${ici(p)}>${icone(i)}<span>${t}</span>${p === "accueil" && page !== p && !e.fini ? '<em aria-label="2 défis sur 3">2/3</em>' : ""}</button>`;
+  const b = ([p, t, i]) => `<button data-va="${p}" ${ici(p)}>${icone(i)}<span>${t}</span>${p === "accueil" && page !== p && compte && !e.fini ? '<em aria-label="2 défis sur 3">2/3</em>' : ""}</button>`;
   const logo = '<button class="m-logo" data-va="accueil"><img src="bande/tetes/randonneur.webp" alt=""><span>La Commande<br>du Minax</span></button>';
   const moi = `<button class="m-moi" data-va="profil" ${ici("profil")} aria-label="Mon profil, niveau ${e.niveau}"><span class="m-portrait"><img src="${e.porte.Figurine === "gobelin" ? "bande/tetes/gobelin" : "bande/portraits/nain-128"}.webp" alt=""><b>${e.niveau}</b></span>${ordi() ? `<span class="m-moi-txt"><b>Mon profil</b><small>${e.xp} / ${e.palier} XP</small>${jauge()}</span>` : ""}</button>`;
+  const inviter = `<button class="m-rond" data-inviter aria-label="Inviter" title="Inviter">${IC.inviter}</button>`, reglages = `<button class="m-rond" data-reglages aria-label="Réglages" title="Réglages">${icone("reglages")}</button>`;
+  if (!compte) {
+    const l = ENTREES.slice(0, 3).map(b).join("");
+    $("#menu").innerHTML = ordi()
+      ? `<div class="m-colonne">${logo}<nav aria-label="Navigation principale">${l}</nav><div class="m-pied"><div class="m-bienvenue"><span class="m-tetes">${["gobelin", "nain", "chat", "ours"].map(tete).join("")}</span><button class="m-btn m-sombre" data-creer>Choisir ma figurine</button></div><div class="m-outils"><button class="m-lien" data-dit="La connexion, déjà sur le site">Connexion</button>${inviter}${reglages}</div></div></div>`
+      : `<header class="m-haut">${logo}${inviter}${reglages}<button class="m-btn m-sombre" data-dit="La connexion, déjà sur le site">Connexion</button></header><i class="m-voile"></i><nav class="m-pouce" style="--n:3" aria-label="Navigation principale">${l}</nav>`;
+    return;
+  }
   const solde = `<button class="m-solde" data-va="bazar" aria-label="${e.solde} Minax, ouvrir le Bazar">${minax(e.solde)}</button>`;
   $("#menu").innerHTML = ordi()
-    ? `<div class="m-colonne">${logo}<nav aria-label="Navigation principale">${ENTREES.map(b).join("")}</nav><div class="m-pied">${moi}<div class="m-outils">${solde}<button class="m-rond" data-inviter aria-label="Inviter" title="Inviter">${IC.inviter}</button><button class="m-rond" data-reglages aria-label="Réglages" title="Réglages">${icone("reglages")}</button></div></div></div>`
-    : `<header class="m-haut">${logo}<button class="m-rond" data-inviter aria-label="Inviter">${IC.inviter}</button>${solde}${moi}</header><i class="m-voile"></i><nav class="m-pouce" aria-label="Navigation principale">${ENTREES.map(b).join("")}</nav>`;
+    ? `<div class="m-colonne">${logo}<nav aria-label="Navigation principale">${ENTREES.map(b).join("")}</nav><div class="m-pied">${moi}<div class="m-outils">${solde}${inviter}${reglages}</div></div></div>`
+    : `<header class="m-haut">${logo}${inviter}${solde}${moi}</header><i class="m-voile"></i><nav class="m-pouce" aria-label="Navigation principale">${ENTREES.map(b).join("")}</nav>`;
 }
 function dessiner() {
   document.body.dataset.page = page; $("#page").innerHTML = ECRANS[page](); menu();
+  if (!compte) {
+    $$('#page [data-jeu="contrat"]').forEach((c) => (c.closest("li") ?? c).remove()); $$("#page .carte-edition, #page .avance").forEach((c) => c.remove());
+    $$("#page .affiche-actions > .bouton").forEach((a) => (a.outerHTML = '<div class="affiche-entree"><button class="bouton large" data-creer>Créer mon compte</button><button class="bouton texte" data-dit="La connexion, déjà sur le site">Se connecter</button></div>'));
+  }
   if (page === "accueil") {
     const b = $(".perso-bouton"); b.innerHTML = '<img src="bande/entiere/gobelin.webp" alt="" style="inset:0;width:100%;height:100%;border-radius:0;object-fit:contain;background:none">';
     b.onclick = () => { const g = $("img", b), chat = g.src.includes("gobelin"); g.src = `bande/entiere/${chat ? "chat" : "gobelin"}.webp`; $(".phrase span").textContent = chat ? "Habiboo" : "Est-ce que t'as une tour ?"; };
     $(".rangee-jeux").insertAdjacentHTML(ordi() ? "beforeend" : "beforebegin", ticket());
     cercle();
   }
-  if (page === "jungles" && ordi()) { $(".editions .affiche").insertAdjacentHTML("beforeend", entier("gobelin", "m-roi")); $(".carte-edition .nom-edition").insertAdjacentHTML("afterend", icone("trophee")); }
-  if (page === "jeux" && !e.fini) $(".jeux-barre").insertAdjacentHTML(ordi() ? "beforeend" : "beforebegin", `<button class="m-rappel" data-va="match">${vignette(DEFIS[2])}<span><b>Encore un but !</b>${ordi() ? "<small>La lucarne · +50 XP</small>" : points()}</span>${ordi() ? "" : "<strong>+50 XP</strong>"}</button>`);
-  if ((page === "accueil" || page === "jeux") && !e.fini) $$('#page [data-jeu="lucarne"]').forEach((c) => c.insertAdjacentHTML("beforeend", '<span class="m-pastille">Défi · 2/3 buts</span>'));
-  if (page === "profil") $$("#page .pf-suite .ligne").forEach((l) => { if (l.textContent.includes("Réglages")) l.dataset.reglages = ""; });
+  if (page === "jungles" && ordi()) { $(".editions .affiche").insertAdjacentHTML("beforeend", entier("gobelin", "m-roi")); $(".carte-edition .nom-edition")?.insertAdjacentHTML("afterend", icone("trophee")); }
+  if (page === "jeux" && compte && !e.fini) $(".jeux-barre").insertAdjacentHTML(ordi() ? "beforeend" : "beforebegin", `<button class="m-rappel" data-va="match">${vignette(DEFIS[2])}<span><b>Encore un but !</b>${ordi() ? "<small>La lucarne · +50 XP</small>" : points()}</span>${ordi() ? "" : "<strong>+50 XP</strong>"}</button>`);
+  if ((page === "accueil" || page === "jeux") && !e.fini && !garde) $$('#page [data-jeu="lucarne"]').forEach((c) => c.insertAdjacentHTML("beforeend", `<span class="m-pastille">${compte ? "Défi · 2/3 buts" : "Défi · 3 buts"}</span>`));
+  if (page === "profil") $$("#page .pf-suite .ligne").forEach((l) => { if (l.textContent.includes("Réglages")) l.dataset.reglages = ""; if (l.textContent.includes("déconnecter")) l.dataset.sortir = ""; });
   e.neuf = null;
 }
 function aller(p, noter = true) {
   if (p === "match") return match();
+  if (!compte && (p === "bazar" || p === "profil")) p = "accueil";
   if (noter && p !== page) history.pushState({ p }, "");
   page = p; survol = essai = null; $("#feuille").close(); $("#msg").hidden = true; dessiner(); scrollTo(0, 0);
 }
@@ -187,7 +212,7 @@ function cercle() {
 
 // --- Le match, puis le gain ---
 function match() {
-  const m = $("#plein"), deja = e.fini;
+  const m = $("#plein"), deja = compte ? e.fini : garde;
   const score = (a) => `<div class="m-score">${tete("nain")}${a} – 2${tete("parrain")}</div>`;
   $("#feuille").close();
   m.innerHTML = `<div class="m-match"><button class="m-rond m-quitter" data-quitter aria-label="Quitter">${IC.retour}</button><small>La lucarne</small><h1>Dernière action</h1>${score(2)}<button class="m-btn m-jaune" data-but>Marquer le but</button></div>`;
@@ -197,9 +222,14 @@ function match() {
     z.insertAdjacentHTML("beforeend", `<span class="m-vole">${ballon(false)}</span>`); await attendre(700);
     z.innerHTML = `<small>La lucarne · Fin du match</small><h1>Victoire !</h1>${score(3)}<div class="m-resultat">${vignette(DEFIS[2])}<span><b>Marquer 3 buts</b><small>${deja ? "Déjà récompensé" : "Défi terminé"}</small></span><strong>${deja ? "3/3" : "+50 XP"}</strong></div><button class="m-btn m-jaune" data-suite>${deja ? "Continuer" : "Voir mes récompenses"}</button>`;
     $("[data-suite]", z).focus();
-    $("[data-suite]", z).onclick = () => { m.innerHTML = ""; aller("accueil"); if (!deja) gain(); };
+    $("[data-suite]", z).onclick = () => { m.innerHTML = ""; aller("accueil"); if (deja) return; if (compte) gain(); else garder(); };
   };
 }
+function garder() {
+  garde = true; dessiner();
+  feuille(`<div class="m-gain-scene">${scene({ Figurine: "nain", Pose: "frime" })}</div><div class="m-gain-txt"><span class="m-sur">Bien joué</span><h2>50 XP à garder</h2><p>Ils t’attendent sur ton compte, avec ta figurine.</p><div class="m-actions"><button class="m-btn m-rouge" data-creer>Créer mon compte</button><button class="m-btn m-gris" data-fermer>Plus tard</button></div></div>`, "50 XP à garder", "m-gain");
+}
+function entrer(oui) { compte = oui; garde = false; deplie = false; $("#plein").innerHTML = ""; annoncer(); aller("accueil", false); }
 async function gain() {
   const f = $("#feuille");
   f.className = "m-feuille m-gain"; f.setAttribute("aria-label", "Tes récompenses");
@@ -233,6 +263,9 @@ document.addEventListener("click", (v) => {
   const d = b.dataset;
   if (b.onclick) return;
   if ("quitter" in d) return ($("#plein").innerHTML = "");
+  if ("sortir" in d) return entrer(false);
+  if ("entrer" in d) return entrer(true);
+  if ("creer" in d) return feuille('<div class="m-gain-txt"><h2>Créer mon compte</h2><p>L’écran d’inscription du site s’ouvre ici : un pseudo, une figurine, et c’est tout.</p><button class="m-btn m-rouge" data-entrer>Voir avec un compte</button></div>', "Créer mon compte");
   if ("fermer" in d) { $("#feuille").close(); return; }
   if ("pose" in d) { e.neuf = null; aller("profil"); return porter(objet("frime")); }
   if ("deplier" in d) { deplie = !deplie; const t = $(".m-ticket"); t.toggleAttribute("data-ouvert", deplie); b.setAttribute("aria-expanded", deplie); $("#reste").inert = !deplie; return; }
@@ -246,7 +279,7 @@ document.addEventListener("click", (v) => {
   if ("rayon" in d) { rayon = d.rayon; return rester(); }
   if ("compte" in d) return feuille(`<div class="m-gain-txt"><h2>Mes Minax</h2><ul class="m-recus">${[["Solde de départ", "+120"], ["Première partie", "+5"], ...(e.fini ? [["Commande du jour", "+25"]] : []), ...OBJETS.filter((o) => o.prix && e.a.includes(o.id)).map((o) => [o.nom, "−" + o.prix])].reverse().map(([n, x]) => `<li><b>${n}</b>${minax(x)}</li>`).join("")}</ul></div>`, "Mes Minax");
   if ("inviter" in d) return feuille('<div class="m-gain-txt"><h2>Inviter</h2><p>Le lien d’invitation du site s’ouvre ici.</p></div>', "Inviter");
-  if ("reglages" in d) { feuille(`<div class="m-gain-txt"><h2>Réglages</h2><label class="m-option">Défilement des jeux<input type="checkbox" ${auto ? "checked" : ""}></label></div>`, "Réglages"); $("#feuille input").onchange = (x) => (auto = x.target.checked); return; }
+  if ("reglages" in d) { feuille(`<div class="m-gain-txt"><h2>Réglages</h2><label class="m-option">Défilement des jeux<input type="checkbox" ${auto ? "checked" : ""}></label><label class="m-option">Mode sombre<input type="checkbox" ${sombre() ? "checked" : ""}></label></div>`, "Réglages"); const [a, n] = $$("#feuille input"); a.onchange = () => (auto = a.checked); n.onchange = () => nuit(n.checked); return; }
   if (d.dit) return dire(d.dit);
   if (d.va) return aller(d.va);
   const h = b.getAttribute("href"); if (!h) return;
@@ -262,6 +295,6 @@ document.addEventListener("pointerover", (v) => {
 $("#feuille").addEventListener("close", () => { if (page === "accueil" && e.neuf) { deplie = true; dessiner(); } if (!ordi() && essai) { essai = null; rester(); } });
 addEventListener("popstate", (v) => { $("#plein").innerHTML = ""; aller(v.state?.p ?? "accueil", false); });
 let large = ordi(); addEventListener("resize", () => { if (ordi() !== large) { large = ordi(); $("#feuille").close(); dessiner(); } });
-addEventListener("message", (v) => { if (v.source === parent && v.data?.zero) { e = neuf(); $("#plein").innerHTML = ""; rayon = ""; deplie = false; aller("accueil", false); } });
+addEventListener("message", (v) => { if (v.source !== parent || !v.data) return; if ("sombre" in v.data) nuit(v.data.sombre); if ("compte" in v.data && v.data.compte !== compte) entrer(v.data.compte); if (v.data.zero) { garde = false; e = neuf(); $("#plein").innerHTML = ""; rayon = ""; deplie = false; aller("accueil", false); } });
 dessiner();
 }

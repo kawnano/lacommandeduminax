@@ -8,7 +8,9 @@ validée par le PO: non
 
 Maquette et raisons : `docs/design/navigation/progression.md`.
 
-1. **Quatre entrées.** La décision du 18/12 fixe trois onglets. La maquette ajoute le Bazar ; la page Défis et la page Collection de l'exploration de Codex sont retirées. Recommandation : quatre avec un compte, trois sans compte.
-2. **Le mot « défi ».** Il sert déjà aux défis entre joueurs. Il n'est plus dans le menu ; il reste sur l'étiquette posée sur l'affiche d'un jeu. Recommandation : « La commande du jour » pour le ticket, et on garde « défi » pour les joueurs.
-3. **Rythme de la commande.** Tous les jours (maquette) ou toutes les semaines.
-4. **Lunettes.** L'atelier en offre déjà. Recommandation : le Bazar ne vend que des modèles que l'atelier n'a pas, sans avantage dans les jeux.
+Le menu et la place des défis sont tranchés : `docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md`. Restent :
+
+1. **Rythme de la commande.** Tous les jours (maquette) ou toutes les semaines. Recommandation : tous les jours, avec trois défis courts.
+2. **Sans compte.** Trois entrées, et les gains d'une partie jouée sans compte se gardent en créant le compte. Recommandation : oui.
+3. **Lunettes.** L'atelier en offre déjà. Recommandation : le Bazar ne vend que des modèles que l'atelier n'a pas, sans avantage dans les jeux.
+4. **Le mot « défi ».** Il sert déjà aux défis entre joueurs ; ici il ne reste que sur l'étiquette posée sur l'affiche d'un jeu. Recommandation : « La commande du jour » pour le ticket.
