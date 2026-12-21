@@ -19,7 +19,7 @@ Jeu de foot en un contre un, vu de côté, avec nos figurines 3D à grosse tête
 | Le Roi gobelin | La tour | Une tour de pierre garde le but 6 s (« Est-ce que tu as une tour ? »). |
 | Le Chat | Le chat bondit | Le chat saute sur la tête de l'adversaire : sonné 3 s (« Habiboo ! »). |
 | Le Parrain | La valise | Une valise de billets attire l'adversaire loin de son but. |
-| Le Randonneur | La fée | La fée frappe à sa place, en pleine lucarne ; une tête peut la contrer. |
+| Le Randonneur | L'IA | L'IA frappe à sa place, en pleine lucarne ; une tête peut la contrer. |
 | Le Roi du mercato | Le transfert | Il prend la place de l'adversaire et file plus vite 3 s. |
 | Le Gorille | Le séisme | Coup au sol : l'adversaire est sonné et le ballon s'envole. |
 | L'Ours | Le grizzli | Il devient géant 6 s. |
@@ -32,7 +32,7 @@ Demandés par le PO (« des personnages débloquables avec des objectifs », pui
 |---|---|---|---|
 | Le Rat | Le sprint | Deux fois plus vite 3 s, le ballon collé au pied. | 5 buts de la tête |
 | Le Contrôleur | L'amende | L'adversaire figé 2 s, sa jauge vidée. | 3 matchs gagnés sans encaisser |
-| La Fée | Le bug | L'adversaire a les commandes à l'envers 4 s. | 5 matchs gagnés |
+| L'IA | Le bug | L'adversaire a les commandes à l'envers 4 s. | 5 matchs gagnés |
 | Le Troll | Les gros bras | Un bras sort du sol et bouche le but 4 s. | 10 matchs gagnés |
 | La Livreuse | La commande | Un colis tombe sur l'adversaire : sonné 2 s. | Un duel gagné contre un ami |
 | L'Arbitre | Carton rouge | L'adversaire sort du terrain 3 s. | Gagner le tournoi |

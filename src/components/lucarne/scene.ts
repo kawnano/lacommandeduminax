@@ -392,7 +392,7 @@ export function creerScene(toiles: Toiles) {
     c.restore();
   }
 
-  /** Le bug de la Fée : un petit écran qui grésille au-dessus de la tête. */
+  /** Le bug de l'IA : un petit écran qui grésille au-dessus de la tête. */
   function ecranBug(c: CanvasRenderingContext2D, x: number, y: number, t: number, calme: boolean) {
     c.save();
     c.translate(x + (calme ? 0 : Math.round(Math.sin(t * 37)) * 0.04), y);

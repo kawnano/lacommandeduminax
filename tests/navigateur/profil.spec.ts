@@ -19,7 +19,9 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await page.goto("/inscription");
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
   const choix = page.getByRole("group", { name: "Ta figurine" });
-  await expect(choix.getByRole("button")).toHaveCount(10);
+  // La neutre, les 9 membres, puis les figurines spéciales (l'IA, 19/12).
+  await expect(choix.getByRole("button")).toHaveCount(11);
+  await expect(choix.getByRole("button").last()).toHaveAccessibleName("L'IA");
   await expect(choix.getByRole("button", { name: "Figurine neutre" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("img", { name: "Figurine neutre" })).toBeVisible();
   await choix.getByRole("button", { name: "Le Roi gobelin" }).click();
@@ -52,7 +54,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
   const choixProfil = vitrine(page).getByRole("list", { name: "Les figurines" });
   await expect(choixProfil.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
-  await expect(vitrine(page).getByText("4 sur 10")).toBeVisible();
+  await expect(vitrine(page).getByText("4 sur 11")).toBeVisible();
   await vitrine(page).getByRole("button", { name: "Figurine précédente" }).click();
   await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
   await vitrine(page).getByRole("button", { name: "Annuler" }).click();
@@ -74,6 +76,11 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await creerCompte(autre, "pareil");
   await autre.goto("/profil");
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
+  // Une figurine spéciale se prend comme les autres.
+  await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
+  await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "L'IA" }).click();
+  await vitrine(autre).getByRole("button", { name: "Prendre" }).click();
+  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/fee(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
   await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "Le Roi gobelin" }).click();
   await vitrine(autre).getByRole("button", { name: "Prendre" }).click();

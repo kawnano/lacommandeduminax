@@ -180,10 +180,13 @@ export function joueurPresent(code: string, jeton: string): boolean {
   return !!s && [...s.joueurs.values()].some((j) => j.jeton === jeton);
 }
 
-/** La figurine de jeu par défaut : celle du compte si elle joue à La lucarne, sinon une de départ au hasard, différente de l'autre. */
+/**
+ * La figurine de jeu par défaut : celle du compte si c'est une figurine de départ de La lucarne, sinon une de départ au hasard, différente de l'autre.
+ * Une figurine de compte qui est aussi à gagner dans le jeu (l'IA) ne se prend pas par défaut : elle se gagne.
+ */
 function persoParDefaut(s: Salon, identite: Identite, voulu?: IdFigurine): IdFigurine {
   if (voulu) return voulu;
-  if (estIdFigurine(identite.figurine)) return identite.figurine;
+  if (estIdFigurine(identite.figurine) && (IDS_DE_BASE as readonly string[]).includes(identite.figurine)) return identite.figurine;
   const pris = new Set([...s.joueurs.values()].map((j) => j.perso));
   const libres = IDS_DE_BASE.filter((i) => !pris.has(i));
   return libres[randomInt(libres.length)];

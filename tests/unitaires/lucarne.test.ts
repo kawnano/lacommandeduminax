@@ -129,7 +129,7 @@ describe("le match", () => {
     expect(m.joueurs[1].glaceT).toBeGreaterThan(4.9);
     expect(m.neige).toBeGreaterThan(4.9);
 
-    // La Fée : l'adversaire qui pousse à droite part à gauche.
+    // L'IA : l'adversaire qui pousse à droite part à gauche.
     m = lancer("fee");
     expect(m.joueurs[1].bugT).toBeGreaterThan(3.9);
     const bug = m.joueurs[1], x0 = bug.x;

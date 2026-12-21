@@ -69,7 +69,7 @@ export const FIGURINES: readonly Figurine[] = [
   { id: "gobelin", nom: "Le Roi gobelin", gabarit: 2.55, v: 1, s: 1, f: 1, pouvoir: "La tour", texte: "Une tour de pierre garde ton but pendant 6 secondes.", phrase: "Est-ce que tu as une tour ?", proportions: { hr: 0.52, cou: -0.36, hanche: -1.12, larg: 0.38, zmin: -0.25, tete: 1.4, corps: 0.8, bas: -1.45 } },
   { id: "chat", nom: "Le Chat", gabarit: 2.5, v: 1.05, s: 1.02, f: 0.96, pouvoir: "Le chat bondit", texte: "Le chat saute sur la tête de l'adversaire : sonné 3 secondes.", phrase: "Habiboo !", proportions: { hr: 0.55, cou: -0.27, hanche: -1.0, larg: 0.4, zmax: 0.22, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "parrain", nom: "Le Parrain", gabarit: 2.55, v: 0.92, s: 0.92, f: 1.14, pouvoir: "La valise", texte: "Une valise de billets attire l'adversaire loin de son but.", proportions: { hr: 0.6, cou: -0.18, hanche: -1.28, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.45 } },
-  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "La fée", tir: true, texte: "La fée frappe à ta place, en pleine lucarne.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.45 } },
+  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "L'IA", tir: true, texte: "L'IA frappe à ta place, en pleine lucarne.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.45 } },
   { id: "coureur", nom: "Le Roi du mercato", gabarit: 2.5, v: 1.2, s: 1, f: 0.92, pouvoir: "Le transfert", texte: "Tu prends la place de l'adversaire, et tu files.", proportions: { hr: 0.55, cou: -0.04, hanche: -1.0, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.44 } },
   { id: "gorille", nom: "Le Gorille", gabarit: 2.5, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent.", proportions: { hr: 0.42, cou: 0.0, hanche: -1.1, larg: 0.48, tete: 1.85, corps: 0.78, bas: -1.44 } },
   { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes.", proportions: { hr: 0.62, cou: -0.25, hanche: -1.0, larg: 0.42, tete: 1.45, corps: 0.8, bas: -1.44 } },
@@ -77,7 +77,7 @@ export const FIGURINES: readonly Figurine[] = [
   // Les personnages à gagner (le PO, 19/12) : ce ne sont pas des membres, ils portent leur rôle.
   { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: { hr: 0.52, cou: -0.31, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.12, larg: 0.38, tete: 1.45, corps: 0.8, bas: -1.47 } },
-  { id: "fee", nom: "La Fée", gabarit: 2.4, v: 1.08, s: 1.1, f: 0.92, pouvoir: "Le bug", texte: "L'écran bugue : l'adversaire a les commandes à l'envers 4 secondes.", proportions: { hr: 0.62, cou: -0.48, hanche: -1.04, larg: 0.36, tete: 1.12, corps: 0.9, bas: -1.44 } },
+  { id: "fee", nom: "L'IA", gabarit: 2.4, v: 1.08, s: 1.1, f: 0.92, pouvoir: "Le bug", texte: "L'écran bugue : l'adversaire a les commandes à l'envers 4 secondes.", proportions: { hr: 0.5, cou: -0.67, hanche: -1.12, larg: 0.29, tete: 1.12, corps: 0.9, bas: -1.44 } },
   { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: { hr: 0.55, cou: -0.34, hanche: -1.1, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.43 } },
   { id: "livreur", nom: "La Livreuse", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
@@ -124,7 +124,7 @@ export type Joueur = {
   amende: number;
   exclu: number;
   glaceT: number;
-  /** Le bug de la Fée : gauche et droite inversées. */
+  /** Le bug de l'IA : gauche et droite inversées. */
   bugT: number;
   /** Le tir armé : celui de la figurine, ou celui que la Figurine d'or a copié. */
   armeId: IdFigurine | null;
@@ -160,7 +160,7 @@ export type Ballon = {
   /** Le dernier qui l'a touché, et comment (pour « contre son camp »). */
   dernier: 0 | 1 | null;
   dernierType: "tete" | "corps" | "frappe" | null;
-  /** La galerie : où il ressort ; la fée : sa courbe. */
+  /** La galerie : où il ressort ; l'IA : sa courbe. */
   cible: number;
   t: number;
   duree: number;

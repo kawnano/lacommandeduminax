@@ -11,7 +11,7 @@
  */
 import type { ImageRef } from "./types";
 import bande from "../components/site/bande.json";
-import { figurineActuelle, figurineDuNom, type Prenoms } from "./bande";
+import { figurineActuelle, figurineDuNom, SPECIALES, type Prenoms } from "./bande";
 
 /** Les figurines de la bande (une par membre). */
 export const FIGURINES: readonly string[] = bande.ids;
@@ -19,9 +19,15 @@ export const FIGURINES: readonly string[] = bande.ids;
 /** La figurine de base : celle de tous les inscrits qui ne sont pas dans la bande. */
 export const FIGURINE_BASE = "base";
 
-/** Une figurine qu'un compte peut prendre : un membre de la bande, ou la base. */
+/** Les figurines spéciales (des personnages tout faits, hors des membres : src/lib/bande.ts). */
+export { SPECIALES };
+
+/** Toutes les figurines toutes faites qu'on peut prendre, dans l'ordre des écrans de choix : la base, les membres, les spéciales. */
+export const A_CHOISIR: readonly string[] = [FIGURINE_BASE, ...FIGURINES, ...SPECIALES];
+
+/** Une figurine qu'un compte peut prendre : un membre de la bande, une spéciale, ou la base. */
 export function estFigurine(id: string): boolean {
-  return id === FIGURINE_BASE || FIGURINES.includes(id);
+  return A_CHOISIR.includes(id);
 }
 
 /**

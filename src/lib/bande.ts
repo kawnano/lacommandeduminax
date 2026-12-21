@@ -11,6 +11,13 @@ export type Prenoms = Record<string, string[]>;
 
 const ROLES: readonly string[] = bande.ids;
 
+/**
+ * Les figurines spéciales : des personnages tout faits, hors des membres, que n'importe quel compte peut prendre
+ * (le PO, 19/12 : des figurines féminines). Ni prénom ni rôle de membre : seulement leur surnom (SURNOMS).
+ * Assets : portraits, tête, corps 3D, image entière et tour, comme une figurine de membre (docs/architecture/avatar-figurine.md).
+ */
+export const SPECIALES: readonly string[] = ["fee"];
+
 export const nomRole = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 
 /** Le surnom de chaque figurine, tel que les amis le voient. Une figurine absente d'ici s'appelle comme son rôle. */
@@ -24,6 +31,7 @@ export const SURNOMS: Readonly<Record<string, string>> = {
   gorille: "Le Gorille",
   ours: "L'Ours",
   durag: "Le Dealer",
+  fee: "L'IA",
 };
 
 /** « Élodie » → « elodie » : pour comparer un pseudo à un prénom. */
@@ -52,7 +60,7 @@ export const surnomDe = (role: string) => SURNOMS[role] ?? nomRole(role);
 export const sansArticle = (nom: string) => nom.replace(/^(Le |La |L'|Les )/, "").replace(/^./, (c) => c.toUpperCase());
 
 /** Rôle → nom affiché, pour toutes les figurines (envoyé aux écrans qui en ont besoin). */
-export const nomsFigurines = (): Record<string, string> => Object.fromEntries(ROLES.map((r) => [r, surnomDe(r)]));
+export const nomsFigurines = (): Record<string, string> => Object.fromEntries([...ROLES, ...SPECIALES].map((r) => [r, surnomDe(r)]));
 
 /**
  * Un surnom au milieu d'une phrase : « le Roi gobelin », « l'Ours ». Après « de » : « du Nain », « de l'Ours », « d'Ours ».
@@ -82,11 +90,11 @@ export function figurineDuNom(p: Prenoms, nom: string | null | undefined): strin
 
 /**
  * Une figurine enregistrée en base : les anciennes portaient le prénom en minuscules (avant le 17/12).
- * Renvoie le rôle actuel, ou null si elle n'existe plus.
+ * Renvoie le rôle actuel (ou la figurine spéciale), ou null si elle n'existe plus.
  */
 export function figurineActuelle(p: Prenoms, id: string | null | undefined): string | null {
   if (!id) return null;
-  if (ROLES.includes(id)) return id;
+  if (ROLES.includes(id) || SPECIALES.includes(id)) return id;
   return ROLES.find((r) => p[r]?.some((x) => sansAccents(x) === id)) ?? null;
 }
 
