@@ -154,9 +154,10 @@ test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prê
   await expect(page.locator(".pf-anim.arrive")).toHaveCount(0);
   lacher();
   await expect(page.locator(".pf-anim.attend")).toHaveCount(0, { timeout: 15000 });
-  // Préchargement : toutes les autres finissent demandées, chacune une seule fois.
-  await expect.poll(() => new Set(demandes).size, { timeout: 30000 }).toBe(10);
-  expect(demandes).toHaveLength(10);
+  // Préchargement : toutes les autres finissent demandées, chacune une seule fois
+  // (11 figurines : la neutre, les 9 membres et L'IA, figurine spéciale du 21/12).
+  await expect.poll(() => new Set(demandes).size, { timeout: 30000 }).toBe(11);
+  expect(demandes).toHaveLength(11);
   await page.waitForTimeout(2500);
   await v.getByRole("button", { name: "Figurine suivante" }).click();
   await expect(page.locator(".pf-anim.arrive")).toHaveCount(1);
