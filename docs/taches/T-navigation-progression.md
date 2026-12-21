@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: en cours (maquette à valider par le PO)
 dépend de: —
 branche: claude/project-thread-gynorr
-pr: NUM_PR
+pr: 97
 ---
 # Navigation globale et progression
 
