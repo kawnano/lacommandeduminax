@@ -11,16 +11,19 @@
 /* La vitrine : un mur clair, le plateau du comptoir, la figurine posée dessus */
 .pf-vitrine{
   --l-fig:min(64vw,15.5rem);
-  --haut-plateau:calc(var(--e4) + var(--l-fig) * 4 / 3 * .83);
+  --retrait-figurine:2.5rem;
+  --haut-plateau:calc(var(--retrait-figurine) + var(--l-fig) * 4 / 3 * .83);
   position:relative;isolation:isolate;display:grid;justify-items:center;
   border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet);overflow:hidden;
 }
+/* Le bonnet monte jusqu’au bord de la toile. */
+:root[data-periode=noel] .pf-vitrine{--retrait-figurine:4.5rem}
 .pf-vitrine::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 50% 26%,color-mix(in srgb,var(--surface) 30%,#fff),transparent 70%)}
 :root[data-theme=sombre] .pf-vitrine::before{background:radial-gradient(55% 44% at 50% 28%,rgb(255 244 214/.13),transparent 70%)}
 .pf-plateau{position:absolute;inset:var(--haut-plateau) 0 0;z-index:-1;background:linear-gradient(var(--creux),color-mix(in srgb,var(--creux) 80%,var(--fond)));box-shadow:inset 0 2px 0 color-mix(in srgb,var(--surface) 60%,#fff),inset 0 3px 0 color-mix(in srgb,var(--trait) 40%,transparent)}
 :root[data-theme=sombre] .pf-plateau{box-shadow:inset 0 2px 0 rgb(255 255 255/.07)}
 
-.pf-figurine{position:relative;width:var(--l-fig);aspect-ratio:3/4;margin-top:var(--e4);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
+.pf-figurine{position:relative;width:var(--l-fig);aspect-ratio:3/4;margin-top:var(--retrait-figurine);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
 .pf-figurine:active{cursor:grabbing}
 .pf-figurine:focus-visible{outline:3px solid var(--texte);outline-offset:4px}
 .pf-anim{position:absolute;inset:0}
@@ -53,7 +56,7 @@
 .pf-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.15rem .55rem .05rem;border:3px solid var(--action);border-radius:6px;background:#fff8ea;color:var(--action);font-family:Bungee,var(--police);font-size:1.35rem;line-height:1.2;rotate:12deg;box-shadow:0 4px 10px -4px rgb(0 0 0/.35);pointer-events:none}
 
 /* Changer de figurine : flèches, rangée de têtes */
-.pf-fleche{position:absolute;top:calc(var(--e4) + var(--l-fig) * .5);translate:0 -50%;display:grid;place-items:center;width:var(--h-bouton);height:var(--h-bouton);border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4);transition:transform var(--vite)}
+.pf-fleche{position:absolute;top:calc(var(--retrait-figurine) + var(--l-fig) * .5);translate:0 -50%;display:grid;place-items:center;width:var(--h-bouton);height:var(--h-bouton);border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4);transition:transform var(--vite)}
 .pf-fleche:active{transform:scale(.94)}
 .pf-fleche.g{left:var(--e3)}.pf-fleche.d{right:var(--e3)}
 .pf-tetes{display:flex;gap:var(--e2);width:100%;padding:var(--e4) var(--e4) var(--e1);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--e4);scrollbar-width:none;list-style:none}
@@ -63,13 +66,20 @@
 .pf-tetes img{width:62px;height:62px;max-width:none;margin-top:-6px}
 .pf-tetes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--creux),0 0 0 5px var(--texte)}
 .pf-tetes button:active{transform:scale(.94)}
-.pf-creer{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:var(--filet) dashed var(--texte);color:var(--texte);transition:transform var(--vite)}
-.pf-creer:active{transform:scale(.94)}
-.pf-creer .ic{width:26px;height:26px}
-/* Modifier sa figurine (l'atelier) : le pinceau, en haut à gauche de la vitrine */
-.pf-pinceau{position:absolute;top:var(--e4);left:var(--e4);z-index:2;display:inline-flex;align-items:center;gap:var(--e2);min-height:2.75rem;padding:0 var(--e4) 0 var(--e3);border-radius:999px;background:var(--surface);color:var(--texte);font-weight:var(--fort);font-size:var(--t-petit);text-decoration:none;box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4);transition:transform var(--vite)}
-.pf-pinceau:active{transform:scale(.96)}
-.pf-pinceau svg{width:1.125rem;height:1.125rem}
+
+/* L’atelier reste accessible au même endroit pendant le choix d’une figurine. */
+.pf-atelier{
+  position:absolute;top:var(--e3);left:var(--e3);z-index:2;max-width:calc(100% - 2 * var(--e3));
+  display:flex;align-items:center;gap:var(--e2);padding:5px var(--e3) 5px 5px;
+  border-radius:var(--r-bouton);background:var(--jaune);color:var(--jaune-texte);
+  font-weight:var(--fort);font-size:var(--t-petit);line-height:1.15;
+  box-shadow:0 4px 10px -5px rgb(29 23 8/.4);transition:transform var(--vite)
+}
+.pf-vitrine:has(.pf-tampon) .pf-atelier{max-width:calc(100% - 5rem)}
+.pf-atelier>.ic{width:16px;height:16px;flex:none}
+.pf-modele{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#fff6da}
+.pf-modele img{width:100%;height:100%;object-fit:contain}
+.pf-modele .ic{position:absolute;right:-3px;bottom:-1px;width:20px;height:20px;padding:2px;border-radius:50%;background:#23282b;color:#fff}
 .pf-compteur{font-size:var(--t-petit);color:var(--texte-doux);font-variant-numeric:tabular-nums}
 
 /* Rangées qui défilent au doigt (récaps, tierlists) */
@@ -91,10 +101,17 @@ a.pf-affichette:active{transform:scale(.97)}
 .pf-affichette.attend .pf-annee{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
 .pf-affichette.attend .pf-pied{font-weight:var(--normal);font-size:var(--t-petit)}
 
-/* Créer une tierlist : la case vide au bout de la rangée */
-.pf-creer{display:grid;place-content:center;justify-items:center;gap:var(--e2);align-self:start;width:9rem;aspect-ratio:1.25;border-radius:var(--r-champ);box-shadow:inset 0 0 0 var(--filet) var(--trait);transition:transform var(--vite)}
-.pf-creer .rond{background:var(--texte);color:var(--fond)}
-.pf-creer:active{transform:scale(.97)}
+/* Même format que les planches enregistrées, libellé sous le dessin. */
+.pf-nouvelle-tierlist{display:grid;align-content:start;gap:var(--e2);width:11.5rem;line-height:1.2;transition:transform var(--vite)}
+.pf-rangs{position:relative;display:grid;grid-template-rows:repeat(3,1fr);gap:4px;aspect-ratio:1.25;padding:10px;border-radius:var(--r-champ);background:#243034}
+.pf-rangs>span:not(.pf-ajout){display:flex;align-items:center;gap:5px;background:#354449;border-radius:5px}
+.pf-rangs b{display:grid;place-items:center;width:34px;height:100%;border-radius:5px;background:#ff9289;color:#201917;font:1rem Bungee,var(--police)}
+.pf-rangs span:nth-child(2) b{background:#ffbc78}
+.pf-rangs span:nth-child(3) b{background:#f5da81}
+.pf-rangs img{width:32px;height:32px;object-fit:contain}
+.pf-ajout{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#171b1c;box-shadow:0 3px 7px #0004}
+.pf-ajout .ic{width:23px;height:23px}
+.pf-atelier:active,.pf-nouvelle-tierlist:active{transform:scale(.97)}
 
 /* Mon compte : les lignes du comptoir sur une seule carte, chacune avec son icône dans un rond */
 .pf-lignes{border-radius:var(--r-feuille);background:var(--surface);overflow:hidden;list-style:none}
@@ -109,7 +126,7 @@ a.pf-affichette:active{transform:scale(.97)}
 .pf-lignes .ligne:focus-visible{outline-offset:-3px;border-radius:inherit}
 
 @media (hover:hover){
-  a.pf-affichette:hover,.pf-creer:hover{transform:translateY(-3px) rotate(-.6deg)}
+  a.pf-affichette:hover,.pf-atelier:hover,.pf-nouvelle-tierlist:hover{transform:translateY(-3px) rotate(-.6deg)}
   .pf-lignes .ligne:is(button,a):hover{background:color-mix(in srgb,var(--creux) 55%,transparent)}
   .pf-tetes button:hover{transform:translateY(-2px)}
   .pf-crayon:hover,.pf-fleche:hover{background:var(--creux)}
@@ -118,7 +135,7 @@ a.pf-affichette:active{transform:scale(.97)}
 /* Ordinateur : la vitrine à gauche, collée en haut ; le reste défile à droite */
 @media (min-width:64rem){
   .pf-page{grid-template-columns:25rem minmax(0,1fr);align-items:start;gap:var(--e6) var(--e7)}
-  .pf-vitrine{position:sticky;top:var(--e4);--l-fig:17.5rem}
+  .pf-vitrine{position:sticky;top:var(--e4);--l-fig:17.5rem;--retrait-figurine:1.75rem}
   .pf-rangee{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}
 }
 

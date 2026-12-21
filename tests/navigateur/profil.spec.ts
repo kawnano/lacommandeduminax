@@ -167,3 +167,25 @@ test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prê
   await v.getByRole("button", { name: "Prendre" }).click();
   for (let i = 0; i < 15; i++) { expect(await v.locator(".pf-plaque").textContent()).toBe(choisie); await page.waitForTimeout(50); }
 });
+
+test("profil : les deux liens de création restent lisibles pendant le choix", async ({ page }) => {
+  await creerCompte(page, "creation");
+  await page.goto("/profil");
+  const atelier = page.getByRole("link", { name: "Créer ma figurine" });
+  const tierlist = page.getByRole("link", { name: "Créer une tierlist" });
+  await expect(atelier).toHaveAttribute("href", "/profil/figurine");
+  await expect(tierlist).toHaveAttribute("href", "/tierlist/creer");
+  const avant = await atelier.boundingBox();
+  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
+  await expect(vitrine(page).getByRole("list", { name: "Les figurines" })).toBeVisible();
+  await expect(atelier).toBeVisible();
+  expect((await atelier.boundingBox())?.width).toBe(avant?.width);
+  for (const lien of [atelier, tierlist]) {
+    expect(await lien.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await tierlist.click();
+  await expect(page).toHaveURL(/\/tierlist\/creer$/);
+  await page.goto("/profil");
+  await atelier.click();
+  await expect(page).toHaveURL(/\/profil\/figurine$/);
+});

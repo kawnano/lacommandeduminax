@@ -34,6 +34,7 @@
 .logo-bande>canvas{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;opacity:0;transition:opacity var(--pose) var(--courbe)}
 .logo-bande>canvas[data-pret]{opacity:1}.logo-bande:has([data-pret])>svg{opacity:0}
 .haut .logo{gap:var(--e2);margin-left:calc(var(--e2)*-1)}
+@media (max-width:21rem){.haut .logo{gap:var(--e1)}}
 .haut .menu{margin-left:auto;margin-right:var(--e5)}
 .barre.onglets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-top:1px solid var(--creux)}
 .barre.onglets>a{padding-top:var(--e2)}
