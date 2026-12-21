@@ -191,18 +191,21 @@ export async function ouvrirJeuAccueil(page: Page, jeu: string) {
   const carrousel = page.locator(".carrousel-jeux");
   if (!(await carrousel.count())) return carte.click();
   const auMilieu = carrousel.locator(`li[data-centre] [data-jeu=${jeu}]`);
-  await carrousel.evaluate((u, id) => {
-    const lis = [...u.children];
-    const n = lis.length;
-    const cible = lis.findIndex((li) => li.querySelector(`[data-jeu=${id}]`));
-    const centre = lis.findIndex((li) => li.hasAttribute("data-centre"));
-    const pas = (cible - centre + n) % n;
-    const touche = (key: string) => u.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-    if (pas === 0) {
-      touche("ArrowRight");
-      touche("ArrowLeft");
-    } else for (let i = 0; i < pas; i++) touche("ArrowRight");
-  }, jeu);
-  await expect(auMilieu).toHaveCount(1);
+  // Tant que la page n'est pas hydratée, les touches se perdent : on recommence (le pas est recalculé à chaque essai).
+  await expect(async () => {
+    await carrousel.evaluate((u, id) => {
+      const lis = [...u.children];
+      const n = lis.length;
+      const cible = lis.findIndex((li) => li.querySelector(`[data-jeu=${id}]`));
+      const centre = lis.findIndex((li) => li.hasAttribute("data-centre"));
+      const pas = (cible - centre + n) % n;
+      const touche = (key: string) => u.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      if (pas === 0) {
+        touche("ArrowRight");
+        touche("ArrowLeft");
+      } else for (let i = 0; i < pas; i++) touche("ArrowRight");
+    }, jeu);
+    await expect(auMilieu).toHaveCount(1, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await auMilieu.click();
 }
