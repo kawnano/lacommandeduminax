@@ -2,6 +2,8 @@
 
 *Proposition du 18/12/2026 (designer), validée par le PO le 18/12 (« parfait j'aime beaucoup ce nouveau layout plus propre et plus simple »). Construite : PR 37. Décision : `docs/decisions/validees/2026-12-18-accueil-navigation.md`.*
 
+**Suite proposée le 21/12** (figurine toujours visible, niveaux, commande du jour, Bazar) : `progression.md`, à valider.
+
 Maquette cliquable (téléphone 390 x 664 et ordinateur 1280 x 720, clair et sombre) : canvas Claude `32e58c10-e967-4b7f-8ffb-1cf76f7993df` (https://claude.ai/artifact/7HXXkKCBYEfRjuhWg5HJ5t).
 
 ## Pourquoi
