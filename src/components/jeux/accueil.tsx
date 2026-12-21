@@ -13,7 +13,7 @@ import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
-import { BoutonAide } from "./aide";
+import { FeuilleAide } from "./aide";
 
 export function AccueilJeu({
   className,
@@ -41,6 +41,8 @@ export function AccueilJeu({
   second?: ReactNode;
   retour?: string;
 }) {
+  const [aideOuverte, setAideOuverte] = useState(false);
+  const fermer = () => setAideOuverte(false);
   return (
     <div className={`j-accueil${className ? ` ${className}` : ""}`}>
       <div className="j-coin">
@@ -48,16 +50,24 @@ export function AccueilJeu({
           <Icone nom="gauche" />
         </Link>
         <span className="j-coin-d">
-          <BoutonAide className="rond j-rond" classeFeuille={classeFeuille}>
-            {aide}
-          </BoutonAide>
+          <button type="button" className="rond j-rond j-bouton-aide" aria-label="Comment jouer" aria-haspopup="dialog" data-son="toucher" onClick={() => setAideOuverte(true)}>
+            <span aria-hidden="true">?</span>
+          </button>
           <BoutonReglages className="rond j-rond" />
         </span>
       </div>
       <div className="j-accueil-texte">
         <h1 className="j-accueil-titre">{titre}</h1>
         <p className="j-accueil-phrase">{phrase}</p>
+        {/* La fiche du jeu, en vue (le PO, 21/12) : la même que le « ? ». */}
+        <button type="button" className="j-voir-fiche" aria-haspopup="dialog" data-son="toucher" onClick={() => setAideOuverte(true)}>
+          <span aria-hidden="true">?</span>
+          La fiche du jeu
+        </button>
       </div>
+      <FeuilleAide ouverte={aideOuverte} surFermer={fermer} className={classeFeuille}>
+        {typeof aide === "function" ? aide(fermer) : aide}
+      </FeuilleAide>
       <div className="j-accueil-demo">{demo}</div>
       <div className="j-accueil-actions">
         {action}

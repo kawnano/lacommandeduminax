@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { FeuilleAide, Gestes, Indice, LegendeDemo, type Commande, type Doigt } from "@/components/jeux/aide";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
@@ -333,9 +335,9 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
         </section>
       )}
       <FeuilleAide ouverte={aide} surFermer={() => setAide(false)} className="cr-feuille">
-        <Gestes commandes={COMMANDES} />
+        <FicheJeu fiche={FICHES.course} />
+        <Gestes clavierSeulement commandes={COMMANDES} />
         <Legende items={BONUS} />
-        <p>Un faux pas, le fisc te colle. Deux, il t&apos;attrape.</p>
         {ecran === "menu" && (
           <button
             className="bouton"

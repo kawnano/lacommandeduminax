@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { portraitFigurine } from "@/lib/figurines";
-import { REGLAGES_NAIN_DEFAUT, type MembreEnLigne, type Presence } from "@/lib/nain";
+import type { MembreEnLigne, Presence } from "@/lib/nain";
 import type { Resultat } from "@/lib/types";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
-import { Etapes, Gestes } from "@/components/jeux/aide";
+import { Gestes } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { TitreNain } from "./commun";
 import { DemoNain } from "./DemoNain";
 
@@ -114,16 +116,8 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
 export function AideNain() {
   return (
     <>
-      <Etapes
-        etapes={[
-          { titre: "5 questions", detail: "de culture générale, 4 choix chacune." },
-          { titre: `${REGLAGES_NAIN_DEFAUT.temps} secondes`, detail: "au plus pour répondre. L'autre ne voit pas ton choix." },
-          { titre: "Juste et vite", detail: "de 1 000 à 500 points. Faux : zéro." },
-          { titre: "La dernière", detail: "compte double." },
-        ]}
-      />
-      <Gestes commandes={[{ action: "Répondre", doigt: "toucher", touches: ["1", "2", "3", "4"], detail: "ou A, B, C, D" }]} />
-      <p>Un contre un, à distance. Défie quelqu&apos;un en ligne, ou envoie le lien.</p>
+      <FicheJeu fiche={FICHES.nain} />
+      <Gestes clavierSeulement commandes={[{ action: "Répondre", doigt: "toucher", touches: ["1", "2", "3", "4"], detail: "ou A, B, C, D" }]} />
     </>
   );
 }

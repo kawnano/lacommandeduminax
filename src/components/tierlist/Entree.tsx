@@ -2,14 +2,9 @@
 
 import type { ReactNode } from "react";
 import { AccueilJeu } from "@/components/jeux/accueil";
-import { Etapes } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { DemoTierlist } from "./DemoTierlist";
-
-const ETAPES = [
-  { titre: "Une carte", detail: "à la fois : un membre, un son, un anime, un plat." },
-  { titre: "Touche sa ligne,", detail: "de S à D. Touche une carte posée pour la déplacer." },
-  { titre: "Partage", detail: "l'image, et compare avec les autres." },
-];
 
 /**
  * L'accueil de la Tierlist (docs/design/accueil-jeux/) : une tierlist se joue toute seule, puis « Classer ».
@@ -24,7 +19,7 @@ export function EntreeTierlist({ actions }: { actions: ReactNode }) {
       demo={<DemoTierlist />}
       aide={
         <>
-          <Etapes etapes={ETAPES} />
+          <FicheJeu fiche={FICHES.tierlist} />
           <p>Sans compte, ton classement reste sur cet appareil. Avec un compte, tu vois qui pense comme toi.</p>
         </>
       }

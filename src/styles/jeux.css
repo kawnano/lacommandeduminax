@@ -151,3 +151,73 @@
   .j-places img,.j-places i{width:4rem;height:4rem}
 }
 @media (prefers-reduced-motion:reduce){.j-places img,.j-tampon,.j-points::before{animation:none!important}}
+
+/* La fiche d'un jeu (le PO, 21/12 ; src/components/jeux/fiche.tsx) : le but en grand, puis 3 ou 4 vignettes numérotées
+   avec quelques mots, et à combien on joue. Les couleurs sont celles du jeu (feuille « Comment jouer »). */
+.jf{container-type:inline-size;display:grid;gap:14px}
+.jf-vis{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;padding:8px;border-radius:16px;background:var(--fond);color:var(--texte)}
+.jf-but{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--fond)}
+.jf-but .jf-vis{aspect-ratio:1;background:var(--surface)}
+.jf-but p{margin:0;display:grid;gap:4px}
+.jf-but small{font-size:var(--t-mini);font-weight:var(--fort);text-transform:uppercase;letter-spacing:.08em;color:var(--texte-doux)}
+.jf-but p>b{font-size:1.0625rem;line-height:1.25;font-weight:var(--fort);text-wrap:balance}
+.jf-etapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:0;padding:0;list-style:none}
+@container (min-width:30rem){.jf-etapes{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}}
+.jf-etapes li{display:grid;justify-items:center;align-content:start;gap:7px;text-align:center}
+.jf-etapes li>b{font-size:var(--t-petit);line-height:1.25;font-weight:var(--fort);text-wrap:balance}
+.jf-num{position:absolute;top:-6px;left:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .8125rem/1 Bungee,var(--police);font-style:normal;padding-top:2px;box-shadow:0 0 0 3px var(--surface)}
+.jf-joueurs{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
+.jf-ic{width:22px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* Les petits dessins */
+.jf-ligne{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.jf-ligne[data-colonne]{flex-direction:column;gap:4px}
+.jf-ligne[data-serre]{gap:3px}
+.jf-tete{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface);box-shadow:0 0 0 2px var(--surface)}
+.jf-tete[data-taille=s]{width:30px;height:30px}
+.jf-tete[data-taille=l]{width:62px;height:62px}
+.jf-gros{font:400 1.875rem/1 Bungee,var(--police);color:var(--texte);white-space:nowrap}
+.jf-gros[data-petit]{font-size:1.375rem;opacity:.7}
+.jf-gros[data-action]{color:var(--action)}
+.jf-bulle{position:relative;max-width:100%;padding:6px 10px;border-radius:12px;background:var(--surface);box-shadow:0 6px 14px -8px rgb(0 0 0/.4);font-size:.8125rem;font-weight:var(--fort);line-height:1.15;text-align:center}
+.jf-bulle::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:12px;height:8px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.jf-tampon{display:inline-block;padding:3px 8px 1px;border:3px solid var(--action);border-radius:8px;color:var(--action);font:400 1.125rem/1.1 Bungee,var(--police);rotate:-12deg}
+.jf-carte{display:grid;gap:6px;width:min(100%,8.5rem);padding:8px 9px;border-radius:10px;background:var(--surface);box-shadow:0 6px 14px -8px rgb(0 0 0/.4);font-size:var(--t-mini);font-weight:var(--fort)}
+.jf-carte>span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--texte) 10%,transparent),color-mix(in srgb,var(--action) 35%,transparent))}
+.jf-carte i{font:400 .875rem/1 Bungee,var(--police);font-style:normal}
+.jf-ticket{display:grid;justify-items:center;padding:4px 9px 3px;border-radius:6px;background:var(--surface);border:2px dashed color-mix(in srgb,var(--texte) 35%,transparent);line-height:1}
+.jf-ticket small{font-size:.625rem;font-weight:var(--fort);color:var(--texte-doux)}
+.jf-ticket b{font:400 1.375rem/1 Bungee,var(--police)}
+.jf-ligne[data-serre] .jf-ticket{padding:3px 4px 2px}
+.jf-ligne[data-serre] .jf-ticket b{font-size:1rem}
+.jf-cadran{width:min(100%,6.5rem);overflow:visible}
+.jf-cadran-face{fill:var(--surface);stroke:var(--texte);stroke-width:3}
+.jf-cadran-zone{fill:var(--action);opacity:.85}
+.jf-cadran-aiguille{stroke:var(--texte);stroke-width:4;stroke-linecap:round}
+.jf-cadran-pivot{fill:var(--texte)}
+.jf-choix{display:grid;grid-template-columns:repeat(2,2rem);gap:5px}
+.jf-choix i{display:grid;place-items:center;height:1.75rem;border-radius:7px;background:var(--surface);font:400 .875rem/1 Bungee,var(--police);font-style:normal;padding-top:2px}
+.jf-choix i[data-bon]{background:var(--action);color:var(--surface)}
+.jf-chrono{position:relative;display:grid;place-items:center;width:3.25rem;height:3.25rem}
+.jf-chrono svg{position:absolute;inset:0;fill:var(--surface);stroke:var(--texte);stroke-width:2.6;stroke-linecap:round}
+.jf-chrono b{position:relative;top:3px;font:400 1rem/1 Bungee,var(--police)}
+.jf-fleche,.jf-picto{width:3rem;height:3rem;fill:none;stroke:var(--action);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.jf-picto{stroke:var(--texte);stroke-width:2.4}
+.jf-vis .j-geste{width:3.25rem;height:3.25rem}
+.jf-etages{display:flex;align-items:flex-end;gap:2px;height:3.5rem}
+.jf-etages i{width:5px;border-radius:2px;background:color-mix(in srgb,var(--texte) 22%,transparent)}
+.jf-etages i[data-ok]{background:var(--action)}
+.jf-rangs{display:grid;gap:3px;width:100%}
+.jf-rangs>span{display:flex;align-items:center;gap:3px;min-height:32px;padding:1px;border-radius:7px;background:color-mix(in srgb,var(--texte) 8%,transparent)}
+.jf-rangs b{display:grid;place-items:center;width:24px;align-self:stretch;border-radius:6px;background:var(--texte);color:var(--fond);font:400 .875rem/1 Bungee,var(--police)}
+.jf-ballon svg{display:block;width:2.5rem;height:2.5rem}
+.jf-ballon[data-cage]{padding:6px 10px 2px;border:3px solid var(--texte);border-bottom:0;border-radius:4px 4px 0 0}
+.jf-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
+.jf-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* « La fiche du jeu », sous la phrase de l'accueil : une petite pastille, pas un bouton rouge. */
+.j-voir-fiche{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:2.25rem;margin-top:4px;padding:0 14px 0 5px;border:0;border-radius:999px;background:color-mix(in srgb,var(--texte) 10%,transparent);color:var(--texte);font:inherit;font-size:var(--t-petit);font-weight:var(--fort);cursor:pointer;transition:background var(--vite)}
+/* La zone de toucher fait 44 px de haut sans grossir la pastille. */
+.j-voir-fiche::before{content:"";position:absolute;inset:-4px 0}
+.j-voir-fiche span{display:grid;place-items:center;width:1.625rem;height:1.625rem;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .875rem/1 var(--j-titre,Bungee),var(--police);font-weight:var(--j-titre-graisse,400)}
+.j-voir-fiche:active{background:color-mix(in srgb,var(--texte) 18%,transparent)}
+@media (hover:hover){.j-voir-fiche:hover{background:color-mix(in srgb,var(--texte) 16%,transparent)}}

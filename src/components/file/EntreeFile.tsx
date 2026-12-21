@@ -3,18 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AccueilJeu, SaisieCode, JaiUnCode } from "@/components/jeux/accueil";
-import { Etapes } from "@/components/jeux/aide";
-import { MAX_JOUEURS, MIN_JOUEURS } from "@/lib/balance";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import type { Resultat } from "@/lib/types";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { DemoFile } from "./DemoFile";
-
-const ETAPES = [
-  { titre: "Une carte", detail: "et ses deux bouts, de 1 à 100." },
-  { titre: "Ton ticket", detail: "secret. Touche pour le voir." },
-  { titre: "Ta réponse", detail: "colle à ton numéro." },
-  { titre: "La file", detail: "du plus petit au plus grand. Puis le comptoir appelle." },
-];
 
 /** L'accueil de La file : une manche se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
 export function EntreeFile() {
@@ -47,10 +40,7 @@ export function EntreeFile() {
       demo={<DemoFile />}
       aide={
         <>
-          <Etapes etapes={ETAPES} />
-          <p>
-            {MIN_JOUEURS} à {MAX_JOUEURS} joueurs, à distance. Chaque Nul coûte une patience.
-          </p>
+          <FicheJeu fiche={FICHES.file} />
           {bouton}
         </>
       }

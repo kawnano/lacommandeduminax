@@ -3,25 +3,20 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AccueilJeu } from "@/components/jeux/accueil";
-import { Etapes, FeuilleAide } from "@/components/jeux/aide";
+import { FeuilleAide } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { demanderContrat } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { DemoContrat } from "./DemoContrat";
 import { useAgir } from "./agir";
 
-const ETAPES = [
-  { titre: "Demande", detail: "un contrat : une cible, une mission, un délai." },
-  { titre: "Fais-le", detail: "sans qu'elle se doute de rien." },
-  { titre: "Sur le site,", detail: "c'est vu tout seul. Dans la vraie vie, envoie une preuve." },
-  { titre: "La cible", detail: "avoue, ou nie et les autres votent." },
-];
-
 /** « Comment jouer » du contrat : à l'accueil et sur le bureau. */
 export function AideContrat({ nbMissions }: { nbMissions?: number }) {
   return (
     <>
-      <Etapes etapes={ETAPES} />
+      <FicheJeu fiche={FICHES.contrat} />
       <p>
         Écris des contrats pour la pile : personne ne sait qui les a écrits.
         {nbMissions !== undefined && ` Dans la pile : ${nbMissions === 0 ? "aucun" : nbMissions}.`}

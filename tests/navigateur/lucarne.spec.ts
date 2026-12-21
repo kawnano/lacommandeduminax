@@ -31,8 +31,8 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   // Les commandes sont derrière le « ? » : rien n'est affiché pendant le match.
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
-  await expect(aide.getByText("Chaque figurine a son pouvoir.")).toBeVisible();
-  await expect(aide.getByText("Frapper")).toBeVisible();
+  await expect(aide.getByText("Jauge pleine : ton pouvoir")).toBeVisible();
+  await expect(aide.getByText("Frappe", { exact: true })).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toHaveCount(0);
 
