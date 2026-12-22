@@ -53,7 +53,7 @@ export function FormulaireInscription() {
     if (p) setSurLeTicket(p);
   }, []);
 
-  // « Déjà pris » pendant qu'on l'écrit, sans secouer ni prendre la main : une question par pause de la saisie.
+  // « Ce pseudo est déjà pris » pendant qu'on l'écrit, sans secouer ni prendre la main : une question par pause de la saisie.
   const attente = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(attente.current), []);
   function verifierSiLibre() {
@@ -62,7 +62,7 @@ export function FormulaireInscription() {
     if (p.length < 2) return;
     attente.current = setTimeout(async () => {
       const libre = await pseudoLibre(p).catch(() => true);
-      if (!libre && pseudo() === p) setErreurPseudo("Déjà pris.");
+      if (!libre && pseudo() === p) setErreurPseudo("Ce pseudo est déjà pris.");
     }, 450);
   }
 

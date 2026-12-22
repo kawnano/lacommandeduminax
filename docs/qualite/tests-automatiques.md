@@ -38,7 +38,7 @@ Tout en parallèle, environ 2 min 30 :
 - lint et types, tests unitaires, image Docker ;
 - suite principale sur ordinateur (Chromium), coupée en 3 morceaux joués en même temps ;
 - édition complète, d'un bloc, sur sa propre base ;
-- Safari (iPhone), en 3 morceaux, seulement sur `main` (avant la préproduction), qui signale sans bloquer et doit être vert avant la production. Pas sur chaque PR : les minutes de GitHub Actions sont comptées (2 000 par mois pour un dépôt privé, épuisées le 17/12).
+- Safari (iPhone), en 3 morceaux, seulement sur `main` (vérification « Safari sur main », `safari.yml`, à part de la préproduction pour ne pas la retarder), qui signale sans bloquer et doit être vert avant la production. Ce contrôle est fait par Claude sur la version livrée avant de la donner au PO : ni `deploy/production.sh` ni la Tour de contrôle ne lisent les résultats de GitHub. Pas sur chaque PR : les minutes de GitHub Actions sont comptées (2 000 par mois pour un dépôt privé, épuisées le 17/12).
 
 Deux fichiers tournent dans le job de l'édition complète, après elle, chacun seul sur la machine (19/12) : les mesures de vitesse (`budgets.spec.ts`), qu'un test lancé à côté faussait, puis l'atelier de la figurine (`atelier.spec.ts`), dont les dessins sans carte graphique occupent tout le processeur.
 

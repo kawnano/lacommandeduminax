@@ -140,7 +140,7 @@ test("sur ordinateur, le menu se replie, le choix reste d'une page à l'autre, e
   await page.getByRole("button", { name: "Déplier le menu" }).click();
   expect((await colonne.boundingBox())!.width).toBe(large);
   // Pendant un jeu, plein écran : rien du menu ne se voit ni ne se touche.
-  for (const chemin of ["/jeux/course-du-rat", "/jeux/lucarne", "/jeux/plus-ou-moins", "/jeux/neuf-vies", "/jouer", "/jouer/etage", "/jouer/file", "/jouer/nain"]) {
+  for (const chemin of ["/jeux/course-du-rat", "/jeux/lucarne", "/jeux/poids-lourd", "/jeux/bal-masque", "/jeux/plus-ou-moins", "/jeux/neuf-vies", "/jouer", "/jouer/etage", "/jouer/file", "/jouer/nain"]) {
     await page.goto(chemin);
     await page.getByRole("heading").first().waitFor();
     const dessous = await page.evaluate(() => [60, 200, 400, innerHeight - 60].some((y) => document.elementFromPoint(100, y)?.closest("header.haut")));
@@ -167,11 +167,13 @@ async function defileEncore(page: Page, etape: string, telephone: boolean) {
   }
 }
 
-// Les jeux en plein écran (course du rat, lucarne, plus ou moins, neuf vies) bloquaient le défilement de <html> ; la règle restait vraie
+// Les jeux en plein écran (course du rat, lucarne, poids lourd, bal masqué, plus ou moins, neuf vies) bloquaient le défilement de <html> ; la règle restait vraie
 // sur toutes les pages suivantes, jusqu'à ce qu'on recharge.
 for (const [jeu, attente] of [
   ["course", "La course du rat"],
   ["lucarne", "La lucarne"],
+  ["poids", "Le poids lourd"],
+  ["bal", "Le bal masqué"],
   ["plus", "Plus ou moins"],
   ["neuf", "Les neuf vies"],
 ] as const) {

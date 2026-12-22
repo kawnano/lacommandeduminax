@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
 import { useEffect, useState } from "react";
+import { Nom, Tete, teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import type { JoueurNainVue, VueNain } from "@/lib/nain";
 import { actionAppuyee } from "@/components/jeux/touches";
@@ -143,7 +144,7 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
               {qui.length > 0 && (
                 <span className="nn-qui">
                   {qui.map((j) => (
-                    <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.id === vue.moi ? "Toi" : j.nom} width={128} height={128} />
+                    <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                   ))}
                 </span>
               )}
@@ -160,7 +161,7 @@ function Joueur({ joueur, moi, index, revele, enQuestion }: { joueur: JoueurNain
   return (
     <div className="nn-joueur" data-moi={moi ? "" : undefined} data-hors={joueur.enLigne ? undefined : ""}>
       <span className="nn-joueur-tete">
-        <img src={portraitFigurine(joueur.figurine, 128)} alt="" width={128} height={128} />
+        <img className="mq-portrait" src={portraitFigurine(joueur.figurine, 128)} alt="" width={128} height={128} style={teinte(joueur.couleur)} />
         {enQuestion && joueur.repondu && (
           <span className="nn-repondu" role="img" aria-label="A répondu">
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -169,7 +170,9 @@ function Joueur({ joueur, moi, index, revele, enQuestion }: { joueur: JoueurNain
           </span>
         )}
       </span>
-      <span className="nn-joueur-nom">{moi ? "Toi" : joueur.nom}</span>
+      <Nom className="nn-joueur-nom" couleur={joueur.couleur}>
+        {moi ? "Toi" : joueur.nom}
+      </Nom>
       <b className="nn-joueur-score" aria-label={`${nombre(joueur.score)} points`}>
         {nombre(joueur.score)}
       </b>

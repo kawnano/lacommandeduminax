@@ -75,6 +75,63 @@ export const FICHES: Record<IdJeu, Fiche> = {
     ],
   },
 
+  poids: {
+    joueurs: "Seul, ou à distance jusqu'à 9",
+    seul: true,
+    but: {
+      image: (
+        <Ligne serre>
+          <Tete f="gorille" />
+          <Gros action>KG</Gros>
+        </Ligne>
+      ),
+      texte: "Rester le dernier sur le ring",
+    },
+    etapes: [
+      {
+        image: (
+          <Ligne serre>
+            <Tete f="gorille" />
+            <Fleche sens="droite" />
+            <Tete f="nain" />
+          </Ligne>
+        ),
+        texte: "Maintiens, lâche\u00a0: tu charges",
+      },
+      {
+        image: (
+          <Ligne colonne>
+            <Tete f="nain" />
+            <Tete f="gorille" />
+          </Ligne>
+        ),
+        texte: "Tout près\u00a0: saisis, puis jette",
+      },
+      { image: <Gros action>+20 kg</Gros>, texte: "Tu sors quelqu'un, tu grossis" },
+      { image: <Picto nom="ring" />, texte: "Le ring rétrécit\u00a0: au centre" },
+    ],
+  },
+
+  bal: {
+    joueurs: "Seul, ou à distance jusqu'à 9",
+    seul: true,
+    but: { image: <Picto nom="masque" />, texte: "Démasquer l'intrus, ou ne pas te faire prendre" },
+    etapes: [
+      { image: <Carte titre="Ton mot" gauche="Kebab" droite="Tacos" />, texte: "Le même mot pour tous, sauf l'intrus. Parfois, il n'a rien" },
+      { image: <Bulle>Broche</Bulle>, texte: "Deux tours\u00a0: un mot chacun, sans en dire trop" },
+      {
+        image: (
+          <Ligne serre>
+            <Tete f="chat" />
+            <Gros action>?</Gros>
+          </Ligne>
+        ),
+        texte: "Votez. L'intrus tombe, vous gagnez",
+      },
+      { image: <Gros petit>+1 tour</Gros>, texte: "Vous hésitez\u00a0? Votez encore un tour" },
+    ],
+  },
+
   neuf: {
     joueurs: "Seul",
     seul: true,

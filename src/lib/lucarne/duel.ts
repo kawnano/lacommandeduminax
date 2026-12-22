@@ -19,6 +19,8 @@ export type JoueurLucarneVue = {
   nom: string;
   /** La figurine du compte (son portrait) ; `perso` : la figurine choisie pour le match. */
   figurine: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   perso: IdFigurine;
   enLigne: boolean;
   hote: boolean;

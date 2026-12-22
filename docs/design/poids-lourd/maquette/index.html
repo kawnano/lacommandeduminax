@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Le poids lourd</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de mêlée sur un ring de catch : jusqu'à neuf figurines 3D se chargent, se soulèvent et se jettent hors du ring, qui rétrécit. Le dernier debout gagne la ceinture. On joue contre l'ordinateur, au téléphone ou au clavier. Genre battle royale, sumo, bagarre, party game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Bowlby+One&display=swap">
+<style>
+:root{--nuit:#220b2a;--prune:#3a1440;--clair:#fff4e0;--doux:#d9bfd6;--rouge:#e23a28;--rouge-bas:#97190c;--jaune:#ffcf33;--jaune-bas:#b98a0c;--turquoise:#46b3a8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nuit);color:var(--clair);font:500 16px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1,h2,.gros{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;margin:0;letter-spacing:0}
+[hidden]{display:none!important}
+
+/* Les boutons : le relief de la DA, aux couleurs du ring */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px 4px;border-radius:18px;font-weight:800;font-size:17px;white-space:nowrap;background:#54244f;box-shadow:inset 0 2px rgb(255 255 255/.14),inset 0 -5px #2b0f2e,0 12px 24px -12px rgb(0 0 0/.8);transition:transform .1s,box-shadow .1s}
+.b:active,.b.appui{transform:translateY(3px);box-shadow:inset 0 2px rgb(255 255 255/.14),inset 0 -2px #2b0f2e}
+.b.action{min-height:64px;font-size:20px;background:var(--rouge);box-shadow:inset 0 2px rgb(255 255 255/.28),inset 0 -5px var(--rouge-bas),0 14px 26px -12px rgb(226 58 40/.8)}
+.b.action:active{box-shadow:inset 0 2px rgb(255 255 255/.28),inset 0 -2px var(--rouge-bas)}
+.rond{width:52px;height:52px;min-height:0;padding:0 0 4px;border-radius:50%}
+.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tete{border-radius:50%;background:var(--prune);object-fit:cover;display:block;flex:none}
+
+/* En haut à droite : aide, son, pause */
+#coin{position:absolute;z-index:8;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#jeu[data-ecran=match] #coin .rond{width:44px;height:44px;opacity:.92}
+#jeu:not([data-ecran=match]) #b-pause,#jeu[data-ecran=match] #b-aide,#jeu[data-ecran=match] #b-son{display:none}
+
+.ecran{position:absolute;inset:0;z-index:5;display:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#jeu[data-ecran=accueil] #e-accueil,#jeu[data-ecran=choix] #e-choix,#jeu[data-ecran=fin] #e-fin{display:grid}
+.bas{display:grid;gap:12px;align-content:end;width:100%;max-width:27rem;justify-self:center}
+
+/* Accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(34 11 42/.88),rgb(34 11 42/0) 34%,rgb(34 11 42/0) 60%,rgb(34 11 42/.94) 86%)}
+h1{font-size:clamp(40px,11.4vw,88px);line-height:.86;color:var(--clair);transform:rotate(-3deg);transform-origin:0 50%;margin:12px 0 0;text-shadow:0 3px 0 var(--rouge),0 6px 0 var(--rouge-bas),0 14px 26px rgb(0 0 0/.6)}
+h1 span{display:block;white-space:nowrap}
+.phrase{margin:20px 0 0;font-size:17px;font-weight:700;max-width:22rem;text-shadow:0 1px 8px var(--nuit)}
+#legende{align-self:end;justify-self:center;margin-bottom:14px;padding:9px 18px;border-radius:14px;background:var(--jaune);color:var(--nuit);font-weight:800;font-size:17px;transition:opacity .2s,transform .2s;transform:rotate(-2deg)}
+#legende.cache{opacity:0;transform:rotate(-2deg) translateY(8px)}
+.moi{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 16px 12px 10px;justify-content:flex-start;text-align:left}
+.moi .tete{width:54px;height:54px}
+.moi b{display:block;font-size:17px;line-height:1.2}.moi small{display:block;font-size:14px;font-weight:500;color:var(--doux)}
+.moi em{margin-left:auto;font-style:normal;color:var(--jaune);font-size:15px}
+
+/* Choix */
+#e-choix{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(34 11 42/.7),rgb(34 11 42/0) 22%,rgb(34 11 42/0) 44%,rgb(34 11 42/.96) 66%)}
+#e-choix h2{font-size:26px;padding-right:130px;line-height:52px}
+.fiche{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px}
+.fiche .gros{font-size:27px;line-height:1.05}
+.fiche .kg{font-size:27px;color:var(--jaune);line-height:1.05}
+.jauges{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;font-size:14px;color:var(--doux);margin-top:6px}
+.jauges i{display:block;height:10px;border-radius:5px;background:rgb(255 255 255/.14);overflow:hidden}
+.jauges i::after{content:"";display:block;height:100%;width:var(--v);border-radius:5px;background:var(--turquoise);transition:width .25s}
+.grille{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.grille button{aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px rgb(255 255 255/.12)}
+.grille .tete{width:100%;height:100%}
+.grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--jaune);transform:scale(1.1);position:relative;z-index:1}
+@media (max-width:520px){.grille{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 10px}}
+.nombre{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:54px;gap:4px;padding:4px;border-radius:18px;background:var(--prune)}
+.seg button{min-height:44px;border-radius:14px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--jaune);color:var(--nuit);box-shadow:inset 0 -3px var(--jaune-bas)}
+
+/* Pendant le combat */
+#hud{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
+#jeu[data-ecran=match] #hud{display:block}
+#rang{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 54px);display:flex;gap:5px;max-width:34rem}
+#rang div{flex:1 1 0;max-width:54px;text-align:center;font-weight:800;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px var(--nuit);transition:opacity .3s}
+#rang .tete{width:100%;height:auto;aspect-ratio:1;box-shadow:0 0 0 2px var(--c)}
+#rang .toi .tete{box-shadow:0 0 0 3px var(--jaune)}
+#rang .lourd span{color:var(--jaune)}
+#rang .sorti{opacity:.4}
+#rang .sorti .tete{filter:grayscale(1) brightness(.7)}
+#rang .plus{animation:plus .5s}
+@keyframes plus{40%{transform:scale(1.28)}}
+#retrecit{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 68px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border-radius:12px;background:rgb(34 11 42/.75);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#retrecit svg{width:22px;height:22px;fill:none;stroke:var(--jaune);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#retrecit.vite{background:var(--rouge)}#retrecit.vite svg{stroke:var(--clair)}
+#annonce{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;width:min(94vw,40rem);display:grid;justify-items:center;gap:6px}
+#annonce .gros{font-size:clamp(40px,12vw,84px);line-height:.95;text-shadow:0 3px 0 var(--rouge),0 6px 0 var(--rouge-bas),0 14px 24px rgb(0 0 0/.55);transform:rotate(-3deg)}
+#annonce.entre{animation:entre .3s cubic-bezier(.2,1.7,.4,1)}
+@keyframes entre{from{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+#fil{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 106px);display:grid;gap:6px;justify-items:end}
+#fil div{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:20px;background:rgb(34 11 42/.75);font-weight:800;font-size:13px;animation:fil .25s}
+#fil .tete{width:30px;height:30px}#fil svg{width:18px;height:18px;fill:none;stroke:var(--clair);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#fil .s{filter:grayscale(1)}
+@keyframes fil{from{opacity:0;transform:translateX(30px)}}
+#indice{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 210px);padding:10px 18px;border-radius:14px;background:var(--jaune);color:var(--nuit);font-weight:800;font-size:17px;text-align:center;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#jeu.clavier #indice{bottom:calc(env(safe-area-inset-bottom) + 34px)}
+#indice.urgent{background:var(--rouge);color:var(--clair);animation:bat .35s infinite alternate}
+@keyframes bat{to{transform:translateX(-50%) scale(1.07)}}
+kbd{font:800 14px/1 Archivo,sans-serif;display:inline-grid;place-items:center;min-width:30px;min-height:30px;padding:0 8px 3px;border-radius:8px;background:var(--clair);color:var(--nuit);box-shadow:inset 0 -3px #c9b08d}
+
+/* Les commandes au doigt */
+#manette{position:absolute;inset:0;z-index:3;display:none;touch-action:none}
+#jeu[data-ecran=match]:not(.clavier):not(.public):not(.fini) #manette{display:block}
+#manche{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgb(255 244 224/.13);box-shadow:inset 0 0 0 3px rgb(255 244 224/.4);left:max(92px,24%);bottom:auto;top:calc(100% - 128px - env(safe-area-inset-bottom))}
+#manche i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--clair);box-shadow:inset 0 -5px #c9b08d}
+.touche{position:absolute;border-radius:50%;display:grid;place-items:center;align-content:center;font-weight:800;font-size:15px;touch-action:none}
+.touche svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#t-frappe{right:calc(max(18px,env(safe-area-inset-right)));bottom:calc(26px + env(safe-area-inset-bottom));width:106px;height:106px;padding-bottom:6px;background:conic-gradient(var(--jaune) var(--c,0%),#0000 0) border-box,var(--rouge);box-shadow:inset 0 3px rgb(255 255 255/.28),inset 0 -7px var(--rouge-bas),0 10px 20px -8px rgb(0 0 0/.7)}
+#t-frappe::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--rouge);z-index:-0}
+#t-frappe>*{position:relative}
+#t-saisir{right:calc(max(18px,env(safe-area-inset-right)) + 96px);bottom:calc(96px + env(safe-area-inset-bottom));width:84px;height:84px;padding-bottom:5px;font-size:14px;background:var(--jaune);color:var(--nuit);box-shadow:inset 0 3px rgb(255 255 255/.5),inset 0 -6px var(--jaune-bas),0 10px 20px -8px rgb(0 0 0/.7)}
+.touche.appui{transform:translateY(3px) scale(.97)}
+#t-saisir.jeter{animation:bat2 .4s infinite alternate}@keyframes bat2{to{transform:scale(1.1)}}
+
+/* Éliminé : dans le public, on lance */
+#public{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:26px 16px max(18px,env(safe-area-inset-bottom));display:none;justify-items:center;gap:12px;background:linear-gradient(180deg,rgb(34 11 42/0),rgb(34 11 42/.9) 34%);pointer-events:none}
+#jeu.public[data-ecran=match] #public{display:grid}
+#jeu:not(.clavier) .gestes li{grid-template-columns:64px 1fr}
+#public>*{pointer-events:auto}
+#public p{margin:0;font-weight:800;font-size:18px;text-align:center}
+.lancers{display:flex;gap:10px}
+.lancers button{width:88px;min-height:92px;padding:6px 4px 10px;border-radius:18px;flex-direction:column;gap:2px;font-size:14px}
+.lancers img{width:58px;height:58px;border-radius:14px;display:block}
+.lancers button[aria-pressed=true]{background:var(--jaune);color:var(--nuit);box-shadow:inset 0 2px rgb(255 255 255/.5),inset 0 -5px var(--jaune-bas)}
+.recharge{width:200px;height:8px;border-radius:4px;background:rgb(255 255 255/.18);overflow:hidden}.recharge i{display:block;height:100%;background:var(--jaune);width:0}
+
+/* Fin */
+#e-fin{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(34 11 42/.6),rgb(34 11 42/0) 26%,rgb(34 11 42/0) 46%,rgb(34 11 42/.96) 66%)}
+#e-fin h2{font-size:clamp(32px,9.6vw,60px);line-height:.95;text-align:center;text-shadow:0 3px 0 var(--rouge),0 6px 0 var(--rouge-bas);padding:52px 0 0}
+#f-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+#f-stats b{display:block;font:400 28px/1.1 "Bowlby One",Impact,sans-serif;color:var(--jaune)}#f-stats span{font-size:14px;color:var(--doux)}
+#f-ordre{display:flex;justify-content:center;gap:6px}
+#f-ordre div{flex:0 1 42px;text-align:center;font-size:13px;font-weight:800;color:var(--doux)}
+#f-ordre .tete{width:100%;height:auto;aspect-ratio:1}#f-ordre .toi .tete{box-shadow:0 0 0 3px var(--jaune)}#f-ordre .toi{color:var(--jaune)}
+#f-ceintures{text-align:center;font-weight:700;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr auto;gap:10px}
+
+/* Pause et « Comment jouer » */
+.feuille{position:absolute;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:rgb(34 11 42/.72)}
+.feuille>div{width:100%;max-width:25rem;display:grid;gap:12px;padding:20px;border-radius:26px;background:var(--prune);box-shadow:inset 0 2px rgb(255 255 255/.12),0 30px 60px -20px #000;max-height:100%;overflow:auto}
+.feuille h2{font-size:28px;line-height:1.1}
+.gestes{display:grid;gap:12px;margin:2px 0 4px;padding:0;list-style:none}
+.gestes li{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;line-height:1.3}
+.gestes b{display:block}.gestes small{font-size:15px;color:var(--doux)}
+.gestes .ic{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.gestes .ic svg{width:44px;height:44px;padding:9px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ligne{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+
+#chargement{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:16px;justify-items:center;background:var(--nuit);transition:opacity .35s}
+#chargement .gros{font-size:30px}#chargement i{display:block;width:190px;height:10px;border-radius:5px;background:var(--prune);overflow:hidden}#chargement i::after{content:"";display:block;height:100%;width:var(--v,4%);background:var(--jaune);transition:width .2s}
+
+@media (min-width:860px) and (min-aspect-ratio:5/4){
+  #e-accueil,#e-choix,#e-fin{grid-template-columns:minmax(0,25rem) 1fr;padding-left:max(4vw,24px);padding-bottom:max(4vh,24px);background:linear-gradient(90deg,rgb(34 11 42/.95),rgb(34 11 42/.78) 28%,rgb(34 11 42/0) 52%)}
+  #e-accueil>*,#e-choix>*,#e-fin>*{grid-column:1}
+  .bas{justify-self:start}
+  h1{font-size:clamp(52px,5.4vw,82px);margin-top:4vh}
+  #legende{grid-column:2;grid-row:3;align-self:end;margin:0}
+  #e-fin h2{text-align:left;font-size:clamp(40px,4.6vw,64px)}
+  #f-ordre{justify-content:flex-start}
+  #annonce{top:24%}
+}
+@media (max-height:500px){
+  #indice{bottom:14px}#manche{top:calc(100% - 88px)}#t-frappe{width:92px;height:92px;bottom:16px}#t-saisir{width:74px;height:74px;bottom:74px;right:calc(max(18px,env(safe-area-inset-right)) + 86px)}
+  #rang div{max-width:40px}#retrecit{top:12px;left:auto;right:74px;transform:none}#fil{top:64px}
+  #annonce{top:36%}#annonce .gros{font-size:44px}
+  #e-accueil,#e-choix,#e-fin{grid-template-columns:minmax(0,21rem) 1fr;background:linear-gradient(90deg,rgb(34 11 42/.95),rgb(34 11 42/.78) 34%,rgb(34 11 42/0) 60%);padding-block:12px}
+  #e-accueil>*,#e-choix>*,#e-fin>*{grid-column:1}.bas{gap:8px;justify-self:start}
+  h1{font-size:44px;margin-top:12px}.phrase{margin-top:14px;font-size:15px}#legende{grid-column:2;grid-row:3;margin:0}
+  #e-choix h2{font-size:20px;line-height:1.2;padding:0}.grille{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding:0}.jauges{margin-top:2px;gap:2px 12px}
+  .b.action{min-height:52px}.moi{min-height:60px}.moi .tete{width:42px;height:42px}
+  #e-fin h2{padding:0;font-size:30px;text-align:left}#f-ordre{justify-content:flex-start}#f-ordre div{flex-basis:32px}
+  #public{left:auto;top:56px;padding:8px max(14px,env(safe-area-inset-right)) 12px;gap:8px;background:none;align-content:center;width:172px}#public p{font-size:15px;line-height:1.2;text-shadow:0 1px 6px var(--nuit)}.recharge{width:140px}.lancers{flex-direction:column;gap:7px}.lancers button{min-height:50px;width:136px;padding:4px 8px 7px;flex-direction:row;justify-content:flex-start;gap:10px}.lancers img{width:36px;height:36px;border-radius:10px}#p-passer{min-height:46px;padding:0 12px 4px;font-size:15px}#jeu.public #retrecit{right:auto;left:50%;transform:translateX(-50%)}#jeu.public #fil{right:auto;left:12px;justify-items:start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="jeu" data-ecran="accueil">
+  <canvas id="gl" aria-label="Le ring"></canvas>
+
+  <div id="manette" aria-hidden="true">
+    <div id="manche"><i></i></div>
+    <button class="touche" id="t-saisir" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><rect x="3.5" y="3" width="17" height="5" rx="2.5"/><path d="M6 8l2.5 6M18 8l-2.5 6"/><circle cx="12" cy="15.5" r="3.4"/><path d="M7 22c1-2 3-3 5-3s4 1 5 3"/></svg><span>Saisir</span></button>
+    <button class="touche" id="t-frappe" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M3 7h6M2 12h6M3 17h6M12 5l8 7-8 7"/></svg><span>Charger</span></button>
+  </div>
+
+  <div id="hud">
+    <div id="rang"></div>
+    <div id="retrecit"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 3l3 3M21 3l-3 3M3 21l3-3M21 21l-3-3"/></svg><span></span></div>
+    <div id="fil"></div>
+    <div id="annonce" aria-live="polite"></div>
+    <div id="indice" hidden></div>
+  </div>
+
+  <div id="public">
+    <p id="p-texte">Touche le ring pour lancer</p>
+    <div class="recharge"><i id="p-recharge"></i></div>
+    <div class="lancers" id="p-objets"></div>
+    <button class="b" id="p-passer" type="button">Passer la fin</button>
+  </div>
+
+  <section class="ecran" id="e-accueil" aria-label="Accueil">
+    <header><h1><span>Le poids</span><span>lourd</span></h1><p class="phrase">Tous sur le ring. Le dernier debout gagne la ceinture.</p></header>
+    <div id="legende" class="cache"></div>
+    <div class="bas">
+      <button class="b moi" id="a-moi" type="button"><img class="tete" alt=""><span><b></b><small></small></span><em>Changer</em></button>
+      <button class="b action" id="a-jouer" type="button">Monter sur le ring</button>
+    </div>
+  </section>
+
+  <section class="ecran" id="e-choix" aria-label="Choisir sa figurine">
+    <h2>Ta figurine</h2>
+    <div></div>
+    <div class="bas">
+      <div class="fiche"><div class="gros" id="c-nom"></div><div class="gros kg" id="c-kg"></div><div class="jauges"><span>Puissance</span><i id="c-force"></i><span>Vitesse</span><i id="c-vitesse"></i></div></div>
+      <div class="grille" id="c-grille"></div>
+      <div class="nombre"><span>Adversaires</span><div class="seg" id="c-nombre"></div></div>
+      <button class="b action" id="c-jouer" type="button">Monter sur le ring</button>
+    </div>
+  </section>
+
+  <section class="ecran" id="e-fin" aria-label="Fin du combat">
+    <h2 id="f-titre"></h2>
+    <div></div>
+    <div class="bas">
+      <div id="f-ordre"></div>
+      <div id="f-stats"></div>
+      <div id="f-ceintures"></div>
+      <div class="duo"><button class="b action" id="f-revanche" type="button">Revanche</button><button class="b" id="f-changer" type="button" style="min-height:64px">Changer</button></div>
+    </div>
+  </section>
+
+  <div id="coin">
+    <button class="b rond" id="b-son" type="button" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="muet" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <button class="b rond" id="b-aide" type="button" aria-label="Comment jouer"><svg viewBox="0 0 24 24"><path d="M8.5 8.8a3.6 3.6 0 1 1 5.3 3.2c-1.2.7-1.8 1.3-1.8 2.6M12 18.6v.1"/></svg></button>
+    <button class="b rond" id="b-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+
+  <div class="feuille" id="f-pause" hidden><div role="dialog" aria-label="Pause">
+    <h2>Pause</h2>
+    <button class="b action" id="pa-reprendre" type="button">Reprendre</button>
+    <button class="b" id="pa-aide" type="button">Comment jouer</button>
+    <button class="b" id="pa-son" type="button"></button>
+    <button class="b" id="pa-quitter" type="button">Quitter</button>
+  </div></div>
+  <div class="feuille" id="f-aide" hidden><div role="dialog" aria-label="Comment jouer">
+    <h2>Comment jouer</h2>
+    <ul class="gestes" id="ai-gestes"></ul>
+    <button class="b action" id="ai-ok" type="button">Compris</button>
+  </div></div>
+
+  <div id="chargement"><div class="gros">Le poids lourd</div><i></i></div>
+</div>
+<script src="modeles.js"></script>
+<script src="regles.js"></script>
+<script src="figurines.js"></script>
+<script src="scene.js"></script>
+<script src="son.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
