@@ -2,14 +2,24 @@
 
 import { useState, useTransition } from "react";
 import { MAX_CARTES, MIN_CARTES, type CarteDTO } from "@/lib/tierlist";
-import { modifierTierlist } from "@/server/tierlist/actions";
+import { modifierTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Choix, cleDeCarte, type Choisie } from "./Choix";
 import { Visuel } from "./Visuel";
 
+type Proprietes = {
+  id: string;
+  cartes: CarteDTO[];
+  cle: string | null;
+  peutRetirer: boolean;
+  fermer: () => void;
+  quandModifiee: (cartes: CarteDTO[]) => void;
+  quandRetiree: () => void;
+};
+
 /** Changer les cartes en cours de route : enlever celles en trop, en ajouter (les membres, le catalogue, des mots). */
-export function Modifier({ id, cartes, cle, fermer, quandModifiee }: { id: string; cartes: CarteDTO[]; cle: string | null; fermer: () => void; quandModifiee: (cartes: CarteDTO[]) => void }) {
+export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, quandRetiree }: Proprietes) {
   const [retirees, setRetirees] = useState<Set<string>>(new Set());
   const [ajouts, setAjouts] = useState<Choisie[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -84,6 +94,7 @@ export function Modifier({ id, cartes, cle, fermer, quandModifiee }: { id: strin
         </ul>
         <h3 className="font-semibold">Ajouter</h3>
         <Choix estChoisie={estChoisie} basculer={basculer} pleine={total >= MAX_CARTES} nbChoisies={total} />
+        {peutRetirer && <Retirer id={id} quand={quandRetiree} />}
         <div className="tl-feuille-bas">
           <MessageErreur texte={erreur} />
           <button type="button" className="bouton large" disabled={rien || total < MIN_CARTES} onClick={enregistrer} aria-busy={enCours}>
@@ -91,6 +102,39 @@ export function Modifier({ id, cartes, cle, fermer, quandModifiee }: { id: strin
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Retirer({ id, quand }: { id: string; quand: () => void }) {
+  const [confirmer, setConfirmer] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, demarrer] = useTransition();
+  if (!confirmer) {
+    return (
+      <button type="button" className="bouton texte" onClick={() => setConfirmer(true)}>
+        Retirer cette tierlist
+      </button>
+    );
+  }
+  return (
+    <div className="pile-serree">
+      <p className="doux petit">Elle disparaît pour tout le monde.</p>
+      <button
+        type="button"
+        className="bouton second"
+        aria-busy={enCours}
+        onClick={() =>
+          demarrer(async () => {
+            const r = await retirerTierlist(id);
+            if (r.ok) quand();
+            else setErreur(r.message);
+          })
+        }
+      >
+        Confirmer le retrait
+      </button>
+      <MessageErreur texte={erreur} />
     </div>
   );
 }

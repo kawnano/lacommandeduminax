@@ -55,22 +55,20 @@ export function Partage({ id, code, titre, principal = false }: { id: string; co
   }
 
   return (
-    <div className="pile-serree">
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" className={principal ? "bouton col-span-2" : "bouton second"} onClick={partagerImage} aria-busy={enCours}>
-          <Icone nom="photo" />
-          {principal ? "Partager l'image" : "Image"}
-        </button>
-        <button type="button" className={principal ? "bouton second col-span-2" : "bouton second"} onClick={partagerLien}>
-          <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
-          </svg>
-          {principal ? "Envoyer le lien" : "Lien"}
-        </button>
-      </div>
-      <p role="status" className="doux petit text-center min-h-5">
+    <>
+      <button type="button" className={principal ? "bouton" : "bouton second"} onClick={partagerImage} aria-busy={enCours}>
+        <Icone nom="photo" />
+        {principal ? "Partager l'image" : "Image"}
+      </button>
+      <button type="button" className="bouton second" onClick={partagerLien} aria-label={principal ? "Envoyer le lien" : undefined}>
+        <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+        </svg>
+        Lien
+      </button>
+      <p role="status" className="tl-dit">
         {message}
       </p>
-    </div>
+    </>
   );
 }

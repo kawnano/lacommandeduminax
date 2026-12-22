@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Tierlist sur l'ardoise</title>
+<meta name="claude:search" content="Maquette jouable d'une tierlist sur une ardoise en volume, aux couleurs du site : on classe les cartes de S à D, chaque tête réagit à sa note, on compare avec les autres et on partage son tableau.">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="classe.css">
+</head>
+<body>
+<canvas id="toile" aria-hidden="true"></canvas>
+<div id="app" data-ecran="accueil">
+  <div class="haut">
+    <div><button class="rond" id="retour" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="avance" role="img"><i></i><b></b></div>
+    <div><button class="rond" id="annuler" aria-label="Annuler"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button><button class="rond" id="aide" aria-label="Comment jouer" data-ouvre="aide">?</button><button class="rond" aria-label="Réglages" data-ouvre="reglages"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.4"/><circle cx="8.5" cy="16" r="2.4"/></svg></button></div>
+  </div>
+  <div class="tableau">
+    <section class="menu" aria-label="Choisir une tierlist">
+      <div class="tete"><h1>Tierlist</h1><p class="sous">Classe tout, de S à D.</p></div>
+      <div class="choix">
+        <div class="sujets" role="radiogroup" aria-label="Tierlist"></div>
+        <div class="modes" role="radiogroup" aria-label="Façon de jouer"><button role="radio" aria-checked="true" data-mode="classique">Classique</button><button role="radio" aria-checked="false" data-mode="aveugle">À l'aveugle</button></div>
+        <p class="mode-dit"></p>
+        <button class="bouton large" id="commencer">Classer</button>
+      </div>
+    </section>
+    <section class="jeu" aria-label="Ta tierlist">
+      <div class="zone">
+        <div class="carte"></div>
+        <div class="cote"><p class="nom"></p><p class="lu" id="annonce" aria-live="polite"></p>
+          <div class="actions" id="en-jeu"><button class="bouton second petit" id="passer">Passer</button></div>
+          <div class="actions" id="a-la-fin"><button class="bouton petit" id="partager">Partager</button><button class="bouton second petit" id="comparer">Comparer</button><button class="bouton second petit" id="refaire">Refaire</button></div>
+          <div class="actions" id="en-comparant"><button class="bouton second petit" data-qui="tous" aria-pressed="true">Moyenne</button><button class="bouton second petit" data-qui="toi" aria-pressed="false">Toi</button></div>
+        </div>
+      </div>
+      <div class="perchoir"></div>
+      <div class="planche"><div class="rangs"></div></div>
+      <div class="posees"></div>
+    </section>
+  </div>
+  <div class="bancs"></div>
+  <p class="bulle" id="bulle" aria-live="polite"></p>
+</div>
+<div id="charge"><span>On sort les craies</span><i></i></div>
+
+<dialog data-feuille="aide"><div class="feuille-haut"><h2>Comment jouer</h2><button class="rond" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="etapes"><li>Tape une ligne pour y poser la carte, ou glisse-la.</li><li>Tape une carte posée pour la changer de ligne.</li><li>À la fin, tape une tête pour voir son tableau.</li></ol><p class="touches">Au clavier : 1 à 5, ou S A B C D.</p></dialog>
+<dialog data-feuille="reglages"><div class="feuille-haut"><h2>Réglages</h2><button class="rond" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label class="reglage">Effets sonores<input type="checkbox" id="reglage-son"></label></dialog>
+<dialog data-feuille="photo"><div class="feuille-haut"><h2>Ta tierlist</h2><button class="rond" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><figure><img id="photo" alt="Ton classement à la craie"></figure><p>Sur le site, tu peux la télécharger ou l'envoyer.</p></dialog>
+<dialog data-feuille="sortie"><div class="feuille-haut"><h2>Les tierlists</h2><button class="rond" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>Sur le site, ce bouton ramène à la page Jeux.</p></dialog>
+
+<script src="modeles.js"></script><script src="visages.js"></script><script src="briques.js"></script><script src="moteur.js"></script><script src="ui.js"></script><script src="scene.js"></script><script src="jeu.js"></script>
+</body>
+</html>

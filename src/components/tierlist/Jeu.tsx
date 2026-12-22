@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { coder, comparer, listeNoms, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
-import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
+import { coder, comparer, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
+import { classerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
@@ -13,11 +13,13 @@ import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Ardoise } from "./Ardoise";
 import { lireCle } from "./cle";
+import { Comparer, Tete } from "./Comparer";
+import { useGlisser } from "./glisser";
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
-import { hoteDe, Presentateur, type Pose } from "./Presentateur";
+import { mot, Presentateur, type Parole } from "./Presentateur";
+import { useSalle } from "./salle/useSalle";
 import { Visuel } from "./Visuel";
-import { portrait } from "./portrait";
 import "@/styles/tierlist-jeu.css";
 
 type Etape = "depart" | "classer" | "fini" | "bande";
@@ -45,9 +47,9 @@ function ecrireLocal(id: string, m: Memoire) {
 /** Une carte posée sur l'ardoise. */
 const vignette = (id: string) => document.querySelector<HTMLElement>(`.tl-rang [data-carte="${id}"]`);
 
-/** La carte vole de là où elle était jusqu'à sa nouvelle place, une fois celle-ci affichée (coupé en mouvements réduits). */
+/** À plat, la carte vole de là où elle était jusqu'à sa nouvelle place, une fois celle-ci affichée (coupé en mouvements réduits). */
 function voler(cible: () => HTMLElement | null, depart?: DOMRect) {
-  if (!depart || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!depart || document.querySelector(".tl-plein[data-troisd]") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   requestAnimationFrame(() => {
     const arrivee = cible();
     const r = arrivee?.getBoundingClientRect();
@@ -81,8 +83,12 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [modif, setModif] = useState(false);
   const [cle, setCle] = useState<string | null>(null);
   const visuelCarte = useRef<HTMLSpanElement>(null);
-  // La dernière carte posée : la figurine la commente.
-  const [pose, setPose] = useState<Pose | null>(null);
+  // Ce que dit le Contrôleur.
+  const [parole, setParole] = useState<Parole | null>(null);
+  const dire = (moment: Parameters<typeof mot>[0]) => setParole((p) => ({ n: (p?.n ?? 0) + 1, texte: mot(moment) }));
+  /** Combien de fois la tierlist a été finie : l'ardoise fête chacune. */
+  const [finies, setFinies] = useState(0);
+  const salle = useRef<HTMLDivElement>(null);
   const avant = useRef<Places | null>(null);
   // À la première tierlist sur cet appareil : rappeler qu'une carte posée se change.
   const [rappel, setRappel] = useState(false);
@@ -126,27 +132,30 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setHisto([]);
     setChoisie(null);
     setEtape("classer");
-    scrollTo({ top: 0 });
+    dire(aveugle ? "aveugle" : "debut");
+  }
+
+  function finir(p: Places) {
+    garder(p, aveugle);
+    setEtape("fini");
+    setFinies((n) => n + 1);
+    dire("fin");
   }
 
   function poser(n: number) {
     const id = file[0];
     if (!id) return;
     const depart = visuelCarte.current?.getBoundingClientRect();
-    setPose({ n: (pose?.n ?? 0) + 1, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
+    dire({ ligne: t.lignes[n] ?? "", rang: n, nb: t.lignes.length });
     const p = { ...places, [id]: n };
     const reste = file.slice(1);
     setPlaces(p);
     setHisto([...histo, { id, de: null }]);
     setFile(reste);
     if (!aveugle) rappeler();
-    jouerEffet(reste.length ? "pose" : "valider");
-    if (!reste.length) {
-      garder(p, aveugle);
-      setEtape("fini");
-      scrollTo({ top: 0 });
-      return;
-    }
+    // En volume, la carte sonne quand elle touche l'ardoise.
+    if (!troisD) jouerEffet(reste.length ? "pose" : "valider");
+    if (!reste.length) return finir(p);
     voler(() => vignette(id), depart);
   }
 
@@ -185,10 +194,10 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     if (de === undefined || de === n) return;
     const p = { ...places, [id]: n };
     setPlaces(p);
-    jouerEffet("pose");
+    if (!troisD) jouerEffet("pose");
+    dire({ ligne: t.lignes[n] ?? "", rang: n, nb: t.lignes.length });
     if (etape === "fini") return garder(p, aveugle);
     setHisto([...histo, { id, de }]);
-    setPose({ n: (pose?.n ?? 0) + 1, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
   }
 
   /** Quitter en cours de route : on retrouve sa tierlist d'avant s'il y en avait une. */
@@ -209,10 +218,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     if (!id) return;
     setHisto([...histo, { id, de: null }]);
     setFile(reste);
-    if (!reste.length) {
-      garder(places, aveugle);
-      setEtape("fini");
-    }
+    if (!reste.length) finir(places);
+    else dire("passe");
   }
 
   /** Les cartes ont changé : on oublie celles enlevées, les nouvelles passent en jeu. */
@@ -229,10 +236,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     if (etape === "classer") {
       const reste = [...file.filter((id) => ids.has(id)), ...ajoutees];
       setFile(reste);
-      if (!reste.length) {
-        garder(p, aveugle);
-        setEtape("fini");
-      }
+      if (!reste.length) finir(p);
     } else if (ajoutees.length) {
       setFile(ajoutees);
       setEtape("classer");
@@ -257,7 +261,24 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     }
     setPlaces(p);
     setHisto(histo.slice(0, -1));
+    jouerEffet("carte");
+    dire("efface");
   }
+
+  // Au clavier : le numéro d'une ligne, ou sa lettre.
+  const auClavier = useEffectEvent((e: KeyboardEvent) => {
+    if (modif || e.ctrlKey || e.metaKey || e.altKey || (etape !== "classer" && !choisie) || (e.target as Element).closest?.("input, textarea, dialog")) return;
+    const parNumero = Number(e.key) - 1;
+    const n = t.lignes[parNumero] !== undefined ? parNumero : t.lignes.findIndex((l) => l.toLowerCase() === e.key.toLowerCase());
+    if (n < 0) return;
+    if (choisie) changer(choisie, n);
+    else poser(n);
+  });
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => auClavier(e);
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+  }, []);
 
   const comparaison = useMemo(() => {
     const mien: ClassementDTO | null = page.moi ? { personne: page.moi, places, aveugle } : null;
@@ -265,358 +286,201 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   }, [t, page.moi, places, aveugle, page.autres]);
   const code = coder(t.cartes, places);
 
-  if (etape === "depart") {
-    return (
-      <div className="pile">
-        <div className="pile-serree">
-          <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
-            <Icone nom="gauche" />
-          </Link>
-          <p className="doux petit">
-            {t.auteur ? `Par ${t.auteur.nom}` : "Sans compte"} · {t.cartes.length} cartes
-          </p>
-          <h1 className="titre">{t.titre}</h1>
-        </div>
-        <div className="tl-apercu">
-          {t.cartes.map((c) => (
-            <Visuel key={c.id} carte={c} />
-          ))}
-        </div>
-        <div className="tl-modes" role="radiogroup" aria-label="Façon de jouer">
-          <button type="button" className="tl-mode" role="radio" aria-checked={!aveugle} onClick={() => setAveugle(false)}>
-            <span>
-              <b>Classique</b>
-              <small>Tu vois tout, tu changes d&apos;avis quand tu veux</small>
-            </span>
-            <i />
-          </button>
-          <button type="button" className="tl-mode" role="radio" aria-checked={aveugle} onClick={() => setAveugle(true)}>
-            <span>
-              <b>À l&apos;aveugle</b>
-              <small>Une carte à la fois, pas de retour</small>
-            </span>
-            <i />
-          </button>
-        </div>
-        {t.nbClassements > 0 && <p className="doux petit">{t.nbClassements === 1 ? "1 personne l'a faite" : `${t.nbClassements} personnes l'ont faite`}</p>}
-        <button type="button" className="bouton large" onClick={commencer}>
-          Commencer
-        </button>
-      </div>
-    );
-  }
+  // Comparer : la moyenne, toi, ou un ami.
+  const ami = page.autres.find((a) => a.personne.id === vue);
+  const affichees: Places = etape !== "bande" || vue === page.moi?.id ? places : ami ? ami.places : comparaison.moyenne;
+  const pastilles = useMemo(
+    () => (etape === "bande" && ami ? Object.fromEntries(t.cartes.filter((c) => places[c.id] !== undefined && places[c.id] !== ami.places[c.id]).map((c) => [c.id, places[c.id]])) : undefined),
+    [etape, ami, t.cartes, places],
+  );
+  const enMain = etape === "classer" ? (choisie ?? file[0] ?? null) : null;
+  const troisD = useSalle(salle, { etape, lignes: t.lignes, cartes: t.cartes, places: affichees, enMain, pastilles, amis: page.autres, vue, finies, parole });
+  const glisserMain = useGlisser(enMain && !aveugle ? (id, n, depart) => (id === choisie ? changer(id, n, depart) : poser(n)) : undefined);
 
-  if (etape === "classer") {
-    const carte = t.cartes.find((c) => c.id === (choisie ?? file[0]));
-    if (!carte) return null;
-    const fait = t.cartes.length - file.length;
-    return (
-      <div className="tl-plein">
-        <div className="tl-jeu">
-          <div className="tl-haut-jeu">
+  const carte = t.cartes.find((c) => c.id === enMain);
+  const fait = t.cartes.length - file.length;
+  const seul = page.autres.length === 0;
+  const annulable = (histo.length > 0 || !!choisie) && !aveugle;
+
+  return (
+    <div className="tl-plein" data-etape={etape} ref={salle}>
+      <div className="tl-jeu">
+        <div className="tl-haut-jeu">
+          {etape === "classer" ? (
             <button type="button" className="rond" aria-label="Quitter" onClick={quitter}>
               <Icone nom="croix" />
             </button>
+          ) : etape === "bande" ? (
+            <button type="button" className="rond" aria-label="Ta tierlist" onClick={() => setEtape("fini")}>
+              <Icone nom="gauche" />
+            </button>
+          ) : (
+            <Link href="/tierlist/toutes" className="rond" aria-label="Toutes les tierlists">
+              <Icone nom="gauche" />
+            </Link>
+          )}
+          {etape === "classer" ? (
             <div className="avance">
               <progress value={fait} max={t.cartes.length} aria-label="Avancement" />
               <span>
                 {fait} / {t.cartes.length}
               </span>
             </div>
-            <div className="tl-actions-jeu">
-              <BoutonReglages className="rond" />
-              {peutModifier && (
-                <button type="button" className="rond" aria-label="Modifier les cartes" onClick={() => setModif(true)}>
-                  <Icone nom="crayon" />
-                </button>
-              )}
-              <button type="button" className="rond" aria-label="Annuler la dernière" onClick={annuler} disabled={(!histo.length && !choisie) || aveugle} style={{ opacity: (!histo.length && !choisie) || aveugle ? 0.3 : 1 }}>
+          ) : (
+            <span />
+          )}
+          <div className="tl-actions-jeu">
+            <BoutonReglages className="rond" />
+            {peutModifier && (
+              <button type="button" className="rond" aria-label="Modifier les cartes" onClick={() => setModif(true)}>
+                <Icone nom="crayon" />
+              </button>
+            )}
+            {etape === "classer" && (
+              <button type="button" className="rond" aria-label="Annuler la dernière" onClick={annuler} disabled={!annulable} style={{ opacity: annulable ? 1 : 0.3 }}>
                 <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
                 </svg>
               </button>
-            </div>
+            )}
           </div>
-          <p className="tl-titre-jeu doux petit text-center">{t.titre}</p>
-          {/* La carte reste la chose principale ; la petite figurine à côté n'est qu'un bonus qui commente. */}
-          <div className="tl-scene">
-            <div className={`tl-carte${choisie ? "" : " tl-entree"}`} key={carte.id} aria-live="polite">
-              <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
+        </div>
+
+        {etape === "depart" && (
+          <div className="tl-cote">
+            <h1 className="tl-titre">{t.titre}</h1>
+            <p className="doux petit">
+              {t.auteur ? `Par ${t.auteur.nom}` : "Sans compte"} · {t.cartes.length} cartes
+              {t.nbClassements > 0 && ` · ${t.nbClassements === 1 ? "1 personne l'a faite" : `${t.nbClassements} personnes l'ont faite`}`}
+            </p>
+          </div>
+        )}
+        {etape === "classer" && carte && (
+          <div className="tl-cote">
+            <div className="tl-carte" aria-live="polite">
+              <span
+                key={carte.id}
+                ref={visuelCarte}
+                data-main={carte.id}
+                className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}${choisie ? "" : " tl-entree"}`}
+                onPointerDown={(e) => glisserMain(e, carte.id)}
+                onDragStart={(e) => e.preventDefault()}
+              >
                 <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
               </span>
               {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
               <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
               {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
             </div>
-            <Presentateur membre={hoteDe(t.id)} derniere={pose} />
+            <button type="button" className="tl-passer bouton second" onClick={choisie ? reposer : passer}>
+              {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : carte.genre === "bande" ? "Passer" : "Je connais pas"}
+            </button>
           </div>
-          {rappel ? (
-            <p className="tl-rappel" role="status">
-              Touche une carte posée pour la changer
-            </p>
-          ) : (
-            <div className="tl-file" aria-hidden="true">
-              {aveugle ? (
-                <span className="tl-cadenas">
-                  <Icone nom="cadenas" /> À l&apos;aveugle
-                </span>
+        )}
+        {etape === "fini" && (
+          <div className="tl-cote">
+            <div className="tl-entete-fini">
+              <h1 className="tl-titre">Ta tierlist</h1>
+              <p className="doux petit">{t.titre}</p>
+            </div>
+            <MessageErreur texte={erreur} />
+            <div className="tl-actions">
+              {!page.moi || seul ? (
+                <Partage id={t.id} code={code} titre={t.titre} principal />
               ) : (
-                // Une carte reprise en main : celle qui était en cours repasse en tête de la pile.
-                file.slice(choisie ? 0 : 1, choisie ? 8 : 9).map((id) => {
-                  const c = t.cartes.find((x) => x.id === id)!;
-                  return <Visuel key={id} carte={c} />;
-                })
+                <>
+                  <button type="button" className="bouton tl-seul" onClick={() => setEtape("bande")} aria-busy={enCours}>
+                    Comparer
+                  </button>
+                  <Partage id={t.id} code={code} titre={t.titre} />
+                </>
+              )}
+              <button type="button" className="bouton second" onClick={commencer}>
+                Refaire
+              </button>
+              {!page.moi && (
+                <LienEntree vers="/inscription" className="bouton second tl-seul">
+                  Créer un compte pour comparer
+                </LienEntree>
               )}
             </div>
+            {page.moi && seul && <p className="doux petit">Personne d&apos;autre ne l&apos;a faite. Envoie le lien pour comparer.</p>}
+          </div>
+        )}
+        {etape === "bande" && <Comparer page={page} t={t} comparaison={comparaison} places={places} vue={vue} voir={setVue} />}
+
+        <span className="tl-pupitre" aria-hidden="true" />
+
+        {/* Le haut du cadre : les cartes à venir, ou les amis ; le Contrôleur au bout. */}
+        <div className="tl-perchoir">
+          {etape === "bande" ? (
+            <div className="tl-personnes" role="group" aria-label="Voir la tierlist de">
+              {page.autres.map((a) => (
+                <button key={a.personne.id} type="button" className="tl-personne" data-personne={a.personne.id} aria-pressed={vue === a.personne.id} onClick={() => setVue(a.personne.id)}>
+                  <Tete personne={a.personne} />
+                  <span>{a.personne.nom}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="tl-file" aria-hidden="true">
+                {etape === "fini" ? null : aveugle && etape === "classer" ? (
+                  <span className="tl-cadenas">
+                    <Icone nom="cadenas" /> À l&apos;aveugle
+                  </span>
+                ) : (
+                  // Une carte reprise en main : celle qui était en cours repasse en tête de la pile.
+                  (etape === "depart" ? t.cartes.map((c) => c.id) : file.slice(choisie ? 0 : 1)).slice(0, 12).map((id) => {
+                    const c = t.cartes.find((x) => x.id === id)!;
+                    return (
+                      <span key={id} data-attend={id}>
+                        <Visuel carte={c} />
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+              <Presentateur parole={parole} />
+            </>
           )}
+        </div>
+
+        {etape === "depart" ? (
+          <section className="tl-ardoise tl-menu" aria-label="Façon de jouer">
+            <div className="tl-modes" role="radiogroup" aria-label="Façon de jouer">
+              <button type="button" className="tl-mode" role="radio" aria-checked={!aveugle} onClick={() => setAveugle(false)}>
+                <b>Classique</b>
+                <small>Tu vois tout, tu changes d&apos;avis quand tu veux</small>
+              </button>
+              <button type="button" className="tl-mode" role="radio" aria-checked={aveugle} onClick={() => setAveugle(true)}>
+                <b>À l&apos;aveugle</b>
+                <small>Une carte à la fois, pas de retour</small>
+              </button>
+            </div>
+            <button type="button" className="bouton large" onClick={commencer}>
+              Commencer
+            </button>
+          </section>
+        ) : (
           <Ardoise
             lignes={t.lignes}
             cartes={t.cartes}
-            places={places}
-            surLigne={choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser}
-            surCarte={aveugle ? undefined : prendre}
-            surDepot={aveugle ? undefined : changer}
+            places={affichees}
+            pastilles={pastilles}
+            surLigne={etape === "classer" ? (choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser) : etape === "fini" && choisie ? (n) => changer(choisie, n, vignette(choisie)?.getBoundingClientRect()) : undefined}
+            surCarte={aveugle || etape === "bande" ? undefined : etape === "classer" ? prendre : (id) => setChoisie(choisie === id ? null : id)}
+            surDepot={aveugle || etape === "bande" ? undefined : changer}
             choisie={choisie}
           />
-          <button type="button" className="tl-passer bouton texte" onClick={choisie ? reposer : passer}>
-            {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : carte.genre === "bande" ? "Passer" : "Je connais pas"}
-          </button>
-        </div>
-        {modif && <Modifier id={t.id} cartes={cartes} cle={cle} fermer={() => setModif(false)} quandModifiee={quandModifiee} />}
-      </div>
-    );
-  }
-
-  const seul = page.autres.length === 0;
-
-  if (etape === "fini") {
-    return (
-      <div className="pile tl-large tl-deux">
-        <div className="pile-serree">
-          <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
-            <Icone nom="gauche" />
-          </Link>
-          <h1 className="titre">Ta tierlist</h1>
-          <p className="doux">{t.titre}</p>
-        </div>
-        {choisie && (
-          <p className="message" role="status">
-            Touche une ligne pour la poser
+        )}
+        {(rappel && etape === "classer") || (choisie && etape === "fini") ? (
+          <p className="tl-rappel" role="status">
+            {etape === "fini" ? "Touche une ligne pour la poser" : "Touche une carte posée pour la changer"}
           </p>
-        )}
-        <Ardoise
-          lignes={t.lignes}
-          cartes={t.cartes}
-          places={places}
-          surLigne={choisie ? (n) => changer(choisie, n, vignette(choisie)?.getBoundingClientRect()) : undefined}
-          surCarte={aveugle ? undefined : (id) => setChoisie(choisie === id ? null : id)}
-          surDepot={aveugle ? undefined : changer}
-          choisie={choisie}
-        />
-        <p className="doux petit">{aveugle ? "Faite à l'aveugle : rien ne bouge." : "Touche une carte pour la déplacer."}</p>
-        <MessageErreur texte={erreur} />
-        <div className="pile-serree">
-          {!page.moi ? (
-            <>
-              <Partage id={t.id} code={code} titre={t.titre} principal />
-              <LienEntree vers="/inscription" className="bouton second large">
-                Créer un compte pour comparer
-              </LienEntree>
-            </>
-          ) : seul ? (
-            <>
-              <Partage id={t.id} code={code} titre={t.titre} principal />
-              <p className="doux petit">Personne d&apos;autre ne l&apos;a faite. Envoie le lien pour comparer.</p>
-            </>
-          ) : (
-            <>
-              <button type="button" className="bouton large" onClick={() => (setEtape("bande"), scrollTo({ top: 0 }))} aria-busy={enCours}>
-                Comparer
-              </button>
-              <Partage id={t.id} code={code} titre={t.titre} />
-            </>
-          )}
-          <button type="button" className="bouton texte" onClick={commencer}>
-            Refaire
-          </button>
-          {peutModifier && (
-            <button type="button" className="bouton texte" onClick={() => setModif(true)}>
-              Modifier les cartes
-            </button>
-          )}
-          {modif && <Modifier id={t.id} cartes={cartes} cle={cle} fermer={() => setModif(false)} quandModifiee={quandModifiee} />}
-          {page.peutRetirer && <Retirer id={t.id} quand={() => router.push("/tierlist/toutes")} />}
-        </div>
+        ) : null}
       </div>
-    );
-  }
-
-  // La bande : la moyenne, toi, chaque ami.
-  const ami = page.autres.find((a) => a.personne.id === vue);
-  const affichees: Places = vue === "bande" ? comparaison.moyenne : vue === page.moi?.id ? places : (ami?.places ?? {});
-  const pastilles: Record<string, string> | undefined = ami
-    ? Object.fromEntries(t.cartes.filter((c) => places[c.id] !== undefined && places[c.id] !== ami.places[c.id]).map((c) => [c.id, t.lignes[places[c.id]].slice(0, 1)]))
-    : undefined;
-  const debat = comparaison.debat;
-  const carteDebat = debat && t.cartes.find((c) => c.id === debat.carteId);
-  const jumeau = comparaison.proches[0];
-  const oppose = comparaison.proches.length > 1 ? comparaison.proches.at(-1) : undefined;
-  const pareilAmi = ami && comparaison.proches.find((p) => p.personne.id === ami.personne.id);
-  const ecarts = ami
-    ? t.cartes
-        .filter((c) => places[c.id] !== undefined && ami.places[c.id] !== undefined && places[c.id] !== ami.places[c.id])
-        .sort((a, b) => Math.abs(places[b.id] - ami.places[b.id]) - Math.abs(places[a.id] - ami.places[a.id]))
-        .slice(0, 3)
-    : [];
-  const tete = (f: string | null, nom: string) =>
-    // eslint-disable-next-line @next/next/no-img-element -- portrait déjà à la bonne taille
-    f ? <img className="tl-tete" {...portrait(f)} sizes="44px" alt="" width={44} height={44} /> : <span className="tl-moy">{nom.trim().charAt(0).toUpperCase()}</span>;
-
-  return (
-    <div className="pile tl-large tl-deux">
-      <div className="pile-serree">
-        <button type="button" className="rond -ml-2" aria-label="Ta tierlist" onClick={() => setEtape("fini")}>
-          <Icone nom="gauche" />
-        </button>
-        <h1 className="titre">{vue === "bande" ? "Tout le monde" : vue === page.moi?.id ? "Toi" : (ami?.personne.nom ?? "")}</h1>
-        <p className="doux">{t.titre}</p>
-      </div>
-      <div className="tl-personnes" role="group" aria-label="Voir la tierlist de">
-        <button type="button" className="tl-personne" aria-pressed={vue === "bande"} onClick={() => setVue("bande")}>
-          <span className="tl-moy">{comparaison.nb}</span>
-          Tous
-        </button>
-        {page.moi && (
-          <button type="button" className="tl-personne" aria-pressed={vue === page.moi.id} onClick={() => setVue(page.moi!.id)}>
-            {tete(page.moi.figurine, page.moi.nom)}
-            Toi
-          </button>
-        )}
-        {page.autres.map((a) => (
-          <button key={a.personne.id} type="button" className="tl-personne" aria-pressed={vue === a.personne.id} onClick={() => setVue(a.personne.id)}>
-            {tete(a.personne.figurine, a.personne.nom)}
-            {a.personne.nom}
-          </button>
-        ))}
-      </div>
-      <Ardoise
-        lignes={t.lignes}
-        cartes={t.cartes}
-        places={affichees}
-        pastilles={pastilles}
-        pied={vue === "bande" ? <span>Moyenne de {comparaison.nb} tierlists</span> : ami ? <span>Pastille : là où tu l&apos;as mise</span> : undefined}
-      />
-      {vue === "bande" && (
-        <div className="tl-verdicts">
-          {debat && carteDebat && (
-            <div className="tl-verdict">
-              <span className="tl-v">
-                <Visuel carte={carteDebat} />
-              </span>
-              <span>
-                <small>Le plus gros débat</small>
-                <b>
-                  {carteDebat.titre} : {t.lignes[debat.haut.ligne]} chez {listeNoms(debat.haut.qui, page.moi?.id)}, {t.lignes[debat.bas.ligne]} chez {listeNoms(debat.bas.qui, page.moi?.id)}
-                </b>
-              </span>
-            </div>
-          )}
-          {jumeau && (
-            <button type="button" className="tl-verdict" onClick={() => setVue(jumeau.personne.id)}>
-              <span className="tl-v">{tete(jumeau.personne.figurine, jumeau.personne.nom)}</span>
-              <span>
-                <small>Ton jumeau</small>
-                <b>
-                  {jumeau.personne.nom}, {jumeau.pareil} % pareil
-                </b>
-              </span>
-            </button>
-          )}
-          {oppose && (
-            <button type="button" className="tl-verdict" onClick={() => setVue(oppose.personne.id)}>
-              <span className="tl-v">{tete(oppose.personne.figurine, oppose.personne.nom)}</span>
-              <span>
-                <small>Ton opposé</small>
-                <b>
-                  {oppose.personne.nom}, {oppose.pareil} % pareil
-                </b>
-              </span>
-            </button>
-          )}
-          {comparaison.sansComplexe.length > 0 && (
-            <div className="tl-verdict">
-              <span className="tl-v">{tete(comparaison.sansComplexe[0].figurine, comparaison.sansComplexe[0].nom)}</span>
-              <span>
-                <small>Sans complexe</small>
-                <b>
-                  {listeNoms(comparaison.sansComplexe, page.moi?.id)} {comparaison.sansComplexe.length > 1 ? "se sont mis" : comparaison.sansComplexe[0].id === page.moi?.id ? "t'es mis" : "s'est mis"} en {t.lignes[0]}
-                </b>
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-      {ami && (
-        <section className="pile-serree">
-          {pareilAmi && <h2 className="section">{pareilAmi.pareil} % pareil</h2>}
-          <p className="doux petit">Vos plus gros écarts</p>
-          <ul className="lignes tl-ecarts">
-            {ecarts.length ? (
-              ecarts.map((c) => (
-                <li key={c.id}>
-                  <div className="ligne">
-                    <Visuel carte={c} />
-                    <span>
-                      <b>{c.titre}</b>
-                    </span>
-                    <span className="tl-notes">
-                      Toi {t.lignes[places[c.id]]} · {ami.personne.nom} {t.lignes[ami.places[c.id]]}
-                    </span>
-                  </div>
-                </li>
-              ))
-            ) : (
-              <li>
-                <p className="ligne doux">Aucun écart. Inquiétant.</p>
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
-      <Partage id={t.id} code={code} titre={t.titre} principal />
-    </div>
-  );
-}
-
-function Retirer({ id, quand }: { id: string; quand: () => void }) {
-  const [confirmer, setConfirmer] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [enCours, demarrer] = useTransition();
-  if (!confirmer) {
-    return (
-      <button type="button" className="bouton texte" onClick={() => setConfirmer(true)}>
-        Retirer cette tierlist
-      </button>
-    );
-  }
-  return (
-    <div className="pile-serree">
-      <p className="doux petit">Elle disparaît pour tout le monde.</p>
-      <button
-        type="button"
-        className="bouton second"
-        aria-busy={enCours}
-        onClick={() =>
-          demarrer(async () => {
-            const r = await retirerTierlist(id);
-            if (r.ok) quand();
-            else setErreur(r.message);
-          })
-        }
-      >
-        Confirmer le retrait
-      </button>
-      <MessageErreur texte={erreur} />
+      {modif && <Modifier id={t.id} cartes={cartes} cle={cle} peutRetirer={page.peutRetirer} fermer={() => setModif(false)} quandModifiee={quandModifiee} quandRetiree={() => router.push("/tierlist/toutes")} />}
     </div>
   );
 }

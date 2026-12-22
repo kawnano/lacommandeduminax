@@ -111,10 +111,10 @@ describe("moteur des combats du Poids lourd", () => {
     expect(fb.ia).not.toBeNull();
     // Le joueur A sort du ring : il peut lancer un objet, une fois toutes les trois secondes.
     const fa = lutteurDe(code, v, a);
-    // Les adversaires jouent au hasard : tenu à bout de bras ou renvoyé par les cordes, il ne sort pas du premier coup.
-    for (let i = 0; i < 20 && vues.get("a")!.phase === "combat" && fa.etat !== "dehors"; i++) {
-      fa.x = 9;
-      m._avancer(code, 1200);
+    // Un adversaire peut le porter à cet instant (il suit alors son porteur) : on le remet dehors dès qu'il est posé.
+    for (let i = 0; i < 20 && fa.etat !== "dehors" && vues.get("a")!.phase === "combat"; i++) {
+      if (fa.etat !== "leve" && fa.etat !== "chute") fa.x = 9;
+      m._avancer(code, 300);
     }
     if (vues.get("a")!.phase === "combat") {
       expect(fa.etat).toBe("dehors");
