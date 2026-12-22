@@ -1,481 +1,871 @@
 /**
- * Le visage qui bouge, posé en direct sur les figurines 3D (.corps et .tete), sans recalculer leurs modèles.
+ * Le visage qui bouge, modelé dans la figurine elle-même.
  *
- * Au chargement, `preparerVisage` retire du modèle les yeux, les sourcils et la bouche d'origine (ce sont des morceaux à part),
- * et relève la forme de la peau à cet endroit. Ensuite `dessiner` sculpte le visage par-dessus, dans la carte graphique,
- * avec les volumes des modèles d'origine (docs/design/comptoir/figurines/*.glsl) et la même lumière : au repos,
- * la figurine est la même qu'avant ; la bouche s'ouvre vraiment, avec des dents et une langue dedans.
+ * Les modèles de `public/bande/visages/` sont les figurines d'origine sans leurs yeux, leurs sourcils ni leur bouche
+ * (docs/design/expressions/nus.mjs). Ici, la peau se plie (joues qui montent, mâchoire qui descend, paupières qui gonflent),
+ * la bouche s'y ouvre pour de bon, et les traits sont de vrais volumes ajoutés au même maillage : même lumière, même matière,
+ * même dessin que le reste de la figurine. Au repos, elle est identique à la sculpture.
  *
+ * Tout se passe en nombres, sans carte graphique : n'importe quel moteur qui lit les `.corps` peut l'afficher
+ * (il suffit d'effacer les points dont la dernière case de `reste` est négative : l'intérieur de la bouche).
  * Les nombres d'une expression viennent de src/lib/expressions.ts, la place des traits de src/lib/visages.ts.
- * Mode d'emploi : docs/design/expressions/LISEZMOI.md.
  */
-import { MENTON, type Couleur, type Visage } from "@/lib/visages";
+import type { Couleur, Visage } from "@/lib/visages";
 
-/** La partie de la tête que le visage couvre, dans le repère de la tête. */
-const ZONE = { x0: -0.45, x1: 0.45, y0: 0.86, y1: 1.76, z0: 0.05, z1: 0.78 };
-const N = 96;
-
-const SOMMET = `#version 300 es
-layout(location=0)in vec3 p;uniform mat4 P;out vec3 F;void main(){F=p;gl_Position=P*vec4(p,1);gl_Position.z=0.;}`;
-
-const PIXEL = `#version 300 es
-precision highp float;precision highp sampler2D;
-in vec3 F;layout(location=0)out vec4 s;
-uniform vec4 oeil;uniform vec4 prof;uniform mat3 rot;uniform vec3 L[9];uniform vec4 X[14];uniform sampler2D H,T,S1,S2;uniform float bas;uniform vec4 lapin;
-uniform vec3 cPoils,cTrait,cBlanc,cPeau,teinte;uniform float gPeau,ecran,cils,lueur,avant;
-const vec2 Z0=vec2(${ZONE.x0},${ZONE.y0}),Z1=vec2(${ZONE.x1},${ZONE.y1});
-float ell(vec3 p,vec3 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
-float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
-float cap2(vec2 p,vec2 a,vec2 b,float r){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
-float rc(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,e=b-a;float h=clamp(dot(q,e)/dot(e,e),0.,1.);return (length(q-e*h)-mix(r1,r2,h))*.85;}
-float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-float Z(vec2 p){return texture(H,(p-Z0)/(Z1-Z0)).r;}
-// La bouche, à plat. rive : hauteur du bord du haut et du bas pour x de -1 à 1.
-vec2 rive(float c,float x){float u=max(1.-c*c,0.),h=pow(u,X[10].z),k=c*c,b=X[10].w*sqrt(max(1.-k*k*k*k,0.)),m=X[9].w*c*c+X[11].x*c+X[13].z*.011*sin(x*62.+X[13].y*9.)*(1.-.5*c*c);
- return vec2(m+X[10].x*(1.-X[10].y)*h+b,m-X[10].x*X[10].y*h-b);}
-// Négatif dedans.
-float bord(vec2 p,out float haut,out float bas){float w=X[9].z+X[10].w,t=(p.x-X[9].x)/w;vec2 v=rive(clamp(t,-1.,1.),p.x);
- float y=p.y-X[9].y;haut=v.x-y;bas=y-v.y;return max(max(-haut,-bas),(abs(t)-1.)*w);}
-float bouche(vec2 p,out float haut,out float bas){float a,b;vec2 e=vec2(.003,0);float g=bord(p,haut,bas);if(g>0.)return g;
- vec2 d=vec2(bord(p+e,a,b)-bord(p-e,a,b),bord(p+e.yx,a,b)-bord(p-e.yx,a,b))/.006;return g/clamp(length(d),1.,40.);}
-float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/max(dot(e,e),1e-9),0.,1.));}
-float contour(vec2 p){p-=X[9].xy;float w=X[9].z+X[10].w,d=1.;vec2 a=vec2(-w,rive(-1.,X[9].x-w).x),b=a;for(int i=1;i<17;i++){float c=-cos(3.14159*float(i)/16.);vec2 v=rive(c,X[9].x+c*w),n=vec2(c*w,v.x),l=vec2(c*w,v.y);d=min(d,min(seg(p,a,n),seg(p,b,l)));a=n;b=l;}return d;}
-// La peau, creusée par la bouche. m : 0 peau, 1 bouche, 2 dents, 3 langue. Rend la profondeur du creux.
-float creux(vec2 p,out int m){m=0;if(X[10].w<0.)return 0.;vec2 c=p-vec2(X[9].x,X[9].y);float w=X[9].z;
- if(abs(c.x)>w+.05||c.y>X[10].x+.12||c.y<-X[10].x-.24)return 0.;
- float ha,ba,d=bouche(p,ha,ba),z=0.;
- if(d<0.){m=1;z=-smoothstep(0.,1.,-d/(.012+X[10].x*.25))*min(.1,.01+X[10].x*1.1);
-  if(ecran<.5&&X[10].x>.012){
-   float ht=X[11].y>1.5?1.:X[11].y*min(.058,X[10].x*.62),hb=X[11].z*min(.05,X[10].x*.5);
-   float th=ht-ha,tb=hb-ba,dt=max(min(th,-d-.004),-1.);
-   if(ht>.003&&th>0.&&d<-.002){float zt=-.03+.02*smoothstep(0.,.012,min(th,-d));if(zt>z||z<-.012){z=max(z,min(zt,-.006));z=zt;m=2;}}
-   else if(hb>.003&&tb>0.&&d<-.002){z=-.034+.02*smoothstep(0.,.012,min(tb,-d));m=2;}
-   else if(X[11].w>.01){vec2 l=(c-vec2(0,-X[10].x*(X[10].y+.02)+X[13].z*0.))/vec2(w*.62,max(.01,X[10].x*.42*X[11].w));float q=dot(l,l);if(q<1.){z=max(z,-.055+.036*sqrt(1.-q));m=3;}}
-  }}
- float lt=X[12].x;if(lt>.01&&ecran<.5){float bl=-X[10].x*X[10].y*.7,r=min(.052,w*.55);r=max(r,.02);float dl=cap2(c,vec2(0,bl),vec2(.008,bl-.02-.085*lt),r);if(dl<0.&&(c.y<bl||d<0.)){float k=clamp(-dl/r,0.,1.);z=.004+.03*sqrt(k*(2.-k))*min(1.,lt*2.)-.006*exp(-c.x*c.x/.00006);m=3;}}
- return z;}
-float coeur(vec2 p){p=vec2(abs(p.x),p.y+.55);p/=1.1;if(p.y+p.x>1.)return (sqrt(dot(p-vec2(.25,.75),p-vec2(.25,.75)))-.35355)*1.1;vec2 a=p-vec2(0,1),b=p-.5*max(p.x+p.y,0.);return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y)*1.1;}
-float etoile(vec2 p){const vec2 k1=vec2(.809,-.5878),k2=vec2(-.809,-.5878);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=.68;vec2 ba=.5*vec2(-k1.y,k1.x)-vec2(0,1);float h=clamp(dot(p,ba)/dot(ba,ba),0.,.68);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}
-// Les reliefs posés sur la peau. m : 4 œil, 5 paupière, 6 sourcil, 7 cil, 8 goutte, 9 forme.
-float traits(vec3 p,float zp,out int m,out vec3 e){m=0;float d=1e3;e=vec3(0);float pz=p.z-zp;
- for(int i=0;i<2;i++){float c=i==0?1.:-1.;vec4 E=X[3+i],B=X[5+i];vec3 q=vec3(p.xy-E.xy,0);if(dot(q.xy,q.xy)<.045){
-  float pl=1.-smoothstep(.02,.045,E.w);
-  if(X[8].w<.5){vec3 r=vec3(E.zw,X[7].y);q.z=mix(p.z-X[7].x,pz,pl);vec3 u=q;u.y+=B.x*(min(q.x*q.x/(r.x*r.x),1.5)-.45);if(pl>.5)r.z=max(.016,r.z*.5);
-   float a=ell(u,r)*(B.x!=0.?.75:1.),lh=u.y-B.y-B.z*u.x*c,lb=B.w-u.y;float o=max(a,max(lh,lb)*.8);if(o<d){d=o;m=4;e=u;}
-   if(B.y<8.){float l=max(ell(u,r+vec3(.007,.007,.009)),-lh*.8);if(l<d){d=l;m=5;}}
-   if(cils>.5){vec3 k=vec3(u.x*c,u.y,u.z);float f=clamp(E.w/.07,.15,1.2);k.y-=(min(B.y,E.w)-E.w)*.8;
-    float l=cap(k,vec3(.038,.05*f,.022),vec3(.1,.02+.068*f,-.012),.0115);l=min(l,cap(k,vec3(.02,.062*f,.028),vec3(.06,.022+.088*f,.004),.0105));if(l<d){d=l;m=7;}}
-  }else{float t=X[8].w,k=.088*E.z/.052;vec2 v=q.xy/k;float f;
-   if(t<1.5)f=coeur(v);else if(t<2.5)f=etoile(v)-.12;else if(t<3.5)f=min(cap2(v,vec2(-.6,-.6),vec2(.6,.6),.2),cap2(v,vec2(-.6,.6),vec2(.6,-.6),.2));
-   else{v.x*=c;f=min(cap2(v,vec2(.74,.72),vec2(-.62,0),.2),cap2(v,vec2(.74,-.72),vec2(-.62,0),.2));}
-   vec2 w=vec2(f*k+.008,abs(pz-.004)-.012);float o=(min(max(w.x,w.y),0.)+length(max(w,0.))-.008)*.8;if(o<d){d=o;m=9;}}
- }}
- if(X[2].z>.002&&p.y>X[0].y-.16)for(int i=0;i<2;i++){vec4 S=X[i];vec3 q=vec3(i==0?p.x:-p.x,p.y,pz*.85);if(q.x<-.08)continue;vec3 a=vec3(S.xy,0),b=vec3(S.zw,0);
-  if(q.x>b.x+.08||abs(q.y-(a.y+b.y)*.5)>.16)continue;float o=1e3,r0=X[2].z;for(int k=1;k<5;k++){float t=float(k)*.25,r1=mix(X[2].z,X[2].w,t);vec3 n=mix(vec3(S.xy,0),vec3(S.zw,0),t)+vec3(0,X[2][i]*4.*t*(1.-t),0);o=min(o,rc(q,a,n,r0,r1));a=n;r0=r1;}o*=.85;if(o<d){d=o;m=6;}}
- if(X[12].z>.01)for(int i=0;i<2;i++){float c=i==0?1.:-1.;vec4 E=X[3+i];float n=X[12].z,sz=min(1.,n);
-  for(int k=0;k<2;k++){if(k==1&&n<1.01)break;float f=n<.99?.12+.06*sin(X[13].y*2.):fract(X[13].y*.75+.5*float(k)+.23*float(i));vec3 q=vec3(p.x-E.x-c*(.03+.045*f),p.y-(E.y-.06-.26*f),pz-.004);float g=sz*.024*smoothstep(0.,.12,f)*smoothstep(1.,.85,f);if(g<.003)continue;
-   q.x*=1.+smoothstep(-g,g*2.2,q.y)*1.1;float o=ell(q,vec3(g,g*1.55,g*.75))*.6;if(o<d){d=o;m=8;}}}
- if(X[12].w>.01){float f=.5+.5*sin(X[13].y*1.7);vec3 q=vec3(p.x+.315,p.y-1.56+.035*f,pz-.006);float g=.032*X[12].w;q.x*=1.+smoothstep(-g,g*2.2,q.y)*1.4;float o=ell(q,vec3(g,g*1.5,g*.7))*.6;if(o<d){d=o;m=8;}}
- if(lapin.x>0.){float y=X[9].y+rive(0.,X[9].x).x-X[10].w+lapin.y;vec3 q=vec3(abs(p.x-X[9].x)-lapin.x,p.y-y,p.z-Z(vec2(X[9].x,y+lapin.w*.3))-.004-.03*min(1.,X[12].x*2.));vec3 b=abs(q)-vec3(lapin.zw,.016)+.012;float o=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.012;if(o<d){d=o;m=10;}}
- return d;}
-float boite(vec3 d,vec3 n,vec2 s,float w){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n,u=vec3(0,1,0);vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.+w,1.-w,max(a.x,a.y))/(1.+w*w*.6);}
-vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
- c+=vec3(1.,.95,.88)*5.2*boite(d,normalize(vec3(-.75,.85,.7)),vec2(.55,.5),w);
- c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
- c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}
-vec3 ton(vec3 c){c*=.56*teinte;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);return mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
-vec3 recu(vec3 n){return max(L[0]*.282095+.667*.488603*(L[1]*n.y+L[2]*n.z+L[3]*n.x)+.25*(1.092548*(L[4]*n.x*n.y+L[5]*n.y*n.z+L[7]*n.x*n.z)+.315392*(3.*n.z*n.z-1.)*L[6]+.546274*(n.x*n.x-n.y*n.y)*L[8]),0.);}
-// La lumière que le modèle a reçue à cet endroit, ombres comprises (cuisson.js).
-vec3 cuite(vec2 p,out float V){vec2 u=(p-Z0)/(Z1-Z0);vec4 a=texture(S1,u),b=texture(S2,u);V=clamp(a.x*3.5449,0.,1.);
- return max(a.x*L[0]+a.y*L[1]+a.z*L[2]+a.w*L[3]+b.x*L[4]+b.y*L[5]+b.z*L[6]+b.w*L[7]+(texture(T,u).a-.5)*L[8],0.);}
-float champ(vec3 p){int m;vec3 e;float z=Z(p.xy);float t=traits(p,z,m,e);return t;}
-vec3 neon(){return mix(vec3(.59,.98,1.),X[13].w>0.?vec3(1.,.3,.28):vec3(.55,1.,.35),min(1.,abs(X[13].w)*1.4));}
-// La couleur d'un relief, éclairé comme le reste de la figurine.
-vec4 relief(vec3 p,float z,int m,vec3 e,vec3 cam){
- vec4 alb=texture(T,(p.xy-Z0)/(Z1-Z0));float Vc;vec3 cu=cuite(p.xy,Vc);float V=mix(.55,1.,Vc)*mix(.3,1.,smoothstep(-.004,.018,p.z-z)),g=.5;vec3 peau=alb.rgb*alb.rgb,n,c;
- vec2 h=vec2(.0012,-.0012);n=normalize(h.xyy*champ(p+h.xyy)+h.yyx*champ(p+h.yyx)+h.yxy*champ(p+h.yxy)+h.xxx*champ(p+h.xxx)+vec3(0,0,1e-7));
- if(m==4){g=1.;c=vec3(.008);
-  if(ecran>.5){c=cTrait;g=.2;}
-  else{float w=length((e.xy-vec2(X[8].z,0))/X[8].xy);float bl=X[7].w>.02?smoothstep(.96,1.04,w):0.;
-   float ry=p.x>0.?X[3].w:X[4].w;bl*=smoothstep(.02,.034,ry);c=mix(c,cBlanc,bl);if(bl>.5)g=.8;
-   // les reflets, peints : toujours en haut à droite, comme sur les modèles
-   float k=X[7].z*clamp(X[8].x/.05,.45,1.),r=.0135*k;vec2 u=e.xy-vec2(.02,.03)*min(1.,k)-vec2(X[8].z,0);float f=smoothstep(r,r*.75,length(u));if(k>1.35)f=max(f,smoothstep(r*.6,r*.4,length(e.xy+vec2(.02,.03))));f*=smoothstep(.02,.034,ry);c=mix(c,vec3(1.6),f);g=mix(g,.3,f);}}
- else if(m==5){g=gPeau;float te=X[13].w;c=mix(peau,te>0.?vec3(.62,.05,.03):vec3(.2,.42,.1),abs(te)*.7)*.84;if(ecran>.5)return vec4(.078,.098,.15,1);}
- else if(m==6){c=cPoils;g=.35;}else if(m==7){c=vec3(.008);g=.6;}else if(m==8){c=vec3(.42,.72,.95);g=1.;V=1.;}else if(m==10){c=vec3(.85,.83,.8);g=.6;V=max(V,.75);}
- else{float f=X[8].w;g=.6;c=f<1.5?vec3(.78,.02,.05):f<2.5?vec3(.95,.62,.05):vec3(.01);if(f>2.5)g=.5;}
- if(ecran>.5&&m!=8)return vec4(m==9&&X[8].w<1.5?vec3(1.,.36,.52):m==9&&X[8].w<2.5?vec3(1.,.86,.35):m==4&&X[7].w>.3&&length((e.xy-vec2(X[8].z,0))/X[8].xy)<1.?vec3(.078,.098,.15):neon(),1);
- vec3 N=normalize(rot*n);float f=.04+.96*pow(clamp(1.-dot(cam,N),0.,1.),5.);vec3 col;
- if(g>1.)col=c*env(reflect(-cam,N),2.-g)*mix(.3,1.,V);else{f*=mix(.35,1.,g);col=(m==5?c*cu:c*recu(n)*V)*(1.-f)+f*env(reflect(-cam,N),(1.-g)*.55)*V;}
- return vec4(ton(col),1);}
-void main(){
- vec3 ro=oeil.w>.5?oeil.xyz:F-oeil.xyz*4.,rd=oeil.w>.5?normalize(F-oeil.xyz):oeil.xyz;
- vec3 ir=1./(abs(rd)+1e-6)*sign(rd+1e-9),a=(vec3(Z0,${ZONE.z0})-ro)*ir,b=(vec3(Z1,${ZONE.z1})-ro)*ir,mi=min(a,b),ma=max(a,b);
- float t=max(max(mi.x,mi.y),mi.z)+1e-4,fin=min(min(ma.x,ma.y),ma.z);if(t>fin)discard;
- float px=max(length(dFdx(F)),length(dFdy(F)))*.8; // un pixel, dans l'unité de la tête : les bords se fondent sur cette largeur
- vec3 p=ro+rd*t,e,pp=p,pe=p;int m=0,ms=0,mp=0;float z=Z(p.xy),zp=0.,pres=1e3;if(p.z<z)discard;
- float entree=-1.,ta0=t;bool vu=false,gueule=false;
- for(int i=0;i<90;i++){p=ro+rd*t;z=Z(p.xy);float c=creux(p.xy,ms),q=traits(p,z,m,e),h=p.z-z-max(c,0.);if(h<.0015&&entree<0.){entree=t;gueule=ms>0;}
-  if(q<pres){pres=q;pp=p;pe=e;mp=m;zp=z;}
-  float g=(p.z-z-c)*.5;if(g<.0009&&g<=q){
-   if(g<-.0015){ // passé sous la peau d'un coup, sur une pente raide : on revient au point d'entrée
-    float t0=ta0,t1=t;for(int k=0;k<7;k++){float tm=(t0+t1)*.5;vec3 o=ro+rd*tm;int mo;if(o.z-Z(o.xy)-creux(o.xy,mo)<0.)t1=tm;else t0=tm;}t=t1;p=ro+rd*t;z=Z(p.xy);creux(p.xy,ms);}
-   m=ms;vu=true;break;}
-  ta0=t;if(q<.0009){vu=true;break;}t+=max(min(min(g,.03),q)*.92,.0009);if(t>fin)break;}
- if(!gueule&&(!vu||m==0)&&entree>0.&&p.z<z-.004&&X[10].w>0.){float h1,h2;gueule=bord(p.xy,h1,h2)<.012;}
- if(gueule&&(!vu||m==0)){vu=true;m=1;}
- if(!vu||m==0&&p.z<z-.006)discard;
- vec3 cam=normalize(rot*-rd);vec4 r;float biais=.006;
- if(m>3)r=relief(p,z,m,e,cam);
- else{
-  vec4 alb=texture(T,(p.xy-Z0)/(Z1-Z0));float Vc;vec3 cu=cuite(p.xy,Vc);float V=mix(.55,1.,Vc);vec3 peau=alb.rgb*alb.rgb;biais=.004;
-  if(m==0){ // la peau : elle est déjà dessinée, on n'ajoute que l'ombre des traits, les joues et le teint
-   float pareil=smoothstep(.3,.18,distance(alb.rgb,cPeau));
-   vec2 j=(vec2(abs(p.x),p.y)-vec2(abs(X[3].x)+.075,X[3].y-.135))/vec2(.085,.055);float rj=X[12].y*.6*exp(-dot(j,j))*pareil;
-   int mm;vec3 ee;float dd=traits(p,z,mm,ee);float om=.34*exp(-max(dd,0.)/.016)*step(ecran,.5),bo=1.;
-   if(X[10].w>0.&&ecran<.5){float h1,h2;vec2 c=p.xy-X[9].xy;if(abs(c.x)<X[9].z+.08&&c.y<X[10].x+.15&&c.y>-X[10].x-.15){bo=bord(p.xy,h1,h2)>0.?contour(p.xy):0.;om=max(om,.3*exp(-max(bo,0.)/.007));}}
-   float te=X[13].w,lim=smoothstep(0.,.13,min(min(p.x-Z0.x,Z1.x-p.x),min(p.y-Z0.y,Z1.y-p.y)))*smoothstep(.45,.2,abs(p.x))*smoothstep(bas-.03,bas+.05,p.y)*pareil*step(ecran,.5);
-   float vv=0.;if(X[13].x>.01&&ecran<.5){vec2 ak=abs(p.xy-vec2(.3,X[3].y+.22))/(.062*X[13].x);if(max(ak.x,ak.y)<1.05)vv=smoothstep(.2,.12,abs(length(ak-vec2(1.02))-.72));}
-   vec3 lum=cu;
-   float ta=abs(te)*.55*lim;r=vec4(ton((te>0.?vec3(.62,.05,.03):vec3(.2,.42,.1))*lum)*ta,ta);
-   vec4 jo=ecran>.5?vec4(vec3(1.,.42,.6)*rj,rj):vec4(ton(vec3(.85,.16,.14)*lum)*rj,rj);r=jo+r*(1.-jo.a);
-   r=vec4(r.rgb*(1.-om),r.a+om*(1.-r.a));r=mix(r,vec4(ton(vec3(.7,.02,.02)*lum),1),vv);
-   // sous les yeux et les sourcils d'origine, le modèle n'a pas de peau : on la remet
-   float tr=smoothstep(.02,.95,texture(H,(p.xy-Z0)/(Z1-Z0)).g);if(tr>.01){vec2 h=vec2(.012,0);vec3 np=normalize(vec3(Z(p.xy-h)-Z(p.xy+h),Z(p.xy-h.yx)-Z(p.xy+h.yx),.024)),NN=normalize(rot*np);float ff=(.04+.96*pow(clamp(1.-dot(cam,NN),0.,1.),5.))*mix(.35,1.,min(gPeau,1.));
-    vec3 pc=gPeau>1.?peau*env(reflect(-cam,NN),2.-gPeau)*mix(.3,1.,Vc):peau*cu*(1.-ff)+ff*env(reflect(-cam,NN),(1.-gPeau)*.55)*Vc;r+=vec4(ton(pc),1)*tr*(1.-r.a);biais=mix(.004,.008,tr);}
-   float bb=smoothstep(px,0.,bo)*step(0.,X[10].w)*.9;if(ecran<.5&&bb>0.){r=mix(r,vec4(ton(cTrait*lum*.6),1),bb);}
-  }else{ // la bouche
-   float g,ombre;vec3 n,c;vec2 h=vec2(.003,0);int q;float zx=Z(p.xy+h)+creux(p.xy+h,q)-Z(p.xy-h)-creux(p.xy-h,q),zy=Z(p.xy+h.yx)+creux(p.xy+h.yx,q)-Z(p.xy-h.yx)-creux(p.xy-h.yx,q);n=normalize(vec3(-zx,-zy,.006));
-   if(m==1){n=normalize(vec3(n.xy*.5,1));c=mix(cTrait,vec3(.075,.012,.012),smoothstep(.008,.03,X[10].x));g=.3;}
-   else if(m==2){c=vec3(.86,.84,.79);g=.8;c*=mix(.72,1.,smoothstep(.0,.07,abs(fract((p.x-X[9].x)*18.+.5)-.5)));}
-   else{c=vec3(.72,.17,.17);g=.7;}
-   ombre=mix(1.,.3,smoothstep(0.,.085,z-p.z));biais=avant;if(gueule)p=ro+rd*min(entree,t);
-   vec3 N=normalize(rot*n);float f=(.04+.96*pow(clamp(1.-dot(cam,N),0.,1.),5.))*mix(.35,1.,g);if(m==1)f=min(f,.05);
-   r=ecran>.5?vec4(m==3?vec3(1.,.42,.6):neon(),1):vec4(ton(c*recu(n)*V*ombre*(1.-f)+f*env(reflect(-cam,N),(1.-g)*.55)*V*ombre*ombre),1);
-  }
-  // le bord d'un relief frôlé par ce pixel : on le fond
-  if(pres<px&&mp>3){vec4 f=relief(pp,zp,mp,pe,cam);r=mix(r,f,(1.-pres/px)*.8);if(r.a>.5)p=pp;}
- }
- if(r.a<.006)discard;s=r;
- gl_FragDepth=clamp((dot(prof,vec4(p,1))+1.)*.5-biais*lueur,0.,1.);
-}`;
-
-/** Un modèle déballé, avant d'aller dans la carte graphique (même format que tetes3d.ts et figurines3d.ts). */
+/** Un modèle relu (`deballer` de src/components/site/tetes3d.ts). */
 export type Maillage = { n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array };
+/** Comment le repère de la tête est passé dans le fichier : `(p - centre) / k`. */
+export type Cadrage = { centre: number; k: number };
+/** Les figurines entières (cuire-corps.mjs). */
+export const CADRAGE_CORPS: Cadrage = { centre: 1.15 / 0.9, k: 0.8 / 0.9 };
 
-/** Comment le fichier a été réduit : (point du modèle - centre) / k. Celui des .corps ; un .tete a le sien (`boule`, bande.json). */
-export type Cadrage = { k: number; y: number; z: number };
-export const CADRAGE_CORPS: Cadrage = { k: 0.8 / 0.9, y: 1.15 / 0.9, z: 0 };
-
-export type VisagePret = {
-  visage: Visage;
-  hauteur: WebGLTexture;
-  teint: WebGLTexture;
-  lumieres: readonly [WebGLTexture, WebGLTexture];
-  peau: Couleur;
-  /** Du repère de la tête au repère du fichier : p * k + (x, y, z). */
-  k: number;
-  x: number;
-  y: number;
-  z: number;
+export type VisagePret = Maillage & {
+  /** Les points qui bougent sont rangés au début : seuls ceux-là sont à renvoyer à la carte graphique. */
+  mobiles: number;
+  /** Donne au visage les traits d'une expression. Rend le premier point qui a changé (tout est à renvoyer de là à `mobiles`), ou -1. */
+  modeler: (traits: Float32Array) => number;
 };
 
-/** Range les triangles du visage d'origine à la fin de `indices` et rend le nombre d'indices à dessiner sans eux ; relève la peau. */
-export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
-  const [s, tx, ty, tz] = v.place ?? [1, 0, 0, 0];
-  const e = (m.echelle / 2047) * (c.k / s);
-  const ox = -tx / s;
-  const oy = (c.y - ty) / s;
-  const oz = (c.z - tz) / s;
-  const P = new Float32Array(m.n * 3);
+type V3 = [number, number, number];
+const { abs, cos, exp, hypot, max, min, PI, pow, sign, sin, sqrt } = Math;
+const borne = (x: number, a: number, b: number) => min(b, max(a, x));
+const pente = (a: number, b: number, x: number) => {
+  const t = borne((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const mele = (a: number, b: number, t: number) => a + (b - a) * t;
+const bosse = (x: number, y: number, rx: number, ry: number) => {
+  const d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+  return d > 7 ? 0 : exp(-d);
+};
+
+/** Le visage dans le repère de la tête : ce qui peut se plier. */
+const ZONE = { x: 0.5, bas: 0.8, haut: 1.76, z: 0.08 };
+/** Le relevé de la peau, pour poser les traits dessus. */
+const CARTE = { x: 0.46, bas: 0.86, haut: 1.74, n: 112 };
+/** Plus de finesse dans les nombres que dans le fichier : les petits volumes (reflets, cils) en ont besoin. */
+const FINESSE = 15;
+
+/** Les pièces du visage : des petites nappes de points, `large` sur `haut`. */
+const PIECES = {
+  bouche: [44, 15], levre: [64, 11], dentsHaut: [33, 8], dentsBas: [33, 8], langue: [17, 12], langueTiree: [15, 17], croc0: [13, 11], croc1: [13, 11],
+  sourcil0: [19, 13], sourcil1: [19, 13], veine0: [9, 9], veine1: [9, 9], veine2: [9, 9], veine3: [9, 9],
+  // À partir d'ici, ce qui bouge souvent sans que la peau se plie : un regard, un clignement.
+  oeil0: [25, 9], oeil1: [25, 9], pupille0: [21, 6], pupille1: [21, 6],
+  reflet0: [11, 5], reflet1: [11, 5], reflet2: [9, 4], reflet3: [9, 4],
+  paupiere0: [19, 11], paupiere1: [19, 11], paupiere2: [19, 9], paupiere3: [19, 9],
+  cil0: [9, 9], cil1: [9, 9], cil2: [9, 9], cil3: [9, 9],
+  forme0: [49, 9], forme1: [49, 9], trait0: [11, 11], trait1: [11, 11], trait2: [11, 11], trait3: [11, 11],
+  goutte0: [13, 9], goutte1: [13, 9], goutte2: [13, 9], goutte3: [13, 9], goutte4: [13, 9],
+} as const;
+type Piece = keyof typeof PIECES;
+/** Les nappes parcourues à l'envers : leur dehors est de l'autre côté. */
+const ENVERS = new Set<Piece>(["levre", "dentsHaut", "paupiere0", "paupiere1", "langue", "oeil0", "oeil1", "pupille0", "pupille1", "reflet0", "reflet1", "reflet2", "reflet3"]);
+
+const proche = (a: readonly number[], b: readonly number[], e: number) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < e;
+
+/** Prépare une figurine : range ses points, relève sa peau, ajoute les pièces du visage. */
+export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): VisagePret {
+  const [pe, px, py, pz] = v.place ?? [1, 0, 0, 0];
+  const pas = m.echelle / 2047;
+  const lire = (i: number): V3 => [
+    (m.points[i * 4] * pas * cadrage.k - px) / pe,
+    (m.points[i * 4 + 1] * pas * cadrage.k + cadrage.centre - py) / pe,
+    (m.points[i * 4 + 2] * pas * cadrage.k - pz) / pe,
+  ];
+  const oct = (x: number, y: number): V3 => {
+    const z = 1 - abs(x) - abs(y);
+    if (z < 0) [x, y] = [(1 - abs(y)) * (x < 0 ? -1 : 1), (1 - abs(x)) * (y < 0 ? -1 : 1)];
+    const l = hypot(x, y, z);
+    return [x / l, y / l, z / l];
+  };
+
+  // --- 1. Les points, en nombres simples ; et les morceaux dont la figurine est faite.
+  const P: V3[] = [], N: V3[] = [], C: number[][] = [], S: number[][] = [];
   for (let i = 0; i < m.n; i++) {
-    P[i * 3] = m.points[i * 4] * e + ox;
-    P[i * 3 + 1] = m.points[i * 4 + 1] * e + oy;
-    P[i * 3 + 2] = m.points[i * 4 + 2] * e + oz;
+    P.push(lire(i));
+    N.push(oct(m.reste[i * 12] / 127, m.reste[i * 12 + 1] / 127));
+    C.push([0, 1, 2, 3].map((k) => m.couleurs[i * 4 + k] / 255));
+    S.push([...m.reste.subarray(i * 12 + 2, i * 12 + 11)].map((x) => x / 127));
   }
-  // Les morceaux du modèle : des points reliés par des triangles.
-  const pere = new Int32Array(m.n);
-  for (let i = 0; i < m.n; i++) pere[i] = i;
+  let T = [...m.indices];
+  const parent = P.map((_, i) => i);
   const chef = (i: number) => {
-    while (pere[i] !== i) i = pere[i] = pere[pere[i]];
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
     return i;
   };
-  const I = m.indices;
-  for (let i = 0; i < I.length; i += 3) {
-    pere[chef(I[i])] = chef(I[i + 1]);
-    pere[chef(I[i + 2])] = chef(I[i + 1]);
+  for (let f = 0; f < T.length; f += 3) {
+    parent[chef(T[f])] = chef(T[f + 1]);
+    parent[chef(T[f + 1])] = chef(T[f + 2]);
   }
-  type Morceau = { n: number; b: number[]; c: number[]; role: number };
+  type Morceau = { n: number; bas: number; haut: number; large: number; devant: number; couleur: number[] };
   const morceaux = new Map<number, Morceau>();
-  for (let i = 0; i < m.n; i++) {
-    const r = chef(i);
-    let q = morceaux.get(r);
-    if (!q) morceaux.set(r, (q = { n: 0, b: [9, 9, 9, -9, -9, -9], c: [0, 0, 0], role: 0 }));
-    q.n++;
-    for (let j = 0; j < 3; j++) {
-      q.b[j] = Math.min(q.b[j], P[i * 3 + j]);
-      q.b[j + 3] = Math.max(q.b[j + 3], P[i * 3 + j]);
-      q.c[j] += m.couleurs[i * 4 + j];
-    }
-  }
-  const [bx, by, bw, bc, be] = v.bouche;
-  const [ex, ey, , ek] = v.oeil;
-  const [x1, y1, x2, y2] = v.sourcil;
-  const J = 0.036;
-  const boites: number[][] = [];
-  for (const g of [1, -1]) {
-    const w = v.iris ? v.iris[0] : v.ecran ? 0.09 : 0.055 * ek;
-    const h = v.iris ? v.iris[1] : v.ecran ? 0.09 : 0.072 * ek;
-    boites.push([g * ex - w - (v.cils && g < 0 ? 0.06 : 0), ey - h, g * ex + w + (v.cils && g > 0 ? 0.06 : 0), ey + h + (v.cils ? 0.05 : 0)]);
-    boites.push([Math.min(g * x1, g * x2) - 0.02, Math.min(y1, y2) - 0.02, Math.max(g * x1, g * x2) + 0.02, Math.max(y1, y2) + 0.02]);
-  }
-  boites.push([-x2 - 0.02, Math.min(y1, y2) - 0.03, x2 + 0.02, Math.max(y1, y2) + 0.05]);
-  if (!v.boucheDiscrete) boites.push([bx - bw - be, by - be - (v.dents ?? 0) * 0.6, bx + bw + be, by + Math.max(0, bc) + be + (v.dents ?? 0) * 0.6]);
-  if (v.lapin) boites.push([bx - v.lapin[0] - v.lapin[2], by + v.lapin[1] - v.lapin[3], bx + v.lapin[0] + v.lapin[2], by + v.lapin[1] + v.lapin[3]]);
-  const dans = (q: Morceau) => q.b[5] > 0.2 && q.n < 400 && boites.some((b) => q.b[0] > b[0] - J && q.b[1] > b[1] - J && q.b[3] < b[2] + J && q.b[4] < b[3] + J);
-  const proche = (q: Morceau, d: Couleur) => d.every((x, j) => Math.abs(Math.sqrt(x) * 255 - q.c[j] / q.n) < 7);
-  /** Une bosse du museau (le Rat) : on garde sa couleur, pas sa forme. */
-  const bosse = (q: Morceau) => v.museau !== undefined && q.b[0] > v.museau[0] && q.b[1] > v.museau[1] && q.b[3] < v.museau[2] && q.b[4] < v.museau[3];
-  // Un petit morceau est une moustache, un verre de lunettes… sauf s'il a la couleur de la joue (un nez) ou si c'est l'écran de L'IA.
-  let joue = -1;
-  let ecart = 9;
-  for (let i = 0; i < m.n; i++) {
-    const d = Math.hypot(P[i * 3] - ex * 0.75, P[i * 3 + 1] - ey + 0.1, Math.min(0, P[i * 3 + 2] - 0.2));
-    if (d < ecart && morceaux.get(chef(i))!.n >= 130) [joue, ecart] = [i, d];
-  }
-  const petit = (q: Morceau) => q.n < (v.ecran ? 60 : 130) && !(joue >= 0 && [0, 1, 2].every((j) => Math.abs(q.c[j] / q.n - m.couleurs[joue * 4 + j]) < 28));
-  for (const q of morceaux.values()) q.role = dans(q) ? 1 : v.devant?.some((d) => proche(q, d)) ? 2 : bosse(q) ? 3 : petit(q) ? 2 : 0;
+  P.forEach((p, i) => {
+    const c = chef(i);
+    const o = morceaux.get(c) ?? { n: 0, bas: 9, haut: -9, large: 0, devant: -9, couleur: [0, 0, 0] };
+    o.n++;
+    o.bas = min(o.bas, p[1]);
+    o.haut = max(o.haut, p[1]);
+    o.large = max(o.large, abs(p[0]));
+    o.devant = max(o.devant, p[2]);
+    for (let k = 0; k < 3; k++) o.couleur[k] += C[i][k] ** 2;
+    morceaux.set(c, o);
+  });
+  for (const o of morceaux.values()) o.couleur = o.couleur.map((x) => x / o.n);
 
-  // Sous les traits d'origine, le modèle n'a pas de peau, ou une peau froissée : on retire ce qui reste et on tend la peau d'un bord à l'autre.
-  const cote = (ZONE.x1 - ZONE.x0) / (N - 1);
-  const cote2 = (ZONE.y1 - ZONE.y0) / (N - 1);
-  const trou = new Uint8Array(N * N);
-  for (const q of morceaux.values()) {
-    if (q.role !== 1) continue;
-    const y0 = Math.max(1, Math.floor((q.b[1] - ZONE.y0) / cote2 - 1.5), Math.ceil(((v.menton ?? MENTON) - 0.01 - ZONE.y0) / cote2));
-    const y1 = Math.min(N - 2, Math.ceil((q.b[4] - ZONE.y0) / cote2 + 1.5));
-    const x0 = Math.max(1, Math.floor((q.b[0] - ZONE.x0) / cote - 1.5));
-    const x1 = Math.min(N - 2, Math.ceil((q.b[3] - ZONE.x0) / cote + 1.5));
-    for (let y = y0; y <= y1; y++) trou.fill(1, y * N + x0, y * N + x1 + 1);
-  }
-  // Entre l'œil et le sourcil, il reste parfois un ruban de peau : on le reprend aussi.
-  for (let k = N; k < N * (N - 6); k++) if (trou[k] && !trou[k + N]) for (let j = 2; j < 6; j++) if (trou[k + j * N]) for (let i = 1; i < j; i++) trou[k + i * N] = 1;
-  if (v.museau) {
-    const [x0, y0, x1, y1] = v.museau;
-    for (let y = Math.ceil((y0 - ZONE.y0) / cote2); y <= (y1 - ZONE.y0) / cote2; y++) trou.fill(2, y * N + Math.ceil((x0 - ZONE.x0) / cote), y * N + Math.floor((x1 - ZONE.x0) / cote) + 1);
-  }
-  const DEDANS = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33], [0.75, 0.25, 0], [0.25, 0.75, 0], [0, 0.75, 0.25], [0, 0.25, 0.75], [0.75, 0, 0.25], [0.25, 0, 0.75]];
-  /** Un triangle entièrement sous les traits d'origine, sur le devant. */
-  const couvert = (t: number[]) =>
-    t.every((i) => P[i * 3 + 2] > 0.1) &&
-    DEDANS.every((w) => {
-      const [x, y] = [0, 1].map((j) => w[0] * P[t[0] * 3 + j] + w[1] * P[t[1] * 3 + j] + w[2] * P[t[2] * 3 + j]);
-      const [u, k] = [Math.round((x - ZONE.x0) / cote), Math.round((y - ZONE.y0) / cote2)];
-      return u >= 0 && k >= 0 && u < N && k < N && trou[k * N + u] > 0;
+  const [bcx, bcy] = v.bouche;
+  // La peau : le morceau le plus en avant entre les yeux et la bouche, à côté du nez. La barbe : ce qui la couvre autour de la bouche.
+  const menton = v.menton ?? 1.045;
+  const sousPoint = (x: number, y: number) => {
+    let mieux = -1, z = -9;
+    P.forEach((p, i) => {
+      if (hypot(p[0] - x, p[1] - y) < 0.045 && p[2] > z && N[i][2] > 0.2 && !(v.devant ?? []).some((d) => proche(morceaux.get(chef(i))!.couleur, d, 0.06))) {
+        mieux = chef(i);
+        z = p[2];
+      }
     });
+    return mieux;
+  };
+  const peau = sousPoint(v.oeil[0] * 0.98, v.oeil[1]);
+  const molle = (c: number) => {
+    const o = morceaux.get(c)!;
+    if (c === peau) return true;
+    if (o.haut < max(menton + 0.02, bcy + 0.03) || o.bas < 0.72 || o.devant < 0.25) return false;
+    return !(v.devant ?? []).some((d) => proche(o.couleur, d, 0.06));
+  };
+  const fendue = (c: number) => {
+    const o = morceaux.get(c)!;
+    return c === peau || (molle(c) && o.large > 0.3 && o.bas < bcy - 0.02 && o.haut < v.oeil[1] + 0.12);
+  };
+  const etats = new Map([...morceaux.keys()].map((c) => [c, { molle: molle(c), fendue: fendue(c) }]));
 
-  // La peau vue de face : pour chaque case, le point le plus en avant, sa couleur et l'ombre qu'il reçoit.
-  const hauteur = new Float32Array(N * N).fill(-1);
-  const teint = new Uint8Array(N * N * 4);
-  const neuf = new Uint16Array(I.length);
-  let ou = 0;
-  let fond = I.length;
-  const recue = new Float32Array(N * N * 9);
-  const V = 13; // hauteur, couleur (3), lumière (9)
-  const l0 = m.portee / 63;
-  for (let f = 0; f < I.length; f += 3) {
-    const t = [I[f], I[f + 1], I[f + 2]];
-    const role = morceaux.get(chef(t[0]))!.role;
-    if (role === 1 || (role === 0 && couvert(t))) {
-      fond -= 3;
-      neuf.set(t, fond);
-      continue;
+  const zoneLisse = (p: V3) => abs(p[0]) < 0.46 && p[1] > menton - 0.05 && p[1] < v.sourcil[1] + 0.12 && p[2] > 0.1;
+  // --- 2. Autour de la bouche, la peau est redécoupée plus fin : le bord de la bouche y est net.
+  let maille = 0.022;
+  let zoneFine = (p: V3) => abs(p[0]) < 0.44 && p[1] < v.sourcil[1] + 0.1 && p[1] > bcy - 0.3 && p[2] > 0.12;
+  const milieux = new Map<number, number>();
+  const couper = (a: number, b: number) => {
+    if (!zoneFine(P[a]) || !zoneFine(P[b]) || !etats.get(chef(a))!.fendue || hypot(P[a][0] - P[b][0], P[a][1] - P[b][1], P[a][2] - P[b][2]) < maille) return -1;
+    const cle = min(a, b) * 65536 + max(a, b);
+    let i = milieux.get(cle);
+    if (i === undefined) {
+      i = P.length;
+      milieux.set(cle, i);
+      const q = [0, 1, 2].map((k) => (P[a][k] + P[b][k]) / 2) as V3;
+      // Le milieu suit la courbe de la peau, pas la corde.
+      const vers = (j: number) => N[j][0] * (P[j][0] - q[0]) + N[j][1] * (P[j][1] - q[1]) + N[j][2] * (P[j][2] - q[2]);
+      const da = vers(a), db = vers(b);
+      P.push(q.map((x, k) => x + (N[a][k] * da + N[b][k] * db) * 0.5) as V3);
+      const n = [0, 1, 2].map((k) => N[a][k] + N[b][k]);
+      const l = hypot(...n) || 1;
+      N.push(n.map((x) => x / l) as V3);
+      C.push(C[a].map((x, k) => (x + C[b][k]) / 2));
+      S.push(S[a].map((x, k) => (x + S[b][k]) / 2));
+      parent.push(chef(a));
     }
-    if (role === 3) neuf.set(t, (fond -= 3));
-    else {
-      neuf.set(t, ou);
-      ou += 3;
+    return i;
+  };
+  for (let tour = 0; tour < 2; tour++) {
+    const suite: number[] = [];
+    milieux.clear();
+    if (tour) maille = 0.013;
+    if (tour) zoneFine = (p: V3) => abs(p[0] - bcx) < 0.27 && p[1] < bcy + 0.13 && p[1] > bcy - 0.27 && p[2] > 0.12;
+    for (let f = 0; f < T.length; f += 3) {
+      const [a, b, c] = [T[f], T[f + 1], T[f + 2]];
+      const ab = couper(a, b), bc = couper(b, c), ca = couper(c, a);
+      const nb = +(ab >= 0) + +(bc >= 0) + +(ca >= 0);
+      if (!nb) suite.push(a, b, c);
+      else if (nb === 3) suite.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+      else {
+        // Un ou deux côtés coupés : on tourne le triangle pour que le premier côté coupé soit a-b.
+        const [x, y, z, xy, yz] = ab >= 0 && ca < 0 ? [a, b, c, ab, bc] : bc >= 0 && ab < 0 ? [b, c, a, bc, ca] : [c, a, b, ca, ab];
+        if (yz < 0) suite.push(x, xy, z, xy, y, z);
+        else suite.push(xy, y, yz, x, xy, yz, x, yz, z);
+      }
     }
-    if (role === 2) continue;
-    const [a, b, d] = t.map((i) => [(P[i * 3] - ZONE.x0) / cote, (P[i * 3 + 1] - ZONE.y0) / cote2, P[i * 3 + 2]]);
-    if (Math.max(a[2], b[2], d[2]) < 0) continue;
-    const aire = (b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1]);
-    if (Math.abs(aire) < 1e-6) continue;
-    const u0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], d[0]) - 1e-3));
-    const u1 = Math.min(N - 1, Math.floor(Math.max(a[0], b[0], d[0]) + 1e-3));
-    const v0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], d[1]) - 1e-3));
-    const v1 = Math.min(N - 1, Math.floor(Math.max(a[1], b[1], d[1]) + 1e-3));
-    for (let y = v0; y <= v1; y++)
-      for (let x = u0; x <= u1; x++) {
-        const w1 = ((x - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (y - a[1])) / aire;
-        const w2 = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / aire;
-        const w0 = 1 - w1 - w2;
-        if (w0 < -1e-3 || w1 < -1e-3 || w2 < -1e-3) continue;
-        const z = a[2] * w0 + b[2] * w1 + d[2] * w2;
-        const k = y * N + x;
-        if (z <= hauteur[k]) continue;
-        hauteur[k] = z;
-        for (let j = 0; j < 3; j++) teint[k * 4 + j] = m.couleurs[t[0] * 4 + j] * w0 + m.couleurs[t[1] * 4 + j] * w1 + m.couleurs[t[2] * 4 + j] * w2;
-        for (let j = 0; j < 9; j++) recue[k * 9 + j] = (m.reste[t[0] * 12 + 2 + j] * w0 + m.reste[t[1] * 12 + 2 + j] * w1 + m.reste[t[2] * 12 + 2 + j] * w2) * l0;
+    T = suite;
+  }
+
+  // Le grain du calcul de la lumière se lisse d'un point à ses voisins : la peau est unie.
+  const voisins: number[][] = P.map(() => []);
+  for (let f = 0; f < T.length; f += 3) if (etats.get(chef(T[f]))!.molle) for (let k = 0; k < 3; k++) voisins[T[f + k]].push(T[f + ((k + 1) % 3)]);
+  for (let tour = 0; tour < 4; tour++) {
+    const avantLissage = S.slice();
+    voisins.forEach((l, i) => { if (l.length && zoneLisse(P[i])) S[i] = S[i].map((x, k) => x * 0.4 + (l.reduce((s, j) => s + avantLissage[j][k], 0) / l.length) * 0.6); });
+  }
+
+  // Les cassures de la sculpture (l'arête du nez) s'adoucissent un peu : leurs reflets étaient hachés.
+  for (let tour = 0; tour < 3; tour++) {
+    const avantLissage = N.slice();
+    voisins.forEach((l, i) => {
+      if (!l.length || !zoneLisse(P[i])) return;
+      const n = [0, 1, 2].map((k) => N[i][k] + l.reduce((s, j) => s + avantLissage[j][k], 0) / l.length), t = hypot(...n) || 1;
+      N[i] = n.map((x) => x / t) as V3;
+    });
+  }
+
+  // --- 3. Le relevé de la peau, vu de face : hauteur, ombre et couleur en chaque point.
+  const G = CARTE.n;
+  const Z = new Float32Array(G * G).fill(-9), O = new Float32Array(G * G), K = new Float32Array(G * G * 3);
+  const gx = (x: number) => ((x + CARTE.x) / (2 * CARTE.x)) * (G - 1);
+  const gy = (y: number) => ((y - CARTE.bas) / (CARTE.haut - CARTE.bas)) * (G - 1);
+  for (let f = 0; f < T.length; f += 3) {
+    const t = [T[f], T[f + 1], T[f + 2]];
+    if (!etats.get(chef(t[0]))!.fendue) continue;
+    const [a, b, c] = t.map((i) => [gx(P[i][0]), gy(P[i][1])]);
+    const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (d <= 1e-9 || t.some((i) => P[i][2] < 0)) continue;
+    for (let y = max(0, Math.ceil(min(a[1], b[1], c[1]))); y <= min(G - 1, max(a[1], b[1], c[1])); y++)
+      for (let x = max(0, Math.ceil(min(a[0], b[0], c[0]))); x <= min(G - 1, max(a[0], b[0], c[0])); x++) {
+        const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d;
+        const w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d;
+        if (u < -1e-4 || w < -1e-4 || u + w > 1.0001) continue;
+        const p = [1 - u - w, u, w];
+        const z = t.reduce((s, i, k) => s + P[i][2] * p[k], 0);
+        const i = y * G + x;
+        if (z <= Z[i]) continue;
+        Z[i] = z;
+        O[i] = borne((t.reduce((s, j, k) => s + S[j][0] * p[k], 0) * m.portee * 127) / 63 / 0.282095, 0, 1);
+        for (let k = 0; k < 3; k++) K[i * 3 + k] = t.reduce((s, j, q) => s + C[j][k] ** 2 * p[q], 0);
       }
   }
-  const cases = [...trou.keys()].filter((k) => trou[k]);
-  // Le museau garde ses couleurs : seule sa forme est lissée.
-  const couleurs = cases.filter((k) => trou[k] === 2 && hauteur[k] > 0.15).map((k) => [k, teint.slice(k * 4, k * 4 + 3)] as const);
-  for (const k of cases) hauteur[k] = -1;
-  const bon = (k: number) => hauteur[k] >= 0.15;
-  // D'abord de proche en proche, puis lissé : hauteur, couleur et ombre.
-  const doux = new Float32Array(N * N * V);
-  for (let k = 0; k < N * N; k++) {
-    doux.set([hauteur[k], teint[k * 4], teint[k * 4 + 1], teint[k * 4 + 2]], k * V);
-    for (let j = 0; j < 9; j++) doux[k * V + 4 + j] = recue[k * 9 + j];
-  }
-  for (let reste = cases; reste.length; ) {
-    const pose = reste.map((k) => [k, [k - 1, k + 1, k - N, k + N].filter(bon)] as const).filter(([, l]) => l.length);
-    if (!pose.length) break;
-    for (const [k, l] of pose) for (let j = 0; j < V; j++) doux[k * V + j] = l.reduce((a, q) => a + doux[q * V + j], 0) / l.length;
-    for (const [k] of pose) hauteur[k] = doux[k * V];
-    reste = reste.filter((k) => !bon(k));
-  }
-  const lisses = cases.filter((k) => bon(k) && [k - 1, k + 1, k - N, k + N].every(bon));
-  for (let tour = 0; tour < 70; tour++) for (const k of lisses) for (let j = 0; j < V; j++) doux[k * V + j] = (doux[(k - 1) * V + j] + doux[(k + 1) * V + j] + doux[(k - N) * V + j] + doux[(k + N) * V + j]) / 4;
-  for (const [k, c] of couleurs) doux.set(c, k * V + 1);
-  const relief = new Float32Array(N * N * 2);
-  const lumiere1 = new Float32Array(N * N * 4);
-  const lumiere2 = new Float32Array(N * N * 4);
-  for (let k = 0; k < N * N; k++) {
-    relief[k * 2] = doux[k * V];
-    for (let j = 0; j < 3; j++) teint[k * 4 + j] = doux[k * V + 1 + j];
-    for (let j = 0; j < 4; j++) {
-      lumiere1[k * 4 + j] = doux[k * V + 4 + j];
-      lumiere2[k * 4 + j] = doux[k * V + 8 + j];
+  // Là où il n'y a pas de peau (bord de la tête), le relevé se prolonge.
+  for (let tour = 0; tour < G; tour++) {
+    const vides: [number, number][] = [];
+    for (let i = 0; i < G * G; i++) if (Z[i] < -8) for (const j of [i - 1, i + 1, i - G, i + G]) if (j >= 0 && j < G * G && abs((j % G) - (i % G)) < 2 && Z[j] > -8) { vides.push([i, j]); break; }
+    if (!vides.length) break;
+    for (const [i, j] of vides) {
+      Z[i] = Z[j] - 0.012;
+      O[i] = O[j];
+      for (let k = 0; k < 3; k++) K[i * 3 + k] = K[j * 3 + k];
     }
-    teint[k * 4 + 3] = Math.max(0, Math.min(255, (doux[k * V + 12] + 0.5) * 255));
   }
-  // La peau remise se fond dans celle du modèle sur quelques cases.
-  let flou = Float32Array.from(trou, (x) => (x ? 1 : 0));
-  for (let tour = 0; tour < 4; tour++) {
-    const f = flou.slice();
-    for (let k = N; k < N * N - N; k++) f[k] = Math.max(flou[k], (flou[k - 1] + flou[k + 1] + flou[k - N] + flou[k + N]) / (tour ? 4 : 1.2));
-    flou = f;
+  const relever = (A: Float32Array, x: number, y: number, pasA = 1, k = 0) => {
+    const u = borne(gx(x), 0, G - 1.001), w = borne(gy(y), 0, G - 1.001);
+    const i = Math.floor(u), j = Math.floor(w), a = u - i, b = w - j, q = (j * G + i) * pasA + k;
+    return (A[q] * (1 - a) + A[q + pasA] * a) * (1 - b) + (A[q + G * pasA] * (1 - a) + A[q + G * pasA + pasA] * a) * b;
+  };
+
+  // Sa pente, en largeur et en hauteur.
+  const PX = new Float32Array(G * G), PY = new Float32Array(G * G);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const x = (i / (G - 1)) * 2 * CARTE.x - CARTE.x, y = CARTE.bas + (j / (G - 1)) * (CARTE.haut - CARTE.bas), e = 0.012;
+    PX[j * G + i] = (relever(Z, x - e, y) - relever(Z, x + e, y)) / (2 * e);
+    PY[j * G + i] = (relever(Z, x, y - e) - relever(Z, x, y + e)) / (2 * e);
   }
-  for (let k = 0; k < N * N; k++) relief[k * 2 + 1] = Math.min(1, flou[k]);
-  // La couleur de la peau : celle de la joue, sous l'œil.
-  const j = Math.round((ey - 0.1 - ZONE.y0) / cote2) * N + Math.round((ex * 0.75 - ZONE.x0) / cote);
-  const peau: Couleur = [teint[j * 4] / 255, teint[j * 4 + 1] / 255, teint[j * 4 + 2] / 255];
-  return { indices: neuf, nb: ou, retires: [...morceaux.values()].filter((q) => q.role & 1).length, relief, teint, lumiere1, lumiere2, peau, k: s / c.k, x: tx / c.k, y: (ty - c.y) / c.k, z: (tz - c.z) / c.k };
-}
+  // Le dessous du nez : la bouche grande ouverte s'arrête là.
+  let nez = 9;
+  for (let y = bcy + 0.02; y < v.oeil[1]; y += 0.004) if (relever(Z, bcx, y) - (relever(Z, bcx - 0.13, y) + relever(Z, bcx + 0.13, y)) / 2 > 0.055) { nez = y; break; }
 
-const UNIFORMES = ["P", "oeil", "prof", "rot", "L", "X", "H", "T", "cPoils", "cTrait", "cBlanc", "cPeau", "teinte", "gPeau", "ecran", "cils", "lueur", "S1", "S2", "bas", "lapin", "avant"] as const;
-
-/** Où est la caméra pour une figurine donnée, dans le repère de sa tête. */
-export type Vue = {
-  /** Repère de la tête vers l'écran (4 x 4, en colonnes). */
-  projection: Float32Array;
-  /** L'œil (x, y, z, 1) s'il est à une distance finie, ou la direction du regard (x, y, z, 0). */
-  oeil: readonly [number, number, number, number];
-  /** Profondeur à l'écran : produit avec (point, 1), de -1 à 1. */
-  profondeur: readonly [number, number, number, number];
-  /** Repère de la tête vers le monde, pour les reflets (3 x 3, en colonnes). */
-  rotation: Float32Array;
-  /** La lumière, déjà tournée avec la figurine (9 x 3 harmoniques). */
-  lumiere: Float32Array;
-  teinte?: readonly [number, number, number];
-  /** Petit décalage vers l'avant, dans l'unité de la profondeur. */
-  biais?: number;
-};
-
-/** Le dessin du visage, pour une toile. `null` si l'appareil ne sait pas le faire : la figurine garde alors son visage d'origine. */
-export function creerVisage3d(gl: WebGL2RenderingContext) {
-  const prog = gl.createProgram();
-  for (const [type, code] of [
-    [gl.VERTEX_SHADER, SOMMET],
-    [gl.FRAGMENT_SHADER, PIXEL],
-  ] as const) {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, code);
-    gl.compileShader(s);
-    if (process.env.NODE_ENV !== "production" && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
-    gl.attachShader(prog, s);
+  // --- 4. On range tout : d'abord ce qui bouge, puis les pièces du visage, puis le reste de la figurine.
+  const bouge = P.map((p, i) => {
+    const e = etats.get(chef(i))!;
+    return e.molle && abs(p[0]) < ZONE.x && p[1] > ZONE.bas && p[1] < ZONE.haut && p[2] > ZONE.z;
+  });
+  const ordre: number[] = [];
+  const place = new Int32Array(P.length);
+  bouge.forEach((b, i) => { if (b) { place[i] = ordre.length; ordre.push(i); } });
+  const nPeau = ordre.length;
+  const debuts = {} as Record<Piece, number>;
+  let total = nPeau;
+  for (const [nom, [a, b]] of Object.entries(PIECES) as [Piece, readonly [number, number]][]) {
+    debuts[nom] = total;
+    total += a * b;
   }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  const U = Object.fromEntries(UNIFORMES.map((nom) => [nom, gl.getUniformLocation(prog, nom)])) as Record<(typeof UNIFORMES)[number], WebGLUniformLocation | null>;
-  const boite = gl.createVertexArray();
-  gl.bindVertexArray(boite);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  const { x0, x1, y0, y1, z0, z1 } = ZONE;
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array([0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5]), gl.STATIC_DRAW);
-  gl.bindVertexArray(null);
+  const mobiles = total;
+  bouge.forEach((b, i) => { if (!b) place[i] = total++; });
+  const points = new Int16Array(total * 4), reste = new Int8Array(total * 12).fill(127), couleurs = new Uint8Array(total * 4);
+  const triangles = T.map((i) => place[i]);
+  for (const [nom, [a, b]] of Object.entries(PIECES) as [Piece, readonly [number, number]][])
+    for (let j = 0; j < b - 1; j++)
+      for (let i = 0; i < a - 1; i++) {
+        const q = debuts[nom] + j * a + i;
+        if (ENVERS.has(nom)) triangles.push(q, q + a, q + 1, q + 1, q + a, q + a + 1);
+        else triangles.push(q, q + 1, q + a, q + 1, q + a + 1, q + a);
+      }
+  const portee = (m.portee * 127) / 63; // comme `charger` dans tetes3d.ts
+  const deTete = pe / cadrage.k / (pas / FINESSE);
+  const dx = px / pe, dy = (py - cadrage.centre) / pe, dz = pz / pe;
+  const octets = (i: number, n: V3) => {
+    const a = abs(n[0]) + abs(n[1]) + abs(n[2]) || 1;
+    let x = n[0] / a, y = n[1] / a;
+    if (n[2] < 0) [x, y] = [(1 - abs(y)) * (x < 0 ? -1 : 1), (1 - abs(x)) * (y < 0 ? -1 : 1)];
+    reste[i * 12] = Math.round(x * 127);
+    reste[i * 12 + 1] = Math.round(y * 127);
+  };
+  const poser = (i: number, x: number, y: number, z: number) => {
+    points[i * 4] = Math.round((x + dx) * deTete);
+    points[i * 4 + 1] = Math.round((y + dy) * deTete);
+    points[i * 4 + 2] = Math.round((z + dz) * deTete);
+  };
+  P.forEach((p, i) => {
+    const j = place[i];
+    poser(j, ...p);
+    octets(j, N[i]);
+    for (let k = 0; k < 9; k++) reste[j * 12 + 2 + k] = Math.round(borne(S[i][k], -1, 1) * 127);
+    for (let k = 0; k < 4; k++) couleurs[j * 4 + k] = Math.round(C[i][k] * 255);
+  });
 
-  function image(interne: number, format: number, type: number, donnees: ArrayBufferView) {
-    const t = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, interne, N, N, 0, format, type, donnees);
-    for (const [k, v] of [
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    ])
-      gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return t;
+  /** La lumière reçue par une surface tournée vers `n`, plus ou moins à l'abri : comme la cuisson, sans rien autour. */
+  const eclairer = (i: number, n: V3, ombre: number) => {
+    const [x, y, z] = n, a = (ombre / portee) * 127, b = 0.6667 * 0.488603 * a, c = 0.25 * a;
+    const o = i * 12 + 2;
+    const q = (k: number, w: number) => { reste[o + k] = borne(Math.round(w), -127, 127); };
+    q(0, 0.282095 * a); q(1, b * y); q(2, b * z); q(3, b * x);
+    q(4, c * 1.092548 * x * y); q(5, c * 1.092548 * y * z); q(6, c * 0.315392 * (3 * z * z - 1)); q(7, c * 1.092548 * x * z); q(8, c * 0.546274 * (x * x - y * y));
+  };
+
+  // --- 5. Les réglages du moment, relus une fois par image.
+  let X = new Float32Array(60);
+  const calcul = new Float32Array(60);
+  const avant = new Float32Array(60).fill(NaN);
+  let joue = 0, joie = 0, peine = 0, machoire = 0, leve = 0, ouverte = 0, coinX = 0, coinY = 0, fronce = 0, ferme0 = 0, ferme1 = 0;
+  const reposY = v.sourcil[1];
+
+  /** Comment la peau se plie autour d'un point au repos : calculé une fois par image sur un quadrillage, relu partout ensuite. */
+  const D: V3 = [0, 0, 0];
+  const M = 54, champ = new Float32Array(M * M * 3);
+  const pasX = (2 * ZONE.x) / (M - 1), pasY = (ZONE.haut - ZONE.bas) / (M - 1);
+  const plier = (x: number, y: number, z: number) => {
+    const u = borne((x + ZONE.x) / pasX, 0, M - 1.001), w = borne((y - ZONE.bas) / pasY, 0, M - 1.001), i = u | 0, j = w | 0, a = u - i, b = w - j;
+    const q = (j * M + i) * 3, l = q + M * 3, k = pente(ZONE.z, 0.24, z), c0 = (1 - a) * (1 - b) * k, c1 = a * (1 - b) * k, c2 = (1 - a) * b * k, c3 = a * b * k;
+    D[0] = champ[q] * c0 + champ[q + 3] * c1 + champ[l] * c2 + champ[l + 3] * c3;
+    D[1] = champ[q + 1] * c0 + champ[q + 4] * c1 + champ[l + 1] * c2 + champ[l + 4] * c3;
+    D[2] = champ[q + 2] * c0 + champ[q + 5] * c1 + champ[l + 2] * c2 + champ[l + 5] * c3;
+    return D;
+  };
+  const quadriller = () => {
+    if (!joue && !machoire && !ferme0 && !ferme1) return void champ.fill(0);
+    for (let j = 0, q = 0; j < M; j++) for (let i = 0; i < M; i++, q += 3) {
+      pli(i * pasX - ZONE.x, ZONE.bas + j * pasY);
+      champ[q] = D[0]; champ[q + 1] = D[1]; champ[q + 2] = D[2];
+    }
+  };
+  const pli = (x: number, y: number) => {
+    const cote = x < 0 ? -1 : 1, ax = abs(x);
+    let ox = 0, oy = 0, oz = 0;
+    {
+      // Les joues montent et se gonflent quand il sourit ; un pli léger se creuse au coin de la bouche.
+      const jx = max(0.2, coinX + 0.07), jy = v.bouche[1] + 0.085;
+      const j = bosse(ax - jx, y - jy, 0.105, 0.085) * joie;
+      oz += j * 0.034; oy += j * 0.03; ox += cote * j * 0.012;
+      oz -= bosse(ax - coinX - 0.026, y - coinY - 0.004, 0.024, 0.034) * 0.016 * max(joie, peine * 0.7);
+      // Il est triste : le bas des joues tombe.
+      oy -= bosse(ax - coinX - 0.04, y - coinY + 0.02, 0.09, 0.08) * peine * 0.016;
+      // La mâchoire descend, le menton avec.
+      const b = pente(X[37] + 0.02, X[37] - 0.13, y) * pente(0.46, 0.2, ax);
+      oy -= b * machoire; oz -= b * machoire * 0.12;
+      ox -= cote * b * machoire * 0.18 * min(1, ax / 0.2);
+      oy += bosse(x - X[36], y - X[37] - 0.08, 0.13, 0.05) * leve;
+      // Les sourcils tirent le front ; froncés, ils le plissent entre les deux.
+      for (let i = 0; i < 2; i++) {
+        const s = i ? -1 : 1, q = X.subarray(i * 4, i * 4 + 4);
+        const h = ((q[1] + q[3]) - (v.sourcil[1] + v.sourcil[3])) / 2;
+        const g = bosse(x - s * (q[0] + q[2]) * 0.5, y - (q[1] + q[3]) * 0.5, 0.13, 0.07);
+        oy += g * h * 0.45; oz += g * (0.006 + abs(h) * 0.12) * joue;
+        const f = i ? ferme1 : ferme0;
+        const [ex, ey] = [X[12 + i * 4], X[13 + i * 4]];
+        // Une paupière fermée reste ronde : l'œil est toujours derrière.
+        oz += bosse(x - ex, y - ey - 0.012, 0.075, 0.06) * f * 0.02;
+        oz += bosse(x - ex, y - ey + 0.075, 0.085, 0.03) * joie * f * 0.012;
+      }
+      oz += bosse(x, y - reposY + 0.01, 0.045, 0.05) * fronce * 0.016;
+    }
+    D[0] = ox; D[1] = oy; D[2] = oz;
+  };
+  /** La hauteur de la peau pliée, à un endroit du visage. */
+  const peauEn = (x: number, y: number) => {
+    let a = x, b = y;
+    for (let k = 0; k < 2; k++) {
+      plier(a, b, 0.4);
+      a = x - D[0]; b = y - D[1];
+    }
+    const z = relever(Z, a, b);
+    plier(a, b, z);
+    return z + D[2];
+  };
+  const R: V3 = [0, 0, 0];
+  /** Un point posé sur la peau, à `h` au-dessus. */
+  const surPeau = (x: number, y: number, h: number) => {
+    const a = relever(PX, x, y), b = relever(PY, x, y), l = h / hypot(a, b, 1);
+    R[0] = x + a * l; R[1] = y + b * l; R[2] = peauEn(x, y) + l;
+    return R;
+  };
+
+  /** Écrit une nappe : sa forme, puis ses normales, sa couleur et sa lumière. */
+  const tampon = new Float64Array(64 * 17 * 3);
+  type Matiere = { c: Couleur | ((i: number, j: number, x: number, y: number) => Couleur); g: number; ombre?: number | ((i: number, j: number) => number); clair?: number };
+  function nappe(nom: Piece, forme: ((i: number, j: number, nx: number, ny: number) => readonly number[]) | null, mat?: Matiere) {
+    const [a, b] = PIECES[nom], o = debuts[nom];
+    if (!forme || !mat) {
+      // Une pièce absente se replie en un point, derrière la peau.
+      for (let q = o; q < o + a * b; q++) { points[q * 4] = 0; points[q * 4 + 1] = 0; points[q * 4 + 2] = 0; }
+      return;
+    }
+    for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) {
+      const p = forme(i, j, a, b), q = (j * a + i) * 3;
+      tampon[q] = p[0]; tampon[q + 1] = p[1]; tampon[q + 2] = p[2];
+    }
+    const boucle = hypot(tampon[0] - tampon[(a - 1) * 3], tampon[1] - tampon[(a - 1) * 3 + 1], tampon[2] - tampon[(a - 1) * 3 + 2]) < 1e-6 && hypot(tampon[(b >> 1) * a * 3] - tampon[((b >> 1) * a + a - 1) * 3], tampon[(b >> 1) * a * 3 + 1] - tampon[((b >> 1) * a + a - 1) * 3 + 1]) < 1e-6;
+    const n: V3 = [0, 0, 0];
+    for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) {
+      const i0 = i ? i - 1 : boucle ? a - 2 : 0, i1 = i < a - 1 ? i + 1 : boucle ? 1 : a - 1;
+      const j0 = j ? j - 1 : 0, j1 = j < b - 1 ? j + 1 : b - 1;
+      let l = 0;
+      for (let essai = 0; essai < 3 && l < 1e-12; essai++) {
+        // Au bout d'une pièce, les points se touchent : la normale se prend sur la rangée d'à côté.
+        const jj = essai ? (j < b / 2 ? min(b - 1, j + essai) : max(0, j - essai)) : j;
+        const A = (jj * a + i0) * 3, B = (jj * a + i1) * 3;
+        const E = (j0 * a + i) * 3, F = (j1 * a + i) * 3;
+        const ux = tampon[B] - tampon[A], uy = tampon[B + 1] - tampon[A + 1], uz = tampon[B + 2] - tampon[A + 2];
+        const wx = tampon[F] - tampon[E], wy = tampon[F + 1] - tampon[E + 1], wz = tampon[F + 2] - tampon[E + 2];
+        n[0] = uy * wz - uz * wy; n[1] = uz * wx - ux * wz; n[2] = ux * wy - uy * wx;
+        l = hypot(...n);
+      }
+      if (l < 1e-12) { n[0] = 0; n[1] = 0; n[2] = 1; l = 1; }
+      const s = (ENVERS.has(nom) ? -1 : 1) / l;
+      n[0] *= s; n[1] *= s; n[2] *= s;
+      const t = (j * a + i) * 3, q = o + j * a + i;
+      poser(q, tampon[t], tampon[t + 1], tampon[t + 2]);
+      octets(q, n);
+      const abri = mat.ombre === undefined ? 1 : typeof mat.ombre === "number" ? mat.ombre : mat.ombre(i, j);
+      eclairer(q, n, abri * mele(mat.clair ?? 0.55, 1, relever(O, tampon[t], tampon[t + 1])));
+      const c = typeof mat.c === "function" ? mat.c(i, j, tampon[t], tampon[t + 1]) : mat.c;
+      for (let k = 0; k < 3; k++) couleurs[q * 4 + k] = Math.round(sqrt(borne(c[k], 0, 1)) * 255);
+      couleurs[q * 4 + 3] = Math.round(borne(mat.g, 0, 2) * 127);
+    }
   }
+  const teinter = (c: readonly number[], w = 1): Couleur => {
+    const t = X[55];
+    if (!t) return c as Couleur;
+    const vers = t > 0 ? [0.62, 0.05, 0.03] : [0.24, 0.42, 0.1], k = min(1, abs(t)) * 0.36 * w;
+    return [mele(c[0], vers[0], k), mele(c[1], vers[1], k), mele(c[2], vers[2], k)];
+  };
+  const peauDe = (x: number, y: number): Couleur => teinter([relever(K, x, y, 3, 0), relever(K, x, y, 3, 1), relever(K, x, y, 3, 2)]);
+  const gPeau = v.peau ?? 0.5;
 
-  /** À appeler avec un modèle déballé, avant de l'envoyer à la carte : rend les indices rangés et ce qu'il faut pour dessiner le visage. */
-  function preparer(m: Maillage, visage: Visage, cadrage: Cadrage = CADRAGE_CORPS): { indices: Uint16Array; nb: number; pret: VisagePret } {
-    const r = lireVisage(m, visage, cadrage);
-    return {
-      indices: r.indices,
-      nb: r.nb,
-      pret: { visage, hauteur: image(gl.RG16F, gl.RG, gl.FLOAT, r.relief), teint: image(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, r.teint), lumieres: [image(gl.RGBA16F, gl.RGBA, gl.FLOAT, r.lumiere1), image(gl.RGBA16F, gl.RGBA, gl.FLOAT, r.lumiere2)], peau: r.peau, k: r.k, x: r.x, y: r.y, z: r.z },
+  // --- La bouche : une ligne qui se courbe, et s'ouvre.
+  const [NB] = PIECES.bouche;
+  const contour = new Float64Array(PIECES.levre[0] * 2);
+  /** L'arc de cercle de la sculpture, large de `w` de chaque côté et creux de `k` : hauteur et pente. */
+  const arc = (u: number, w: number, k: number): [number, number] => {
+    const W = w * 0.92;
+    if (abs(k) < 0.004 || abs(k) > W) return [k * u * u, (2 * k * u) / max(w, 1e-3)];
+    const r = (W * W + k * k) / (2 * k), s = sqrt(max(1e-9, r * r - u * u * W * W));
+    return [r - sign(r) * s, (sign(r) * u * W * 0.92) / s];
+  };
+  /** Le milieu de la lèvre pour u de -1 à 1. */
+  const ligne = (u: number): [number, number, number, number] => {
+    const w = X[38];
+    let [y, p] = arc(u, w, X[39]);
+    y += X[44] * u; p += X[44] / max(w, 1e-3);
+    if (X[54]) y += X[54] * 0.011 * sin(u * w * 62 + X[53] * 9) * (1 - 0.5 * u * u);
+    const l = hypot(p, 1);
+    return [X[36] + u * w, X[37] + y, -p / l, 1 / l];
+  };
+  /** Un point de la bouche, u le long, t du bas (-1) vers le haut (1). */
+  const dansBouche = (u: number, t: number): [number, number, number] => {
+    const [x, y, nx, ny] = ligne(u);
+    const o = pow(max(0, 1 - u * u), X[42]), h = X[40] * o;
+    const e = X[43] * mele(1, pow(max(0, 1 - pow(abs(u), 14)), 0.4), X[39] > 0.02 ? ouverte : max(ouverte, joue));
+    // Fermée, elle finit par un bord franc, coupé à l'horizontale comme sur la sculpture.
+    const franc = X[39] > 0.02 && abs(nx) > 0.35 ? (1 - ouverte) * pente(0.7, 1, abs(u)) : 0;
+    const pousse = t > 0 ? h * (1 - X[41]) * t : h * X[41] * t;
+    return [x + mele(nx, franc ? 1 / nx : 0, franc) * e * t, y + ny * (1 - franc) * e * t + pousse, h];
+  };
+
+  function bouche() {
+    const e = X[43], neon = v.ecran;
+    if (e < 0.0005) { for (const p of ["bouche", "levre", "dentsHaut", "dentsBas", "langue"] as const) nappe(p, null); return; }
+    const u = (i: number) => sin(((i / (NB - 1)) * 2 - 1) * PI * 0.5) * 0.5 + ((i / (NB - 1)) * 2 - 1) * 0.5;
+    const nv = PIECES.bouche[1];
+    const t = (j: number) => { const q = (j / (nv - 1)) * 2 - 1; return sin(q * PI * 0.5); };
+    const fond = min(0.085, 0.012 + X[40] * 0.75);
+    const creux = (i: number, j: number) => { const h = dansBouche(u(i), 0)[2]; return pente(0.006, 0.035, h) * ouverte * (1 - pow(abs(t(j)), 5)); };
+    nappe("bouche", (i, j) => {
+      const [x, y, h] = dansBouche(u(i), t(j)), o = pente(0.006, 0.035, h) * ouverte;
+      const relief = 0.0125 * sqrt(max(0, 1 - pow(abs(t(j)), 5))) * pow(max(0, 1 - pow(abs(u(i)), 40)), 0.5);
+      const z = neon ? relief : mele(relief, -min(fond, h * 1.1) * (1 - pow(abs(t(j)), 5)), o);
+      return surPeau(x, y, z);
+    }, {
+      c: neon ? neon : (i, j) => { const k = creux(i, j); return [mele(v.trait[0], 0.13, k), mele(v.trait[1], 0.012, k), mele(v.trait[2], 0.014, k)]; },
+      g: neon ? 0.2 : ouverte > 0.5 ? 0.6 : 1, ombre: (i, j) => 1 - 0.72 * creux(i, j),
+    });
+    // La lèvre : la peau s'arrondit et rentre dans la bouche.
+    const nl = PIECES.levre[0], moitie = (nl - 2) / 2;
+    for (let i = 0; i < nl; i++) {
+      const q = i % (nl - 1), haut = q <= moitie, a = haut ? q / moitie : (q - moitie) / (nl - 1 - moitie);
+      const c = haut ? -cos(a * PI) : cos(a * PI);
+      const [x, y] = dansBouche(borne(c, -0.9995, 0.9995), haut ? 1 : -1);
+      contour[i * 2] = x; contour[i * 2 + 1] = y;
+    }
+    if (ouverte < 0.02 || neon) nappe("levre", null);
+    else {
+      const nj = PIECES.levre[1];
+      nappe("levre", (i, j) => {
+        const q = i % (nl - 1), p = (q + nl - 2) % (nl - 1), s = (q + 1) % (nl - 1);
+        let tx = contour[s * 2] - contour[p * 2], ty = contour[s * 2 + 1] - contour[p * 2 + 1];
+        const l = hypot(tx, ty) || 1; tx /= l; ty /= l;
+        // Dehors est à gauche du sens de parcours (du coin gauche vers le droit par le haut).
+        const nx = -ty, ny = tx;
+        // Dehors, elle naît de la peau sans marche ; au bord, elle s'enroule et rentre.
+        const a = (j / (nj - 1)) * 1.12 * PI, r = 0.0085 * ouverte, dehors = a < PI / 2;
+        const l0 = r * (dehors ? 1.9 : 1.2) * cos(a), x = contour[q * 2] + nx * l0, y = contour[q * 2 + 1] + ny * l0;
+        return surPeau(x, y, r * (dehors ? 0.62 * sin(a) ** 2 : 0.62 * sin(a) - 0.6 * (1 - sin(a))) - (j ? 0 : 0.001));
+      }, {
+        c: (_i, j, x, y) => { const p = peauDe(x, y), k = pente(5, 9, j) * 0.45; return [mele(p[0], p[0] * 0.8, k), mele(p[1], p[1] * 0.45, k), mele(p[2], p[2] * 0.45, k)]; },
+        g: gPeau, ombre: (_i, j) => 1 - 0.45 * pente(5, 10, j),
+      });
+    }
+    // Les dents : un arc blanc, juste derrière la lèvre.
+    const dents = (nom: "dentsHaut" | "dentsBas", taille: number, s: 1 | -1) => {
+      const h = min(s > 0 ? 0.058 : 0.046, X[40] * (s > 0 ? 0.6 : 0.42)) * taille;
+      if (h < 0.004 || ouverte < 0.3 || neon) return nappe(nom, null);
+      const [na, nb] = PIECES[nom];
+      nappe(nom, (i, j) => {
+        const c = ((i / (na - 1)) * 2 - 1) * 0.93, [x, y0, o] = dansBouche(c, s);
+        const b = j / (nb - 1), l = min(h, o * 0.8);
+        const joint = pow(abs(sin(((i / (na - 1)) * 2 - 1) * PI * 4)), 0.25);
+        const y = y0 + s * 0.012 - s * (0.012 + l) * min(1, b * 1.25) + (b > 0.8 ? s * 0.004 * (b - 0.8) * 5 : 0);
+        const z = -0.013 - 0.004 * (1 - joint) - (b > 0.7 ? pow((b - 0.7) / 0.3, 2) * 0.026 : 0);
+        const p = surPeau(x, borne(y, X[37] - 0.4, X[37] + 0.4), 0);
+        return [p[0], p[1], p[2] + z];
+      }, { c: [0.9, 0.88, 0.83], g: 0.8, ombre: (_i, j) => mele(0.8, 1.05, min(1, j / 3)) });
     };
-  }
-
-  function dessiner(v: VisagePret, traits: Float32Array, vue: Vue) {
-    gl.useProgram(prog);
-    gl.uniformMatrix4fv(U.P, false, vue.projection);
-    gl.uniform4f(U.oeil, ...vue.oeil);
-    gl.uniform4f(U.prof, ...vue.profondeur);
-    gl.uniformMatrix3fv(U.rot, false, vue.rotation);
-    gl.uniform3fv(U.L, vue.lumiere);
-    gl.uniform4fv(U.X, traits);
-    gl.uniform3f(U.cPoils, ...v.visage.poils);
-    gl.uniform3f(U.cTrait, ...v.visage.trait);
-    gl.uniform3f(U.cBlanc, ...(v.visage.blanc ?? ([0.88, 0.87, 0.84] as const)));
-    gl.uniform3f(U.cPeau, ...v.peau);
-    gl.uniform3f(U.teinte, ...(vue.teinte ?? ([1, 1, 1] as const)));
-    gl.uniform1f(U.gPeau, v.visage.peau ?? 0.5);
-    gl.uniform1f(U.ecran, v.visage.ecran ? 1 : 0);
-    gl.uniform1f(U.cils, v.visage.cils ? 1 : 0);
-    gl.uniform1f(U.lueur, vue.biais ?? 1);
-    gl.uniform1f(U.avant, v.visage.avant ?? 0.016);
-    gl.uniform1f(U.bas, v.visage.menton ?? MENTON);
-    gl.uniform4f(U.lapin, ...(v.visage.lapin ?? ([0, 0, 0, 0] as const)));
-    for (const [i, t] of [v.teint, ...v.lumieres].entries()) {
-      gl.activeTexture(gl.TEXTURE1 + i);
-      gl.bindTexture(gl.TEXTURE_2D, t);
+    dents("dentsHaut", min(1, X[45]), 1);
+    dents("dentsBas", X[46], -1);
+    const la = X[47];
+    if (la < 0.05 || ouverte < 0.3 || X[48] > 0.05 || neon) nappe("langue", null);
+    else {
+      const [na, nb] = PIECES.langue, [bx, by, o] = dansBouche(0, -1), rx = X[38] * 0.6, ry = max(0.012, o * 0.46 * la);
+      nappe("langue", (i, j) => {
+        const a = (i / (na - 1)) * PI * 2, r = j / (nb - 1), x = bx + cos(a) * r * rx, y = by + 0.012 + max(-0.016, sin(a) * r * ry);
+        const sillon = exp(-pow((x - bx) / 0.012, 2)) * 0.004;
+        return [x, y, peauEn(bx, by + 0.01) - 0.048 + 0.04 * sqrt(max(0, 1 - r * r)) - sillon - 0.4 * (x - bx) * (x - bx)];
+      }, { c: [0.72, 0.16, 0.17], g: 0.75, ombre: 0.72 });
     }
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, v.hauteur);
-    gl.uniform1i(U.H, 0);
-    gl.uniform1i(U.T, 1);
-    gl.uniform1i(U.S1, 2);
-    gl.uniform1i(U.S2, 3);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.FRONT); // les faces arrière de la boîte : chaque pixel une seule fois
-    gl.bindVertexArray(boite);
-    gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_BYTE, 0);
-    gl.disable(gl.CULL_FACE);
-    gl.disable(gl.BLEND);
+  }
+  /** Les crocs suivent la lèvre du bas, les dents de lapin celle du haut. */
+  function crocs() {
+    for (const i of [0, 1] as const) {
+      const nom = i ? "croc1" : "croc0", s = i ? -1 : 1, c = v.dent ?? [0.85, 0.83, 0.78];
+      /** De combien la lèvre a bougé, là où la dent est plantée. */
+      const suivre = (x: number, t: 1 | -1): [number, number] => {
+        if (v.boucheDiscrete) return [bcx + s * x, leve];
+        const u = borne(x / v.bouche[2], -1, 1), [bx, by] = dansBouche(u, t);
+        return [X[36] + s * max(abs(bx - X[36]), x * 0.6), by - arc(u, v.bouche[2], v.bouche[3])[0] - v.bouche[1] - t * v.bouche[4]];
+      };
+      if (v.crocs) {
+        const [x1, y1, x2, y2, r1, r2] = v.crocs, [x, dy] = suivre(x1, -1), penche = s * (x2 - x1), long = y2 - y1;
+        const z = peauEn(x, y1 + dy);
+        boudin(nom, (t) => [x + mele(-r1, long + r2, t) * (penche / long), y1 + dy + mele(-r1, long + r2, t), z + 0.008 + 0.018 * t], (t) => mele(r1 * 1.12, r2, borne(t * 1.25 - 0.18, 0, 1)), { c, g: 0.6, clair: 0.9 });
+      } else if (v.lapin) {
+        const [ecart, bas, lx, ly] = v.lapin, [, dy] = suivre(ecart, 1), x0 = X[36] + s * ecart;
+        const y0 = v.bouche[1] + bas + dy, z = peauEn(x0, y0 + ly * 0.3), [na, nb] = PIECES[nom];
+        nappe(nom, (a, b) => {
+          const q = (a / (na - 1)) * PI * 2, r = min(1, (b / (nb - 1)) * 1.15), k = 1 / pow(pow(abs(cos(q)), 5) + pow(abs(sin(q)), 5), 0.2);
+          return [x0 - cos(q) * k * r * lx, y0 + sin(q) * k * r * ly, z + (b === nb - 1 ? -0.02 : 0.02 * sqrt(max(0, 1 - pow(r, 6))))];
+        }, { c, g: 0.6, clair: 0.9 });
+      } else nappe(nom, null);
+    }
+  }
+  function langueTiree() {
+    const lt = X[48];
+    if (lt < 0.04 || v.ecran || X[43] < 0.0005) return nappe("langueTiree", null);
+    const [na, nb] = PIECES.langueTiree, [bx, by] = dansBouche(0, -0.55 * ouverte), r = borne(X[38] * 0.5, 0.024, 0.056), long = 0.025 + 0.095 * lt;
+    nappe("langueTiree", (i, j) => {
+      const a = (i / (na - 1)) * PI * 2, t = j / (nb - 1);
+      // Le chemin : du fond de la bouche, par-dessus la lèvre, puis vers le bas.
+      const s = t * (long + 0.05), sort = pente(0.01 * ouverte, mele(0.02, 0.055, ouverte), s), tombe = max(0, s - 0.045);
+      const cy = by - 0.6 * min(s, 0.045) - tombe, cz = peauEn(bx, max(cy, menton)) + mele(-0.04 * ouverte, 0.026, sort) - pente(0.5, 1, t) * 0.004;
+      const bout = sqrt(max(0, 1 - pow(max(0, (t - 0.62) / 0.38), 2.2))) * (j ? 1 : 0.6), e = 0.017;
+      const x = cos(a) * r * bout, z = sin(a) * e * max(0.25, bout);
+      const sillon = sin(a) > 0 ? exp(-pow(x / 0.011, 2)) * 0.007 * bout * (1 - t * 0.6) : 0;
+      return [bx + x + 0.006 * tombe * 10 * 0.5, cy + (sort < 1 ? sin(a) * e * (1 - sort) : 0), cz + z - sillon];
+    }, { c: [0.76, 0.17, 0.18], g: 0.85, ombre: (_i, j) => mele(0.4, 1, min(1, j / 7)) });
   }
 
-  return { preparer, dessiner };
+  // --- Les yeux et leurs paupières.
+  const disque = (na: number, nb: number, i: number, j: number) => { const a = (i / (na - 1)) * PI * 2, r = sin((j / (nb - 1)) * PI * 0.5); return [cos(a), sin(a), r]; };
+  function yeux(i: 0 | 1) {
+    const c = i ? -1 : 1, E = 12 + i * 4, B = 20 + i * 4;
+    const [cx, cy, rx] = [X[E], X[E + 1], X[E + 2]], [plie, lh, lp, lb] = [X[B], X[B + 1], X[B + 2], X[B + 3]];
+    let ry = X[E + 3];
+    const forme = X[35], ok = v.oeil[3], blanc = X[31];
+    const noms = { oeil: i ? "oeil1" : "oeil0", pupille: i ? "pupille1" : "pupille0", r1: i ? "reflet1" : "reflet0", r2: i ? "reflet3" : "reflet2", haut: i ? "paupiere1" : "paupiere0", bas: i ? "paupiere3" : "paupiere2" } as const;
+    formes(i, cx, cy, rx / (v.iris ? v.iris[0] * 0.92 : 0.052), forme, c);
+    if (forme > 0.5) { for (const n of Object.values(noms)) nappe(n, null); cils(i, 0, 0, 0, 0, 0); return; }
+    const plat = 1 - pente(0.02 * ok, 0.05 * ok, ry);
+    plier(cx, cy, 0.4);
+    const oz = X[28] + D[2] * (1 - plat), rz = mele(X[29] * (v.iris ? 1.3 : 1), 0.0165, plat);
+    const base = mele(oz, peauEn(cx, cy), plat);
+    ry = mele(ry, max(ry, 0.02 * ok), plat);
+    /** Le devant de l'œil, en x et y comptés du milieu. */
+    const arrondi = max(0.05, 1 - ry / rx), profil = (a: number) => (abs(a) < arrondi ? 1 : sqrt(max(0, 1 - ((abs(a) - arrondi) / (1 - arrondi)) ** 2)));
+    const surface = (x: number, y: number) => rz * sqrt(max(0, 1 - (x * x) / (rx * rx) - (y * y) / (ry * ry)));
+    const courbe = (x: number) => -plie * (min((x * x) / (rx * rx), 1.5) - 0.45);
+    const surOeil = (x0: number, y: number, h: number): V3 => {
+      // Un trait courbé garde son épaisseur : on s'en écarte à angle droit.
+      const p = (-2 * plie * x0) / (rx * rx), l = mele(1, hypot(1, p), plat), x = x0 - (plat * p * y) / l;
+      const Y = y / l + courbe(x0);
+      return [cx + x, cy + Y, (plat > 0.5 ? mele(base, peauEn(cx + x, cy + Y), (plat - 0.5) * 2) : base) + h];
+    };
+    const [na, nb] = PIECES.oeil0;
+    // Quand l'œil s'écarquille, le blanc apparaît autour de la pupille.
+    const nuit: Couleur = [0.008, 0.008, 0.008], bl = v.blanc ?? [0.92, 0.9, 0.87], k = pente(0.02, 0.5, blanc) * (1 - plat);
+    nappe(noms.oeil, (a, b) => {
+      // Ouvert, une boule ; fermé, un trait en relief aux bouts ronds, comme la bouche.
+      const [x, y, r] = disque(na, nb, a, b), h = profil(x), l = sqrt(max(0, 1 - r * r));
+      return surOeil(mele(x * r, x, plat) * rx, mele(y * r, sign(y) * h * r, plat) * ry, r > 0.9999 ? -0.004 : rz * l * mele(1, h, plat));
+    }, { c: v.ecran ?? [mele(nuit[0], bl[0], k), mele(nuit[1], bl[1], k), mele(nuit[2], bl[2], k)], g: v.ecran ? 0.2 : mele(1, 0.85, k), clair: 0.9 });
+    const px0 = X[34] * (blanc > 0.02 ? 1 : 0), visible = pente(0.018, 0.034, X[E + 3]);
+    if (blanc > 0.02 && visible > 0 && plat < 0.8 && !v.ecran) {
+      const [pa, pb] = PIECES.pupille0, qx = min(X[32], rx * 0.98), qy = min(X[33], ry * 0.98);
+      nappe(noms.pupille, (a, b) => {
+        const [x, y, r] = disque(pa, pb, a, b), X0 = borne(px0 + x * r * qx, -rx * 0.97, rx * 0.97), Y0 = y * r * qy;
+        return surOeil(X0, Y0, surface(X0, Y0) + mele(-0.003, 0.007, sqrt(max(0, 1 - r * r))));
+      }, { c: nuit, g: 1 });
+    } else nappe(noms.pupille, null);
+    // Les reflets : toujours en haut à droite de l'image, comme sur les sculptures.
+    const eclat = X[30], pu = blanc > 0.02 ? borne(X[32] / (0.052 * ok), 0.4, 1) : 1;
+    const reflet = (nom: Piece, x: number, y: number, r: number) => {
+      if (r * visible < 0.002 || v.ecran || y + r * 0.6 > lh + lp * x * c) return nappe(nom, null);
+      const [ra, rb] = [PIECES[nom][0], PIECES[nom][1]], h = surface(x, y) + (blanc > 0.02 ? 0.006 : 0);
+      nappe(nom, (a, b) => { const [p, q, s] = disque(ra, rb, a, b), l = r * visible; const o = surOeil(x + p * s * l, y + q * s * l, h - l * 0.25 + l * sqrt(max(0, 1 - s * s))); return o; }, { c: [0.95, 0.95, 0.95], g: 1 });
+    };
+    reflet(noms.r1, px0 + 0.02 * ok * pu, 0.03 * ok * min(pu, ry / (0.07 * ok)), 0.0135 * mele(1, eclat / ok, 0.85) * ok * mele(0.7, 1, pu));
+    reflet(noms.r2, px0 - 0.02 * ok * pu, -0.026 * ok * pu, eclat / ok > 1.35 ? 0.0085 * ok : 0);
+
+    // Les paupières : de la peau, posée sur la boule de l'œil.
+    const paupiere = (nom: Piece, bord: number, s: 1 | -1) => {
+      if ((s > 0 ? bord > 8 : bord < -8) || plat > 0.9 || v.ecran) return nappe(nom, null);
+      const [pa, pb] = [PIECES[nom][0], PIECES[nom][1]], gx0 = rx + 0.0085, gy0 = ry + 0.0085, gz = rz + 0.0115;
+      nappe(nom, (a, b) => {
+        const u = sin(((a / (pa - 1)) * 2 - 1) * PI * 0.5), x = u * gx0, haut = gy0 * sqrt(max(0, 1 - u * u));
+        const y1 = borne(bord + (s > 0 ? lp * x * c : 0), -haut, haut), f = min(1, b / (pb - 3));
+        const y = s > 0 ? mele(haut, y1, sin(f * PI * 0.5)) : mele(-haut, y1, sin(f * PI * 0.5));
+        let z = gz * sqrt(max(0, 1 - u * u - (y / gy0) ** 2));
+        let yy = y;
+        // Le bord est épais et rond.
+        if (b === pb - 3) z += 0.001;
+        if (b === pb - 2) { yy -= s * 0.0045; z -= 0.0035; }
+        if (b === pb - 1) { yy -= s * 0.002; z -= 0.016; }
+        const o = surOeil(x, yy, z - 0.002);
+        return o;
+      }, { c: (_a, _b, x, y) => { const p = peauDe(x, y); return [p[0] * 0.93, p[1] * 0.9, p[2] * 0.9]; }, g: gPeau, ombre: 0.95 });
+    };
+    paupiere(noms.haut, lh, 1);
+    paupiere(noms.bas, lb, -1);
+    cils(i, cx, cy, ry, min(lh, ry), courbe(rx * 0.7));
+  }
+  /** Un petit boudin d'un point à un autre, qui s'affine. */
+  const boudin = (nom: Piece, chemin: (t: number) => readonly number[], rayon: (t: number) => number, mat: Matiere, ecrase = 1) => {
+    const [na, nb] = PIECES[nom];
+    const debut = [...chemin(0)], fin = [...chemin(1)], long = hypot(fin[0] - debut[0], fin[1] - debut[1]) || 1;
+    // Un anneau par étape du chemin : son centre, son travers (dans le plan du visage), sa hauteur (vers l'avant).
+    const anneaux = Array.from({ length: nb }, (_, j) => {
+      const t = (1 - cos((j / (nb - 1)) * PI)) / 2, p = [...chemin(t)], q = [...chemin(min(1, t + 0.02))], o = [...chemin(max(0, t - 0.02))];
+      const x = q[0] - o[0], y = q[1] - o[1], z = q[2] - o[2], l = hypot(x, y, z) || 1, tz = z / l, ls = hypot(x, y) || 1, sx = -y / ls, sy = x / ls;
+      // Les deux bouts sont des demi-boules.
+      const r0 = rayon(t), d = min(t, 1 - t) * long, r = r0 * (d < r0 ? sqrt(max(0, 1 - (1 - d / r0) ** 2)) : 1);
+      return [p[0], p[1], p[2], sx * r, sy * r, -sy * tz * r * ecrase, sx * tz * r * ecrase, abs((sy * x - sx * y) / l) * r * ecrase];
+    });
+    nappe(nom, (i, j) => {
+      const a = (i / (na - 1)) * PI * 2, c = cos(a), s = sin(a), k = anneaux[j];
+      return [k[0] + k[3] * c + k[5] * s, k[1] + k[4] * c + k[6] * s, k[2] + k[7] * s];
+    }, mat);
+  };
+  function cils(i: 0 | 1, cx: number, cy: number, ry: number, haut: number, plie: number) {
+    const noms = i ? (["cil2", "cil3"] as const) : (["cil0", "cil1"] as const);
+    if (!v.cils || !ry) { noms.forEach((n) => nappe(n, null)); return; }
+    const c = i ? -1 : 1, f = borne(ry / (0.07 * v.oeil[3]), 0.12, 1.2), y = cy + plie + (haut - ry) * 0.8;
+    const trace = (n: Piece, a: V3, b: V3, r: number) => {
+      const za = mele(peauEn(cx + c * a[0], y + a[1]), X[28], min(1, f)) + a[2], zb = peauEn(cx + c * b[0], y + b[1]) + b[2];
+      boudin(n, (t) => [cx + c * mele(a[0], b[0], t), y + mele(a[1], b[1], t), mele(za, zb, t)], () => r, { c: [0.008, 0.008, 0.008], g: 1 });
+    };
+    trace(noms[0], [0.04, 0.055 * f, 0.025 * f], [0.1, 0.02 + 0.07 * f, 0.004], 0.012);
+    trace(noms[1], [0.02, 0.065 * f, 0.03 * f], [0.06, 0.022 + 0.088 * f, 0.006], 0.011);
+  }
+
+  // --- Les yeux de bande dessinée : cœurs, étoiles, croix, yeux serrés.
+  function formes(i: 0 | 1, cx: number, cy: number, taille: number, forme: number, c: number) {
+    const nom = i ? "forme1" : "forme0", noms = i ? (["trait2", "trait3"] as const) : (["trait0", "trait1"] as const);
+    const f = Math.round(forme), k = 0.088 * taille;
+    if (f === 1 || f === 2) {
+      const [na, nb] = PIECES[nom], base = peauEn(cx, cy) + (v.ecran ? 0 : 0.006), bat = 1 + (f === 1 ? 0.06 * sin(X[53] * 7) : 0);
+      nappe(nom, (a, b) => {
+        const q = (a / (na - 1)) * PI * 2, r = sin((b / (nb - 1)) * PI * 0.5);
+        let x: number, y: number;
+        if (f === 1) { const s = sin(q); x = s * s * s; y = (13 * cos(q) - 5 * cos(2 * q) - 2 * cos(3 * q) - cos(4 * q)) / 16 + 0.12; x = -x; }
+        else { const e = 0.7 + 0.34 * pow(0.5 + 0.5 * cos(5 * q), 1.25) - 0.09, s = PI / 2 - q; x = cos(s) * e * 1.12; y = sin(s) * e * 1.12; }
+        const X0 = cx + x * r * k * bat, Y0 = cy + y * r * k * bat;
+        return [X0, Y0, mele(base, peauEn(X0, Y0), 0.6) + (r > 0.9999 ? -0.01 : (v.ecran ? 0.012 : 0.034) * pow(max(0, 1 - pow(r, 3)), 0.5))];
+      }, { c: f === 1 ? (v.ecran ? [1, 0.2, 0.36] : [0.74, 0.015, 0.05]) : v.ecran ? [1, 0.75, 0.2] : [0.95, 0.56, 0.05], g: v.ecran ? 0.3 : 1 });
+    } else nappe(nom, null);
+    if (f === 3 || f === 4) {
+      const trace = (n: Piece, x1: number, y1: number, x2: number, y2: number) => {
+        const chemin = (t: number) => { const x = cx + c * mele(x1, x2, t) * k, y = cy + mele(y1, y2, t) * k; return [x, y, peauEn(x, y) + 0.004]; };
+        boudin(n, chemin, () => 0.0175 * taille, { c: v.ecran ?? [0.008, 0.008, 0.008], g: v.ecran ? 0.2 : 1 }, 0.9);
+      };
+      if (f === 3) { trace(noms[0], -0.62, -0.62, 0.62, 0.62); trace(noms[1], -0.62, 0.62, 0.62, -0.62); }
+      else { trace(noms[0], 0.76, 0.74, -0.62, 0); trace(noms[1], 0.76, -0.74, -0.62, 0); }
+    } else noms.forEach((n) => nappe(n, null));
+  }
+
+  function sourcils() {
+    for (const i of [0, 1] as const) {
+      const nom = i ? "sourcil1" : "sourcil0", s = i ? -1 : 1, q = i * 4;
+      if (X[10] < 0.002) { nappe(nom, null); continue; }
+      const lg = hypot(X[q + 2] - X[q], X[q + 3] - X[q + 1]);
+      const chemin = (u: number) => {
+        const t = mele(X[q] > 0.001 ? -X[10] / lg : 0, 1 + X[11] / lg, u); // les bouts ronds dépassent des deux points
+        const x = s * mele(X[q], X[q + 2], t), y = mele(X[q + 1], X[q + 3], t) + X[8 + i] * 4 * t * (1 - t);
+        return [x, y, peauEn(x, y)];
+      };
+      boudin(nom, chemin, (t) => mele(X[10], X[11], t), { c: v.ecran ?? v.poils, g: v.ecran ? 0.2 : 0.45 });
+    }
+  }
+
+  // --- Ce qui coule et ce qui bout.
+  function gouttes() {
+    const goutte = (nom: Piece, x: number, y: number, r: number) => {
+      if (r < 0.003) return nappe(nom, null);
+      const [na, nb] = PIECES[nom];
+      nappe(nom, (i, j) => {
+        const a = (i / (na - 1)) * PI * 2, t = j / (nb - 1), b = t * PI, l = sin(b) * r * (1 - 0.55 * pow(1 - t, 1.5)), yy = y + (t < 0.5 ? 1.9 : 1.1) * r * cos(b);
+        return [x + cos(a) * l, yy, peauEn(x, y) + 0.3 * r + sin(a) * l * 0.85];
+      }, { c: [0.36, 0.68, 0.95], g: 1 });
+    };
+    const n = X[50];
+    for (const i of [0, 1] as const) for (const k of [0, 1] as const) {
+      const nom = `goutte${i * 2 + k}` as Piece;
+      if (n < 0.01 || (k && n < 1.01)) { nappe(nom, null); continue; }
+      const c = i ? -1 : 1, t = X[53], f = n < 0.99 ? 0.12 + 0.06 * sin(t * 2) : (t * 0.75 + 0.5 * k + 0.23 * i) % 1;
+      goutte(nom, X[12 + i * 4] + c * (0.035 + 0.045 * f), X[13 + i * 4] - 0.07 - 0.25 * f, min(1, n) * 0.026 * pente(0, 0.12, f) * pente(1, 0.85, f));
+    }
+    goutte("goutte4", -0.315, 1.56 - 0.035 * (0.5 + 0.5 * sin(X[53] * 1.7)) + (v.oeil[1] - 1.36), 0.032 * X[51]);
+  }
+  function veine() {
+    const r = X[52], cx = 0.25, cy = v.sourcil[3] + 0.09;
+    for (const k of [0, 1, 2, 3] as const) {
+      const nom = `veine${k}` as Piece;
+      if (r < 0.03 || v.ecran) { nappe(nom, null); continue; }
+      const sx = k & 1 ? 1 : -1, sy = k & 2 ? 1 : -1, bat = r * (1 + 0.1 * sin(X[53] * 11));
+      boudin(nom, (t) => {
+        // Quatre coudes arrondis, dos à dos : le signe de la colère.
+        const a = t * PI * 0.5, x = cx + sx * (0.052 - 0.04 * sin(a)) * bat, y = cy + sy * (0.052 - 0.04 * cos(a)) * bat;
+        return [x, y, peauEn(x, y) + 0.002];
+      }, () => 0.0095 * bat, { c: [0.62, 0.03, 0.03], g: 0.7 });
+    }
+  }
+
+  // --- 6. La peau.
+  const base = ordre.map((i) => ({ ...etats.get(chef(i))!, peau: chef(i) === peau }));
+  const plat = (A: number[][], n: number) => Float32Array.from(ordre.flatMap((i) => A[i].slice(0, n)));
+  const Pp = plat(P, 3), Np = plat(N, 3), Sp = plat(S, 9), Cp = plat(C, 3).map((x) => x * x);
+  /** Distance au bord de la bouche, négative dedans. */
+  const auBord = (x: number, y: number) => {
+    let d = 1e9, dedans = false;
+    const nl = PIECES.levre[0];
+    for (let i = 0; i < nl - 1; i++) {
+      const ax = contour[i * 2], ay = contour[i * 2 + 1], bx = contour[i * 2 + 2], by = contour[i * 2 + 3];
+      const ex = bx - ax, ey = by - ay, qx = x - ax, qy = y - ay, t = borne((qx * ex + qy * ey) / (ex * ex + ey * ey || 1), 0, 1);
+      d = min(d, (qx - ex * t) ** 2 + (qy - ey * t) ** 2);
+      if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * ex) dedans = !dedans;
+    }
+    return sqrt(d) * (dedans ? -1 : 1);
+  };
+  function chair() {
+    const e = 0.018, rouge = X[49], jx = max(0.2, coinX + 0.06), jy = v.bouche[1] + 0.1;
+    const coupe = ouverte > 0.02 && !v.ecran && X[43] > 0.0005;
+    for (let i = 0; i < nPeau; i++) {
+      const { fendue: f, peau: chairNue } = base[i], i3 = i * 3, i9 = i * 9;
+      const p0 = Pp[i3], p1 = Pp[i3 + 1], p2 = Pp[i3 + 2], n0 = Np[i3], n1 = Np[i3 + 1], n2 = Np[i3 + 2];
+      plier(p0, p1, p2);
+      const x = p0 + D[0], y = p1 + D[1], z = p2 + D[2];
+      poser(i, x, y, z);
+      if (joue > 0.001 || machoire > 0) {
+        // La normale penche avec la peau : on compare le pli de part et d'autre.
+        plier(p0 + e, p1, p2);
+        let nx = D[0] * n0 + D[1] * n1 + D[2] * n2;
+        plier(p0 - e, p1, p2);
+        nx = n0 - (nx - D[0] * n0 - D[1] * n1 - D[2] * n2) / (2 * e);
+        plier(p0, p1 + e, p2);
+        let ny = D[0] * n0 + D[1] * n1 + D[2] * n2;
+        plier(p0, p1 - e, p2);
+        ny = n1 - (ny - D[0] * n0 - D[1] * n1 - D[2] * n2) / (2 * e);
+        const l = hypot(nx, ny, n2) || 1, nz = n2 / l;
+        nx /= l; ny /= l;
+        octets(i, [nx, ny, nz]);
+        // La lumière cuite, corrigée de l'inclinaison nouvelle.
+        const o = i * 12 + 2, ombre = Sp[i9] / 0.282095, k1 = 0.6667 * 0.488603 * ombre, k2 = 0.25 * ombre;
+        const q = (k: number, w: number) => { reste[o + k] = borne(Math.round((Sp[i9 + k] + w) * 127), -127, 127); };
+        q(1, k1 * (ny - n1)); q(2, k1 * (nz - n2)); q(3, k1 * (nx - n0));
+        q(4, k2 * 1.092548 * (nx * ny - n0 * n1)); q(5, k2 * 1.092548 * (ny * nz - n1 * n2)); q(6, k2 * 0.946176 * (nz * nz - n2 * n2));
+        q(7, k2 * 1.092548 * (nx * nz - n0 * n2)); q(8, k2 * 0.546274 * (nx * nx - ny * ny - n0 * n0 + n1 * n1));
+      } else {
+        octets(i, [n0, n1, n2]);
+        for (let k = 1; k < 9; k++) reste[i * 12 + 2 + k] = Math.round(Sp[i9 + k] * 127);
+      }
+      let t: readonly number[] = [Cp[i3], Cp[i3 + 1], Cp[i3 + 2]];
+      if (chairNue && !v.ecran) {
+        t = teinter(t, pente(menton - 0.08, menton + 0.06, p1)); // le visage seul change de couleur, pas le corps
+        const r = rouge * bosse(abs(p0) - jx, p1 - jy, 0.085, 0.06) * (p2 > 0.1 ? 0.5 : 0);
+        if (r > 0.004) t = [mele(t[0], min(1, t[0] * 1.05 + 0.04), r), mele(t[1], t[1] * 0.42, r), mele(t[2], t[2] * 0.42, r)];
+      }
+      for (let k = 0; k < 3; k++) couleurs[i * 4 + k] = Math.round(sqrt(borne(t[k], 0, 1)) * 255);
+      let trou = 1;
+      if (coupe && f && z > 0.12 && abs(x - X[36]) < X[38] + 0.08 && abs(y - X[37]) < X[40] + 0.16) trou = borne((auBord(x, y) + 0.05 * (1 - pente(0.02, 0.2, ouverte))) / 0.06, -1, 1);
+      reste[i * 12 + 11] = Math.round(trou * 127) || 1;
+    }
+  }
+
+  let dernier: number[] = [];
+  function modeler(traits: Float32Array) {
+    let pareil = true;
+    for (let i = 0; i < 60; i++) if (abs(traits[i] - avant[i]) > 1e-5 || avant[i] !== avant[i]) { if (i !== 53 || traits[50] + traits[51] + traits[52] + traits[54] > 0.01 || Math.round(traits[35]) === 1) pareil = false; }
+    if (pareil) return -1;
+    avant.set(traits);
+    joue = X[56];
+    X = calcul;
+    X.set(avant);
+    const trop = joue * (X[37] + max(0, min(X[39], 0)) + X[40] * (1 - X[41]) + X[43] + 0.012 - nez);
+    if (trop > 0) {
+      const haut = X[40] * (1 - X[41]), bas = X[40] * X[41], garde = max(haut * 0.4, haut - trop);
+      X[37] -= max(0, trop - (haut - garde)) * 0.7;
+      X[40] = garde + bas;
+      X[41] = X[40] > 1e-6 ? bas / X[40] : X[41];
+    }
+    ouverte = pente(0.004, 0.03, X[40]);
+    const courbe = X[39] - v.bouche[3] * (1 - joue);
+    joie = joue * borne(max(courbe, 0) / 0.055 + X[57] * 0.35, 0, 1.15);
+    peine = joue * borne(-courbe / 0.035, 0, 1);
+    machoire = max(0, X[40] * X[41] - 0.025) * 0.62 * joue;
+    leve = X[40] * (1 - X[41]) * 0.5 * joue;
+    coinX = X[38];
+    coinY = X[37] + X[39];
+    fronce = joue * borne((v.sourcil[1] * 2 - X[1] - X[5]) / 0.08, 0, 1);
+    ferme0 = 1 - pente(0.02 * v.oeil[3], 0.055 * v.oeil[3], X[15]);
+    ferme1 = 1 - pente(0.02 * v.oeil[3], 0.055 * v.oeil[3], X[19]);
+    if (X[35] > 0.5) ferme0 = ferme1 = 0;
+    // Un regard ou un clignement ne plie pas la peau : on ne refait que les yeux.
+    const cle = [...X.subarray(0, 12), ...X.subarray(36, 50), X[52], X[55], X[56], ferme0, ferme1, ferme0 ? X[12] + 9 * X[13] : 0, ferme1 ? X[16] + 9 * X[17] : 0, X[54] ? X[53] * X[54] : 0, X[52] ? X[53] : 0];
+    const pliee = cle.some((x, i) => abs(x - dernier[i]) > 1e-5 || dernier[i] === undefined);
+    if (pliee) {
+      dernier = cle;
+      quadriller();
+      bouche();
+      langueTiree();
+      crocs();
+      sourcils();
+      veine();
+      chair();
+    }
+    yeux(0);
+    yeux(1);
+    gouttes();
+    return pliee ? 0 : debuts.oeil0;
+  }
+
+  return { n: total, echelle: (m.echelle / FINESSE), portee: m.portee, indices: new Uint16Array(triangles), points, reste, couleurs, mobiles, modeler };
 }
-export type Visage3d = NonNullable<ReturnType<typeof creerVisage3d>>;

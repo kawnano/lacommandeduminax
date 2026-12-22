@@ -22,7 +22,7 @@ const css = (lire("src/styles/tokens.css") + lire("src/styles/composants.css"))
   .replace(/url\(\/bande\/[^)]*\)/g, "none")
   .replaceAll("[data-theme=sombre]", ".sombre");
 const ORDRE = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "fee", "rat", "controleur", "arbitre", "livreur", "troll", "pere-noel", "dore", "base"];
-const donnees = Object.fromEntries(ORDRE.map((id) => [id, { corps: base64("public/bande/corps", `${id}.corps`), tete: `data:image/webp;base64,${base64("public/bande/portraits", `${id}-128.webp`)}` }]));
+const donnees = Object.fromEntries(ORDRE.map((id) => [id, { corps: base64("public/bande/visages", `${id}.corps`), tete: `data:image/webp;base64,${base64("public/bande/portraits", `${id}-128.webp`)}` }]));
 
 const page = lire("docs/design/expressions/page.src.html")
   .replace("/*STYLE*/", () => css)

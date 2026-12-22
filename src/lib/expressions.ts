@@ -158,8 +158,8 @@ const hasard = (n: number) => {
   return x - Math.floor(x);
 };
 
-/** Combien de nombres décrivent un visage prêt à dessiner (14 paquets de 4). */
-export const TAILLE_TRAITS = 56;
+/** Combien de nombres décrivent un visage prêt à dessiner (15 paquets de 4). */
+export const TAILLE_TRAITS = 60;
 
 /** Pose un état sur le visage d'une figurine : les nombres que lit le dessin (voir TRAITS dans visage3d.ts). */
 export function traits(v: Visage, e: Etat, temps = 0, sortie = new Float32Array(TAILLE_TRAITS)): Float32Array {
@@ -246,6 +246,9 @@ export function traits(v: Visage, e: Etat, temps = 0, sortie = new Float32Array(
   X[53] = temps;
   X[54] = e.on;
   X[55] = e.te * (v.teint ?? 1);
+  // Ce que la peau doit suivre : combien on s'éloigne du repos, et combien les joues poussent.
+  X[56] = joue;
+  X[57] = e.jo;
   return X;
 }
 

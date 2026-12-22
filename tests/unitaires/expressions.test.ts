@@ -1,34 +1,52 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CADRAGE_CORPS, lireVisage } from "@/components/figurines/visage3d";
+import { CADRAGE_CORPS, creerVisage3d } from "@/components/figurines/visage3d";
 import { deballer } from "@/components/site/tetes3d";
 import { creerJeu, etatDe, EXPRESSIONS, NOMS_EXPRESSIONS, TAILLE_TRAITS, traits } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 
-const CORPS = join(process.cwd(), "public/bande/corps");
-const fichiers = readdirSync(CORPS).filter((f) => f.endsWith(".corps"));
+const lister = (dossier: string) => readdirSync(join(process.cwd(), "public/bande", dossier)).filter((f) => f.endsWith(".corps")).sort();
+const fichiers = lister("visages");
 const figurine = (f: string) => f.replace(".corps", "").replace(/(?<=.)-noel$/, (fin, i, tout) => (tout === "pere-noel" ? fin : ""));
+const ouvrir = async (f: string) => {
+  const v = VISAGES[figurine(f)];
+  const m = creerVisage3d(await deballer(new Response(readFileSync(join(process.cwd(), "public/bande/visages", f)))), v);
+  /** Un point du modèle, dans le repère de la tête. */
+  const [e, x, y, z] = v.place ?? [1, 0, 0, 0];
+  const point = (i: number) => {
+    const u = [0, 1, 2].map((k) => (m.points[i * 4 + k] * m.echelle) / 2047 * CADRAGE_CORPS.k);
+    return [(u[0] - x) / e, (u[1] + CADRAGE_CORPS.centre - y) / e, (u[2] - z) / e];
+  };
+  return { v, m, point };
+};
 
 describe("les visages des figurines", () => {
-  it("toute figurine en 3D a un visage, et rien de plus", () => {
+  it("toute figurine en 3D a son modèle à modeler et son visage, avec et sans bonnet, et rien de plus", () => {
+    expect(fichiers).toEqual(lister("corps"));
     expect(Object.keys(VISAGES).sort()).toEqual([...new Set(fichiers.map(figurine))].sort());
   });
 
-  it.each(fichiers)("%s : les traits d'origine sont retrouvés et la peau remise", async (f) => {
-    const v = VISAGES[figurine(f)];
-    const m = await deballer(new Response(readFileSync(join(CORPS, f))));
-    const r = lireVisage(m, v, CADRAGE_CORPS);
-    // Deux yeux au moins, et la bouche si elle se voit au repos.
-    expect(r.retires).toBeGreaterThanOrEqual(v.boucheDiscrete ? 2 : 3);
-    // Aucun triangle perdu, et l'essentiel du modèle toujours dessiné.
-    expect(r.indices.length).toBe(m.indices.length);
-    expect(r.nb).toBeGreaterThan(m.indices.length * 0.7);
-    // De la peau sous chaque œil et sous la bouche.
-    for (const [x, y] of [[v.oeil[0], v.oeil[1]], [-v.oeil[0], v.oeil[1]], [v.bouche[0], v.bouche[1]]]) {
-      const k = Math.round(((y - 0.86) / 0.9) * 95) * 96 + Math.round(((x + 0.45) / 0.9) * 95);
-      expect(r.relief[k * 2]).toBeGreaterThan(0.1);
+  it.each(fichiers)("%s : la peau est entière au repos, et la bouche s'ouvre quand il rit", async (f) => {
+    const { v, m, point } = await ouvrir(f);
+    expect(m.n).toBeLessThan(65536); // les triangles sont notés sur 16 bits
+    expect(m.modeler(traits(v, etatDe({})))).toBe(0);
+    const trous = () => Array.from({ length: m.mobiles }, (_, i) => m.reste[i * 12 + 11]).filter((x) => x < 0).length;
+    if (!v.dents) expect(trous()).toBe(0);
+    expect(m.modeler(traits(v, etatDe({})))).toBe(-1);
+    m.modeler(traits(v, etatDe(EXPRESSIONS.rire.r)));
+    if (!v.ecran) expect(trous()).toBeGreaterThan(20);
+    // Tout reste sur la tête : aucun point envoyé au loin, aucune normale nulle.
+    for (let i = 0; i < m.mobiles; i++) {
+      const [x, y, z] = point(i);
+      expect(Math.abs(x) < 1 && y > 0.5 && y < 2.2 && Math.abs(z) < 1.2, `${f} point ${i} : ${x} ${y} ${z}`).toBe(true);
     }
+  });
+
+  it("un regard ne refait que les yeux", async () => {
+    const { v, m } = await ouvrir("base.corps");
+    m.modeler(traits(v, etatDe({})));
+    expect(m.modeler(traits(v, etatDe({ regardX: 0.5 })))).toBeGreaterThan(1000);
   });
 });
 

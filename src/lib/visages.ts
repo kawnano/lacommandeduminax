@@ -48,6 +48,9 @@ export type Visage = {
   cils?: boolean;
   /** Deux dents qui dépassent sous la lèvre, bouche fermée aussi : écart, hauteur par rapport à la lèvre, demi-largeur, demi-hauteur. */
   lapin?: readonly [number, number, number, number];
+  /** Deux crocs plantés dans la lèvre du bas : pied (x, y), pointe (x, y), épaisseurs, couleur. */
+  crocs?: readonly [number, number, number, number, number, number];
+  dent?: Couleur;
   /** Un visage d'écran : traits lumineux, bouche plate, yeux en chevrons au repos. */
   ecran?: Couleur;
   /** Matière de la peau : 1,3 pour l'or, sinon mate. */
@@ -87,6 +90,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     trait: [0.03, 0.05, 0.015],
     blanc: [0.85, 0.6, 0.05],
     iris: [0.1, 0.082, 0.028, 0.053],
+    crocs: [0.12, 1.07, 0.125, 1.145, 0.03, 0.007],
   },
   chat: {
     menton: 1.1,
@@ -213,11 +217,13 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
   troll: {
     avant: 0.006,
     teint: 0.35,
-    devant: [[0.36, 0.24, 0.119]],
+    devant: [[0.36, 0.24, 0.119], [0.55, 0.45, 0.25]],
     menton: 0.93,
     oeil: [0.15, 1.42, 0.39, 0.75],
     sourcil: [0.04, 1.53, 0.27, 1.5, 0.05, 0.03],
     bouche: arc(0, 1.13, 0.19, 0.016, 0.06),
+    crocs: [0.15, 1.08, 0.17, 1.2, 0.032, 0.01],
+    dent: [0.85, 0.82, 0.7],
     poils: [0.12, 0.08, 0.06],
     trait: [0.12, 0.05, 0.04],
   },
