@@ -164,9 +164,12 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
       {ferme ? (
         <section className="pl-ecran pl-centre" aria-label="Salon fermé">
           <div className="pl-carte">
-            <h2>Ce salon est fermé</h2>
+            <h2>{vue ? "La partie est finie" : "Ce code n'existe plus"}</h2>
             <Link href="/jeux/poids-lourd" className="pl-bouton pl-action">
-              Le poids lourd
+              Nouveau salon
+            </Link>
+            <Link href="/jeux" className="pl-bouton">
+              Tous les jeux
             </Link>
           </div>
         </section>
@@ -323,7 +326,7 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
                 </button>
               </>
             ) : (
-              <p className="pl-attente">{hote?.nom ?? "L'hôte"} lance le combat</p>
+              <p className="pl-attente">{hote ? `En attente de ${hote.nom}` : "En attente du combat"}</p>
             )}
           </>
         )}
