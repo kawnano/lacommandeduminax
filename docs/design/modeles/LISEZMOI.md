@@ -12,6 +12,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | Têtes, portraits, figurines entières en image | `public/bande/` | Toujours par `imageBande()` / `portraitFigurine()` de `src/lib/figurines.ts` (cache) |
 | Le Gorille haltérophile : trois poses (tient, force, lâche) et l'affiche, en image détourée | `public/jeux/plus-ou-moins/`, scènes dans `docs/design/plus-ou-moins/maquette/modeles/` | `rendre.mjs` refait une pose ou en ajoute une (environ 4 minutes) |
 | Objets du Bazar (lunettes, poses, compagnons, auras) | `docs/design/navigation/objets-3d/` | Ils se posent sur n'importe quelle figurine |
+| Les expressions : 41 visages, parole, regard, clignements, sur toutes les figurines | `src/lib/expressions.ts`, `src/lib/visages.ts`, `src/components/figurines/visage3d.ts` | Mode d'emploi : `docs/design/expressions/LISEZMOI.md` |
 
 Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
 

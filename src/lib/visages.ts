@@ -78,6 +78,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     trait: [0.16, 0.04, 0.025],
   },
   gobelin: {
+    teint: 0.5,
     menton: 1.0,
     oeil: [0.18, 1.35, 0.395, 1],
     sourcil: [0.06, 1.415, 0.3, 1.5, 0.047, 0.026],

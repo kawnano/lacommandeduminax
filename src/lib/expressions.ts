@@ -339,11 +339,11 @@ export function creerJeu({ graine = 1, calme = false }: { graine?: number; calme
         }
         // Une bouche qui parle : des syllabes, plus ou moins grandes, plus ou moins rondes.
         if (t < parle) {
-          const s = t / 128;
+          const s = t / 150;
           const i = Math.floor(s);
-          const a = hasard(i + graine) * (1 - lisse(s - i)) + hasard(i + 1 + graine) * lisse(s - i);
+          const a = (0.3 + 0.7 * hasard(i + graine)) * Math.sin(Math.PI * (s - i));
           const fin = borne((parle - t) / 160, 0, 1);
-          e.ma = Math.max(e.ma * (0.35 + 0.65 * a), (0.012 + 0.07 * a) * fin);
+          e.ma = Math.max(e.ma * (0.35 + 0.65 * a), (0.006 + 0.085 * a) * fin);
           e.ml *= 1 - 0.3 * hasard(i * 3 + graine) * fin;
           e.mg = Math.max(e.mg, 0.6 * fin);
           e.md = Math.max(e.md, 0.4 * fin);

@@ -36,7 +36,7 @@ export type Tete = { vao: WebGLVertexArrayObject; nb: number; echelle: number; p
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Relit un modèle : des colonnes d'octets qui notent l'écart d'un point au suivant. */
-async function deballer(reponse: Response): Promise<{ n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array }> {
+export async function deballer(reponse: Response): Promise<{ n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array }> {
   const o = new Uint8Array(await new Response(reponse.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   const vue = new DataView(o.buffer);
   const n = vue.getUint32(0, true);
