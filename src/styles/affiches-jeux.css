@@ -1,0 +1,31 @@
+/* Les affiches des jeux (docs/design/affiches-jeux/atelier/) : une scène en 3D par jeu, avec les figurines ; ici, son titre et ses couleurs.
+   L'image s'efface vers le bas (de --net à --fondu) pour laisser la place au nom. */
+.cj-decor .cj-scene{inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 var(--net,52%),rgb(0 0 0 / .12) var(--fondu,78%));mask-image:linear-gradient(#000 var(--net,52%),rgb(0 0 0 / .12) var(--fondu,78%))}
+.carte-jeu-nom{text-shadow:var(--relief,none)}
+/* Une partie en cours : le même décor, vide, monté d'un cran et un peu éteint derrière les têtes et les textes. */
+.carte-partie .cj-scene{inset:calc(var(--monte,0cqi)*-1) 0 auto;height:133.4cqi;-webkit-mask-image:linear-gradient(rgb(0 0 0 / .4) 8%,rgb(0 0 0 / .9) 28%,rgb(0 0 0 / .85) 55%,rgb(0 0 0 / .1) 78%);mask-image:linear-gradient(rgb(0 0 0 / .4) 8%,rgb(0 0 0 / .9) 28%,rgb(0 0 0 / .85) 55%,rgb(0 0 0 / .1) 78%)}
+/* Les lettres d'un titre, et seulement elles : 1 à 3 Ko par police. */
+@font-face{font-family:"Titre bal";src:url(/polices/titres/bal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre etage";src:url(/polices/titres/etage.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre nain";src:url(/polices/titres/nain.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre neuf";src:url(/polices/titres/neuf.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre plus";src:url(/polices/titres/plus.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre poids";src:url(/polices/titres/poids.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=contrat]{--fond-affiche:#1b1210;--encre:#f5ecd6;--titre:#ffc861;--voile:rgb(30 13 8 / .97);--taille-nom:11.5cqi;--relief:0 .4cqi 0 #8f1d14;--net:64%;--fondu:88%}
+.carte-jeu[data-jeu=course]{--fond-affiche:#ffc42e;--encre:#1d2350;--titre:#c81e14;--voile:rgb(255 196 46 / .97);--taille-nom:12cqi;--relief:0 .4cqi 0 #fff3c4}
+.carte-jeu[data-jeu=lucarne]{--fond-affiche:#0b1030;--encre:#f6f4ff;--titre:#ffd23f;--voile:rgb(9 13 40 / .97);--taille-nom:12cqi;--relief:0 .4cqi 0 #0a5a34}
+.carte-jeu[data-jeu=poids]{--fond-affiche:#220b2a;--encre:#fff4e0;--titre:#fff4e0;--voile:rgb(30 8 42 / .97);--taille-nom:12.5cqi;--relief:0 .45cqi 0 #e23a28, 0 .9cqi 0 #a81f14;--net:66%;--fondu:92%}
+.carte-jeu[data-jeu=poids] .carte-jeu-nom{font-family:"Titre poids",Bungee,var(--police)}
+.carte-jeu[data-jeu=bal]{--fond-affiche:#0a231e;--encre:#f8edd6;--titre:#f8edd6;--voile:rgb(10 35 30 / .97);--taille-nom:14.5cqi;--relief:0 .4cqi 0 #b07f17;--net:50%;--fondu:76%}
+.carte-jeu[data-jeu=bal] .carte-jeu-nom{font-family:"Titre bal",Bungee,var(--police)}
+.carte-jeu[data-jeu=plus]{--fond-affiche:#0f4a45;--encre:#f3fff8;--titre:#ffd52e;--voile:rgb(8 66 60 / .97);--taille-nom:16cqi;--relief:0 .4cqi 0 #06302d;--net:62%;--fondu:86%}
+.carte-jeu[data-jeu=plus] .carte-jeu-nom{font-family:"Titre plus",Bungee,var(--police)}
+.carte-jeu[data-jeu=neuf]{--fond-affiche:#1b1546;--encre:#fff8ea;--titre:#fff3cf;--voile:rgb(24 17 66 / .95);--taille-nom:15cqi;--relief:0 .4cqi 0 #a03a52;--net:60%;--fondu:88%}
+.carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Titre neuf",Bungee,var(--police)}
+.carte-jeu[data-jeu=balance]{--fond-affiche:#eef7ef;--encre:#1c2f50;--titre:#1c2f50;--voile:rgb(240 176 102 / .97);--taille-nom:11cqi;--relief:0 .4cqi 0 #fff8e6;--net:72%;--fondu:94%}
+.carte-jeu[data-jeu=etage]{--fond-affiche:#3b0c16;--encre:#f8efdc;--titre:#f2d690;--voile:rgb(38 6 13 / .97);--taille-nom:11.3cqi;--relief:0 .4cqi 0 #7a4a16}
+.carte-jeu[data-jeu=etage] .carte-jeu-nom{font-family:"Titre etage",Bungee,var(--police)}
+.carte-jeu[data-jeu=file]{--fond-affiche:#b3234a;--encre:#fff3e0;--titre:#ffd64d;--voile:rgb(179 35 74 / .97);--taille-nom:16cqi;--relief:0 .5cqi 0 #5f1240}
+.carte-jeu[data-jeu=nain]{--fond-affiche:#2a120c;--encre:#fff3dc;--titre:#ffc94a;--voile:rgb(38 15 9 / .96);--taille-nom:12.5cqi;--relief:0 .4cqi 0 #7a2413;--net:60%;--fondu:88%}
+.carte-jeu[data-jeu=nain] .carte-jeu-nom{font-family:"Titre nain",Bungee,var(--police)}
+.carte-jeu[data-jeu=tierlist]{--fond-affiche:#9a5a28;--encre:#fff6df;--titre:#fff6df;--voile:rgb(140 80 34 / .98);--taille-nom:14cqi;--relief:0 .45cqi 0 #4f2a10}

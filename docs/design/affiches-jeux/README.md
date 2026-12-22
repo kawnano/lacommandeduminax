@@ -24,3 +24,6 @@ Le PO : « c'est très bien ». Construit tel que la maquette du deuxième avis 
 - `src/app/(site)/jeux/page.tsx` (barre : champ du code avec « Rejoindre » dedans, bouton Classements ; une seule grille) et la nouvelle page `/jeux/classements` (La course du rat, La lucarne : les 10 premiers et ma ligne) ;
 - styles dans `src/styles/accueil.css` : tout se règle en largeur d'affiche (`cqi`). Au téléphone, l'accueil cache la consigne datée et l'avancement (ils restent sur la page The Jungles) pour tenir à 390 x 664 ; sur ordinateur, l'affiche des Jungles passe en colonne à gauche.
 - Écarts : affiches de l'accueil en 188 x 251 au téléphone (au lieu de 196 x 261) et 336 x 448 sur ordinateur, pour que la bulle de la figurine et le menu du bas tiennent ; la carte « Tous les jeux » disparaît (« Tout voir » suffit) ; la carte Inviter reste au bout du carrousel.
+
+## Toutes les affiches au niveau du Bal masqué (22/12)
+Le PO : « je trouve l'affiche du bal masqué exceptionnelle et je voudrais remettre au niveau les autres affiches de jeu ». Les onze autres sont refaites en vraies scènes 3D, avec les nouvelles tenues et les expressions des figurines : le détail et la méthode sont dans `atelier/LISEZMOI.md`. La structure ne change pas (pastille, titre, une ligne, état). Les affiches « Rejoindre » reprennent les mêmes décors, vides, avec les têtes de ceux qui jouent.

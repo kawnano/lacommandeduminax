@@ -3,7 +3,8 @@ import { dans, type WidgetContratDTO } from "@/lib/contrat";
 /**
  * Les jeux du site, une affiche chacun, au même format partout : sur l'accueil (le carrousel) et dans Jeux (la grille).
  * Le PO, 18/12 (docs/design/navigation/README.md) et 19/12 (docs/design/affiches-jeux/README.md). Un nouveau jeu = une entrée ici
- * et son décor dans CarteJeu.tsx : ni l'accueil ni le menu ne changent.
+ * et son affiche (docs/design/affiches-jeux/atelier/LISEZMOI.md) : ni l'accueil ni le menu ne changent. Un nom qui change : refaire ses lettres
+ * dans public/polices/titres/ s'il y est.
  */
 export type IdJeu = "contrat" | "balance" | "tierlist" | "file" | "nain" | "etage" | "course" | "lucarne" | "plus" | "neuf" | "poids" | "bal";
 
