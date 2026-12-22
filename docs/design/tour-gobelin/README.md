@@ -5,6 +5,32 @@ Jeu idle solo. « Est-ce que tu as une tour ? » : la tour du Roi gobelin monte 
 - Conception complète : document « La tour du Roi gobelin · conception » (Claude Docs, https://claude.ai/artifact/EZJvR9esvbp7Tn8jb6yoXQ). Validée par le PO le 18/12 (`docs/decisions/validees/2026-12-18-tour-gobelin-conception.md`).
 - Maquette jouable de l'étape 1, en 3D : `maquette/index.html` (servir le dossier, par exemple `python3 -m http.server`), artifact `0e9f1617-48e1-4f5f-8087-1dd276057c1f`. Tout y va beaucoup plus vite que dans le vrai jeu. `?test` dans l'adresse expose `window.__tour` ; `?test&jouer` saute l'écran de départ.
 
+## v5 : retour aux bases (22/12)
+Le PO (22/12) : « ce qui fait le charme de Cookie Clicker c'est la simplicité d'affichage puis la complexité grandissante avec la progression » ; « on a oublié le fun et la simplicité de base » ; repartir du début avec une boucle simple et satisfaisante et une progression qui se complexifie petit à petit.
+
+Maquette : `maquette/index.html` (la v4 reste dans `maquette/v4.html`). Une seule ressource, l'or. Un seul écran : le compteur en haut, le filon et le Roi au milieu, la liste des recrues en bas. Rythme réel (pas accéléré) ; le bouton « 10 min plus tard » sert seulement à voir la suite.
+
+### La boucle
+Toucher le filon donne de l'or. L'or recrute des gobelins qui en produisent tout seuls. Les gobelins rendent les recrues suivantes possibles. Chaque achat se voit : le gobelin apparaît et pioche, les porteurs défilent jusqu'au Roi, le tas d'or du Roi grossit.
+
+### La progression, dans l'ordre où elle se dévoile
+Dans la maquette :
+1. 0 min : le filon et le compteur. Toucher = +1 or.
+2. 15 or (≈ 15 touchers) : le gobelin à la pioche, la première production automatique.
+3. 100 or : les premières améliorations, une par une (Doigts de troll : toucher ×2 ; Pioches en fer : gobelins ×2).
+4. Les métiers se dévoilent un par un, à la moitié de leur prix ; le suivant reste « ??? » : Porteur (100), Fondeur (1 100), Forgeron (12 000), Brasseur (130 000), Contrebandier (1,4 million), Alchimiste (20 millions). Chacun a 4 améliorations ×2 (à 1, 5, 25 et 50 recrues). Prix +15 % à chaque recrue.
+5. 2 000 or gagnés : la pépite dorée, toutes les 1 à 2,5 minutes, 13 secondes pour la toucher : frénésie ×7 pendant 30 s, ou un tas d'or.
+6. Plus tard dans la partie : « Toucher en or » (le toucher rapporte aussi 1 % de la production).
+
+Ensuite, hors maquette, une couche à la fois, chacune avec un seul bouton en plus quand elle arrive :
+7. Les exploits (≈ 30 min) : de petits trophées (100 touchers, 50 piocheurs…), chacun +1 % de production.
+8. La tour (≈ 1 h) : chaque métier débloqué ajoute son étage à la tour du Roi, derrière le filon ; paliers ×2 à 25, 50 et 100 recrues d'un même métier.
+9. La tour neuve (≈ 2 à 3 h, 1 milliard gagné) : on repart de zéro avec des couronnes, +1 % de production chacune, pour toujours.
+10. Les décrets du Roi : on dépense les couronnes dans un petit arbre (toucher, pioches, pépites, absence).
+11. Les gobelins nommés : un œuf à chaque tour neuve, un gobelin unique qu'on nomme chef d'un métier.
+12. Les expéditions : un lieu au début, un bouton, un minuteur.
+13. Le classement de la semaine : la plus haute tour.
+
 ## Historique
 - v1 (18/12, 22 h 45) : salles à poser, poids, tour qui penche. Refusée : « un manque de logique », « le système de salle trop lourde pas ouf ».
 - v2 (18/12, 23 h 05) : un idle simple en 2D (un métier par étage, chefs, tour neuve). Le PO : « l'idée est là » mais « trop basique » ; il veut une progression plus profonde, inspirée des jeux à succès, et des modèles dans la lignée des figurines 3D.
@@ -15,6 +41,8 @@ Jeu idle solo. « Est-ce que tu as une tour ? » : la tour du Roi gobelin monte 
 - v3.3 (19/12, 1 h 20) : retours du PO (« un jeu chill satisfaisant et progressif », « beaucoup moins d'événements », « je ne comprends pas trop le système de chef », « il manque des indicateurs », pas convaincu par la caisse pleine) : plus de caisse qui bloque ; événements rares qui passent seuls ; chef réduit à un bonus en % et un pouvoir automatique ; chiffres partout (bonus, expérience, gain avant de nommer).
 - v3.4 (19/12, 1 h 25) : retours du PO (« je ne savais pas qu'on pouvait améliorer la poulie », « des indicateurs sur ce que je peux améliorer », « des infos quand on monte de niveau », « un endroit dédié de gestion des gobelins et un autre pour les expéditions », « tout est mélangé ») : barre du bas à quatre écrans (Tour, Gobelins, Œufs, Expéditions), qui apparaissent quand ils servent ; écran Gobelins avec les chefs étage par étage et la troupe filtrée ; écran Œufs (couveuse, chances de rareté, garantie du légendaire, d'où viennent les œufs) ; écran Expéditions (lieux, équipe, derniers retours) ; flèche verte sur toute enseigne qu'on peut améliorer, enseigne « Niv. » sur le monte-charge ; annonce « avant → après » à chaque montée de niveau (palier, outils, monte-charge, chef, nouvel étage, nouvel œuf).
 - v4 (19/12, 2 h) : retour du PO (« des boutons sur le côté comme sur Clash Royale avec des indicateurs clairs de temps », trop de menus, « devoir voir partout », gestion des équipes d'expédition ratée, « je ne sens pas la satisfaction ») : tout se fait depuis la tour. Plus de comptoir ni d'écrans : sur chaque étage, un bouton vert « +1 » avec son prix (appui long = achat en rafale), la pastille du nombre d'ouvriers, la barre du prochain ×2, les outils juste dessous, le chef sous l'enseigne (« + Chef » d'un toucher) ; monte-charge et construction améliorés d'un toucher sur leur panneau ; colonne de boutons ronds à gauche avec anneau de temps (Gobelins, Expéditions, Gong quand il sort, Achat ×1/×10/Max) ; couveuse de 4 places en bas, chaque œuf avec son temps ; expédition en un geste avec les meilleurs gobelins libres (un chef qui part retrouve son étage) et butin qui pleut au retour ; un objectif à la fois en haut avec récompense ; pièces qui volent jusqu'au compteur, étage qui s'illumine, gros « ×2 » tamponné.
+- Pause (19/12) : « on hold, il faut y réfléchir ».
+- v5 (22/12) : retour aux bases, voir plus haut.
 
 ## Le rendu 3D (`maquette/moteur.js`)
 - Même technique que les figurines du site : des volumes mathématiques soudés, dessinés par la carte graphique du téléphone (pas de fichier 3D, pas de bibliothèque).
