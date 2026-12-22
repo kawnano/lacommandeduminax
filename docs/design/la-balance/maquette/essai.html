@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Essai de la poutre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@600;800&family=Saira+Stencil+One&display=swap">
+<style>html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="gl"></canvas>
+<script src="modeles.js"></script><script src="briques.js"></script><script src="figurines.js"></script><script src="moteur.js"></script><script src="scene.js"></script>
+<script>
+// Pour regarder le décor sans la partie : essai(function(sc){…}, secondes, vue).
+let sc; const IDS = Object.keys(MODELES);
+const pret = (async () => { sc = Scene.creer(document.getElementById("gl")); await Promise.all(IDS.map((i) => sc.charger(i, MODELES[i].corps))); sc.installer(IDS); sc.peindreZones(); sc.ecrireBouts("Pour enfants", "Interdit aux moins de 18 ans"); sc.ecrireIndice("Le lundi matin"); sc.S.l = innerWidth; sc.S.h = innerHeight; })();
+async function essai(f, t = 1, vue) { await pret; sc.viser({ cible: [0, 3.4, 0], lacet: 0, pente: 0.1, demiL: 4.75, demiH: 7.4, fov: 0.5, marges: [70, 0, 90, 0], ...vue }, true); if (f) f(sc); for (let i = 0; i < t; i += 1 / 60) sc.avancer(1 / 60); sc.dessiner(); }
+</script>
