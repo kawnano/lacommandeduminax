@@ -56,8 +56,8 @@ void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;u=q;C=c;dur=k.y;gl_P
 const FS_ROND = `#version 300 es
 precision mediump float;in vec2 u;in vec4 C;in float dur;out vec4 s;void main(){float r=length(u);float a=mix(pow(max(1.-r,0.),2.2),smoothstep(1.,.86,r),dur);s=vec4(C.rgb*a,C.a*a);}`;
 
-/** Ce qu'on montre : le rectangle (x, y, demiL, demiH) du plan z = 0 remplit l'écran, d'où que l'œil regarde. */
-export type CameraDeFace = { x: number; y: number; demiL: number; demiH: number; oeil: P3 };
+/** Ce qu'on montre : le rectangle (x, y, demiL, demiH) du plan z = `plan` (0) remplit l'écran, d'où que l'œil regarde. */
+export type CameraDeFace = { x: number; y: number; demiL: number; demiH: number; oeil: P3; plan?: number };
 export type AmbianceDeFace = { fond: P3; loin: P3; brume: [number, number]; lumSoleil: P3; ciel: P3; sol: P3 };
 export type Volume = { vao: WebGLVertexArrayObject; nb: number; liberer: () => void };
 /** `teinte` multiplie la couleur, `flash` l'éclaircit, `braise` règle ce qui luit, `nb` coupe le volume en cours de route (une mèche qui brûle). */
@@ -77,10 +77,10 @@ function regarder(oeil: P3, cible: P3): Matrice {
   const y = croix(z, x);
   return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -scalaire(x, oeil), -scalaire(y, oeil), -scalaire(z, oeil), 1]);
 }
-function decalee({ x, y, demiL, demiH, oeil }: CameraDeFace): Matrice {
+function decalee({ x, y, demiL, demiH, oeil, plan = 0 }: CameraDeFace): Matrice {
   const n = 2;
   const f = 90;
-  const k = n / oeil[2];
+  const k = n / (oeil[2] - plan);
   const g = (x - demiL - oeil[0]) * k;
   const d = (x + demiL - oeil[0]) * k;
   const b = (y - demiH - oeil[1]) * k;

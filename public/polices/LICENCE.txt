@@ -27,3 +27,7 @@ Ces polices sont sous licence SIL Open Font License, Version 1.1.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is available with a FAQ at: https://scripts.sil.org/OFL
 Fichiers réduits au jeu de caractères latin pour La Commande du Minax.
+
+grenze-gotisch-800.woff2 (titres du nain et les 5 questions)
+Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
+Fichier latin repris du paquet npm @fontsource/grenze-gotisch.

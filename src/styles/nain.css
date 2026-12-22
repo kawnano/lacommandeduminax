@@ -1,36 +1,33 @@
-/* Le nain et les 5 questions (docs/design/nain-5-questions/README.md). Chargé par src/app/(site)/jouer/layout.tsx.
-   Reprend le cadre plein écran de La balance (.bl-plein, .bl-haut, .bl-bas) : jamais de défilement, le haut et le bas
-   aux mêmes places. Téléphone : les joueurs en haut, les choix en colonne. Ordinateur : les joueurs de chaque côté, choix 2x2.
-   Couleurs : seulement les réglages (tokens.css), clair et sombre. */
+/* Le nain et les 5 questions (docs/design/nain-5-questions/README.md, univers : docs/design/univers/). Chargé par src/app/(site)/jouer/layout.tsx.
+   Reprend le cadre plein écran de La balance (.bl-plein, .bl-haut, .bl-bas) : jamais de défilement. Du salon à la fin on est dans la mine :
+   une galerie en haut, la roche dessous. La scène en volume (.nn-toile, src/components/nain/mine/) se cale sur cette page ; quand elle est
+   prête (data-troisd), le dessin à plat s'efface. */
+@font-face{font-family:"Grenze Gotisch";src:url(/polices/grenze-gotisch-800.woff2) format("woff2");font-weight:800;font-display:swap}
 
-.nn .bl-ecran{grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;height:100%;min-height:0}
+/* La mine : la roche, la lumière des lanternes, l'orange de la mèche pour agir. Mêmes couleurs en clair et en sombre. */
+.nn:is(.bl-plein,.j-accueil),.nn .feuille{
+  color-scheme:dark;
+  --titre-nn:"Grenze Gotisch",Georgia,serif;--j-titre:var(--titre-nn);--j-titre-graisse:800;
+  --fond:#2c1a12;--surface:#4a3123;--creux:#3a261a;
+  --texte:#fff1d6;--texte-doux:#e6cda8;--trait:#b1916b;
+  --action:#ffb52e;--action-presse:#e59c17;--sur-action:#2c1604;--bord-action:#b96a0e;--ombre-action:0 14px 24px -14px rgb(0 0 0 / .8);
+  --carte:#5a3b27;--carte-survol:#6b4831;--carte-filet:rgb(255 220 170 / .2);--bord-carte:#36210f;--ombre-carte:0 12px 22px -12px rgb(0 0 0 / .7);--ombre-objet:0 12px 22px -14px rgb(0 0 0 / .7);
+  --or-ici:#ffb52e;--or-texte:#2c1604;--or-bord:#b96a0e;--or-trait:#ffb52e;--jaune:#ffb52e;--jaune-texte:#2c1604;
+  --succes:#8fe39a;--alerte:#ffb3a1;--voile:rgb(20 10 6 / .6);
+  --j-pastille:#ffb52e;--j-encre:#2c1604
+}
+.nn:is(.bl-plein,.j-accueil){background:radial-gradient(120% 70% at 50% 26%,#6b4630 0,#3b2418 58%,#24140d 100%)}
+.nn .j-salon{position:absolute;z-index:1;background:none}
+.nn-toile{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+[data-troisd]>.nn-toile{opacity:1}
+.nn .bl-ecran{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;height:100%;min-height:0}
+.nn-aide{font-weight:var(--fort);font-size:1.25rem}
 
-/* Le nain et sa bulle */
-.nn-scene{position:relative;display:flex;align-items:flex-end;gap:var(--e2);width:100%;min-height:5rem;max-height:15rem;height:100%}
-.nn-nain{position:relative;flex:none;height:100%;max-height:46vw;aspect-ratio:320/318;transform-origin:50% 94%;animation:nn-respire 2.6s ease-in-out infinite}
-.nn-nain img,.nn-tour{position:absolute;inset:0;display:block;width:100%;height:100%}
-.nn-tour{background-size:600% 400%;background-repeat:no-repeat}
-.nn-nain[data-mouvement=saute]{animation:nn-saute .7s var(--courbe)}
-.nn-nain[data-mouvement=parle]{animation:nn-parle .5s ease-out}
-.nn-nain[data-mouvement=boude]{animation:nn-boude .7s ease-in-out}
-.nn-bulle{position:relative;flex:0 1 auto;min-width:8.5rem;align-self:center;max-width:22rem;margin-bottom:6%;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:var(--ombre-objet);font-weight:var(--fort);font-size:clamp(.9375rem,.85rem + .35vw,1.0625rem);line-height:1.3;text-wrap:pretty;transform-origin:0 70%}
-.nn-bulle::before{content:"";position:absolute;left:-9px;bottom:16px;border:10px solid transparent;border-right-color:var(--surface);border-left:0}
-.nn-bulle:empty{visibility:hidden}
-@keyframes nn-respire{50%{transform:scale(1.012,.985)}}
-@keyframes nn-parle{25%{transform:scale(1.04,.95)}55%{transform:translateY(-6%) scale(.98,1.03)}100%{transform:none}}
-@keyframes nn-saute{20%{transform:scale(1.08,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}80%{transform:scale(1.04,.96)}}
-@keyframes nn-boude{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}100%{transform:none}}
-@keyframes nn-pop{from{transform:scale(.85);opacity:.3}}
-@keyframes nn-bat{15%{transform:scale(1.15)}}
-@keyframes nn-clignote{50%{opacity:.35}}
-@keyframes nn-tamponne{from{transform:scale(2.2);opacity:0}}
-@keyframes nn-chiffre{from{transform:scale(1.8);opacity:0}}
-
-/* Le titre, le 5 dans un tampon rond */
-.nn-titre{display:grid;justify-items:center;font-family:Bungee,var(--police);font-weight:400;line-height:1;text-align:center}
-.nn-titre>span:first-child{font-size:clamp(2.4rem,1.9rem + 2.4vw,3.4rem)}
-.nn-titre-bas{display:flex;align-items:center;gap:.35em;font-size:clamp(1.05rem,.95rem + .6vw,1.35rem);color:var(--texte-doux)}
-.nn-tampon{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border:3px solid var(--action);border-radius:50%;color:var(--action);rotate:-8deg}
+/* Le titre, le 5 à l'orange de la mèche */
+.nn-titre{display:grid;justify-items:center;font-family:var(--titre-nn);font-weight:800;line-height:.92;text-align:center;color:#ffd98a}
+.nn-titre>span:first-child{font-size:clamp(3rem,2.4rem + 3vw,5rem)}
+.nn-titre-bas{font-size:.52em;color:var(--texte)}
+.nn-tampon{color:var(--action)}
 
 /* L'accueil : défier quelqu'un en ligne */
 .nn-defier{display:grid;gap:var(--e2);width:100%}
@@ -58,143 +55,141 @@
 .nn-reglage{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:center;gap:var(--e2)}
 .nn-reglage>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 
-/* Le salon et la fin : le nain anime entre les places et les réglages */
-.nn-salon .nn-scene,.nn-fin-salon .nn-scene{flex:1 1 0;min-height:4.5rem;max-height:11rem;justify-content:center}
-.nn-fin-salon .j-salon-milieu{gap:var(--e4)}
-.nn-fin-salon .j-tampon{font-size:1.75rem}
-/* Dans la colonne du salon (qui peut défiler), des ombres courtes : une ombre large y serait coupée net */
-.nn-salon .nn-bulle,.nn-fin-salon .nn-bulle,.nn-fin-salon .nn-podium{box-shadow:0 2px 0 var(--creux)}
+/* La galerie : toi, le Nain, l'adversaire ; leurs noms sur la roche, dessous */
+.nn-galerie-bloc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;width:100%}
+.nn-galerie{position:relative;grid-area:1/1;min-height:0;border-radius:18px 18px 6px 6px;background:linear-gradient(#1b0f09 0,#4a2e1e 100%);box-shadow:inset 0 0 0 6px #7a5230,inset 0 -10px 0 #7a5230}
+.nn-mineurs{grid-area:1/1/3/2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:subgrid;margin:0;padding:0;list-style:none;pointer-events:none}
+.nn-mineur{position:relative;grid-row:1/-1;display:grid;grid-template-rows:subgrid;justify-items:center;min-width:0}
+.nn-mineur[data-qui=toi]{grid-column:1}
+.nn-mineur[data-qui=adv]{grid-column:3}
+.nn-tete{align-self:end;width:min(100%,5.25rem);margin-bottom:12px}
+.nn-tete img{display:block;width:100%;height:auto;border-radius:50%}
+.nn-mineur:is([data-hors],[data-libre]) .nn-tete{opacity:.4;filter:grayscale(1)}
+.nn-vide{display:block;aspect-ratio:1;border:3px dashed var(--trait);border-radius:50%}
+.nn-plaque{grid-row:2;display:flex;align-items:baseline;justify-content:center;gap:2px 8px;max-width:100%;min-height:2.25rem;padding-top:14px;line-height:1.15}
+.nn-mineur-nom{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-petit);font-weight:var(--fort)}
+.nn-mineur-score{font-size:1.1875rem;font-weight:var(--fort);font-variant-numeric:tabular-nums;line-height:1}
+.nn-repondu{display:grid;place-items:center;flex:none;align-self:center;width:22px;height:22px;border-radius:50%;background:var(--texte);color:var(--sur-action);animation:nn-pop .3s var(--courbe)}
+.nn-repondu svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nn-points{display:grid;justify-items:start;align-items:baseline}
+.nn-points>*{grid-area:1/1}
+.nn-gain{font-size:1.1875rem;font-weight:var(--fort);font-variant-numeric:tabular-nums;line-height:1;color:#ffd98a;animation:nn-gagne 2.4s .35s both}
+.nn-mineur-score[data-monte]{animation:nn-total 2.4s .35s both}
+.nn-gain:not([data-juste]){color:var(--texte-doux)}
+@keyframes nn-gagne{0%{opacity:0;transform:translateY(14px)}12%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes nn-total{0%,88%{opacity:0}100%{opacity:1}}
+@keyframes nn-pop{from{transform:scale(.6);opacity:.3}}
+
+/* Le Nain, et sa bulle au-dessus de sa tête */
+.nn-nain{position:absolute;inset:0;display:grid;grid-template-rows:100%;justify-items:center;align-items:end}
+.nn-nain>img{width:auto;height:58%;margin-bottom:10px;transform-origin:50% 94%;animation:nn-parle .5s ease-out}
+.nn-nain>img[data-humeur=content]{animation:nn-saute .7s var(--courbe)}
+.nn-nain>img[data-humeur=boude]{animation:nn-boude .7s ease-in-out}
+.nn-bulle{position:absolute;left:50%;bottom:calc(var(--tete-joueur,56%) + 6px);translate:-50% 0;z-index:2;width:max-content;max-width:min(17rem,64vw);margin:0;padding:8px 14px 9px;border-radius:16px;background:var(--texte);color:#2c1604;font-weight:var(--fort);font-size:.9375rem;line-height:1.25;text-align:center;text-wrap:balance;box-shadow:0 8px 18px -8px rgb(0 0 0 / .7)}
+.nn-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--texte);border-bottom:0}
+.nn-bulle span{display:block;animation:nn-dit .3s var(--courbe)}
+@keyframes nn-dit{from{opacity:0;transform:scale(.92)}}
+@keyframes nn-parle{25%{transform:scale(1.04,.95)}55%{transform:translateY(-6%) scale(.98,1.03)}}
+@keyframes nn-saute{20%{transform:scale(1.08,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}80%{transform:scale(1.04,.96)}}
+@keyframes nn-boude{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
+
+/* Quand la mine est en volume, elle dessine tout ça elle-même */
+[data-troisd] .nn-galerie{background:none;box-shadow:none}
+[data-troisd] :is(.nn-nain>img,.nn-mineur:not([data-libre]) .nn-tete,.nn-meche i){visibility:hidden}
+
+/* Le salon et la fin */
+.nn .j-salon-col{max-width:min(100%,46rem)}
+.nn-salon .j-salon-milieu,.nn-fin-salon .j-salon-milieu{justify-content:stretch;align-items:center;gap:var(--e3);overflow:visible}
+.nn-salon .nn-galerie-bloc,.nn-fin-salon .nn-galerie-bloc{flex:1 1 0;min-height:11rem;max-height:24rem;margin-block:auto}
+.nn-salon .nn-galerie-bloc{margin-top:3.25rem}
+.nn-salon .j-ligne-reglages{max-width:28rem}
+.nn :is(.j-salon-bas,.nn-podium){width:100%;max-width:28rem;margin-inline:auto}
+.nn .j-code-salon h1{font-family:var(--titre-nn);font-weight:800;color:#ffd98a}
+.nn-fin-salon .j-tampon{max-width:none;padding:0;border:0;rotate:0deg;color:#ffd98a;font:800 clamp(4.5rem,3.4rem + 5vw,7rem)/.9 var(--titre-nn)}
+.nn-fin-salon .nn-galerie-bloc{margin-top:1.5rem}
+.nn-podium{display:grid;gap:var(--e2);padding:0;list-style:none}
+.nn-podium li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--e3);padding:6px var(--e4) 6px 8px;border-radius:16px;background:rgb(0 0 0 / .28)}
+.nn-podium li[data-gagne]{background:var(--texte);color:#2c1604}
+.nn-podium img{width:44px;height:44px;border-radius:50%}
+.nn-podium span{display:grid;gap:3px;justify-items:start;min-width:0}
+.nn-podium small{font-size:var(--t-petit)}
+.nn-podium b{font-size:1.375rem;font-weight:var(--fort);font-variant-numeric:tabular-nums}
 
 /* Le duel */
-.nn-partie{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(4.5rem,1fr) auto auto;grid-template-areas:"haut" "joueurs" "scene" "question" "choix";gap:var(--e2)}
-.nn-progres{display:flex;flex:1;justify-content:center;gap:6px}
-.nn-progres li{width:clamp(24px,7vw,44px);height:8px;border-radius:4px;background:var(--creux);transition:background .3s}
-.nn-progres li[data-etat=juste]{background:var(--succes)}
-.nn-progres li[data-etat=faux]{background:var(--texte)}
-.nn-progres li[data-etat=en-cours]{background:var(--texte);animation:nn-clignote 1.2s ease-in-out infinite}
-.nn-joueurs{grid-area:joueurs;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e2)}
-/* Le nom au-dessus du score : il reste entier quand le score passe à quatre chiffres. */
-.nn-joueur{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;justify-items:start;gap:3px var(--e2);padding:6px var(--e3) 6px 6px;border-radius:18px;background:var(--surface)}
-.nn-joueur[data-moi]{background:var(--jaune);color:var(--jaune-texte)}
-.nn-joueur:not([data-moi]){grid-template-columns:minmax(0,1fr) 44px;justify-items:end;padding:6px 6px 6px var(--e3);text-align:right}
-.nn-joueur:not([data-moi]) .nn-joueur-tete{grid-column:2}
-.nn-joueur:not([data-moi]) .nn-joueur-nom,.nn-joueur:not([data-moi]) .nn-joueur-score{grid-column:1}
-.nn-joueur .nn-joueur-nom{grid-row:1}
-.nn-joueur .nn-joueur-score{grid-row:2}
-.nn-joueur[data-hors] img{opacity:.35;filter:grayscale(1)}
-.nn-joueur-tete{grid-row:1 / span 2;position:relative;width:44px;height:44px}
-.nn-joueur-tete img{width:100%;height:100%;border-radius:50%;background:var(--creux)}
-.nn-joueur-nom{font-size:var(--t-petit);font-weight:var(--fort);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nn-joueur-score{font-family:Bungee,var(--police);font-weight:400;font-size:1.2rem;line-height:1;font-variant-numeric:tabular-nums}
-.nn-repondu{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--surface);animation:nn-pop .3s var(--courbe)}
-.nn-joueur[data-moi] .nn-repondu{box-shadow:0 0 0 2px var(--jaune)}
-.nn-repondu svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.nn-gain{position:absolute;bottom:-19px;right:var(--e2);z-index:2;padding:3px 8px 1px;border-radius:var(--r-bouton);background:var(--creux);color:var(--texte-doux);font-family:Bungee,var(--police);font-size:.875rem;line-height:1.2;pointer-events:none;animation:nn-gagne .45s var(--courbe) both}
-.nn-gain[data-juste]{background:var(--succes);color:#fff}
-.nn-joueur:not([data-moi]) .nn-gain{right:auto;left:var(--e2)}
-@keyframes nn-gagne{from{opacity:0;transform:translateY(8px) scale(.7)}}
+.nn .nn-partie{grid-template-rows:auto minmax(8rem,1fr) auto auto auto;grid-template-areas:"haut" "galerie" "question" "temps" "choix";gap:var(--e2)}
+.nn-partie .nn-galerie-bloc{grid-area:galerie;max-height:22rem;margin-top:var(--e2)}
+.nn-progres{display:flex;flex:1;gap:8px;padding-left:4px}
+.nn-progres li{width:16px;height:16px;border-radius:5px;rotate:45deg;background:rgb(0 0 0 / .35);transition:background .3s .25s,box-shadow .3s}
+.nn-progres li[data-resultat=juste]{background:var(--action)}
+.nn-progres li[data-resultat=faux]{background:#b3aca2}
+.nn-progres li[data-resultat=en-cours]{box-shadow:inset 0 0 0 3px var(--texte)}
+.nn-question{grid-area:question;position:relative;display:grid;justify-items:center;align-content:center;gap:6px;height:clamp(5.25rem,15dvh,9.5rem);text-align:center}
+.nn-double{padding:3px 12px;border-radius:10px;background:var(--action);color:var(--sur-action);font-size:var(--t-petit);font-weight:var(--fort)}
+.nn-texte{margin:0;font-size:clamp(1.1875rem,5.4vw,1.4375rem);font-weight:var(--fort);line-height:1.2;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 8px rgb(0 0 0 / .45);animation:nn-lit .3s ease-out}
+.nn-question[data-long] .nn-texte{font-size:clamp(1rem,4.4vw,1.1875rem)}
+@keyframes nn-lit{from{opacity:0}}
+.nn-decompte{font:800 clamp(4rem,3rem + 5vw,6rem)/.9 var(--titre-nn);color:#ffd98a;animation:nn-chiffre .4s var(--courbe)}
+@keyframes nn-chiffre{from{transform:scale(1.6);opacity:0}}
+.nn-temps{grid-area:temps;display:flex;align-items:center;gap:var(--e3);height:2rem;margin-bottom:var(--e1)}
+.nn-meche{position:relative;flex:1;height:14px}
+.nn-meche i{position:absolute;left:0;top:4px;height:6px;width:calc(var(--reste) * 100%);border-radius:3px;background:#f3e6c8}
+.nn-meche i::after{content:"";position:absolute;right:-7px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--action);box-shadow:0 0 14px 4px rgb(255 150 40 / .7)}
+.nn-temps b{min-width:2ch;text-align:right;font-size:1.25rem;font-weight:var(--fort);font-variant-numeric:tabular-nums}
+.nn-temps[data-urgent] b{color:var(--action)}
 
-.nn-partie .nn-scene{grid-area:scene;max-height:12rem;margin-bottom:calc(-1 * var(--e3));z-index:1}
-.nn-question{grid-area:question;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:var(--e3);row-gap:2px;min-height:clamp(5.5rem,15dvh,9rem);padding:var(--e3) var(--e3) var(--e3) var(--e4);border-radius:24px;background:var(--surface);box-shadow:var(--ombre-objet)}
-.nn-numero{display:flex;align-items:center;gap:var(--e2);font-size:var(--t-mini);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
-.nn-double{padding:3px 8px 1px;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-weight:400;letter-spacing:0;text-transform:none;rotate:-3deg}
-.nn-texte{grid-column:1;font-size:clamp(1.0625rem,.92rem + .75vw,1.5rem);font-weight:var(--fort);line-height:1.25;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
-.nn-chrono{grid-column:2;grid-row:1/3;position:relative;width:58px;height:58px}
-.nn-chrono svg{width:100%;height:100%;transform:rotate(-90deg)}
-.nn-chrono circle{fill:none;stroke-width:5}
-.nn-chrono-fond{stroke:var(--creux)}
-.nn-chrono-reste{stroke:var(--texte);stroke-linecap:round;transition:stroke-dashoffset .1s linear,stroke .3s}
-.nn-chrono>span{position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee,var(--police);font-size:1.25rem;font-variant-numeric:tabular-nums}
-.nn-chrono[data-urgent] .nn-chrono-reste{stroke:var(--alerte)}
-.nn-chrono[data-urgent]>span{color:var(--alerte);animation:nn-bat 1s ease-in-out infinite}
-.nn-decompte{position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3vw,4rem);line-height:1;animation:nn-chiffre .4s var(--courbe)}
-
-.nn-choix{grid-area:choix;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
-.nn-reponse{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:var(--e3);min-height:clamp(48px,8.4dvh,66px);padding:6px var(--e3) 6px var(--e2);border-radius:16px;background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--creux),0 3px 0 var(--creux);text-align:left;font-weight:var(--fort);line-height:1.2;transition:opacity .25s,background .25s,box-shadow .2s,transform .1s}
+/* Les quatre dalles */
+.nn-choix{grid-area:choix;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e3)}
+.nn-reponse{position:relative;display:grid;place-items:center;height:clamp(4rem,13.5dvh,7rem);padding:8px 14px;border-radius:14px;background:#c9bba2;color:#2b1c12;text-align:center;font-weight:var(--fort);font-size:1.0625rem;line-height:1.15;transition:color .2s,background .2s}
+.nn-reponse[data-long]{font-size:.9375rem;padding-inline:10px}
 .nn-reponse:disabled,.nn-reponse[aria-disabled]{cursor:default}
-@media (hover:hover){.nn-reponse:not(:disabled,[data-etat]):hover{box-shadow:inset 0 0 0 2px var(--trait),0 3px 0 var(--trait)}}
-.nn-reponse:not(:disabled,[data-etat]):active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--trait),0 1px 0 var(--trait)}
-.nn-lettre{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fond);font-family:Bungee,var(--police);font-size:.9375rem;transition:background .25s,color .25s}
-.nn-libelle{overflow-wrap:anywhere}
-.nn-reponse[data-etat=eteint]{opacity:.45}
-.nn-reponse[data-etat=choisi]{box-shadow:inset 0 0 0 3px var(--texte),0 3px 0 var(--texte)}
-.nn-reponse[data-etat=choisi] .nn-lettre{background:var(--texte);color:var(--fond)}
-.nn-reponse[data-etat=juste]{background:var(--succes);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--succes) 60%,#000);animation:nn-pop .35s var(--courbe)}
-.nn-reponse[data-etat=juste] .nn-lettre{background:rgb(255 255 255/.22);color:#fff}
-.nn-reponse[data-etat=faux]{box-shadow:inset 0 0 0 3px var(--alerte),0 3px 0 var(--alerte)}
-.nn-reponse[data-etat=faux] .nn-lettre{background:var(--alerte);color:var(--surface)}
-.nn-qui{--mq-bord:var(--surface);display:flex;padding-left:8px}
-.nn-qui .mq-tete{width:32px;margin-left:5px}
-.nn-qui img{border-radius:50%;box-shadow:0 0 0 2px var(--surface);animation:nn-pop .3s var(--courbe)}
-.nn-reponse[data-etat=juste] .nn-qui img{box-shadow:0 0 0 2px var(--succes)}
+.nn-lettre{display:none}
+.nn-libelle{overflow-wrap:anywhere;text-wrap:balance}
+@media (hover:hover){.nn-reponse:not(:disabled,[data-etat]):hover{box-shadow:0 0 0 3px rgb(255 255 255 / .75)}}
+.nn-reponse[data-etat=choisi]{box-shadow:0 0 0 4px var(--action)}
+[data-phase=avant] .nn-lettre{visibility:hidden}
+[data-phase=revele] .nn-reponse{transition-delay:.25s}
+[data-phase=revele] .nn-reponse[data-etat=eteint]{background:#3a2a20;color:rgb(255 255 255 / .85)}
+.nn-reponse[data-etat=faux]{background:#7a3a2c;color:#fff}
+.nn-reponse[data-etat=juste]{background:var(--gemme,#7fe6b0);color:#16211b}
+[data-troisd] .nn-reponse{background:none!important}
+.nn-qui{--mq-bord:var(--texte);position:absolute;right:6px;bottom:-10px;display:flex;animation:nn-pop .3s .3s var(--courbe) both}
+.nn-qui .mq-tete{width:36px;margin-left:-6px}
+.nn-qui img{border-radius:50%}
 
-/* La fin */
-.nn-podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e2);width:100%;padding:var(--e3);border-radius:24px;background:var(--surface);box-shadow:var(--ombre-objet)}
-.nn-bloc{position:relative;display:grid;justify-items:center;gap:2px;padding:var(--e2) var(--e1);border-radius:18px;text-align:center}
-.nn-bloc[data-moi]{background:var(--jaune);color:var(--jaune-texte)}
-.nn-bloc img{width:64px;height:64px;border-radius:50%;background:var(--creux)}
-.nn-bloc-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-petit);font-weight:var(--fort)}
-.nn-bloc-score{font-family:Bungee,var(--police);font-weight:400;font-size:1.75rem;line-height:1.1}
-.nn-bloc small{font-size:var(--t-mini);opacity:.8}
-.nn-vainqueur{position:absolute;top:4px;right:2px;padding:3px 7px 1px;border:2px solid currentColor;border-radius:6px;background:inherit;font-family:Bungee,var(--police);font-size:.625rem;rotate:12deg;visibility:hidden}
-.nn-bloc[data-gagne] .nn-vainqueur{visibility:visible;animation:nn-tamponne .4s var(--courbe) .3s both}
-
-/* L'accueil (docs/design/accueil-jeux/) : la démo d'une question en 10 s, trois temps */
-.nn-accueil{--j-titre:Bungee,var(--police)}
+/* L'accueil (docs/design/accueil-jeux/) : une question en 10 s, trois temps */
 .nn-accueil .nn-titre{justify-items:inherit;text-align:inherit}
 .nn-accueil .nn-titre>span:first-child{font-size:inherit}
-.nn-accueil .j-accueil-titre{font-size:clamp(2.2rem,1.8rem + 2vw,3rem)}
+.nn-accueil .j-accueil-titre{font-size:clamp(3.4rem,2.6rem + 4vw,5.5rem)}
 .nn-d{font-family:var(--police);color:var(--texte)}
 .nn-d-an{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
-.nn-d-joueurs{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.nn-d-joueur{position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:6px 14px 6px 6px;border-radius:18px;background:var(--surface)}
-.nn-d-joueur:not([data-moi]){padding:6px 6px 6px 14px}
-.nn-d-joueur[data-moi]{background:var(--jaune);color:var(--jaune-texte)}
-.nn-d-tete{position:relative;width:44px;height:44px}
-.nn-d-tete img{width:100%;height:100%;border-radius:50%;background:var(--creux)}
-.nn-d-repondu{position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--texte);box-shadow:0 0 0 2px var(--surface)}
-.nn-d-joueur[data-moi] .nn-d-repondu{box-shadow:0 0 0 2px var(--jaune)}
-.nn-d-repondu-moi{animation-name:nn-d-repondu-moi}.nn-d-repondu-adv{animation-name:nn-d-repondu-adv}
-.nn-d-score{display:grid;font:400 22px/1 Bungee,var(--police)}
-.nn-d-score>*{grid-area:1/1;text-align:right}
-.nn-d-avant{opacity:0;animation-name:nn-d-avant}.nn-d-apres{animation-name:nn-d-apres}
-.nn-d-gain{position:absolute;right:12px;bottom:-14px;padding:3px 8px 1px;border-radius:999px;background:var(--succes);color:#fff;font:400 14px/1.2 Bungee,var(--police);opacity:0;animation-name:nn-d-gain}
-.nn-d-scene{position:absolute;left:0;right:0;top:62px;height:104px;display:flex;align-items:flex-end;gap:10px}
-.nn-d-nain{width:105px;height:104px;transform-origin:50% 94%;animation-name:nn-d-nain}
-.nn-d-bulle{position:relative;display:grid;align-self:center;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--ombre-objet);font-weight:var(--fort);font-size:16px;line-height:1.3}
-.nn-d-bulle::before{content:"";position:absolute;left:-9px;bottom:14px;border:10px solid transparent;border-right-color:var(--surface);border-left:0}
+.nn-d-galerie{position:absolute;left:0;right:0;top:0;height:190px;border-radius:20px 20px 8px 8px;background:linear-gradient(#1b0f09 0,#54341f 100%);box-shadow:inset 0 0 0 7px #7a5230,inset 0 -12px 0 #7a5230}
+.nn-d-lanterne{position:absolute;top:7px;width:14px;height:26px;border-radius:0 0 7px 7px;background:#ffd27a;box-shadow:0 6px 34px 14px rgb(255 170 60 / .38)}
+.nn-d-lanterne:nth-child(1){left:14%}.nn-d-lanterne:nth-child(2){right:14%}
+.nn-d-tete{position:absolute;bottom:12px;width:74px;height:74px}
+.nn-d-tete[data-moi]{left:20px}.nn-d-tete[data-adv]{right:20px}
+.nn-d-tete img{width:100%;height:100%;border-radius:50%}
+.nn-d-gain{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-weight:var(--fort);font-size:20px;opacity:0;animation-name:nn-d-gain}
+.nn-d-nain{position:absolute;left:50%;bottom:12px;width:104px;height:103px;margin-left:-52px;transform-origin:50% 94%;animation-name:nn-d-nain}
+.nn-d-bulle{position:absolute;left:50%;bottom:124px;translate:-50% 0;display:grid;width:max-content;margin:0;padding:8px 14px;border-radius:15px;background:var(--texte);color:#2c1604;font-weight:var(--fort);font-size:15px;line-height:1.25;text-align:center}
+.nn-d-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--texte);border-bottom:0}
 .nn-d-bulle>*{grid-area:1/1}
 .nn-d-dit-1{opacity:0;animation-name:nn-d-dit-1}.nn-d-dit-2{animation-name:nn-d-dit-2}
-.nn-d-temps{position:absolute;left:0;right:0;top:174px;display:grid;justify-items:center}
-.nn-d-temps>*{grid-area:1/1;display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--texte);color:var(--fond);font:400 15px/1 Bungee,var(--police);white-space:nowrap}
-.nn-d-temps span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--action);color:#fff;font-size:13px;padding-top:2px;box-sizing:border-box}
-.nn-d-k1{animation-name:nn-d-k1}.nn-d-k2{animation-name:nn-d-k2}.nn-d-k3{animation-name:nn-d-k3}
-.nn-d-question{position:absolute;left:0;right:0;top:218px;height:78px;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;border-radius:22px;background:var(--surface);box-shadow:var(--ombre-objet)}
-.nn-d-question p{flex:1;margin:0;font-size:18px;font-weight:var(--fort);line-height:1.25;letter-spacing:-.01em}
-.nn-d-question svg{flex:none;width:48px;height:48px;rotate:-90deg}
-.nn-d-question circle{fill:none;stroke-width:5}
-.nn-d-fond{stroke:var(--creux)}
-.nn-d-reste{stroke:var(--texte);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:55;animation-name:nn-d-reste}
-.nn-d-choix{position:absolute;left:0;right:0;top:306px;display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.nn-d-choix li{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px 0 4px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--creux),0 3px 0 var(--creux);font-weight:var(--fort);font-size:16px}
-.nn-d-lettre{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fond);font:400 14px/1 Bungee,var(--police);color:var(--texte)}
-.nn-d-qui{width:26px;height:26px;margin-left:auto;border-radius:50%;background:var(--creux);box-shadow:0 0 0 2px var(--surface);animation-name:nn-d-qui}
-.nn-d-choix .nn-d-juste{background:var(--succes);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--succes) 60%,#000);animation-name:nn-d-juste}
-.nn-d-choix .nn-d-faux{box-shadow:inset 0 0 0 3px var(--alerte),0 3px 0 var(--alerte);animation-name:nn-d-faux}
-.nn-d-choix .nn-d-eteint{opacity:.45;animation-name:nn-d-eteint}
-@keyframes nn-d-k1{0%,2%{opacity:0;scale:.8}4%,28%{opacity:1;scale:1}30%,100%{opacity:0}}
-@keyframes nn-d-k2{0%,31%{opacity:0;scale:.8}33%,58%{opacity:1;scale:1}60%,100%{opacity:0}}
-@keyframes nn-d-k3{0%,63%{opacity:0;scale:.8}65%,95%{opacity:1;scale:1}97%,100%{opacity:0}}
-@keyframes nn-d-repondu-moi{0%,26%{opacity:0;scale:.4}28%,100%{opacity:1;scale:1}}
-@keyframes nn-d-repondu-adv{0%,47%{opacity:0;scale:.4}49%,100%{opacity:1;scale:1}}
-@keyframes nn-d-reste{0%,3%{stroke-dashoffset:0}60%,100%{stroke-dashoffset:55}}
-@keyframes nn-d-juste{0%,26%{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--creux),0 3px 0 var(--creux)}27%,61%{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 3px var(--texte),0 3px 0 var(--texte)}62%,100%{background:var(--succes);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--succes) 60%,#000)}}
-@keyframes nn-d-faux{0%,61%{box-shadow:inset 0 0 0 2px var(--creux),0 3px 0 var(--creux)}62%,100%{box-shadow:inset 0 0 0 3px var(--alerte),0 3px 0 var(--alerte)}}
-@keyframes nn-d-eteint{0%,61%{opacity:1}63%,100%{opacity:.45}}
+.nn-d-question{position:absolute;left:0;right:0;top:206px;height:60px;display:grid;place-items:center;margin:0;font-size:20px;font-weight:var(--fort);line-height:1.2;text-align:center;text-wrap:balance}
+.nn-d-meche{position:absolute;left:4px;right:4px;top:280px;height:6px}
+.nn-d-meche i{position:absolute;inset:0 auto 0 0;width:40%;border-radius:3px;background:#f3e6c8;animation-name:nn-d-meche}
+.nn-d-meche i::after{content:"";position:absolute;right:-7px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--action);box-shadow:0 0 14px 4px rgb(255 150 40 / .7)}
+.nn-d-choix{position:absolute;left:0;right:0;top:304px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;list-style:none}
+.nn-d-choix li{position:relative;display:grid;place-items:center;height:62px;border-radius:14px;background:#c9bba2;color:#2b1c12;font-weight:var(--fort);font-size:18px}
+.nn-d-qui{position:absolute;right:4px;bottom:-8px;width:32px;height:32px;border-radius:50%;animation-name:nn-d-qui}
+.nn-d-choix .nn-d-juste{background:#4fe0cf;color:#16211b;animation-name:nn-d-juste}
+.nn-d-choix .nn-d-faux{background:#7a3a2c;color:#fff;animation-name:nn-d-faux}
+.nn-d-choix .nn-d-eteint{background:#3a2a20;color:#fff;animation-name:nn-d-eteint}
+@keyframes nn-d-meche{0%,3%{width:100%}58%{width:40%}62%,100%{width:0;opacity:0}}
+@keyframes nn-d-juste{0%,26%{background:#c9bba2;color:#2b1c12;box-shadow:none}27%,61%{background:#c9bba2;color:#2b1c12;box-shadow:0 0 0 4px var(--action)}62%,100%{background:#4fe0cf;color:#16211b;box-shadow:none}}
+@keyframes nn-d-faux{0%,61%{background:#c9bba2;color:#2b1c12}62%,100%{background:#7a3a2c;color:#fff}}
+@keyframes nn-d-eteint{0%,61%{background:#c9bba2;color:#2b1c12}62%,100%{background:#3a2a20;color:#fff}}
 @keyframes nn-d-qui{0%,62%{opacity:0;scale:.5}64%,100%{opacity:1;scale:1}}
-@keyframes nn-d-avant{0%,63%{opacity:1}64%,100%{opacity:0}}
-@keyframes nn-d-apres{0%,63%{opacity:0}64%,100%{opacity:1}}
-@keyframes nn-d-gain{0%,62%{opacity:0;translate:0 8px}64%,88%{opacity:1;translate:0 0}91%,100%{opacity:0}}
+@keyframes nn-d-gain{0%,62%{opacity:0;translate:-50% 10px}65%,90%{opacity:1;translate:-50% 0}93%,100%{opacity:0}}
 @keyframes nn-d-dit-1{0%,61%{opacity:1}62%,100%{opacity:0}}
 @keyframes nn-d-dit-2{0%,62%{opacity:0;scale:.86}64%,100%{opacity:1;scale:1}}
 @keyframes nn-d-nain{0%,62%{transform:none}64%{transform:scale(1.08,.9)}66%{transform:translateY(-16%) scale(.96,1.05)}68%{transform:scale(1.04,.96)}70%,100%{transform:none}}
@@ -202,38 +197,39 @@
 /* Petits écrans en hauteur */
 @media (max-height:640px){
   .nn-membre-tete{width:44px;height:44px}
-  .nn-titre>span:first-child{font-size:2rem}
-  .nn-reponse{min-height:44px}
-  .nn-question{min-height:4.75rem}
-  .nn-bloc img{width:48px;height:48px}
+  .nn-choix{gap:var(--e2)}
+  .nn .nn-partie{gap:6px}
+  .nn-question{height:4.75rem}
+  .nn-bulle{font-size:.875rem;padding:6px 12px 7px}
+  .nn-salon .j-salon-milieu{gap:var(--e2)}
+  .nn .j-code-salon h1{font-size:2.5rem}
+  .nn-fin-salon .j-tampon{font-size:3.5rem}
 }
 
-/* Ordinateur : les joueurs de chaque côté, les choix en 2x2 */
-@media (min-width:64rem) and (min-height:35rem){
-  .nn .nn-partie{max-width:76rem;grid-template-columns:13rem minmax(0,40rem) 13rem;grid-template-rows:auto clamp(8rem,30dvh,15rem) auto auto;grid-template-areas:"haut haut haut" "moi scene adv" "moi question adv" "moi choix adv";justify-content:center;column-gap:clamp(var(--e4),3vw,var(--e7));row-gap:var(--e3);align-content:center;height:auto;max-height:100%}
+/* Ordinateur : la question en grand, la lettre du clavier sur chaque dalle */
+@media (min-width:48rem) and (min-height:35rem){
+  .nn .nn-partie{max-width:52rem;row-gap:var(--e3)}
   .nn-partie .bl-haut{width:100%}
-  .nn-joueurs{display:contents}
-  .nn-joueur,.nn-joueur:not([data-moi]){grid-area:moi;grid-template-columns:1fr;justify-items:center;align-content:center;gap:var(--e2);padding:var(--e5) var(--e3);text-align:center}
-  .nn-joueur:not([data-moi]){grid-area:adv}
-  .nn-joueur:not([data-moi]) .nn-joueur-tete,.nn-joueur:not([data-moi]) .nn-joueur-nom,.nn-joueur:not([data-moi]) .nn-joueur-score{grid-column:1;grid-row:auto}
-  .nn-joueur .nn-joueur-tete,.nn-joueur .nn-joueur-nom,.nn-joueur .nn-joueur-score{grid-row:auto}
-  .nn-joueur-tete{width:96px;height:96px}
-  .nn-repondu{width:26px;height:26px}
-  .nn-repondu svg{width:16px;height:16px}
-  .nn-joueur-nom{font-size:var(--t-texte);max-width:100%}
-  .nn-joueur-score{font-size:2.25rem}
-  .nn-gain,.nn-joueur:not([data-moi]) .nn-gain{position:static;font-size:1.125rem}
-  .nn-partie .nn-scene{max-height:none;margin-bottom:calc(-1 * var(--e4))}
-  .nn-choix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e3)}
-  .nn-reponse{min-height:clamp(64px,10dvh,84px);padding:var(--e3) var(--e4) var(--e3) var(--e3);font-size:1.0625rem}
-  .nn-lettre{width:36px;height:36px}
-  .nn-podium{max-width:30rem}
+  .nn-progres{gap:12px}
+  .nn-progres li{width:20px;height:20px}
+  .nn-mineur-nom{font-size:var(--t-texte)}
+  .nn-mineur-score{font-size:1.5rem}
+  .nn-tete{width:min(100%,7rem)}
+  .nn-gain{font-size:1.5rem}
+  .nn-bulle{max-width:20rem;font-size:1.0625rem}
+  .nn-texte{font-size:clamp(1.5rem,4.2dvh,2.125rem)}
+  .nn-question[data-long] .nn-texte{font-size:clamp(1.25rem,3.3dvh,1.625rem)}
+  .nn-temps b{font-size:1.5rem}
+  .nn-choix{gap:var(--e4)}
+  .nn-reponse{font-size:1.25rem;padding-inline:3.25rem}
+  .nn-reponse[data-long]{font-size:1.0625rem;padding-inline:3rem 1rem}
+  .nn-lettre{display:block;position:absolute;left:18px;top:50%;translate:0 -50%;font-size:1rem;opacity:.55}
 }
 
 @media (prefers-reduced-motion:reduce){
   .nn-d-an{animation:none!important}
-  .nn-d-temps>*{opacity:0}
   .nn *,.nn *::before,.nn *::after{animation:none!important;transition:none!important}
+  .nn-gain{display:none}
 }
 
 /* Téléphone couché, des amis en ligne : leurs têtes et « Défier » sur une ligne, pour que tout tienne. La fiche reste sous le « ? ». */
@@ -244,13 +240,14 @@
   .nn-defier .nn-membres{flex-wrap:nowrap;max-width:9.5rem;overflow-x:auto;scrollbar-width:none}
 }
 
-/* Grand écran (docs/design/grands-ecrans/) : la question et les réponses prennent de la place, les deux joueurs restent de chaque côté. */
+/* Grand écran (docs/design/grands-ecrans/) : la galerie s'élargit et montre plus de mine, les mots grandissent d'un cran. */
 @media (min-width:100rem) and (min-height:50rem){
-  .nn .nn-partie{max-width:92rem;grid-template-columns:16rem minmax(0,52rem) 16rem;grid-template-rows:auto clamp(12rem,28dvh,20rem) auto auto;column-gap:3rem;row-gap:1rem}
-  .nn-joueur-tete{width:9rem;height:9rem}
-  .nn-joueur-score{font-size:3.25rem}
-  .nn-partie .nn-bulle{max-width:28rem;font-size:1.375rem;padding:var(--e3) var(--e5)}
-  .nn-partie .nn-question{min-height:9.5rem;padding:var(--e5)}
-  .nn-partie .nn-texte{font-size:1.875rem}
-  .nn-reponse{min-height:6rem;padding-inline:var(--e5);font-size:1.25rem}
+  .nn .nn-partie{max-width:72rem;row-gap:1.25rem}
+  .nn-partie .nn-galerie-bloc{max-height:27rem}
+  .nn .j-salon-col{max-width:72rem}
+  .nn-salon .nn-galerie-bloc,.nn-fin-salon .nn-galerie-bloc{max-height:29rem}
+  .nn-choix,.nn-question,.nn-temps{width:100%;max-width:60rem;margin-inline:auto}
+  .nn-reponse{height:clamp(6rem,11.5dvh,8rem);font-size:1.375rem}
+  .nn-texte{font-size:clamp(2rem,3.6dvh,2.5rem)}
+  .nn-bulle{max-width:24rem;font-size:1.25rem;padding:12px 20px 13px}
 }
