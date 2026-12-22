@@ -168,7 +168,9 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const W = o.racine.clientWidth;
     const gauche = z.large ? W * z.gauche + 8 : 10;
     const x = Math.max(gauche, Math.min(W - l - 10, t.x - l / 2));
-    const y = Math.max(o.racine.clientHeight <= 480 ? 10 : z.large ? 64 : 74, t.y - h - 14);
+    // Jamais sur le titre de l'accueil, ni sur les boutons du haut.
+    const titre = mode === "accueil" && !z.large ? o.racine.querySelector(".bm-accueil header")?.getBoundingClientRect().bottom : undefined;
+    const y = Math.max(titre ?? (o.racine.clientHeight <= 480 ? 10 : z.large ? 64 : 74), t.y - h - 14);
     o.bulle.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     o.bulle.style.setProperty("--dx", `${Math.max(24 - l / 2, Math.min(l / 2 - 24, t.x - x - l / 2)).toFixed(1)}px`);
   }
