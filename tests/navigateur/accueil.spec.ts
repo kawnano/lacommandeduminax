@@ -186,12 +186,15 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   }
   await sansDefilementHorizontal(page);
 
-  // Le numéro de l'édition : un tampon rond « II » sur le coin du titre, qui reste dans l'affiche (choix A du PO).
+  // Le numéro de l'édition : un tampon rond « II » au coin bas droit du titre, qui reste dans l'affiche (le PO, 22/12).
   const tampon = page.locator(".affiche .nom-edition-tampon");
   await expect(tampon).toHaveText("II");
   const [t, a] = [(await tampon.boundingBox())!, (await page.locator(".affiche").boundingBox())!];
   expect(t.x + t.width).toBeLessThanOrEqual(a.x + a.width);
   expect(t.y).toBeGreaterThanOrEqual(a.y);
+  const titre = (await page.locator(".affiche .affiche-nom").boundingBox())!;
+  expect(t.x, "à droite du titre").toBeGreaterThan(titre.x + titre.width * 0.75);
+  expect(t.y + t.height / 2, "en bas du titre").toBeGreaterThan(titre.y + titre.height * 0.6);
 
   // Le carrousel tourne en cercle (le PO, 21/12) : une seule affiche au milieu, nette ; ses deux voisines floues ; les autres cachées.
   // Après la dernière vient la première, sans retour en arrière. (Mouvements réduits : il ne tourne pas seul pendant le test.)

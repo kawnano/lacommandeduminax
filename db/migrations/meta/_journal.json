@@ -197,6 +197,13 @@
       "when": 1797936478472,
       "tag": "0027_neuf_vies",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797967373628,
+      "tag": "0028_carte_personne",
+      "breakpoints": true
     }
   ]
 }

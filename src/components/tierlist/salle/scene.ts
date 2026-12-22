@@ -10,7 +10,7 @@ import { Maille, type P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
 import { FIGURINE_BASE } from "@/lib/figurines";
 import { PROPORTIONS, PROPORTIONS_BASE, estAnimable } from "@/lib/figurines-animees";
-import { TEINTES_MOTS, type CarteDTO } from "@/lib/tierlist";
+import { aUneTete, TEINTES_MOTS, type CarteDTO } from "@/lib/tierlist";
 import { canevas, construireDecor, ecrireAuMilieu, ENCRE, LIGNES, type Decor, type Plan } from "./decor";
 
 /** Une carte sur l'écran : son milieu et sa demi-taille, en pixels. `main` : en grand ; `rang` : posée ; `attend` : sur le cadre ; `suit` : au doigt. */
@@ -19,7 +19,7 @@ export type Spectateur = { id: string; figurine: string | null; x: number; y: nu
 export type Etat = { plan: Plan; cartes: CarteDTO[]; places: Map<string, PlaceCarte>; spectateurs: Spectateur[]; maitre: { x: number; pied: number; h: number } | null; rangs: boolean };
 
 /** Les têtes seules qui existent (public/bande/visages/tetes/) ; une autre figurine prend celle de la figurine de base. */
-const TETES = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "base"];
+const TETES = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "fee", "base"];
 const MAITRE = "controleur";
 /** Où est l'œil, et à quelle profondeur sont les cartes : sur le cadre, sur l'ardoise, en main. */
 const RECUL = 19;
@@ -192,15 +192,20 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
     }
   }
   const humeur = (qui: string, nom: NomExpression, s = 2.3) => humeurs.set(qui, { nom, fin: temps + s });
-  const humeurDe = (qui: string): NomExpression => {
-    const h = humeurs.get(qui);
-    return h && h.fin > temps ? h.nom : "neutre";
+  /** L'expression du moment : la première de ces clés qui en a une (une carte, puis sa figurine). */
+  const humeurDe = (...cles: string[]): NomExpression => {
+    for (const cle of cles) {
+      const h = humeurs.get(cle);
+      if (h && h.fin > temps) return h.nom;
+    }
+    return "neutre";
   };
   function reagir(id: string, rang: number, nb: number) {
     const c = cartes.get(id);
     const e = echelon(rang, nb);
-    if (c?.carte.genre === "bande") {
-      humeur(teteDeFigurine(c.carte.figurine), auHasard(HUMEURS[e]));
+    if (c && aUneTete(c.carte)) {
+      // Par carte, pas par figurine : deux personnes peuvent porter la même.
+      humeur(id, auHasard(HUMEURS[e]));
       if (!e) c.saut = 1.2;
     }
     humeur(MAITRE, auHasard(AVIS[e]));
@@ -240,7 +245,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
       }
     e.cartes.forEach((carte, i) => {
       let c = cartes.get(carte.id);
-      if (!c) cartes.set(carte.id, (c = { carte, i, x: 0, y: 0, z: 0, r: 1, vue: 0, but: null, vol: null, tour: 0, choc: 0, saut: 0, rond: 0, face: carte.genre === "bande" ? null : face(carte) }));
+      if (!c) cartes.set(carte.id, (c = { carte, i, x: 0, y: 0, z: 0, r: 1, vue: 0, but: null, vol: null, tour: 0, choc: 0, saut: 0, rond: 0, face: aUneTete(carte) ? null : face(carte) }));
       const p = e.places.get(carte.id);
       if (!p) {
         c.but = null;
@@ -495,7 +500,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
         const taille = e * q.k * (attend ? 1 : pose ? 0.86 : 0.8);
         // Sur le cadre ou le pupitre, elle est posée sur son menton ; posée, un peu haut sur son rond, pour la barbe.
         const y = m && (attend || enSalle) ? q.y - e * q.k + assise(m, f) * taille : q.y + (pose ? 0.1 : 0.04) * e;
-        if (m) figurines.push({ modele: m, proportions: proportions(f), tete: true, x: q.x, y: y + saute, z, taille, lacet: attend ? 0.3 : balance * 0.3 + c.tour * 2, roulis: tremble, ...TETE, sansOmbre: !enSalle, humeur: { nom: humeurDe(f), t: ms } });
+        if (m) figurines.push({ modele: m, proportions: proportions(f), tete: true, x: q.x, y: y + saute, z, taille, lacet: attend ? 0.3 : balance * 0.3 + c.tour * 2, roulis: tremble, ...TETE, sansOmbre: !enSalle, humeur: { nom: humeurDe(c.carte.id, f), t: ms } });
       }
       if (b?.coin && b.teinteCoin !== undefined) {
         const z = c.z + e * (c.face ? 0.3 : 1.9);
