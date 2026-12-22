@@ -5,28 +5,28 @@ Demande du PO : « la cérémonie c'est un chantier pour après pour le reste je
 | Jeu | Univers | Maquette jouable |
 |---|---|---|
 | Le nain et les 5 questions | La mine | https://claude.ai/artifact/2TNjfwM7Mkx86z7gTEJzsg |
-| Tierlist | La salle de classe | https://claude.ai/artifact/R5yGbLhi1y275Ap3f6iGgU |
+| Tierlist | L'ardoise et la craie | https://claude.ai/artifact/R5yGbLhi1y275Ap3f6iGgU |
+
+**Deuxième version, sobre.** Le PO a trouvé la première trop chargée : « habillé mais resté simple, pas trop chargé et surtout visuellement clair » (`docs/decisions/validees/2026-12-22-univers-sobres.md`). Un thème, peu d'objets, un fond calme ; la question ou le classement se lit d'abord.
 
 ## La mine du Nain
-- Deux wagonnets sur une passerelle, le Nain et son détonateur entre les deux. La question est sur un panneau de bois, les quatre réponses sont des dalles de pierre.
-- Le temps est une mèche qui brûle autour du panneau, avec les secondes en chiffres.
-- Répondre : un coup de pioche dans la dalle. À la fin, la bonne dalle explose en cristaux. Les points sont des gemmes qui volent dans le wagonnet, une erreur est un caillou.
-- Après chaque question, la passerelle s'effondre et tout le monde tombe d'un étage. Chaque étage a sa pierre et sa couleur ; la cinquième, qui compte double, est en or. La fin se passe dans la salle au trésor.
+- Un fond uni par question, deux wagonnets sur un rail, le Nain entre les deux. La question est écrite en grand sur le fond.
+- Le temps est une mèche droite qui brûle jusqu'au bâton de dynamite, avec les secondes à côté.
+- Répondre : un coup de pioche dans la dalle. À la fin, la bonne dalle se retourne en gemme, les autres s'éteignent. Les points vont dans le wagonnet, une erreur est un caillou.
+- Entre deux questions, le rail descend d'un étage : la couleur du fond change. La cinquième, qui compte double, est dorée.
 - Règles du site : 5 questions, 15 secondes, de 1 000 à 500 points, la dernière compte double. L'adversaire est joué par l'ordinateur.
 
-## La Tierlist en salle de classe
-- L'ardoise validée le 17/12 devient le tableau noir de la classe : cadre en bois, craie qui s'écrit, éponge sur le rebord.
-- Les membres sont assis de dos à leurs pupitres. Celui qu'on classe se lève, puis se retourne et réagit à sa note ; elle reste collée derrière sa chaise.
-- Le Contrôleur fait le maître : il montre la ligne avec sa baguette et commente en une phrase courte.
-- « Annuler » passe l'éponge. « À l'aveugle » devient un contrôle surprise, lumière baissée, sans retour.
-- « Comparer » : on tape un élève, le tableau affiche son classement, avec ta note en pastille là où vous n'êtes pas d'accord.
-- « Partager » : la photo de classe. Tout le monde se retourne vers l'appareil, avec ton tableau derrière.
-- Deux sujets dans la maquette, un avec les membres et un avec des mots, pour montrer que le décor marche avec n'importe quoi. Les classements des autres sont inventés.
+## La Tierlist à la craie
+- L'ardoise validée le 17/12 prend tout l'écran : cinq lignes à la craie, la carte à classer en grand, une tablette en bois en bas.
+- La tablette porte les cartes à venir (cachées « À l'aveugle ») et le Contrôleur, qui commente en une phrase courte.
+- La tête qu'on pose réagit à sa note, directement sur le tableau. « Annuler » passe l'éponge.
+- « Comparer » : les neuf têtes sur la tablette ; on en tape une, le tableau affiche son classement, avec ta note en pastille là où vous n'êtes pas d'accord.
+- « Partager » : l'image du tableau seul, avec le sujet en titre.
+- Deux sujets dans la maquette, un avec les membres et un avec des mots. Les classements des autres sont inventés.
 
 ## À confirmer par le PO
-1. Les deux univers.
-2. Le Contrôleur en maître de la Tierlist (aujourd'hui, l'hôte change selon la tierlist).
-3. La photo de classe à la place de l'image à partager actuelle.
+1. Les deux maquettes allégées.
+2. Le Contrôleur comme hôte de la Tierlist (aujourd'hui, l'hôte change selon la tierlist).
 
 ## Comment c'est fait
 - `commun/` : `moteur.js` (3D sans bibliothèque, repris des Neuf vies ; la caméra décalée fait tomber les vrais boutons de la page pile sur les objets 3D), `ui.js` (horloge, sons fabriqués, feuilles), `ui.css`, `visages.mjs`.
@@ -36,5 +36,5 @@ Demande du PO : « la cérémonie c'est un chantier pour après pour le reste je
 - Polices : Grenze Gotisch (`mine/polices/`) et Playwrite France Moderne (`classe/polices/`), licence SIL Open Font 1.1, servies par nous.
 
 ## Vérifié
-390 × 664, 390 × 844, 360 × 600, 1280 × 720 et 1440 × 900 : rien ne déborde, on ne fait jamais défiler. Tierlist : taper, glisser, reprendre une carte, annuler, passer, corriger après la fin, comparer, aveugle, clavier. Mouvements réduits : essayé sur la classe.
-**Pas vérifié** : la fluidité et le son sur un vrai téléphone (pas de carte graphique ni de haut-parleur dans le cloud). La classe est la plus lourde des deux : jusqu'à 660 000 triangles avec les neuf élèves et leurs têtes au tableau. L'image s'allège seule si l'appareil peine ; à la construction, il faudra des modèles allégés pour les élèves de dos.
+390 × 664, 390 × 844, 360 × 600, 1280 × 720 et 1440 × 900 : rien ne déborde, on ne fait jamais défiler. Tierlist : taper, glisser, reprendre une carte, annuler, passer, corriger après la fin, comparer, aveugle, clavier. Mouvements réduits : essayé sur les deux.
+**Pas vérifié** : la fluidité et le son sur un vrai téléphone (pas de carte graphique ni de haut-parleur dans le cloud). La Tierlist dessine environ 340 000 triangles, 620 000 quand on compare (les neuf têtes deux fois) ; l'image s'allège seule si l'appareil peine, et il faudra des têtes allégées à la construction.
