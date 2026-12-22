@@ -37,6 +37,7 @@
 - Le moteur commun est `src/components/jeux/de-face/`. La page dessine tout à plat ; quand la scène est prête (`data-troisd`), elle prend le relais aux mêmes places. Sans carte graphique, le jeu se joue à plat. `?tierlist3d` et `?nain3d` forcent la 3D (captures).
 - Têtes entières : des modèles de tête seule, plus de coupure au cou.
 - Grand écran : la Tierlist montre la salle de classe (parquet, pupitre, pendule à l'heure, fenêtre, le Contrôleur debout) ; la mine s'élargit et montre ses filons.
+- Téléphone couché : dans la mine, les quatre dalles passent sur une ligne ; dans la Tierlist, la carte est à gauche et l'ardoise à droite. Rien ne défile.
 - Tierlist : « Modifier les cartes » reste en haut à chaque étape, pour ajouter des éléments. Le Contrôleur est l'hôte de toutes les tierlists.
 - La mine : du salon à la fin, chaque joueur a sa couleur (nom et manche de la pioche). Bruitages : bois, pierre et marimba, courts, de 5 à 14 dB sous les effets qu'ils remplacent, sans bruit continu pour la mèche.
 

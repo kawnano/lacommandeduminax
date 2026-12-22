@@ -11,6 +11,6 @@ Univers, fichiers et choix à confirmer : `docs/design/univers/README.md`. Règl
 ## Fini quand
 - [x] Quatre versions des maquettes, la direction validée (`docs/decisions/validees/2026-12-22-univers-construits.md`).
 - [x] Les deux jeux construits sur le site, avec ses corrections : têtes entières, ajout de cartes, grands écrans habillés, bruitages de la mine refaits.
-- [x] À plat sans carte graphique, mouvements réduits, clavier, du téléphone de 320 px à 3440 px de large.
+- [x] À plat sans carte graphique, mouvements réduits, clavier, du téléphone de 320 px à 3440 px de large, téléphone couché compris.
 - [ ] Son avis en préproduction, surtout les bruitages.
 - [ ] Essayé sur un vrai téléphone (fluidité, son).

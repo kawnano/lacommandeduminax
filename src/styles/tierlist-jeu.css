@@ -126,6 +126,33 @@
   .tl-actions .bouton.tl-seul{flex-basis:0;white-space:normal;line-height:1.1}
 }
 
+/* Téléphone couché : la carte et les boutons à gauche, l'ardoise à droite sur toute la hauteur. */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:59.99rem){
+  .tl-jeu{grid-template:44px minmax(0,1fr)/minmax(0,1fr) minmax(0,1.9fr);column-gap:var(--e5);max-width:56rem}
+  .tl-haut-jeu progress{display:none}
+  .tl-cote,[data-etape] .tl-cote{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e2);padding:var(--e2) 0 0;text-align:center}
+  .tl-cote .tl-titre,[data-etape=bande] .tl-cote>.tl-titre{font-size:1.375rem;-webkit-line-clamp:3}
+  .tl-entete-fini{display:block}
+  .tl-carte{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+  .tl-carte .tl-visuel{--c:min(100%,36dvh);margin-bottom:var(--e2)}
+  .tl-carte b{align-self:center;font-size:1.25rem}
+  .tl-carte .doux{max-width:100%}
+  .tl-passer{align-self:center}
+  .tl-dit{top:auto;bottom:0}
+  .tl-actions{width:100%}
+  .tl-actions .bouton{min-width:0;padding-inline:var(--e2);font-size:var(--t-petit)}
+  .tl-actions .bouton.tl-seul{white-space:normal;line-height:1.1}
+  .tl-perchoir{grid-column:2;grid-row:1}
+  .tl-plein .tl-ardoise{grid-column:2;grid-row:2}
+  .tl-presentateur{height:44px}
+  .tl-presentateur img{width:52px;height:52px;bottom:-8px}
+  .tl-personne :is(img,.tl-moy){width:30px;height:30px}
+  .tl-plein .tl-menu{gap:var(--e3)}
+  .tl-modes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tl-verdicts,[data-etape=bande] .tl-cote>.tl-verdicts{align-self:stretch;margin-inline:0;padding:2px 0}
+  .tl-verdict{flex-basis:100%}
+}
+
 /* Ordinateur : la carte à gauche, l'ardoise à droite. */
 @media (min-width:60rem){
   .tl-plein{--cadre:18px;--rang:92px;padding:18px 26px 36px}
