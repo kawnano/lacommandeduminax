@@ -16,6 +16,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 ## Dans `main`
 | Quoi | Où |
 |---|---|
+| Le bouton inutile : un appui, une surprise au hasard parmi douze (#123) | `src/components/bouton-inutile/`, `docs/design/bouton-inutile/` |
 | Socle Next.js 16.5 (T0) | `package.json`, `src/`, `tests/` |
 | Vérifications automatiques, Dockerfile, préproduction automatique | `.github/workflows/`, `Dockerfile`, `deploy/` |
 | Recherche produit (v2, alignée sur The Jungles) | `docs/recherche/awards-2026.md` |
