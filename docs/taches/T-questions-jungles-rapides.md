@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: en attente du PO (trois présentations écartées, rien à construire)
+statut: écarté (remplacé par T-habillage-jungles)
 dépend de: —
 branche: claude/project-thread-wgqmm2
 ---
@@ -14,4 +14,4 @@ La première version (un écran par thème) a été écartée par le PO le 22/12
 
 Le 22/12, le PO a aussi écarté les pistes A et B (« Aucune des deux »). L'écran actuel reste.
 
-Reste : savoir ce qui gêne le PO, ou fermer le chantier.
+Le PO a répondu le même jour : la structure est bien, c'est l'habillage qui est trop basique. Suite : `T-habillage-jungles.md`.
