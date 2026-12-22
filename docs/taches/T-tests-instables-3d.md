@@ -1,6 +1,6 @@
 ---
 responsable: claude (testeur)
-statut: fini (PR 132, PR 145, puis le test des Réglages au téléphone)
+statut: fini (PR 132, 145, 146, puis les appareils restés ouverts)
 dépend de: rien
 branche: claude/tests-instables-179793763232323
 ---
@@ -43,3 +43,14 @@ après les questions (`navigation.spec.ts`), le nom affiché et la figurine (`pr
   sur iPhone. Le test attendait les Réglages cachés en haut au téléphone, alors que le PO les a voulus de nouveau en haut
   de toutes les pages le 22/12 (`docs/decisions/validees/2026-12-22-suite-du-bilan.md`, PR 133). Le site est juste :
   le test vérifie maintenant que les Réglages sont visibles.
+- **Safari, échecs au premier essai au milieu de la suite** (`navigation.spec.ts` « aspect », `periodes.spec.ts`
+  « décor coupé », `bouton-inutile.spec.ts` « Rien. ») : joués seuls, 108 passages sans échec. Dans la suite, la page
+  tombait à 0-8 images par seconde, alors qu'elle n'affichait presque rien. Cause : les tests qui ouvrent un 2e ou un 3e
+  appareil (`nouvelAppareil`, `pageAdmin`, `browser.newContext`) ne les fermaient pas, et Playwright ne le fait pas non
+  plus. Leurs jeux et leurs salons tournaient pendant tous les tests suivants du même navigateur. Le Safari des tests,
+  un seul navigateur par morceau, finissait saturé. → `test` de `aide.ts` ferme à la fin de chaque test les appareils
+  ouverts pendant celui-ci. Les 18 fichiers qui en ouvrent l'utilisent.
+- **Tierlist, Safari** (`tierlist.spec.ts`, « changer d'avis ») : sur une machine lente, l'appui qui suit un glissement
+  arrivait encore plus d'une seconde après le lâcher et posait la carte en cours. → il est étouffé jusqu'au prochain
+  appui, sans limite de temps ; Entrée et Espace au clavier passent toujours (`glisser.ts`).
+- `boutons.spec.ts` : le temps laissé suit le nombre de pages (5 s par page), à la demande du chantier de la PR 138.

@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { adresseAuHasard, animationsFinies, sansDefilementHorizontal } from "./aide";
-import { diagnostiquer } from "./diag-temp"; // DIAGNOSTIC TEMPORAIRE
-
-diagnostiquer(test); // DIAGNOSTIC TEMPORAIRE
 
 // Le bouton inutile : un appui, une surprise, et la page revient comme avant (docs/design/bouton-inutile/README.md).
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
