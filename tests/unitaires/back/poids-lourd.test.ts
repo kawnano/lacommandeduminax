@@ -39,20 +39,35 @@ describe("moteur des combats du Poids lourd", () => {
   }
   const lutteurDe = (code: string, vue: VueSalonPoids, id: string) => m._melee(code)!.lutteurs[vue.ring!.findIndex((p) => p.joueur === id)];
 
-  it("une seule figurine de chaque, neuf places, l'hôte choisit le nombre et lance", () => {
+  it("la même figurine permise, chacun sa couleur, neuf places, l'hôte choisit le nombre et lance", () => {
     const { code, vues, a, b } = salon();
     m.rejoindre(code, "jeton-c", qui("Trois", "nain"));
     const persos = vues.get("a")!.joueurs.map((j) => j.perso);
-    expect(persos.slice(0, 2)).toEqual(["nain", "gorille"]);
-    expect(new Set(persos).size).toBe(3);
-    expect(() => m.choisirPerso(code, "jeton-b", "nain")).toThrow("déjà prise");
-    m.choisirPerso(code, "jeton-b", vues.get("a")!.joueurs[2].perso === "ours" ? "chat" : "ours");
+    expect(persos).toEqual(["nain", "gorille", "nain"]);
+    m.choisirPerso(code, "jeton-b", "nain");
+    expect(vues.get("a")!.joueurs.map((j) => j.perso)).toEqual(["nain", "nain", "nain"]);
+    expect(new Set(vues.get("a")!.joueurs.map((j) => j.couleur)).size).toBe(3);
     expect(() => m.choisirTaille(code, "jeton-b", 4)).toThrow("Seul");
     expect(() => m.lancer(code, "jeton-b")).toThrow("Seul");
     for (let i = 4; i <= 9; i++) m.rejoindre(code, `jeton-${i}`, qui(`J${i}`));
     expect(() => m.rejoindre(code, "jeton-10", qui("Dix"))).toThrow("complet");
     expect(vues.get("b")!.joueurs.find((j) => j.id === a)!.hote).toBe(true);
     expect(vues.get("b")!.moi).toBe(b);
+  });
+
+  it("deux Nains sur le ring : chacun garde son lutteur, sa couleur et son résultat ; l'ordinateur n'a pas de couleur", () => {
+    const { code, vues, a, b } = salon();
+    m.choisirPerso(code, "jeton-b", "nain");
+    m.lancer(code, "jeton-a");
+    const v = vues.get("a")!;
+    for (const id of [a, b]) {
+      expect(v.ring!.find((p) => p.joueur === id)).toMatchObject({ perso: "nain", couleur: v.joueurs.find((j) => j.id === id)!.couleur });
+      expect(lutteurDe(code, v, id)).toMatchObject({ id: "nain", ia: null });
+    }
+    expect(lutteurDe(code, v, a)).not.toBe(lutteurDe(code, v, b));
+    expect(v.ring!.filter((p) => !p.joueur).every((p) => p.couleur === null && p.perso !== "nain")).toBe(true);
+    m.quitter(code, "jeton-b");
+    expect(vues.get("a")!.ring!.filter((p) => p.couleur !== null)).toHaveLength(1);
   });
 
   it("l'ordinateur complète le ring ; les commandes bougent le bon lutteur ; un envoi en retard est ignoré", () => {

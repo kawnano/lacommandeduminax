@@ -7,7 +7,7 @@ const vide: WidgetContratDTO = { contrat: null, aReconnaitre: null, aTrancher: n
 describe("les affiches des jeux", () => {
   it("un visiteur ne voit pas le contrat ; tous les autres jeux se jouent sans compte", () => {
     const cartes = cartesJeux({ connecte: false, contrat: null });
-    expect(cartes.map((c) => c.id)).toEqual(["course", "lucarne", "poids", "plus", "neuf", "balance", "etage", "file", "nain", "tierlist"]);
+    expect(cartes.map((c) => c.id)).toEqual(["course", "lucarne", "poids", "bal", "plus", "neuf", "balance", "etage", "file", "nain", "tierlist"]);
     expect(cartes.find((c) => c.id === "file")).toMatchObject({ href: "/jouer/file", etat: null, direct: true });
     expect(cartes.find((c) => c.id === "course")).toMatchObject({ href: "/jeux/course-du-rat", joueurs: "Seul", seul: true });
     expect(cartes.find((c) => c.id === "etage")).toMatchObject({ href: "/jouer/etage", joueurs: "1 à 8" });
@@ -21,7 +21,7 @@ describe("les affiches des jeux", () => {
 
   it("un membre voit le contrat ; sans mission dans la pile, il propose d'en écrire un", () => {
     const cartes = cartesJeux({ connecte: true, contrat: vide });
-    expect(cartes.map((c) => c.id)).toEqual(["contrat", "course", "lucarne", "poids", "plus", "neuf", "balance", "etage", "file", "nain", "tierlist"]);
+    expect(cartes.map((c) => c.id)).toEqual(["contrat", "course", "lucarne", "poids", "bal", "plus", "neuf", "balance", "etage", "file", "nain", "tierlist"]);
     expect(cartes[0]).toMatchObject({ etat: "Écrire un contrat", aToi: false });
     expect(cartesJeux({ connecte: true, contrat: { ...vide, nbMissions: 3 } })[0].etat).toBe("Demander un contrat");
   });

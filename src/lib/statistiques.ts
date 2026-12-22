@@ -5,11 +5,11 @@
 import type { Zone } from "./activite";
 
 /** Les jeux comptés. La Tierlist n'a pas de parties : elle n'est que dans le temps passé. */
-export const JEUX_COMPTES = ["course", "lucarne", "poids", "plus", "neuf", "etage", "balance", "nain", "contrat", "file"] as const;
+export const JEUX_COMPTES = ["course", "lucarne", "poids", "bal", "plus", "neuf", "etage", "balance", "nain", "contrat", "file"] as const;
 export type JeuCompte = (typeof JEUX_COMPTES)[number];
 /** Ceux que l'on peut gagner : La course du rat, Plus ou moins et Les neuf vies n'ont pas de fin heureuse. */
-export const JEUX_GAGNABLES: readonly JeuCompte[] = ["lucarne", "poids", "etage", "balance", "nain", "contrat", "file"];
-/** Ceux qui ont un record comparable : à La balance et à La file, le score dépend des réglages ; au Poids lourd, on gagne ou on sort. */
+export const JEUX_GAGNABLES: readonly JeuCompte[] = ["lucarne", "poids", "bal", "etage", "balance", "nain", "contrat", "file"];
+/** Ceux qui ont un record comparable : à La balance et à La file, le score dépend des réglages ; au Poids lourd et au Bal masqué, on gagne ou on perd. */
 export const JEUX_A_RECORD = ["course", "lucarne", "plus", "neuf", "etage", "nain"] as const satisfies readonly JeuCompte[];
 export type JeuARecord = (typeof JEUX_A_RECORD)[number];
 
