@@ -69,16 +69,18 @@ export const CONTROLEUR: Squelette = {
   brasRepos: [0.35, 0.7],
   cou: 1.08,
   objet: { centre: [0.48, 0.405, 0.143], taille: [0.07, 0.2, 0.26] },
-  angles: ({ phi, foulee: A, brasLeve = 0 }) => {
+  angles: ({ phi, foulee, groupe: G, glisse: Gl, brasLeve = 0 }) => {
+    // mêmes gestes que le rat, en plus raide : il saute genoux pliés et glisse à plat, mallette en main
+    const A = foulee * (1 - G) * (1 - Gl);
     const s = Math.sin(phi);
-    let kaR = (0.3 + Math.max(0, Math.cos(phi))) * A,
-      kaL = (0.3 + Math.max(0, -Math.cos(phi))) * A;
-    if (A < 0.01) kaR = kaL = 0.25;
+    let kaR = (0.3 + Math.max(0, Math.cos(phi))) * A + G * 1.5 + Gl * 0.1,
+      kaL = (0.3 + Math.max(0, -Math.cos(phi))) * A + G * 1.3 + Gl * 0.6;
+    if (A < 0.01 && G < 0.01 && Gl < 0.01) kaR = kaL = 0.25;
     return {
-      bob: -0.03 * Math.cos(2 * phi) * A,
-      th: [0.7 * A * s, -0.7 * A * s],
+      bob: -0.03 * Math.cos(2 * phi) * A + 0.03 * G,
+      th: [0.7 * A * s + G * 0.9 - Gl * 0.12, -0.7 * A * s + G * 0.6 - Gl * 0.25],
       ka: [kaR, kaL],
-      ps: [0.35 - 0.7 * A * s, 0.7 + 0.7 * A * s + brasLeve * 2.4],
+      ps: [0.35 - 0.7 * A * s + G * 1.2 + Gl * 2.2, 0.7 + 0.7 * A * s + brasLeve * 2.4 + Gl * 1.6],
     };
   },
 };

@@ -138,6 +138,7 @@ const CAM_H = 3.2,
   ROUTE = 2.05, // demi-largeur de la chaussée
   FACADE = 3.0;
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
+const DERRIERE = -1.85; // où court le contrôleur quand il te colle : dans ton couloir, juste sous le rat à l'écran
 const PX = 155.7; // pixels de rendu par unité de figurine
 
 export function demarrerMoteur(o: OptionsMoteur): Moteur {
@@ -657,8 +658,11 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     ctx.drawImage(im, m[0] * e, m[1] * e, m[2] * e, m[3] * e, m[4] * k, m[5] * k, m[2] * k, m[3] * k);
     ctx.restore();
   }
-  const rat = { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, pas: 0, tombe: 0 };
-  const ctrl = { z: -9, x: 0, pas: 0, proche: 0, attrape: false };
+  const rat = { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, pas: 0, tombe: 0, recul: false };
+  const ctrl = { z: -9, x: 0, y: 0, glisse: 0, pas: 0, proche: 0, attrape: false, arret: 0 };
+  // Le chemin du rat, pour que le contrôleur le suive pas à pas : il saute, glisse et esquive là où le rat l'a fait.
+  const chemin: { t: number; x: number; y: number; glisse: number }[] = [];
+  let horloge = 0;
   function dRat() {
     const p = P(rat.x * VOIE, 0, 0);
     const e = Math.max(0.35, 1 - rat.y / 2.2);
@@ -680,7 +684,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     if (ctrl.z < -CAM_D + 0.6) return;
     const p = P(ctrl.x * VOIE, 0, ctrl.z);
     ombre(ctx, p.X, p.Y, p.s, p.k, 0.6, 0.22);
-    figurine(img.ctrl, POSES_CONTROLEUR, "course-" + (Math.floor(ctrl.pas) % 8), ctrl.x * VOIE, 0, ctrl.z);
+    figurine(img.ctrl, POSES_CONTROLEUR, "course-" + (Math.floor(ctrl.pas) % 8), ctrl.x * VOIE, ctrl.y, ctrl.z);
   }
 
   /* ---------- Partie ---------- */
@@ -713,8 +717,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     finPar = null;
     finT = 0;
     depasses = new Set();
-    Object.assign(rat, { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0 });
-    Object.assign(ctrl, { z: -0.8, x: 0.85, proche: 2.6, attrape: false });
+    Object.assign(rat, { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0, recul: false });
+    Object.assign(ctrl, { z: DERRIERE, x: 0, y: 0, glisse: 0, proche: 2.6, attrape: false });
+    chemin.length = 0;
     for (let z = 26; z < R.loin; z += R.vitesseDepart * R.ecartDepart) rangee(z);
     prochaine = 4;
     majHud(true);
@@ -805,7 +810,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     dist += d;
     rat.pas += dt * (8 + vit * 0.55);
     bougerRat(dt);
-    ctrl.proche = 1;
+    ctrl.proche = 0; // dans la démo, il ne vient pas : il n'apparaît qu'au départ, à un faux pas et à la fin
     majControleur(dt, vit);
     demo.prochaine -= dt;
     if (demo.prochaine <= 0) {
@@ -873,15 +878,29 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   }
 
   function majControleur(dt: number, vitesseRat: number) {
-    // il court derrière ; il recule quand on le distance, il colle quand on trébuche
+    // Juste derrière le rat, dans ses pas : il apparaît au départ, revient à chaque faux pas et l'attrape à la fin ; le reste du temps, il est distancé.
     ctrl.pas += dt * (8 + vitesseRat * 0.5);
-    // un couloir à côté et un peu en retrait : il ne cache jamais le rat ; il contourne guichets et fourgons, au besoin par le trottoir
-    const libre = (x: number) => Math.abs(x) < 1.8 && !objets.some((ob) => TYPES[ob.type as TypeObstacle]?.mur && Math.abs(ob.x - x) < 0.7 && ob.z - 0.8 - vitesseRat * 0.35 < ctrl.z && ob.z + longueur(ob) + 1 > ctrl.z);
-    const d = rat.x > 0.4 ? -0.85 : 0.85;
-    const cx = ctrl.attrape ? rat.x : libre(rat.x + d) ? rat.x + d : libre(rat.x - d) ? rat.x - d : rat.x;
-    ctrl.x += (cx - ctrl.x) * Math.min(1, dt * 5);
-    const cible = ctrl.attrape ? -0.5 : ctrl.proche > 0 ? -0.8 : -7;
+    ctrl.arret = ctrl.attrape && etat === "fin" ? ctrl.arret + dt : 0;
+    horloge += dt;
+    chemin.push({ t: horloge, x: rat.x, y: rat.y, glisse: rat.glisse > 0 ? Math.min(1, (R.glisse - rat.glisse) / 0.1, rat.glisse / 0.1) : 0 });
+    while (chemin.length > 2 && chemin[1].t < horloge - 3) chemin.shift();
+    const cible = ctrl.attrape ? -1.1 : ctrl.proche > 0 ? DERRIERE : -7;
     ctrl.z += (cible - ctrl.z) * Math.min(1, dt * (ctrl.proche > 0 || ctrl.attrape ? 4 : 1.2));
+    if (ctrl.attrape) {
+      // il s'arrête juste derrière, un peu de côté, bras levé : on voit le rat tomber
+      ctrl.x += (rat.x + (rat.x > 0.4 ? -0.55 : 0.55) - ctrl.x) * Math.min(1, dt * 6);
+      ctrl.y += (0 - ctrl.y) * Math.min(1, dt * 8);
+      ctrl.glisse = 0;
+    } else {
+      // là où était le rat quand il passait à l'endroit où court le contrôleur
+      const quand = horloge + Math.min(0, ctrl.z) / Math.max(2, vitesseRat);
+      let i = chemin.length - 1;
+      while (i > 0 && chemin[i].t > quand) i--;
+      const c = chemin[i];
+      ctrl.x = c.x;
+      ctrl.y = c.y;
+      ctrl.glisse = c.glisse;
+    }
     if (ctrl.proche > 0 && etat === "jeu") {
       ctrl.proche -= dt;
       if (ctrl.proche <= 0) son("controleur-loin");
@@ -1011,6 +1030,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     finPar = par;
     finT = 0;
     rat.tombe = 0.001;
+    // contre un mur ou une barrière, il rebondit en arrière ; dans les factures ou attrapé, il tombe en avant
+    const ty = TYPES[par as TypeObstacle];
+    rat.recul = !!ty && (!!ty.mur || ty.bas !== undefined);
     ctrl.attrape = true;
     ctrl.proche = 9;
     son(par === "attrape" ? "attrape" : "choc");
@@ -1059,7 +1081,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     for (const pl of plaques(dist)) o3.push({ m: M.plaque, x: pl.x, y: 0, z: pl.z });
     const e = Math.max(0.35, 1 - rat.y / 2.2);
     ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.36 * e + 0.08, a: 0.34 * e });
-    if (ctrl.z > -CAM_D + 0.6) ombres.push({ x: ctrl.x * VOIE, z: ctrl.z + 0.05, r: 0.42, a: 0.3 });
+    const ec = Math.max(0.35, 1 - ctrl.y / 2.2);
+    if (ctrl.z > -CAM_D + 0.6) ombres.push({ x: ctrl.x * VOIE, z: ctrl.z + 0.05, r: 0.42 * ec, a: 0.3 * ec });
     lampes.sort((a, b) => a[2] - b[2]);
     return scene3d;
   }
@@ -1073,13 +1096,15 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const proche = ctrl.z > -3 && rat.tombe <= 0 && rat.glisse <= 0 && rat.y <= 0;
     const cible = proche ? (ctrl.x >= rat.x ? -0.95 : 0.95) * (0.8 + 0.2 * Math.sin(tAff * 2.3)) : 0;
     regardRat += (cible - regardRat) * Math.min(1, dt * 7);
-    const chute = rat.tombe > 0 ? Math.min(1.25, rat.tombe * 3.2) : 0.1;
+    const chute = rat.tombe > 0 ? Math.min(1.25, rat.tombe * 3.2) * (rat.recul ? -0.9 : 1) : 0.1;
+    const recul = rat.tombe > 0 && rat.recul ? Math.min(0.45, rat.tombe * 2.2) : 0;
     const m: MouvementFigurine = { phi: rat.pas * tour, foulee: rat.tombe > 0 ? Math.max(0, 1 - rat.tombe * 3) : 1, groupe, glisse, chute, regard: regardRat };
     const penche = Math.max(-1, Math.min(1, rat.penche));
-    return { x: rat.x * VOIE, y: rat.y, z: 0, taille: TAILLE_FIGURINE, roulis: -penche * 0.3, lacet: -penche * 0.2, mouvement: m, flash: 0 };
+    return { x: rat.x * VOIE, y: rat.y, z: -recul, taille: TAILLE_FIGURINE, roulis: -penche * 0.3, lacet: -penche * 0.2, mouvement: m, flash: 0 };
   }
   function mouvementControleur(): MouvementFigurine {
-    return { phi: ctrl.pas * (Math.PI / 4), foulee: 1, groupe: 0, glisse: 0, chute: 0.12, regard: 0, brasLeve: ctrl.attrape ? 1 : 0 };
+    // il ralentit en arrivant sur le rat, puis s'arrête, bras levé
+    return { phi: ctrl.pas * (Math.PI / 4), foulee: Math.max(0, 1 - Math.max(0, ctrl.arret - 0.5) * 2), groupe: Math.min(1, Math.max(0, ctrl.y / 0.45)), glisse: ctrl.glisse, chute: 0.12, regard: 0, brasLeve: ctrl.attrape ? 1 : 0 };
   }
 
   /* ---------- Affichage ---------- */
@@ -1110,7 +1135,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D };
     if (rue3d) {
       rue3d.dessiner(cam, dist, sceneRue(), ambiance);
-      if (figs && corps3d.ctrl && ctrl.z > -CAM_D + 0.6) figs.dessiner(corps3d.ctrl, { x: ctrl.x * VOIE, y: 0, z: ctrl.z, taille: TAILLE_FIGURINE * 0.92, mouvement: mouvementControleur() }, cam, nuit, ambiance.decalage);
+      if (figs && corps3d.ctrl && ctrl.z > -CAM_D + 0.6) figs.dessiner(corps3d.ctrl, { x: ctrl.x * VOIE, y: ctrl.y, z: ctrl.z, taille: TAILLE_FIGURINE * 0.92, mouvement: mouvementControleur() }, cam, nuit, ambiance.decalage);
       if (figs && corps3d.rat) figs.dessiner(corps3d.rat, poseRat(dt), cam, nuit, ambiance.decalage);
     }
     sol(dist);
@@ -1226,7 +1251,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       o.surIndice?.(null);
     }
     Object.assign(rat, { couloir: 0, x: 0, y: 0, glisse: 0, tombe: 0 });
-    Object.assign(ctrl, { attrape: false, z: -0.8 });
+    Object.assign(ctrl, { attrape: false, z: -9, proche: 0 });
     champ.decompte.textContent = "";
     o.surEcran("menu");
   }

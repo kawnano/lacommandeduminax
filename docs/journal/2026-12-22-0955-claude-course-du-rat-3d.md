@@ -16,3 +16,5 @@
 - Unités des modèles cuits : sculpture = modèle / 1,125 + (0 ; 1,2778 ; 0) (réglages de cuisson de `cuire-corps.mjs`).
 - Captures et vidéos : `/mnt/project-files/captures/course-du-rat/jeu3d/`.
 - En attente : l'avis du PO.
+
+**11h (Paris), retour du PO** : « le contrôleur apparaît juste quand tu trébuches et à la fin quand tu perds, et au tout début d'ailleurs ; il doit être derrière toi ». Fait : plus de contrôleur dans la démo de l'accueil ; en partie, il court dans le couloir du rat, juste derrière (`DERRIERE = -1.85`, sa tête arrive aux pieds du rat à l'écran), en rejouant le chemin du rat avec le décalage de sa distance (il saute, glisse et esquive aux mêmes endroits) ; distancé après 2,6 s, il sort par le bas ; à la fin il s'arrête un peu de côté, bras levé. Contre un guichet, un fourgon ou un péage, le rat rebondit en arrière (avant, il disparaissait dans l'obstacle) ; dans les factures ou attrapé, il tombe en avant.
