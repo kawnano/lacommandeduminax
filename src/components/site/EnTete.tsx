@@ -4,7 +4,7 @@ import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { ReglagesCompte } from "@/components/comptes/ReglagesCompte";
 import { LienEntree } from "@/components/comptes/LienEntree";
-import { BoutonInviter } from "@/components/partage/BoutonInviter";
+import { BoutonEnLigne, BoutonInviter } from "@/components/partage/BoutonInviter";
 import { teteFigurine } from "@/lib/tierlist";
 import { Avatar } from "@/components/ui/Avatar";
 import { Niveau, NiveauTexte, Solde } from "@/components/progression/Niveau";
@@ -23,7 +23,8 @@ const FIGURINES = ["gobelin", "nain", "chat", "ours"];
 
 /**
  * Le haut du site (docs/design/navigation/progression.md). Sur ordinateur, une colonne à gauche : la tête qui tourne et le nom, le menu,
- * puis la carte jaune du compte ; elle se replie en une bande d'illustrations. Sur téléphone et tablette, une ligne en haut (nom, Inviter, Réglages, compte) et le menu au pouce, en bas.
+ * puis la carte jaune du compte ; elle se replie en une bande d'illustrations. Sur téléphone et tablette, une ligne en haut
+ * (la tête qui tourne sans le nom, les amis en ligne, puis les Minax et sa figurine dans une même pastille) et le menu au pouce, en bas.
  * Le menu est le même pour tous : il arrive avec la page, sans attendre le compte (qui arrive ensuite, en différé).
  */
 export function EnTete() {
@@ -79,8 +80,8 @@ async function Compte() {
   }
   return (
     <>
+      <BoutonEnLigne visible={m.visibleEnLigne} />
       <Solde initiale={commande} />
-      <BoutonInviter />
       <BoutonReglages illustre>
         <ReglagesCompte moi={m} admin={m.adminSite || m.role !== "membre"} />
       </BoutonReglages>

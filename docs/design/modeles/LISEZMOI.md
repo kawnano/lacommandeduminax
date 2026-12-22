@@ -8,6 +8,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | Les modèles sculptés (les 9 de base, Rat, Contrôleur, Arbitre, Troll, Livreuse, IA, Figurine d'or, Père Noël, figurine de base) | `docs/design/comptoir/figurines/*.glsl` | Mode d'emploi : `docs/design/comptoir/figurines/LISEZMOI.md` |
 | Les figurines en 3D légère, tenue normale et de Noël | `public/bande/corps/<id>(-noel).corps` | `adresseCorps(id, habit)` de `src/components/jeux/figurines3d.ts` |
 | La figurine animée : grosse tête, jambes qui marchent, saut écrasé, tête qui regarde | `src/components/jeux/figurines3d.ts` | `creerRendu3D(toile)`, puis `charger(adresseCorps(id))`, `effacer(...)` à chaque image et `dessiner({ modele, proportions, x, y, angle, jA, jB, ... })`. Exemple complet : `src/components/lucarne/scene.ts` |
+| La figurine articulée : cuisses, genoux, bras, tête et queue qui tournent autour de leurs articulations (course, saut groupé, glissade, chute, coup d'œil en arrière), en perspective, dans une scène 3D | `src/components/jeux/figurines-articulees.ts`, modèles `public/jeux/course-du-rat/rat.corps` et `controleur.corps` | `creerFigurinesArticulees(gl)` (le contexte de la rue 3D), `charger(adresse, RAT)` puis `dessiner(modele, { x, y, z, taille, roulis, lacet, mouvement }, camera, nuit)`. Les modèles sortent de `docs/design/course-du-rat/figurines/cuire.mjs` (sculptures à articulations `coureur-anime.glsl`, `controleur-anime.glsl`). Un nouveau personnage articulé : une sculpture à articulations et un `Squelette`. Exemple : `src/components/course-du-rat/moteur.ts` |
 | Comment chaque figurine s'anime (cou, hanche, taille de la tête) | `src/lib/figurines-animees.ts` (`PROPORTIONS`) | Sans navigateur : les règles d'un jeu peuvent s'en servir sur le serveur (collisions) |
 | Têtes, portraits, figurines entières en image | `public/bande/` | Toujours par `imageBande()` / `portraitFigurine()` de `src/lib/figurines.ts` (cache) |
 | Le Gorille haltérophile : trois poses (tient, force, lâche) et l'affiche, en image détourée | `public/jeux/plus-ou-moins/`, scènes dans `docs/design/plus-ou-moins/maquette/modeles/` | `rendre.mjs` refait une pose ou en ajoute une (environ 4 minutes) |
@@ -18,14 +19,17 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 ## Décors
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
-| Rue de ville en vraie 3D : immeubles en jouet construits par le code, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
+| Rue de ville en vraie 3D : immeubles en jouet, chaussée, trottoirs, lampadaires, arbres, plaques, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
+| Obstacles et objets en jouet, en variantes : factures, caisse, barrières, péage, banderole, portique, guichet, kiosque, distributeur, fourgons, billet, carte | `src/components/jeux/decor3d/objets.ts` | `rue3d.modeles.<famille>[n]`, à poser dans `scene.objets` |
+| Vieille ville en vraie 3D, la nuit : maisons, donjons, balcons, tuiles, stores, linge, cheminées, chats, pigeons, sardine, savate, fanions | `src/components/jeux/ville3d/` | `creerMoteur3D(toile)`, `mailler(maille)` pour envoyer un volume (`briques.ts`), `ville.ts` pour les modèles, `dessiner({ objets, figurines, lampes, ronds, ... })` ; les figurines du site s'y posent. Exemple : `src/components/neuf-vies/scene.ts` |
 
 ## Dessins et objets
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
 | Vignettes à plat : maillots, drapeaux, monuments, films, séries, vinyles | `src/components/plus-ou-moins/dessins.ts` | `dessiner(["monument", "eiffel"])` rend le SVG |
 | Barre et disques de fonte, qui se chargent selon un poids | `src/components/plus-ou-moins/Barre.tsx` | Donner la pose, les disques et les kilos |
+| Bruitages de jeu : notes, souffles, écho | `src/components/son/bruitages.ts` | `note(...)` et `souffle(...)` ; exemples : `src/components/neuf-vies/sons.ts`, `src/components/lucarne/sons.ts` |
 
 ## Encore dans un seul jeu (à ranger ici quand un autre jeu en a besoin)
 - La lucarne : les objets des pouvoirs (tour, valise, colis, bras du troll, neige) et le stade de nuit, dessinés par le code dans `src/components/lucarne/scene.ts` et `decor.ts`.
-- La course du rat : le Rat et le Contrôleur courent en images précalculées (`src/components/course-du-rat/poses.ts`), pas avec la figurine animée.
+- La course du rat : les planches 2D du Rat et du Contrôleur (`src/components/course-du-rat/poses.ts`) ne servent plus qu'aux appareils sans carte graphique.

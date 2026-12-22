@@ -1,6 +1,6 @@
-# Les neuf vies · le platformer du Chat (maquette)
+# Les neuf vies · le platformer du Chat
 
-Le PO, 22/12 : « j'aimerais bien un petit platformer », puis « oui les neuf vies mais je veux voir à quoi tu penses ». Maquette jouable seulement : rien n'est sur le site avant son feu vert.
+Le PO, 22/12 : « j'aimerais bien un petit platformer », puis « oui les neuf vies mais je veux voir à quoi tu penses ». Après deux essais de la maquette, le même jour : « tu peux construire le jeu ». Il est sur le site : `/jeux/neuf-vies`. Ce dossier garde la maquette et les règles ; le code du jeu est décrit plus bas.
 
 - Maquette en ligne (privée) : artifact `0f0579f6-3760-4a08-93f1-cf6258a0c46f`.
 - En local : `python3 construire-modeles.py` (produit `maquette/modeles.js`, non versionné), puis servir `maquette/` (`python3 -m http.server`) et ouvrir `index.html`. `?test` arrête la boucle et expose `window.__nv`. `essai.html?graine=3` : `aller(20)` montre la partie du pilote après 20 secondes.
@@ -16,7 +16,7 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 - On pardonne : un pied jusqu'à 32 cm trop bas ou 30 cm à côté d'une prise se pose quand même.
 - Prises : balcon, tuiles, planche suspendue, corde à linge (rebond léger), store (rebond très haut), planche fragile (tombe), panier qui se balance, cheminée (la fumée porte).
 - Les voisins : une fenêtre s'allume, une figurine lance une savate. Touché, le Chat est sonné et peut tomber.
-- Les records des amis sont des guirlandes accrochées à leur hauteur. Scores d'exemple dans la maquette.
+- Les records des amis sont des guirlandes accrochées à leur hauteur. Sur le site, ce sont les vrais records du classement (et le tien) : à partir de 5 m, et jamais deux à moins de 3 m l'un de l'autre. Scores d'exemple dans la maquette.
 - Téléphone : deux flèches à gauche, saut à droite (le pouce glisse d'une flèche à l'autre). Ordinateur : flèches et Espace.
 
 ## Lisibilité (retours du PO sur la rue de La course du rat)
@@ -30,7 +30,19 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 ## Retours du PO
 22/12, premier essai : « c'est super », mais « 9 vies c'est beaucoup trop », « des fois je saute sur des murs invisibles », « l'impression de traverser le sol surtout sur les sortes de tuiles », « le système de saut d'un mur à l'autre est super dur ». Les quatre points sont repris ci-dessus.
 
-## Les fichiers
+22/12, deuxième essai : « il y a des fois où la modélisation ne se fait pas à fond, il y a la structure logique, je peux m'accrocher, grimper et sauter, mais je ne vois pas le mur ». Cause : une maison déjà passée sous l'image était rebâtie à chaque image et prenait la place de la suivante dans la file (une par image). Réglé : les murs solides d'abord, tout ce qui va se voir est bâti tout de suite, jamais ce qui est passé. `Chantier.trous()` compte les murs solides visibles et pas dessinés ; un test vérifie qu'il y en a toujours zéro.
+
+## Sur le site
+| Fichier | Rôle |
+|---|---|
+| `src/lib/neuf-vies/parcours.ts`, `jeu.ts` | Parcours et règles, sans navigateur ; mêmes parties que la maquette, au pas près |
+| `src/lib/neuf-vies/classement.ts`, `src/server/neuf-vies/`, `db/schema/neuf-vies.ts` | Classement de la plus haute montée (migration 0027) |
+| `src/components/neuf-vies/` | `NeufVies.tsx` (écrans), `moteur.ts` (boucle, commandes, haut de l'écran), `scene.ts`, `chantier.ts`, `lumieres.ts`, `sons.ts` |
+| `src/components/jeux/ville3d/` | Le moteur de nuit et la vieille ville, à réutiliser (`docs/design/modeles/LISEZMOI.md`) |
+
+Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits : l'accueil montre une image fixe.
+
+## Les fichiers de la maquette
 | Fichier | Rôle |
 |---|---|
 | `parcours.js`, `jeu.js` | Règles et parcours, sans navigateur : réutilisables sur le serveur. Le pilote de la vitrine sert aussi à vérifier que les parcours se montent. |

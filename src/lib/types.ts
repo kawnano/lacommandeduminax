@@ -63,6 +63,8 @@ export type MoiDTO = MembreDTO & {
   /** Administrateur du site (le PO) : change les phases et lance la cérémonie. */
   adminSite: boolean;
   aMotDePasse: boolean;
+  /** Réglage « Visible en ligne » (docs/design/en-ligne/README.md). */
+  visibleEnLigne: boolean;
   /** `nom` : l'appareil (« iPhone ») ; `creeLe` : date ISO de l'ajout. */
   passkeys: { id: string; nom: string; creeLe: string }[];
   /** Dernier lien de réinitialisation utilisé sur ce compte, et qui l'avait créé (à montrer au membre). */

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { creerManette, creerSuivi, emballer, type ImageMatch } from "@/lib/lucarne/duel";
 import { compter, COMPTEURS_VIDES, enFetes, estDebloque, estVisible, joursDeFetes, lireCompteurs, nouveaux, plusProche } from "@/lib/lucarne/objectifs";
-import { creerIA, creerMatch, FIGURINES, IDS_A_GAGNER, IDS_DE_BASE, IDS_FIGURINES, PAS, pas, TERRAIN, type IdFigurine, type Match } from "@/lib/lucarne/regles";
+import { ARRET, creerIA, creerMatch, FIGURINES, IDS_A_GAGNER, IDS_DE_BASE, IDS_FIGURINES, PAS, pas, TERRAIN, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, niveauDuTour, pointsMax, pointsVictoire, tourPlausible } from "@/lib/lucarne/tournoi";
 
 /** Un hasard rejouable : les ordinateurs tirent au sort leurs gestes, et un match peut sinon durer plus que `max` (but en or). */
@@ -150,6 +150,32 @@ describe("le match", () => {
     m = lancer("dore", "controleur");
     expect(m.joueurs[1].amende).toBeGreaterThan(1.9);
     expect(m.evenements.find((e) => e.type === "copie")).toMatchObject({ id: "controleur" });
+  });
+
+  it("un ballon arrêté sur la ligne de but finit au fond, l'ordinateur planté devant", () => {
+    // Position relevée sur des matchs entre ordinateurs qui ne finissaient jamais : ballon à 18,3 (terrain de 18), défenseur à 17,45.
+    for (const x of [18.1, 18.2, 18.31]) {
+      const m = creerMatch("troll", "livreur");
+      m.etat = "jeu";
+      m.joueurs[0].x = 7;
+      m.joueurs[1].x = 17.45;
+      Object.assign(m.ballons[0], { x, y: m.ballons[0].r, vx: 0, vy: 0, dernier: 0 });
+      for (let t = 0; t < 3 && m.etat === "jeu"; t += PAS) pas(m, PAS);
+      expect(m.joueurs[0].buts, `ballon à ${x}`).toBe(1);
+    }
+  });
+
+  it("un ballon arrêté au sol repart en l'air au bout de quelques secondes", () => {
+    const m = creerMatch("nain", "ours");
+    m.etat = "jeu";
+    m.joueurs[0].x = 3;
+    m.joueurs[1].x = 15;
+    const b = m.ballons[0];
+    Object.assign(b, { x: 9, y: b.r, vx: 0, vy: 0 });
+    for (let t = 0; t < ARRET - 0.2; t += PAS) pas(m, PAS);
+    expect(b.y).toBeCloseTo(b.r, 2);
+    for (let t = 0; t < 0.5; t += PAS) pas(m, PAS);
+    expect(b.y).toBeGreaterThan(b.r + 0.5);
   });
 
   it("un but de la tête compte pour l'objectif du Rat", () => {

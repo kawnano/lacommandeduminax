@@ -10,6 +10,7 @@ import { Icone } from "@/components/ui/Icone";
 import { rechargerVers } from "@/components/rechargerVers";
 import { Pastille } from "./Pastille";
 import { Retour, type Message } from "./Retour";
+import { VisibleEnLigne } from "./VisibleEnLigne";
 
 const FeuilleConnexion = dynamic(() => import("./FeuilleConnexion"), { ssr: false });
 
@@ -33,6 +34,7 @@ export function ReglagesCompte({ moi, admin }: { moi: MoiDTO; admin: boolean }) 
           Ajoute une passkey ou un mot de passe pour pouvoir revenir.
         </p>
       )}
+      <VisibleEnLigne visible={moi.visibleEnLigne} />
       <ul className="pf-lignes">
         <li>
           <button type="button" className="ligne" onClick={() => setOuverte(true)}>

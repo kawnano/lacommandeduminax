@@ -3,7 +3,7 @@
    Chargé seulement par le profil. */
 .loge{
   --porte:#fbedc9;--rayon:#fff6c34d;--foyer:50%;--nom:clamp(1.875rem,10vw,2.875rem);--art:2.125rem;--etape:3.375rem;--place:3.25rem;--medaille:4.875rem;
-  position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 60% 55% at var(--foyer) 52%,var(--or-clair),transparent),var(--or);color:var(--or-texte)
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:radial-gradient(ellipse 60% 55% at var(--foyer) 52%,var(--or-clair),transparent),var(--or);color:var(--or-texte)
 }
 :root[data-theme=sombre] .loge{--porte:#5a4a20;--rayon:#f3d37a12}
 .loge::before{content:"";position:absolute;z-index:-1;left:var(--foyer);top:52%;width:max(150vw,150dvh);aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(var(--rayon) 0 9deg,transparent 9deg 24deg);mask-image:radial-gradient(#000 20%,transparent 60%);animation:scene-rayons 90s linear infinite}
@@ -111,6 +111,31 @@
 .loge-medaille svg{width:66%}.loge-medaille img{width:84%;height:auto}
 [data-exploit=buts]{--teinte:#b2dbc7}[data-exploit=contrats]{--teinte:#b9c4dc}[data-exploit=etage]{--teinte:#e9c0c4}
 
+/* Mes statistiques : la figurine quitte son socle et monte sur un chiffre en relief, un seul à la fois. */
+.loge[data-chiffre] .scene{--bas:max(calc(var(--h)*.09),1.625rem);--f:min(calc(var(--h)*.42),calc(90cqw/var(--n)))}
+.loge[data-chiffre] :is(.scene-socle,.scene-ami,.aura,.loge-tampon),:root[data-periode] .loge[data-chiffre] .scene::after{display:none}
+.loge[data-chiffre] .pf-figurine{--haut:calc(var(--h)*var(--taille,1));height:var(--haut);bottom:calc(var(--bas) + var(--f)*.72 - var(--haut)*var(--pied,.1))}
+.loge[data-chiffre] .pf-figurine[data-figurine=nain]{--taille:1.2;--pied:.135}
+.loge-chiffre{position:absolute;left:50%;bottom:var(--bas);translate:-50% 0;height:calc(var(--f)*.72);font:400 var(--f)/.72 Bungee,var(--police);white-space:nowrap;letter-spacing:-.02em;color:#fffaf0;pointer-events:none;
+  text-shadow:0 .012em #c98f22,0 .024em #c48a1f,0 .036em #be851c,0 .048em #b87f19,0 .06em #b17917,0 .072em #a97214,0 .084em #a06b12,0 .096em #966310,0 .108em #8b5a0e,0 .2em .12em rgb(90 58 8 / .38)}
+.loge-chiffre b{display:block;font-weight:400;transform-origin:50% 100%;animation:loge-pousse .42s cubic-bezier(.3,1.5,.5,1)}
+.loge-chiffre small{margin-left:.08em;font-size:.5em;letter-spacing:0}
+.loge-chiffre [data-unite=euro]{font:600 .62em/1 var(--police);-webkit-text-stroke:.055em #fffaf0;paint-order:stroke}
+:is(.loge-chiffre,.loge-detail) [data-unite=rang]{vertical-align:top;margin-left:.04em}
+.loge-etiquette{position:absolute;z-index:3;left:50%;bottom:calc(var(--h)*.005);translate:-50% 0;padding:5px 13px 4px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font:400 .9375rem/1.2 Bungee,var(--police);white-space:nowrap;rotate:-2deg;pointer-events:none}
+@keyframes loge-pousse{from{scale:1 .2;opacity:.2}}
+.loge-tiroir:has(.loge-sujets) header>*{white-space:nowrap}.loge-tiroir:has(.loge-sujets) header>span{font-size:.875rem}
+.loge-sujets{gap:0;justify-content:space-between}
+.loge-sujets button>span>*{width:78%;height:78%;object-fit:contain}
+.loge-detail li{display:grid;gap:6px;justify-items:center;align-content:start;min-width:0;text-align:center}
+.loge-detail .loge-case>img:not(.jouet){inset:8%;width:84%;height:84%}
+.loge-detail .loge-case>:is(.jouet,svg){width:68%;height:68%;object-fit:contain}
+.loge-detail b{font:400 1rem/1 Bungee,var(--police);white-space:nowrap}
+.loge-detail b small{margin-left:.15em;font-size:.7em}.loge-detail [data-unite=euro]{font:600 1em/1 var(--police)}
+.loge-detail li>span{font-size:.75rem;line-height:1.15;font-weight:var(--fort);color:var(--texte-doux);text-wrap:balance}
+.loge-detail [data-vide] .loge-case>*{filter:saturate(.35) opacity(.6)}.loge-detail [data-vide] b{font:var(--fort) .8125rem/1.25 var(--police)}
+.loge-vide{display:grid;justify-items:center;align-content:start;gap:14px;padding:20px 18px 10px;text-align:center;font-weight:var(--fort)}
+
 /* Mes souvenirs : les récaps en affichettes, les Tierlist en ardoises. */
 .loge-souvenirs{display:grid}
 .loge-souvenirs .tl-planche{width:100%}
@@ -154,12 +179,24 @@
   .loge-exploits{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:20px 12px 0}
   .loge-exploits li{justify-items:center;align-content:start;gap:12px;text-align:center}.loge-exploits b{font-size:.9375rem}.loge-jeu{display:none!important}
   .loge-souvenirs{grid-auto-columns:9.5rem;gap:10px;padding-top:12px}
+  .loge-tiroir:has(.loge-sujets){min-height:calc(18.75rem + var(--bas-menu))}
+  .loge-sujets{gap:0;justify-content:space-between;padding-inline:14px}.loge-sujets button{flex:1;min-width:0}
+  .loge-sujets~.loge-exploits{padding-top:18px}
+  .loge-detail{grid-auto-columns:4.875rem}
 }
 @keyframes loge-monte{from{transform:translateY(3rem);opacity:.3}}
 /* Un téléphone couché : la figurine à gauche, le reste à droite. */
 @media (max-width:68.74rem) and (max-height:33rem) and (orientation:landscape){
   .loge{flex-direction:row;--foyer:25%}.loge-estrade{height:calc(100% - var(--bas-menu))}
   .loge-identite,.loge-tiroir{flex:1.1;max-height:100%;overflow:auto}
+}
+
+/* Petit écran : le tiroir des statistiques se tasse, le chiffre garde sa place. */
+@media (max-width:68.74rem) and (max-height:46rem){
+  .loge:has(.loge-sujets){--place:2.625rem;--medaille:4.25rem}
+  .loge-tiroir:has(.loge-sujets){min-height:calc(17rem + var(--bas-menu))}
+  .loge-sujets{padding-top:2px}.loge-sujets button{gap:4px}.loge-detail{padding-top:10px;padding-bottom:0}
+  .loge-etiquette{padding:4px 11px 3px;font-size:.8125rem}
 }
 
 /* ----- Ordinateur : la figurine à gauche, une seule chose à droite ----- */
@@ -179,10 +216,14 @@
   .loge-chemin li+li::before{width:8px;left:calc(var(--etape)/2 - 4px);bottom:50%;height:calc(100% + var(--ecart))}
   .loge-exploits{gap:clamp(24px,5dvh,44px)}.loge-exploits li{grid-template-columns:var(--medaille) 1fr;gap:22px}.loge-exploits b{font-size:1.3125rem;margin-bottom:4px}
   .loge-souvenirs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .loge-tiroir:has(.loge-sujets){align-content:start;min-height:33rem}.loge-tiroir:has(.loge-sujets) h1{font-size:1.375rem}
+  .loge-sujets~.loge-exploits{gap:26px}
+  .loge-detail{gap:16px 12px}.loge-detail b{font-size:1.125rem}.loge-detail li>span{font-size:.8125rem}
+  .loge-etiquette{padding:7px 17px 5px;font-size:1.125rem}.loge-vide{padding-top:56px}
 }
 @keyframes loge-ouvre{from{transform:translateX(1.25rem);opacity:.2}}
 @media (min-width:68.75rem) and (max-width:77.49rem){.loge-portes button{font-size:.9375rem}.loge-tiroir{padding:18px 18px 22px}.loge-crayon{width:26px;height:26px}.loge-casier:not([data-large]) .loge-bout>b{font-size:.6875rem}}
 
 @media (prefers-reduced-motion:reduce){
-  .loge::before,.loge-tiroir,.pf-anim.saute .pf-corps,.pf-anim.saute .pf-ombre,.pf-anim.arrive .pf-corps{animation:none}
+  .loge::before,.loge-tiroir,.loge-chiffre b,.pf-anim.saute .pf-corps,.pf-anim.saute .pf-ombre,.pf-anim.arrive .pf-corps{animation:none}
 }

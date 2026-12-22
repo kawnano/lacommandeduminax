@@ -169,9 +169,9 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu:not([data-partie])");
-  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Plus ou moins", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
+  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Plus ou moins", "Les neuf vies", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
     await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
-  await expect(cartes).toHaveCount(11);
+  await expect(cartes).toHaveCount(12);
   await expect(rangee.getByRole("heading")).toHaveCount(0);
   await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
   await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-joueurs")).toHaveText("2 à 12");

@@ -12,6 +12,8 @@
 .feuille-reglages header{margin-bottom:var(--e3)}
 .partie-reglages h3{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);margin-bottom:var(--e1)}
 .partie-reglages+.partie-reglages{margin-top:var(--e5)}
+/* « Visible en ligne », dans la partie Compte et dans la liste de qui se cache. */
+.visible-en-ligne{margin-bottom:var(--e3)}.visible-en-ligne .bascule{font-weight:var(--fort)}
 .feuille-reglages[open]{animation:reglages-monte var(--pose) var(--courbe)}
 @keyframes reglages-monte{from{transform:translateY(100%)}}
 @media (min-width:48rem){

@@ -143,5 +143,5 @@ test("sans compte : un défi à faire, l'XP de côté, puis reprise en créant s
   const pseudo = await creerCompte(page, "garde");
   const [{ xp: recu }] = await sql`select p.xp from progression p join compte c on c.id = p.compte_id where c.identifiant = ${pseudo}`;
   expect(recu).toBe(xp);
-  expect(await sql`select 1 from partie_joueur j join compte c on c.id = j.compte_id where c.identifiant = ${pseudo}`).toHaveLength(4);
+  expect(await sql`select 1 from partie_joueur j join compte c on c.id = j.compte_id where c.identifiant = ${pseudo}`).toHaveLength(5);
 });

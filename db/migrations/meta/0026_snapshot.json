@@ -1,5 +1,5 @@
 {
-  "id": "5ec7f1e9-c4aa-4d11-ab31-2b4b782d3f42",
+  "id": "e7e83589-4f01-4a0f-897c-f20d1ab13c15",
   "prevId": "bd0887d4-f795-418a-85e2-384d71b01b31",
   "version": "7",
   "dialect": "postgresql",
@@ -1472,6 +1472,19 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "visible_en_ligne": {
+          "name": "visible_en_ligne",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "vu_le": {
+          "name": "vu_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "cree_le": {
           "name": "cree_le",
@@ -3605,85 +3618,6 @@
         "score_plus_positif": {
           "name": "score_plus_positif",
           "value": "\"score_plus\".\"kilos\" >= 0 and \"score_plus\".\"bonnes\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.score_neuf_vies": {
-      "name": "score_neuf_vies",
-      "schema": "",
-      "columns": {
-        "compte_id": {
-          "name": "compte_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "hauteur": {
-          "name": "hauteur",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sardines": {
-          "name": "sardines",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "duree": {
-          "name": "duree",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fait_le": {
-          "name": "fait_le",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "score_neuf_vies_hauteur": {
-          "name": "score_neuf_vies_hauteur",
-          "columns": [
-            {
-              "expression": "hauteur",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "score_neuf_vies_compte_id_compte_id_fk": {
-          "name": "score_neuf_vies_compte_id_compte_id_fk",
-          "tableFrom": "score_neuf_vies",
-          "tableTo": "compte",
-          "columnsFrom": [
-            "compte_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "score_neuf_vies_positif": {
-          "name": "score_neuf_vies_positif",
-          "value": "\"score_neuf_vies\".\"hauteur\" >= 0 and \"score_neuf_vies\".\"sardines\" >= 0 and \"score_neuf_vies\".\"duree\" >= 0"
         }
       },
       "isRLSEnabled": false

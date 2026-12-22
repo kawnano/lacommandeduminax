@@ -1,10 +1,10 @@
 /**
  * Temps passé sur le site : règles partagées par la page (src/components/site/TempsPasse.tsx)
- * et le serveur (src/server/activite/). Rien n'est montré pour l'instant.
+ * et le serveur (src/server/activite/) ; montré à chacun dans son profil (src/lib/statistiques.ts).
  */
 
 /** Les parties du site comptées à part. */
-export const ZONES = ["accueil", "jungles", "tierlist", "contrat", "jeux", "profil", "recap", "ceremonie", "historique", "admin", "compte", "autre"] as const;
+export const ZONES = ["accueil", "jungles", "tierlist", "contrat", "jeux", "bazar", "profil", "recap", "ceremonie", "historique", "admin", "compte", "autre"] as const;
 export type Zone = (typeof ZONES)[number];
 
 const PAR_DOSSIER: Record<string, Zone> = {
@@ -14,6 +14,7 @@ const PAR_DOSSIER: Record<string, Zone> = {
   contrat: "contrat",
   jeux: "jeux",
   jouer: "jeux",
+  bazar: "bazar",
   profil: "profil",
   recap: "recap",
   ceremonie: "ceremonie",
