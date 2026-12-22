@@ -601,7 +601,6 @@ export function creerScene(toile: HTMLCanvasElement) {
     /** La place où il va. */
     but: (id: IdBal): Readonly<Place> | null => gens.get(id)?.but ?? null,
     presente: (id: IdBal) => modeles.has(id),
-    chargees: () => modeles.size,
     nuit: (v: number) => void (S.nuitVers = v),
     projo: (p: Partial<typeof S.projoVers>) => void Object.assign(S.projoVers, { vite: 7, ...p }),
     /** Le projecteur part d'ici, sans glisser depuis sa dernière place. */
