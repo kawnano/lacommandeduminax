@@ -265,3 +265,10 @@
   .bl-d-reflechit,.bl-d-temps>*,.bl-d-secret{opacity:0}
   .bl-plein *,.bl-plein *::before,.bl-plein *::after{animation:none!important;transition:none!important}
 }
+
+/* Grand écran (docs/design/grands-ecrans/) : le cadran grandit, les mots restent juste dessous et les boutons à portée. */
+@media (min-width:100rem) and (min-height:50rem){
+  .bl-partie{max-width:96rem;max-height:60rem;align-self:center;grid-template-columns:18rem minmax(0,1fr) 18rem}
+  .bl-partie .bl-bas,.bl-partie .bl-indice{max-width:40rem}
+  .bl-partie .bl-bouts p{font-size:1.75rem}
+}

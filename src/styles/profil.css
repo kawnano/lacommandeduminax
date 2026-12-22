@@ -227,3 +227,10 @@
 @media (prefers-reduced-motion:reduce){
   .loge::before,.loge-tiroir,.loge-chiffre b,.pf-anim.saute .pf-corps,.pf-anim.saute .pf-ombre,.pf-anim.arrive .pf-corps{animation:none}
 }
+
+/* ----- Grand écran (la règle : grands-ecrans.css) : la loge prend la hauteur et se centre ----- */
+@media (min-width:100rem) and (min-height:50rem){
+  main:has(>.loge:not([style*="display: none"])){align-content:center!important}
+  .page:has(.loge:not([style*="display: none"]):not([style*="display: none"] *)){max-width:104rem}
+  .loge{max-height:62rem}
+}

@@ -20,5 +20,7 @@
 @import "../styles/bouton-inutile.css" layer(components);
 /* Téléphone couché et téléphones courts, après les écrans qu’ils resserrent. */
 @import "../styles/petits-ecrans.css" layer(components);
+/* Les grands écrans : montrer plus, sans tout grossir. */
+@import "../styles/grands-ecrans.css" layer(components);
 /* Le décor de saison (Noël, Nouvel An…), après le reste : il ajuste quelques couleurs. */
 @import "../styles/periodes.css" layer(components);

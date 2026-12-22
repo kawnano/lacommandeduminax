@@ -347,3 +347,16 @@
 .de-d-temps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--velours);color:var(--laiton-clair);font:800 .875rem/1 var(--de-chiffres)}
 @keyframes de-d-vote{from{scale:.3;opacity:0}}
 @media (prefers-reduced-motion:reduce){.de-d *{animation:none!important}}
+
+/* Grand écran (docs/design/grands-ecrans/) : l'immeuble et la question se tiennent au milieu, la question se lit de loin. */
+@media (min-width:100rem) and (min-height:50rem){
+  .de.j-salon-avec-demo{padding-block:max(2rem,(100dvh - 56rem)/2)}
+  .de-partie{max-width:84rem;max-height:58rem;align-self:center;grid-template-columns:18rem minmax(0,1fr);column-gap:3rem}
+  .de-zone{gap:1.25rem}
+  .de-question{padding:1.75rem 2rem}
+  .de-enonce{font-size:2rem}
+  .de-choix{gap:1.25rem}
+  .de-choix :is(button,.de-d-choix){min-height:7.5rem;padding:.75rem 1.25rem;font-size:1.5rem}
+  .de-t{width:4.5rem}
+  .de-nom{max-width:7rem}
+}
