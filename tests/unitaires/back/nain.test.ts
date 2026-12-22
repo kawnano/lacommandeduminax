@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pointsReponse, vainqueur, type VueNain } from "@/lib/nain";
 import * as balance from "@/server/salons/moteur";
 import * as m from "@/server/salons/nain/moteur";
-import * as presence from "@/server/salons/nain/presence";
+import * as presence from "@/server/presence/memoire";
 import { QUESTIONS_NAIN } from "@/server/salons/nain/questions";
 import type { QuestionNain } from "@/server/salons/nain/questions";
 
@@ -180,8 +180,8 @@ describe("présence", () => {
   afterEach(() => presence._oublierTout());
   it("liste ceux vus depuis moins d'une minute, sauf soi", () => {
     const t = 1_000_000;
-    presence.signaler({ id: "a", nom: "A", figurine: "nain" }, t);
-    presence.signaler({ id: "b", nom: "B", figurine: "chat" }, t + 30_000);
+    presence.signaler({ id: "a", nom: "A", figurine: "nain", jeu: null }, t);
+    presence.signaler({ id: "b", nom: "B", figurine: "chat", jeu: null }, t + 30_000);
     expect(presence.enLigne("a", t + 40_000).map((x) => x.id)).toEqual(["b"]);
     expect(presence.enLigne("c", t + 70_000).map((x) => x.id)).toEqual(["b"]);
     expect(presence.membreEnLigne("a", t + 70_000)).toBeNull();

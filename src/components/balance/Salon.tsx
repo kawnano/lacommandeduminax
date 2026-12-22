@@ -21,7 +21,7 @@ import {
 } from "@/lib/balance";
 import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
 import { FeuilleAide } from "@/components/jeux/aide";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
@@ -269,6 +269,7 @@ function ReglagesBalance({ vue, agir, hote, onCartes }: { vue: VueSalon; agir: (
           </button>
         </div>
       </div>
+      <SurAccueil code={vue.code} hote={hote} className="bl-reglage" />
     </div>
   );
 }
