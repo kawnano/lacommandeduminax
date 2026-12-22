@@ -6,7 +6,7 @@ import { Nom, teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, SurAccueil, type JoueurSalon } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -14,7 +14,9 @@ import { useAmbiance } from "@/components/son/useAmbiance";
 import { Coin, envoyerNain, nombre, type Agir } from "./commun";
 import { ligne } from "./lignes";
 import { DemoNain } from "./DemoNain";
-import { Nain } from "./Nain";
+import { AideNain } from "./EntreeNain";
+import { Galerie } from "./Galerie";
+import { useMine } from "./mine/useMine";
 import { PartieNain } from "./PartieNain";
 import { useSonsNain } from "./sons";
 
@@ -23,6 +25,7 @@ type Compte = { nom: string; figurine: string } | null;
 /**
  * Un duel du nain (docs/design/nain-5-questions/README.md). Même principe que La balance : on rejoint, puis tout arrive
  * par le flux du serveur (SSE). Plein écran, jamais de défilement ; le haut et le bas aux mêmes places sur chaque écran.
+ * Du salon à la fin, on est dans la mine : une galerie par écran (mine/).
  */
 export function SalonNain({ code, compte, present }: { code: string; compte: Compte; present: boolean; noms: Record<string, string> }) {
   const [rejoint, setRejoint] = useState(present);
@@ -30,8 +33,10 @@ export function SalonNain({ code, compte, present }: { code: string; compte: Com
   const [ferme, setFerme] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
+  const hote = useRef<HTMLDivElement>(null);
   useSonsNain(vue);
   useAmbiance("nain");
+  useMine(hote, ferme ? null : vue, decalage);
 
   useEffect(() => {
     if (rejoint || !compte || ferme) return;
@@ -73,7 +78,7 @@ export function SalonNain({ code, compte, present }: { code: string; compte: Com
   else ecran = <PartieNain vue={vue} agir={agir} decalage={decalage} />;
 
   return (
-    <div className="bl-plein nn">
+    <div className="bl-plein nn" ref={hote}>
       {ecran}
       {erreur && (
         <div className="bl-erreur" role="alert">
@@ -124,10 +129,8 @@ function Lobby({ vue, agir }: { vue: VueNain; agir: Agir }) {
   const hote = !!moi?.hote;
   const prets = vue.joueurs.filter((j) => j.enLigne).length >= 2;
   const [reglages, setReglages] = useState(false);
+  const [aide, setAide] = useState(false);
   const r = vue.reglages;
-  // L'invité qui n'est pas encore là garde sa place, grisée.
-  const joueurs: JoueurSalon[] = [...vue.joueurs];
-  if (!autre && vue.invite) joueurs.push({ id: "invite", nom: vue.invite.nom, figurine: vue.invite.figurine, enLigne: false });
   const texte = autre ? ligne("arrive", vue.code, autre.nom) : vue.invite ? ligne("invite", vue.code, vue.invite.nom) : ligne("salon", vue.code);
 
   return (
@@ -135,8 +138,14 @@ function Lobby({ vue, agir }: { vue: VueNain; agir: Agir }) {
       jeu="Le nain et les 5 questions"
       etiquette="Salon"
       className="nn-salon"
-      coin={<Coin agir={agir} />}
-      demo={<DemoNain />}
+      coin={
+        <span className="bl-coin">
+          <button type="button" className="bl-rond nn-aide" aria-label="Comment jouer" onClick={() => setAide(true)}>
+            ?
+          </button>
+          <Coin agir={agir} />
+        </span>
+      }
       bas={
         <LancerOuAttendre
           hote={hote}
@@ -148,13 +157,15 @@ function Lobby({ vue, agir }: { vue: VueNain; agir: Agir }) {
       }
     >
       <CodeSalon code={vue.code} jeu="Le nain et les 5 questions" />
-      <Places joueurs={joueurs} max={2} moi={vue.moi} />
-      <Nain texte={texte} humeur={autre ? "saute" : "parle"} cle={texte} />
+      <Galerie vue={vue} texte={texte} humeur={autre ? "content" : "parle"} cle={texte} />
       <LigneReglages onOuvrir={() => setReglages(true)}>
         <span>
           {r.temps} s · Dernière {r.double ? "double" : "normale"}
         </span>
       </LigneReglages>
+      <FeuilleAide ouverte={aide} surFermer={() => setAide(false)}>
+        <AideNain />
+      </FeuilleAide>
       <FeuilleAide ouverte={reglages} surFermer={() => setReglages(false)} titre="Réglages" className="nn-feuille-reglages">
         <div className="nn-reglages">
           <div className="nn-reglage">
@@ -225,25 +236,21 @@ function Fin({ vue, agir }: { vue: VueNain; agir: Agir }) {
       }
     >
       <Bilan tampon={verdict} ferme={verdict === "Perdu"} />
-      <Nain texte={texte} humeur={gagnant === vue.moi ? "tourne" : gagnant === null ? "parle" : "boude"} cle={`fin-${vue.code}-${verdict}`} />
-      <div className="nn-podium">
-        {[moi, autre].map(
-          (j, i) =>
-            j && (
-              <div key={j.id} className="nn-bloc" data-moi={i === 0 ? "" : undefined} data-gagne={gagnant === j.id ? "" : undefined}>
-                <span className="nn-vainqueur" aria-hidden={gagnant !== j.id}>
-                  Vainqueur
-                </span>
-                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
-                <Nom className="nn-bloc-nom" couleur={j.couleur}>
-                  {i === 0 ? "Toi" : j.nom}
-                </Nom>
-                <b className="nn-bloc-score">{nombre(j.score)}</b>
+      <Galerie vue={vue} texte={texte} humeur={gagnant === vue.moi ? "content" : gagnant === null ? "parle" : "boude"} cle={`fin-${vue.code}-${verdict}`} />
+      <ol className="nn-podium" aria-label="Résultat">
+        {[...vue.joueurs]
+          .sort((a, b) => b.score - a.score)
+          .map((j) => (
+            <li key={j.id} data-gagne={gagnant === j.id || gagnant === null ? "" : undefined}>
+              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+              <span>
+                <Nom couleur={j.couleur}>{j.id === vue.moi ? "Toi" : j.nom}</Nom>
                 <small>{stat(j)}</small>
-              </div>
-            ),
-        )}
-      </div>
+              </span>
+              <b>{nombre(j.score)}</b>
+            </li>
+          ))}
+      </ol>
     </CadreSalon>
   );
 }

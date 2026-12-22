@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * Le nain et les 5 questions (docs/design/nain-5-questions/README.md) : un duel en direct entre deux appareils.

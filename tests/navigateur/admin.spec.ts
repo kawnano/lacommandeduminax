@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, seConnecter, ouvrirReglages } from "./aide";
+import { expect } from "@playwright/test";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, seConnecter, ouvrirReglages, test } from "./aide";
 
 // L'admin (le PO) : réservé à l'administrateur, étapes et dates de l'édition, participation,
 // retrait d'une proposition hors sujet, comptes (lien de récupération, organisateur, désactivation).

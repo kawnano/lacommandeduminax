@@ -3,8 +3,9 @@
  * masque qui tombe), la caméra et la bulle. Il ne connaît ni React ni les règles : la page lui donne la vue du serveur, et à chaque
  * étape il remet tout le monde en place avant de jouer la suite. Une animation manquée (onglet caché, réseau coupé) ne décale rien.
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { creerFinesse } from "@/components/jeux/finesse";
+import { rythme3d } from "@/components/site/rythme3d";
 import { ENCORE, IDS, melanger, type IdBal, type Remarque } from "@/lib/bal-masque/regles";
 import { DUREES, type PartieBalVue, type VueBal } from "@/lib/bal-masque/salon";
 import { sigles, teinteJoueur } from "@/lib/joueurs";
@@ -81,7 +82,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       liste.map((id) => {
         let p = demandees.get(id);
         if (!p) {
-          p = sc.charger(id, [adresseCorps(id)], arret.signal);
+          p = sc.charger(id, [adresseVisage(id)], arret.signal);
           demandees.set(id, p);
           p.then(
             // Arrivée en retard : elle entre par le côté et rejoint sa place.
@@ -409,12 +410,13 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   let fixee = "";
   const enMouvement = () => mode === "partie" || anime;
   const finesse = creerFinesse();
+  const rythme = rythme3d();
   const lent = () => sc.logiciel || finesse.traine(60);
   /** Sans carte graphique, les menus sont une seule image, refaite quand quelque chose change : les boutons répondent tout de suite. */
   function fixe() {
     // La hauteur des réglages compte aussi : c'est elle qui dit où cadrer la figurine.
     const reglages = Math.round(o.racine.querySelector("[data-bas]")?.getBoundingClientRect().top ?? 0);
-    const suite = [mode, etapes, joueurs.map((j) => j.id + j.couleur).join(""), o.racine.clientWidth, o.racine.clientHeight, reglages, sc.S.finesse, sc.chargees()].join();
+    const suite = [mode, etapes, joueurs.map((j) => j.id + j.couleur).join(""), o.racine.clientWidth, o.racine.clientHeight, reglages, sc.S.finesse, ids.filter(sc.presente).join()].join();
     if (suite === fixee) return;
     fixee = suite;
     sc.arranger();
@@ -424,10 +426,12 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
     const vif = enMouvement();
+    rythme.image(ms);
     if (sc.logiciel) {
       sc.S.reflet = !vif;
       sc.S.finesse = vif ? 0.5 : 1;
-      if (vif && ms - avant < 120) return;
+      // Une image, puis au moins quatre fois ce qu'elle a coûté : les boutons et le salon gardent la main.
+      if (vif && (ms - avant < 120 || !rythme.respirer(ms))) return;
     }
     const ecoule = Math.min(1, (ms - (avant || ms)) / 1000);
     avant = ms;
@@ -435,6 +439,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     if (!vif && lent()) return fixe();
     fixee = "";
     pas(ecoule);
+    rythme.dessine(ms);
     if (sc.logiciel) return;
     if (finesse.mesurer(ecoule * 1000)) sc.S.finesse = finesse.valeur();
     // Plus rien à gagner sur la finesse, et toujours lent : le parquet perd son reflet.
@@ -549,6 +554,8 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       if (arret.signal.aborted) return;
       pret = true;
       o.surPret();
+      // Sans carte graphique, chaque figurine préparée fige la page : seulement celles qu'on montre.
+      if (sc.logiciel) return;
       // Les autres un peu après : la page s'affiche vite même en 4G lente.
       const t = setTimeout(() => void besoin(IDS).catch(() => {}), 1200);
       arret.signal.addEventListener("abort", () => clearTimeout(t));

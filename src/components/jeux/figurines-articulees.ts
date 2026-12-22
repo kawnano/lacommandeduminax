@@ -230,9 +230,9 @@ function os(sq: Squelette, m: Mouvement, sortie: Float32Array) {
 const ECHELLE_CUISSON = 1.125,
   CENTRE_CUISSON = 1.2778;
 const SOMMET = `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;layout(location=6)in vec3 lien;
+layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in vec2 l2;layout(location=6)in vec3 lien;
 uniform mat4 B[${NB_OS}];uniform float echelle,portee,pied,taille,lacet,roulis,angle,F,HZ,LW,LH,camH,camD;uniform vec3 pos,L[9];uniform vec2 dec;
-out vec3 N,D,W;out vec4 C;out float V;
+out vec3 N,D,W;out vec4 C;out float V,J;
 void main(){
  vec3 o=vec3(n,1.-abs(n.x)-abs(n.y));if(o.z<0.)o.xy=(1.-abs(o.yx))*vec2(o.x<0.?-1.:1.,o.y<0.?-1.:1.);o=normalize(o);
  vec3 g=p*echelle/${ECHELLE_CUISSON}+vec3(0,${CENTRE_CUISSON},0);
@@ -241,7 +241,7 @@ void main(){
  float sa=sin(angle),ka=cos(angle);mat3 r=mat3(ka,0,-sa,0,1,0,sa,0,ka);
  W=r*((q-vec3(0,${CENTRE_CUISSON},0))*${ECHELLE_CUISSON});N=r*on;
  C=vec4(c.rgb*c.rgb,c.a*2.);
- float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2);D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
+ float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2.x);J=l2.y;D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
  // vue de dos : la figurine regarde vers le fond de la rue
  vec3 l=vec3(-q.x,q.y-pied,q.z);
  float sr=sin(roulis),kr=cos(roulis);l.xy=vec2(l.x*kr-l.y*sr,l.x*sr+l.y*kr);
@@ -307,7 +307,7 @@ export function creerFigurinesArticulees(gl: WebGL2RenderingContext): FigurinesA
     champ(1, 2, gl.BYTE, true, 12, 0);
     champ(3, 4, gl.BYTE, true, 12, 2);
     champ(4, 4, gl.BYTE, true, 12, 6);
-    champ(5, 1, gl.BYTE, true, 12, 10);
+    champ(5, 2, gl.BYTE, true, 12, 10);
     tampon(m.couleurs);
     champ(2, 4, gl.UNSIGNED_BYTE, true, 4, 0);
     tampon(liens);

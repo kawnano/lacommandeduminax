@@ -237,11 +237,27 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(carte).toBeVisible();
   await expect(carte.getByText("Terminée")).toBeVisible();
   await expect(carte.locator(".nom-edition-tampon")).toHaveCount(0);
+  // L'année reste sous le titre, pas au milieu de la carte.
+  const [titre, annee] = [(await carte.locator(".affiche-nom").boundingBox())!, (await carte.locator(".affiche-annee").boundingBox())!];
+  expect(annee.y - (titre.y + titre.height)).toBeLessThan(40);
   await expect(carte.getByRole("link", { name: "Le récap" })).toHaveAttribute("href", /^\/recap\/bande\//);
   await sansDefilementHorizontal(page);
   await carte.getByRole("link", { name: "Les gagnants" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /The Jungles 2025/ })).toBeVisible();
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
+});
+
+test("sans compte, sur ordinateur : l'affiche des Jungles, seule sur la page, garde la forme de la scène", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/jungles");
+    const cadre = page.locator(".editions .affiche");
+    await expect(cadre).toBeVisible();
+    const affiche = (await cadre.boundingBox())!;
+    // Trop large, la scène ne montre plus que le haut du rideau : les figurines sortent du cadre.
+    expect(affiche.width / affiche.height, `${width} x ${height}`).toBeLessThan(1.1);
+    await sansDefilementHorizontal(page);
+  }
 });
 
 test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes les affiches", async ({ page }) => {

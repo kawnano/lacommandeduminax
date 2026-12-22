@@ -209,6 +209,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 
 @keyframes lf-pop{from{opacity:0;transform:scale(.6)}}
 @keyframes lf-tampon{from{opacity:0;transform:scale(1.7)}}
+@keyframes lf-frappe{from{opacity:0;transform:scale(1.35)}}
 @keyframes lf-retourne{from{transform:rotateX(90deg)}}
 @keyframes lf-monte{from{opacity:0;transform:translateY(1.5rem)}}
 @keyframes lf-parait{from{opacity:0}}
@@ -231,7 +232,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 /* Pendant la descente, plus rien devant le train ; le résultat s'affiche à la boucle. */
 .lf[data-relief] .lf-partie:is([data-moment=descente],[data-moment=verdict]) .lf-carte{visibility:hidden}
 .lf[data-relief] .lf-partie[data-moment=descente] .bl-bas{visibility:hidden}
-.lf-annonce{grid-area:milieu;align-self:end;text-align:center;font:400 clamp(2.9rem,13vw,5.75rem)/.92 Bungee,var(--police);color:var(--papier-lf);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(70 20 50 / .6);animation:lf-tampon .35s var(--courbe) both}
+.lf-annonce{grid-area:milieu;align-self:end;justify-self:center;text-align:center;font:400 clamp(2.9rem,13vw,5.75rem)/.92 Bungee,var(--police);color:var(--papier-lf);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(70 20 50 / .6);animation:lf-frappe .35s var(--courbe) both}
 
 /* Sans descente (mouvements réduits), le train reste à quai : le résultat prend la place de la carte. */
 .lf-annonce[data-quai]{grid-area:carte;align-self:center;font-size:clamp(2.2rem,10vw,3.5rem)}

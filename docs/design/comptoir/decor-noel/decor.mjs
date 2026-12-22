@@ -7,7 +7,7 @@ import sharp from "sharp";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { habillerAvec } from "../figurines/noel.mjs";
+import { debruiter } from "../figurines/debruiter.mjs";
 
 const ici = import.meta.dirname;
 const racine = path.resolve(ici, "../../../..");
@@ -18,13 +18,11 @@ const OBJETS = {
   sapin: { angle: 0.3, hauteur: 360, vue: [0.55, 7.5, 1.22], zoom: 2.45 },
   cadeaux: { angle: 0.35, hauteur: 200, vue: [0.55, 7.5, 0.55], zoom: 4.6 },
   bonhomme: { angle: 0.3, hauteur: 300 },
-  "pere-noel": { angle: 0.45, hauteur: 320, bonnet: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1 } },
+  "pere-noel": { angle: 0.45, hauteur: 320, figurine: true },
 };
 
-const source = (id) => {
-  const src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8");
-  return OBJETS[id].bonnet ? habillerAvec(src, OBJETS[id].bonnet, id) : src;
-};
+// Le Père Noël est la figurine du jeu La lucarne, son bonnet compris : un seul modèle pour les deux.
+const source = (id) => fs.readFileSync(path.join(ici, OBJETS[id].figurine ? "../figurines" : ".", id + ".glsl"), "utf8");
 
 const [, , ordre, ...reste] = process.argv;
 const apercu = ordre === "apercu";
@@ -52,7 +50,7 @@ if (apercu) {
   fs.mkdirSync(sortie, { recursive: true });
   for (const id of liste) {
     const t = Date.now();
-    const png = await rendre(id, { w: 600, h: 800, n: Number(process.env.PASSES ?? 192), angle: OBJETS[id].angle });
+    const png = await debruiter(await rendre(id, { w: 600, h: 800, n: Number(process.env.PASSES ?? 128), angle: OBJETS[id].angle }));
     const f = path.join(sortie, `${id}.webp`);
     await sharp(png).trim({ threshold: 1 }).resize({ height: OBJETS[id].hauteur, kernel: "lanczos3" }).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(f);
     console.log(id, Math.round(fs.statSync(f).size / 1024), "Ko,", Math.round((Date.now() - t) / 1000), "s");

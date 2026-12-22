@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * La lucarne (docs/design/lucarne/README.md) : foot à grosses têtes en plein écran, solo sans compte ou avec,

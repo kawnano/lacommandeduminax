@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * Le bal masqué (docs/design/bal-masque/README.md) : un mot chacun, l'intrus n'a pas le même. Deux tours d'indices, puis on vote

@@ -1,7 +1,25 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+
+/**
+ * Le `test` des fichiers qui ouvrent d'autres appareils (`browser.newContext`, `nouvelAppareil`, `pageAdmin`). Playwright ne ferme
+ * pas ces appareils à la fin du test : restés ouverts, leurs pages (jeux en 3D, salons en direct) continuaient de tourner pendant
+ * tous les tests suivants du même navigateur. Le Safari des tests, un seul navigateur pour toute la suite, finissait saturé :
+ * échecs au premier essai, puis réussite à la relance, sur un navigateur neuf (22/12). Chaque appareil ouvert pendant un test est
+ * maintenant fermé à sa fin.
+ */
+export const test = base.extend<{ fermerLesAppareils: void }>({
+  fermerLesAppareils: [
+    async ({ browser }, use) => {
+      const avant = new Set(browser.contexts());
+      await use();
+      await Promise.all(browser.contexts().filter((c) => !avant.has(c)).map((c) => c.close()));
+    },
+    { auto: true },
+  ],
+});
 
 /** Une adresse au hasard, comme un appareil différent derrière Caddy : la limite d'inscriptions par adresse reste active sans que les tests se gênent. */
 export function adresseAuHasard(): string {
@@ -56,9 +74,14 @@ export async function ouvrirReglages(page: Page) {
   return feuille;
 }
 
-/** Un nouvel appareil (sans session), avec sa propre adresse. */
-export async function nouvelAppareil(browser: Browser): Promise<{ contexte: BrowserContext; page: Page }> {
+/**
+ * Un nouvel appareil (sans session), avec sa propre adresse. `aPlat` : le jeu y est déjà noté trop lent en 3D et se joue à plat
+ * (src/components/jeux/plein-jour/toile.ts). Safari ne dit pas qu'il n'a pas de carte graphique : sans cela, il jouerait en 3D
+ * un test écrit pour la partie à plat. La 3D a ses propres tests (`?balance3d`, `?file3d`).
+ */
+export async function nouvelAppareil(browser: Browser, { aPlat }: { aPlat?: "balance" | "file" } = {}): Promise<{ contexte: BrowserContext; page: Page }> {
   const contexte = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  if (aPlat) await contexte.addInitScript((jeu) => sessionStorage.setItem(`${jeu}:a-plat`, "1"), aPlat);
   return { contexte, page: await contexte.newPage() };
 }
 
@@ -113,6 +136,8 @@ export async function lancerEtape(page: Page, bouton: string, suivant?: string) 
     await expect(confirmer).toBeVisible({ timeout: 1000 });
   }).toPass();
   await confirmer.click();
+  // La feuille se ferme quand le serveur a changé d'étape : sans cette attente, la page ouverte juste après peut montrer l'étape d'avant.
+  await expect(confirmer).toBeHidden();
   if (suivant) await expect(page.getByRole("button", { name: suivant })).toBeVisible();
 }
 
@@ -176,6 +201,26 @@ export const estActionServeur = (r: { method(): string; headers(): Record<string
 /** Attend la fin des animations en cours (glissement d'un écran à l'autre) avant de mesurer. */
 export async function animationsFinies(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+}
+
+/**
+ * De combien l'écran d'un jeu dépasse en hauteur, maintenant et à la première image de chaque animation d'arrivée :
+ * une annonce agrandie dépasse un instant, que seul un navigateur lent laisse voir (Safari, 22/12/2026).
+ */
+export async function debordementDuJeu(page: Page, ecran = ".bl-plein"): Promise<number> {
+  return page.locator(ecran).filter({ visible: true }).evaluate((e) => {
+    const mesure = () => e.scrollHeight - e.clientHeight;
+    let debord = mesure();
+    for (const a of document.getAnimations()) {
+      const cible = (a.effect as KeyframeEffect | null)?.target;
+      if (!cible || !e.contains(cible) || a.effect?.getTiming().iterations === Infinity) continue;
+      const instant = a.currentTime;
+      a.currentTime = 0;
+      debord = Math.max(debord, mesure());
+      a.currentTime = instant;
+    }
+    return debord;
+  });
 }
 
 /**

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * Le poids lourd (docs/design/poids-lourd/README.md) : une mêlée sur un ring, le dernier debout gagne. Seul contre l'ordinateur,

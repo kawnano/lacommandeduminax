@@ -12,7 +12,7 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 - Un seul score : les mètres. Un parcours sans fin, différent à chaque partie.
 - L'élan : resauter presque en touchant une prise plus haute donne un cran (cinq au plus). Chaque cran fait courir et sauter un peu mieux ; à cinq, on peut passer une prise sur deux. Traînée bleue puis dorée, note qui monte, salto dès le troisième cran. S'arrêter une demi-seconde, prendre une savate ou tomber dans la brume le fait retomber.
 - La brume monte, de plus en plus vite. Elle est la seule chose qui prend une vie.
-- Trois vies (le Chat en a déjà perdu six, d'où le nom) : à chaque chute, un petit chat fantôme remonte le Chat là où il était, jamais plus haut. Dix sardines rendent une vie perdue ; s'il a ses trois vies, la jauge attend, pleine.
+- Trois vies (le Chat en a déjà perdu six, d'où le nom) : à chaque chute, un petit chat fantôme remonte le Chat là où il était, jamais plus haut. Vingt sardines attrapées sans tomber rendent une vie perdue ; tomber vide la jauge.
 - Courir, sauter (appui long = plus haut). Contre un mur il s'accroche tout seul ; un appui sur saut l'envoie en face, sans toucher aux flèches. Deux sauts de suite sur le même mur : non. Presque en haut, il se hisse.
 - On pardonne : un pied jusqu'à 32 cm trop bas ou 30 cm à côté d'une prise se pose quand même.
 - Prises : balcon, tuiles, planche suspendue, corde à linge (rebond léger), store (rebond très haut), planche fragile (tombe), panier qui se balance, cheminée (la fumée porte).
@@ -37,6 +37,8 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 
 Réglé avec quatre joueurs simulés (le pilote, avec du retard, des hésitations et des erreurs), 40 parties chacun, montée médiane avant et après : débutant 96 puis 36 m, moyen 120 puis 72 m, bon 241 puis 226 m, très bon 277 puis 322 m.
 
+22/12 au soir : « je trouve que c'est trop facile de regagner une vie ». Une vie revenait tous les 33 m environ, et une jauge remplie d'avance annulait la chute suivante. Maintenant vingt sardines au lieu de dix, sans tomber. Vies regagnées par partie, en moyenne, avec les mêmes joueurs simulés : moyen 1,3 puis 0,1, bon 2,9 puis 0,6, très bon 2,8 puis 0,8.
+
 ## Sur le site
 | Fichier | Rôle |
 |---|---|
@@ -44,6 +46,7 @@ Réglé avec quatre joueurs simulés (le pilote, avec du retard, des hésitation
 | `src/lib/neuf-vies/classement.ts`, `src/server/neuf-vies/`, `db/schema/neuf-vies.ts` | Classement de la plus haute montée (migration 0027) |
 | `src/components/neuf-vies/` | `NeufVies.tsx` (écrans), `moteur.ts` (boucle, commandes, haut de l'écran), `scene.ts`, `chantier.ts`, `lumieres.ts`, `sons.ts` |
 | `src/components/jeux/ville3d/` | Le moteur de nuit et la vieille ville, à réutiliser (`docs/design/modeles/LISEZMOI.md`) |
+| `docs/design/neuf-vies/affiche.mjs` | La photo de la ville pour l'affiche, à refaire si la figurine du Chat ou d'un voisin change |
 
 Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits, pas de carte graphique ou appareil vraiment trop lent : l'accueil montre une image fixe (`?ville3d` dans l'adresse garde la démo animée).
 

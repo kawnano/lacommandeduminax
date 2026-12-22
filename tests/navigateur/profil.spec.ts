@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter, test } from "./aide";
 
 // Le profil, une loge (docs/design/navigation/progression.md) : la figurine entière en 3D, choisie par chacun (jamais une photo envoyée), le nom,
 // et une porte à la fois : la tenue, les niveaux, les exploits, les souvenirs. Chaque changement reste après un rechargement.
@@ -49,7 +49,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // La figurine entière en 3D. À Noël (les tests tournent à la vraie date), elle porte son bonnet : chat-noel.corps.
-  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
+  const modele = page.waitForResponse((r) => /\/bande\/visages\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
   await page.reload();
   await modele;
   await expect(page.getByRole("heading", { level: 1 })).toContainText(pseudo);
@@ -136,7 +136,7 @@ test("une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvri
   const demandes: string[] = [];
   let lacher = () => {};
   let porte = Promise.resolve();
-  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
+  await page.route(/\/bande\/visages\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
   await page.goto("/profil");
   await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
   porte = new Promise((f) => (lacher = f));

@@ -224,6 +224,11 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-bulle[data-membre=gobelin]{--x:.29;--y:.707}
   .gs-bulle[data-membre=chat]{--x:.145;--y:.753}
 }
+/* Sans compte, l'affiche est seule sur la page : elle garde la forme qu'elle a à côté de l'édition finie, au milieu. */
+@media (min-width:68.75rem){
+  .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,calc(min(100dvh - 3rem,52rem)*.78));justify-content:center;min-height:min(calc(100dvh - 3rem),52rem)}
+}
+@media (min-width:100rem){.editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,54rem);min-height:min(calc(100dvh - 3rem),56rem)}}
 /* Très grand écran : sur la page The Jungles, l'affiche est plus large que haute, la scène aussi. */
 @media (min-width:100rem){
   .editions :is(.gs-scene,.gs-voix){--l:100cqw;--monte:0px}
@@ -265,13 +270,15 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 
 /* La carte d'une édition finie : le rideau est retombé, la coupe reste sous le projecteur. */
 .gs-finie{--texte:#fff6e0;--fond:#0c1238;position:relative;isolation:isolate;overflow:hidden;background:#0c1238;color:#fff6e0}
-.gs-finie>.gs-fond{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;max-width:none}
+/* L'image de fond sort de la grille : le titre et l'année gardent leurs lignes. */
+.gs-finie>picture{position:absolute;z-index:-1;inset:0}
+.gs-finie .gs-fond{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;max-width:none}
 .gs-finie::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgb(12 14 44 / .25),transparent 40%,rgb(12 14 44 / .75))}
 .gs-finie .affiche-nom{color:#ffd76a;text-shadow:0 .05em 0 #8a4a06,0 .16em .3em rgb(0 0 0 / .5)}
 .gs-finie .affiche-annee{background:#fff6e0;color:#1d1708}
 .gs-finie .etiquette-edition{background:rgb(255 246 224 / .92);color:#1d1708}
 .gs-finie .bouton.second{background:#fff6e0;color:#1d1708;box-shadow:inset 0 2px #fff,inset 0 -4px #dcc48c,0 12px 22px -12px rgb(0 0 0 / .7)}
 
-@media (min-width:68.75rem){.gs-finie>.gs-fond{top:-17%;height:117%}}
+@media (min-width:68.75rem){.gs-finie .gs-fond{top:-17%;height:117%}}
 
 @media (prefers-reduced-motion:reduce){.grand-soir .animateur .decor,.gs-bulle{animation:none}}

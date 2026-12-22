@@ -5,6 +5,8 @@
 import { programme, creerFigurines, hauteurFigurine, matriceTete, type PosePerspective } from "@/components/jeux/figurines-perspective";
 import { logiciel } from "@/components/jeux/carte-graphique";
 import type { Modele } from "@/components/jeux/figurines3d";
+import { preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 import { echelle, hex, ID, mul, passer, suite, tourX, tourY, tourZ, translation, vec, type Mat, type Vec } from "@/components/jeux/matrices";
 import type { IdBal } from "@/lib/bal-masque/regles";
 import { PROPORTIONS } from "@/lib/figurines-animees";
@@ -52,6 +54,7 @@ precision highp float;in vec2 U;in vec4 C;in float F;out vec4 s;
 void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.2,r)*.7:step(abs(U.y),.55);a*=C.a;s=vec4(C.rgb*a,F<.5?0.:a);}`;
 
 export type Humeur = "" | "parle" | "tremble" | "choque" | "fete" | "boude";
+const VISAGE: Record<Humeur, NomExpression> = { "": "neutre", parle: "neutre", tremble: "peur", choque: "choque", fete: "victoire", boude: "boude" };
 /** Ce que la caméra regarde (x, y, z), d'où, et la part de l'écran prise par la page (haut, bas, gauche). */
 export type Camera = { x: number; y: number; z: number; lacet: number; pente: number; dist: number; haut?: number; bas?: number; gauche?: number; vite?: number };
 type Cadre = Required<Omit<Camera, "vite">>;
@@ -165,7 +168,7 @@ export function creerScene(toile: HTMLCanvasElement) {
     /** Points dessinés par point d'écran, au plus. */
     finesse: 2,
     reflet: true,
-    calme: false,
+    calme: matchMedia("(prefers-reduced-motion: reduce)").matches,
     nuit: 0,
     nuitVers: 0,
     projo: { x: 0, z: 0, r: 1.3, k: 0 },
@@ -411,6 +414,8 @@ export function creerScene(toile: HTMLCanvasElement) {
     g.pose = {
       ...{ modele, proportions: PROPORTIONS[g.id], x: g.x, y, z: g.z, lacet: g.lacet, tangage: g.tangage, roulis: g.roulis, pivotY: 0, jA, jB: -jA, ecrase: g.ecrase, regard: g.regard },
       ...{ taille: TAILLES[g.id], flash: 0, teinte: [l, l * (1 - 0.02 * S.nuit), l * (0.97 + 0.1 * S.nuit * (1 - s))], sansOmbre: false },
+      // Sous le masque, seule la bouche joue : un sourcil levé passerait au travers.
+      humeur: { nom: g.masque === "pose" ? "neutre" : VISAGE[g.humeur], t: S.t * 1000, parle: g.humeur === "parle" && u < 1.6 },
     };
     const q = g.masque;
     if (q === "pose") g.matMasque = matriceTete(g.pose);
@@ -580,7 +585,7 @@ export function creerScene(toile: HTMLCanvasElement) {
   async function charger(id: IdBal, adresses: readonly string[], signal?: AbortSignal) {
     for (const [i, a] of adresses.entries())
       try {
-        const m = await figs!.charger(a, signal, (r, modele) => void moules.set(id, mouler(id, modele, r)));
+        const m = await figs!.charger(a, signal, (r, modele) => void moules.set(id, mouler(id, modele, r)), preparerVisage(id, S.calme));
         coudre(id);
         modeles.set(id, m);
         return;
@@ -596,7 +601,6 @@ export function creerScene(toile: HTMLCanvasElement) {
     /** La place où il va. */
     but: (id: IdBal): Readonly<Place> | null => gens.get(id)?.but ?? null,
     presente: (id: IdBal) => modeles.has(id),
-    chargees: () => modeles.size,
     nuit: (v: number) => void (S.nuitVers = v),
     projo: (p: Partial<typeof S.projoVers>) => void Object.assign(S.projoVers, { vite: 7, ...p }),
     /** Le projecteur part d'ici, sans glisser depuis sa dernière place. */

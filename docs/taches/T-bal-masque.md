@@ -16,4 +16,4 @@ Jeu à mot secret façon Undercover, dans une salle de bal en 3D. Règles, écra
 - [ ] La musique, si le PO la garde.
 - [ ] Fluidité et son sur un vrai téléphone.
 - [x] Le repère commun des joueurs : masque, cercle au sol et nom à la couleur de chacun, votes en petites têtes.
-- [ ] Refaire l'affiche quand les nouvelles tenues des figurines sont en ligne (PR 124) : elle montre les anciennes. Script : `docs/design/bal-masque/affiche/`.
+- [x] L'affiche montre les nouvelles tenues (PR 124). Script : `docs/design/bal-masque/affiche/`.

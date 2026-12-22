@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * La file (docs/design/la-file/README.md) : un salon en direct entre deux appareils, sans compte.
@@ -8,8 +8,7 @@ import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
  */
 
 async function sansDefiler(page: Page, etape: string) {
-  const debord = await page.locator(".bl-plein").evaluate((e) => e.scrollHeight - e.clientHeight);
-  expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
+  expect(await debordementDuJeu(page), `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function entrer(page: Page, pseudo: string, figurine?: string) {
@@ -29,7 +28,7 @@ async function monTicket(page: Page) {
 test("une partie à deux, en direct, sans compte", async ({ browser, page }) => {
   // Trois manches complètes à deux appareils : plus long que les 30 s par défaut sur les machines de GitHub.
   test.setTimeout(120_000);
-  const hote = (await nouvelAppareil(browser)).page;
+  const hote = (await nouvelAppareil(browser, { aPlat: "file" })).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
   await ouvrirJeuAccueil(hote, "file");
@@ -41,7 +40,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await expect(hote.getByRole("button", { name: "En attente des joueurs" })).toBeDisabled();
   await sansDefiler(hote, "salon");
 
-  const invite = (await nouvelAppareil(browser)).page;
+  const invite = (await nouvelAppareil(browser, { aPlat: "file" })).page;
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await entrer(invite, "Invité", "gobelin");

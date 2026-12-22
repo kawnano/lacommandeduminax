@@ -32,7 +32,7 @@ export function FinNominations({ edition, aFaire = 0, onAFaire }: { edition: Edi
     <section className="fin-cartes gs-fin" aria-labelledby="fin-titre">
       <div className="gs-fin-scene">
         {/* eslint-disable-next-line @next/next/no-img-element -- la scène de l'affiche, déjà réduite */}
-        <img src={imageSoir("scene-couche")} alt="" width={880} height={757} decoding="async" draggable={false} />
+        <img src={imageSoir("scene-couche")} alt="" width={1120} height={963} decoding="async" draggable={false} />
         {aSonEnseigne(edition.nom) && (
           // eslint-disable-next-line @next/next/no-img-element -- le titre en ampoules, déjà réduit
           <img className="enseigne" src={imageSoir("enseigne")} alt={`${edition.nom} ${edition.annee}`} width={900} height={260} draggable={false} />

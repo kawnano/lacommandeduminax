@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
 import { CadreDemo } from "@/components/jeux/accueil";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 
 const TEMPS = ["Une cible, une mission", "Fais-le en douce", "Contrat rempli"];
 
@@ -13,13 +13,13 @@ const TEMPS = ["Une cible, une mission", "Fais-le en douce", "Contrat rempli"];
 export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
   return (
     <CadreDemo largeur={340} hauteur={480} duree={9000} className="ct-d">
-      <img className="ct-d-parrain" src={portraitFigurine("parrain", 256, habit)} alt="" width={256} height={256} />
+      <img className="ct-d-parrain" {...portraitNet("parrain", 256, habit)} alt="" width={256} height={256} fetchPriority="high" />
       <div className="ct-d-an ct-d-env">
         <span>M</span>
       </div>
       <div className="ct-d-an ct-d-papier">
         <div className="ct-d-photo">
-          <img src={portraitFigurine("gobelin", 128)} alt="" width={128} height={128} />
+          <img {...portraitNet("gobelin", 128)} alt="" width={128} height={128} />
           <span className="ct-d-an ct-d-bulle">Au revoir !</span>
         </div>
         <p className="ct-d-delai">

@@ -31,7 +31,7 @@ function emballer({ sommets, triangles }) {
       const neuves = faux.map((i) => { const v = voisins[i].map((j) => sommets[j][k]).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b) / v.length : tour === 19 ? 0 : NaN; });
       faux.forEach((i, n) => { sommets[i][k] = neuves[n]; });
     }
-  const n = sommets.length, e = Math.max(...sommets.flatMap((s) => s.slice(0, 3).map(Math.abs))), l = Math.max(...sommets.flatMap((s) => s.slice(10).map(Math.abs)));
+  const n = sommets.length, plusGrand = (de, a) => sommets.reduce((g, s) => Math.max(g, ...s.slice(de, a).map(Math.abs)), 0), e = plusGrand(0, 3), l = plusGrand(10);
   const b = [], tete = Buffer.alloc(16); tete.writeUInt32LE(n, 0); tete.writeUInt32LE(triangles.length, 4); tete.writeFloatLE(e, 8); tete.writeFloatLE(l, 12); b.push(tete);
   // Un point nouveau se devine à partir des points déjà connus de son triangle : on ne note que l'écart.
   const parents = new Int32Array(n * 2).fill(-1);
