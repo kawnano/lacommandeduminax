@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { utiliserReinitialisation } from "@/server/actions/comptes";
 import { rechargerVers } from "@/components/rechargerVers";
 import { Champ } from "@/components/ui/Champ";
+import { LienEntree } from "./LienEntree";
 import { MessageErreur } from "@/components/ui/Erreur";
 
 const rien = () => () => {};
@@ -38,7 +39,14 @@ export function FormulaireReinitialisation() {
   }
 
   if (!jeton) {
-    return <p className="vide doux">Ce lien est incomplet. Demande un nouveau lien à l’admin.</p>;
+    return (
+      <div className="vide">
+        <p className="doux">Ce lien est incomplet. Demande un nouveau lien à l’admin.</p>
+        <LienEntree vers="/connexion" className="bouton">
+          Retour à la connexion
+        </LienEntree>
+      </div>
+    );
   }
 
   return (

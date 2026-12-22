@@ -225,4 +225,37 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     await service.accepter(dan, c.id, plus(601));
     expect((await sien(dan)).echeance!.getTime()).toBe(plus(601 + 72).getTime());
   });
+
+  it("rendre un contrat : une fois, un autre arrive, la cible n'en sait rien", async () => {
+    const t = plus(600);
+    await db().update(schema.contrat).set({ etat: "annule", resoluLe: t }).where(eq(schema.contrat.tueurId, dan));
+    await service.demander(dan, t);
+    const c = await sien(dan);
+    await viser(c.id, ben);
+    // Quelqu'un d'autre ne peut pas le rendre à sa place.
+    await expect(service.rendre(cleo, c.id, t)).rejects.toMatchObject({ code: "INVALIDE" });
+    await service.accepter(dan, c.id, t);
+    await service.rendre(dan, c.id, plus(601));
+    const nouveau = await sien(dan);
+    expect(nouveau).toMatchObject({ etat: "propose", remplaceId: c.id });
+    expect(nouveau.missionId).not.toBe(c.missionId);
+    expect((await service.page(ben, false, plus(601))).surMoi.some((x) => x.id === c.id)).toBe(false);
+    await expect(service.rendre(dan, nouveau.id, plus(601))).rejects.toMatchObject({ code: "INVALIDE" });
+  });
+
+  it("la pastille du menu : la cible doit répondre, puis ceux qui n'ont pas voté", async () => {
+    const t = plus(650);
+    await db().update(schema.contrat).set({ etat: "annule", resoluLe: t }).where(inArray(schema.contrat.etat, ["propose", "en_cours", "preuve", "vote"]));
+    await service.demander(dan, t);
+    const c = await sien(dan);
+    await viser(c.id, ben);
+    await service.accepter(dan, c.id, t);
+    expect(await service.appelle(ben)).toBe(false);
+    await service.envoyerPreuve(dan, c.id, { texte: "", fichierId: null }, t);
+    expect([await service.appelle(ben), await service.appelle(dan), await service.appelle(cleo)]).toEqual([true, false, false]);
+    await service.reconnaitre(ben, c.id, false, t);
+    expect([await service.appelle(ben), await service.appelle(dan), await service.appelle(cleo)]).toEqual([false, false, true]);
+    await service.voter(cleo, c.id, true, t);
+    expect(await service.appelle(cleo)).toBe(false);
+  });
 });
