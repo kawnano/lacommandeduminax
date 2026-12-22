@@ -138,6 +138,7 @@ const CAM_H = 3.2,
   ROUTE = 2.05, // demi-largeur de la chaussée
   FACADE = 3.0;
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
+const DEPART_LIBRE = 55; // jusqu'à cette distance (5 s environ), rien ne barre le couloir du milieu au départ
 const DERRIERE = -1.85; // où court le contrôleur quand il te colle : dans ton couloir, juste sous le rat à l'écran
 const PX = 155.7; // pixels de rendu par unité de figurine
 
@@ -720,18 +721,19 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     finT = 0;
     depasses = new Set();
     Object.assign(rat, { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0, recul: false });
-    Object.assign(ctrl, { z: DERRIERE, x: 0, y: 0, glisse: 0, proche: 2.6, attrape: false });
+    Object.assign(ctrl, { z: DERRIERE, x: 0, y: 0, glisse: 0, proche: 1.1, attrape: false }); // il s'annonce, puis laisse voir le rat
     chemin.length = 0;
-    for (let z = 26; z < R.loin; z += R.vitesseDepart * R.ecartDepart) rangee(z);
+    for (let z = 26; z < R.loin; z += R.vitesseDepart * R.ecartDepart) rangee(z, z < DEPART_LIBRE);
     prochaine = 4;
     majHud(true);
   }
-  function rangee(z: number) {
+  /** `milieu` : le couloir du départ reste libre, le temps de prendre le jeu en main. */
+  function rangee(z: number, milieu = false) {
     const deux = Math.random() < Math.min(0.72, t / 35);
     const rapide = ecart() < 0.85;
     let choix = [-1, 0, 1];
     if (rapide) choix = choix.filter((c) => Math.abs(c - libre) <= 1);
-    const nlibre = choix[Math.floor(Math.random() * choix.length)];
+    const nlibre = milieu ? 0 : choix[Math.floor(Math.random() * choix.length)];
     const autresCouloirs = [-1, 0, 1].filter((c) => c !== nlibre);
     const pris = deux ? autresCouloirs : [autresCouloirs[Math.floor(Math.random() * 2)]];
     for (const c of pris) {

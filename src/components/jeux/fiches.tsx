@@ -75,6 +75,43 @@ export const FICHES: Record<IdJeu, Fiche> = {
     ],
   },
 
+  poids: {
+    joueurs: "Seul, ou à distance jusqu'à 9",
+    seul: true,
+    but: {
+      image: (
+        <Ligne serre>
+          <Tete f="gorille" />
+          <Gros action>KG</Gros>
+        </Ligne>
+      ),
+      texte: "Rester le dernier sur le ring",
+    },
+    etapes: [
+      {
+        image: (
+          <Ligne serre>
+            <Tete f="gorille" />
+            <Fleche sens="droite" />
+            <Tete f="nain" />
+          </Ligne>
+        ),
+        texte: "Maintiens, lâche\u00a0: tu charges",
+      },
+      {
+        image: (
+          <Ligne colonne>
+            <Tete f="nain" />
+            <Tete f="gorille" />
+          </Ligne>
+        ),
+        texte: "Tout près\u00a0: saisis, puis jette",
+      },
+      { image: <Gros action>+20 kg</Gros>, texte: "Tu sors quelqu'un, tu grossis" },
+      { image: <Picto nom="ring" />, texte: "Le ring rétrécit\u00a0: au centre" },
+    ],
+  },
+
   neuf: {
     joueurs: "Seul",
     seul: true,
@@ -89,7 +126,7 @@ export const FICHES: Record<IdJeu, Fiche> = {
     },
     etapes: [
       { image: <Toits nom="murs" />, texte: "Il s'accroche aux murs. Saute\u00a0: il part en face" },
-      { image: <Toits nom="store" />, texte: "Les stores te renvoient très haut" },
+      { image: <Toits nom="elan" />, texte: "Ressaute dès qu'il touche\u00a0: il prend de l'élan" },
       { image: <Toits nom="brume" />, texte: "La brume te touche\u00a0: une vie de moins" },
       { image: <Toits nom="sardine" />, texte: "10 sardines\u00a0: une vie de plus" },
     ],

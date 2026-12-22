@@ -21,7 +21,7 @@ export function niveauDe(total: number): { niveau: number; xp: number; palier: n
 
 const TITRES: readonly (readonly [number, string])[] = [
   [1, "Le nouveau"],
-  [5, "L’habitué"],
+  [5, "L'habitué"],
   [10, "Le pilier du comptoir"],
   [15, "Le client douteux"],
 ];
@@ -143,7 +143,7 @@ export function etatDesDefis(jour: string, journee: Journee): DefiDTO[] {
 
 /** Des records de longue haleine : ils ne donnent rien au Bazar et ne s'achètent pas. */
 const EXPLOITS = [
-  { id: "buts", nom: "Ballon d’or", jeu: "La lucarne", but: 100, unite: "buts" },
+  { id: "buts", nom: "Ballon d'or", jeu: "La lucarne", but: 100, unite: "buts" },
   { id: "contrats", nom: "Le grand patron", jeu: "Le contrat", but: 10, unite: "contrats" },
   { id: "etage", nom: "Tout en haut", jeu: "Dernier étage", but: 15, unite: "étages" },
 ] as const;

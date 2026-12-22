@@ -12,7 +12,7 @@ import type { IdJeu } from "./cartes";
 import { IconeJoueurs } from "./IconeJoueurs";
 import { nomsPartie, occupants, type Fiche } from "./parties";
 
-const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne" };
+const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne", poids: "Le poids lourd" };
 /** Le temps que ta tête tombe à sa place, avant d'ouvrir le salon. */
 const CHUTE_MS = 1000;
 /** Au plus tant de têtes dans le décor, plus la place vide ; au-delà, la dernière devient « +3 ». */
@@ -28,6 +28,15 @@ const CABINE: Record<number, Place[]> = {
   4: [[35, 42, 27], [65, 41, 27], [35, 67, 29], [66, 68, 27]],
   5: [[35, 42, 26], [65, 41, 26], [27, 67, 25], [51, 68, 25], [75, 68, 24]],
   6: [[27, 43, 24], [50, 40, 24], [73, 43, 24], [27, 67, 25], [51, 68, 25], [75, 68, 24]],
+};
+
+/** Les places sur le ring du Poids lourd, du fond au bord ; la dernière est la libre. */
+const RING: Record<number, Place[]> = {
+  2: [[31, 53, 36], [70, 56, 36]],
+  3: [[50, 43, 29], [25, 58, 31], [75, 59, 31]],
+  4: [[34, 43, 27], [67, 43, 27], [25, 62, 28], [75, 63, 28]],
+  5: [[34, 42, 25], [66, 42, 25], [20, 61, 26], [50, 63, 26], [80, 62, 26]],
+  6: [[26, 43, 23], [50, 40, 23], [74, 43, 23], [20, 62, 24], [50, 63, 24], [80, 62, 24]],
 };
 
 /** Où s'assoient les têtes d'une partie ; `n` : les têtes, plus la place vide (la dernière). */
@@ -47,6 +56,8 @@ function places(jeu: JeuSalon, n: number): Place[] {
       return [[23, 61, 36], [78, 62, 35]];
     case "lucarne":
       return [[24, 64, 42], [77, 66, 42]];
+    case "poids":
+      return RING[n];
   }
 }
 
@@ -105,6 +116,16 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
             <path className="cj-ballon-pan" d="M32 21l10.5 7.6-4 12.4h-13l-4-12.4z" />
             <path className="cj-ballon-pan" d="M32 4.5V12M8 23l6 4.5M56 23l-6 4.5M17 54l4-7M47 54l-4-7" />
           </svg>
+        </>
+      )}
+      {jeu === "poids" && (
+        <>
+          <span className="cj-ring" />
+          <span className="cj-cordes">
+            <i />
+            <i />
+            <i />
+          </span>
         </>
       )}
       {tetes.map((j, i) => (

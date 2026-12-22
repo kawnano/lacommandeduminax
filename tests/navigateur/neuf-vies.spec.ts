@@ -12,6 +12,11 @@ async function sansDessin(page: Page) {
     p.drawElements = p.drawArrays = p.drawArraysInstanced = () => {};
   });
   await page.clock.install();
+  // Vingt images par seconde au lieu de soixante : les règles avancent au même pas, et Safari sans carte graphique suit.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 50);
+    window.cancelAnimationFrame = (n) => window.clearTimeout(n);
+  });
 }
 const pret = (page: Page) => expect(page.locator(".nv-jeu[data-pret]")).toBeVisible({ timeout: 30_000 });
 const grimper = (page: Page) => page.getByRole("button", { name: "Grimper", exact: true }).click();
@@ -58,7 +63,7 @@ test("l'affiche mène au jeu : la ville se dessine, « Comment jouer » s'ouvre"
 
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
-  await expect(aide.getByText("Les stores te renvoient très haut")).toBeVisible();
+  await expect(aide.getByText(/Ressaute dès qu.il touche/)).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toBeHidden();
 });
