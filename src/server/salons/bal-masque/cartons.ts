@@ -166,7 +166,7 @@ export const CARTONS: readonly Paire[] = [
     "Fouet, Archéologue, Serpents, Temple, Boulet de pierre, Musée, Prof, Nazis",
   ),
   P(
-    ["Le Joker", "The Dark Knight", "Criminel au visage de clown qui veut prouver que tout le monde peut devenir fou.", "film The Dark Knight 2008"],
+    ["Le Joker", "The Dark Knight", "Criminel au visage de clown qui veut prouver que tout le monde peut devenir fou.", "film The Dark Knight : Le Chevalier noir 2008"],
     ["Ça", "Ça", "Créature qui prend l'apparence d'un clown et attire les enfants dans les égouts.", "film Ça 2017"],
     "Clown, Maquillage, Sourire, Peur, Rire, Fou, Méchant, Rouge, Tuer, Cauchemar",
     "Batman, Cartes, Billets brûlés, Violet, Hôpital, Vert, Banque, Cicatrices",
@@ -243,7 +243,7 @@ export const CARTONS: readonly Paire[] = [
     "Anglais, Martini, Voiture, Gadgets, Générique, Permis, Majesté, Smoking",
   ),
   P(
-    ["Obélix", "Astérix et Obélix : Mission Cléopâtre", "Gaulois énorme, tombé dans la potion tout petit, qui adore les sangliers.", "film Astérix et Obélix : Mission Cléopâtre 2002"],
+    ["Obélix", "Astérix et Obélix : Mission Cléopâtre", "Gaulois énorme, tombé dans la potion tout petit, qui adore les sangliers.", "film Astérix & Obélix : Mission Cléopâtre 2002"],
     ["Capitaine Haddock", "Les Aventures de Tintin", "Marin barbu et colérique, connu pour ses jurons et son goût du whisky.", "film Les Aventures de Tintin : Le Secret de la Licorne 2011"],
     "BD, Costaud, Meilleur ami, Colère, Drôle, Gros nez, Fidèle, Chien, Bagarre, Aventure",
     "Menhir, Sanglier, Gaulois, Romains, Potion, Tresses, Rayures, Casque",
