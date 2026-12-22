@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { jourParis } from "@/lib/jour";
-import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, MINAX_BIENVENUE, niveauDe, palier, titreDe, type PartieDuJour } from "@/lib/progression";
+import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, gainsVisiteur, MINAX_BIENVENUE, niveauDe, palier, PLAFOND_VISITEUR, titreDe, type PartieDuJour } from "@/lib/progression";
 import { avecBase } from "./outils-base";
 
 const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
@@ -52,6 +52,26 @@ describe("progression : règles", () => {
   });
 });
 
+describe("progression : sans compte", () => {
+  const journee = (jour: string) => [
+    { jour, jeu: "lucarne", duree: 60, score: 5, gagnant: true, resultat: null },
+    { jour, jeu: "course", duree: 60, score: 900, gagnant: null, resultat: { billets: 150 } },
+    { jour, jeu: "etage", duree: 60, score: 4, gagnant: true, resultat: { etage: 6 } },
+  ];
+
+  it("met de côté les défis faits, les plus récents d'abord, sans dépasser le plafond", () => {
+    expect(gainsVisiteur([])).toEqual([]);
+    const un = gainsVisiteur(journee(jours[0]));
+    expect(un.every((g) => g.cle.startsWith(`defi:${jours[0]}:`))).toBe(true);
+    expect(un.reduce((t, g) => t + g.xp, 0)).toBeGreaterThanOrEqual(70);
+    const beaucoup = gainsVisiteur(jours.slice(0, 20).flatMap(journee));
+    const total = beaucoup.reduce((t, g) => t + g.xp, 0);
+    expect(total).toBeGreaterThan(PLAFOND_VISITEUR - 20);
+    expect(total).toBeLessThanOrEqual(PLAFOND_VISITEUR);
+    expect(beaucoup[0].cle).toContain(jours[19]);
+  });
+});
+
 describe.skipIf(!avecBase)("progression (base réelle)", async () => {
   const { eq, inArray, like } = await import("drizzle-orm");
   const schema = await import("../../../db/schema");
@@ -60,6 +80,8 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
   const comptes = await import("@/server/auth/comptes");
   const { enregistrerPartie } = await import("@/server/activite/service");
   const service = await import("@/server/progression/service");
+  const visiteur = await import("@/server/progression/visiteur");
+  const { jetonAppareil } = await import("@/server/salons/joueur");
   const { gainsVus, acheterObjet, porterObjet } = await import("@/server/progression/actions");
 
   const s = randomBytes(3).toString("hex");
@@ -153,6 +175,40 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
     cookie.valeur = undefined;
     expect(await acheterObjet("ours")).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
     expect(await porterObjet("aura", null)).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
+  });
+
+  it("sans compte : l'XP attend sur l'appareil, et passe une seule fois au compte créé", async () => {
+    cookie.valeur = undefined;
+    expect(await visiteur.commandeAppareil(midi)).toMatchObject({ aGarder: 0 });
+    cookie.valeur = randomBytes(24).toString("base64url");
+    const appareil = await jetonAppareil();
+    const hier = new Date(midi.getTime() - 24 * 3_600_000);
+    for (const fin of [hier, midi]) {
+      const debut = new Date(fin.getTime() - 60_000);
+      const moi = { compteId: null, appareil, nom: "Sans compte", gagnant: true };
+      parties.push(await enregistrerPartie({ jeu: "lucarne", debut, fin, joueurs: [{ ...moi, score: 5 }] }));
+      parties.push(await enregistrerPartie({ jeu: "course", debut, fin, resultat: { billets: 150 }, joueurs: [moi] }));
+      parties.push(await enregistrerPartie({ jeu: "etage", debut, fin, resultat: { etage: 6 }, joueurs: [moi] }));
+    }
+    const { aGarder, defis } = await visiteur.commandeAppareil(midi);
+    expect(aGarder).toBeGreaterThanOrEqual(140);
+    expect(aGarder).toBeLessThanOrEqual(PLAFOND_VISITEUR);
+
+    const [a, b] = [await compteDeTest("visa"), await compteDeTest("visb")];
+    await Promise.all([visiteur.reprendreAppareil(a, midi), visiteur.reprendreAppareil(a, midi)]);
+    await visiteur.reprendreAppareil(b, midi);
+    expect((await totaux(a)).xp).toBe(aGarder);
+    expect((await service.avancer(a, midi)).faits).toBe(defis.filter((d) => d.fait).length);
+    expect((await service.avancer(b, midi)).progression.xp).toBe(0);
+    expect((await visiteur.commandeAppareil(midi)).aGarder).toBe(0);
+    cookie.valeur = undefined;
+  });
+
+  it("l'empreinte de l'appareil n'est gardée que pour qui joue sans compte", async () => {
+    const id = await compteDeTest("empreinte");
+    const partieId = await enregistrerPartie({ jeu: "course", debut: midi, fin: midi, joueurs: [{ compteId: id, appareil: "x", nom: "x" }] });
+    parties.push(partieId);
+    expect((await db().select().from(schema.partieJoueur).where(eq(schema.partieJoueur.partieId, partieId)))[0].appareil).toBeNull();
   });
 
   it("chacun ne marque comme vus que ses propres gains", async () => {

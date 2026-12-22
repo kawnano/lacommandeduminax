@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { adresseAuHasard, creerCompte } from "./aide";
@@ -10,12 +11,11 @@ import { adresseAuHasard, creerCompte } from "./aide";
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() }, reducedMotion: "reduce" });
 
-const sql = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
-test.afterAll(() => sql.end());
+// La connexion se ferme d'elle-même : un même processus peut reprendre ce fichier pour un autre test après la fin du premier.
+const sql = postgres(process.env.DATABASE_URL!, { max: 1, idle_timeout: 2, onnotice: () => {} });
 
-/** Une partie de chaque jeu et une Tierlist classée : de quoi finir les trois défis, quel que soit le jour. */
-async function toutFaire(identifiant: string) {
-  const [{ id }] = await sql`select id from compte where identifiant = ${identifiant}`;
+/** Une partie de chaque jeu : tous les défis qui se font en jouant, quel que soit le jour. Pour un compte, ou pour l'appareil d'un visiteur. */
+async function jouerTout({ compte = null, appareil = null }: { compte?: string | null; appareil?: string | null }) {
   const parties = [
     ["course", 900, { billets: 150 }],
     ["lucarne", 4, {}],
@@ -23,8 +23,14 @@ async function toutFaire(identifiant: string) {
   ] as const;
   for (const [jeu, score, resultat] of parties) {
     const [p] = await sql`insert into partie (jeu, debut_le, fin_le, duree, resultat) values (${jeu}, now() - interval '60 s', now(), 60, ${sql.json(resultat)}) returning id`;
-    await sql`insert into partie_joueur (partie_id, place, compte_id, nom, score, gagnant) values (${p.id}, 0, ${id}, 'x', ${score}, true)`;
+    await sql`insert into partie_joueur (partie_id, place, compte_id, appareil, nom, score, gagnant) values (${p.id}, 0, ${compte}, ${appareil}, 'x', ${score}, true)`;
   }
+}
+
+/** Les parties, et une Tierlist classée : de quoi finir les trois défis. */
+async function toutFaire(identifiant: string) {
+  const [{ id }] = await sql`select id from compte where identifiant = ${identifiant}`;
+  await jouerTout({ compte: id });
   const [t] = await sql`select id from tierlist limit 1`;
   const tierlist = t?.id ?? (await sql`insert into tierlist (titre, lignes) values ('Commande du jour', '["S"]') returning id`)[0].id;
   await sql`insert into classement_tierlist (tierlist_id, compte_id, places) values (${tierlist}, ${id}, '{}')`;
@@ -109,10 +115,31 @@ test("sans compte : le Bazar n'est pas dans le menu, et sa page propose de se co
   await expect(lien(page, "Bazar")).toHaveCount(0);
 });
 
-test("sans compte : pas de ticket, pas de niveau, et rien à lire", async ({ page }) => {
+test("sans compte : un défi à faire, l'XP de côté, puis reprise en créant son compte", async ({ page, context, baseURL }) => {
+  // Le jeton de l'appareil, comme le pose une première partie (src/server/salons/joueur.ts).
+  const jeton = randomBytes(24).toString("base64url");
+  await context.addCookies([{ name: "balance", value: jeton, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Créer mon compte" })).toBeVisible();
-  await expect(ticket(page)).toHaveCount(0);
+  await expect(ticket(page)).toContainText("Sans compte");
+  await expect(ticket(page).getByRole("link", { name: "Jouer" })).toBeVisible();
   await expect(page.locator(".niveau")).toHaveCount(0);
-  expect(await (await page.request.get("/api/progression")).json()).toBeNull();
+
+  await jouerTout({ appareil: createHash("sha256").update(`balance:${jeton}`).digest("base64url") });
+  await lien(page, "Jeux").click();
+  const feuille = page.getByRole("dialog", { name: /XP à garder/ });
+  await expect(feuille).toBeVisible();
+  const xp = Number((await feuille.getByRole("heading").textContent())!.match(/\d+/)![0]);
+  expect(xp).toBeGreaterThanOrEqual(70);
+  await feuille.getByRole("button", { name: "Plus tard" }).click();
+  await lien(page, "Accueil").click();
+  await expect(ticket(page)).toContainText(`${xp} XP à garder`);
+  await page.reload();
+  await expect(ticket(page).getByRole("link", { name: "Garder" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Le compte créé, l'XP est là ; l'appareil n'a plus rien à donner.
+  const pseudo = await creerCompte(page, "garde");
+  const [{ xp: recu }] = await sql`select p.xp from progression p join compte c on c.id = p.compte_id where c.identifiant = ${pseudo}`;
+  expect(recu).toBe(xp);
+  expect(await sql`select 1 from partie_joueur j join compte c on c.id = j.compte_id where c.identifiant = ${pseudo}`).toHaveLength(3);
 });

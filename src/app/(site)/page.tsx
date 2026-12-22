@@ -3,12 +3,12 @@ import { Affiche } from "@/components/accueil/Affiche";
 import { CarteInviter } from "@/components/partage/CarteInviter";
 import { RangeeJeux } from "@/components/jeux/CarteJeu";
 import { cartesJeux } from "@/components/jeux/cartes";
-import { TicketOrdinateur, TicketTelephone } from "@/components/progression/Ticket";
+import { TicketOrdinateur, TicketTelephone, TicketVisiteurOrdinateur, TicketVisiteurTelephone } from "@/components/progression/Ticket";
 import { Chargement } from "@/components/ui/Chargement";
 import { widgetContrat } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { etiquettes } from "@/lib/progression";
-import { commandeDuJour } from "@/server/progression/lecture";
+import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
 import { editionEnCours, vitrine } from "@/server/lecture/edition";
 
 export default function Accueil() {
@@ -28,11 +28,15 @@ export default function Accueil() {
 async function Contenu() {
   const [m, edition] = await Promise.all([moi(), vitrine()]);
   if (!m) {
+    const visiteur = await commandeVisiteur();
     return (
       <div className="accueil">
         <h1 className="cache">La Commande du Minax</h1>
         <Affiche edition={edition} perso={null} connecte={false} figurine />
-        <RangeeJeux cartes={cartesJeux({ connecte: false, contrat: null })} avant={<CarteInviter />} />
+        <TicketVisiteurTelephone initiale={visiteur} />
+        <RangeeJeux cartes={cartesJeux({ connecte: false, contrat: null, defis: etiquettes(visiteur) })} avant={<CarteInviter />}>
+          <TicketVisiteurOrdinateur initiale={visiteur} />
+        </RangeeJeux>
       </div>
     );
   }

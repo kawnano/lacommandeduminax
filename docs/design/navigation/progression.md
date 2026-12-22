@@ -68,4 +68,4 @@ Le jaune devient un projecteur sur une scène sombre, comme sur le site : la fig
 - Les gains sont attribués par le serveur, jamais par le navigateur, une seule fois.
 - Les lunettes et la pose se calculent figurine par figurine (`objets-3d/`) ; un compagnon ou une aura marche avec toutes. Sur le Roi gobelin, les lunettes sont encore un dessin posé.
 - Les pages du site dans la maquette sont des captures au commit c5dcb44, avec leurs styles figés (`site.css`).
-- Garder les gains d'un visiteur demande de les noter sur l'appareil, puis de les reprendre à l'inscription, une seule fois et avec un plafond : le navigateur ne doit pas pouvoir inventer d'XP.
+- L'XP d'un visiteur se recompte à partir de ses parties, retrouvées par le jeton de son appareil (cookie que la page ne lit pas) : 200 au plus, sur 30 jours, données une seule fois au compte créé. Le navigateur n'annonce jamais d'XP.

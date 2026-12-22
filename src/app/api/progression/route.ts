@@ -1,8 +1,8 @@
 import { moi } from "@/server/lecture/comptes";
-import { commandeDuJour } from "@/server/progression/lecture";
+import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
 
-/** La commande du jour de la personne connectée (`CommandeDTO`), relue au retour d'un jeu ; null sans compte. */
+/** La commande du jour, relue au retour d'un jeu : `CommandeDTO` avec un compte (null si illisible), `VisiteurDTO` sans compte. */
 export async function GET(): Promise<Response> {
   const m = await moi();
-  return Response.json(m ? await commandeDuJour(m.compteId) : null, { headers: { "Cache-Control": "no-store" } });
+  return Response.json(m ? await commandeDuJour(m.compteId) : await commandeVisiteur(), { headers: { "Cache-Control": "no-store" } });
 }

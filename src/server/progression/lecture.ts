@@ -1,8 +1,10 @@
 import "server-only";
 import { cache } from "react";
-import { etatDesDefis, progressionDe, type CommandeDTO } from "@/lib/progression";
+import { etatDesDefis, progressionDe, type CommandeDTO, type VisiteurDTO } from "@/lib/progression";
+import { jourParis } from "@/lib/jour";
 import { modeSimulation } from "@/server/mode";
 import * as service from "./service";
+import * as visiteur from "./visiteur";
 
 /** L'exemple de la maquette, pour travailler les écrans sans base. */
 function exemple(): CommandeDTO {
@@ -16,5 +18,15 @@ export const commandeDuJour = cache(async (compteId: string): Promise<CommandeDT
   return service.avancer(compteId).catch((e) => {
     console.error("[progression] commande du jour illisible", e);
     return null;
+  });
+});
+
+/** La commande du jour de cet appareil, sans compte. Un souci ici ne casse jamais l'accueil. */
+export const commandeVisiteur = cache(async (): Promise<VisiteurDTO> => {
+  const rien = (): VisiteurDTO => ({ le: Date.now(), defis: etatDesDefis(jourParis(new Date()), { parties: [], tierlists: 0 }), aGarder: 0 });
+  if (modeSimulation()) return rien();
+  return visiteur.commandeAppareil().catch((e) => {
+    console.error("[progression] commande d'un visiteur illisible", e);
+    return rien();
   });
 });

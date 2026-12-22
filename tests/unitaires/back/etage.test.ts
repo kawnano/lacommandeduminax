@@ -156,7 +156,7 @@ describe("moteur de Dernier étage", () => {
     expect(c.v().fin).toEqual({ comment: "chute", gain: GAINS[4], arrivee: 5, atteint: 6, posees: 7, unanimes: 6 });
     expect(notees).toHaveLength(1);
     expect(notees[0]).toMatchObject({ jeu: "etage", resultat: { fin: "chute", gain: GAINS[4], etage: 5, questions: 7 } });
-    expect(notees[0].joueurs).toEqual([{ compteId: "compte-0", nom: "Joueur 0", figurine: "nain", score: 6, rang: 1, gagnant: true }]);
+    expect(notees[0].joueurs).toEqual([{ compteId: "compte-0", appareil: "jeton-0", nom: "Joueur 0", figurine: "nain", score: 6, rang: 1, gagnant: true }]);
     expect(JSON.stringify(notees[0])).not.toContain("Niveau");
   });
 

@@ -20,6 +20,8 @@ export type Jeu = (typeof JEUX)[number];
 
 export type JoueurPartie = {
   compteId: string | null;
+  /** L'empreinte de l'appareil (src/server/salons/joueur.ts) ; gardée seulement pour qui joue sans compte. */
+  appareil?: string | null;
   nom: string;
   figurine?: string | null;
   score?: number | null;
@@ -57,6 +59,7 @@ export async function enregistrerPartie(p: PartieFinie): Promise<string> {
           partieId: id,
           place,
           compteId: j.compteId,
+          appareil: j.compteId ? null : (j.appareil ?? null),
           nom: j.nom.slice(0, 60),
           figurine: j.figurine ?? null,
           score: j.score ?? null,

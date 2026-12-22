@@ -9,6 +9,7 @@ import { enResultat, ErreurAcces } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
 import { noterPartie } from "@/server/activite/service";
+import { jetonAppareilOuNouveau } from "@/server/salons/joueur";
 import { verifier } from "@/server/schemas";
 import { compteOuVisiteur } from "./lecture";
 import * as service from "./service";
@@ -58,7 +59,7 @@ export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record
       fin,
       reglages: { mode: d.mode, ...(d.tour !== undefined ? { tour: d.tour } : {}) },
       resultat: { adversaire: d.adversaire, buts: d.buts, encaisses: d.encaisses, ...(tour ? { points: tour.points } : {}) },
-      joueurs: [{ compteId: moi?.id ?? null, nom: moi?.nomAffiche ?? "Sans compte", figurine: d.figurine, score: d.buts, rang: gagne ? 1 : 2, gagnant: gagne }],
+      joueurs: [{ compteId: moi?.id ?? null, appareil: moi ? null : await jetonAppareilOuNouveau(), nom: moi?.nomAffiche ?? "Sans compte", figurine: d.figurine, score: d.buts, rang: gagne ? 1 : 2, gagnant: gagne }],
     });
     return moi && compteurs ? { record, classement: await service.classement(moi.id), compteurs } : null;
   });

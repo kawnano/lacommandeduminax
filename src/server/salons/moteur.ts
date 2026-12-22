@@ -510,7 +510,7 @@ function noterFin(s: Salon, interrompue: boolean) {
     debut: new Date(s.debutLe),
     reglages: { ...s.reglages },
     resultat: { manches: s.manche?.numero ?? 0, prevues: s.ordre.length, ...(interrompue ? { interrompue } : {}) },
-    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang: r[i], gagnant: r[i] === 1 })),
+    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.score, rang: r[i], gagnant: r[i] === 1 })),
   });
   s.debutLe = null;
 }
