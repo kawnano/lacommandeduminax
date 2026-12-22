@@ -17,7 +17,7 @@ const JEUX = {
 const src = join(sortie, "src");
 for (const f of ["src/components/figurines/visage3d.ts", "src/lib/expressions.ts", "src/lib/visages.ts"]) { mkdirSync(dirname(join(sortie, f)), { recursive: true }); writeFileSync(join(sortie, f), lire(f)); }
 const esbuild = process.env.ESBUILD ?? join(racine, "node_modules/.bin/esbuild");
-const visages = execFileSync(esbuild, [join(ici, "commun/visages.ts"), "--bundle", "--format=iife", "--global-name=Visages", "--target=es2020", `--alias:@=${src}`], { encoding: "utf8", maxBuffer: 1e8 });
+const visages = execFileSync(esbuild, [join(ici, "commun/visages.mjs"), "--bundle", "--format=iife", "--global-name=Visages", "--target=es2020", `--alias:@=${src}`], { encoding: "utf8", maxBuffer: 1e8 });
 rmSync(src, { recursive: true });
 for (const [jeu, ids] of Object.entries(JEUX)) {
   const d = join(sortie, jeu); rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true });

@@ -77,18 +77,17 @@
     const m3 = window.Moteur.creer(toile, { calme, soleil: [-0.42, 0.72, 0.85], sol: [0.5, 0.42, 0.36] }); if (!m3) return null;
     const figs = {}, petits = {}, petit = (nom, f) => (petits[nom] ||= (() => { const m = new Maille(); f(m); return m3.mailler(m); })());
     const cam = { x: 0, y: 0, demiL: 4.2, demiH: 7, plan: PLAN, oeil: [0, 0, 20] };
-    let L = 390, H = 664, U = 46, HN = 14, temps = 0, VP = null, secousse = 0, eclair = 0, niveaux = new Map(), plans = {}, cache = [];
+    let L = 390, H = 664, U = 46, HN = 14, temps = 0, VP = null, secousse = 0, eclair = 0, niveaux = new Map(), plans = {};
     const etat = { niveau: 0, y: 0, vy: 0, chute: null, meche: 1, etincelle: false, poignee: 0, regardX: 0, regardY: 0 };
     const morceaux = [], poussieres = [], vols = [], halos = [], sautes = {};
     const joueurs = {}; // toi, adv : { fig, x, tas : [couleur…], ... }
 
     function taille(l, h) {
       L = l; H = h; U = l < 760 ? l / 8.4 : Math.max(l / 26, h / 11.4); if (l < 760 && h < 560) U = h / 12; cam.demiL = l / U / 2; cam.demiH = h / U / 2; HN = cam.demiH * 2 + 1.2;
-      for (const n of niveaux.values()) jeter(n); niveaux.clear(); for (const o of cache) o.liberer(); cache = [];
+      for (const n of niveaux.values()) jeter(n); niveaux.clear();
       cam.y = etat.y = -etat.niveau * HN;
     }
     const jeter = (n) => { for (const o of n.libres) o.liberer(); };
-    const mailler = (f) => { const m = new Maille(); f(m); const o = m3.mailler(m); cache.push(o); return o; };
     /** Un rectangle de la page, en unités de la scène, pour l'étage k. */
     const monde = (r, k) => ({ x: ((r.left + r.width / 2) / L * 2 - 1) * cam.demiL, y: -k * HN + (1 - ((r.top + r.height / 2) / H) * 2) * cam.demiH, l: r.width / U, h: r.height / U });
 

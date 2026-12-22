@@ -3,13 +3,12 @@
 "use strict";
 (function () {
   const { placer, projeter } = window.Moteur, { Maille, nuance } = window.Briques, { hasard, calme } = window.UI;
-  const mix = (a, b, t) => a + (b - a) * t, borne = (x, a, b) => Math.min(b, Math.max(a, x)), pi = Math.PI;
+  const mix = (a, b, t) => a + (b - a) * t, pi = Math.PI;
   const LIGNES = [
     { nom: "S", c: "#f5d67a" }, { nom: "A", c: "#f2b9a6" }, { nom: "B", c: "#bfe0c2" }, { nom: "C", c: "#b8d1ea" }, { nom: "D", c: "#c3c9c5" },
   ];
   const MOTS = ["#f5d67a", "#f2b9a6", "#bfe0c2", "#b8d1ea", "#e6d3f2", "#f3f1e7"], CRAIE = "#f3f1e7", TABLEAU = "#2b3b3c";
   const COURSIVE = "Playwrite, Georgia, cursive";
-  const lin = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2);
 
   // --- Le mobilier ---
   const BOIS = "#c08a55", BOIS2 = "#a8733f", TUBE = "#3f6f9c";
@@ -32,7 +31,7 @@
     const m3 = window.Moteur.creer(toile, { calme, soleil: [-0.3, 0.62, 1], sol: [0.62, 0.52, 0.42] }); if (!m3) return null;
     const figs = {}, petits = {}, petit = (nom, f) => (petits[nom] ||= (() => { const m = new Maille(); f(m); return m3.mailler(m); })());
     const cam = { x: 0, y: 0, demiL: 4.2, demiH: 7, plan: 0, oeil: [0, 3, 19] }, D = 19;
-    let L = 390, H = 664, U = 46, tel = true, temps = 0, VP = null, secousse = 0, eclair = 0, places = null, decor = [], fond = null, fini = false;
+    let L = 390, H = 664, U = 46, tel = true, temps = 0, VP = null, secousse = 0, eclair = 0, places = null, decor = [], fond = null;
     const eleves = [], cartes = new Map(), craies = new Map(), feuilles = new Map(), poussieres = [], avions = [], surligne = { rang: -1, f: [0, 0, 0, 0, 0] };
     const maitre = { fig: null, regard: 0, cible: 0, geste: 0, vers: null, joie: 0, parle: 0 }, ep = { t: 9, d: 0.7, de: null }, etat = { avance: 0, aiguille: 0, regardX: 0, vx: 0, tous: 0, ambiance: 0, sombre: 0 };
 

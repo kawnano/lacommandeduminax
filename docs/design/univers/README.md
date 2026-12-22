@@ -29,7 +29,7 @@ Demande du PO : « la cérémonie c'est un chantier pour après pour le reste je
 3. La photo de classe à la place de l'image à partager actuelle.
 
 ## Comment c'est fait
-- `commun/` : `moteur.js` (3D sans bibliothèque, repris des Neuf vies ; la caméra décalée fait tomber les vrais boutons de la page pile sur les objets 3D), `ui.js` (horloge, sons fabriqués, feuilles), `ui.css`, `visages.ts`.
+- `commun/` : `moteur.js` (3D sans bibliothèque, repris des Neuf vies ; la caméra décalée fait tomber les vrais boutons de la page pile sur les objets 3D), `ui.js` (horloge, sons fabriqués, feuilles), `ui.css`, `visages.mjs`.
 - `mine/`, `classe/` : la page, la scène (`scene.js`) et la partie (`jeu.js`).
 - Assembler : `node docs/design/univers/construire.mjs [dossier]`, puis ouvrir `<dossier>/mine/index.html` et `<dossier>/classe/index.html`. Avec `?test`, le temps n'avance que par `__mine.avance(ms)` ou `__classe.avance(ms)`.
 - Les visages viennent de la PR 124 (expressions, pas encore fusionnée), sans aucune expression à langue tirée.
