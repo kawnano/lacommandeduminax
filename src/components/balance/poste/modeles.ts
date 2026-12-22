@@ -16,7 +16,7 @@ export function salle() {
   m.peindre("#94bbab", { brille: 0.03 }).boite(0, 11, -4.4, 60, 9.6, 0.3, 0, "");
   m.peindre("#4f8a7c", { brille: 0.05 }).boite(0, -4.6, -4.36, 60, 6, 0.32, 0, "");
   m.peindre("#c98a55", { brille: 0.2 }).boite(0, -1.2, 0.6, 34, 0.24, 2.9, 0.1, "");
-  m.peindre("#a9683a", { brille: 0.1 }).boite(0, -7, 0.2, 33.4, 5.7, 2.2, 0.08, "");
+  m.peindre("#a9683a", { brille: 0.1 }).boite(0, -7, 0.5, 34, 5.7, 2.95, 0.08, "");
   return m;
 }
 

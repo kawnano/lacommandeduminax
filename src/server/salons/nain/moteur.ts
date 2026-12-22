@@ -16,6 +16,7 @@ import {
   type ResultatQuestion,
   type VueNain,
 } from "@/lib/nain";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
@@ -42,6 +43,8 @@ export class ErreurNain extends Error {
 type Joueur = Identite & {
   id: string;
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   score: number;
@@ -160,6 +163,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueNain {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     score: j.score,
@@ -275,7 +279,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   if (s.joueurs.size >= MAX_JOUEURS_NAIN) throw new ErreurNain("INTERDIT", "Ce duel est complet.");
   if (s.phase !== "attente" && s.phase !== "fin") throw new ErreurNain("MAUVAISE_PHASE", "Le duel a déjà commencé.");
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, score: 0, resultats: [] });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, score: 0, resultats: [] });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   // Une place prise par quelqu'un d'autre que l'invité : l'invitation tombe aussi (le duel est complet).
   if (s.invite && (s.invite.compteId === identite.compteId || s.joueurs.size >= MAX_JOUEURS_NAIN)) s.invite = null;

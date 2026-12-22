@@ -366,7 +366,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   function dessinerBalance(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
     const q = ouTient();
     const large = S.decor === "large";
-    if (!large) o.push({ maille: maille.socle, M: translation(q.x, q.y - 4, q.z) });
+    if (!large) o.push({ maille: maille.socle, M: translation(q.x, q.y - 4, q.z), sansOmbre: true });
     if (S.balance)
       f.push(
         ...poserFigurine(S.balance, {
