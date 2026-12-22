@@ -31,9 +31,9 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 .nv-demo{display:grid;align-items:end;justify-items:center;min-height:44px;padding-bottom:18px;pointer-events:none}
 .nv-demo .j-legende{--j-pastille:rgb(21 26 72/.88);--j-encre:var(--nv-lune);font-size:1.25rem}
 .nv-bas{display:grid;gap:8px;justify-items:center}
-.nv-abattre{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 6px;border-radius:22px;font-size:.9375rem;transition:background var(--vite)}
-.nv-abattre>span:only-child{padding-left:8px}
-.nv-abattre:active{background:rgb(255 255 255/.16)}@media (hover:hover){.nv-abattre:hover{background:rgb(255 255 255/.12)}}
+.nv-abattre{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px 4px 8px;border-radius:var(--r-relief);background:rgb(255 255 255/.12);box-shadow:inset 0 2px rgb(255 255 255/.1),inset 0 -3px rgb(0 0 0/.25);font-size:.9375rem;transition:background var(--vite)}
+.nv-abattre>.ic{width:22px;height:22px;margin-left:6px}
+.nv-abattre:active{transform:translateY(2px);box-shadow:none}@media (hover:hover){.nv-abattre:hover{background:rgb(255 255 255/.18)}}
 .nv-jeu img:not(dialog *),.nv-rangs img{border-radius:50%;background:#333c86}
 
 /* En jeu */
@@ -102,10 +102,9 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 [data-large] .nv-accueil header{grid-area:2/1;text-align:left;padding:0}[data-large] .nv-accueil header p{margin-left:0}
 [data-large] .nv-accueil h1{font-size:clamp(3.5rem,6.6vw,6.5rem)}
 [data-large] .nv-bas{grid-area:3/1;justify-items:start;margin-top:26px}
-[data-large] .nv-abattre{margin-left:-6px}
 [data-large] .nv-demo{grid-area:4/2;margin-right:18vw}
 [data-large] .nv-compteur{font-size:3.875rem;left:28px}[data-large] .nv-vies{left:28px;top:84px}[data-large] .nv-vies svg{width:30px;height:30px}
 [data-large] .nv-reperes li{right:calc(50% - 45vh);border-radius:20px}[data-large] .nv-reperes li[data-gauche]{right:auto;left:calc(50% - 45vh)}
 /* Téléphone couché : tout tient en hauteur */
-@media (max-height:35rem){.nv-pile{gap:8px}.nv-pile h2{font-size:2rem}.nv-pile .nv-score{font-size:4.25rem}.nv-fin .nv-rangs{display:none}.nv-principal{min-height:52px}.nv-pouce{bottom:14px}.nv-jeu:not([data-clavier]) .nv-conseil{bottom:110px}[data-large] .nv-accueil h1{font-size:3rem}}
+@media (max-height:35rem){.nv-pile{gap:8px}.nv-pile h2{font-size:2rem}.nv-pile .nv-score{font-size:4.25rem}.nv-fin .nv-rangs{display:none}.nv-principal{min-height:52px}.nv-pouce{bottom:14px}.nv-jeu:not([data-clavier]) .nv-conseil{bottom:110px}[data-large] .nv-accueil h1{font-size:2.75rem}[data-large] .nv-accueil{grid-template-rows:auto auto 1fr}[data-large] .nv-accueil header{grid-area:1/1;padding-top:52px}[data-large] .nv-bas{grid-area:2/1;margin-top:14px}[data-large] .nv-demo{grid-area:3/2}}
 @media (prefers-reduced-motion:reduce){.nv-cadre,.nv-bulle,.nv-elan,.nv-vies svg{transition:none}.nv-conseil,.nv-compteur[data-palier]{animation:none}.nv-quartier[data-vu]{animation-timing-function:steps(1)}}

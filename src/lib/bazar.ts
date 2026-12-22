@@ -18,7 +18,7 @@ export const OBJETS: readonly Objet[] = [
   { id: "gyrophare", nom: "Gyrophare", rayon: "aura", prix: 160, teinte: "#39406b" },
   { id: "gobelin", nom: "Mini-gobelin", rayon: "compagnon", prix: 150, teinte: "#bee0ad" },
   { id: "braise", nom: "Braise", rayon: "aura", prix: 100, teinte: "#7a4336" },
-  { id: "fee", nom: "L’IA", rayon: "compagnon", prix: 200, teinte: "#d6c5ed" },
+  { id: "fee", nom: "L'IA", rayon: "compagnon", prix: 200, teinte: "#d6c5ed" },
 ];
 
 export const objet = (id: string | null | undefined) => OBJETS.find((o) => o.id === id) ?? null;

@@ -67,7 +67,7 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
 
   return (
     <div className="ct-ecrire-page">
-      <h1 className="section">Écrire un contrat</h1>
+      <h1 className="titre-page">Écrire un contrat</h1>
       <div className="champ">
         <label htmlFor="ct-mission">La mission</label>
         <div className="saisie">

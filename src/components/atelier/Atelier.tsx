@@ -45,7 +45,7 @@ const R = {
   coiffe: { titre: "Sur la tête", forme: "coiffe", vue: "tuileTete" },
   couleurCoiffe: { titre: "Sa couleur", couleur: "couleurCoiffe", si: (a) => a.coiffe !== "rien" },
   cou: { titre: "Au cou", forme: "cou", vue: "tuileBuste" },
-  couleurCou: { titre: "Couleur de l’écharpe", couleur: "couleurCou", si: (a) => a.cou === "echarpe" },
+  couleurCou: { titre: "Couleur de l'écharpe", couleur: "couleurCou", si: (a) => a.cou === "echarpe" },
   oreilles: { titre: "Aux oreilles", forme: "oreilles", vue: "tuileTete" },
   haut: { titre: "Haut", forme: "haut", vue: "tuileBuste" },
   couleurHaut: { titre: "Couleur du haut", couleur: "couleurHaut" },

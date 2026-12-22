@@ -109,7 +109,9 @@
 
   /* The Jungles et Jeux prennent la largeur. */
   .editions-grille{min-height:min(calc(100dvh - 3rem),52rem)}
-  .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,1fr)}
+  /* Un visiteur n'a que l'édition en cours : la carte reste basse, le roi y tient toute la place. */
+  .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,1fr);min-height:27rem}
+  .editions-grille:not(:has(.carte-edition)) .edition-roi{right:24%;height:88%}
   .edition-roi{position:absolute;right:3%;bottom:-1%;height:min(56%,22.5rem);width:auto;filter:drop-shadow(0 12px 8px rgb(106 66 21 / .25));pointer-events:none}
   .carte-edition{grid-template-rows:auto auto minmax(0,1fr) auto}.carte-edition>.jouet{width:min(78%,11.875rem);height:auto;max-height:100%;margin:auto}
   .editions .affiche{align-content:start;column-gap:1.75rem;padding:2.375rem 2.5rem}

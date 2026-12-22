@@ -59,7 +59,7 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   await page.getByRole("button", { name: "Reprendre" }).click();
   await expect(page.getByRole("region", { name: "Pause" })).toBeHidden();
   await page.getByRole("button", { name: "Pause" }).click();
-  await page.getByRole("button", { name: "Abandonner" }).click();
+  await page.getByRole("button", { name: "Quitter" }).click();
   await expect(page.getByRole("heading", { name: "La lucarne" })).toBeVisible();
 
   await page.getByRole("button", { name: "Classement" }).click();
