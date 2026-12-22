@@ -46,6 +46,6 @@ pip install bpy pillow fonttools brotli numpy            # Python 3.13
 python decors/affiche.py af-debout.png debout 1100 40     # couche 1200, passee 620
 python decors/titre.py titre.png 2 1200 48
 python decors/themes.py <dossier> 1000 32 0 1 2 3 4 5 6 7 8
-node maquette/capturer.js site.json 3100 3101             # deux sites en simulation : propositions, nominations
+node maquette/capturer.mjs site.json 3100 3101             # deux sites en simulation : propositions, nominations
 python maquette/construire.py site.json <dossier des png> <sortie>
 ```
