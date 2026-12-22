@@ -10,6 +10,8 @@ Retour du PO sur la fenêtre « Niveau 2 » : la grande figurine à gauche étai
 - Utilisées par la scène (gains, Bazar, profil), l'inscription, les affiches des jeux et la démo du Contrat. La figurine 3D du profil se dessine jusqu'à 1 400 px de large (900 avant).
 - `tests/unitaires/images-nettes.test.ts` : chaque figurine a sa grande image.
 
+- `docs/design/comptoir/figurines/grandes.mjs` calcule ces images ; `ombre.mjs` est sorti de `images-site.mjs` pour servir aux deux. À relancer après `images-site.mjs` quand une tenue change, sinon les écrans fins gardent l'ancienne.
+
 **À reprendre**
-- Les grandes images en pied sont provisoires (720 × 960, tirées de `docs/design/comptoir/images/`). Les définitives (960 × 1280) sont en calcul avec les nouvelles tenues de la PR 124 : à remplacer dès qu'elle est fusionnée, avec les têtes et la carte Inviter.
-- `/menu/trophee.webp` (160 px) s'affiche trop grand sur The Jungles : à refaire après la PR 135.
+- En 960 × 1280 : Nain, figurine de base, Roi gobelin, Chat, Parrain, Ours. Les cinq autres sont en 720 × 960 (mêmes tenues), leur calcul en 960 est en cours.
+- `rideau.webp` et `scene-debout.avif` (The Jungles) s'affichent plus grands que leur fichier : signalé au fil qui les tient.
