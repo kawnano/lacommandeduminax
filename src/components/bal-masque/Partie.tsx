@@ -5,7 +5,7 @@ import { FeuilleAide } from "@/components/jeux/aide";
 import { teinte, Tete as TeteMarquee } from "@/components/jeux/marque";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
-import { ENCORE, MAX_TOURS, TOURS, type IdBal, type Voix } from "@/lib/bal-masque/regles";
+import { ENCORE, MAX_TOURS, TOURS, type Carte, type Genre, type IdBal, type MotIntrus, type Voix } from "@/lib/bal-masque/regles";
 import { DUREES, type InviteVue, type PartieBalVue, type VueBal } from "@/lib/bal-masque/salon";
 import { CommentJouer, Tete, useTactile, type Scene } from "./commun";
 import { nomCourt, nomDansPhrase, nomDe } from "./noms";
@@ -46,7 +46,7 @@ export function Partie({ recu, agir, scene, quitter }: { recu: Recu; agir: Agir;
   return (
     <>
       <div className="bm-hud">
-        {moi && phase !== "carton" && <MonMot mot={p.mot} />}
+        {moi && phase !== "carton" && <MonMot key={p.numero} p={p} />}
         <Annonce vue={vue} p={p} tombe={tombe} />
         <div className="bm-feuillet" data-bas="">
           <div className="bm-etapes">
@@ -73,12 +73,102 @@ function Figure({ p, id }: { p: PartieBalVue; id: IdBal }) {
   return <Tete id={id} nom={id === p.moi ? "Toi" : nomDe(p, id)} toi={id === p.moi} />;
 }
 
-/** Mon mot reste sous les yeux ; un appui le cache aux voisins. */
-function MonMot({ mot }: { mot: string | null }) {
-  const [cache, setCache] = useState(false);
+const DITS: Record<Genre, { ton: string; un: string }> = {
+  mot: { ton: "Ton mot", un: "un mot" },
+  personnage: { ton: "Ton personnage", un: "un personnage" },
+  film: { ton: "Ton film", un: "un film" },
+  serie: { ton: "Ta série", un: "une série" },
+  artiste: { ton: "Ton artiste", un: "un artiste" },
+  morceau: { ton: "Ton morceau", un: "un morceau" },
+};
+
+/** L'affiche, la photo ou la pochette d'une carte, par notre serveur. Sans image (catalogue muet), le texte suffit. */
+function Affiche({ carte }: { carte: Carte }) {
+  const [etat, setEtat] = useState<"attend" | "la" | "rate">("attend");
+  if (etat === "rate") return null;
   return (
-    <button type="button" className="bm-mot" data-cache={cache || undefined} aria-label={cache ? "Montrer ton mot" : `Ton mot : ${mot ?? "rien"}. Le cacher`} onClick={() => setCache(!cache)}>
-      <small>Ton mot</small>
+    <span className="bm-affiche" data-attend={etat === "attend" || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- déjà réduite par notre serveur */}
+      <img src={`/api/bal-masque/carton/${carte.id}`} alt="" onLoad={() => setEtat("la")} onError={() => setEtat("rate")} />
+    </span>
+  );
+}
+
+/** Ce qu'il y a d'écrit sur mon carton : l'image, le nom, d'où il vient, et une phrase pour qui ne connaît pas. */
+function Recto({ p, vu = true, note }: { p: PartieBalVue; vu?: boolean; note?: string }) {
+  return (
+    <>
+      {p.carte && <Affiche carte={p.carte} />}
+      <small>{p.mot ? DITS[p.genre].ton : "Tu es l'intrus"}</small>
+      <b style={lettres(p.mot ?? "Rien")}>{vu ? (p.mot ?? "Rien") : ""}</b>
+      {p.carte && vu && (
+        <>
+          <i>{p.carte.sous}</i>
+          <span>{p.carte.texte}</span>
+        </>
+      )}
+      {note && <span className={p.carte ? "bm-note" : undefined}>{note}</span>}
+    </>
+  );
+}
+/** La longueur du plus long mot, pour que le nom tienne dans la largeur. */
+const lettres = (t: string) => ({ "--lettres": Math.max(8, ...t.split(/[ -]/).map((x) => x.length)) }) as CSSProperties;
+
+/** Mon carton reste sous les yeux. Un mot : un appui le cache aux voisins. Illustré : un appui le rouvre, et on peut l'y cacher. */
+function MonMot({ p }: { p: PartieBalVue }) {
+  const [cache, setCache] = useState(false);
+  const [ouvert, setOuvert] = useState(false);
+  const { mot, carte } = p;
+  const { ton } = DITS[p.genre];
+  if (carte)
+    return (
+      <>
+        <button
+          type="button"
+          className="bm-mot"
+          data-image=""
+          data-cache={cache || undefined}
+          aria-label={cache ? "Montrer ton carton" : `${ton} : ${mot}. Relire ton carton`}
+          onClick={() => {
+            setCache(false);
+            setOuvert(true);
+          }}
+        >
+          <Affiche carte={carte} />
+          <span>
+            <small>{ton}</small>
+            <b>{mot}</b>
+          </span>
+        </button>
+        {ouvert && (
+          <div className="bm-carton" role="dialog" aria-label="Ton carton" onClick={(e) => e.target === e.currentTarget && setOuvert(false)}>
+            <div className="bm-carte" data-image="">
+              <span className="bm-face bm-recto" data-pose="">
+                <Recto p={p} />
+              </span>
+            </div>
+            <div className="bm-duo">
+              <button type="button" className="bm-bouton bm-rouge" autoFocus onClick={() => setOuvert(false)}>
+                OK
+              </button>
+              <button
+                type="button"
+                className="bm-bouton"
+                onClick={() => {
+                  setCache(true);
+                  setOuvert(false);
+                }}
+              >
+                Cacher
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  return (
+    <button type="button" className="bm-mot" data-cache={cache || undefined} aria-label={cache ? "Montrer ton carton" : `Ton carton : ${mot ?? "rien"}. Le cacher`} onClick={() => setCache(!cache)}>
+      <small>{mot ? ton : "Ton carton"}</small>
       <b>{mot ?? "Rien"}</b>
     </button>
   );
@@ -304,13 +394,14 @@ function Indice({ seul, mot, agir }: { seul: boolean; mot: string | null; agir: 
   );
 }
 
-const TEXTES = {
-  proche: "L'intrus a un mot proche. C'est peut-être toi.",
-  parfois: "L'intrus a un mot proche, ou rien. C'est peut-être toi.",
-  rien: "L'intrus n'a pas de mot.",
-};
-/** Le carton d'invitation : on le retourne pour lire son mot. */
-function Carton({ p, sans, agir }: { p: PartieBalVue; sans: keyof typeof TEXTES; agir: Agir }) {
+/** Ce qu'on sait de l'intrus en lisant son carton. */
+function note(p: PartieBalVue, sans: MotIntrus): string {
+  const { un } = DITS[p.genre];
+  if (!p.mot) return `Les autres ont ${un}. Écoute et fais semblant.`;
+  return sans === "rien" ? "L'intrus n'a rien." : `L'intrus a ${un} proche${sans === "parfois" ? ", ou rien" : ""}. C'est peut-être toi.`;
+}
+/** Le carton d'invitation : on le retourne pour lire ce qu'on a. */
+function Carton({ p, sans, agir }: { p: PartieBalVue; sans: MotIntrus; agir: Agir }) {
   const [vu, setVu] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const ok = useRef<HTMLButtonElement>(null);
@@ -319,9 +410,10 @@ function Carton({ p, sans, agir }: { p: PartieBalVue; sans: keyof typeof TEXTES;
       <button
         type="button"
         className="bm-carte"
+        data-image={p.carte ? "" : undefined}
         data-vu={vu || undefined}
         data-son="aucun"
-        aria-label={vu ? `Ton mot : ${p.mot ?? "rien, tu es l'intrus"}` : "Retourner ton carton"}
+        aria-label={vu ? `Ton carton : ${p.mot ?? "rien, tu es l'intrus"}` : "Retourner ton carton"}
         onClick={() => {
           if (vu) return;
           setVu(true);
@@ -335,9 +427,7 @@ function Carton({ p, sans, agir }: { p: PartieBalVue; sans: keyof typeof TEXTES;
             <b>Touche ton carton</b>
           </span>
           <span className="bm-face bm-recto">
-            <small>{p.mot ? "Ton mot" : "Tu es l'intrus"}</small>
-            <b>{vu ? (p.mot ?? "Rien") : ""}</b>
-            <span>{p.mot ? TEXTES[sans] : "Tu n'as pas de mot. Écoute et fais semblant."}</span>
+            <Recto p={p} vu={vu} note={note(p, sans)} />
           </span>
         </span>
       </button>
@@ -436,15 +526,18 @@ function MenuPartie({ seul, quitter }: { seul: boolean; quitter: () => void }) {
   );
 }
 
-/** La fin : qui gagne, les deux mots, qui était l'intrus. `children` : rejouer, changer. */
+/** La fin : qui gagne, les deux cartons, qui était l'intrus. `children` : rejouer, changer. */
 export function Fin({ p, children }: { p: PartieBalVue; children: ReactNode }) {
   const f = p.fin!;
   const intrus = p.moi === f.intrus;
   const titre = f.gagne === "invites" ? (intrus ? "Les invités t'ont eu" : "Les invités gagnent") : intrus ? "Personne ne t'a eu" : `${nomDe(p, f.intrus)} vous a bien eus`;
-  const bloc = (nom: string, mot: string, gens: InviteVue[]) => (
+  const avecImages = !!f.carte;
+  const bloc = (nom: string, mot: string, carte: Carte | null, gens: InviteVue[]) => (
     <div>
+      {avecImages && (carte ? <Affiche carte={carte} /> : <span className="bm-affiche" data-rien="" />)}
       <small>{nom}</small>
-      <b style={{ "--lettres": Math.max(8, ...mot.split(" ").map((x) => x.length)) } as CSSProperties}>{mot}</b>
+      <b style={lettres(mot)}>{mot}</b>
+      {avecImages && <i>{carte?.sous}</i>}
       <p>
         {gens.map((g) => (
           <Figure key={g.id} p={p} id={g.id} />
@@ -457,8 +550,8 @@ export function Fin({ p, children }: { p: PartieBalVue; children: ReactNode }) {
       <h2>{titre}</h2>
       <div className="bm-bas" data-bas="">
         <div className="bm-mots">
-          {bloc("Invités", f.mot, p.gens.filter((g) => g.id !== f.intrus))}
-          {bloc("L'intrus", f.motIntrus ?? "Rien", p.gens.filter((g) => g.id === f.intrus))}
+          {bloc("Invités", f.mot, f.carte, p.gens.filter((g) => g.id !== f.intrus))}
+          {bloc("L'intrus", f.motIntrus ?? "Rien", f.carteIntrus, p.gens.filter((g) => g.id === f.intrus))}
         </div>
         {children}
       </div>

@@ -1,18 +1,18 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { estDuBal, estMotIntrus, type IdBal, type MotIntrus } from "@/lib/bal-masque/regles";
+import { estDuBal, estMotIntrus, estTheme, type IdBal, type MotIntrus, type Theme } from "@/lib/bal-masque/regles";
 import { TAILLES } from "@/lib/bal-masque/salon";
 
-/** Les choix de la partie contre l'ordinateur, gardés sur l'appareil : sa figurine, combien au bal, le mot de l'intrus. */
-export type Choix = { moi: IdBal | null; taille: number; sans: MotIntrus };
+/** Les choix de la partie contre l'ordinateur, gardés sur l'appareil : sa figurine, le thème, combien au bal, ce qu'a l'intrus. */
+export type Choix = { moi: IdBal | null; theme: Theme; taille: number; sans: MotIntrus };
 const MEMOIRE = "bal-masque";
-const DEPART: Choix = { moi: null, taille: 7, sans: "parfois" };
+const DEPART: Choix = { moi: null, theme: "melange", taille: 7, sans: "parfois" };
 
 function lire(): Choix {
   try {
     const c = JSON.parse(localStorage.getItem(MEMOIRE) ?? "{}") as Partial<Choix>;
-    return { moi: estDuBal(c.moi) ? c.moi : null, taille: TAILLES.find((n) => n === c.taille) ?? DEPART.taille, sans: estMotIntrus(c.sans) ? c.sans : DEPART.sans };
+    return { moi: estDuBal(c.moi) ? c.moi : null, theme: estTheme(c.theme) ? c.theme : DEPART.theme, taille: TAILLES.find((n) => n === c.taille) ?? DEPART.taille, sans: estMotIntrus(c.sans) ? c.sans : DEPART.sans };
   } catch {
     return DEPART;
   }

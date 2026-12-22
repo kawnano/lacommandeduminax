@@ -51,6 +51,7 @@ test("sans compte : la carte mène au jeu ; règles, figurine, réglages, carton
   await page.getByRole("radio", { name: "Le Nain" }).click();
   await page.getByRole("radio", { name: "4", exact: true }).click();
   await page.getByRole("radio", { name: "Proche" }).click();
+  await page.getByRole("radio", { name: "Mots" }).click();
   await sansDefiler(page, "choix de la figurine");
   await page.getByRole("button", { name: "Lancer la partie" }).click();
   // L'intrus a toujours un mot : personne ne lit « Rien », et le mot reste affiché, sauf si on le cache.
@@ -58,8 +59,8 @@ test("sans compte : la carte mène au jeu ; règles, figurine, réglages, carton
   expect(mot).not.toBe("Rien");
   await expect(page.locator(".bm-carnet li")).toHaveCount(4);
   await expect(page.locator(".bm-carnet [data-toi]")).toHaveAttribute("data-id", "nain");
-  await page.getByRole("button", { name: `Ton mot : ${mot}. Le cacher` }).click();
-  await expect(page.getByRole("button", { name: "Montrer ton mot" })).toBeVisible();
+  await page.getByRole("button", { name: `Ton carton : ${mot}. Le cacher` }).click();
+  await expect(page.getByRole("button", { name: "Montrer ton carton" })).toBeVisible();
   await sansDefiler(page, "partie");
 
   // Partir en pleine partie puis revenir : on retombe sur l'accueil du jeu, avec ses choix.
@@ -71,7 +72,38 @@ test("sans compte : la carte mène au jeu ; règles, figurine, réglages, carton
   await page.getByRole("button", { name: "Entrer au bal" }).click();
   await expect(page.getByRole("radio", { name: "Le Nain" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Proche" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Mots" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "4", exact: true })).toBeChecked();
+});
+
+test("un carton illustré : l'image, une phrase pour qui ne connaît pas ; on le rouvre et on le cache", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(TELEPHONE);
+  // Les catalogues sont coupés pendant les tests : une image à nous, à la même adresse.
+  await page.route("**/api/bal-masque/carton/film-*", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#345"/></svg>' }));
+  await page.goto("/jeux/bal-masque");
+  await pret(page);
+  await page.getByRole("button", { name: "Entrer au bal" }).click();
+  await page.getByRole("radio", { name: "Films" }).click();
+  await page.getByRole("radio", { name: "Proche" }).click();
+  await page.getByRole("button", { name: "Lancer la partie" }).click();
+  await page.getByRole("button", { name: "Retourner ton carton" }).click();
+  const recto = page.locator(".bm-recto");
+  await expect(recto).toContainText("Ton film");
+  await expect(recto).toContainText("L'intrus a un film proche");
+  await expect(recto.locator("img")).toHaveJSProperty("naturalWidth", 200);
+  const film = await recto.locator("b").innerText();
+  await sansDefiler(page, "carton illustré");
+  await page.getByRole("button", { name: "C'est retenu" }).click();
+
+  await page.getByRole("button", { name: `Ton film : ${film}. Relire ton carton` }).click();
+  const carton = page.getByRole("dialog", { name: "Ton carton" });
+  await expect(carton).toContainText(film);
+  await carton.getByRole("button", { name: "Cacher" }).click();
+  await expect(carton).toHaveCount(0);
+  await page.getByRole("button", { name: "Montrer ton carton" }).click();
+  await carton.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByRole("button", { name: `Ton film : ${film}. Relire ton carton` })).toBeVisible();
 });
 
 test("contre l'ordinateur : deux tours d'indices, un tour de plus si on veut, le vote, puis un gagnant", async ({ page }) => {
