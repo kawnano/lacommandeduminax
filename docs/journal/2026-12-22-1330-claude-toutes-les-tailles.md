@@ -9,4 +9,4 @@ Fait :
 
 À savoir : les feuilles des jeux passent devant les calques, leur règle grand écran est donc à la fin de chacune. Qui redessine l'univers d'un jeu reprend ce bloc avec le reste.
 
-Reste : l'avis du PO sur le rendu.
+Rendu validé par le PO le 22/12 (`docs/decisions/validees/2026-12-22-grands-ecrans-montrer-plus.md`).
