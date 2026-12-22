@@ -37,7 +37,7 @@ function modele(pose) {
 
 const [, , pose, hauteur, passes, sortie] = process.argv;
 if (process.env.SOURCE) { fs.writeFileSync(process.env.SOURCE, modele(pose)); process.exit(); }
-const nav = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const nav = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], ...(process.env.CHEMIN_CHROMIUM ? { executablePath: process.env.CHEMIN_CHROMIUM } : {}) });
 const page = await nav.newPage();
 page.setDefaultTimeout(0);
 await page.goto("file://" + path.join(figurines, "moteur.html"));

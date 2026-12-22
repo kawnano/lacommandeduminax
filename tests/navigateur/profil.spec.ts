@@ -136,7 +136,7 @@ test("une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvri
   const demandes: string[] = [];
   let lacher = () => {};
   let porte = Promise.resolve();
-  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
+  await page.route(/\/bande\/visages\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
   await page.goto("/profil");
   await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
   porte = new Promise((f) => (lacher = f));
