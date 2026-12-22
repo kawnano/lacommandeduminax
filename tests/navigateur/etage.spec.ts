@@ -86,6 +86,8 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   for (const p of [hote, invite]) {
     await expect(p.locator(".de-choix button[data-groupe]").filter({ visible: true })).toHaveText(/^B/);
     await expect(p.locator(".de-choix .de-pions img").filter({ visible: true })).toHaveCount(2);
+    // Chaque vote garde sa petite figurine, avec le nom de son joueur.
+    await expect(p.locator(".de-choix .de-pions .mq-sigle").filter({ visible: true, hasText: "TOI" })).toHaveCount(1);
   }
   await expect(hote.locator(".de-choix button[data-juste]").filter({ visible: true })).toHaveCount(1, { timeout: 5000 });
   await sansDefiler(hote, "révélation");

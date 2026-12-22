@@ -19,8 +19,10 @@ export type OptionsRendu = {
   dt: number;
   dtReel: number;
   camera: Camera;
-  /** Ma figurine : son cercle jaune et sa pointe. */
-  joueur: IdLutteur | null;
+  /** Le numéro de mon lutteur : son grand cercle et sa pointe. */
+  joueur: number | null;
+  /** En salon : la couleur de chaque lutteur, null pour l'ordinateur. */
+  couleurs: (string | null)[] | null;
   /** Le gagnant fête sa ceinture. */
   fin: boolean;
   /** Une seule figurine à montrer (le choix). */
@@ -330,10 +332,10 @@ export function creerScene(toile: HTMLCanvasElement) {
     nbCordes: 3,
     etape: 0,
   };
-  let tenues = new Map<IdLutteur, Tenue>();
+  let tenues = new Map<number, Tenue>();
   const tenue = (f: Lutteur): Tenue => {
-    let v = tenues.get(f.id);
-    if (!v) tenues.set(f.id, (v = { gros: f.gros, tan: 0, rou: 0, ecr: 0, lac: null, flash: 0, haut: 0, sol: null }));
+    let v = tenues.get(f.k);
+    if (!v) tenues.set(f.k, (v = { gros: f.gros, tan: 0, rou: 0, ecr: 0, lac: null, flash: 0, haut: 0, sol: null }));
     return v;
   };
 
@@ -386,8 +388,8 @@ export function creerScene(toile: HTMLCanvasElement) {
     if (!S.calme) S.secousse = Math.min(0.5, Math.max(S.secousse, f));
   };
 
-  function evenement(e: Evenement, joueur: IdLutteur | null) {
-    const moi = (f: Lutteur) => f.id === joueur,
+  function evenement(e: Evenement, joueur: number | null) {
+    const moi = (f: Lutteur) => f.k === joueur,
       V = tenue;
     switch (e.type) {
       case "choc": {
@@ -920,10 +922,12 @@ export function creerScene(toile: HTMLCanvasElement) {
     if (!o.fin && !o.seul)
       for (const f of m.lutteurs) {
         if (f.etat === "dehors" || f.etat === "chute" || f.par || f.y > 0.6) continue;
-        const moi = f.id === o.joueur,
+        const moi = f.k === o.joueur,
           r = f.r * (moi ? 1.5 + Math.sin(S.t * 5) * 0.06 : 1.22),
-          c = moi ? P.jaune : hex(COULEURS[f.id]);
-        dessinerMaille(M.cercle, suite(translation(f.x, 0.02, f.z), echelle(r, 1, r)), { luit: true, alpha: moi ? 0.95 : 0.6, teinte: c });
+          // En salon : la couleur du joueur ; l'ordinateur n'en a pas.
+          marque = o.couleurs?.[f.k],
+          c = marque ? hex(marque) : o.couleurs ? P.blanc : moi ? P.jaune : hex(COULEURS[f.id]);
+        dessinerMaille(M.cercle, suite(translation(f.x, 0.02, f.z), echelle(r, 1, r)), { luit: true, alpha: moi || marque ? 0.95 : o.couleurs ? 0.25 : 0.6, teinte: c });
         if (f.etat === "arme") {
           const L = (1.1 + 2.3 * f.c) * (f.chaise ? 1.2 : 1);
           dessinerMaille(M.fleche, suite(translation(f.x, 0.025, f.z), tourY(f.angle), translation(0, 0, f.r * 1.4), echelle(1, 1, L)), {
@@ -942,7 +946,7 @@ export function creerScene(toile: HTMLCanvasElement) {
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     for (const [q, mod] of objs) dessinerMaille(q, mod);
-    const moi = o.joueur && m.lutteurs.find((f) => f.id === o.joueur);
+    const moi = o.joueur !== null && m.lutteurs[o.joueur];
     if (moi && !o.fin && !o.seul && tenue(moi).haut)
       dessinerMaille(
         M.pointe,

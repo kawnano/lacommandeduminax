@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { Gestes, Touche, type Commande } from "@/components/jeux/aide";
+import { Sigle, teinte, type JoueurMarque } from "@/components/jeux/marque";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES as FICHES_JEUX } from "@/components/jeux/fiches";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
@@ -15,8 +16,19 @@ import { COULEURS } from "./scene";
 /** Le portrait d'une figurine, habit de saison compris. */
 export const portrait = (id: IdLutteur) => portraitFigurine(id, 128, habitDeSaison());
 
-export function Tete({ id, nom }: { id: IdLutteur; nom?: string }) {
-  return <img className="pl-tete" src={portrait(id)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} />;
+/** `couleur` : en salon, celle du joueur ; l'ordinateur n'en a pas. */
+export function Tete({ id, nom, couleur }: { id: IdLutteur; nom?: string; couleur?: number | null }) {
+  const marque = typeof couleur === "number";
+  return <img className={`pl-tete${marque ? " mq-portrait" : ""}`} src={portrait(id)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} style={marque ? teinte(couleur) : undefined} />;
+}
+
+/** Les joueurs d'un combat à distance, dans l'ordre du ring ; null : l'ordinateur. */
+export type Marques = (JoueurMarque | null)[];
+/** Les trois lettres d'une place du ring ; rien pour l'ordinateur ou contre lui. */
+function Lettres({ marques, k, moi }: { marques?: Marques; k: number; moi: number | null }) {
+  const j = marques?.[k];
+  if (!marques || !j) return null;
+  return <Sigle joueurs={marques.filter((x) => x !== null)} id={j.id} moi={moi === null ? undefined : marques[moi]?.id} />;
 }
 
 const suivreToucher = (rappel: () => void) => {
@@ -27,7 +39,8 @@ const suivreToucher = (rappel: () => void) => {
 /** Vrai au téléphone et à la tablette : le manche et les boutons apparaissent. */
 export const useTactile = () => useSyncExternalStore(suivreToucher, () => matchMedia("(pointer: coarse)").matches, () => false);
 
-type Sortie = { n: number; f: IdLutteur; par: IdLutteur | null };
+type Place = { k: number; id: IdLutteur };
+type Sortie = { n: number; f: Place; par: Place | null };
 
 /** Le moteur, démarré une fois avec sa toile, et ce qu'il raconte pendant le combat. */
 export function useScene(surFin: (m: Melee) => void) {
@@ -64,7 +77,7 @@ export function useScene(surFin: (m: Melee) => void) {
         effacer = setTimeout(() => setAnnonce(null), a.duree * 1000);
       },
       surSortie: (f, par) => {
-        const s = { n: ++n, f, par };
+        const s = { n: ++n, f: { k: f.k, id: f.id }, par: par && { k: par.k, id: par.id } };
         setSorties((l) => [s, ...l].slice(0, 3));
         const t = setTimeout(() => {
           minuteurs.delete(t);
@@ -165,22 +178,26 @@ const Fleche = () => (
 
 /**
  * Tout ce qui se lit pendant le combat : les portraits et leurs kilos, quand le bord tombe, qui sort qui, les annonces.
- * `noms` : le pseudo de chaque joueur (à distance), posé au-dessus de sa figurine.
+ * `marques` : à distance, le pseudo et la couleur de chaque joueur, posés au-dessus de sa figurine et sous son portrait.
  */
-export function Hud({ moi, scene, noms = {} }: { moi: IdLutteur | null; scene: Pick<ReturnType<typeof useScene>, "tableau" | "annonce" | "sorties">; noms?: Partial<Record<IdLutteur, string>> }) {
+export function Hud({ moi, scene, marques }: { moi: number | null; scene: Pick<ReturnType<typeof useScene>, "tableau" | "annonce" | "sorties">; marques?: Marques }) {
   const { tableau: t, annonce, sorties } = scene;
   return (
     <div className="pl-hud">
-      {Object.entries(noms).map(([id, nom]) => (
-        <span key={id} className="pl-pseudo" data-pseudo={id} data-toi={id === moi || undefined}>
-          {nom}
-        </span>
-      ))}
+      {marques?.map(
+        (j, k) =>
+          j && (
+            <span key={k} className="pl-pseudo mq-nom" data-pseudo={k} data-toi={k === moi || undefined} style={teinte(j.couleur)}>
+              {k === moi ? "Toi" : j.nom}
+            </span>
+          ),
+      )}
       <ul className="pl-rang" aria-label="Sur le ring">
         {t?.rang.map((f) => (
-          <li key={f.id} data-id={f.id} data-toi={f.id === moi || undefined} data-lourd={f.id === t.lourd || undefined} data-sorti={f.dehors || undefined} style={{ ["--c" as string]: COULEURS[f.id] }}>
-            <Tete id={f.id} nom={`${noms[f.id] ?? FICHES[f.id].nom}${f.dehors ? ", sorti" : ""}`} />
-            <span key={f.kg}>{f.kg}</span>
+          <li key={f.k} data-id={f.id} data-toi={f.k === moi || undefined} data-lourd={f.k === t.lourd || undefined} data-sorti={f.dehors || undefined} style={{ ["--c" as string]: marques ? "transparent" : COULEURS[f.id] }}>
+            <Tete id={f.id} nom={`${f.k === moi ? "Toi" : (marques?.[f.k]?.nom ?? FICHES[f.id].nom)}${f.dehors ? ", sorti" : ""}`} couleur={marques?.[f.k]?.couleur} />
+            <Lettres marques={marques} k={f.k} moi={moi} />
+            <span className="pl-poids" key={f.kg}>{f.kg}</span>
           </li>
         ))}
       </ul>
@@ -195,13 +212,15 @@ export function Hud({ moi, scene, noms = {} }: { moi: IdLutteur | null; scene: P
           <li key={s.n}>
             {s.par && (
               <>
-                <Tete id={s.par} />
+                <Tete id={s.par.id} couleur={marques?.[s.par.k]?.couleur} />
+                <Lettres marques={marques} k={s.par.k} moi={moi} />
                 <Fleche />
               </>
             )}
             <span className="pl-sorti">
-              <Tete id={s.f} />
+              <Tete id={s.f.id} couleur={marques?.[s.f.k]?.couleur} />
             </span>
+            <Lettres marques={marques} k={s.f.k} moi={moi} />
             {!s.par && "Dehors"}
           </li>
         ))}
@@ -393,12 +412,12 @@ export function Fiche({ id }: { id: IdLutteur }) {
   );
 }
 
-/** Les neuf figurines ; `prises` : déjà choisies par quelqu'un d'autre. */
-export function Grille({ choisie, choisir, prises = [] }: { choisie: IdLutteur | null; choisir: (id: IdLutteur) => void; prises?: IdLutteur[] }) {
+/** Les neuf figurines. */
+export function Grille({ choisie, choisir }: { choisie: IdLutteur | null; choisir: (id: IdLutteur) => void }) {
   return (
     <div className="pl-grille" role="radiogroup" aria-label="Figurine">
       {IDS.map((id) => (
-        <button key={id} type="button" role="radio" aria-checked={id === choisie} aria-label={`${FICHES[id].nom}${prises.includes(id) ? ", déjà prise" : ""}`} disabled={prises.includes(id)} onClick={() => choisir(id)}>
+        <button key={id} type="button" role="radio" aria-checked={id === choisie} aria-label={FICHES[id].nom} onClick={() => choisir(id)}>
           <Tete id={id} nom="" />
         </button>
       ))}
@@ -423,12 +442,13 @@ export function Nombres({ titre, valeurs, choisi, choisir }: { titre: string; va
 }
 
 /** L'ordre d'arrivée, du gagnant au premier sorti. */
-export function Ordre({ lignes }: { lignes: { id: IdLutteur; nom?: string | null; toi: boolean }[] }) {
+export function Ordre({ lignes, marques, moi = null }: { lignes: { id: IdLutteur; nom?: string | null; toi: boolean }[]; marques?: Marques; moi?: number | null }) {
   return (
     <ol className="pl-ordre">
       {lignes.map((l, i) => (
-        <li key={l.id} data-toi={l.toi || undefined}>
-          <Tete id={l.id} nom={l.nom ?? FICHES[l.id].nom} />
+        <li key={i} data-toi={l.toi || undefined}>
+          <Tete id={l.id} nom={l.nom ?? FICHES[l.id].nom} couleur={marques?.[i]?.couleur} />
+          <Lettres marques={marques} k={i} moi={moi} />
           {i + 1}
         </li>
       ))}
