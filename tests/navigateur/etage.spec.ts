@@ -48,7 +48,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await monter(invite, "Invité");
-  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await expect(hote.getByRole("list", { name: "Joueurs" }).getByRole("listitem")).toHaveCount(2);
 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
@@ -104,7 +104,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
     await expect(p.getByRole("list", { name: "Bonnes réponses" })).toBeVisible({ timeout: 8000 });
     await sansDefiler(p, "fin");
   }
-  await expect(invite.getByText("Hôte du test relance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await hote.getByRole("button", { name: "Rejouer" }).click();
   await expect(reponses(invite).first()).toBeEnabled({ timeout: 6000 });
 });

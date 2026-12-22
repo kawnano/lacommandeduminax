@@ -67,8 +67,8 @@ export function AReconnaitre({
           <Mission texte={affaire.mission} />
         </p>
         <p className="petit doux" suppressHydrationWarning>
-          {affaire.votes.valide} validé · {affaire.votes.pasValide} pas validé ·
-          fin dans {dans(affaire.voteFinLe)}
+          {affaire.votes.valide} pour, {affaire.votes.pasValide} contre · fin
+          dans {dans(affaire.voteFinLe)}
         </p>
       </article>
     );
@@ -139,15 +139,14 @@ export function ATrancher({
   petite?: boolean;
 }) {
   const { agir, erreur, enCours } = useAgir();
-  const choix = (valide: boolean, texte: string, n: number) => (
+  const choix = (valide: boolean, texte: string) => (
     <button
       type="button"
-      className="ct-vote"
+      className="bouton second"
       aria-pressed={affaire.monVote === valide}
       disabled={enCours}
       onClick={() => agir(texte, () => voterContrat(affaire.id, valide))}
     >
-      <b>{n}</b>
       {texte}
     </button>
   );
@@ -166,11 +165,11 @@ export function ATrancher({
       <Preuve affaire={affaire} petite={petite} />
       <MessageErreur texte={erreur} />
       <div className="ct-deux">
-        {choix(true, "Validé", affaire.votes.valide)}
-        {choix(false, "Pas validé", affaire.votes.pasValide)}
+        {choix(true, "C'est validé")}
+        {choix(false, "Pas validé")}
       </div>
       <p className="petit doux" suppressHydrationWarning>
-        Fin du vote dans {dans(affaire.voteFinLe)}
+        {affaire.votes.valide} pour, {affaire.votes.pasValide} contre · fin dans {dans(affaire.voteFinLe)}
       </p>
     </article>
   );

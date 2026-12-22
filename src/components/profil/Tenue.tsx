@@ -25,9 +25,9 @@ function EnPied({ figurine }: { figurine: string }) {
   return <img src={perso ? portraitFigurine(figurine, 256) : imageBande(`/bande/entiere/${figurine}.webp`)} alt="" width={perso ? 256 : 480} height={perso ? 256 : 640} loading="lazy" decoding="async" draggable={false} />;
 }
 
-function Case({ nom, couleur, porte, enCours, children, onClick, onSurvol }: { nom: string; couleur: string | undefined; porte: boolean; enCours: boolean; children: ReactNode; onClick: () => void; onSurvol?: () => void }) {
+function Case({ nom, couleur, porte, neutre, enCours, children, onClick, onSurvol }: { nom: string; couleur: string | undefined; porte: boolean; neutre?: boolean; enCours: boolean; children: ReactNode; onClick: () => void; onSurvol?: () => void }) {
   return (
-    <button type="button" className="loge-case" style={teinte(couleur)} aria-pressed={porte} aria-label={nom} title={nom} aria-disabled={enCours || undefined} onClick={() => !enCours && onClick()} onPointerEnter={(e) => e.pointerType === "mouse" && onSurvol?.()}>
+    <button type="button" className="loge-case" style={teinte(couleur)} data-neutre={neutre || undefined} aria-pressed={porte} aria-label={nom} title={nom} aria-disabled={enCours || undefined} onClick={() => !enCours && onClick()} onPointerEnter={(e) => e.pointerType === "mouse" && onSurvol?.()}>
       {children}
       {porte && <Icone nom="coche" />}
     </button>
@@ -69,7 +69,8 @@ export function Tenue({
   useEffect(() => {
     const l = rayon.current;
     const c = l?.querySelector<HTMLElement>("[aria-pressed=true]");
-    if (l && c) l.scrollLeft = c.offsetLeft - (l.clientWidth - c.offsetWidth) / 2;
+    // La figurine neutre est au bout : on ouvre alors sur les autres, celles qu'on peut choisir.
+    if (l && c && !c.dataset.neutre) l.scrollLeft = c.offsetLeft - (l.clientWidth - c.offsetWidth) / 2;
   }, [place]);
 
   const portes = { figurine: null, compagnon: objet(tenue.compagnon), aura: objet(tenue.aura) };
@@ -95,7 +96,7 @@ export function Tenue({
           <>
             {[...(perso ? [perso] : []), ...A_CHOISIR.filter((f) => f !== FIGURINE_BASE), FIGURINE_BASE].map((f) => (
               <li key={f}>
-                <Case nom={surnom(f)} couleur={TEINTES[f]} porte={figurine === f} enCours={enCours} onClick={() => f !== figurine && prendre(f)}>
+                <Case nom={surnom(f)} couleur={TEINTES[f]} porte={figurine === f} neutre={f === FIGURINE_BASE} enCours={enCours} onClick={() => f !== figurine && prendre(f)}>
                   <EnPied figurine={f} />
                 </Case>
               </li>
