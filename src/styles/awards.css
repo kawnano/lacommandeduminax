@@ -40,7 +40,7 @@ body:has(.awards:not([style*="display: none"]):not([style*="display: none"] *)),
 .nomme{min-height:4.25rem}
 .nomme[aria-disabled=true]{cursor:default}.nomme.soi-meme{opacity:.5}
 .nomme .place{display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;border-radius:50%;box-shadow:inset 0 0 0 var(--filet) var(--trait);font-weight:var(--fort);font-style:normal}
-.nomme[aria-pressed=true] .place{background:var(--texte);color:var(--fond);box-shadow:none}
+.nomme[aria-pressed=true] .place{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .nomme .place .ic{width:20px;height:20px}
 
 /* Petits téléphones (360 px) : les dix icônes de thème tiennent sur la ligne. */

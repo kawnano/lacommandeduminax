@@ -1,0 +1,68 @@
+<div style="width: 940px; box-sizing: border-box; padding: 36px 40px 48px; display: flex; gap: 80px; background: #ffffff; font-family: Geologica, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 15px; font-weight: 600; color: #525c61">De jour</span>
+<div class="clair" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 44px; background: var(--fond); color: var(--texte); font-family: Geologica, system-ui, sans-serif; box-shadow: 0 0 0 8px #16191b, 0 30px 60px -20px rgb(0 0 0/.5)">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 24px 18px 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<button class="b rond" aria-label="Retour"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="flex: 1"></span>
+<button class="b rond" aria-label="Inviter"><img class="j" src="/_blob/755e383f4943f50831fa1a368e037cd6" alt=""></button>
+<button class="b rond" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button>
+</div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 200px; box-sizing: border-box; padding: 22px; border-radius: 24px; background: #f2efe6; color: #16191b; box-shadow: inset 0 2px #fff, var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 40px; line-height: .95">La balance</span>
+<span style="font-size: 15px; color: #525c61">De 3 à 8 · 10 min</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--doux)">Manches</span>
+<div class="seg"><button class="b">3</button><button class="b ici">5</button><button class="b">7</button></div>
+</div>
+<button class="b action" style="width: 100%; min-height: 62px; font-size: 18px; margin-top: 6px"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="" style="width: 52px; height: 52px">Créer un salon</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button class="b carte">J'ai un code</button>
+<button class="b discret" style="min-height: 56px">Comment jouer</button>
+</div>
+<button class="b carte tuile" style="width: 100%; min-height: 76px"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt="" style="width: 58px; height: 58px"><span style="display: flex; flex-direction: column; gap: 3px">Classements<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Ton meilleur : 2e</small></span></button>
+</div>
+<nav aria-label="Menu" style="position: absolute; left: 8px; right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 28px; background: var(--carte); box-shadow: 0 8px 28px rgb(0 0 0/.25), inset 0 2px var(--filet)">
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/98d992d3bc6a7608b2468db4161d103a" alt="" style="width: 46px; height: 46px; margin: 0">Accueil</a>
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt="" style="width: 46px; height: 46px; margin: 0">Jungles</a>
+<a href="#" class="b ici" aria-current="page" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="" style="width: 46px; height: 46px; margin: 0; transform: translateY(-6px) scale(1.16) rotate(-5deg)">Jeux</a>
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/d256f23f1ab871f12a2618cbb94773de" alt="" style="width: 46px; height: 46px; margin: 0">Bazar</a>
+</nav>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 15px; font-weight: 600; color: #525c61">De nuit</span>
+<div class="sombre" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 44px; background: var(--fond); color: var(--texte); font-family: Geologica, system-ui, sans-serif; box-shadow: 0 0 0 8px #16191b, 0 30px 60px -20px rgb(0 0 0/.5)">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 24px 18px 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<button class="b rond" aria-label="Retour"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="flex: 1"></span>
+<button class="b rond" aria-label="Inviter"><img class="j" src="/_blob/755e383f4943f50831fa1a368e037cd6" alt=""></button>
+<button class="b rond" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button>
+</div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 200px; box-sizing: border-box; padding: 22px; border-radius: 24px; background: #f2efe6; color: #16191b; box-shadow: inset 0 2px #fff, var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 40px; line-height: .95">La balance</span>
+<span style="font-size: 15px; color: #525c61">De 3 à 8 · 10 min</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--doux)">Manches</span>
+<div class="seg"><button class="b">3</button><button class="b ici">5</button><button class="b">7</button></div>
+</div>
+<button class="b action" style="width: 100%; min-height: 62px; font-size: 18px; margin-top: 6px"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="" style="width: 52px; height: 52px">Créer un salon</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button class="b carte">J'ai un code</button>
+<button class="b discret" style="min-height: 56px">Comment jouer</button>
+</div>
+<button class="b carte tuile" style="width: 100%; min-height: 76px"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt="" style="width: 58px; height: 58px"><span style="display: flex; flex-direction: column; gap: 3px">Classements<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Ton meilleur : 2e</small></span></button>
+</div>
+<nav aria-label="Menu" style="position: absolute; left: 8px; right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 28px; background: var(--carte); box-shadow: 0 8px 28px rgb(0 0 0/.25), inset 0 2px var(--filet)">
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/98d992d3bc6a7608b2468db4161d103a" alt="" style="width: 46px; height: 46px; margin: 0">Accueil</a>
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt="" style="width: 46px; height: 46px; margin: 0">Jungles</a>
+<a href="#" class="b ici" aria-current="page" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="" style="width: 46px; height: 46px; margin: 0; transform: translateY(-6px) scale(1.16) rotate(-5deg)">Jeux</a>
+<a href="#" class="b" style="flex-direction: column; gap: 1px; min-height: 70px; padding: 0 0 7px; border-radius: 22px; background: transparent; color: var(--texte); font-size: 13px; justify-content: flex-end"><img class="j" src="/_blob/d256f23f1ab871f12a2618cbb94773de" alt="" style="width: 46px; height: 46px; margin: 0">Bazar</a>
+</nav>
+</div>
+</div>
+</div>

@@ -1,0 +1,98 @@
+<div class="clair" style="width: 1280px; box-sizing: border-box; padding: 72px 80px 88px; background: var(--fond); color: var(--texte); font-family: Geologica, system-ui, sans-serif; display: flex; flex-direction: column; gap: 64px">
+<header style="display: flex; flex-direction: column; gap: 14px; max-width: 940px">
+<h1 style="margin: 0; font-size: 56px; font-weight: 600; letter-spacing: -0.04em; line-height: 1">Tous les boutons, comme le menu</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.45; color: var(--doux)">Même matière que la colonne du menu : des objets en relief posés sur le comptoir, l'or pour dire « choisi », et le jouet 3D qui se penche quand on passe dessus.</p>
+</header>
+
+<section style="display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 56px; align-items: start">
+<nav aria-label="Le menu, pour comparer" style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 28px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<span style="padding: 4px 10px 10px; font-size: 13px; font-weight: 600; color: var(--doux)">Le menu d'aujourd'hui</span>
+<a href="#" class="b tuile" style="background: transparent; box-shadow: none; color: var(--texte); min-height: 76px"><img class="j" src="/_blob/98d992d3bc6a7608b2468db4161d103a" alt="" style="width: 62px; height: 62px">Accueil</a>
+<a href="#" class="b tuile" style="background: transparent; box-shadow: none; color: var(--texte); min-height: 76px"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt="" style="width: 62px; height: 62px">The Jungles</a>
+<a href="#" class="b tuile ici" aria-current="page" style="min-height: 76px"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="" style="width: 62px; height: 62px">Jeux</a>
+<a href="#" class="b tuile" style="background: transparent; box-shadow: none; color: var(--texte); min-height: 76px"><img class="j" src="/_blob/d256f23f1ab871f12a2618cbb94773de" alt="" style="width: 62px; height: 62px">Bazar</a>
+</nav>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 22px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 28px; color: var(--rouge)">1</span>
+<strong style="font-size: 20px; letter-spacing: -0.02em">En relief</strong>
+<span style="font-size: 16px; line-height: 1.4; color: var(--doux)">Un bord plus sombre dessous. Quand on appuie, le bouton s'enfonce.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 22px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 28px; color: var(--rouge)">2</span>
+<strong style="font-size: 20px; letter-spacing: -0.02em">Posé sur le comptoir</strong>
+<span style="font-size: 16px; line-height: 1.4; color: var(--doux)">Carte claire, filet blanc en haut, ombre douce : la colonne du menu.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 22px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 28px; color: var(--rouge)">3</span>
+<strong style="font-size: 20px; letter-spacing: -0.02em">L'or veut dire « choisi »</strong>
+<span style="font-size: 16px; line-height: 1.4; color: var(--doux)">Partout pareil : la page où l'on est, l'onglet, la réponse, le réglage.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 22px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<span style="font-family: Bungee, sans-serif; font-size: 28px; color: var(--rouge)">4</span>
+<strong style="font-size: 20px; letter-spacing: -0.02em">Le jouet bouge</strong>
+<span style="font-size: 16px; line-height: 1.4; color: var(--doux)">Les icônes sont des jouets 3D. Au survol ils se penchent, choisis ils se soulèvent.</span>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: 230px repeat(4, minmax(0, 1fr)); gap: 20px; padding: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--doux)">
+<span>Le bouton</span><span>Au repos</span><span>Survol</span><span>Appuyé</span><span>Indisponible</span>
+</div>
+<div style="display: grid; grid-template-columns: 230px repeat(4, minmax(0, 1fr)); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Action</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Une seule par écran : jouer, voter, envoyer.</span></div>
+<button class="b action"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="">Créer un salon</button>
+<button class="b action survol"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="">Créer un salon</button>
+<button class="b action presse"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="">Créer un salon</button>
+<button class="b action" disabled><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="">Créer un salon</button></div>
+<div style="display: grid; grid-template-columns: 230px repeat(4, minmax(0, 1fr)); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Carte</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Les autres choix de l'écran.</span></div>
+<button class="b carte">J'ai un code</button>
+<button class="b carte survol">J'ai un code</button>
+<button class="b carte presse">J'ai un code</button>
+<button class="b carte" disabled>J'ai un code</button></div>
+<div style="display: grid; grid-template-columns: 230px repeat(4, minmax(0, 1fr)); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Discret</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Annuler, retour, aide.</span></div>
+<button class="b discret">Comment jouer</button>
+<button class="b discret survol">Comment jouer</button>
+<button class="b discret presse">Comment jouer</button>
+<button class="b discret" disabled>Comment jouer</button></div>
+<div style="display: grid; grid-template-columns: 230px repeat(4, minmax(0, 1fr)); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Rond illustré</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Réglages, inviter, fermer. Ouvert = en or.</span></div>
+<div style="display: flex; gap: 12px"><button class="b rond" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button><button class="b rond" aria-label="Inviter"><img class="j" src="/_blob/755e383f4943f50831fa1a368e037cd6" alt=""></button></div>
+<div style="display: flex; gap: 12px"><button class="b rond survol" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button><button class="b rond" aria-label="Fermer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; gap: 12px"><button class="b rond presse" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button></div>
+<div style="display: flex; gap: 12px; align-items: center"><button class="b rond ici" aria-label="Réglages ouverts"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt="" style="transform: rotate(-12deg) scale(1.1)"></button><span style="font-size: 13px; color: var(--doux)">ouvert</span></div></div>
+<div style="display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Choix</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Onglets, réglages, réponses, filtres. Le choix passe en or.</span></div>
+<div style="display: flex; gap: 28px; align-items: center; flex-wrap: wrap">
+<div class="seg" style="width: 330px"><button class="b">Clair</button><button class="b ici">Sombre</button><button class="b">Auto</button></div>
+<div style="display: flex; gap: 10px"><button class="b carte" style="min-height: 48px; padding: 0 18px 3px">Film</button><button class="b ici" style="min-height: 48px; padding: 0 18px 3px">Série</button><button class="b carte" style="min-height: 48px; padding: 0 18px 3px">Jeu vidéo</button><button class="b carte" style="min-height: 48px; padding: 0 18px 3px">Album</button></div>
+</div></div>
+<div style="display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 0; border-top: 2px solid var(--creux)">
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px; letter-spacing: -0.02em">Grande porte</strong><span style="font-size: 15px; line-height: 1.4; color: var(--doux)">Les entrées importantes, comme le menu : jeux, profil, The Jungles.</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<button class="b carte tuile"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Créer un salon<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Tu invites les autres</small></span></button>
+<button class="b carte tuile survol"><img class="j" src="/_blob/a1545f3460918fcc97caf3120077a653" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Mes réponses<small style="font-size: 14px; font-weight: 400; color: var(--doux)">12 sur 19</small></span></button>
+<button class="b carte tuile"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Classements<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Les meilleurs scores</small></span></button>
+</div></div>
+</section>
+
+<section class="sombre" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 44px 48px; border-radius: 32px; background: var(--fond); color: var(--texte)">
+<strong style="font-size: 20px; letter-spacing: -0.02em">De nuit</strong>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<button class="b action"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt="">Créer un salon</button>
+<button class="b carte">J'ai un code</button>
+<button class="b discret">Comment jouer</button>
+<button class="b rond" aria-label="Réglages"><img class="j" src="/_blob/89f52cf7d8cb7e2d28a19b933f840909" alt=""></button>
+<button class="b rond" aria-label="Inviter"><img class="j" src="/_blob/755e383f4943f50831fa1a368e037cd6" alt=""></button>
+<div class="seg" style="width: 300px"><button class="b">Clair</button><button class="b ici">Sombre</button><button class="b">Auto</button></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<button class="b carte tuile"><img class="j" src="/_blob/cf7f1f3e63becea7ac57f5d72198a7dd" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Créer un salon<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Tu invites les autres</small></span></button>
+<button class="b tuile ici"><img class="j" src="/_blob/d256f23f1ab871f12a2618cbb94773de" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Bazar<small style="font-size: 14px; font-weight: 400; color: var(--or-t)">Tu es ici</small></span></button>
+<button class="b carte tuile"><img class="j" src="/_blob/ac725d64a2ebb2921eb0b4f645e99432" alt=""><span style="display: flex; flex-direction: column; gap: 3px">Classements<small style="font-size: 14px; font-weight: 400; color: var(--doux)">Les meilleurs scores</small></span></button>
+</div>
+</section>
+</div>

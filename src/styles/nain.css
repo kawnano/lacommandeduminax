@@ -50,9 +50,9 @@
 .nn-membre-tete img{width:100%;height:100%;border-radius:50%;background:var(--creux)}
 .nn-membre-tete::after{content:"";position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:var(--succes);box-shadow:0 0 0 2.5px var(--surface)}
 .nn-membre-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nn-membres button[aria-checked=true]{background:var(--jaune);color:var(--jaune-texte)}
-.nn-membres button[aria-checked=true] .nn-membre-tete img{box-shadow:0 0 0 3px var(--texte)}
-.nn-membres button[aria-checked=true] .nn-membre-tete::after{box-shadow:0 0 0 2.5px var(--jaune)}
+.nn-membres button[aria-checked=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+.nn-membres button[aria-checked=true] .nn-membre-tete img{box-shadow:0 0 0 3px var(--or-trait)}
+.nn-membres button[aria-checked=true] .nn-membre-tete::after{box-shadow:0 0 0 2.5px var(--or-ici)}
 
 .nn-reglages{display:grid;gap:var(--e3)}
 .nn-reglage{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:center;gap:var(--e2)}

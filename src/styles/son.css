@@ -29,7 +29,7 @@
 .vignette{display:grid;justify-items:center;gap:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
 .vignette[aria-checked=true]{color:var(--texte);font-weight:var(--fort)}
 .vignette-cadre{position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--trait);transition:box-shadow var(--vite)}
-.vignette[aria-checked=true] .vignette-cadre{box-shadow:0 0 0 3px var(--texte)}
+.vignette[aria-checked=true] .vignette-cadre{box-shadow:0 0 0 3px var(--or-trait),0 0 0 6px var(--or-ici)}
 .vignette:focus-visible{outline:none}.vignette:focus-visible .vignette-cadre{outline:3px solid var(--texte);outline-offset:4px}
 .vignette-ecran{position:absolute;inset:0;padding:12%;background:#e4e8ea}
 .vignette-ecran.sombre{background:#14181a}
@@ -41,7 +41,7 @@
 .vignette-ecran.sombre i{background:#edf0f0}
 .vignette-ecran u{display:block;height:10px;width:56%;margin-top:6px;border-radius:5px;background:#c62a1b}
 .vignette-ecran.sombre u{background:#d23a2a}
-.vignette-coche{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--texte);color:var(--fond)}
+.vignette-coche{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--or-ici);color:var(--or-texte);box-shadow:0 0 0 2px var(--or-trait)}
 .vignette-coche .ic{width:.8125rem;height:.8125rem;stroke-width:2.8}
 
 /* La feuille : deux lignes, l'interrupteur puis le volume. */
@@ -68,13 +68,13 @@
 .reglage-touches ul{display:grid;gap:var(--e2);width:100%;margin:0;padding:0;list-style:none}
 .reglage-touches li{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,5.25rem);gap:var(--e2);align-items:center}
 .reglage-touches li>span{font-weight:var(--fort)}
-.case-touche{min-height:var(--cible);padding:0 6px;border-radius:10px;background:var(--fond);border:2px solid var(--texte);box-shadow:0 3px 0 var(--texte);font-size:var(--t-petit);font-weight:var(--fort);line-height:1;color:var(--texte);transition:translate var(--vite),box-shadow var(--vite)}
+.case-touche{min-height:var(--cible);padding:0 6px;border-radius:12px;background:var(--carte);border:0;box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte);font-size:var(--t-petit);font-weight:var(--fort);line-height:1;color:var(--texte);transition:translate var(--vite),box-shadow var(--vite)}
 .case-touche[data-fleche]:not([data-attente]){font-size:1.375rem}
-.case-touche:active,.case-touche[data-attente]{translate:0 3px;box-shadow:none}
-.case-touche[data-attente]{border-color:var(--action);border-style:dashed;color:var(--action);animation:touche-attend 1s infinite alternate}
+.case-touche:active,.case-touche[data-attente]{translate:0 3px;box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}
+.case-touche[data-attente]{border:2px dashed var(--action);color:var(--action);animation:touche-attend 1s infinite alternate}
 @keyframes touche-attend{to{background:var(--surface)}}
 .case-touche:focus-visible{outline:3px solid var(--texte);outline-offset:4px}
-@media (hover:hover){.case-touche:not([data-attente]):hover{background:var(--creux)}}
+@media (hover:hover){.case-touche:not([data-attente]):hover{background:var(--carte-survol)}}
 @media (prefers-reduced-motion:reduce){.case-touche{transition:none}.case-touche[data-attente]{animation:none}}
 /* Avec les touches, la feuille se pose au milieu, en deux colonnes : tout se voit d'un coup, sans défiler. */
 @media (min-width:48rem){

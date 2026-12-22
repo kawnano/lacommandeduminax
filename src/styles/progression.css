@@ -171,8 +171,9 @@
 .bazar-etal header .jouet{width:70px;height:70px}
 .bazar-etal h1{flex:1;font:400 clamp(1.6875rem,2.6vw,2.25rem)/1 Bungee,var(--police)}
 .bazar-rayons{display:flex;flex-wrap:wrap;gap:var(--e2)}
-.bazar-rayons button{min-height:var(--cible);padding:0 1rem;border-radius:var(--r-bouton);background:var(--creux);font-size:.9375rem;font-weight:var(--fort)}
-.bazar-rayons [aria-pressed=true]{background:var(--texte);color:var(--fond)}
+.bazar-rayons button{min-height:var(--cible);padding:0 1rem 2px;border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);font-size:.9375rem;font-weight:var(--fort);transition:background var(--vite),transform var(--vite)}
+.bazar-rayons button:active{transform:translateY(2px)}@media (hover:hover){.bazar-rayons button:not([aria-pressed=true]):hover{background:var(--carte-survol)}}
+.bazar-rayons [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .bazar-etal ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,46%),1fr));gap:12px}
 .carte-objet{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:12px;border-radius:19px;background:var(--carte);text-align:left;overflow:hidden;box-shadow:0 2px 3px rgb(21 39 57 / .05),0 9px 18px -12px rgb(31 52 61 / .25);transition:transform .18s,box-shadow .18s;font-size:.9375rem;line-height:1.25}
 .carte-objet>b{padding:11px 13px 3px;font-weight:var(--fort)}.carte-objet>small,.carte-objet>.minax{padding:0 13px}.carte-objet>small{font-size:var(--t-petit);color:var(--texte-doux)}
@@ -180,7 +181,7 @@
 .carte-objet-image{--h:min(84cqh,96cqw);position:relative;isolation:isolate;container-type:size;display:grid;grid-template-rows:100%;place-items:center;height:clamp(104px,31vw,150px);width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,rgb(255 255 255 / .4),transparent 65%),color-mix(in srgb,var(--teinte) var(--force-teinte),#101416)}
 .carte-objet-image img{width:auto;height:96%;filter:drop-shadow(0 8px 5px rgb(57 40 16 / .2));transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .carte-objet-image .aura{height:74%;bottom:13%;aspect-ratio:1}
-.carte-objet[aria-pressed=true]{outline:4px solid var(--texte);outline-offset:-1px}
+.carte-objet[aria-pressed=true]{outline:4px solid var(--or-trait);outline-offset:-1px}
 .carte-objet-porte{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;background:rgb(23 27 27 / .9);color:#fff;font-size:.75rem;font-weight:var(--fort);line-height:1.2}
 .carte-objet-porte .ic{width:13px;height:13px;stroke-width:3}
 @media (hover:hover){.carte-objet:hover{transform:translateY(-4px);box-shadow:0 14px 22px -12px rgb(31 52 61 / .4)}.carte-objet:hover img{transform:scale(1.08) rotate(3deg)}}
