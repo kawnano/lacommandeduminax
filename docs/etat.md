@@ -1,9 +1,9 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 2 h 30 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 7 h 25 (heure de Paris).*
 
 ## En bref
-**22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Étape 2 faite : la commande du jour (trois défis, XP, niveaux et Minax comptés par le serveur, tables `progression` et `gain`). Étape 3 faite : le Bazar (cinq compagnons, quatre auras ; lunettes et poses plus tard). Ensuite, la reprise des gains d'un visiteur, le nouveau profil. Jusqu'à la préproduction seulement.
+**22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Étape 2 faite : la commande du jour (trois défis, XP, niveaux et Minax comptés par le serveur, tables `progression` et `gain`). Étape 3 faite : le Bazar (cinq compagnons, quatre auras ; lunettes et poses plus tard). Étape 4 faite : un visiteur garde ses XP en créant son compte. Reste l'étape 5, le nouveau profil (« loge » de la maquette). Jusqu'à la préproduction seulement.
 
 **21/12 : reprendre sur Codex.** La limite de Claude approche ; le PO continue avec Codex (`docs/decisions/validees/2026-12-21-relais-codex.md`). Voir la section « Reprendre sur Codex » plus bas.
 

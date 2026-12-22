@@ -133,11 +133,35 @@ export function etatDesDefis(jour: string, journee: Journee): DefiDTO[] {
   });
 }
 
+// ——— Sans compte ———
+
+/** Ce qu'un visiteur peut mettre de côté avant de créer son compte : deux journées pleines, sur le dernier mois. */
+export const PLAFOND_VISITEUR = 200;
+export const JOURS_VISITEUR = 30;
+
+/** La commande du jour de qui joue sans compte, et l'XP qui l'attend s'il en crée un. */
+export type VisiteurDTO = { le: number; defis: DefiDTO[]; aGarder: number };
+
+/** Les défis qu'un visiteur a faits, du plus récent au plus ancien, dans la limite du plafond. */
+export function gainsVisiteur(parties: readonly (PartieDuJour & { jour: string })[]): { cle: string; xp: number }[] {
+  const jours = [...new Set(parties.map((p) => p.jour))].sort().reverse();
+  const faits = jours.flatMap((jour) =>
+    etatDesDefis(jour, { parties: parties.filter((p) => p.jour === jour), tierlists: 0 })
+      .filter((d) => d.fait)
+      .map((d) => ({ cle: `defi:${jour}:${d.id}`, xp: d.xp })),
+  );
+  let reste = PLAFOND_VISITEUR;
+  return faits.filter((g) => g.xp <= reste && ((reste -= g.xp), true));
+}
+
+/** Le défi mis en avant pour un visiteur : celui qui rapporte le plus, parmi ceux qui se font sans compte. */
+export const defiVisiteur = (v: VisiteurDTO) => v.defis.filter((d) => !d.fait && d.jeu !== "tierlist").at(-1) ?? null;
+
 /** Le prochain défi à faire ; aucun quand la commande est finie. */
 export const prochain = (c: CommandeDTO) => c.defis.find((d) => !d.fait) ?? null;
 
-/** L'étiquette des affiches de jeux : « Défi · 2/3 buts », ou « Défi du jour » quand une partie suffit. */
-export function etiquettes(c: CommandeDTO | null): Record<string, string> {
+/** L'étiquette des affiches de jeux : « Défi · 2/3 buts » (sans l'unité quand le nombre est grand : l'affiche est petite), ou « Défi du jour » quand une partie suffit. */
+export function etiquettes(c: Pick<CommandeDTO, "defis"> | null): Record<string, string> {
   const reste = (c?.defis ?? []).filter((d) => d.jeu && !d.fait);
-  return Object.fromEntries(reste.map((d) => [d.jeu, d.but > 1 ? `Défi · ${d.n}/${d.but} ${d.unite}` : "Défi du jour"]));
+  return Object.fromEntries(reste.map((d) => [d.jeu, d.but > 1 ? `Défi · ${d.n}/${d.but}${d.but < 10 ? ` ${d.unite}` : ""}` : "Défi du jour"]));
 }

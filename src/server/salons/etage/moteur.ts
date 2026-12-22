@@ -605,7 +605,7 @@ function noterFin(s: Salon, abandon = false) {
       unanimes: s.unanimes,
       jokers: s.jokersUtilises,
     },
-    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.justes, rang: r[i], gagnant: gagne })),
+    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.justes, rang: r[i], gagnant: gagne })),
   });
   s.debutLe = null;
 }

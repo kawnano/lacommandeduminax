@@ -411,7 +411,7 @@ function finir(s: Salon, parti?: Joueur) {
         const j = id === parti?.id ? parti : s.joueurs.get(id);
         if (!j) return null;
         const gagne = id === gagnant;
-        return { compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: score[k], rang: gagne || !gagnant ? 1 : 2, gagnant: gagne };
+        return { compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: score[k], rang: gagne || !gagnant ? 1 : 2, gagnant: gagne };
       })
       .filter((x) => x !== null),
   });

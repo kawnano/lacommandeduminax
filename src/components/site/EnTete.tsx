@@ -8,7 +8,8 @@ import { teteFigurine } from "@/lib/tierlist";
 import { Avatar } from "@/components/ui/Avatar";
 import { Niveau, NiveauTexte, Solde } from "@/components/progression/Niveau";
 import { Recompenses } from "@/components/progression/Recompenses";
-import { commandeDuJour } from "@/server/progression/lecture";
+import { GainsVisiteur } from "@/components/progression/Visiteur";
+import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
 import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { Defis } from "./Defis";
@@ -71,6 +72,7 @@ async function Compte() {
         <LienEntree vers="/connexion" className="bouton second">
           Connexion
         </LienEntree>
+        <GainsVisiteur initiale={await commandeVisiteur()} />
       </>
     );
   }

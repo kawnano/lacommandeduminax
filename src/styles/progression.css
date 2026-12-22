@@ -58,6 +58,7 @@
   .ticket-suivant{gap:6px;padding:7px 10px 7px 7px}
   .ticket-suivant>button{display:flex;flex:1;align-items:center;gap:10px;min-width:0;min-height:50px;border-radius:16px;text-align:left}
   .ticket-suivant>button>span:nth-child(2){min-width:0}
+  .ticket-fixe{gap:10px}.ticket-fixe>span:nth-child(2){flex:1;min-width:0}.ticket-fixe small{display:block;color:var(--texte-doux)}
   .ticket-suivant b{overflow:hidden;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
   .ticket-suivant small{font-size:.75rem;white-space:nowrap}
   .ticket-suivant>button>.ic{flex:none;width:18px;height:18px;margin-left:auto;color:var(--texte-doux);rotate:90deg;transition:rotate var(--pose)}
@@ -140,6 +141,7 @@
 .gain-texte{display:grid;align-content:center;gap:12px;padding:20px 20px 22px}
 .gain-texte>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .gain-texte h2{margin-top:-8px;font:400 1.875rem/1.05 Bungee,var(--police)}
+.gain-texte p:not(.gain-xp){line-height:1.45}.gain-actions{display:grid;gap:var(--e2)}
 .gain-xp{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:var(--fort)}
 .gain-texte ul{display:grid;gap:var(--e2);min-height:3.125rem}
 .gain-texte li{display:flex;align-items:center;gap:var(--e3)}
