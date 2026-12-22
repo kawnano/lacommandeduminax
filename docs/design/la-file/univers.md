@@ -34,4 +34,4 @@ Construit le 22/12 sur /jouer/file, d'après la maquette jouable. Les règles re
 - **Mouvements réduits** : le train reste à quai, les nuls sont marqués sans descente.
 - **`?file3d`** dans l'adresse force la 3D sans carte graphique (captures et tests).
 - Les figurines sont les modèles communs (`public/bande/corps/`), sans copie : quand ils changent, le jeu suit.
-- La prochaine étape prévue : un wagon de la couleur du joueur et son pseudo sur sa planche (`docs/design/reconnaitre-les-joueurs/`).
+- **Reconnaître chaque joueur** (`docs/design/reconnaitre-les-joueurs/`) : sa couleur derrière sa tête et au bord de sa planche, son étiquette au-dessus de son ticket (trois lettres au téléphone, le pseudo sur un grand écran, « Toi » pour soi). Le tout saute avec lui d'un wagon à l'autre.

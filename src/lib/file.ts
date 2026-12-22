@@ -67,6 +67,8 @@ export type JoueurFileVue = {
   id: string;
   nom: string;
   figurine: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   enLigne: boolean;
   hote: boolean;
   /** Joue la manche en cours (arrivé avant qu'elle commence). */
@@ -104,7 +106,7 @@ export type FinFile = {
   nuls: number;
   manches: number;
   /** Le nul de la soirée (ex æquo possibles). */
-  pires: { figurine: string; nom: string }[];
+  pires: { figurine: string; nom: string; couleur: number }[];
   fois: number;
 };
 

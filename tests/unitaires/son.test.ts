@@ -20,6 +20,10 @@ describe("ambiance de chaque page", () => {
     expect(ambiancePour("/jeux/course-du-rat")).toBe("course");
     // Le silence, tant que le PO n'a pas écouté sa musique.
     expect(ambiancePour("/jeux/plus-ou-moins")).toBeNull();
+    expect(ambiancePour("/jeux/poids-lourd")).toBeNull();
+    expect(ambiancePour("/jeux/poids-lourd/ABCD")).toBeNull();
+    expect(ambiancePour("/jeux/bal-masque")).toBeNull();
+    expect(ambiancePour("/jeux/bal-masque/ABCD")).toBeNull();
     expect(ambiancePour("/jeux/neuf-vies")).toBe("neuf-vies");
     expect(ambiancePour("/jeux/lucarne")).toBe("lucarne");
     expect(ambiancePour("/jeux/lucarne/ABCD")).toBe("lucarne");
@@ -56,7 +60,7 @@ describe("réglages du son", () => {
 });
 
 describe("sons du salon de La balance", () => {
-  const joueur = (id: string, pose = false): JoueurVue => ({ id, nom: id, figurine: "nain", enLigne: true, hote: false, score: 0, pose, position: null, points: null });
+  const joueur = (id: string, pose = false): JoueurVue => ({ id, nom: id, figurine: "nain", couleur: 0, enLigne: true, hote: false, score: 0, pose, position: null, points: null });
   const vue = (phase: VueSalon["phase"], joueurs: JoueurVue[], numero = 1): VueSalon =>
     ({
       code: "ABCD",

@@ -35,7 +35,10 @@ test("sans compte : la carte mène au jeu, pause, course, record gardé sur l'ap
   await sansDefiler(page, "accueil du jeu");
   await sansDefilementHorizontal(page, "/jeux/course-du-rat");
   // La démo joue toute seule et montre les gestes.
-  await expect(page.locator(".cr-demo .j-legende")).toBeVisible({ timeout: 10_000 });
+  // La démo vit au rythme de l'affichage (50 ms de jeu au plus par image) : sa première légende arrive après environ 3 s
+  // de jeu, soit 3 s sur un téléphone, mais une vingtaine dans le Safari des tests, qui dessine la 3D sans carte graphique
+  // (4 images par seconde mesurées sur GitHub le 22/12).
+  await expect(page.locator(".cr-demo .j-legende")).toBeVisible({ timeout: 40_000 });
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
   await expect(aide.getByText("Change de couloir", { exact: true })).toBeVisible();

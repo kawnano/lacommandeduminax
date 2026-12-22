@@ -7,6 +7,7 @@ import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Comp
 import { Gestes, type Commande } from "@/components/jeux/aide";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
 import { FicheJeu } from "@/components/jeux/fiche";
+import { Nom, teinte } from "@/components/jeux/marque";
 import { FICHES } from "@/components/jeux/fiches";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import { habitDeSaison } from "@/components/site/periode";
@@ -142,16 +143,19 @@ export function useClavier(actif: boolean, moteur: React.RefObject<Moteur | null
 
 const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+/** `couleur` : en duel seulement, celle du joueur (contre l'ordinateur, il n'y a qu'un joueur). */
+type JoueurHud = { perso: IdFigurine; nom: string; couleur?: number };
+
 /** Le haut du match : les deux joueurs, leur jauge de pouvoir, le score et le temps. */
-export function Hud({ tableau, gauche, droite, children }: { tableau: Tableau | null; gauche: { perso: IdFigurine; nom: string }; droite: { perso: IdFigurine; nom: string }; children?: ReactNode }) {
+export function Hud({ tableau, gauche, droite, children }: { tableau: Tableau | null; gauche: JoueurHud; droite: JoueurHud; children?: ReactNode }) {
   const t = tableau ?? { buts: [0, 0], secondes: 60, butEnOr: false, jauges: [0, 0] };
   return (
     <div className="lu-hud">
       {[gauche, droite].map((j, k) => (
         <div key={k} className="lu-joueur" data-cote={k ? "droite" : "gauche"}>
-          <img className="lu-portrait" src={portrait(j.perso)} alt="" />
+          {j.couleur === undefined ? <img className="lu-portrait" src={portrait(j.perso)} alt="" /> : <img className="lu-portrait mq-portrait" src={portrait(j.perso)} alt="" style={teinte(j.couleur)} />}
           <div>
-            <div className="lu-nom">{j.nom}</div>
+            <div className="lu-nom">{j.couleur === undefined ? j.nom : <Nom couleur={j.couleur}>{j.nom}</Nom>}</div>
             <div className="lu-jauge" data-pleine={t.jauges[k] >= 1}>
               <i style={{ width: `${t.jauges[k] * 100}%` }} />
             </div>

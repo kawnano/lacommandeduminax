@@ -27,7 +27,6 @@ export function conduireAppel(scene: SceneFile, { file, nuls, descend, surPhoto,
       const g = scene.passager(id);
       if (g) g.estNul = t >= d.fini + k * 0.35;
     });
-    scene.S.siffle = t < 0.5;
     a("boulons", nuls.length > 0 && t >= d.fini + 0.25, () => {
       scene.boulons(nuls.length);
       son?.("boulon");

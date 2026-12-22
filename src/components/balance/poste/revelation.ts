@@ -37,8 +37,7 @@ export function conduireRevelation(scene: ScenePoste, { tetes, cible, passee, so
       etape = 4;
       for (const q of tetes) if (q.points) scene.sauter(q.id, 0.7);
       if (tetes.some((q) => q.points === 4)) {
-        S.alerte = 1;
-        scene.confettis(0, 5, 1, 110);
+        scene.confettis(0, 5, 1, 60);
         son?.("mille");
       }
     }

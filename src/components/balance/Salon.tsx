@@ -18,7 +18,9 @@ import {
   type Reglages,
   type VueSalon,
 } from "@/lib/balance";
-import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
+import { sigles } from "@/lib/joueurs";
+import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
@@ -370,7 +372,8 @@ function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
             data-hors={j.enLigne ? undefined : ""}
             aria-label={`${j.nom} : ${score(j)}`}
           >
-            <img src={portraitFigurine(j.figurine, 128)} alt="" />
+            <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+            <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
             <b>{score(j)}</b>
             {j.pose && (
               <i className="bl-pose" aria-hidden="true">
@@ -385,10 +388,10 @@ function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
   );
 }
 
-function Bulle({ indice, balance, noms }: { indice: Indice | null; balance: JoueurVue | undefined; noms: Record<string, string> }) {
+function Bulle({ vue, indice, balance, noms }: { vue: VueSalon; indice: Indice | null; balance: JoueurVue | undefined; noms: Record<string, string> }) {
   return (
     <div className="bl-bulle-ligne">
-      {balance && <img className="bl-balance" src={portraitFigurine(balance.figurine, 128)} alt={balance.nom} />}
+      {balance && <Tete className="bl-balance" joueurs={vue.joueurs} id={balance.id} moi={vue.moi} />}
       <div className="bl-bulle" data-vide={indice ? undefined : ""}>
         {!indice && <span className="bl-points-attente" aria-label="La balance réfléchit" />}
         {indice?.genre === "mot" && <span>{indice.texte}</span>}
@@ -455,7 +458,7 @@ function Partie({ vue, agir, noms, decalage, lien, calme }: { vue: VueSalon; agi
   if (vue.phase === "revele" && devoile && !historique.some((x) => x.numero === m.numero)) {
     const meilleur = vue.joueurs.filter((j) => m.devins.includes(j.id) && (j.points ?? 0) > 0).sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0];
     setHistorique((h) =>
-      [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: balance?.figurine ?? FIGURINE_BASE, gagnant: meilleur?.figurine ?? null }, ...h].slice(0, 4),
+      [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: m.balanceId, gagnant: meilleur?.id ?? null }, ...h].slice(0, 4),
     );
   }
 
@@ -471,10 +474,10 @@ function Partie({ vue, agir, noms, decalage, lien, calme }: { vue: VueSalon; agi
               {h.gauche} · {h.droite}
             </p>
             <span>
-              <img src={portraitFigurine(h.balance, 128)} alt="" />
+              <Tete joueurs={vue.joueurs} id={h.balance} moi={vue.moi} />
               <b>{h.indice?.genre === "mot" ? h.indice.texte : h.indice?.genre === "membre" ? (noms[h.indice.figurine] ?? h.indice.figurine) : (h.indice?.titre ?? "")}</b>
             </span>
-            {h.gagnant && <img className="bl-gagnant" src={portraitFigurine(h.gagnant, 128)} alt="" />}
+            {h.gagnant && <Tete className="bl-gagnant" joueurs={vue.joueurs} id={h.gagnant} moi={vue.moi} />}
           </div>
         ))}
       </aside>
@@ -490,10 +493,14 @@ function Partie({ vue, agir, noms, decalage, lien, calme }: { vue: VueSalon; agi
   );
 }
 
-const tetesDe = (vue: VueSalon, sauf?: string): TeteCadran[] =>
-  vue.joueurs.flatMap((j) =>
-    j.position === null || j.id === sauf ? [] : [{ id: j.id, figurine: j.figurine, nom: j.nom, position: j.position, points: j.points, moi: j.id === vue.moi }],
+function tetesDe(vue: VueSalon, sauf?: string): TeteCadran[] {
+  const courts = sigles(vue.joueurs);
+  return vue.joueurs.flatMap((j) =>
+    j.position === null || j.id === sauf
+      ? []
+      : [{ id: j.id, figurine: j.figurine, nom: j.nom, couleur: j.couleur, sigle: j.id === vue.moi ? "TOI" : (courts.get(j.id) ?? ""), position: j.position, points: j.points, moi: j.id === vue.moi }],
   );
+}
 
 /** La place du cadran, qui se dessine derrière, dans la scène : ce qu'il montre est dit aux lecteurs d'écran. */
 const AuPoste = ({ libelle }: { libelle: string }) => <div className="bp-libre" role="img" aria-label={libelle} />;
@@ -663,13 +670,13 @@ function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon
     if (v !== null) bouger(v);
   };
 
-  const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, position: pos, moi: true, pose }], [vue, moi, pos, pose]);
+  const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, couleur: moi.couleur, sigle: "TOI", position: pos, moi: true, pose }], [vue, moi, pos, pose]);
   const restants = m.devins.filter((d) => !vue.joueurs.find((j) => j.id === d)?.pose).length;
 
   return (
     <>
       <div className="bl-milieu">
-        <Bulle indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
+        <Bulle vue={vue} indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
         {lien ? (
           <div
             className="bp-libre"
@@ -733,7 +740,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
   return (
     <>
       <div className="bl-milieu">
-        <Bulle indice={m.indice} balance={balance} noms={noms} />
+        <Bulle vue={vue} indice={m.indice} balance={balance} noms={noms} />
         {relief ? (
           <AuPoste libelle={libelle} />
         ) : (
@@ -757,7 +764,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
             ) : mille.length ? (
               <span className="bl-mille">
                 {mille.map((j) => (
-                  <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
+                  <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                 ))}
                 <span className="bl-tampon">Dans le mille</span>
               </span>
@@ -766,7 +773,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
             )}
             {!m.passee && balance && ptsBalance !== null && (
               <span className="bl-gain-balance">
-                <img src={portraitFigurine(balance.figurine, 128)} alt="" />
+                <Tete joueurs={vue.joueurs} id={balance.id} moi={vue.moi} />
                 La balance <b>+{ptsBalance}</b>
               </span>
             )}
@@ -799,8 +806,13 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
           <p className="bl-statut">
             {vue.phase === "indice" ? (
               <>
-                <img src={portraitFigurine(balance?.figurine ?? FIGURINE_BASE, 128)} alt="" />
-                {balance?.nom} cherche
+                {balance && (
+                  <>
+                    <img className="mq-portrait" src={portraitFigurine(balance.figurine, 128)} alt="" style={teinte(balance.couleur)} />
+                    <Nom couleur={balance.couleur}>{balance.nom}</Nom>
+                  </>
+                )}{" "}
+                cherche
               </>
             ) : (
               <>
@@ -847,8 +859,8 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
           <ol className="bp-scores" aria-label="Podium">
             {classes.map((j) => (
               <li key={j.id} data-moi={j.id === vue.moi ? "" : undefined}>
-                <img src={portraitFigurine(j.figurine, 128)} alt="" />
-                <span>{j.nom}</span>
+                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+                <Nom couleur={j.couleur}>{j.nom}</Nom>
                 <b>{j.score}</b>
               </li>
             ))}
@@ -864,9 +876,9 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
                   {rang === 1 && FIGURINES.includes(j.figurine) ? (
                     <img className="bl-podium-corps" src={imageBande(`/bande/animateur/${j.figurine}-l.webp`)} alt="" />
                   ) : (
-                    <img src={portraitFigurine(j.figurine, 256)} alt="" />
+                    <img className="mq-portrait" src={portraitFigurine(j.figurine, 256)} alt="" style={teinte(j.couleur)} />
                   )}
-                  <span>{j.nom}</span>
+                  <Nom couleur={j.couleur}>{j.nom}</Nom>
                   <b>{j.score}</b>
                   <i>{rang}</i>
                 </li>
@@ -877,8 +889,8 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
             <ol className="bl-suite" start={4}>
               {reste.map((j) => (
                 <li key={j.id}>
-                  <img src={portraitFigurine(j.figurine, 128)} alt="" />
-                  <span>{j.nom}</span>
+                  <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+                  <Nom couleur={j.couleur}>{j.nom}</Nom>
                   <b>{j.score}</b>
                 </li>
               ))}

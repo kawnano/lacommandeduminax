@@ -2,16 +2,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_JOUEURS } from "@/lib/balance";
 import * as balance from "@/server/salons/moteur";
+import * as bal from "@/server/salons/bal-masque/moteur";
 import * as etage from "@/server/salons/etage/moteur";
 import * as file from "@/server/salons/file/moteur";
 import * as lucarne from "@/server/salons/lucarne/moteur";
 import * as nain from "@/server/salons/nain/moteur";
+import * as poids from "@/server/salons/poids-lourd/moteur";
 import { montrerSurAccueil, partiesPour, visibleSurAccueil } from "@/server/salons/parties";
 
 const qui = (nom: string, compteId: string | null = null) => ({ nom, figurine: "nain", compteId, admin: false });
 const moi = { compteId: "compte-moi", jeton: "jeton-moi" };
 const ouvrir = (m: (typeof JEUX)[keyof typeof JEUX]) => (m === balance ? balance.creerSalon(0) : (m as typeof file).creerSalon());
-const JEUX = { balance, etage, file, lucarne, nain };
+const JEUX = { balance, etage, file, lucarne, nain, poids, bal };
 
 describe("les parties en cours", () => {
   beforeEach(() => {
@@ -42,6 +44,14 @@ describe("les parties en cours", () => {
       else file.lancer(code, "a");
       expect(partiesPour(moi).find((p) => p.jeu === jeu)).toMatchObject({ etat: "enCours", ou: "Manche 1", peutRejoindre: true });
     }
+  });
+
+  it("Le poids lourd, en plein combat : on entre encore (pour le suivant), et on sait combien tiennent debout", () => {
+    const code = poids.creerSalon();
+    poids.rejoindre(code, "a", qui("A"));
+    poids.rejoindre(code, "b", qui("B"));
+    poids.lancer(code, "a");
+    expect(partiesPour(moi)[0]).toMatchObject({ jeu: "poids", etat: "enCours", ou: "9 debout", places: 9, peutRejoindre: true });
   });
 
   it("les duels : plus personne n'entre une fois à deux, sauf celui qui y a sa place", () => {

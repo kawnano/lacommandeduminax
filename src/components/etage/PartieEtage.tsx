@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { portraitFigurine } from "@/lib/figurines";
 import { DESCENDRE, GAINS, NB_ETAGES, etageSur, gainA, nombreEtage, type Joker, type JoueurEtageVue, type VueEtage } from "@/lib/etage";
+import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
 import { actionAppuyee } from "@/components/jeux/touches";
 import { Icone } from "@/components/ui/Icone";
 import { jouerEffet } from "@/components/son/effets";
@@ -212,7 +213,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
                 <span className="de-txt">{c}</span>
                 <span className="de-pions">
                   {qui.map((j) => (
-                    <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} />
+                    <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                   ))}
                 </span>
                 <span className="de-tag" aria-hidden="true">
@@ -240,7 +241,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
               Descendre avec <b>{nombreEtage(gainA(juste ? vue.etage - 1 : vue.etage))}</b>
               <span className="de-pions">
                 {tetesDe(DESCENDRE).map((j) => (
-                  <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} />
+                  <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                 ))}
               </span>
             </button>
@@ -262,7 +263,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
       </div>
 
       <div className="de-bas">
-        <ul className="de-joueurs" aria-label="Les joueurs" style={{ "--n": Math.max(5, vue.joueurs.length) } as React.CSSProperties}>
+        <ul className="de-joueurs" aria-label="Les joueurs" data-serre={vue.joueurs.length > 5 ? "" : undefined} style={{ "--n": Math.max(5, vue.joueurs.length) } as React.CSSProperties}>
           {vue.joueurs.map((j) => (
             <li
               key={j.id}
@@ -274,7 +275,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
               aria-label={`${nom(j, vue.moi)}${j.id === vue.capitaine ? ", capitaine" : ""}${j.aVote ? ", a voté" : ""}${j.id === vue.confiance ? ", vote double" : ""}`}
             >
               <span className="de-t">
-                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
+                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
                 <span className="de-a-vote">
                   <svg className="ic" viewBox="0 0 24 24">
                     <path d="M5 12l5 5 9-10" />
@@ -288,7 +289,10 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
                 </span>
                 <span className="de-x2">x2</span>
               </span>
-              <span className="de-nom">{nom(j, vue.moi)}</span>
+              <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+              <Nom className="de-nom" couleur={j.couleur}>
+                {nom(j, vue.moi)}
+              </Nom>
             </li>
           ))}
         </ul>
@@ -435,8 +439,8 @@ function FeuilleJoker({
         <div className="de-j-choix" role="radiogroup" aria-label="Le joueur de confiance">
           {vue.joueurs.map((j) => (
             <button key={j.id} type="button" role="radio" aria-checked={cible === j.id} onClick={() => setCible(j.id)}>
-              <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
-              <span>{nom(j, vue.moi)}</span>
+              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+              <Nom couleur={j.couleur}>{nom(j, vue.moi)}</Nom>
             </button>
           ))}
         </div>

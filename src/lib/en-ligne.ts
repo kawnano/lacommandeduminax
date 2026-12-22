@@ -13,6 +13,8 @@ const JOUE: Record<JeuSalon | JeuSeul, string> = {
   nain: "Joue au nain",
   etage: "Joue à Dernier étage",
   lucarne: "Joue à La lucarne",
+  poids: "Joue au poids lourd",
+  bal: "Est au bal masqué",
   course: "Joue à La course du rat",
   plus: "Joue à Plus ou moins",
   neuf: "Grimpe aux Neuf vies",

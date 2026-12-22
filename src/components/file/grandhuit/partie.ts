@@ -3,6 +3,7 @@ import type { ReponseFile, VueFile } from "@/lib/file";
 import type { Planche } from "@/components/jeux/plein-jour/panneaux";
 import { margesAutour, monterToile } from "@/components/jeux/plein-jour/toile";
 import { portraitFigurine } from "@/lib/figurines";
+import { sigles, teinteJoueur } from "@/lib/joueurs";
 import { bruit, type SonFile } from "../bruits";
 import { conduireAppel, type Moment } from "./appel";
 import { toileFile } from "./scene";
@@ -141,7 +142,7 @@ export function creerPartie(
       if (montre !== "force") {
         montre = "force";
         scene.installer([]);
-        Object.assign(S, { mode: "force", signes: 0, signesBut: 0, siffle: false, maFigurine: m.ticket === null ? null : (vue.joueurs.find((j) => j.id === vue.moi)?.figurine ?? null) });
+        Object.assign(S, { mode: "force", signes: 0, signesBut: 0, maFigurine: m.ticket === null ? null : (vue.joueurs.find((j) => j.id === vue.moi)?.figurine ?? null) });
         cadrer(true);
       }
       const but = vu && m.ticket !== null ? m.ticket / vue.reglages.plage : 0;
@@ -152,7 +153,15 @@ export function creerPartie(
       if (montre !== "train") {
         montre = "train";
         Object.assign(S, { mode: "train", moi: vue.moi, signes: 0, signesBut: 1, paletBut: 0 });
-        scene.installer(m.file.map((id) => ({ id, figurine: joueur(id)?.figurine ?? "base", hors: joueur(id)?.enLigne === false })));
+        // Le pseudo en entier quand l'écran est large, sinon trois lettres.
+        const courts = sigles(vue.joueurs);
+        const nom = (id: string) => (taille().l >= 900 ? (id === vue.moi ? "Toi" : joueur(id)?.nom) : id === vue.moi ? "TOI" : courts.get(id));
+        scene.installer(
+          m.file.map((id) => {
+            const j = joueur(id);
+            return { id, figurine: j?.figurine ?? "base", hors: j?.enLigne === false, ...(j && { couleur: teinteJoueur(j.couleur), etiquette: nom(id) }) };
+          }),
+        );
         cadrer(true);
         son("cliquet");
       } else if (scene.ranger(m.file)) son("saute");

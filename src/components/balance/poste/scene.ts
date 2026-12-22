@@ -5,18 +5,18 @@
  */
 import { echelle, suite, tourY, tourZ, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
 import type { PoseFigurine } from "@/components/jeux/plein-jour/figurines";
-import { creerPleinJour, type Ambiance, type Objet, type PanneauPose, type Vue } from "@/components/jeux/plein-jour/moteur";
+import { creerPleinJour, type Ambiance, type Envoi, type Objet, type PanneauPose, type Vue } from "@/components/jeux/plein-jour/moteur";
 import { arrondi, chargerImage, ecrire, ecrirePlanche, type Panneau, type Planche } from "@/components/jeux/plein-jour/panneaux";
 import { creerPieces } from "@/components/jeux/plein-jour/pieces";
 import { creerTroupe } from "@/components/jeux/plein-jour/troupe";
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import { ZONES } from "@/lib/balance";
-import { FIGURINES, portraitFigurine } from "@/lib/figurines";
+import { portraitFigurine } from "@/lib/figurines";
 import { angleDe, CENTRE_Y, ecarter, JETON, PANCARTE, pointCadran, RAYON_TETES, valeurDe } from "./cadran";
 import * as V from "./modeles";
 
-/** La lampe du poste, un soir de service. */
-const NUIT: Ambiance = {
+/** Le poste, en plein jour. */
+const POSTE: Ambiance = {
   soleil: [-0.42, 0.62, 0.72],
   cSoleil: [2.15, 1.86, 1.42],
   ciel: [0.5, 0.56, 0.62],
@@ -53,14 +53,15 @@ const CONFETTIS: P3[] = [
 ];
 /** Où se tient la balance : derrière le détecteur quand l'écran est haut, à côté quand il est large. `p` et `pz` : sa pancarte. */
 const PLACE = {
-  haut: { x: 0, y: 6.05, z: -2.4, taille: 1, p: 1.3, pz: 2.3, lampe: 6.7, zLampe: -0.6 },
-  large: { x: -8.3, y: BUREAU, z: -0.9, taille: 0.9, p: 1, pz: 2.3, lampe: 6.9, zLampe: -1.7 },
+  haut: { x: 0, y: 6.05, z: -2.4, taille: 1, p: 1.3, pz: 2.3 },
+  large: { x: -8.3, y: BUREAU, z: -0.9, taille: 0.9, p: 1, pz: 2.3 },
 };
 const HAUTEUR = 5.6;
 /** Une tête plus loin que ça de sa position (en unités du cadran) n'a plus de tige. */
 const TIGE_MAX = 14;
 
-export type Tete = { id: string; figurine: string; position: number };
+/** `couleur` : celle du joueur (src/lib/joueurs.ts) ; sans elle, un jeton bleu nuit, et rouge pour moi. */
+export type Tete = { id: string; figurine: string; position: number; couleur?: string };
 type TetePosee = Tete & { place: number; vue: number; entree: number; saute: number; vif: boolean };
 /** Le décor : le cadran, avec la balance derrière (`haut`) ou à côté (`large`), ou sans elle (`seul`) ; ou le podium. */
 export type Decor = "haut" | "large" | "seul" | "podium";
@@ -81,27 +82,25 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   const vent = calme ? 0 : 1;
   const maille = {
     salle: r.mailler(V.salle()),
-    classeur: r.mailler(V.classeur()),
     toise: r.mailler(V.toise()),
     boitier: r.mailler(V.boitier()),
     aiguille: r.mailler(V.aiguille()),
-    jeton: r.mailler(V.jeton(ENCRE)),
-    jetonMoi: r.mailler(V.jeton("#e2342b")),
-    tige: r.mailler(V.tige()),
     pancarte: r.mailler(V.pancarte()),
-    lampe: r.mailler(V.lampe()),
-    gyrophare: r.mailler(V.gyrophare()),
-    verres: [r.mailler(V.verre(false)), r.mailler(V.verre(true))],
     socle: r.mailler(V.bloc("#8f4f29", 4)),
     marches: MARCHES.map((m) => r.mailler(V.bloc(m.couleur, m.h))),
   };
+  /** Le jeton et sa tige, à la couleur de chacun : gardés, un par couleur. */
+  const teintes = new Map<string, { jeton: Envoi; tige: Envoi }>();
+  function aLaCouleur(couleur: string) {
+    let m = teintes.get(couleur);
+    if (!m) teintes.set(couleur, (m = { jeton: r.mailler(V.jeton(couleur)), tige: r.mailler(V.tige(couleur)) }));
+    return m;
+  }
   const face = r.panneau(FACE.l, FACE.h);
   const zones = r.panneau(FACE.l, FACE.h);
   const indice = r.panneau(1000, 300);
   const bouts = [r.panneau(700, 190), r.panneau(700, 190)];
   const chiffres = r.panneau(128, 1920);
-  const rayon = r.panneau(256, 256);
-  const tableau = r.panneau(1024, 720);
   const numeros = MARCHES.map(() => r.panneau(256, 256));
   const portraits = new Map<string, Panneau>();
   const arret = new AbortController();
@@ -120,11 +119,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     /** Où va l'aiguille, et comme elle tremble (1 : elle s'affole). */
     aiguille: 50,
     tremble: 0,
-    /** Le gyrophare : 1, puis il s'éteint tout seul. */
-    alerte: 0,
     podium: [] as string[],
-    /** À gauche, le classeur et le gyrophare ; sans eux, le mur est uni derrière un titre. */
-    meubles: true,
     t: 0,
   };
   const vu = { zones: 0, indice: 0, aiguille: 50, elan: 0 };
@@ -153,7 +148,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     }
     face.maj();
     chiffres.g.clearRect(0, 0, 128, 1920);
-    for (let i = 0; i < 15; i += 5) ecrire(chiffres.g, String(150 + i * 5), { x: 0, y: 1802 - i * 128, l: 128, h: 116, police: TITRE, max: 50, couleur: "#23443f" });
+    for (let i = 0; i < 15; i += 5) ecrire(chiffres.g, String(150 + i * 5), { x: 0, y: 1802 - i * 128, l: 128, h: 116, police: TITRE, max: 50, couleur: "#4f7f72" });
     chiffres.maj();
     numeros.forEach((p, i) => {
       p.g.clearRect(0, 0, 256, 256);
@@ -161,60 +156,19 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       p.maj();
     });
   }
-  /** Le rayon de la lampe. */
-  function peindreRayon() {
-    const { g } = rayon;
-    const d = g.createLinearGradient(0, 0, 0, 256);
-    d.addColorStop(0, "rgba(255,240,190,.5)");
-    d.addColorStop(1, "rgba(255,240,190,0)");
-    g.fillStyle = d;
-    g.beginPath();
-    for (const [x, y] of [[88, 0], [168, 0], [256, 256], [0, 256]]) g.lineTo(x, y);
-    g.fill();
-    rayon.maj();
-  }
-  /** Le tableau de l'enquête : tous les suspects, reliés par un fil rouge. */
-  async function peindreTableau() {
-    const images = await Promise.all(FIGURINES.map((f) => chargerImage(portraitFigurine(f, 128))));
-    if (arret.signal.aborted) return;
-    const { g } = tableau;
-    const places = [[150, 120], [430, 90], [720, 130], [240, 380], [560, 330], [840, 400], [400, 520], [120, 540], [700, 560]];
-    arrondi(g, 0, 0, 1024, 720, 24, "#8f4f29");
-    arrondi(g, 26, 26, 972, 668, 8, "#d9a05f");
-    g.strokeStyle = "#e2342b";
-    g.lineWidth = 7;
-    g.beginPath();
-    for (const n of [0, 4, 2, 5, 4, 3, 6, 8, 5]) g.lineTo(places[n][0], places[n][1]);
-    g.stroke();
-    images.slice(0, places.length).forEach((image, n) => {
-      g.save();
-      g.translate(places[n][0], places[n][1]);
-      g.rotate((((n * 37) % 11) - 5) * 0.03);
-      g.fillStyle = "#fffdf5";
-      g.fillRect(-66, -66, 132, 150);
-      g.fillStyle = "#9cc3bb";
-      g.fillRect(-56, -56, 112, 112);
-      if (image) g.drawImage(image, -56, -56, 112, 112);
-      g.fillStyle = "#e2342b";
-      g.beginPath();
-      g.arc(0, -64, 11, 0, 7);
-      g.fill();
-      g.restore();
-    });
-    tableau.maj();
-  }
-  function portrait(figurine: string): Panneau {
-    let p = portraits.get(figurine);
+  function portrait(figurine: string, couleur = "#cfe3cf"): Panneau {
+    const cle = `${figurine}|${couleur}`;
+    let p = portraits.get(cle);
     if (p) return p;
     p = r.panneau(192, 192);
-    portraits.set(figurine, p);
+    portraits.set(cle, p);
     const { g, maj } = p;
     const fond = (image: HTMLImageElement | null) => {
       g.save();
       g.beginPath();
       g.arc(96, 96, 94, 0, 7);
       g.clip();
-      g.fillStyle = "#cfe3cf";
+      g.fillStyle = couleur;
       g.fillRect(0, 0, 192, 192);
       if (image) g.drawImage(image, 0, 0, 192, 192);
       g.restore();
@@ -226,8 +180,6 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   }
 
   ecrireFixes();
-  peindreRayon();
-  void peindreTableau();
   // Les polices du site peuvent arriver après : on réécrit alors ce qui est déjà affiché.
   const reecrire = new Map<string, () => void>([["fixes", ecrireFixes]]);
   void Promise.all([document.fonts.load('400 40px "Bungee"'), document.fonts.load('700 40px "Geologica"')]).then(
@@ -299,11 +251,11 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     tetes.forEach((t, i) => (t.place = places[i]));
   }
   /** Pose une tête, ou la déplace ; `vif` : elle suit le doigt, sans glisser derrière. */
-  function poser({ id, figurine, position }: Tete, vif = false) {
+  function poser({ id, figurine, position, couleur }: Tete, vif = false) {
     let t = tetes.find((x) => x.id === id);
     if (t && t.position === position) return;
     if (!t) {
-      t = { id, figurine, position, place: position, vue: position, entree: calme ? 1 : 0, saute: 0, vif: true };
+      t = { id, figurine, couleur, position, place: position, vue: position, entree: calme ? 1 : 0, saute: 0, vif: true };
       tetes.push(t);
     }
     t.position = position;
@@ -325,7 +277,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     tetes = [];
     pieces.vider();
     ecrit = "";
-    Object.assign(S, { zones: 0, indice: 0, aiguille: 50, tremble: 0, alerte: 0 });
+    Object.assign(S, { zones: 0, indice: 0, aiguille: 50, tremble: 0 });
     Object.assign(vu, { zones: 0, indice: 0 });
   }
   function confettis(x: number, y: number, z: number, n: number) {
@@ -369,7 +321,6 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       vu.aiguille = Math.max(0, Math.min(100, vu.aiguille));
       vu.elan *= -0.4;
     }
-    S.alerte = Math.max(0, S.alerte - dt * 0.55);
     for (const t of tetes) {
       t.entree = Math.min(1, t.entree + dt * 5);
       t.vue = t.vif ? t.place : doux(t.vue, t.place, dt, 12);
@@ -402,13 +353,14 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       const saut = t.saute ? Math.abs(Math.sin(t.saute * 9)) * 0.18 : 0;
       const estMoi = t.id === S.moi;
       const T = suite(translation(x, y + saut, 0.3 + (estMoi ? 0.12 : 0)), echelle(t.entree * (1.6 - 0.6 * t.entree)));
-      o.push({ maille: estMoi ? maille.jetonMoi : maille.jeton, M: T });
+      const teinte = aLaCouleur(t.couleur ?? (estMoi ? "#e2342b" : ENCRE));
+      o.push({ maille: teinte.jeton, M: T });
       // Une tête écartée reste reliée à sa vraie position, sauf si sa tige devait traverser le cadran.
       if (Math.abs(t.place - t.position) < TIGE_MAX) {
         const penche = Math.atan2(y - b, x - a) - Math.PI / 2;
-        o.push({ maille: maille.tige, M: suite(translation(a, b, 0.2), tourZ(penche), echelle(1, Math.hypot(x - a, y - b) * t.entree, 1)) });
+        o.push({ maille: teinte.tige, M: suite(translation(a, b, 0.2), tourZ(penche), echelle(1, Math.hypot(x - a, y - b) * t.entree, 1)) });
       }
-      p.push({ p: portrait(t.figurine), M: suite(T, translation(0, 0, 0.115), echelle(JETON * 1.75, JETON * 1.75, 1)), lueur: 0.7 });
+      p.push({ p: portrait(t.figurine, t.couleur), M: suite(T, translation(0, 0, 0.115), echelle(JETON * 1.75, JETON * 1.75, 1)), lueur: 0.7 });
     }
   }
   function dessinerBalance(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
@@ -450,25 +402,14 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const podium = S.decor === "podium";
     const q = ouTient();
     const x = podium ? 0 : q.x;
-    const clignote = S.alerte > 0.02 && !calme && Math.sin(S.t * 16) > 0;
-    const G = translation(-13, BUREAU, 0.9);
     o.push({ maille: maille.salle }, { maille: maille.toise, M: translation(x, 0, 0) });
-    if (S.meubles) o.push({ maille: maille.classeur }, { maille: maille.gyrophare, M: G }, { maille: maille.verres[+clignote], M: G });
     for (const s of [-1, 1]) p.push({ p: chiffres, M: suite(translation(x + s * 5.25, 9.23, -4.02), echelle(1, 15, 1)) });
-    p.push({ p: tableau, M: suite(translation(podium ? 13 : 10.6, 6.4, -4), echelle(8, 5.6, 1)) });
-    const balancement = Math.sin(S.t * 0.8) * vent;
-    const L = suite(translation(x + 0.2 + balancement * 0.06, podium ? 10.2 : q.y + q.lampe, podium ? -1.2 : q.z + q.zLampe), tourZ(balancement * 0.02));
-    o.push({ maille: maille.lampe, M: L, sansOmbre: true });
-    p.push({ p: rayon, M: suite(L, translation(0, -4.1, -0.9), echelle(8.4, 8, 1)), opacite: 0.75, lueur: 1 });
     if (podium) dessinerPodium(o, f, p);
     else {
       dessinerDetecteur(o, p);
       if (S.decor !== "seul") dessinerBalance(o, f, p);
     }
-    // Le gyrophare bleuit la pièce quand quelqu'un est dans le mille.
-    const eclat = clignote ? S.alerte : 0;
-    const ambiance: Ambiance = { ...NUIT, ciel: [NUIT.ciel[0] * (1 - eclat * 0.3), NUIT.ciel[1] * (1 - eclat * 0.2), NUIT.ciel[2] + eclat * 0.5] };
-    r.rendre({ vue, ambiance, objets: o, figurines: f, panneaux: p, pieces: pieces.toutes(), ombre: { centre: [vue.cible[0], vue.cible[1], -1], rayon: S.decor === "large" ? 13 : 9.5 }, t: S.t * vent });
+    r.rendre({ vue, ambiance: POSTE, objets: o, figurines: f, panneaux: p, pieces: pieces.toutes(), ombre: { centre: [vue.cible[0], vue.cible[1], -1], rayon: S.decor === "large" ? 13 : 9.5 }, t: S.t * vent });
   }
 
   return {
@@ -487,18 +428,18 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     avancer,
     dessiner,
     taille: r.taille,
-    /** Le milieu d'une tête à l'écran, et la largeur de son jeton. */
+    /** Le milieu d'une tête à l'écran, la largeur de son jeton, et l'angle où elle se tient. */
     ecranTete(id: string) {
       const t = tetes.find((q) => q.id === id);
       if (!t) return null;
       const [x, y] = pointCadran(RAYON_TETES, t.vue);
       const a = r.projeter([x, y, 0.3]);
-      return { ...a, cote: r.projeter([x + JETON * 2, y, 0.3]).x - a.x };
+      return { ...a, cote: r.projeter([x + JETON * 2, y, 0.3]).x - a.x, angle: angleDe(t.vue) };
     },
-    /** Le coin en haut à droite de la pancarte, à l'écran : la prime de la balance s'y accroche. */
-    ecranPancarte() {
+    /** Un coin du haut de la pancarte, à l'écran : le nom de la balance à gauche (-1), sa prime à droite (1). */
+    ecranPancarte(cote: -1 | 1) {
       const q = ouTient();
-      return r.projeter([q.x + PANCARTE.l / 2, q.y + q.p + PANCARTE.h / 2, q.z + q.pz]);
+      return r.projeter([q.x + (cote * PANCARTE.l) / 2, q.y + q.p + PANCARTE.h / 2, q.z + q.pz]);
     },
     /** La valeur du cadran sous un point de l'écran. */
     valeur(x: number, y: number) {

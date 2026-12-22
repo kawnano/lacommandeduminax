@@ -403,11 +403,19 @@ function poser(s: Salon, index: number, debutLe: number) {
   s.question = { index, debutLe, finLe, reponses: new Map() };
   s.phase = "question";
   apres(s, finLe - Date.now() + MARGE_MINUTEUR_MS, () => reveler(s));
-  // À l'ouverture, chacun reçoit l'énoncé et les choix.
-  const ouvre = setTimeout(() => {
-    if (etat().salons.get(s.code) === s && s.phase === "question" && s.question?.index === index) diffuser(s);
-  }, Math.max(0, debutLe - Date.now()));
-  ouvre.unref?.();
+  ouvrirQuestion(s, debutLe);
+}
+
+/** À l'ouverture, chacun reçoit l'énoncé et les choix. Un minuteur peut sonner une milliseconde trop tôt : on le relance, sinon l'énoncé partirait vide. */
+function ouvrirQuestion(s: Salon, debutLe: number) {
+  setTimeout(
+    () => {
+      if (etat().salons.get(s.code) !== s || s.phase !== "question" || s.question?.debutLe !== debutLe) return;
+      if (Date.now() < debutLe) ouvrirQuestion(s, debutLe);
+      else diffuser(s);
+    },
+    Math.max(1, debutLe - Date.now()),
+  ).unref?.();
 }
 
 /** Répondre : un seul choix, définitif. Le temps compte depuis l'ouverture de la question. */

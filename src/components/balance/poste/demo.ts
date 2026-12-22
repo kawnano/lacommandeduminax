@@ -36,7 +36,6 @@ export function creerDemoPoste(hote: HTMLElement, { libre, calme, surLegende, su
     return m!.scene;
   }
   const { S } = m.scene;
-  S.meubles = false;
 
   const dire = (l: LegendePoste) => {
     if (l !== legende) surLegende((legende = l));

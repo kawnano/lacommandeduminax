@@ -1,6 +1,7 @@
 /** Le poste d'un vrai salon : la scène suit ce que dit le serveur (VueSalon). Les règles et les minuteurs restent au serveur. */
 import type { Indice, JoueurVue, VueSalon } from "@/lib/balance";
 import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
+import { sigles, teinteJoueur } from "@/lib/joueurs";
 import type { Planche } from "@/components/jeux/plein-jour/panneaux";
 import { margesAutour, monterToile } from "@/components/jeux/plein-jour/toile";
 import { bruit } from "../bruits";
@@ -40,9 +41,9 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
   if (!t) return null;
   const { scene } = t;
   const { S } = scene;
-  const points = document.createElement("div");
-  points.className = "bp-points";
-  hote.append(points);
+  const marques = document.createElement("div");
+  marques.className = "bp-marques";
+  hote.append(marques);
   lien.brancher((x, y) => {
     const r = hote.getBoundingClientRect();
     return scene.valeur(x - r.left, y - r.top);
@@ -50,6 +51,8 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
 
   const zone = () => [...racine.querySelectorAll(".bp-libre")].at(-1) ?? null;
   const joueur = (id: string): JoueurVue | undefined => suivi?.vue.joueurs.find((j) => j.id === id);
+
+  const tete = (j: JoueurVue) => ({ id: j.id, figurine: j.figurine, couleur: teinteJoueur(j.couleur) });
 
   /** Le décor suit la place libre : la balance derrière le cadran, à côté, ou nulle part quand il n'y a que lui à voir. */
   function cadrer(sec = false) {
@@ -74,14 +77,14 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
       const moi = m.devins.includes(vue.moi) ? joueur(vue.moi) : undefined;
       if (moi) {
         const v = lien.position() ?? moi.position ?? 50;
-        scene.poser({ id: moi.id, figurine: moi.figurine, position: v }, true);
+        scene.poser({ ...tete(moi), position: v }, true);
         S.aiguille = v;
         const c = Math.round(v / CRAN);
         if (cran !== null && c !== cran) bruit("cran");
         cran = c;
       }
     } else cran = null;
-    if (conduire?.((performance.now() - revele) / 1000) && !marque) marquer();
+    if (conduire?.((performance.now() - revele) / 1000)) marque = true;
     for (let reste = Math.min(brut, RATTRAPAGE_S); reste > 0; reste -= PAS_S) scene.avancer(Math.min(PAS_S, reste));
     // La zone libre bouge quand l'interface change (clavier du téléphone, affiche choisie…).
     if (++images % 12 === 0) {
@@ -92,33 +95,54 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
         cadrer();
       }
     }
-    poserPoints();
+    poserMarques();
   }
 
-  /** Les points de la manche : sous chaque tête, et sur la pancarte pour la balance. */
-  function marquer() {
-    marque = true;
+  /** L'étiquette de chacun, à sa couleur : ses trois lettres, puis ses points à la place ; sur la pancarte, le nom de la balance et sa prime. */
+  function poserMarques() {
     const { vue } = suivi!;
+    const balanceId = vue.phase === "fin" ? undefined : vue.manche?.balanceId;
+    const montres = new Set<string>();
     for (const j of vue.joueurs) {
-      if (j.points === null) continue;
-      const b = document.createElement("b");
-      b.dataset.j = j.id;
-      b.dataset.n = String(j.points);
-      if (j.id === vue.manche?.balanceId) b.dataset.balance = "";
-      b.append(document.createElement("span"));
-      b.firstElementChild!.textContent = j.points ? `+${j.points}` : "0";
-      points.append(b);
+      const balance = j.id === balanceId;
+      const q = balance ? null : scene.ecranTete(j.id);
+      const surPancarte = balance && S.indice > 0 && S.decor !== "seul";
+      if (!q && !surPancarte) continue;
+      const points = marque && j.points !== null ? j.points : null;
+      if (q) {
+        const e = etiquette(j, "", points);
+        // Vers le centre du cadran : au pied des têtes du haut, à côté de celles des bords.
+        e.style.transform = `translate(${(q.x - Math.cos(q.angle) * q.cote * 0.68).toFixed(1)}px,${(q.y + (0.12 + Math.sin(q.angle) * 0.4) * q.cote).toFixed(1)}px)`;
+        e.style.fontSize = `${Math.max(13, q.cote * 0.3).toFixed(1)}px`;
+      } else
+        for (const cote of [-1, 1] as const) {
+          if (cote > 0 && points === null) continue;
+          const p = scene.ecranPancarte(cote);
+          const e = etiquette(j, cote < 0 ? "nom" : "prime", cote < 0 ? null : points);
+          e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+        }
     }
-  }
-  function poserPoints() {
-    for (const e of points.children as HTMLCollectionOf<HTMLElement>) {
-      const balance = "balance" in e.dataset;
-      const q = balance ? null : scene.ecranTete(e.dataset.j!);
-      const p = balance ? (S.decor === "seul" ? null : scene.ecranPancarte()) : q;
-      e.hidden = !p;
-      if (!p) continue;
-      e.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y + (q ? q.cote * 0.6 : 0)).toFixed(1)}px) translate(-50%,-50%)`;
-      if (q) e.style.fontSize = `${Math.max(14, q.cote * 0.32).toFixed(1)}px`;
+    for (const e of [...marques.children] as HTMLElement[]) if (!montres.has(e.dataset.j!)) e.remove();
+
+    function etiquette(j: JoueurVue, genre: "" | "nom" | "prime", points: number | null) {
+      const cle = j.id + genre;
+      montres.add(cle);
+      let e = ([...marques.children] as HTMLElement[]).find((x) => x.dataset.j === cle);
+      if (!e) {
+        e = document.createElement("b");
+        e.dataset.j = cle;
+        if (genre) e.dataset.genre = genre;
+        const texte = document.createElement("i");
+        if (genre !== "prime") texte.style.background = teinteJoueur(j.couleur);
+        texte.textContent = genre === "nom" ? (j.id === vue.moi ? "Toi" : j.nom) : j.id === vue.moi ? "TOI" : (sigles(vue.joueurs).get(j.id) ?? "");
+        e.append(texte);
+        marques.append(e);
+      }
+      if (points !== null && e.dataset.n === undefined) {
+        e.dataset.n = String(points);
+        e.firstElementChild!.textContent = points ? `+${points}` : "0";
+      }
+      return e;
     }
   }
 
@@ -133,11 +157,11 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
     if (vue.phase === "fin") {
       if (!change) return;
       scene.vider();
-      points.replaceChildren();
+      marques.replaceChildren();
       conduire = null;
       numero = 0;
       S.podium = [...vue.joueurs].sort((a, b) => b.score - a.score).slice(0, 3).map((j) => j.figurine);
-      scene.confettis(0, 5, 1, 120);
+      scene.confettis(0, 5, 1, 70);
       cadrer(true);
       return;
     }
@@ -145,7 +169,7 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
     if (m.numero !== numero) {
       numero = m.numero;
       scene.vider();
-      points.replaceChildren();
+      marques.replaceChildren();
       conduire = null;
       S.moi = vue.moi;
       S.balance = joueur(m.balanceId)?.figurine ?? FIGURINE_BASE;
@@ -166,14 +190,14 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
       if (change) Object.assign(S, { zones: 0, tremble: 0, aiguille: 50 });
       // Les têtes des autres, si on a le droit de les voir.
       for (const j of vue.joueurs) {
-        if (j.id !== vue.moi && j.position !== null) scene.poser({ id: j.id, figurine: j.figurine, position: j.position });
+        if (j.id !== vue.moi && j.position !== null) scene.poser({ ...tete(j), position: j.position });
         if (j.pose && !avant?.joueurs.find((x) => x.id === j.id)?.pose) scene.sauter(j.id, CLAQUE_S);
       }
     }
     if (vue.phase === "revele" && change) {
       S.tremble = 0;
       const enDirect = !!avant && avant.manche?.numero === m.numero && !calme;
-      const tetes = vue.joueurs.flatMap((j) => (m.devins.includes(j.id) && j.position !== null ? [{ id: j.id, figurine: j.figurine, position: j.position, points: j.points ?? 0 }] : []));
+      const tetes = vue.joueurs.flatMap((j) => (m.devins.includes(j.id) && j.position !== null ? [{ ...tete(j), position: j.position, points: j.points ?? 0 }] : []));
       revele = enDirect ? performance.now() : -1e6;
       marque = false;
       conduire = conduireRevelation(scene, { tetes, cible: m.cible ?? 50, passee: m.passee, son: enDirect ? bruit : undefined });
@@ -185,7 +209,7 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
     suivre,
     arreter() {
       lien.brancher(null);
-      points.remove();
+      marques.remove();
       t.arreter();
     },
   };

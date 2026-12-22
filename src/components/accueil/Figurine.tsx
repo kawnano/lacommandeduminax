@@ -5,6 +5,7 @@ import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "./corps.json";
 import phrases from "./phrases.json";
 import { habitDeSaison } from "@/components/site/periode";
+import { rythme3d } from "@/components/site/rythme3d";
 import { imageBande } from "@/lib/figurines";
 
 /** Une phrase culte et le membre qui la dit. La liste est dans `phrases.json` : un membre (id de la bande) et sa phrase. */
@@ -64,10 +65,10 @@ export function Figurine() {
     // La taille de la toile vient de sa boîte à l'écran, relue à chaque dessin : si la page bouge encore (police qui arrive,
     // fenêtre redimensionnée), le modèle reste entier et net. Une boîte pas encore posée ne se dessine pas.
     let derniere = 0;
-    function dessiner(t: number) {
-      if (!scene || !modele || !c) return;
+    function dessiner(t: number): boolean {
+      if (!scene || !modele || !c) return false;
       const boite = c.getBoundingClientRect();
-      if (boite.width < 40) return;
+      if (boite.width < 40) return false;
       const largeur = Math.round(boite.width * Math.min(devicePixelRatio || 1, 2));
       const hauteur = Math.round((largeur * 4) / 3);
       debut ||= t;
@@ -75,9 +76,13 @@ export function Figurine() {
       const angle = calme.matches ? FACE : FACE + BALANCE * Math.sin(((t - debut) / PERIODE) * 2 * Math.PI);
       scene.effacer(largeur, hauteur);
       scene.dessiner(modele, -angle, 1);
+      return true;
     }
+    // Sur un appareil qui peine, la respiration se redessine moins souvent (rythme3d.ts).
+    const rythme = rythme3d();
     function image(t: number) {
-      dessiner(t);
+      rythme.image(t);
+      if (rythme.respirer(t) && dessiner(t)) rythme.dessine(t);
       if (!calme.matches) boucle = requestAnimationFrame(image);
     }
     function lancer() {

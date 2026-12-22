@@ -3,10 +3,12 @@
 /* eslint-disable @next/next/no-img-element -- portraits des membres, petites images fixes servies par notre serveur */
 import { useRef, type PointerEvent as EvenementPointeur } from "react";
 import { ZONES } from "@/lib/balance";
+import { teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
+import { ecarter } from "./poste/cadran";
 
 /**
- * Le cadran de la balance : une balance de comptoir à aiguille, en demi-cercle, de 0 (bout gauche) à 100 (bout droit).
+ * Le cadran de la balance, à aiguille, en demi-cercle, de 0 (bout gauche) à 100 (bout droit).
  * Les têtes se posent autour ; la sienne se fait glisser du doigt (ou au clavier avec la glissière sous le cadran).
  * Le dessin est en SVG (viewBox 400 × 250) ; les têtes sont posées par-dessus en pourcentages, pour suivre sa taille.
  */
@@ -41,7 +43,7 @@ const TRAITS = (() => {
   return d;
 })();
 
-export type TeteCadran = { id: string; figurine: string; nom: string; position: number; points?: number | null; moi?: boolean; pose?: boolean };
+export type TeteCadran = { id: string; figurine: string; nom: string; couleur: number; sigle: string; position: number; points?: number | null; moi?: boolean; pose?: boolean };
 
 export function Cadran({
   cible,
@@ -89,6 +91,9 @@ export function Cadran({
           [cible + (ZONES[2] + ZONES[3]) / 2, "2"],
         ] as const).filter(([v]) => v >= 1 && v <= 99);
 
+  // Les têtes qui se couvriraient s'écartent ; un trait de leur couleur garde leur vraie place.
+  const places = ecarter(tetes.map((t) => t.position));
+
   return (
     <div
       ref={ref}
@@ -124,10 +129,15 @@ export function Cadran({
         )}
         <path className="bl-traits" d={TRAITS} />
         {aiguille !== null && <line className="bl-aiguille" x1={CX} y1={CY} x2={f(ax)} y2={f(ay)} />}
+        {tetes.map((t, i) => {
+          const [x1, y1] = point(R - 8, t.position);
+          const [x2, y2] = point(R + 14, places[i]);
+          return <line key={t.id} className="mq-trait" style={teinte(t.couleur)} x1={f(x1)} y1={f(y1)} x2={f(x2)} y2={f(y2)} />;
+        })}
         <circle className="bl-pivot" cx={CX} cy={CY} r={10} />
       </svg>
-      {tetes.map((t) => {
-        const [x, y] = point(R_TETES, t.position);
+      {tetes.map((t, i) => {
+        const [x, y] = point(R_TETES, places[i]);
         return (
           <span
             key={t.id}
@@ -137,8 +147,11 @@ export function Cadran({
             data-mille={t.points === 4 ? "" : undefined}
             style={{ left: `${(x / L) * 100}%`, top: `${(y / H) * 100}%` }}
           >
-            <img src={portraitFigurine(t.figurine, 128)} alt={t.nom} draggable={false} />
-            {t.points !== undefined && t.points !== null && <b data-n={t.points}>{t.points ? `+${t.points}` : "0"}</b>}
+            <img className="mq-portrait" src={portraitFigurine(t.figurine, 128)} alt={t.nom} draggable={false} style={teinte(t.couleur)} />
+            <small>
+              <i style={teinte(t.couleur)}>{t.sigle}</i>
+              {t.points !== undefined && t.points !== null && <b data-n={t.points}>{t.points ? `+${t.points}` : "0"}</b>}
+            </small>
           </span>
         );
       })}

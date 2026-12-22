@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
+import { Nom, teinte } from "@/components/jeux/marque";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CHOIX_ECRIRE,
@@ -378,13 +379,18 @@ function Fin({ vue, agir, photo }: { vue: VueFile; agir: Agir; photo: string | n
         <div className="lf-pire">
           <span className="lf-pire-tetes">
             {f.pires.slice(0, 3).map((p) => (
-              <img key={p.nom} src={portraitFigurine(p.figurine, 128)} alt="" />
+              <img key={p.nom} className="mq-portrait" src={portraitFigurine(p.figurine, 128)} alt="" style={teinte(p.couleur)} />
             ))}
           </span>
           <span>
             <small>Le Nul du soir</small>
             <b>
-              {f.pires.map((p) => p.nom).join(", ")} · {f.fois} fois
+              {f.pires.map((p) => (
+                <Nom key={p.nom} couleur={p.couleur}>
+                  {p.nom}
+                </Nom>
+              ))}
+              {f.fois} fois
             </b>
           </span>
         </div>

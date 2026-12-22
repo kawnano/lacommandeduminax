@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Le bal masqué</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de mots et de bluff dans une salle de bal en 3D : chaque figurine masquée reçoit un mot secret, un intrus a un mot proche, ou rien. Deux tours d'indices, ou plus si on hésite, un vote, un masque tombe. On joue contre l'ordinateur, au téléphone ou au clavier. Genre Undercover, l'intrus, l'imposteur, déduction sociale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Rozha+One&display=swap">
+<style>
+:root{--nuit:#0a231e;--vert:#144036;--vert2:#1d574a;--clair:#f8edd6;--papier:#f8edd6;--encre:#12302a;--doux:#a9c8bb;--gris:#5d7168;--or:#efbb45;--or-bas:#b07f17;--rose:#c9336a;--rouge:#e23a28;--rouge-bas:#97190c;color-scheme:dark;
+--ht:max(12px,env(safe-area-inset-top));--bs:max(14px,env(safe-area-inset-bottom));--gd:max(14px,env(safe-area-inset-left))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nuit);color:var(--clair);font:500 16px/1.35 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+[hidden]{display:none!important}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#voile{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgb(10 35 30/0) 45%,rgb(10 35 30/.62) 100%)}
+h1,h2,.titre{font-family:"Rozha One",Georgia,serif;font-weight:400;margin:0}
+.tete{border-radius:50%;background:var(--vert2);object-fit:cover;display:block;flex:none}
+
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px 4px;border-radius:18px;font-weight:800;font-size:17px;white-space:nowrap;background:var(--vert2);box-shadow:inset 0 2px rgb(255 255 255/.16),inset 0 -5px #0f3329,0 12px 24px -12px rgb(0 0 0/.8);transition:transform .1s,box-shadow .1s}
+.b:active{transform:translateY(3px)}
+.b.action{min-height:62px;font-size:19px;color:#fff6e6;background:var(--rouge);box-shadow:inset 0 2px rgb(255 255 255/.28),inset 0 -5px var(--rouge-bas),0 14px 26px -14px rgb(226 58 40/.9)}
+.b:disabled{cursor:default;opacity:1;color:#8b7f68;background:#e3d5b8;box-shadow:inset 0 -5px #cdbd9b}
+.rond{width:50px;height:50px;min-height:0;padding:0 0 4px;border-radius:50%}
+.rond svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.muet .ondes,.b-son:not(.muet) .croix{display:none}
+#coin{position:absolute;z-index:8;top:var(--ht);right:var(--gd);display:flex;gap:8px}
+#jeu:not([data-ecran=partie]) #b-pause,#jeu[data-ecran=partie] #b-aide,#jeu[data-ecran=partie] #b-son{display:none}
+
+.ecran{position:absolute;inset:0;z-index:5;display:none;padding:var(--ht) var(--gd) var(--bs)}
+#jeu[data-ecran=accueil] #e-accueil,#jeu[data-ecran=salon] #e-salon,#jeu[data-ecran=fin] #e-fin{display:grid}
+.bas{display:grid;gap:12px;align-content:end;width:100%;max-width:27rem;justify-self:center}
+
+/* Accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(10 35 30/.94),rgb(10 35 30/.6) 24%,rgb(10 35 30/0) 40%,rgb(10 35 30/0) 62%,rgb(10 35 30/.94) 88%)}
+h1{font-size:clamp(52px,16vw,104px);line-height:.86;margin-top:10px;color:var(--clair);text-shadow:0 2px 0 var(--or-bas),0 12px 26px rgb(0 0 0/.55)}
+h1 span{display:block}
+.phrase{margin:16px 0 0;font-size:18px;font-weight:700;max-width:19rem;text-wrap:balance;text-shadow:0 1px 8px var(--nuit)}
+#legende{align-self:end;justify-self:center;margin-bottom:16px;padding:9px 18px;border-radius:14px;background:var(--papier);color:var(--encre);font-weight:800;font-size:17px;transition:opacity .25s,transform .25s}
+#legende.cache{opacity:0;transform:translateY(8px)}
+
+/* Salon : sa figurine et la partie */
+#e-salon{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(10 35 30/.7),rgb(10 35 30/0) 20%,rgb(10 35 30/0) 40%,rgb(10 35 30/.95) 62%)}
+#e-salon h2{font-size:30px;line-height:50px;padding-right:130px}
+#s-nom{font-size:32px;line-height:1;text-align:center}
+.grille{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.grille button{aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px rgb(255 255 255/.16)}
+.grille .tete{width:100%;height:100%}
+.grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--or);transform:scale(1.1)}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:48px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,44px);gap:2px;padding:4px;border-radius:18px;background:var(--vert)}
+.seg button{min-height:44px;border-radius:14px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--or);color:var(--encre);box-shadow:inset 0 -3px var(--or-bas)}
+.ligne.pile{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.ligne.pile .seg{grid-auto-columns:minmax(0,1fr);justify-self:stretch}
+
+/* La partie */
+#hud{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
+#jeu[data-ecran=partie] #hud{display:block}
+#hud button,#hud form{pointer-events:auto}
+#mot{transition:opacity .2s}@media (max-width:819px){.annonce #mot{opacity:0}}
+#mot{position:absolute;left:var(--gd);top:var(--ht);min-width:104px;max-width:calc(100% - 92px);padding:7px 16px 9px 14px;border-radius:12px;background:var(--papier);color:var(--encre);text-align:left;box-shadow:inset 0 0 0 2px var(--papier),inset 0 0 0 3.5px var(--or),0 10px 20px -10px #000;transform:rotate(-1.5deg);transform-origin:0 0}
+#mot small{display:block;font-size:13px;font-weight:700;color:var(--gris);line-height:1.2}
+#mot b{display:block;font:400 25px/1.05 "Rozha One",Georgia,serif}
+#mot.cache b{filter:blur(9px)}
+#bulle{position:absolute;left:0;top:0;z-index:3;max-width:min(270px,76vw);padding:8px 18px 10px;border-radius:20px;background:#fffaf0;color:var(--encre);font:400 28px/1.05 "Rozha One",Georgia,serif;text-align:center;box-shadow:0 12px 22px -10px rgb(0 0 0/.7);transition:opacity .15s;white-space:nowrap}
+#bulle::after{content:"";position:absolute;left:calc(50% + var(--dx,0px));bottom:-9px;width:22px;height:22px;margin-left:-11px;background:#fffaf0;transform:rotate(45deg);border-radius:0 0 5px 0;z-index:-1}
+#bulle.petit{font:700 17px/1.25 Figtree,sans-serif;white-space:normal;text-wrap:balance;width:max-content;padding:9px 16px}
+#bulle.vide{opacity:0}
+#annonce{position:absolute;left:0;right:0;top:calc(var(--ht) + 2px);text-align:center;padding:0 16px;z-index:4}
+#annonce .titre{font-size:clamp(44px,13vw,84px);line-height:.95;text-shadow:0 2px 0 var(--or-bas),0 10px 26px rgb(0 0 0/.75)}
+#annonce p{margin:8px 0 0;font-weight:700;font-size:18px;text-shadow:0 1px 8px #000,0 0 2px #000}
+#annonce.entre{animation:entre .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entre{from{transform:scale(1.35);opacity:0}}
+
+#feuillet{position:absolute;left:0;right:0;bottom:0;background:var(--papier);color:var(--encre);border-radius:24px 24px 0 0;padding:12px var(--gd) var(--bs);box-shadow:inset 0 3px var(--or),0 -18px 40px -18px rgb(0 0 0/.75);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;max-height:66%}
+#etapes{display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px;color:#8a7f69}
+#etapes b{margin-right:auto;font:400 20px/1 "Rozha One",Georgia,serif;color:var(--encre)}
+#etapes span{padding:5px 11px;border-radius:12px}
+#etapes .ici{background:var(--encre);color:var(--papier)}
+#carnet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px;grid-auto-rows:max-content;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto}
+.qui{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:4px 7px 4px 5px;border-radius:14px;text-align:left;background:#efe1c3;transition:background .2s,opacity .3s}
+.qui .tete{width:38px;height:38px;background:#d9c8a2}
+.qui b{display:block;font-size:13px;font-weight:700;line-height:1.25;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qui span{display:block;font-size:15px;font-weight:800;line-height:1.18}
+.qui.parle{background:#f6d88c}
+.qui.toi b{color:var(--rose)}
+#carnet.vote .qui:not(.toi){box-shadow:inset 0 0 0 2px #d9c295}
+#carnet .qui.choisi{background:#f7c9d8;box-shadow:inset 0 0 0 3px var(--rose)!important}
+.qui em{font-style:normal;font-weight:800;font-size:13px;padding:1px 8px;border-radius:8px;background:var(--rose);color:#fff;display:inline-block}
+.qui em.invite{background:var(--vert2)}
+.voix{display:flex;justify-content:flex-end}.qui .voix{position:absolute;right:5px;top:5px}
+.voix img{width:20px;height:20px;border-radius:50%;margin:-2px 0 0 -5px;background:var(--vert);box-shadow:0 0 0 1.5px var(--papier);animation:entre .2s}
+#action{display:grid;align-content:center;min-height:98px;gap:8px}
+#action>p{margin:0;text-align:center;font-weight:700;font-size:17px}
+.choix{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.choix p{margin:0;font-weight:800;font-size:16px}
+#encore{min-height:44px;padding:0 16px;border-radius:14px;background:#e6d6b2;font-weight:800;font-size:15px}
+.choix .voix .tete{width:28px;height:28px}
+#action form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#action label{grid-column:1/-1;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
+#action label.non span{color:#b3241a}
+#action label button{font-weight:800;font-size:15px;color:var(--rose);min-height:44px;margin:-6px 0;padding:0 6px;text-decoration:none}
+#champ{width:100%;height:58px;border:0;border-radius:16px;padding:0 16px;font-size:20px;font-weight:700;background:#fffaf0;color:var(--encre);box-shadow:inset 0 0 0 2px #cdb98c;user-select:text;-webkit-user-select:text}
+#champ::placeholder{color:#a3977d;font-weight:500}
+#champ:focus{outline:none;box-shadow:inset 0 0 0 3px var(--or-bas)}
+#action .b.action{min-height:58px;box-shadow:inset 0 2px rgb(255 255 255/.28),inset 0 -5px var(--rouge-bas)}
+#action .b:disabled{box-shadow:inset 0 -5px #cdbd9b}
+#jeu.serre #carnet .qui{min-height:40px}#jeu.serre .qui .tete{width:28px;height:28px}#jeu.serre #action{min-height:0}#jeu.serre #etapes{display:none}#jeu.serre #mot b{font-size:18px}
+
+/* Le carton d'invitation */
+#carton{position:absolute;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:22px;padding:20px;background:rgb(10 35 30/.55)}
+#c-carte{width:min(310px,80vw);aspect-ratio:5/6.4;perspective:1100px}
+#c-dedans{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+#c-carte.vu #c-dedans{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-content:center;justify-items:center;text-align:center;padding:26px;box-shadow:0 30px 60px -20px #000}
+.dos{background:var(--rose);box-shadow:inset 0 0 0 10px var(--rose),inset 0 0 0 13px var(--or),0 30px 60px -20px #000}
+.dos svg{width:74%;fill:var(--or)}
+.dos b{margin-top:22px;font-size:18px;color:#fff}
+.mot{background:var(--papier);color:var(--encre);transform:rotateY(180deg);box-shadow:inset 0 0 0 10px var(--papier),inset 0 0 0 13px var(--or),0 30px 60px -20px #000}
+.mot small{font-weight:700;font-size:17px;color:var(--gris)}
+.mot .titre{font-size:clamp(38px,12vw,54px);line-height:1;margin:10px 0 22px}
+.mot p{margin:0;font-weight:700;font-size:17px;max-width:14rem}
+#c-ok{min-width:min(310px,80vw);transition:opacity .3s}
+
+/* Fin */
+#e-fin{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(10 35 30/.7),rgb(10 35 30/0) 26%,rgb(10 35 30/0) 44%,rgb(10 35 30/.95) 64%)}
+#e-fin h2{font-size:clamp(38px,11vw,68px);line-height:.95;text-align:center;padding-top:54px;text-shadow:0 2px 0 var(--or-bas),0 10px 24px rgb(0 0 0/.6)}
+#f-mots{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#f-mots div{background:var(--papier);color:var(--encre);border-radius:16px;padding:12px 8px 12px;text-align:center;display:grid;gap:6px;align-content:start}
+#f-mots small{font-weight:800;font-size:14px;color:var(--gris)}
+#f-mots .titre{font-size:23px;line-height:1.05}#f-mots .long{font-size:17px}
+#f-mots p{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:3px;align-self:end}
+#f-mots .tete{width:32px;height:32px;background:#d9c8a2}#f-mots .toi{box-shadow:0 0 0 3px var(--rose)}
+.duo{display:grid;grid-template-columns:1fr auto;gap:10px}.duo .b{min-height:62px}
+
+/* Pause et « Comment jouer » */
+.feuille{position:absolute;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:rgb(10 35 30/.74)}
+.feuille>div{width:100%;max-width:25rem;display:grid;gap:12px;padding:22px 20px 20px;border-radius:26px;background:var(--papier);color:var(--encre);box-shadow:inset 0 3px var(--or),0 30px 60px -20px #000;max-height:100%;overflow:auto}
+.feuille h2{font-size:34px;line-height:1}
+.feuille .b:not(.action){background:#e6d6b2;color:var(--encre);box-shadow:inset 0 2px rgb(255 255 255/.5),inset 0 -5px #c9b487}
+.regles{list-style:none;margin:4px 0;padding:0;display:grid;gap:14px}
+.regles li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;line-height:1.3}
+.regles svg{width:52px;height:52px;padding:11px;border-radius:16px;background:var(--rose);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.regles b{display:block;font-size:17px}
+
+#chargement{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:18px;justify-items:center;background:var(--nuit);transition:opacity .4s}
+#chargement .titre{font-size:40px}#chargement i{display:block;width:190px;height:10px;border-radius:5px;background:var(--vert);overflow:hidden}#chargement i::after{content:"";display:block;height:100%;width:var(--v,4%);background:var(--or);transition:width .2s}
+
+@media (max-width:520px){.grille{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}}
+@media (max-height:700px) and (max-aspect-ratio:1){#action{min-height:92px}.qui{min-height:44px}#annonce .titre{font-size:38px}#annonce p{margin-top:2px}#e-salon{background:linear-gradient(180deg,rgb(10 35 30/.7),rgb(10 35 30/0) 20%,rgb(10 35 30/.95) 50%)}}
+@media (min-width:820px) and (min-aspect-ratio:11/10){
+  #e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,25rem) 1fr;padding:max(4vh,20px) max(4vw,24px);background:linear-gradient(90deg,rgb(10 35 30/.95),rgb(10 35 30/.76) 28%,rgb(10 35 30/0) 54%)}
+  #e-accueil>*,#e-salon>*,#e-fin>*{grid-column:1}.bas{justify-self:start}
+  h1{font-size:clamp(60px,7vw,112px)}#legende{grid-column:2;grid-row:3;margin:0}
+  #e-fin h2{text-align:left;padding-top:20px;font-size:clamp(44px,5vw,72px)}
+  #s-nom{text-align:left}
+  #feuillet{left:max(2vw,18px);right:auto;top:auto;bottom:max(2vh,18px);width:clamp(340px,31vw,430px);border-radius:24px;padding:18px 16px 16px;gap:12px;max-height:calc(100% - max(2vh,18px) - 92px)}
+  #carnet{grid-template-columns:minmax(0,1fr)}
+  .qui{min-height:46px}.qui>div:not(.voix){display:grid;grid-template-columns:6.9rem minmax(0,1fr);align-items:center;gap:8px}.qui b{font-size:14px}.qui .voix{position:static}.voix img{width:26px;height:26px}
+  #mot{left:max(2vw,18px)}
+  #annonce{left:clamp(360px,33vw,460px)}
+}
+@media (min-width:820px) and (max-height:680px){.qui{min-height:38px}.qui .tete{width:30px;height:30px}#carnet{gap:4px}#feuillet{padding:12px;gap:8px}#action{min-height:90px}}
+@media (max-height:480px) and (min-width:560px){
+  #e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,21rem) 1fr;padding-block:12px;background:linear-gradient(90deg,rgb(10 35 30/.95),rgb(10 35 30/.76) 34%,rgb(10 35 30/0) 62%)}
+  #e-accueil>*,#e-salon>*,#e-fin>*{grid-column:1}.bas{gap:6px;justify-self:start}h1{font-size:46px;margin:0}#legende{grid-column:2;grid-row:3;margin:0}
+  .b.action{min-height:48px}.duo .b{min-height:48px}.ligne{min-height:40px}#e-salon h2{line-height:1;font-size:22px}#s-nom{font-size:20px}.phrase{font-size:15px;margin-top:8px}
+  #e-fin h2{padding:0;font-size:32px;text-align:left}#f-mots .tete{width:24px;height:24px}
+  #feuillet{left:10px;right:auto;bottom:8px;top:auto;width:330px;border-radius:18px;padding:8px;gap:5px;max-height:calc(100% - 16px)}#carnet{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .qui{min-height:34px;padding:2px 5px}.qui .tete{width:24px;height:24px}.qui>div:not(.voix){display:block}.qui b{font-size:13px;line-height:1.1}.qui span{font-size:13px;line-height:1.1}#action{min-height:80px;gap:4px}#champ,#action .b.action{height:44px;min-height:44px}
+  #mot{left:352px}#annonce{left:340px}.voix img{width:18px;height:18px}#annonce .titre{font-size:44px}
+  #carton{grid-auto-flow:column;align-items:center}#c-carte{width:210px}.mot .titre{font-size:34px;margin:6px 0 12px}.face{padding:18px}#c-ok{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="jeu" data-ecran="accueil">
+  <canvas id="gl" aria-label="La salle de bal"></canvas>
+  <div id="voile"></div>
+
+  <div id="hud">
+    <button id="mot" type="button" aria-label="Cacher ou montrer ton mot"><small>Ton mot</small><b></b></button>
+    <div id="bulle" class="vide" aria-live="polite"></div>
+    <div id="annonce" aria-live="polite"></div>
+    <div id="feuillet">
+      <div id="etapes"></div>
+      <div id="carnet"></div>
+      <div id="action"></div>
+    </div>
+  </div>
+
+  <section class="ecran" id="e-accueil" aria-label="Accueil">
+    <header><h1><span>Le bal</span><span>masqué</span></h1><p class="phrase">Un mot chacun. L'intrus n'a pas le même.</p></header>
+    <div id="legende" class="cache"></div>
+    <div class="bas"><button class="b action" id="a-jouer" type="button">Entrer au bal</button></div>
+  </section>
+
+  <section class="ecran" id="e-salon" aria-label="Préparer la partie">
+    <h2>Ta figurine</h2>
+    <div></div>
+    <div class="bas">
+      <div class="titre" id="s-nom"></div>
+      <div class="grille" id="s-grille"></div>
+      <div class="ligne"><span>Joueurs</span><div class="seg" id="s-nombre"></div></div>
+      <div class="ligne pile"><span id="l-sans">Le mot de l'intrus</span><div class="seg" id="s-sans" role="group" aria-labelledby="l-sans"><button type="button" data-v="proche">Proche</button><button type="button" data-v="parfois">Parfois rien</button><button type="button" data-v="rien">Rien</button></div></div>
+      <button class="b action" id="s-jouer" type="button">Lancer la partie</button>
+    </div>
+  </section>
+
+  <section class="ecran" id="e-fin" aria-label="Fin de la partie">
+    <h2 id="f-titre"></h2>
+    <div></div>
+    <div class="bas">
+      <div id="f-mots"></div>
+      <div class="duo"><button class="b action" id="f-rejouer" type="button">Rejouer</button><button class="b" id="f-changer" type="button">Changer</button></div>
+    </div>
+  </section>
+
+  <div id="carton" hidden>
+    <button id="c-carte" type="button" aria-label="Retourner ton carton"><div id="c-dedans">
+      <div class="face dos"><svg viewBox="0 0 100 50"><path fill-rule="evenodd" d="M50 14C42 7 24 9 4 3c1 20 9 38 27 39 12 0 14-12 19-12s7 12 19 12c18-1 26-19 27-39-20 6-38 4-46 11zM29 18c8 0 13 5 13 8s-5 5-11 5-13-3-13-8c0-3 5-5 11-5zm42 0c6 0 11 2 11 5 0 5-7 8-13 8s-11-2-11-5 5-8 13-8z"/></svg><b>Touche ton carton</b></div>
+      <div class="face mot"><small id="c-petit"></small><div class="titre" id="c-mot"></div><p id="c-texte"></p></div>
+    </div></button>
+    <button class="b action" id="c-ok" type="button">C'est retenu</button>
+  </div>
+
+  <div id="coin">
+    <button class="b rond b-son" id="b-son" type="button" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="croix" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <button class="b rond" id="b-aide" type="button" aria-label="Comment jouer"><svg viewBox="0 0 24 24"><path d="M8.5 8.8a3.6 3.6 0 1 1 5.3 3.2c-1.2.7-1.8 1.3-1.8 2.6M12 18.6v.1"/></svg></button>
+    <button class="b rond" id="b-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+
+  <div class="feuille" id="f-pause" hidden><div role="dialog" aria-label="Pause">
+    <h2>Pause</h2>
+    <button class="b action" id="p-reprendre" type="button">Reprendre</button>
+    <button class="b" id="p-aide" type="button">Comment jouer</button>
+    <button class="b" id="p-son" type="button"></button>
+    <button class="b" id="p-quitter" type="button">Quitter</button>
+  </div></div>
+  <div class="feuille" id="f-aide" hidden><div role="dialog" aria-label="Comment jouer">
+    <h2>Comment jouer</h2>
+    <ul class="regles">
+      <li><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h4"/></svg><div><b>Un mot secret chacun</b>L'intrus a un mot proche et ne le sait pas. Parfois, il n'a rien.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><div><b>Deux tours d'indices</b>Un mot chacun. Assez clair pour les invités, pas trop pour l'intrus.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 8C9 5 6 6 3 5c0 6 2 10 6 10 2 0 2-3 3-3s1 3 3 3c4 0 6-4 6-10-3 1-6 0-9 3z"/></svg><div><b>Le vote</b>Démasquez l'intrus pour gagner. Vous hésitez ? Votez encore un tour.</div></li>
+    </ul>
+    <button class="b action" id="ai-ok" type="button">Compris</button>
+  </div></div>
+
+  <div id="chargement"><div class="titre">Le bal masqué</div><i></i></div>
+</div>
+<script src="modeles.js"></script>
+<script src="mots.js"></script>
+<script src="regles.js"></script>
+<script src="figurines.js"></script>
+<script src="masques.js"></script>
+<script src="scene.js"></script>
+<script src="son.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

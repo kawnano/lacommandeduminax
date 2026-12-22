@@ -4,6 +4,7 @@
  * La scène ne connaît ni React ni le réseau : on lui donne un match (`Match`) et l'heure, elle dessine.
  */
 import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Colis, type Evenement, type IdFigurine, type Joueur, type Match, type Tour, type Valise } from "@/lib/lucarne/regles";
+import { ENCRE_ETIQUETTE } from "@/lib/joueurs";
 import { devantCage, fond, preparer, type Caches, type Vue } from "./decor";
 import { creerRendu3D, type Modele, type Pose } from "@/components/jeux/figurines3d";
 
@@ -11,6 +12,8 @@ type Particule = { x: number; y: number; vx: number; vy: number; vie: number; t:
 type TexteMonde = { x: number; y: number; mot: string; couleur: string; t: number; vie: number };
 type Affichage = { angle: number; regard: number };
 
+/** Un joueur d'un duel, tel qu'on le marque dans la scène. */
+export type Marque = { nom: string; couleur: string };
 export type ModeScene = "match" | "menu" | "vitrine";
 export type Toiles = { fond: HTMLCanvasElement; gl: HTMLCanvasElement; devant: HTMLCanvasElement };
 
@@ -703,7 +706,45 @@ export function creerScene(toiles: Toiles) {
     calme: boolean;
     /** Une seule figurine qui tourne sur elle-même (le choix de la figurine). */
     vitrine?: { id: IdFigurine; x: number; verrou: boolean } | null;
+    /** En duel : le nom et la couleur de chaque joueur, au sol et au-dessus de la tête. */
+    marques?: [Marque, Marque] | null;
   };
+
+  /** La couleur du joueur, en cercle sous ses pieds. */
+  function cercleAuSol(c: CanvasRenderingContext2D, x: number, echelle: number, couleur: string) {
+    c.save();
+    c.beginPath();
+    c.ellipse(x, 0.02, 0.95 * echelle, 0.24 * echelle, 0, 0, 7);
+    c.strokeStyle = couleur;
+    c.lineWidth = 0.1;
+    c.stroke();
+    c.globalAlpha = 0.4;
+    c.fillStyle = couleur;
+    c.fill();
+    c.restore();
+  }
+
+  /** Le nom du joueur au-dessus de sa tête, sur sa couleur (à l'écran, en pixels). */
+  function etiquette(c: CanvasRenderingContext2D, { nom, couleur }: Marque, x: number, y: number, taille: number) {
+    c.save();
+    c.setTransform(vue.dpr, 0, 0, vue.dpr, 0, 0);
+    c.font = `700 ${taille}px Geologica, sans-serif`;
+    const mot = nom.length > 12 ? `${nom.slice(0, 11)}…` : nom;
+    const l = c.measureText(mot).width + taille * 1.1;
+    const cx = Math.max(l / 2 + 4, Math.min(vue.l - l / 2 - 4, x));
+    c.fillStyle = couleur;
+    c.beginPath();
+    c.roundRect(cx - l / 2, y - taille * 0.75, l, taille * 1.5, taille * 0.45);
+    c.moveTo(x - taille * 0.35, y + taille * 0.7);
+    c.lineTo(x + taille * 0.35, y + taille * 0.7);
+    c.lineTo(x, y + taille * 1.15);
+    c.fill();
+    c.fillStyle = ENCRE_ETIQUETTE;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(mot, cx, y + taille * 0.06);
+    c.restore();
+  }
 
   function dessiner(m: Match | null, t: number, o: Options) {
     if (!caches) return;
@@ -736,6 +777,7 @@ export function creerScene(toiles: Toiles) {
     // Le sol : ombres, tour, valise, galerie du nain, ondes du séisme, traînées de vitesse.
     for (const p of m.joueurs) if (p.glaceT > 0 && p.exclu <= 0) glace(cf, p, t);
     for (const p of m.joueurs) if (p.exclu <= 0) ombre(cf, p.x, p.y, 0.7 * p.echelle);
+    if (o.marques) m.joueurs.forEach((p, k) => p.exclu <= 0 && cercleAuSol(cf, p.x, p.echelle, o.marques![k].couleur));
     for (const b of m.ballons) if (b.mode !== "galerie") ombre(cf, b.x, b.y, b.r * 1.1);
     if (m.tour) tour(cf, m.tour);
     if (m.valise) valise(cf, m.valise, t);
@@ -828,6 +870,13 @@ export function creerScene(toiles: Toiles) {
     }
     if (m.neige > 0) neige(cd, m.neige, t, o.calme);
     if (m.fee) petiteFee(cd, m.fee.x, m.fee.y + Math.sin(m.fee.t * 20) * 0.05, 1.1, Math.min(1, m.fee.t / 0.18), m.fee.cote);
+    if (o.marques)
+      m.joueurs.forEach((p, k) => {
+        if (p.exclu > 0 || p.bulle) return;
+        const h = cercles(p)[0];
+        const haut = p.bugT > 0 ? 1.5 : p.chatSurTete > 0 || p.sonne > 0 || p.amende > 0 ? 1.15 : 0.62;
+        etiquette(cd, o.marques![k], ecranX(h.x) + sx, ecranY(h.y + h.r + haut) + sy, Math.max(13, vue.ppu * 0.3));
+      });
     // Textes du monde (« Transfert », « Raté »), bulles, annonces.
     for (const x of textes) texteEcran(cd, x.mot, ecranX(x.x) + sx, ecranY(x.y + x.t * 0.8) + sy, Math.max(18, vue.ppu * 0.5), x.couleur, { alpha: Math.min(1, (x.vie - x.t) * 3) });
     for (const p of m.joueurs)
@@ -844,7 +893,7 @@ export function creerScene(toiles: Toiles) {
         const k = Math.min(1, (R.pauseBut - m.etatT) * 5);
         const s = o.calme ? 1 : 1 + (1 - k) * 0.6;
         texteEcran(cd, "But", cx, cy, gros * 1.3 * s, "#ffd23f", { contour: "#b4471d" });
-        texteEcran(cd, m.joueurs[m.dernierBut].f.nom, cx, cy + gros * 0.95, gros * 0.36, "#ffffff", { police: "texte" });
+        texteEcran(cd, o.marques?.[m.dernierBut].nom ?? m.joueurs[m.dernierBut].f.nom, cx, cy + gros * 0.95, gros * 0.36, "#ffffff", { police: "texte" });
       }
       if (m.butEnOr && m.etat === "jeu" && m.temps === 0) {
         debutOr ??= m.t;

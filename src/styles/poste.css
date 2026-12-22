@@ -31,12 +31,15 @@
 .bp>.bl-erreur{position:fixed;z-index:41}
 .bp[data-relief] .j-salon{background:none;z-index:1}
 /* Les points de la manche, accrochés aux têtes */
-.bp-points b{position:absolute;left:0;top:0;padding:0 .5em .05em;border-radius:.65em;background:#ffd75a;color:var(--nuit-bp);font:400 1.1875rem/1.3 Bungee,var(--police);white-space:nowrap;box-shadow:0 8px 14px -8px rgb(20 50 45 / .8);will-change:transform}
-.bp-points b[data-n="0"]{background:#c5cfca}
-.bp-points b[data-n="3"]{background:#ffab3d}
-.bp-points b[data-n="4"]{background:#17713f;color:#fff}
-.bp-points b[data-balance]{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
-.bp-points b span{display:block;animation:bp-saute .35s cubic-bezier(.2,1.8,.4,1) both}
+/* L'étiquette de chacun, à sa couleur : ses trois lettres, puis ses points. */
+.bp-marques b{position:absolute;left:0;top:0;font-size:1.1875rem;white-space:nowrap;will-change:transform}
+.bp-marques i{display:block;translate:-50% -50%;padding:.3em .4em .2em;border-radius:.5em;color:#16191b;font:700 max(.6875rem,.72em)/1 var(--police);box-shadow:0 0 0 1.5px var(--papier-bp)}
+.bp-marques b[data-n] i{padding:.2em .4em .16em;font:400 max(.8125rem,.9em)/1 Bungee,var(--police);animation:bp-saute .35s cubic-bezier(.2,1.8,.4,1) both}
+.bp-marques b[data-n="0"] i{opacity:.75}
+.bp-marques b[data-n="4"]{z-index:1}
+.bp-marques b[data-n="4"] i{font-size:max(1rem,1.1em)}
+.bp-marques b[data-genre=nom] i{translate:-12% -88%}
+.bp-marques b[data-genre=prime] i{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
 
 /* ---------- La partie au poste ---------- */
 .bp[data-relief] .bl-partie{grid-template-columns:minmax(0,1fr)}
@@ -49,9 +52,10 @@
 .bp[data-relief] .bl-milieu:has(.bl-glissiere input:focus-visible) .bp-libre{outline:3px solid var(--nuit-bp);outline-offset:-4px;border-radius:20px}
 .bp[data-relief] .bl-milieu{position:relative}
 .bp[data-relief] .bl-secret{position:absolute;top:0;left:50%;translate:-50% 0;z-index:1}
-.bp[data-relief] .bl-bande li img{background:#cfe3cf;box-shadow:0 0 0 2px var(--papier-bp)}
+.bp[data-relief] .bl-bande li img{box-shadow:0 0 0 2px var(--papier-bp)}
+.bp[data-relief]{--mq-bord:var(--papier-bp)}
 .bp[data-relief] .bl-bande li[data-balance] img{box-shadow:0 0 0 4px #f1c04a}
-.bp[data-relief] .bl-bande li b{position:relative;margin-top:-7px;padding:0 clamp(2px,1.6vw,7px);border-radius:8px;background:var(--papier-bp)}
+.bp[data-relief] .bl-bande li b{position:relative;margin-top:1px;padding:0 clamp(2px,1.6vw,7px);border-radius:8px;background:var(--papier-bp)}
 .bp[data-relief] .bl-bande li[data-moi] b{background:var(--nuit-bp);color:var(--papier-bp)}
 .bp[data-relief] .bl-pose{background:#17713f;color:#fff}
 .bp[data-relief] .bl-minuteur span{background:var(--papier-bp)}
@@ -101,8 +105,8 @@
   .bp[data-relief] .bl-manches>div:nth-child(n+3){display:none}
   .bp[data-relief] .bl-manches .bl-gagnant{position:absolute;right:8px;bottom:8px}
   .bp[data-relief] .bl-manches>div{position:relative}
-  /* Au-dessus du cadran, sur le mur : en bas, elle couvrirait les deux mots. */
-  .bp-annonce{inset:0 auto auto 66%;translate:-50% 0;font-size:3.25rem;white-space:nowrap}
+  /* Sur le mur, au-dessus de la balance : ailleurs, elle couvrirait les têtes ou les deux mots. */
+  .bp-annonce{inset:.5rem auto auto 23%;translate:-50% 0;font-size:3.25rem;white-space:nowrap}
 }
 @media (min-width:900px) and (min-height:560px){
   .bp[data-relief] .bl-fin-salon{justify-content:flex-start}
