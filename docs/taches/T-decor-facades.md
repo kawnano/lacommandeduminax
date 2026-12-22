@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en cours ; rue 3D fusionnée (PR 106), jeu entier en 3D à valider par le PO
+statut: fait ; rue 3D (PR 106) et jeu entier en 3D (PR 121) validés par le PO le 22/12
 dépend de: docs/taches/T-course-du-rat.md
 branche: claude/project-thread-e8as10
 ---
