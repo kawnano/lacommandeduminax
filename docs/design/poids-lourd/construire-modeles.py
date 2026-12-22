@@ -1,0 +1,16 @@
+# Recopie les modèles 3D des neuf figurines (public/bande/corps) et leurs portraits dans maquette/modeles.js, en base64,
+# pour ouvrir la maquette sans le site.
+# python3 docs/design/poids-lourd/construire-modeles.py
+import base64
+from pathlib import Path
+ICI = Path(__file__).parent
+PUB = ICI.parents[2] / "public" / "bande"
+IDS = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"]
+lignes = ["// Fichier produit par construire-modeles.py : modèles 3D (public/bande/corps) et portraits des figurines.", "window.MODELES = {"]
+for i in IDS:
+    c = base64.b64encode((PUB / "corps" / f"{i}.corps").read_bytes()).decode()
+    p = base64.b64encode((PUB / "portraits" / f"{i}-128.webp").read_bytes()).decode()
+    lignes.append(f'  "{i}": {{ corps: "{c}", portrait: "data:image/webp;base64,{p}" }},')
+lignes.append("};")
+(ICI / "maquette" / "modeles.js").write_text("\n".join(lignes) + "\n")
+print("ok", (ICI / "maquette" / "modeles.js").stat().st_size)
