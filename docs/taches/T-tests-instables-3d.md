@@ -1,6 +1,6 @@
 ---
 responsable: claude (testeur)
-statut: fini (PR 132, puis La lucarne et parties en cours dans la PR suivante)
+statut: fini (PR 132, PR 145, puis le test des Réglages au téléphone)
 dépend de: rien
 branche: claude/tests-instables-179793763232323
 ---
@@ -39,3 +39,7 @@ après les questions (`navigation.spec.ts`), le nom affiché et la figurine (`pr
 - **Parties en cours** (`parties.spec.ts`, « Cachée ») : aucun échec sur GitHub depuis la PR 132 : 9 passages
   (ordinateur et Safari), chaque test des parties joué 2 à 4 fois, 0 échec. Les échecs relevés avant venaient de la même saturation (inscriptions et
   pages qui n'avançaient plus). Test inchangé, aucun délai allongé.
+- **Partage, Safari** (`partage.spec.ts`, « membre : le même bouton ouvre les amis en ligne ») : échouait à chaque essai
+  sur iPhone. Le test attendait les Réglages cachés en haut au téléphone, alors que le PO les a voulus de nouveau en haut
+  de toutes les pages le 22/12 (`docs/decisions/validees/2026-12-22-suite-du-bilan.md`, PR 133). Le site est juste :
+  le test vérifie maintenant que les Réglages sont visibles.
