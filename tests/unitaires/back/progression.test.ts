@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { jourParis } from "@/lib/jour";
-import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, gainsVisiteur, MINAX_BIENVENUE, niveauDe, palier, PLAFOND_VISITEUR, titreDe, type PartieDuJour } from "@/lib/progression";
+import { BONUS_COMMANDE, cadeauDe, chemin, defisDuJour, etatDesDefis, etatDesExploits, gainsVisiteur, MINAX_BIENVENUE, niveauDe, palier, PLAFOND_VISITEUR, titreDe, type PartieDuJour } from "@/lib/progression";
 import { avecBase } from "./outils-base";
 
 const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
@@ -49,6 +49,20 @@ describe("progression : règles", () => {
     expect(buts([match(2)])).toMatchObject({ n: 2, fait: false });
     expect(buts([match(2), match(9, 5)])).toMatchObject({ n: 2, fait: false });
     expect(buts([match(2), match(4)])).toMatchObject({ n: 3, fait: true });
+  });
+});
+
+describe("progression : profil", () => {
+  it("montre cinq niveaux, jusqu'au prochain titre", () => {
+    expect(chemin(1).map((c) => c.niveau)).toEqual([1, 2, 3, 4, 5]);
+    expect(chemin(1)[0]).toEqual({ niveau: 1, minax: MINAX_BIENVENUE, titre: null });
+    expect(chemin(1)[4].titre).toBe("L’habitué");
+    expect(chemin(9).map((c) => c.niveau)).toEqual([9, 10, 11, 12, 15]);
+    expect(chemin(40).map((c) => c.niveau)).toEqual([40, 41, 42, 43, 44]);
+  });
+
+  it("un exploit s'arrête à son but", () => {
+    expect(etatDesExploits({ buts: 240, contrats: 0, etage: 11 }).map((e) => [e.id, e.n, e.but])).toEqual([["buts", 100, 100], ["contrats", 0, 10], ["etage", 11, 15]]);
   });
 });
 
@@ -168,6 +182,16 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
     await expect(service.porter(id, "aura", "braise")).rejects.toThrow("Cet objet n'est pas à toi.");
     await service.porter(id, "compagnon", null);
     expect((await service.avancer(id)).tenue).toEqual({ compagnon: null, aura: null });
+  });
+
+  it("les exploits suivent l'historique du compte, et de lui seul", async () => {
+    vi.stubEnv("DONNEES", "base");
+    const { exploits } = await import("@/server/progression/exploits");
+    const [id, autre] = [await compteDeTest("exploit"), await compteDeTest("rien")];
+    await jouerTout(id);
+    await jouerTout(id);
+    expect((await exploits(id)).map((e) => e.n)).toEqual([10, 0, 6]);
+    expect((await exploits(autre)).map((e) => e.n)).toEqual([0, 0, 0]);
   });
 
   it("le Bazar et la tenue demandent un compte", async () => {

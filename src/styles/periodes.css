@@ -156,8 +156,9 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
     background:var(--cadeaux) right bottom 2px/auto 24px no-repeat,var(--sapin) left bottom/auto 54px no-repeat
   }
 }
-/* Sur le plateau du profil, autour de la figurine : le sapin d'un côté, les cadeaux de l'autre. */
-:root[data-periode=noel] .pf-vitrine::after{
-  content:"";position:absolute;inset:auto 0 auto 0;top:calc(var(--haut-plateau) - 100px);height:112px;pointer-events:none;
-  background:var(--sapin) left 4% bottom/auto 96px no-repeat,var(--cadeaux) right 4% bottom 4px/auto 40px no-repeat
+/* Dans la loge du profil, le sapin et les cadeaux sont au pied de la figurine, à l'opposé du compagnon ; le menu reste léger, sous les portes. */
+:root[data-periode=noel] .loge .scene::after{
+  content:"";position:absolute;left:calc(50% - var(--h)*.52);bottom:calc(var(--h)*.02);width:calc(var(--h)*.36);height:calc(var(--h)*.36);pointer-events:none;
+  background:var(--cadeaux) right bottom/auto 38% no-repeat,var(--sapin) left bottom/auto 100% no-repeat
 }
+:root[data-periode=noel] body:has(.loge:not([style*="display: none"] *)) .barre.onglets.fixe::after{background:none}

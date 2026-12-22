@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirReglages } from "./aide";
 
 // L'apparence : Clair, Sombre ou Automatique (par défaut), réglée sur l'appareil, avec ou sans compte.
 // Le bon thème est posé avant le premier affichage : pas d'éclair clair quand on est en sombre.
@@ -49,10 +49,10 @@ test("sans compte : le choix se fait dans les réglages du haut et reste sur l'a
   await expect(theme(page)).toHaveAttribute("data-theme", "clair");
 });
 
-test("avec un compte : le choix est aussi dans les réglages du profil", async ({ page }) => {
+test("avec un compte : le choix est aussi dans les réglages, depuis le profil", async ({ page }) => {
   await creerCompte(page, "apparence");
   await page.goto("/profil");
-  const reglages = () => page.getByRole("main").getByRole("button", { name: /^Réglages/ }).click();
+  const reglages = () => ouvrirReglages(page);
   const choix = page.getByRole("dialog", { name: "Réglages" }).getByRole("radiogroup", { name: "Apparence" });
   await reglages();
   await expect(choix.getByRole("radio", { name: "Automatique" })).toHaveAttribute("aria-checked", "true");

@@ -109,7 +109,8 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
       const main = document.querySelector("main")!;
       // Ce qui est replié (le détail de la commande du jour) n'est pas une fin de page.
       // L'accueil d'un jeu (ex. /contrat sans contrat en cours) couvre tout l'écran, menu compris, exprès (jeux.css) : il n'a pas de fin de page.
-      const elements = [...main.querySelectorAll<HTMLElement>("*")].filter((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).position !== "fixed" && getComputedStyle(e).position !== "sticky" && !e.closest(".j-accueil,.j-salon"));
+      // Le décor du profil (la scène de la figurine) va jusqu'en bas de l'écran, derrière le menu : seul ce qui se lit et se touche compte.
+      const elements = [...main.querySelectorAll<HTMLElement>("*")].filter((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).position !== "fixed" && getComputedStyle(e).position !== "sticky" && !e.closest(".j-accueil,.j-salon,.loge-estrade") && !e.matches(".loge,.loge-identite"));
       const finContenu = Math.max(...elements.map((e) => e.getBoundingClientRect().bottom));
       return { hautMenu: nav.top, basMenu: nav.bottom, finContenu, ecran: window.innerHeight };
     });

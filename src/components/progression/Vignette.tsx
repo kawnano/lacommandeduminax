@@ -4,16 +4,16 @@ import { Icone } from "@/components/ui/Icone";
 import { teteFigurine } from "@/lib/tierlist";
 
 /** Le ballon de cuir (dessin de Codex, docs/design/navigation/maquette/). */
-export function Ballon() {
+export function Ballon({ or = false }: { or?: boolean }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="45" fill="#e9ecee" />
-      <path fill="#a1adbb" opacity=".55" d="M88 26A45 45 0 1 1 20 84 52 52 0 0 0 88 26Z" />
+      <circle cx="50" cy="50" r="45" fill={or ? "#ffd75e" : "#e9ecee"} />
+      <path fill={or ? "#d08a1c" : "#a1adbb"} opacity=".55" d="M88 26A45 45 0 1 1 20 84 52 52 0 0 0 88 26Z" />
       <path
-        fill="#222932"
+        fill={or ? "#a9650a" : "#222932"}
         d="M48 30l18 12-6 20H38l-6-20zM22 15Q37 3 61 7L48 16 33 14zM6 43l9-11 5 17L8 61zM81 25l9 5 5 23-12-5-5-15zM19 82l4-11 16 8 4 15zM64 92l2-13 15-12 7 7z"
       />
-      <path fill="none" stroke="#525863" strokeWidth="1.5" d="M48 30V16M32 42l-15 3M38 62L27 74M59 60l12 17M66 42l15-8M15 33l9-18M57 8l24 18M86 45l-5 23M39 86l28-1M9 58l14 16" />
+      <path fill="none" stroke={or ? "#b87a1a" : "#525863"} strokeWidth="1.5" d="M48 30V16M32 42l-15 3M38 62L27 74M59 60l12 17M66 42l15-8M15 33l9-18M57 8l24 18M86 45l-5 23M39 86l28-1M9 58l14 16" />
     </svg>
   );
 }
@@ -29,7 +29,7 @@ const Billets = () => (
   </svg>
 );
 
-const Cadran = () => (
+export const Cadran = () => (
   <svg viewBox="0 0 60 60" aria-hidden="true">
     <path d="M5 43a25 25 0 0 1 50 0z" fill="#3b0c16" stroke="#d6ad57" strokeWidth="3" strokeLinejoin="round" />
     <path d="M13 36l3 1.500M20 26l2.500 2.500M30 22v4M40 26l-2.500 2.500M47 36l-3 1.500" stroke="#f0cf7d" strokeWidth="2" strokeLinecap="round" />

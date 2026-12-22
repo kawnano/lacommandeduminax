@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adresseAuHasard, creerCompte } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirReglages } from "./aide";
 
 // Le site s'habille selon la période (Noël, Nouvel An) : décor, têtes à bonnet, musique.
 // Les tests tournent à la vraie date : on choisit la période par l'adresse (?periode=…), gardée le temps de l'onglet.
@@ -34,15 +34,16 @@ test("à Noël : guirlande, neige et scène du bas ; ?periode=aucune rend le com
   await expect(page.locator(".scene-saison")).toBeHidden();
 });
 
-test("le décor de saison se coupe dans les réglages, et reste coupé sur l'appareil", async ({ page }) => {
+test("le décor de saison se coupe dans les réglages, et reste coupé sur l'appareil", async ({ page, isMobile }) => {
   await creerCompte(page, "saison");
   await page.goto("/?periode=noel");
   // La tête du compte, en haut, porte le bonnet.
   const tete = page.getByRole("banner").locator('img[src*="/bande/portraits/"]').first();
   await expect(tete).toHaveAttribute("src", /-noel-\d+\.webp/);
 
-  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
-  const decor = page.getByRole("dialog", { name: "Réglages" }).getByRole("switch", { name: "Décor de saison" });
+  // Au téléphone, avec un compte, les Réglages sont dans le haut du profil.
+  if (isMobile) await page.goto("/profil?periode=noel");
+  const decor = (await ouvrirReglages(page)).getByRole("switch", { name: "Décor de saison" });
   await expect(decor).toHaveAttribute("aria-checked", "true");
   await decor.click();
   await expect(decor).toHaveAttribute("aria-checked", "false");
@@ -50,7 +51,7 @@ test("le décor de saison se coupe dans les réglages, et reste coupé sur l'app
   await expect(page.locator(".guirlande")).toBeHidden();
   await expect(tete).not.toHaveAttribute("src", /-noel-/);
 
-  await page.reload();
+  await page.goto("/?periode=noel");
   await expect(page.locator("html")).toHaveAttribute("data-saison", "noel");
   await expect(page.locator("html")).not.toHaveAttribute("data-periode");
   await expect(page.locator(".scene-saison")).toBeHidden();
