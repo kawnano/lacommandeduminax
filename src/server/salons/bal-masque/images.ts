@@ -22,7 +22,10 @@ async function chercherMorceau(r: Recherche, artiste: string): Promise<string | 
 
 async function chercher(r: Recherche): Promise<string | null> {
   if (r.avec) return chercherMorceau(r, r.avec);
-  const fiches = await imagees(r, r.titre);
+  const toutes = await imagees(r, r.titre);
+  // Un film de la bonne année passe avant un autre du même nom (un an d'écart selon le pays).
+  const datees = r.annee ? toutes.filter((f) => f.annee && Math.abs(Number(f.annee) - Number(r.annee)) <= 1) : [];
+  const fiches = datees.length ? datees : toutes;
   // AniList écrit parfois les noms à sa façon : à défaut du bon titre, sa première réponse.
   return (meilleureFiche(r.titre, r.annee, fiches) ?? (r.type === "personnage" ? fiches[0] : null))?.image ?? null;
 }
