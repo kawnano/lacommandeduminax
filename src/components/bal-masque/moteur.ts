@@ -4,6 +4,7 @@
  * étape il remet tout le monde en place avant de jouer la suite. Une animation manquée (onglet caché, réseau coupé) ne décale rien.
  */
 import { adresseVisage } from "@/components/figurines/visage-jeu";
+import { creerFinesse } from "@/components/jeux/finesse";
 import { ENCORE, IDS, melanger, type IdBal, type Remarque } from "@/lib/bal-masque/regles";
 import { DUREES, type PartieBalVue, type VueBal } from "@/lib/bal-masque/salon";
 import { sigles, teinteJoueur } from "@/lib/joueurs";
@@ -44,7 +45,6 @@ type Vue = { nom: Mode | "un" | "revele"; id?: IdBal };
 /** Lancée par `attendre` quand la mise en scène a changé entre-temps. */
 const STOP = Symbol("stop");
 /** La finesse du dessin, du plus net au plus léger. */
-const FINESSES = [2, 1.5, 1, 0.75];
 /** La place du nom d'un joueur, entre sa tête et sa bulle. */
 const HAUTEUR_NOM = 24;
 /** La démo de l'accueil : trois indices d'accord, un qui ne l'est pas. */
@@ -408,7 +408,8 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   const anime = new URLSearchParams(location.search).has("bal3d");
   let fixee = "";
   const enMouvement = () => mode === "partie" || anime;
-  const lent = () => sc.logiciel || (moyenne > 60 && !allegement());
+  const finesse = creerFinesse();
+  const lent = () => sc.logiciel || finesse.traine(60);
   /** Sans carte graphique, les menus sont une seule image, refaite quand quelque chose change : les boutons répondent tout de suite. */
   function fixe() {
     // La hauteur des réglages compte aussi : c'est elle qui dit où cadrer la figurine.
@@ -434,25 +435,10 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     if (!vif && lent()) return fixe();
     fixee = "";
     pas(ecoule);
-    if (!sc.logiciel) mesurer(ecoule * 1000);
-  }
-  let moyenne = 16;
-  let mesures = 0;
-  /** Ce qu'on peut encore alléger : la finesse, puis le reflet du parquet. */
-  function allegement(): (() => void) | null {
-    const f = FINESSES.find((x) => x < Math.min(sc.S.finesse, window.devicePixelRatio || 1));
-    if (sc.S.reflet && f !== 1.5) return () => void (sc.S.reflet = false);
-    return f ? () => void (sc.S.finesse = f) : null;
-  }
-  /** Un appareil lent dessine moins fin plutôt que de saccader. */
-  function mesurer(duree: number) {
-    if (duree >= 1000) return; // retour sur l'onglet : ne dit rien de l'appareil
-    moyenne += (duree - moyenne) * (duree > 60 ? 0.2 : 0.03);
-    const alleger = allegement();
-    if (!alleger || ++mesures < (moyenne > 60 ? 8 : 90) || moyenne < 24) return;
-    alleger();
-    mesures = 0;
-    moyenne = 16;
+    if (sc.logiciel) return;
+    if (finesse.mesurer(ecoule * 1000)) sc.S.finesse = finesse.valeur();
+    // Plus rien à gagner sur la finesse, et toujours lent : le parquet perd son reflet.
+    else if (finesse.traine(40)) sc.S.reflet = false;
   }
 
   // Le téléphone a repris la carte graphique (application quittée longtemps) : on refait la scène au retour.

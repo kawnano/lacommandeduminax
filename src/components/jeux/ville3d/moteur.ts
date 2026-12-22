@@ -5,8 +5,8 @@
  */
 import { logiciel } from "../carte-graphique";
 import type { Proportions } from "@/lib/figurines-animees";
-import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
-import { deballer, lumiere, tourner } from "../figurines3d";
+import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
+import { lumiere, tourner } from "../figurines3d";
 import type { Maille, P3 } from "./briques";
 
 // --- Petites matrices (colonnes d'abord) ---------------------------------------------------------
@@ -362,12 +362,8 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     };
   }
   async function charger(adresse: string, preparer?: Preparateur): Promise<Modele3D> {
-    const r = await fetch(adresse);
-    if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const lu = await deballer(await r.arrayBuffer()),
-      visage = (await preparer?.(lu)) ?? undefined,
-      m = visage?.maillage ?? lu,
-      echelle = m.echelle / 2047;
+    const { m, visage } = await ouvrirModele(gl, adresse, preparer);
+    const echelle = m.echelle / 2047;
     let bas = 1e9;
     for (let i = 0; i < m.n; i++) bas = Math.min(bas, m.points[i * 4 + 1] * echelle);
     const vao = gl.createVertexArray();

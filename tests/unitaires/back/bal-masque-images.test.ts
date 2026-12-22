@@ -32,6 +32,16 @@ it("un film : la bonne année parmi les films du même nom, et une seule demande
   expect(demandes).toHaveLength(1);
 });
 
+it("un titre plus long de la bonne année passe avant un autre film au titre exact", async () => {
+  reponse = () => ({
+    results: [
+      { id: 1, title: "The Dark Knight : Le Chevalier noir", release_date: "2008-08-13", poster_path: "/bon.jpg" },
+      { id: 2, title: "The Dark Knight", release_date: "2011-01-01", poster_path: "/autre.jpg" },
+    ],
+  });
+  expect(await imageDuCarton("personnage-le-joker")).toBe("https://image.tmdb.org/t/p/w342/bon.jpg");
+});
+
 it("un personnage d'animé vient d'AniList, même si son nom y est écrit autrement", async () => {
   reponse = () => ({ data: { Page: { characters: [{ id: 127691, name: { full: "Gojou" }, image: { large: "https://s4.anilist.co/gojo.png" } }] } } });
   expect(await imageDuCarton("personnage-satoru-gojo")).toBe("https://s4.anilist.co/gojo.png");

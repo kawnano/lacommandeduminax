@@ -44,7 +44,7 @@ Les quatre moteurs de jeu (`figurines3d.ts`, `figurines-perspective.ts`, `ville3
 const nain = await rendu.charger(adresseVisage("nain", habit), signal, preparerVisage("nain", calme));
 rendu.dessiner({ modele: nain, ..., humeur: { nom: "rire", t } });   // t en millisecondes ; `parle: true` pendant une réplique
 ```
-Le visage passe tout seul d'une humeur à l'autre, et se redessine moins souvent si l'appareil est lent. Une fonction par jeu dit l'humeur d'après l'état du joueur (`humeur` dans `src/components/lucarne/scene.ts`).
+Le visage passe tout seul d'une humeur à l'autre, et se redessine moins souvent si l'appareil est lent. Sans carte graphique, le jeu charge la figurine au visage fixe, plus légère (`?visages` dans l'adresse les garde, pour une capture). Une fonction par jeu dit l'humeur d'après l'état du joueur (`humeur` dans `src/components/lucarne/scene.ts`).
 
 ### Dans un autre moteur
 `creerVisage3d(modele, VISAGES.nain)` rend un modèle au format des `.corps` et une fonction `modeler(traits)`. Elle met les points à jour et dit à partir duquel les renvoyer à la carte graphique (jusqu'à `mobiles`), ou -1 si rien n'a bougé. Il reste une ligne à ajouter au dessin : effacer les points dont la dernière case de `reste` est négative (l'intérieur de la bouche).

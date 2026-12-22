@@ -5,7 +5,7 @@
  * Même format et même lumière que src/components/site/tetes3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import corps from "@/components/accueil/corps.json";
-import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
+import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
 
 /** L'adresse du modèle d'une figurine, avec sa tenue (par exemple "-noel") ; la version suit les modèles recalculés. */
@@ -244,12 +244,7 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
   gl.uniform3f(U.teinte, 1, 1, 1);
 
   async function charger(adresse: string, signal?: AbortSignal, preparer?: Preparateur): Promise<Modele> {
-    const r = await fetch(adresse, { signal });
-    if (!r.ok) throw new Error(`modèle ${r.status}`);
-    const lu = await deballer(await r.arrayBuffer());
-    const visage = (await preparer?.(lu)) ?? undefined;
-    signal?.throwIfAborted();
-    const m = visage?.maillage ?? lu;
+    const { m, visage } = await ouvrirModele(gl!, adresse, preparer, signal);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;

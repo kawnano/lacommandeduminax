@@ -4,9 +4,9 @@
  * (soulevé, projeté, qui tombe) et une ombre portée au sol. Le jeu garde son contexte WebGL2 : il dessine son décor, puis appelle
  * `dessiner`. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
-import type { Humeur, Preparateur } from "@/components/figurines/visage-jeu";
+import { ouvrirModele, type Humeur, type Preparateur } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
-import { deballer, lumiere, tourner, type Modele } from "./figurines3d";
+import { lumiere, tourner, type Modele } from "./figurines3d";
 
 export type PosePerspective = {
   modele: Modele;
@@ -157,12 +157,7 @@ export function creerFigurines(gl: WebGL2RenderingContext, ombreAuSol: OmbreAuSo
   const R = new Float32Array(27);
 
   async function charger(adresse: string, signal?: AbortSignal, relever?: (r: Releve, m: Modele) => void, preparer?: Preparateur): Promise<Modele> {
-    const r = await fetch(adresse, { signal });
-    if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const lu = await deballer(await r.arrayBuffer());
-    const visage = (await preparer?.(lu)) ?? undefined;
-    signal?.throwIfAborted();
-    const m = visage?.maillage ?? lu;
+    const { m, visage } = await ouvrirModele(gl, adresse, preparer, signal);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;

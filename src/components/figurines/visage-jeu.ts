@@ -2,10 +2,13 @@
  * Le visage d'une figurine dans un jeu : le jeu dit à chaque image de quelle humeur elle est, le visage suit.
  * Marche avec tous les moteurs qui lisent les `.corps` (figurines3d.ts, figurines-perspective.ts, ville3d) : on leur passe
  * `preparerVisage(id)` au chargement, puis on donne à chaque pose son `humeur` ; le moteur fait vivre le visage juste avant de le dessiner.
- * Un visage ne prend jamais plus d'une petite part du temps : si l'appareil est lent, il se redessine moins souvent.
+ * Un visage ne prend jamais plus d'une petite part du temps : si l'appareil est lent, il se redessine moins souvent. Sans carte
+ * graphique, on charge la figurine au visage fixe, bien plus légère à dessiner.
  */
 import corps from "@/components/accueil/corps.json";
+import { logiciel } from "@/components/jeux/carte-graphique";
 import { creerJeu, etatDe, traits, type Jeu, type NomExpression } from "@/lib/expressions";
+import { deballer } from "@/components/jeux/figurines3d";
 import { VISAGES } from "@/lib/visages";
 import { creerVisage3dDoucement, type Maillage } from "./visage3d";
 
@@ -79,3 +82,21 @@ export const preparerVisage =
       },
     };
   };
+
+/**
+ * Lit le modèle d'une figurine et prépare son visage. Sans carte graphique, chaque point du visage coûte à chaque image : on prend
+ * alors la même figurine avec son visage au repos (`?visages` dans l'adresse de la page garde les visages, pour les captures).
+ */
+export async function ouvrirModele(gl: WebGL2RenderingContext, adresse: string, preparer?: Preparateur, signal?: AbortSignal): Promise<{ m: Maillage; visage?: VisageJeu }> {
+  const entiere = /^\/bande\/visages\/(?=[^/]+$)/; // les têtes seules n'ont pas de version au visage fixe
+  if (preparer && entiere.test(adresse) && logiciel(gl) && !new URLSearchParams(location.search).has("visages")) {
+    adresse = adresse.replace(entiere, "/bande/corps/");
+    preparer = undefined;
+  }
+  const r = await fetch(adresse, { signal });
+  if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
+  const lu = await deballer(await r.arrayBuffer());
+  const visage = (await preparer?.(lu)) ?? undefined;
+  signal?.throwIfAborted();
+  return { m: visage?.maillage ?? lu, visage };
+}
