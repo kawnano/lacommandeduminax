@@ -5,7 +5,7 @@
  */
 import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Colis, type Evenement, type IdFigurine, type Joueur, type Match, type Tour, type Valise } from "@/lib/lucarne/regles";
 import { devantCage, fond, preparer, type Caches, type Vue } from "./decor";
-import { creerRendu3D, type Modele, type Pose } from "./rendu3d";
+import { creerRendu3D, type Modele, type Pose } from "@/components/jeux/figurines3d";
 
 type Particule = { x: number; y: number; vx: number; vy: number; vie: number; t: number; c: string; r: number; g: number; confetti?: boolean };
 type TexteMonde = { x: number; y: number; mot: string; couleur: string; t: number; vie: number };

@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Resultat } from "@/lib/types";
+import { Jouet } from "@/components/site/Jouet";
 
 /** Ouvre un salon de La balance et y entre. Sans réponse du serveur, `echec` reçoit le message (l'accueil mène alors à /jouer). */
-export function CreerSalon({ className, echec, children = "Créer un salon" }: { className: string; echec: (message: string) => void; children?: React.ReactNode }) {
+export function CreerSalon({ className, echec, children = <><Jouet nom="manette" />Créer un salon</> }: { className: string; echec: (message: string) => void; children?: React.ReactNode }) {
   const router = useRouter();
   const [cree, setCree] = useState(false);
   return (

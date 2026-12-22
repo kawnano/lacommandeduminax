@@ -13,6 +13,7 @@ import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { TitreNain } from "./commun";
 import { DemoNain } from "./DemoNain";
+import { Jouet } from "@/components/site/Jouet";
 
 /**
  * L'accueil du nain (docs/design/accueil-jeux/) : un duel se joue tout seul en fond ; défier quelqu'un qui est en ligne
@@ -64,6 +65,7 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
 
   const creer = (
     <button type="button" className={enLigne.length ? "bouton texte" : "bouton large"} disabled={envoi} aria-busy={envoi && !cible} onClick={() => void ouvrir()}>
+      <Jouet nom="manette" />
       Créer un salon
     </button>
   );
