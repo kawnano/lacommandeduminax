@@ -1,12 +1,13 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Nom, teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, SurAccueil, type JoueurSalon } from "@/components/jeux/salon";
+import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
@@ -64,7 +65,7 @@ export function SalonNain({ code, compte, present }: { code: string; compte: Com
   );
 
   let ecran: React.ReactNode;
-  if (ferme) ecran = <Ferme />;
+  if (ferme) ecran = <SalonFerme entre={vue !== null} nouveau="/jouer/nain" texte="Nouveau duel" />;
   else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
@@ -90,17 +91,6 @@ function Attendre() {
   return (
     <div className="bl-centre" aria-busy="true">
       <span className="bl-points-attente" />
-    </div>
-  );
-}
-
-function Ferme() {
-  return (
-    <div className="bl-centre">
-      <h1 className="bl-titre">Ce duel est terminé</h1>
-      <Link href="/jouer/nain" className="bouton">
-        Nouveau duel
-      </Link>
     </div>
   );
 }
@@ -244,8 +234,10 @@ function Fin({ vue, agir }: { vue: VueNain; agir: Agir }) {
                 <span className="nn-vainqueur" aria-hidden={gagnant !== j.id}>
                   Vainqueur
                 </span>
-                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
-                <span className="nn-bloc-nom">{i === 0 ? "Toi" : j.nom}</span>
+                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+                <Nom className="nn-bloc-nom" couleur={j.couleur}>
+                  {i === 0 ? "Toi" : j.nom}
+                </Nom>
                 <b className="nn-bloc-score">{nombre(j.score)}</b>
                 <small>{stat(j)}</small>
               </div>

@@ -82,7 +82,15 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
   const voulue: IdFigurine = progres.figurine ?? (estIdFigurine(figurineCompte) ? figurineCompte : "nain");
   // Une figurine pas (ou plus) gagnée sur ce compte ou cet appareil : on reprend celle de départ.
   const moiId: IdFigurine = estDebloque(voulue, compteurs) ? voulue : "nain";
-  const [ecran, setEcran] = useState<Ecran>("accueil");
+  const [ecran, poserEcran] = useState<Ecran>("accueil");
+  // L'écran demandé, à jour dès le clic. Le décor des menus le lit plutôt que l'écran du dernier rendu : un clic sur
+  // « Match rapide » juste après le chargement passait avant l'effet du rendu précédent, qui relançait alors la démo par-dessus
+  // le match (le tableau restait figé à 0-0, 1:00, pendant que deux figurines jouaient seules).
+  const ecranVoulu = useRef<Ecran>("accueil");
+  function setEcran(e: Ecran) {
+    ecranVoulu.current = e;
+    poserEcran(e);
+  }
   const [pause, setPause] = useState(false);
   const [choix, setChoix] = useState<IdFigurine>(moiId);
   const [enCours, setEnCours] = useState<EnCours | null>(null);
@@ -184,10 +192,11 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
     if (etat !== "pret") return;
     const m = moteur.current;
     if (!m) return;
-    if (ecran === "choix") {
+    const voulu = ecranVoulu.current;
+    if (voulu === "choix") {
       enMenu.current = false;
       m.vitrine(choix, !estDebloque(choix, compteurs));
-    } else if (ecran !== "match" && ecran !== "fin" && !enMenu.current) {
+    } else if (voulu !== "match" && voulu !== "fin" && !enMenu.current) {
       enMenu.current = true;
       m.menu();
     }
@@ -275,7 +284,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             </button>
             <div className="lu-rang2">
               <button type="button" className="lu-bouton lu-discret" onClick={() => allerA("accueil")}>
-                Abandonner
+                Quitter
               </button>
               <BoutonReglages className="lu-rond" clavier="lucarne" />
             </div>
@@ -317,6 +326,10 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
           <header>
             <h1>La lucarne</h1>
             <p className="lu-accroche">Foot à grosses têtes, un contre un.</p>
+            <p className="lu-tourner">
+              <i aria-hidden="true" />
+              Tourne ton téléphone, le terrain est plus grand.
+            </p>
           </header>
           <div className="lu-demo">{legende && <LegendeDemo key={legende.n} doigt={LEGENDES[legende.g].doigt} texte={LEGENDES[legende.g].texte} />}</div>
           <div className="lu-bas">
@@ -356,8 +369,13 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
       )}
 
       {ecran === "choix" && (
-        <section className="lu-ecran lu-voile lu-panneau" aria-label="Ta figurine">
-          <h2>Ta figurine</h2>
+        <section className="lu-ecran lu-voile lu-panneau lu-choix" aria-label="Ta figurine">
+          <div className="lu-retour">
+            <button type="button" className="lu-rond" aria-label="Retour" onClick={() => setEcran("accueil")}>
+              <Icone nom="gauche" />
+            </button>
+            <h2>Ta figurine</h2>
+          </div>
           <div className="lu-bas">
             <Fiche id={choix} compteurs={compteurs} />
             <Grille choisie={choix} choisir={setChoix} compteurs={compteurs} />
@@ -527,7 +545,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
                 </em>
               </p>
             )}
-            {fin.envoi === "refuse" && <p className="lu-petit">Score pas enregistré au classement.</p>}
+            {fin.envoi === "refuse" && <p className="lu-petit">Ce score n&apos;a pas été gardé.</p>}
             <button
               type="button"
               className="lu-bouton lu-principal"

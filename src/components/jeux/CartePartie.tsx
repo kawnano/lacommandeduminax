@@ -12,7 +12,7 @@ import type { IdJeu } from "./cartes";
 import { IconeJoueurs } from "./IconeJoueurs";
 import { nomsPartie, occupants, type Fiche } from "./parties";
 
-const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne" };
+const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne", poids: "Le poids lourd", bal: "Le bal masqué" };
 /** Le temps que ta tête tombe à sa place, avant d'ouvrir le salon. */
 const CHUTE_MS = 1000;
 /** Au plus tant de têtes dans le décor, plus la place vide ; au-delà, la dernière devient « +3 ». */
@@ -28,6 +28,15 @@ const CABINE: Record<number, Place[]> = {
   4: [[35, 42, 27], [65, 41, 27], [35, 67, 29], [66, 68, 27]],
   5: [[35, 42, 26], [65, 41, 26], [27, 67, 25], [51, 68, 25], [75, 68, 24]],
   6: [[27, 43, 24], [50, 40, 24], [73, 43, 24], [27, 67, 25], [51, 68, 25], [75, 68, 24]],
+};
+
+/** Les places sur le ring du Poids lourd et dans la salle du Bal masqué, du fond au bord ; la dernière est la libre. */
+const RING: Record<number, Place[]> = {
+  2: [[31, 53, 36], [70, 56, 36]],
+  3: [[50, 43, 29], [25, 58, 31], [75, 59, 31]],
+  4: [[34, 43, 27], [67, 43, 27], [25, 62, 28], [75, 63, 28]],
+  5: [[34, 42, 25], [66, 42, 25], [20, 61, 26], [50, 63, 26], [80, 62, 26]],
+  6: [[26, 43, 23], [50, 40, 23], [74, 43, 23], [20, 62, 24], [50, 63, 24], [80, 62, 24]],
 };
 
 /** Où s'assoient les têtes d'une partie ; `n` : les têtes, plus la place vide (la dernière). */
@@ -47,6 +56,9 @@ function places(jeu: JeuSalon, n: number): Place[] {
       return [[23, 61, 36], [78, 62, 35]];
     case "lucarne":
       return [[24, 64, 42], [77, 66, 42]];
+    case "poids":
+    case "bal":
+      return RING[n];
   }
 }
 
@@ -65,7 +77,7 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
       {jeu === "etage" && <span className="cp-cabine" />}
       {jeu === "balance" && (
         <>
-          <span className="cj-comptoir" />
+          <span className="cj-bureau" />
           <svg className="cj-cadran" viewBox="0 0 120 80">
             <path className="cj-cadran-pied" d="M44 66h32l10 12H34z" />
             <path className="cj-cadran-face" d="M6 66a54 54 0 0 1 108 0z" />
@@ -107,6 +119,17 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
           </svg>
         </>
       )}
+      {jeu === "poids" && (
+        <>
+          <span className="cj-ring" />
+          <span className="cj-cordes">
+            <i />
+            <i />
+            <i />
+          </span>
+        </>
+      )}
+      {jeu === "bal" && <img className="cj-salle" src="/jeux/bal-masque/salle.webp" alt="" width={480} height={640} decoding="async" draggable={false} />}
       {tetes.map((j, i) => (
         <img key={i} className="cp-tete" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={style(ou[i], i)} draggable={false} />
       ))}

@@ -10,6 +10,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 
 /* Lettres */
 .titre{font-size:var(--t-titre);font-weight:var(--fort);line-height:1;letter-spacing:var(--serre);text-wrap:balance}
+.titre-page{font-size:1.75rem;font-weight:var(--fort);line-height:1.1;letter-spacing:var(--serre);text-wrap:balance}
 .section{font-size:var(--t-section);font-weight:var(--fort);line-height:1.15;letter-spacing:var(--ajuste)}
 .doux{color:var(--texte-doux)}.petit{font-size:var(--t-petit)}
 

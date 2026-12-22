@@ -2,8 +2,24 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
 import { CadreDemo } from "@/components/jeux/accueil";
+import { DemoScene } from "@/components/jeux/plein-jour/DemoScene";
 import { ZONES } from "@/lib/balance";
 import { portraitFigurine } from "@/lib/figurines";
+import type { LegendePoste } from "./poste/demo";
+
+const LEGENDES: Record<LegendePoste, string> = {
+  voir: "La balance voit la cible",
+  indice: "Un indice, rien de plus",
+  placer: "Chacun se place",
+  reveler: "Plus c'est près, plus ça rapporte",
+};
+
+const charger = () => import("./poste/demo").then((m) => m.creerDemoPoste);
+
+/** La démo de La balance : une manche se joue toute seule au poste, derrière tout l'écran. Sans 3D, la même manche à plat. */
+export function DemoBalance() {
+  return <DemoScene prefixe="bp" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+}
 
 /*
  * Une manche en trois temps (10 s), sur le dessin du vrai cadran (viewBox 400 × 250) :
@@ -35,8 +51,7 @@ const TETES = [
   { f: "gobelin", cl: "gob", pts: 2 },
 ];
 
-/** La démo de l'accueil de La balance : une manche jouée par trois figurines, qui tourne toute seule. */
-export function DemoBalance() {
+function DemoAPlat() {
   return (
     <CadreDemo largeur={354} hauteur={432} duree={10000} className="bl-d">
       <div className="bl-d-bulle-ligne">

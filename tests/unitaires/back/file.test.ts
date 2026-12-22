@@ -32,6 +32,23 @@ describe("règles pures", () => {
   });
 });
 
+describe("les couleurs", () => {
+  it("chacun la sienne ; elle ne bouge pas quand quelqu'un part, et le suivant prend la place libre", () => {
+    const code = m.creerSalon();
+    const ids = [0, 1, 2].map((i) => m.rejoindre(code, `jeton-${i}`, qui(`Joueur ${i}`)));
+    let v: VueFile | null = null;
+    m.ecouter(code, "jeton-0", (x) => (v = x));
+    const couleurs = () => new Map(v!.joueurs.map((j) => [j.id, j.couleur]));
+    const avant = couleurs();
+    expect(new Set(avant.values()).size).toBe(3);
+    m.quitter(code, "jeton-1");
+    expect(couleurs().get(ids[2])).toBe(avant.get(ids[2]));
+    const tard = m.rejoindre(code, "tard", qui("En retard"));
+    expect(couleurs().get(tard)).toBe(avant.get(ids[1]));
+    m._toutFermer();
+  });
+});
+
 describe("moteur de La file", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -194,7 +211,7 @@ describe("moteur de La file", () => {
     expect(v.historique).toEqual([{ numero: 1, question: v.manche!.carte.question, nuls: 0 }]);
   });
 
-  it("compte les nuls, retire une patience par nul, et ferme le comptoir à zéro", () => {
+  it("compte les nuls, retire une patience par nul, et ferme le manège à zéro", () => {
     const { code, jetons, vue, tousValident, ranger } = salon(4);
     m.regler(code, jetons[0], { patience: 2, manches: 8 });
     m.lancer(code, jetons[0]);
@@ -204,7 +221,7 @@ describe("moteur de La file", () => {
     const v = vue(jetons[0]);
     expect(v.manche!.nuls).toHaveLength(3);
     expect(v.patience).toBe(0);
-    expect(() => m.suivante(code, jetons[0])).toThrow(/appelle encore/);
+    expect(() => m.suivante(code, jetons[0])).toThrow(/pas fini/);
     vi.advanceTimersByTime(5_000);
     expect(() => m.suivante(code, jetons[1])).toThrow(m.ErreurFile);
     m.suivante(code, jetons[0]);

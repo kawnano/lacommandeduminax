@@ -138,7 +138,7 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 /* Fin */
 .pm-fin{display:grid;gap:14px;z-index:3}
 .pm-bilan{display:flex;align-items:center;justify-content:center;gap:20px}
-.pm-total{font:400 1.375rem/1 var(--titre)}.pm-total b{font-weight:400;font-size:3.4rem}
+.pm-total{font:400 1.375rem/1 var(--titre)}.pm-total b{font-weight:400;font-size:3.4rem}.pm-total small{display:block;margin-top:6px;font:600 .875rem/1.2 var(--police);opacity:.8}
 .pm-app .pm-tampon{padding:9px 14px 5px;border:4px solid currentColor;border-radius:12px;font:400 1.375rem/1 var(--titre);rotate:-9deg;color:#ffb347;animation:pm-tamponne .4s var(--courbe) .15s both}
 .pm-tampon[data-record]{color:#7ddba5}
 @keyframes pm-tamponne{from{transform:scale(2.4);opacity:0}}
@@ -157,6 +157,7 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-feuille .pm-sources{font-size:var(--t-mini);text-align:center}
 
 /* Petits téléphones */
+@media (max-width:26rem){.pm-sujets button{font-size:.78125rem;letter-spacing:-.015em}}
 @media (max-width:374px){.pm-sujets button{font-size:.75rem;letter-spacing:-.02em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
 @media (max-width:1150px) and (min-width:900px){.pm-app[data-phase=jeu] .pm-porteur:not([data-pose=lache])~.pm-bulle,.pm-app[data-phase=jeu] .pm-abattre{display:none}}
 @media (max-height:620px) and (max-width:899px){.pm-titre p{display:none}.pm-app{gap:9px}.pm-cartes{height:31dvh}.pm-choix button{min-height:58px}.pm-fin{gap:10px}.pm-rangs li{padding-block:3px}.pm-total b{font-size:2.7rem}}
@@ -198,3 +199,19 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 }
 @media (max-width:1150px) and (min-width:900px) and (min-height:540px){.pm-app .pm-bulle{left:calc(50% + 6rem)}}
 @media (prefers-reduced-motion:reduce){.pm-app,.pm-app *,.pm-app *::before{animation:none!important;transition:none!important}}
+
+/* Grand écran (la règle : grands-ecrans.css) : le sol du Gorille reste sous lui, les cartes grandissent avec la salle. */
+@media (min-width:100rem) and (min-height:50rem){
+  .pm-app{--bord:5rem;padding-bottom:3rem}
+  .pm-app[data-phase=accueil]{grid-template-columns:minmax(0,30rem) minmax(0,1fr)}
+  .pm-titre h1{font-size:3.5rem}.pm-titre p{font-size:1.375rem}
+  .pm-app[data-phase=accueil] .pm-scene{grid-area:1/2/5/3;margin:4rem 0 12rem}
+  .pm-app[data-phase=accueil] .pm-cartes{height:9.5rem;width:min(100%,44rem)}
+  .pm-app[data-phase=accueil] .pm-nom{font-size:1.25rem}.pm-app[data-phase=accueil] .pm-val{font-size:2rem}
+  .pm-app[data-phase=jeu]{grid-template-columns:minmax(0,24rem) minmax(0,1fr) minmax(0,24rem);padding-inline:max(var(--bord),(100vw - 112rem)/2)}
+  .pm-app[data-phase=jeu] .pm-carte{height:min(62%,32rem)}
+  .pm-app[data-phase=jeu] .pm-nom{font-size:1.5rem}.pm-app[data-phase=jeu] .pm-val{font-size:2.75rem}
+  .pm-question{font-size:2rem}
+  .pm-choix{grid-template-columns:17rem 6rem 17rem}.pm-choix button{min-height:5.5rem;font-size:1.5rem}
+  .pm-app[data-phase=fin]{grid-template-columns:minmax(0,1fr) minmax(0,34rem)}
+}

@@ -72,7 +72,7 @@
   .j-accueil-phrase{font-size:1.125rem}
   .j-accueil-actions{grid-column:1;grid-row:3;justify-items:start;width:100%}
   .j-accueil-demo{grid-column:2;grid-row:1/-1;height:100%}
-  .j-accueil-demo .j-cadre-demo{inset:56px 0 8px}
+  .j-accueil-demo .j-cadre-demo{inset:56px 0 40px}
 }
 
 /* Les règles en étapes numérotées */

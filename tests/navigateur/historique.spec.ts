@@ -16,13 +16,14 @@ async function ouvrirPalmares2025(page: Page) {
 test("palmarès 2025 : un thème par écran, la piste et les boutons font passer de l'un à l'autre", async ({ page }) => {
   await creerCompte(page, "palmares");
   await ouvrirPalmares2025(page);
-  await expect(page.getByRole("region", { name: "Ton année" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Ton année" }).getByRole("heading", { name: "En un mot ?" })).toBeVisible();
+  // On ouvre sur des gagnants ; les réponses de chacun (« Ton année ») sont à la fin.
+  await expect(page.getByRole("region", { name: "Musique" })).toBeVisible();
   const themes = page.getByRole("navigation", { name: "Thèmes" });
   await expect(themes.getByRole("button", { name: "Thème précédent" })).toBeDisabled();
-  await themes.getByRole("button", { name: "Musique" }).click();
-  await expect(page.getByRole("region", { name: "Musique" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Ton année" })).toHaveCount(0);
+  await themes.getByRole("button").last().click();
+  await expect(page.getByRole("region", { name: "Musique" })).toHaveCount(0);
+  await page.getByRole("list", { name: "Thèmes" }).getByRole("button", { name: /^Ton année/ }).click();
+  await expect(page.getByRole("region", { name: "Ton année" }).getByRole("heading", { name: "En un mot ?" })).toBeVisible();
 
   await page.getByRole("list", { name: "Thèmes" }).getByRole("button", { name: /^Cinéma/ }).click();
   await expect(page.getByRole("region", { name: "Cinéma" })).toBeVisible();

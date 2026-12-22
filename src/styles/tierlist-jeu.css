@@ -115,3 +115,13 @@
 @keyframes tl-monte{from{opacity:0;transform:translateY(24px)}}
 
 @media (prefers-reduced-motion:reduce){.tl-entree,.tl-feuille,.tl-rappel{animation:none}}
+
+/* Grand écran (docs/design/grands-ecrans/) : l'ardoise s'élargit pour montrer plus de cartes par ligne, la carte à classer suit. */
+@media (min-width:100rem) and (min-height:50rem){
+  .tl-plein .tl-jeu{max-width:92rem;max-height:62rem;align-self:center;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:4rem}
+  .tl-plein .tl-scene{--carte:clamp(17rem,34dvh,22rem)}
+  .tl-plein .tl-titre-jeu{font-size:var(--t-section)}
+  .tl-plein .tl-rang{grid-template-columns:6rem minmax(0,1fr)}
+  .tl-plein .tl-lettre{font-size:3.25rem}
+  .tl-plein .tl-vignette{width:5rem;height:5rem}
+}

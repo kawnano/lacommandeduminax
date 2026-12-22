@@ -2,6 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { emballer, IMAGES_PAR_SECONDE, MAX_JOUEURS_LUCARNE, type EntreeEnvoyee, type JoueurLucarneVue, type PhaseLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
 import { ENTREE_VIDE, IDS_DE_BASE, PAS, creerMatch, estIdFigurine, pas, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
 import { noterDuelGagne } from "../../lucarne/service";
@@ -28,6 +29,8 @@ export class ErreurLucarne extends Error {
 type Joueur = Identite & {
   id: string;
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   perso: IdFigurine;
   connexions: number;
   enLigne: boolean;
@@ -123,6 +126,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueSalonLucarne {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     perso: j.perso,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
@@ -208,11 +212,13 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
   if (s.joueurs.size >= MAX_JOUEURS_LUCARNE) throw new ErreurLucarne("INTERDIT", "Ce duel est complet.");
   if (s.phase === "match") throw new ErreurLucarne("MAUVAISE_PHASE", "Le duel a déjà commencé.");
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
+  const figurine = persoParDefaut(s, identite, perso);
   s.joueurs.set(id, {
     ...identite,
     id,
     jeton,
-    perso: persoParDefaut(s, identite, perso),
+    couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), figurine),
+    perso: figurine,
     connexions: 0,
     enLigne: true,
     victoires: 0,

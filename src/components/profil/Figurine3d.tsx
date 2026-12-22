@@ -9,6 +9,8 @@ import {
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
+import { rythme3d } from "@/components/site/rythme3d";
+import type { Jeu, NomExpression } from "@/lib/expressions";
 import { A_CHOISIR, portraitFigurine } from "@/lib/figurines";
 
 /** Toutes les figurines qu'on peut prendre : la base d'abord, puis les membres et les spéciales. Plusieurs comptes peuvent avoir la même. */
@@ -22,8 +24,16 @@ const PERIODE = 9400; // ms pour un aller-retour
 const PAR_PIXEL = 0.013; // rad de rotation par pixel glissé
 const LARGEUR_MAX = 900; // px : au-delà, l'image n'est pas plus nette et coûte plus cher à dessiner
 
-const adresseCorps = (id: string, habit: string) =>
-  `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
+/** La tête qu'elle fait quand on la touche : une autre à chaque fois, dans cet ordre. */
+const REACTIONS: NomExpression[] = ["rire", "clin", "emerveille", "langue", "surpris", "fier", "fourire", "bisou"];
+const TIENT = 2400; // ms : puis son visage revient au repos
+const ENNUI = 25000; // ms sans qu'on la touche : elle bâille
+const TOURNIS = 0.24; // rad par image : lancée plus vite, elle a la tête qui tourne
+
+const adresseVisage = (id: string, habit: string) =>
+  `/bande/visages/${id}${habit}.corps?v=${corps.version}`;
+
+type Vivante = typeof import("@/components/figurines/vivante");
 
 type Scene3d = {
   toile: HTMLCanvasElement;
@@ -32,6 +42,7 @@ type Scene3d = {
   modeles: Map<string, Tete>;
   /** Téléchargements en cours ou finis : une figurine n'est demandée qu'une fois, même par le préchargement. */
   chargements: Map<string, Promise<Tete>>;
+  vivante: Vivante;
 };
 
 function obtenir(s: Scene3d, id: string): Promise<Tete> {
@@ -40,9 +51,11 @@ function obtenir(s: Scene3d, id: string): Promise<Tete> {
     const habit = habitDeSaison();
     // À Noël, la figurine avec son bonnet ; sans version de saison, celle de tous les jours.
     p = s.scene
-      .charger(adresseCorps(id, habit))
+      .charger(adresseVisage(id, habit), undefined, s.vivante.VISAGES[id])
       .catch((e: unknown) =>
-        habit ? s.scene.charger(adresseCorps(id, "")) : Promise.reject(e),
+        habit
+          ? s.scene.charger(adresseVisage(id, ""), undefined, s.vivante.VISAGES[id])
+          : Promise.reject(e),
       )
       .then((m) => {
         s.modeles.set(id, m);
@@ -69,7 +82,8 @@ function ordreDePrechargement(id: string) {
 
 /**
  * Le modèle 3D d'une figurine entière, dessiné en direct par le moteur du logo (src/components/site/tetes3d.ts).
- * Glisser : elle tourne. Toucher : elle saute en faisant un tour.
+ * Glisser : elle tourne. Toucher : elle saute en faisant un tour, et change de tête.
+ * Son visage vit : elle cligne des yeux, suit le pointeur du regard, bâille quand on l'oublie, a le tournis si on la lance trop fort.
  * Sans 3D sur l'appareil : le portrait. Mouvements réduits : immobile, sauf au doigt.
  */
 export function Figurine3d({
@@ -87,6 +101,8 @@ export function Figurine3d({
   // Une seule scène pour la vie de la toile (comme l'accueil) : la fermer rendrait la toile inutilisable au retour sur la page.
   const scene3d = useRef<Scene3d | null>(null);
   const modele = useRef<Tete | null>(null);
+  const visage = useRef<{ jeu: Jeu; id: string } | null>(null);
+  const reaction = useRef(0);
   const numero = useRef(0); // change avec le modèle montré : il faut le redessiner
   const etat = useRef({
     angle: REPOS,
@@ -120,7 +136,12 @@ export function Figurine3d({
     void a.offsetWidth;
     a.classList.add(classe);
   }
+  /** Une tête, le temps de la voir. */
+  function reagir(nom: NomExpression, duree = TIENT) {
+    visage.current?.jeu.jouer(nom, performance.now(), { duree });
+  }
   function sauter() {
+    reagir(REACTIONS[reaction.current++ % REACTIONS.length]);
     rejouer("saute");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       tourner(etat.current.angle, etat.current.angle + Math.PI * 2, 700);
@@ -153,11 +174,11 @@ export function Figurine3d({
       rate();
     }
     c.addEventListener("webglcontextlost", perdue);
-    void import("@/components/site/tetes3d").then(async ({ creerScene }) => {
+    void import("@/components/figurines/vivante").then(async (vivante) => {
       if (arret.signal.aborted) return;
       if (scene?.perdue()) return rate();
       if (!scene) {
-        scene = creerScene(c, CADRE);
+        scene = vivante.creerScene(c, CADRE);
         if (!scene)
           return typeof WebGL2RenderingContext === "undefined"
             ? setSans3d(true)
@@ -167,6 +188,7 @@ export function Figurine3d({
           scene,
           modeles: new Map(),
           chargements: new Map(),
+          vivante,
         };
       }
       const s = scene3d.current!;
@@ -185,6 +207,11 @@ export function Figurine3d({
       const autre = modele.current !== null && modele.current !== m;
       modele.current = m;
       numero.current++;
+      if (visage.current?.id !== id) {
+        const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        visage.current = { id, jeu: vivante.creerJeu({ graine: id.length, calme }) };
+        reagir("content");
+      }
       anim.current?.classList.remove("attend");
       if (autre) {
         rejouer("arrive");
@@ -233,9 +260,20 @@ export function Figurine3d({
     let visible = true;
     let debut = 0;
     let dernier = "";
+    let baille = 0;
+    let tournis = 0;
+    /** Ses yeux suivent le pointeur. */
+    function regarder(e: PointerEvent) {
+      const b = c!.getBoundingClientRect();
+      visage.current?.jeu.regarder((e.clientX - b.left - b.width / 2) / 320, (b.top + b.height * 0.35 - e.clientY) / 320);
+    }
+    if (!calme.matches) window.addEventListener("pointermove", regarder, { passive: true });
     const adoucir = (x: number) => 1 - (1 - x) ** 3;
+    const rythme = rythme3d();
     function image(t: number) {
       boucle = requestAnimationFrame(image);
+      rythme.image(t);
+      let respire = false;
       const scene = scene3d.current?.toile === c ? scene3d.current.scene : null;
       const m = modele.current;
       if (!scene || !m || !visible) return;
@@ -250,6 +288,10 @@ export function Figurine3d({
         e.angle = e.tour.de + (e.tour.a - e.tour.de) * adoucir(x);
         if (x >= 1) e.tour = null;
       } else if (!e.tenu) {
+        if (Math.abs(e.vitesse) > TOURNIS && t > tournis) {
+          tournis = t + 2600;
+          reagir("ko", 2600);
+        }
         if (Math.abs(e.vitesse) > 0.0005) {
           e.angle += e.vitesse;
           e.vitesse *= 0.94;
@@ -261,19 +303,31 @@ export function Figurine3d({
           let ecart = cible - e.angle;
           ecart -= Math.round(ecart / (2 * Math.PI)) * 2 * Math.PI;
           e.angle += ecart * 0.04;
+          respire = true;
         }
       }
-      const cle = `${largeur}:${e.angle.toFixed(4)}:${numero.current}`;
+      const v = visage.current;
+      if (v && !calme.matches && t - Math.max(e.geste, baille, debut) > ENNUI) {
+        baille = t;
+        reagir("baille", 2200);
+      }
+      // En mouvements réduits, son visage ne change que d'un coup : deux coups d'œil par seconde suffisent.
+      const cle = `${largeur}:${e.angle.toFixed(4)}:${calme.matches ? Math.floor(t / 500) : ""}:${numero.current}`;
       if (cle === dernier) return;
+      // Sur un appareil qui peine, la respiration attend son tour (rythme3d.ts) ; un nouveau modèle ou une autre taille, non.
+      if (respire && dernier.startsWith(`${largeur}:`) && dernier.endsWith(`:${numero.current}`) && !rythme.respirer(t)) return;
       dernier = cle;
       scene.effacer(largeur, hauteur);
-      scene.dessiner(m, -e.angle, 1);
+      const traits = v && scene3d.current!.vivante.VISAGES[v.id] ? v.jeu.traits(scene3d.current!.vivante.VISAGES[v.id], t) : undefined;
+      scene.dessiner(m, -e.angle + (v?.jeu.secousse(t).tourne ?? 0), 1, traits);
+      rythme.dessine(t);
     }
     boucle = requestAnimationFrame(image);
     const vue = new IntersectionObserver(([v]) => (visible = v.isIntersecting));
     vue.observe(c);
     return () => {
       cancelAnimationFrame(boucle);
+      window.removeEventListener("pointermove", regarder);
       vue.disconnect();
     };
   }, [sans3d, toileNeuve]);

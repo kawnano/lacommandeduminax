@@ -1,0 +1,25 @@
+import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import "@/styles/poids-lourd.css";
+import { PoidsLourd } from "@/components/poids-lourd/PoidsLourd";
+import { modeSimulation } from "@/server/mode";
+import { identiteDuCompte } from "@/server/salons/joueur";
+
+export const metadata: Metadata = { title: "Le poids lourd", description: "Tous sur le ring. Le dernier debout gagne la ceinture." };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#220b2a" };
+
+/** Le poids lourd : plein écran, sans le haut du site, jouable sans compte. */
+export default function PagePoidsLourd() {
+  return (
+    <main className="pl-page">
+      <Suspense fallback={<div className="pl-jeu" aria-busy="true" />}>
+        <Jeu />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Jeu() {
+  const compte = modeSimulation() ? null : await identiteDuCompte().catch(() => null);
+  return <PoidsLourd figurineCompte={compte?.figurine ?? null} />;
+}

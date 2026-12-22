@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { Chantier } from "@/components/neuf-vies/chantier";
 import { enMetres, scorePlausible } from "@/lib/neuf-vies/classement";
+import { donjon, maison } from "@/components/jeux/ville3d/ville";
 import { Partie, PAS, type Evenement } from "@/lib/neuf-vies/jeu";
 import { R } from "@/lib/neuf-vies/parcours";
 
@@ -45,6 +46,22 @@ describe("Les neuf vies : la partie", () => {
     expect([p.vies, p.sardines, p.totalSardines]).toEqual([2, 0, R.sardines]);
   });
 
+  it("l'élan monte quand on resaute à peine posé, plafonne, et retombe dès qu'on s'arrête ; sauter sur place n'en donne pas", () => {
+    const p = new Partie(7919, { pilote: 60 });
+    const crans = avancer(p, 14).flatMap((e) => (e.type === "elan" ? [e.n] : []));
+    expect(crans.slice(0, R.elanMax)).toEqual([1, 2, 3, 4, 5]);
+    expect(Math.max(...crans)).toBe(R.elanMax);
+
+    const q = new Partie(3);
+    const sauts: Evenement[] = [];
+    for (let i = 0; i < 8; i++) sauts.push(...avancer(q, 0.1, { x: 0, saut: true }), ...avancer(q, 0.75));
+    expect(sauts.filter((e) => e.type === "saut").length).toBeGreaterThan(4);
+    expect(sauts.filter((e) => e.type === "elan")).toEqual([]);
+    q.c.elan = 4;
+    avancer(q, R.elanPerd + 0.3);
+    expect(q.c.elan).toBe(0);
+  });
+
   it("tous les parcours se montent : le pilote ne reste jamais bloqué", () => {
     for (let g = 1; g <= 24; g++) {
       const p = new Partie(g * 7919, { demo: true });
@@ -78,7 +95,32 @@ describe("Les neuf vies : la partie", () => {
   });
 });
 
+/** Les grands dessus d'un volume (plus de 0,2 m², tournés vers le ciel) à cette hauteur : leurs couleurs. */
+function dessus(m: { emballer: () => { sommets: Uint8Array; indices: Uint32Array } }, y: number) {
+  const { sommets, indices } = m.emballer();
+  const v = new DataView(sommets.buffer);
+  const surfaces = new Map<string, number>();
+  for (let i = 0; i < indices.length; i += 3) {
+    const s = [0, 1, 2].map((k) => indices[i + k] * 24);
+    if (!s.every((o) => Math.abs(v.getFloat32(o + 4, true) - y) < 0.015 && v.getInt8(o + 13) > 100)) continue;
+    const [a, b, c] = s.map((o) => [v.getFloat32(o, true), v.getFloat32(o + 8, true)]);
+    const aire = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+    const couleur = [16, 17, 18].map((k) => v.getUint8(s[0] + k)).join();
+    surfaces.set(couleur, (surfaces.get(couleur) ?? 0) + aire);
+  }
+  return [...surfaces].filter(([, aire]) => aire > 0.2);
+}
+
 describe("Les neuf vies : ce qu'on voit", () => {
+  it("aucun toit ne clignote : jamais deux surfaces à la même hauteur", () => {
+    for (let g = 1; g <= 12; g++) {
+      const place = { x0: -5, x1: 1.4, y0: 10, y1: 16, graine: g * 97, q: g % 4 };
+      // La dalle du toit d'une tour est posée à part, à la même hauteur que la tour : la tour s'arrête dessous.
+      expect(dessus(donjon({ ...place, c: 1 }, 0.75, { feux: [], lampes: [] }), 16), `tour ${g}`).toHaveLength(0);
+      for (const sage of [true, false]) expect(dessus(maison({ ...place, plat: true }, -1.6, { feux: [], lampes: [] }, { sage }), 16), `maison ${g}`).toHaveLength(1);
+    }
+  });
+
   it.each([
     ["téléphone", 5.42, 11.7],
     ["ordinateur", 13, 8.1],

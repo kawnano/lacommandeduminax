@@ -10,6 +10,7 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 
 ## Les règles
 - Un seul score : les mètres. Un parcours sans fin, différent à chaque partie.
+- L'élan : resauter presque en touchant une prise plus haute donne un cran (cinq au plus). Chaque cran fait courir et sauter un peu mieux ; à cinq, on peut passer une prise sur deux. Traînée bleue puis dorée, note qui monte, salto dès le troisième cran. S'arrêter une demi-seconde, prendre une savate ou tomber dans la brume le fait retomber.
 - La brume monte, de plus en plus vite. Elle est la seule chose qui prend une vie.
 - Trois vies (le Chat en a déjà perdu six, d'où le nom) : à chaque chute, un petit chat fantôme remonte le Chat là où il était, jamais plus haut. Dix sardines rendent une vie perdue ; s'il a ses trois vies, la jauge attend, pleine.
 - Courir, sauter (appui long = plus haut). Contre un mur il s'accroche tout seul ; un appui sur saut l'envoie en face, sans toucher aux flèches. Deux sauts de suite sur le même mur : non. Presque en haut, il se hisse.
@@ -32,13 +33,18 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 
 22/12, deuxième essai : « il y a des fois où la modélisation ne se fait pas à fond, il y a la structure logique, je peux m'accrocher, grimper et sauter, mais je ne vois pas le mur ». Cause : une maison déjà passée sous l'image était rebâtie à chaque image et prenait la place de la suivante dans la file (une par image). Réglé : les murs solides d'abord, tout ce qui va se voir est bâti tout de suite, jamais ce qui est passé. `Chantier.trous()` compte les murs solides visibles et pas dessinés ; un test vérifie qu'il y en a toujours zéro.
 
+22/12, sur le site : « le jeu est vraiment excellent », mais « un petit bug visuel sur un des toits », « une sensation de lenteur et de manque de satisfaction », « c'est peut-être un peu trop simple ». Repris : les toits (deux surfaces à la même hauteur se battaient à l'image) ; tout le mouvement 25 % plus vif, sans changer ce qui est à portée ; l'élan ; les mètres qui bondissent tous les 25 m ; une brume plus rapide, des prises plus fines plus tôt et des savates plus fréquentes.
+
+Réglé avec quatre joueurs simulés (le pilote, avec du retard, des hésitations et des erreurs), 40 parties chacun, montée médiane avant et après : débutant 96 puis 36 m, moyen 120 puis 72 m, bon 241 puis 226 m, très bon 277 puis 322 m.
+
 ## Sur le site
 | Fichier | Rôle |
 |---|---|
-| `src/lib/neuf-vies/parcours.ts`, `jeu.ts` | Parcours et règles, sans navigateur ; mêmes parties que la maquette, au pas près |
+| `src/lib/neuf-vies/parcours.ts`, `jeu.ts` | Parcours et règles, sans navigateur ; la maquette garde les réglages d'avant l'élan |
 | `src/lib/neuf-vies/classement.ts`, `src/server/neuf-vies/`, `db/schema/neuf-vies.ts` | Classement de la plus haute montée (migration 0027) |
 | `src/components/neuf-vies/` | `NeufVies.tsx` (écrans), `moteur.ts` (boucle, commandes, haut de l'écran), `scene.ts`, `chantier.ts`, `lumieres.ts`, `sons.ts` |
 | `src/components/jeux/ville3d/` | Le moteur de nuit et la vieille ville, à réutiliser (`docs/design/modeles/LISEZMOI.md`) |
+| `docs/design/neuf-vies/affiche.mjs` | La photo de la ville pour l'affiche, à refaire si la figurine du Chat ou d'un voisin change |
 
 Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits, pas de carte graphique ou appareil vraiment trop lent : l'accueil montre une image fixe (`?ville3d` dans l'adresse garde la démo animée).
 

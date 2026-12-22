@@ -73,23 +73,25 @@
 .nn-progres li[data-etat=faux]{background:var(--texte)}
 .nn-progres li[data-etat=en-cours]{background:var(--texte);animation:nn-clignote 1.2s ease-in-out infinite}
 .nn-joueurs{grid-area:joueurs;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e2)}
-.nn-joueur{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:var(--e2);padding:6px var(--e3) 6px 6px;border-radius:18px;background:var(--surface)}
+/* Le nom au-dessus du score : il reste entier quand le score passe à quatre chiffres. */
+.nn-joueur{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;justify-items:start;gap:3px var(--e2);padding:6px var(--e3) 6px 6px;border-radius:18px;background:var(--surface)}
 .nn-joueur[data-moi]{background:var(--jaune);color:var(--jaune-texte)}
-.nn-joueur:not([data-moi]){grid-template-columns:auto minmax(0,1fr) 44px;padding:6px 6px 6px var(--e3);text-align:right}
-.nn-joueur:not([data-moi]) .nn-joueur-tete{grid-column:3;grid-row:1}
-.nn-joueur:not([data-moi]) .nn-joueur-nom{grid-column:2;grid-row:1}
-.nn-joueur:not([data-moi]) .nn-joueur-score{grid-column:1;grid-row:1}
+.nn-joueur:not([data-moi]){grid-template-columns:minmax(0,1fr) 44px;justify-items:end;padding:6px 6px 6px var(--e3);text-align:right}
+.nn-joueur:not([data-moi]) .nn-joueur-tete{grid-column:2}
+.nn-joueur:not([data-moi]) .nn-joueur-nom,.nn-joueur:not([data-moi]) .nn-joueur-score{grid-column:1}
+.nn-joueur .nn-joueur-nom{grid-row:1}
+.nn-joueur .nn-joueur-score{grid-row:2}
 .nn-joueur[data-hors] img{opacity:.35;filter:grayscale(1)}
-.nn-joueur-tete{position:relative;width:44px;height:44px}
+.nn-joueur-tete{grid-row:1 / span 2;position:relative;width:44px;height:44px}
 .nn-joueur-tete img{width:100%;height:100%;border-radius:50%;background:var(--creux)}
 .nn-joueur-nom{font-size:var(--t-petit);font-weight:var(--fort);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nn-joueur-score{font-family:Bungee,var(--police);font-weight:400;font-size:1.2rem;line-height:1;font-variant-numeric:tabular-nums}
 .nn-repondu{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--surface);animation:nn-pop .3s var(--courbe)}
 .nn-joueur[data-moi] .nn-repondu{box-shadow:0 0 0 2px var(--jaune)}
 .nn-repondu svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.nn-gain{position:absolute;bottom:-12px;right:var(--e3);z-index:2;padding:3px 8px 1px;border-radius:var(--r-bouton);background:var(--creux);color:var(--texte-doux);font-family:Bungee,var(--police);font-size:.875rem;line-height:1.2;pointer-events:none;animation:nn-gagne .45s var(--courbe) both}
+.nn-gain{position:absolute;bottom:-19px;right:var(--e2);z-index:2;padding:3px 8px 1px;border-radius:var(--r-bouton);background:var(--creux);color:var(--texte-doux);font-family:Bungee,var(--police);font-size:.875rem;line-height:1.2;pointer-events:none;animation:nn-gagne .45s var(--courbe) both}
 .nn-gain[data-juste]{background:var(--succes);color:#fff}
-.nn-joueur:not([data-moi]) .nn-gain{right:auto;left:var(--e3)}
+.nn-joueur:not([data-moi]) .nn-gain{right:auto;left:var(--e2)}
 @keyframes nn-gagne{from{opacity:0;transform:translateY(8px) scale(.7)}}
 
 .nn-partie .nn-scene{grid-area:scene;max-height:12rem;margin-bottom:calc(-1 * var(--e3));z-index:1}
@@ -121,8 +123,9 @@
 .nn-reponse[data-etat=juste] .nn-lettre{background:rgb(255 255 255/.22);color:#fff}
 .nn-reponse[data-etat=faux]{box-shadow:inset 0 0 0 3px var(--alerte),0 3px 0 var(--alerte)}
 .nn-reponse[data-etat=faux] .nn-lettre{background:var(--alerte);color:var(--surface)}
-.nn-qui{display:flex;padding-left:8px}
-.nn-qui img{width:30px;height:30px;margin-left:-8px;border-radius:50%;background:var(--creux);box-shadow:0 0 0 2px var(--surface);animation:nn-pop .3s var(--courbe)}
+.nn-qui{--mq-bord:var(--surface);display:flex;padding-left:8px}
+.nn-qui .mq-tete{width:32px;margin-left:5px}
+.nn-qui img{border-radius:50%;box-shadow:0 0 0 2px var(--surface);animation:nn-pop .3s var(--courbe)}
 .nn-reponse[data-etat=juste] .nn-qui img{box-shadow:0 0 0 2px var(--succes)}
 
 /* La fin */
@@ -213,6 +216,7 @@
   .nn-joueur,.nn-joueur:not([data-moi]){grid-area:moi;grid-template-columns:1fr;justify-items:center;align-content:center;gap:var(--e2);padding:var(--e5) var(--e3);text-align:center}
   .nn-joueur:not([data-moi]){grid-area:adv}
   .nn-joueur:not([data-moi]) .nn-joueur-tete,.nn-joueur:not([data-moi]) .nn-joueur-nom,.nn-joueur:not([data-moi]) .nn-joueur-score{grid-column:1;grid-row:auto}
+  .nn-joueur .nn-joueur-tete,.nn-joueur .nn-joueur-nom,.nn-joueur .nn-joueur-score{grid-row:auto}
   .nn-joueur-tete{width:96px;height:96px}
   .nn-repondu{width:26px;height:26px}
   .nn-repondu svg{width:16px;height:16px}
@@ -238,4 +242,15 @@
   .nn-defier{display:grid;grid-template-columns:minmax(0,auto) minmax(9rem,1fr);align-items:center;gap:var(--e3)}
   .nn-defier .nn-en-ligne-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .nn-defier .nn-membres{flex-wrap:nowrap;max-width:9.5rem;overflow-x:auto;scrollbar-width:none}
+}
+
+/* Grand écran (docs/design/grands-ecrans/) : la question et les réponses prennent de la place, les deux joueurs restent de chaque côté. */
+@media (min-width:100rem) and (min-height:50rem){
+  .nn .nn-partie{max-width:92rem;grid-template-columns:16rem minmax(0,52rem) 16rem;grid-template-rows:auto clamp(12rem,28dvh,20rem) auto auto;column-gap:3rem;row-gap:1rem}
+  .nn-joueur-tete{width:9rem;height:9rem}
+  .nn-joueur-score{font-size:3.25rem}
+  .nn-partie .nn-bulle{max-width:28rem;font-size:1.375rem;padding:var(--e3) var(--e5)}
+  .nn-partie .nn-question{min-height:9.5rem;padding:var(--e5)}
+  .nn-partie .nn-texte{font-size:1.875rem}
+  .nn-reponse{min-height:6rem;padding-inline:var(--e5);font-size:1.25rem}
 }

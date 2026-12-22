@@ -146,6 +146,7 @@
 .carrousel-jeux{--l:12rem;position:relative;height:calc(var(--l)*4/3);margin:var(--e1) calc(var(--marge)*-1) var(--e5);perspective:60rem;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .carrousel-jeux>li{position:absolute;top:0;left:50%;width:var(--l);margin-left:calc(var(--l)/-2);transition:transform .7s var(--courbe),filter .7s var(--courbe),opacity .5s ease;will-change:transform}
 .carrousel-jeux[data-glisse]>li{transition:none}
+.carrousel-jeux>li[data-deuxieme]{visibility:hidden}
 .carrousel-jeux .carte-jeu{-webkit-user-drag:none}
 .carrousel-jeux>li:not([data-centre]) .carte-jeu{box-shadow:none}
 @media (hover:hover){.carrousel-jeux>li:not([data-centre]) a.carte-jeu:hover{transform:none}}
@@ -183,17 +184,17 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-polaroid img{position:static;display:block;width:100%;height:auto;aspect-ratio:1;background:#d9cba6}
 .cj-polaroid b{position:absolute;left:50%;bottom:-3cqi;translate:-50% 0;rotate:-10deg;padding:.4cqi 2cqi;border:.7cqi solid #a41e15;border-radius:1.4cqi;background:rgb(251 248 240 / .85);color:#a41e15;font:400 4.6cqi/1.2 Bungee,var(--police);text-transform:uppercase}
 .cj-parrain{right:-10%;bottom:22%;height:66%;width:auto;filter:drop-shadow(0 16px 18px rgb(0 0 0 / .55))}
-/* La balance, sur le comptoir. */
-.carte-jeu[data-jeu=balance]{--fond-affiche:#f2efe6;--encre:#16191b;--voile:rgb(168 125 71 / .95)}
-.cj-comptoir{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#c9a26a,#a87d47);box-shadow:inset 0 2cqi 0 #e0bf8a}
+/* La balance au poste de police : la toise au mur, le détecteur sur le bureau. */
+.carte-jeu[data-jeu=balance]{--fond-affiche:#d3e4d5;--encre:#1d2b3f;--voile:rgb(222 160 100 / .96);background-image:repeating-linear-gradient(180deg,transparent 0 8.4cqi,rgb(45 97 88 / .55) 8.4cqi 9.4cqi)}
+.cj-bureau{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#d79a5e 0 3cqi,#8f4f29 3cqi 4.6cqi,#c27e45 4.6cqi);box-shadow:0 -11cqi 0 #3a8272,0 -12.4cqi 0 #23443f}
 .cj-cadran{position:absolute;left:10%;top:19%;width:80%;overflow:visible}
-.cj-cadran-pied{fill:#78858d}
-.cj-cadran-face{fill:#fff;stroke:#16191b;stroke-width:5;stroke-linejoin:round}
-.cj-cadran-zone{fill:#e2c36c}
-.cj-cadran-traits{stroke:#16191b;stroke-width:3;stroke-linecap:round}
-.cj-cadran-aiguille{stroke:#16191b;stroke-width:5;stroke-linecap:round}
+.cj-cadran-pied{fill:#27406b}
+.cj-cadran-face{fill:#fdf6e3;stroke:#27406b;stroke-width:6;stroke-linejoin:round}
+.cj-cadran-zone{fill:#1f9d55}
+.cj-cadran-traits{stroke:#1c2f50;stroke-width:3;stroke-linecap:round}
+.cj-cadran-aiguille{stroke:#e2342b;stroke-width:5;stroke-linecap:round}
 .cj-aiguille-balance{transform-origin:50% 80%;animation:cj-hesite 5s var(--courbe) .6s infinite}
-.cj-cadran-pivot{fill:#16191b}
+.cj-cadran-pivot{fill:#1c2f50}
 @keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:6deg}62%{rotate:-12deg}}
 .cj-bout{top:48%;width:19%;height:auto;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .3))}
 .cj-bout-g{left:4%;rotate:-8deg}.cj-bout-d{right:4%;rotate:8deg}
@@ -206,15 +207,18 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-ardoise>span:nth-child(1) b{color:#f5d67a}.cj-ardoise>span:nth-child(2) b{color:#f2b9a6}.cj-ardoise>span:nth-child(3) b{color:#bfe0c2}.cj-ardoise>span:nth-child(4) b{color:#b6c4d6}
 .cj-ardoise img{position:static;width:14cqi;height:auto}
 .cj-ardoise>span:last-child img{opacity:.8}
-/* La file : le ticket, tamponné « Nul », et la queue. */
-.carte-jeu[data-jeu=file]{--fond-affiche:#2e5a6b;--encre:#fbf3df;--voile:rgb(29 58 70 / .95)}
-.cj-ticket{--papier:#fbf3df;position:absolute;left:22%;top:19%;width:56%;padding:5cqi 0 4cqi;display:grid;justify-items:center;rotate:-7deg;color:#2a2214;filter:drop-shadow(0 10px 10px rgb(0 0 0 / .35));background:radial-gradient(circle at 0 50%,transparent 4cqi,var(--papier) 4.2cqi) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4cqi,var(--papier) 4.2cqi) right/51% 100% no-repeat}
+/* La file : le parc au coucher du soleil, le train du grand huit qui grimpe, et le ticket tamponné « Nul ». */
+.carte-jeu[data-jeu=file]{--fond-affiche:#4a2a55;--encre:#fff8ea;--voile:rgb(58 36 64 / .96);background-image:linear-gradient(180deg,#8d5a9c 0,#ef8f7d 44%,#ffcf8a 72%)}
+.cj-ticket{--papier:#ffe08a;position:absolute;left:22%;top:19%;width:56%;padding:5cqi 0 4cqi;display:grid;justify-items:center;rotate:-7deg;color:#2a2214;filter:drop-shadow(0 10px 10px rgb(0 0 0 / .35));background:radial-gradient(circle at 0 50%,transparent 4cqi,var(--papier) 4.2cqi) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4cqi,var(--papier) 4.2cqi) right/51% 100% no-repeat}
 .cj-ticket small{font-size:3.6cqi;letter-spacing:.2em;text-transform:uppercase}
 .cj-ticket b{font:400 19cqi/1 Bungee,var(--police)}
 .cj-ticket i{position:absolute;right:5%;bottom:8%;rotate:16deg;padding:0 2cqi;border:.8cqi solid #b03a26;border-radius:1.4cqi;color:#b03a26;font:400 6cqi/1.3 Bungee,var(--police);text-transform:uppercase}
-.cj-queue{position:absolute;inset:auto 0 27%;height:34%}
-.cj-queue img{bottom:0;width:auto}
-.cj-q1{left:2%;height:100%}.cj-q2{left:24%;bottom:4%!important;height:90%}.cj-q3{left:46%;bottom:8%!important;height:80%}.cj-q4{left:66%;bottom:11%!important;height:72%}
+.cj-queue{position:absolute;inset:auto -12% 25%;height:36%;rotate:-9deg}
+.cj-queue img{bottom:12%;width:auto;height:88%}
+.cj-q1{left:7%}.cj-q2{left:28%}.cj-q3{left:51%}.cj-q4{left:71%}
+/* Les wagons et le rail, devant les figurines */
+.cj-queue::before{content:"";position:absolute;z-index:1;inset:auto 0 13%;height:36%;background:linear-gradient(#ff8a3d 0 0) 11% 0/18% 100% no-repeat,linear-gradient(#8f5be0 0 0) 37% 0/18% 100% no-repeat,linear-gradient(#1fb6b0 0 0) 63% 0/18% 100% no-repeat,linear-gradient(#f2c230 0 0) 89% 0/18% 100% no-repeat;filter:drop-shadow(0 -1cqi 0 #fff3d6)}
+.cj-queue::after{content:"";position:absolute;inset:auto 0 0;height:13%;border-block:1.6cqi solid #e84a6f;background:repeating-linear-gradient(90deg,#e84a6f 0 1.4cqi,transparent 1.4cqi 6cqi)}
 /* Le nain et les 5 questions : sous les projecteurs, cinq lampes, des points d'interrogation. */
 .carte-jeu[data-jeu=nain]{--fond-affiche:#13403d;--encre:#f4f0e2;--titre:#ffd56b;--voile:rgb(10 40 38 / .95);--taille-nom:8.4cqi;background-image:radial-gradient(ellipse 46% 56% at 50% 46%,rgb(255 236 170 / .38),transparent 70%),radial-gradient(ellipse 60% 9% at 50% 70%,rgb(0 0 0 / .35),transparent 70%)}
 .cj-lampes{position:absolute;inset:20% 0 auto;display:flex;justify-content:center;gap:2.6cqi}
@@ -257,18 +261,34 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
 .cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -14%}}
+/* Le poids lourd : le ring sous les projecteurs, l'Ours au milieu, le Roi gobelin par-dessus les cordes. */
+.carte-jeu[data-jeu=poids]{--fond-affiche:#220b2a;--encre:#fff4e0;--titre:#ffcf33;--voile:rgb(34 11 42 / .95);--taille-nom:12cqi;background-image:radial-gradient(circle at 20% 0,rgb(255 207 130 / .5),transparent 34%),radial-gradient(circle at 80% 0,rgb(255 140 190 / .4),transparent 34%)}
+.cj-ring{position:absolute;left:-12%;right:-12%;top:47%;height:24%;background:linear-gradient(#5cc4b9,#2f8c83 80%,#e23a28 80%);clip-path:polygon(16% 0,84% 0,100% 80%,100% 100%,0 100%,0 80%)}
+.cj-lutteur{left:50%;translate:-60% 0;bottom:34%;height:49%;width:auto;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5))}
+.cj-ejecte{right:-3%;top:13%;height:31%;width:auto;rotate:64deg;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5));animation:cj-ejecte 2.4s var(--courbe) infinite}
+.cj-cordes{position:absolute;left:0;right:0;top:50%;height:13%;display:grid;align-content:space-between}
+.cj-cordes i{height:1.7cqi;background:#fff4e0;box-shadow:0 3px 4px rgb(0 0 0 / .35)}.cj-cordes i:nth-child(2){background:#ffcf33}.cj-cordes i:nth-child(3){background:#e23a28}
+@keyframes cj-ejecte{0%,55%,100%{translate:0 0}28%{translate:5% -9%;rotate:78deg}}
 /* Plus ou moins : la salle de sport, le Gorille et sa barre chargée. */
 .carte-jeu[data-jeu=plus]{--fond-affiche:#1b2c2e;--encre:#eef6f4;--titre:#ffd23f;--voile:rgb(20 34 36 / .95);--taille-nom:12cqi;background-image:linear-gradient(#7fd0c4 0 66%,#5fb8ab 66% 67.5%,transparent 67.5%)}
 .cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
 .cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
 @keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
 /* Les neuf vies : la vieille ville du jeu, la nuit, et le Chat qui saute devant. */
+@font-face{font-family:Limelight;src:url(/polices/limelight.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Berkshire Swash";src:url(/polices/berkshire-swash.woff2) format("woff2");font-display:swap}
 .carte-jeu[data-jeu=neuf]{--fond-affiche:#1a1c55;--encre:#f6f1ff;--titre:#fff3cf;--voile:rgb(17 20 62 / .97);--taille-nom:15cqi}
 .carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Berkshire Swash",Georgia,serif;text-shadow:0 .4cqi 0 #a03a52}
 .cj-toits{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
 .cj-grimpeur{left:57%;translate:-50% 0;bottom:23%;height:52%;width:auto;rotate:6deg;filter:drop-shadow(0 12px 12px rgb(10 12 46 / .6));animation:cj-bondit 1.5s cubic-bezier(.3,0,.3,1) infinite alternate}
 @keyframes cj-bondit{to{translate:-50% -7%;rotate:-3deg}}
+/* Le bal masqué : la salle du jeu, les masques sous le lustre. */
+@font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=bal]{--fond-affiche:#0a231e;--encre:#f8edd6;--titre:#f8edd6;--voile:rgb(10 35 30 / .97);--taille-nom:14.5cqi}
+.carte-jeu[data-jeu=bal] .carte-jeu-nom{font-family:"Rozha One",Georgia,serif;text-shadow:0 .4cqi 0 #b07f17}
+.cj-salle{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%);mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%)}
+/* Sur l'affiche d'une partie en cours, le nom monte et le lustre passe derrière « On attend » : la salle s'éteint un peu. */
+.carte-partie .cj-salle{-webkit-mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%);mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%)}
 /* Inviter, en dernier dans le carrousel : sur le comptoir. */
 .carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 
@@ -292,7 +312,6 @@ a.carte-jeu:active{transform:scale(.97)}
 /* Les classements : un tableau par jeu, les trois premiers en avant, ma ligne en jaune. */
 .classements{display:grid;gap:var(--e5)}
 .classements-tete{display:flex;align-items:center;gap:var(--e3)}
-.classements-tete h1{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre)}
 .classements-grille{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 .classement{display:grid;gap:var(--e3);align-content:start;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
 .classement-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
@@ -348,7 +367,7 @@ a.carte-jeu:active{transform:scale(.97)}
   .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;display:flex;justify-content:space-between;gap:2px;align-self:end}
   .accueil .affiche[data-perso] .temps li{gap:3px}
   .accueil .affiche[data-perso] .temps i{width:1rem;height:1rem;font-size:.625rem}
-  .accueil .affiche[data-perso] .temps b{font-size:clamp(.6rem,3.35cqi,.8rem)}
+  .accueil .affiche[data-perso] .temps b{font-size:clamp(.75rem,3.75cqi,.8125rem)}
   .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,1fr);align-items:center}
   .accueil .affiche-actions .affiche-quand{grid-column:1/-1;justify-self:start;text-align:left;text-wrap:pretty}
   .accueil .affiche-actions .avance{grid-column:2;grid-row:2;gap:6px;font-size:.75rem}
@@ -361,12 +380,15 @@ a.carte-jeu:active{transform:scale(.97)}
   :is(.accueil,.editions) .affiche-actions .bouton.large{min-height:var(--cible)}
   :is(.accueil,.editions) .affiche-quand{font-size:var(--t-mini);line-height:1.25}
   :is(.accueil,.editions) .temps::before{display:none}
+  .editions .temps{grid-template-columns:repeat(3,auto);justify-content:space-between}
   :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
   .accueil .phrase{position:absolute;right:98%;top:0;max-width:min(33vw,10rem);min-height:0}
+  @container (width < 308px){
+    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
+  }
   @container (width < 285px){
     .accueil .affiche-annee{font-size:1rem}
-    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
     .accueil .affiche-actions .avance progress{display:none}
   }
   .accueil .phrase>span::after{right:0;rotate:-35deg}
@@ -412,6 +434,10 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 @media (min-width:64rem){
   .grille-jeux{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
+}
+@media (min-width:68.75rem){
   /* L'accueil sur ordinateur (le PO, 21/12 : « plus d'accent sur The Jungles ») : l'affiche des Jungles en grand à gauche, le titre
      et la figurine en vedette ; à droite, les jeux qui tournent, un seul au milieu. */
   .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,.92fr) minmax(0,1fr);column-gap:3%;align-items:center}
@@ -430,11 +456,9 @@ a.carte-jeu:active{transform:scale(.97)}
     .affiche-entree .bouton.large{min-width:0;flex:1;padding-inline:var(--e3)}
     .affiche-entree .bouton.texte{padding-inline:var(--e2)}
   }
-  .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
-  .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-ejecte,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }

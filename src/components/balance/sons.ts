@@ -22,14 +22,15 @@ export function effetDuSalon(avant: VueSalon | null, apres: VueSalon): Effet | n
   return null;
 }
 
-export function useSonsSalon(vue: VueSalon | null) {
+/** `relief` : au poste, la révélation a ses propres bruits (bruits.ts). */
+export function useSonsSalon(vue: VueSalon | null, relief = false) {
   const avant = useRef<VueSalon | null>(null);
   useEffect(() => {
     if (!vue) return;
     const effet = effetDuSalon(avant.current, vue);
     avant.current = vue;
-    if (effet) jouerEffet(effet);
-  }, [vue]);
+    if (effet && !(relief && effet === "revele")) jouerEffet(effet);
+  }, [vue, relief]);
 }
 
 /** Les cinq dernières secondes d'un minuteur : un tic par seconde. */

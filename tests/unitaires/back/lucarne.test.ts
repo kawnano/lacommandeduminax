@@ -57,6 +57,7 @@ describe("moteur des duels de La lucarne", () => {
       [b, "gorille", false],
     ]);
     expect(() => m.lancer(code, "jeton-b")).toThrow("Seul");
+    expect(new Set(v.joueurs.map((j) => j.couleur)).size).toBe(2);
     m.choisirPerso(code, "jeton-a", "ours");
     m.lancer(code, "jeton-a");
     expect(vues.get("b")).toMatchObject({ phase: "match", duel: [a, b], numero: 1 });

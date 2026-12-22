@@ -5,16 +5,17 @@
  * Même format et même lumière que src/components/site/tetes3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import corps from "@/components/accueil/corps.json";
+import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
 
 /** L'adresse du modèle d'une figurine, avec sa tenue (par exemple "-noel") ; la version suit les modèles recalculés. */
 export const adresseCorps = (id: string, habit = "") => `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
 
 const SOMMET = `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
+layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in vec2 l2;
 uniform float angle,echelle,portee,pied,cou,hanche,tete,corps,jA,jB,cote,ecrase,penche,regard,taille,larg;uniform vec2 prof;
 uniform vec2 pos;uniform vec4 cam;uniform vec3 L[9];
-out vec3 N,D,W;out vec4 C;out float V;
+out vec3 N,D,W;out vec4 C;out float V,J;
 vec3 pivot(vec3 q,float a){float y=q.y-hanche,cs=cos(a),sn=sin(a);return vec3(q.x,hanche+q.z*sn+y*cs,q.z*cs-y*sn);}
 vec3 pivotN(vec3 q,float a){float cs=cos(a),sn=sin(a);return vec3(q.x,q.z*sn+q.y*cs,q.z*cs-q.y*sn);}
 void main(){
@@ -36,7 +37,7 @@ void main(){
  vec3 w=r*q;N=r*o;
  float sp=sin(penche),kp=cos(penche);w.xy=vec2(w.x*kp-w.y*sp,w.x*sp+w.y*kp);N.xy=vec2(N.x*kp-N.y*sp,N.x*sp+N.y*kp);
  W=w;C=vec4(c.rgb*c.rgb,c.a*2.);
- float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2);D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
+ float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2.x);J=l2.y;D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
  vec2 m=pos+w.xy*taille;
  gl_Position=vec4((m-cam.xy)/cam.zw,-w.z*.12,1);
 }`;
@@ -48,8 +49,8 @@ vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86
  c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}`;
 // Même rendu que le site, avec une teinte de nuit (projecteurs chauds, ciel bleu) et un éclair blanc quand on frappe.
 export const PIXEL = `#version 300 es
-precision highp float;in vec3 N,D,W;in vec4 C;in float V;uniform float flash;uniform vec3 teinte;out vec4 s;${ENV}
-void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
+precision highp float;in vec3 N,D,W;in vec4 C;in float V,J;uniform float flash;uniform vec3 teinte;out vec4 s;${ENV}
+void main(){if(J<0.)discard;vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
  if(g>1.)c=C.rgb*env(reflect(v,n),2.-g)*mix(.3,1.,V);
  else{f*=mix(.35,1.,g);c=C.rgb*max(gl_FrontFacing?D:vec3(1.),0.)*(1.-f)+f*env(reflect(v,n),(1.-g)*.55)*V;}
  c*=.56*teinte;c+=vec3(.35,.45,.9)*pow(clamp(1.-abs(n.z),0.,1.),3.)*.18;
@@ -113,8 +114,8 @@ export async function deballer(brut: ArrayBuffer): Promise<Deballe> {
 
 type V3 = [number, number, number];
 
-/** La lumière du studio en harmoniques sphériques ; dessous, le gazon renvoie un peu de vert. */
-export function lumiere() {
+/** La lumière du studio en harmoniques sphériques ; dessous, le sol renvoie un peu de sa couleur (par défaut, le vert du gazon). */
+export function lumiere(sol: V3 = [0.45, 0.62, 0.42]) {
   const norme = (a: V3): V3 => {
     const l = Math.hypot(...a);
     return [a[0] / l, a[1] / l, a[2] / l];
@@ -138,7 +139,7 @@ export function lumiere() {
     const a = i * 2.399963;
     const d: V3 = [r * Math.cos(a), y, r * Math.sin(a)];
     const t = pente(-0.2, 0.9, y);
-    const c: V3 = y < 0 ? [0.45, 0.62, 0.42] : [0.5 + 0.36 * t, 0.52 + 0.36 * t, 0.55 + 0.37 * t];
+    const c: V3 = y < 0 ? [...sol] : [0.5 + 0.36 * t, 0.52 + 0.36 * t, 0.55 + 0.37 * t];
     if (y >= 0)
       for (const [nn, l, h, force] of sources) {
         const k = sca(d, nn);
@@ -188,7 +189,7 @@ export function tourner(L: Float32Array, a: number, R: Float32Array) {
   return R;
 }
 
-export type Modele = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number; haut: number };
+export type Modele = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number; haut: number; visage?: VisageJeu };
 
 /** Une figurine à dessiner : où, tournée comment, jambes (jA, jB en radians), écrasée, penchée, tête qui regarde. */
 export type Pose = {
@@ -206,10 +207,13 @@ export type Pose = {
   flash: number;
   /** Multiplie la couleur : une figurine pas encore gagnée se montre en ombre. */
   teinte?: readonly [number, number, number];
+  /** Ce que dit son visage, pour un modèle chargé avec un visage. */
+  humeur?: Humeur;
 };
 
 export type Rendu3D = {
-  charger: (adresse: string, signal?: AbortSignal) => Promise<Modele>;
+  /** `visage` : le visage qui bouge (src/components/figurines/visage-jeu.ts), pour un modèle de public/bande/visages. */
+  charger: (adresse: string, signal?: AbortSignal, visage?: Preparateur) => Promise<Modele>;
   effacer: (l: number, h: number, cam: { x: number; y: number; hx: number; hy: number }) => void;
   dessiner: (f: Pose) => void;
   perdue: () => boolean;
@@ -239,10 +243,13 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
   const R = new Float32Array(27);
   gl.uniform3f(U.teinte, 1, 1, 1);
 
-  async function charger(adresse: string, signal?: AbortSignal): Promise<Modele> {
+  async function charger(adresse: string, signal?: AbortSignal, preparer?: Preparateur): Promise<Modele> {
     const r = await fetch(adresse, { signal });
     if (!r.ok) throw new Error(`modèle ${r.status}`);
-    const m = await deballer(await r.arrayBuffer());
+    const lu = await deballer(await r.arrayBuffer());
+    const visage = (await preparer?.(lu)) ?? undefined;
+    signal?.throwIfAborted();
+    const m = visage?.maillage ?? lu;
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;
@@ -255,25 +262,28 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
     const vao = g.createVertexArray();
     g.bindVertexArray(vao);
     const tampon = (d: ArrayBufferView, cible: number = g.ARRAY_BUFFER) => {
-      g.bindBuffer(cible, g.createBuffer());
-      g.bufferData(cible, d, g.STATIC_DRAW);
+      const b = g.createBuffer();
+      g.bindBuffer(cible, b);
+      g.bufferData(cible, d, visage && cible === g.ARRAY_BUFFER ? g.DYNAMIC_DRAW : g.STATIC_DRAW);
+      return b;
     };
     const champ = (i: number, nb: number, type: number, norm: boolean, pas: number, debut: number) => {
       g.enableVertexAttribArray(i);
       g.vertexAttribPointer(i, nb, type, norm, pas, debut);
     };
-    tampon(m.points);
+    const points = tampon(m.points);
     champ(0, 3, g.SHORT, false, 8, 0);
-    tampon(m.reste);
+    const reste = tampon(m.reste);
     champ(1, 2, g.BYTE, true, 12, 0);
     champ(3, 4, g.BYTE, true, 12, 2);
     champ(4, 4, g.BYTE, true, 12, 6);
-    champ(5, 1, g.BYTE, true, 12, 10);
-    tampon(m.couleurs);
+    champ(5, 2, g.BYTE, true, 12, 10);
+    const couleurs = tampon(m.couleurs);
     champ(2, 4, g.UNSIGNED_BYTE, true, 4, 0);
     tampon(m.indices, g.ELEMENT_ARRAY_BUFFER);
     g.bindVertexArray(null);
-    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut };
+    visage?.brancher(g, [points, reste, couleurs]);
+    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut, visage };
   }
 
   function effacer(l: number, h: number, cam: { x: number; y: number; hx: number; hy: number }) {
@@ -292,6 +302,7 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
     const g = gl!;
     const m = f.modele;
     const r = f.proportions;
+    if (f.humeur) m.visage?.vivre(f.humeur);
     g.clear(g.DEPTH_BUFFER_BIT); // chaque figurine a sa propre profondeur : jamais l'une dans l'autre
     g.uniform1f(U.angle, f.angle);
     g.uniform1f(U.echelle, m.echelle);

@@ -19,7 +19,8 @@ export function Entree() {
   const bouton = <CreerSalon className="bouton large" echec={setErreur} />;
   return (
     <AccueilJeu
-      className="bl-accueil"
+      className="bp bl-accueil"
+      classeFeuille="bp"
       titre="La balance"
       phrase="Une cible cachée. Un seul indice."
       demo={<DemoBalance />}

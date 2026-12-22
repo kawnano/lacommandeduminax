@@ -157,9 +157,9 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-joueur{display:flex;align-items:center;gap:8px;min-width:0}
 .lu-joueur[data-cote=gauche]{grid-column:1;grid-row:1}
 .lu-joueur[data-cote=droite]{grid-column:3;grid-row:1;flex-direction:row-reverse;text-align:right}
-.lu-joueur>div{min-width:0}
+.lu-joueur>div{flex:1;min-width:0}
 .lu-nom{font-weight:800;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lu-jauge{height:8px;border-radius:4px;background:rgb(255 255 255/.18);overflow:hidden;margin-top:4px;width:min(26vw,170px)}
+.lu-jauge{height:8px;border-radius:4px;background:rgb(255 255 255/.18);overflow:hidden;margin-top:4px;width:min(100%,170px)}
 .lu-jauge i{display:block;height:100%;background:var(--lu-jaune);border-radius:4px;transition:width .1s linear}
 [data-cote=droite] .lu-jauge{margin-left:auto}[data-cote=droite] .lu-jauge i{margin-left:auto}
 .lu-jauge[data-pleine=true] i{animation:lu-pulse .5s infinite alternate}
@@ -192,7 +192,19 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
   .lu-touche{width:64px;height:64px;background:rgb(255 255 255/.14)}
   .lu-touche[data-t=saut]{width:72px;height:72px}
   .lu-touche[data-t=pouvoir]{width:56px;height:56px}
+  /* Couché, les trois boutons sur une ligne, sous le terrain : le but de droite reste visible. */
+  .lu-pave-droit{display:flex;align-items:end}
+  .lu-commandes{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
+/* Debout au doigt : une ligne dit que le terrain est plus grand une fois le téléphone tourné. */
+.lu-tourner{display:none}
+@media (orientation:portrait) and (max-width:47.99rem){
+  .lu-jeu[data-tactile=true] .lu-tourner{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:.875rem;color:var(--lu-doux)}
+  .lu-tourner i{flex:none;width:12px;height:20px;border:2px solid currentColor;border-radius:4px;animation:lu-tourner 3s ease-in-out infinite}
+}
+@keyframes lu-tourner{0%,25%{rotate:0deg}50%,85%{rotate:-90deg}100%{rotate:0deg}}
+/* Un écran avec son retour en haut à gauche : le titre se met à côté. */
+.lu-retour{display:flex;align-items:center;gap:12px}
 
 .lu-chargement{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--lu-nuit);font:400 1.375rem var(--lu-titre);color:var(--lu-jaune);text-align:center;padding:24px}
 .lu-chargement p{margin:0;font:500 1rem var(--police);color:var(--lu-blanc)}
@@ -210,7 +222,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 @media (prefers-reduced-motion:reduce){
   .lu-bouton,.lu-grille button,.lu-jauge i{transition:none}
   .lu-nouveau figure{animation:none}
-  .lu-pave-droit[data-pret=true] [data-t=pouvoir],.lu-jauge[data-pleine=true] i{animation:none}
+  .lu-pave-droit[data-pret=true] [data-t=pouvoir],.lu-jauge[data-pleine=true] i,.lu-tourner i{animation:none}
 }
 
 /* Téléphone couché : le titre et les boutons à gauche, le match à droite */
@@ -224,6 +236,9 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
   .lu-accueil .lu-moi{padding:8px 12px}
   .lu-accueil .lu-moi .lu-portrait{width:40px;height:40px}
   .lu-accueil .lu-principal{min-height:48px;padding-block:8px;font-size:1.0625rem}
+  /* Le choix de la figurine : sa fiche à gauche, toutes les figurines et le bouton à droite. */
+  .lu-choix .lu-bas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:end;max-width:none;gap:10px 16px}
+  .lu-choix .lu-bas>:first-child{grid-row:1/3}
   .lu-voile.lu-accueil{background:linear-gradient(90deg,rgb(11 16 48/.9) 0%,rgb(11 16 48/.55) 45%,rgb(11 16 48/0) 75%)}
 }
 
@@ -240,3 +255,11 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-bandeau{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:4;margin:0;padding:8px 14px;border-radius:999px;background:var(--lu-panneau);font-weight:700;white-space:nowrap}
 .lu-erreur-flottante{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;z-index:8;width:min(calc(100% - 32px),26rem);text-align:center;cursor:pointer}
 @media (min-width:900px) and (min-aspect-ratio:4/3){.lu-jeu .lu-titre-duel,.lu-score-fin{text-align:left}}
+
+/* Grand écran (la règle : grands-ecrans.css) : le titre et les boutons s'éloignent des bords. */
+@media (min-width:100rem) and (min-height:50rem){
+  .lu-accueil{padding:2.5rem 4rem 4rem;grid-template-columns:minmax(0,30rem) 1fr}
+  .lu-accueil h1{font-size:6rem}
+  .lu-accroche{font-size:1.3125rem}
+  .lu-panneau{padding-inline:4rem}
+}

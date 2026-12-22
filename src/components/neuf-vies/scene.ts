@@ -2,7 +2,8 @@
  * Les neuf vies : ce qu'on voit. La caméra, le Chat animé, les prises et leurs habitants, les voisins, la fumée et les poussières.
  * Les maisons viennent du chantier (./chantier.ts), la lumière de ./lumieres.ts, le dessin de src/components/jeux/ville3d/.
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 import { Maille } from "@/components/jeux/ville3d/briques";
 import { creerMoteur3D, placer, type Envoi, type Figurine, type Lampe, type Matrice, type Modele3D, type Objet, type Rond } from "@/components/jeux/ville3d/moteur";
 import * as V from "@/components/jeux/ville3d/ville";
@@ -19,8 +20,21 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const VOISINS = ["ours", "parrain", "nain", "gobelin"] as const;
 const HOTES = ["nain", "gobelin", "parrain", "ours"] as const;
 export type IdFigurine = "chat" | (typeof VOISINS)[number];
+
+/** Ce que le visage du Chat raconte : il souffre, il a peur quand il tombe, il s'éclate quand il file. */
+function humeur(c: Chat, salto: boolean): NomExpression {
+  if (c.porte) return "attendri";
+  if (c.sonne > 0) return "ko";
+  if (c.invul > 0) return "inquiet";
+  if (salto) return "rire";
+  if (!c.sol && !c.mur) return c.vy < -11 ? "peur" : c.vy > 0 ? "content" : "neutre";
+  if (c.mur && !c.sol) return "effort";
+  return "neutre";
+}
 /** Le Chat garde sa silhouette de figurine : à cette taille, une trop grosse tête cacherait ses pattes. */
 const CHAT = { ...PROPORTIONS.chat, tete: 1.22, corps: 1 };
+/** La traînée de l'élan s'efface en ce temps-là, en secondes. */
+const TRAINEE = 0.38;
 const DEBOUT = { angle: 0.6, jA: 0, jB: 0, ecrase: 0, penche: 0, regard: 0, z: 0.2 };
 
 /** La hauteur du record d'un ami : une guirlande tendue en travers. */
@@ -72,6 +86,9 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
   let marques: Marque[] = [];
   let anim = { ...DEBOUT };
   let secousse = 0;
+  /** La traînée de l'élan : là où il vient de passer. Le salto : ce qu'il reste à tourner. */
+  let trainee: { x: number; y: number; t: number; n: number }[] = [];
+  let salto = 0;
   let temps = 0;
   let VP: Matrice | null = null;
 
@@ -112,6 +129,8 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     chantier?.raser();
     chantier = new Chantier(p, m3.mailler);
     poussieres = [];
+    trainee = [];
+    salto = 0;
     marques = amis;
     cam.y = p.c.y + cam.demiH * cam.decale + 1;
     cam.x = 0;
@@ -145,6 +164,11 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     if (e.type === "pose") for (const p of pigeons.get(e.plat) ?? []) if (!p.vole) p.vole = 0.001 + Math.random() * 0.12;
     if (e.type === "store") souffler(8, e.x, e.y, { plat: true, v: 3, r: 0.14, c: [1, 0.85, 0.8], a: 0.6 });
     if (e.type === "craque") souffler(9, e.x, e.y - 0.2, { v: 1.5, g: -9, r: 0.08, c: [0.6, 0.54, 0.68], a: 1, dur: 1, d: 0.7 });
+    // L'élan : des étincelles qui passent du bleu à l'or, et un salto à partir du troisième cran.
+    if (e.type === "elan") {
+      souffler(3 + e.n * 2, e.x, e.y + 0.15, { v: 1.6 + e.n * 0.5, r: 0.1 + e.n * 0.012, c: couleurElan(e.n), a: 0, d: 0.35 + e.n * 0.05 });
+      if (e.n >= 3 && !calme) salto = 1;
+    }
     if (e.type === "sardine") souffler(9, e.x, e.y, { v: 3, r: 0.12, c: [0.65, 0.88, 1], a: 0, d: 0.4 });
     if (e.type === "vie") souffler(20, e.x, e.y, { v: 3.4, r: 0.17, c: [1, 0.85, 0.45], a: 0, d: 0.8 });
     if (e.type === "touche") {
@@ -158,6 +182,10 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     if (e.type === "depose") souffler(12, e.x, e.y + 0.4, { v: 2.4, r: 0.2, c: [1, 0.95, 0.75], a: 0, d: 0.7 });
   }
 
+  const couleurElan = (n: number) => {
+    const u = Math.max(0, Math.min(1, (n - 1) / (R.elanMax - 1)));
+    return [mix(0.35, 1, u), mix(0.6, 0.72, u), mix(1, 0.25, u)];
+  };
   function animer(dt: number, c: Chat) {
     const a = anim,
       k = (v: number) => 1 - Math.exp(-v * dt),
@@ -191,8 +219,8 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
       vite = 24;
     } else if (!c.sol) {
       angle = c.sens * 1.0;
-      const v = Math.max(-1, Math.min(1, c.vy / 14));
-      ecrase = v > 0 ? v * 0.17 : -v * 0.05;
+      const v = Math.max(-1, Math.min(1, c.vy / 17));
+      ecrase = v > 0 ? v * 0.24 : -v * 0.08;
       jA = v > 0 ? 0.95 : 0.45;
       jB = v > 0 ? -0.75 : -0.25;
       penche = -c.sens * vit * 0.12 * (v > 0 ? 1 : -0.4);
@@ -207,7 +235,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
       regard = 0;
       vite = 40;
     }
-    if (c.sol && c.reception < 0.3) ecrase -= (0.12 + 0.2 * c.choc) * Math.cos((c.reception / 0.3) * Math.PI * 0.5) * (1 - c.reception / 0.3);
+    if (c.sol && c.reception < 0.3) ecrase -= (0.15 + 0.28 * c.choc) * Math.cos((c.reception / 0.3) * Math.PI * 0.5) * (1 - c.reception / 0.3);
     // En montant, il passe devant les balcons, puis se pose dessus : rien ne le cache jamais.
     const zv = c.porte ? 1.2 : c.mur && !c.sol ? 0.95 : !c.sol && c.vy > -2 ? 1.3 : 0.25;
     a.z += (zv - a.z) * k(zv > a.z ? 26 : 13);
@@ -229,14 +257,22 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
       figurines: Figurine[] = [],
       ronds: Rond[] = [],
       lampes: Lampe[] = [];
-    const vise = Math.max((c.porte ? c.porte.y1 : c.y) + cam.demiH * cam.decale, partie.brume + cam.demiH * 0.62),
-      k = 1 - Math.exp(-(vise > cam.y ? 5 : 3.2) * dt);
+    // La vue le devance un peu quand il file vers le haut.
+    const vise = Math.max((c.porte ? c.porte.y1 : c.y) + cam.demiH * cam.decale + (fixe || c.porte ? 0 : Math.max(0, Math.min(1.6, (c.vy - 10) * 0.09))), partie.brume + cam.demiH * 0.62),
+      k = 1 - Math.exp(-(vise > cam.y ? 7.5 : 5) * dt);
     cam.y += (vise - cam.y) * (dt > 0 ? k : 0);
     cam.x += (c.x * 0.1 - cam.x) * (1 - Math.exp(-3 * dt));
     if (fixe) cam.y = vise;
     bati.avancer(cam, fixe);
     animer(dt, c);
     secousse = Math.max(0, secousse - dt);
+    salto = c.sol || c.mur || c.porte || c.sonne > 0 ? 0 : Math.max(0, salto - dt / 0.36);
+    if (dt > 0) {
+      trainee = trainee.filter((p) => (p.t += dt) < TRAINEE);
+      // Quatre points par image, pour un ruban sans trou même quand il file.
+      if (c.elan > 1 && !c.porte && !calme)
+        for (let i = 3; i >= 0; i--) trainee.push({ x: c.x - (c.vx * dt * i) / 4, y: c.y + 0.75 - (c.vy * dt * i) / 4, t: (dt * i) / 4, n: c.elan });
+    }
     const cy = cam.y,
       vu = (y: number, d = 0) => Math.abs(y - cy) < cam.demiH * 1.2 + 2 + d;
     const ajouterMaison = (m: Batie<Envoi>, coef = 1, sansOmbre = false) => {
@@ -252,7 +288,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     for (const p of P.plats) {
       if (!vu(p.y, 2)) continue;
       const dy = p.dy,
-        tremble = p.genre === "fragile" && p.tombe && p.tombe < 0.55 ? Math.sin(temps * 70) * 0.035 : 0;
+        tremble = p.genre === "fragile" && p.tombe && p.tombe < R.craque ? Math.sin(temps * 70) * 0.035 : 0;
       const dep: Objet = {
         maille: prise(p),
         M: placer(
@@ -376,6 +412,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
               ecrase: Math.sin(temps * 2.2) * 0.012,
               taille: 0.62,
               teinte: [1.05, 0.95, 0.85],
+              humeur: { nom: "content", t: temps * 1000 },
             });
         }
       }
@@ -402,6 +439,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
               penche: Math.sin(temps * 11) * 0.05 - lance * 0.25 * Math.sign(c.x - s.x || 1),
               taille: 0.56 * Math.min(1, 0.3 + b * 0.8),
               teinte: [1.1, 0.95, 0.8],
+              humeur: { nom: "crie", t: temps * 1000, qui: 1 },
             });
           }
         }
@@ -440,10 +478,11 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
         jA: anim.jA,
         jB: anim.jB,
         ecrase: anim.ecrase,
-        penche: anim.penche,
+        penche: anim.penche - (salto ? c.sens * TAU * (1 - salto) : 0),
         regard: anim.regard,
         taille: 0.68,
         teinte: ch,
+        humeur: { nom: humeur(c, salto > 0), t: temps * 1000 },
         flash: blink,
       });
     }
@@ -458,6 +497,11 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
       if (!calme) souffler(1, c.x - c.sens * 0.5, y, { v: 0.6, r: 0.1, c: [0.9, 0.95, 1], a: 0, d: 0.7 });
     }
 
+    for (const p of trainee) {
+      const f = 1 - p.t / TRAINEE,
+        fort = (p.n - 1) / (R.elanMax - 1);
+      ronds.push({ x: p.x, y: p.y, z: 0.1, r: 0.25 + 0.5 * f, c: couleurElan(p.n).map((v) => v * f * Math.min(1.5, dt * 30) * (0.2 + 0.24 * fort)), a: 0 });
+    }
     poussieres = poussieres.filter((p) => (p.t += dt) < p.d);
     for (const p of poussieres) {
       p.vy += p.g * dt;
@@ -491,7 +535,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     return [(((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w) * 0.5 + 0.5) * l, (0.5 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w) * 0.5) * h];
   }
   const charger = async (id: IdFigurine) => {
-    modeles[id] ??= await m3.charger(adresseCorps(id));
+    modeles[id] ??= await m3.charger(adresseVisage(id), preparerVisage(id, calme));
   };
   return { taille, nouvelle, rendre, evenement, projeter, charger, trous: () => chantier?.trous(cam) ?? 0, perdue: m3.perdue, logiciel: m3.logiciel, detruire: m3.detruire };
 }

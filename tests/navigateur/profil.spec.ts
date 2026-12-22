@@ -49,7 +49,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // La figurine entière en 3D. À Noël (les tests tournent à la vraie date), elle porte son bonnet : chat-noel.corps.
-  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
+  const modele = page.waitForResponse((r) => /\/bande\/visages\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
   await page.reload();
   await modele;
   await expect(page.getByRole("heading", { level: 1 })).toContainText(pseudo);
@@ -136,7 +136,7 @@ test("une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvri
   const demandes: string[] = [];
   let lacher = () => {};
   let porte = Promise.resolve();
-  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
+  await page.route(/\/bande\/visages\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
   await page.goto("/profil");
   await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
   porte = new Promise((f) => (lacher = f));
@@ -178,11 +178,11 @@ test("une porte à la fois : tenue, niveaux, exploits, souvenirs, et retour à l
   await niveaux.getByRole("button", { name: "Retour au profil" }).click();
 
   const exploits = await ouvrirPorte(page, "Exploits");
-  await expect(exploits.getByRole("listitem")).toHaveText([/Ballon d’or0 \/ 100 buts/, /Le grand patron0 \/ 10 contrats/, /Tout en haut0 \/ 15 étages/]);
+  await expect(exploits.getByRole("listitem")).toHaveText([/Ballon d'or0 \/ 100 buts/, /Le grand patron0 \/ 10 contrats/, /Tout en haut0 \/ 15 étages/]);
   await exploits.getByRole("button", { name: "Retour au profil" }).click();
 
   const souvenirs = await ouvrirPorte(page, "Souvenirs");
-  await souvenirs.getByRole("link", { name: "Créer une Tierlist" }).click();
+  await souvenirs.getByRole("link", { name: "Créer une tierlist" }).click();
   await expect(page).toHaveURL(/\/tierlist\/creer$/);
 });
 

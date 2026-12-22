@@ -1,6 +1,7 @@
 import type { LigneClassementDTO, PalmaresDTO, ResultatQuestionDTO, Valeur } from "@/lib/types";
 import { detailCandidat, nomCandidat, texteReponse } from "@/components/libelles";
 import { LigneCandidat, Pochette } from "@/components/jungles/Candidat";
+import { Jouet } from "@/components/site/Jouet";
 import { Icone } from "@/components/ui/Icone";
 import { Infobulle } from "@/components/ui/Infobulle";
 import { ParTheme } from "./ParTheme";
@@ -8,13 +9,16 @@ import { formatMoyenne, parTheme, pluriel, regrouperReponses, totauxUtiles } fro
 
 /** Le palmarès d'une édition, à lire sur téléphone. */
 export function Palmares({ palmares }: { palmares: PalmaresDTO }) {
-  const themes = parTheme(palmares);
+  // Les trophées d'abord : la page s'ouvre sur un gagnant, les thèmes sans vote (« Ton année ») ferment la marche.
+  const parOrdre = parTheme(palmares);
+  const aGagnant = (g: (typeof parOrdre)[number]) => g.resultats.some((r) => r.question.type === "categorie");
+  const themes = [...parOrdre.filter(aGagnant), ...parOrdre.filter((g) => !aGagnant(g))];
   const predictions = palmares.predictionsPrecedentes ?? [];
   // Les prédictions de l'an dernier ferment le dernier thème : pas de pastille de plus sur la piste.
   const groupes = themes.map((g, i) => ({
     theme: g.theme,
     contenu: (
-      <div className="pile gap-8">
+      <div className="resultats grid gap-8">
         {g.resultats.map((r) => (
           <Resultat key={r.question.id} r={r} />
         ))}
@@ -87,8 +91,8 @@ function Resultat({ r }: { r: ResultatQuestionDTO }) {
         r.question.type === "categorie" ? (
           <ol className="lignes">
             {r.totaux.map((t, i) => (
-              <li key={i} className="ligne">
-                <b className={`rang ${i === 0 ? "premier" : ""}`}>{i + 1}</b>
+              <li key={i} className="ligne" data-premier={i === 0 || undefined}>
+                {i === 0 ? <Coupe dire /> : <b className="rang">{i + 1}</b>}
                 <span>{t.libelle}</span>
               </li>
             ))}
@@ -160,12 +164,25 @@ function Gagnant({ ligne, egalites }: { ligne: LigneClassementDTO; egalites: Set
     <li className="gagnant">
       <Pochette candidat={ligne.candidat} nomEntier />
       <span className="grid min-w-0 gap-1">
-        <span className="petit fort">1er</span>
+        <span className="gagnant-rang">
+          <Coupe />
+          1er
+        </span>
         <b className="section">{nomCandidat(ligne.candidat)}</b>
         {detail && <span className="doux">{detail}</span>}
         <span className="petit doux">{points(ligne, egalites)}</span>
       </span>
     </li>
+  );
+}
+
+/** La coupe du premier, comme le trophée du menu. */
+function Coupe({ dire }: { dire?: boolean }) {
+  return (
+    <span className="coupe">
+      <Jouet nom="trophee" />
+      {dire && <span className="cache">1er</span>}
+    </span>
   );
 }
 

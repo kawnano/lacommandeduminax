@@ -52,6 +52,15 @@ describe.skipIf(!avecBase)("comptes (base réelle)", async () => {
     expect(!r.ok && r.erreur).toBe("IDENTIFIANT_PRIS");
   });
 
+  it("dit pendant la saisie qu'un pseudo est pris ; au-delà de 60 questions, ne répond plus", async () => {
+    const ip = nouvelleIp();
+    await inscrit("saisi");
+    expect(await c.pseudoLibre(pseudo("SAISI"), ip)).toBe(false);
+    expect(await c.pseudoLibre(pseudo("libre"), ip)).toBe(true);
+    for (let i = 0; i < 60; i++) await c.pseudoLibre(pseudo("libre"), ip);
+    expect(await c.pseudoLibre(pseudo("SAISI"), ip)).toBe(true);
+  });
+
   it("refuse le champ piège et plus de 15 inscriptions par heure depuis une même adresse", async () => {
     const piege = await c.inscrireAvecMotDePasse({ pseudo: pseudo("robot"), motDePasse: MDP, piege: "x" }, nouvelleIp());
     expect(piege.ok).toBe(false);

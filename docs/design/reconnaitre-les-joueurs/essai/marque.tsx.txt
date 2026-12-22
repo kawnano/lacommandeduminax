@@ -1,0 +1,48 @@
+/**
+ * Qui est qui, dans tous les jeux à plusieurs (docs/design/reconnaitre-les-joueurs/) : chaque joueur a une couleur le temps du salon,
+ * derrière sa tête, et une étiquette de cette couleur. Son pseudo quand la place le permet, trois lettres sinon.
+ */
+export const COULEURS_JOUEURS = ["#4aa3ff", "#ff9a2e", "#ff8ac6", "#35c46a", "#ffd935", "#a386ff", "#2fd0cc", "#ff6652", "#b9e23c", "#c4895a", "#b4dcff", "#e9e2d6"] as const;
+
+type J = { id: string; nom: string; figurine?: string };
+const lettres = (nom: string) => nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/** Trois lettres par joueur, jamais deux fois les mêmes : les trois premières, sinon les deux premières et une autre plus loin, sinon un chiffre. */
+export function sigles(joueurs: J[]): Map<string, string> {
+  const pris = new Set<string>();
+  const r = new Map<string, string>();
+  for (const j of joueurs) {
+    const l = lettres(j.nom) || "J";
+    const essais = [l.slice(0, 3), ...[...l.slice(3)].map((c) => l.slice(0, 2) + c), ...Array.from({ length: 12 }, (_, i) => l.slice(0, 2) + (i + 2))];
+    const s = essais.find((x) => !pris.has(x)) ?? l.slice(0, 3);
+    pris.add(s);
+    r.set(j.id, s);
+  }
+  return r;
+}
+/** Les teintes trop proches de la figurine elle-même : le gobelin ne se met pas sur du vert. */
+const EVITER: Record<string, number[]> = { gobelin: [3, 8], durag: [0, 10], ours: [9], fee: [5], chat: [], base: [11], coureur: [7] };
+/** La première couleur libre dans l'ordre d'arrivée, en évitant celle de la figurine. */
+export function couleurs(joueurs: J[]): Map<string, string> {
+  const r = new Map<string, string>();
+  const libres = COULEURS_JOUEURS.map((_, i) => i);
+  for (const j of joueurs) {
+    const k = libres.find((i) => !EVITER[j.figurine ?? ""]?.includes(i)) ?? libres[0] ?? 0;
+    if (libres.includes(k)) libres.splice(libres.indexOf(k), 1);
+    r.set(j.id, COULEURS_JOUEURS[k]);
+  }
+  return r;
+}
+export function marque(joueurs: J[], id: string | undefined, moi?: string) {
+  return { couleur: couleurs(joueurs).get(id ?? "") ?? COULEURS_JOUEURS[0], sigle: id === moi && moi ? "TOI" : (sigles(joueurs).get(id ?? "") ?? "") };
+}
+export const teinte = (joueurs: J[], id: string | undefined) => ({ "--jq": marque(joueurs, id).couleur }) as React.CSSProperties;
+/** L'étiquette de trois lettres, au pied d'une tête. */
+export function Sigle({ joueurs, id, moi, plus }: { joueurs: J[]; id: string | undefined; moi?: string; plus?: string }) {
+  return (
+    <i className="jq" style={teinte(joueurs, id)} aria-hidden="true">
+      {marque(joueurs, id, moi).sigle}
+      {plus && <em>{plus}</em>}
+    </i>
+  );
+}

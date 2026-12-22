@@ -33,10 +33,10 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
 .at-etape h2{margin:0;font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre)}
 .at-etape span{color:var(--texte-doux);font-size:var(--t-petit)}
 .at-points{display:flex;flex-wrap:wrap;margin:calc(var(--e3) * -1) 0 0 -10px}
-.at-points button{position:relative;width:30px;height:var(--cible)}
-.at-points button::after{content:"";position:absolute;left:10px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--texte) 22%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
-.at-points button[aria-current=step]{width:42px}
-.at-points button[aria-current=step]::after{width:22px;border-radius:5px;background:var(--texte)}
+.at-points button{position:relative;flex:1 0 30px;max-width:44px;height:var(--cible)}
+.at-points button::after{content:"";position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--texte) 22%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
+.at-points button[aria-current=step]{flex-basis:42px}
+.at-points button[aria-current=step]::after{left:calc(50% - 11px);width:22px;border-radius:5px;background:var(--texte)}
 .at-rangee{display:grid;gap:var(--e2)}
 .at-rangee h3{margin:0;font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .at-choix{display:flex;gap:var(--e2);overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px;scroll-snap-type:x proximity}
@@ -66,3 +66,10 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
   .at-actions{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.at-scene.saute canvas{animation:none}.at-points button::after{transition:none}}
+
+/* Grand écran (la règle : grands-ecrans.css) : la vitrine plus haute, les choix plus larges. */
+@media (min-width:100rem) and (min-height:50rem){
+  .page:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *)){max-width:92rem}
+  .at-scene{height:min(44rem,68svh);max-width:36rem}
+  .at-segments .at-tuile canvas{width:7rem;height:7rem}.at-segments .at-tuile.corps canvas{height:10rem}
+}
