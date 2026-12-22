@@ -4,7 +4,7 @@ import { nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 /**
  * La file (docs/design/la-file/README.md) : un salon en direct entre deux appareils, sans compte.
  * Créer depuis Jeux, rejoindre par le lien, régler, écrire une carte, lancer, voir son ticket, répondre (mot, œuvre),
- * se ranger, l'appel du comptoir, puis la fin. Jouer se fait sans jamais défiler (le PO, 17/12).
+ * se ranger, l'appel, puis la fin. Sans carte graphique, la partie se joue à plat ; le grand huit en 3D a son essai à la fin. Jouer se fait sans jamais défiler (le PO, 17/12).
  */
 
 async function sansDefiler(page: Page, etape: string) {
@@ -50,7 +50,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
   await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Manches" }).getByRole("radio", { name: "3", exact: true }).click();
-  await hote.getByRole("radiogroup", { name: "Patience" }).getByRole("radio", { name: "1", exact: true }).click();
+  await hote.getByRole("radiogroup", { name: "Boulons" }).getByRole("radio", { name: "1", exact: true }).click();
   await hote.getByRole("radiogroup", { name: "Tickets" }).getByRole("radio", { name: "1 à 10", exact: true }).click();
   await sansDefiler(hote, "réglages");
   await invite.getByRole("button", { name: "Réglages de la partie" }).click();
@@ -101,20 +101,19 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
     await expect(p.getByRole("list", { name: /La file/ }).getByText("Le Roi lion")).toBeVisible();
     await sansDefiler(p, "ranger");
   }
-  const premier = await hote.locator(".lf-rang").first().getAttribute("data-moi");
-  // L'hôte se met à sa place : devant si son ticket est le plus petit.
-  const hoteDevant = premier === "";
-  if (tHote < tInvite && !hoteDevant) await hote.getByRole("button", { name: "Avancer dans la file" }).click();
-  if (tHote > tInvite && hoteDevant) await hote.getByRole("button", { name: "Reculer dans la file" }).click();
-  await expect(invite.locator(".lf-rang").nth(tHote < tInvite ? 1 : 0)).toHaveAttribute("data-moi", "");
-  await invite.getByRole("button", { name: "Je suis bien placé" }).click();
+  // Le plus grand est en haut, le plus petit en bas : l'hôte se met à sa place.
+  const hoteEnBas = (await hote.locator(".lf-rang").last().getAttribute("data-moi")) === "";
+  if (tHote < tInvite && !hoteEnBas) await hote.getByRole("button", { name: "Descendre, vers 1" }).click();
+  if (tHote > tInvite && hoteEnBas) await hote.getByRole("button", { name: "Monter, vers 10" }).click();
+  await expect(invite.locator(".lf-rang").nth(tHote < tInvite ? 0 : 1)).toHaveAttribute("data-moi", "");
+  await invite.getByRole("button", { name: "Bien placé" }).click();
   await expect(hote.getByRole("img", { name: "Bien placé" })).toBeVisible();
-  await hote.getByRole("button", { name: "Je suis bien placé" }).click();
-  await expect(hote.getByRole("button", { name: "Je bouge encore" }).or(hote.locator(".lf-ticket-rang"))).not.toHaveCount(0);
+  await hote.getByRole("button", { name: "Bien placé" }).click();
+  await expect(hote.getByRole("button", { name: "Je rebouge" }).or(hote.locator(".lf-ticket-rang"))).not.toHaveCount(0);
 
-  // L'appel : les tickets se retournent un par un ; file rangée = service parfait, la manche suivante pour l'hôte.
+  // L'appel : les tickets se retournent un par un ; file rangée = tour parfait, la manche suivante pour l'hôte.
   for (const p of [hote, invite]) {
-    await expect(p.locator(".lf-tampon")).toHaveText("Service parfait", { timeout: 10_000 });
+    await expect(p.locator(".lf-tampon")).toHaveText("Tour parfait", { timeout: 10_000 });
     await expect(p.locator(".lf-ticket-rang[data-retourne]")).toHaveCount(2);
     await sansDefiler(p, "appel");
   }
@@ -133,7 +132,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   }
 
   // La fin : un tampon, les chiffres de l'équipe, une pastille par manche ; l'hôte revient au salon.
-  await expect(hote.locator(".lf-fin-salon .j-tampon")).toHaveText(/Comptoir fermé|Service terminé/);
+  await expect(hote.locator(".lf-fin-salon .j-tampon")).toHaveText(/Manège fermé|Terminus/);
   await expect(invite.locator(".j-tampon")).toBeVisible();
   await expect(invite.locator(".lf-pastilles li").first()).toHaveAttribute("aria-label", "Manche 1 : parfaite");
   await sansDefiler(invite, "fin");
@@ -153,4 +152,34 @@ test("un code de La file mène à son salon, depuis le champ de Jeux", async ({ 
   await expect(page).toHaveURL(new RegExp(`/jouer/${code}$`));
   await expect(page.getByPlaceholder("Ton pseudo")).toBeVisible();
   await expect(page).toHaveTitle(/La file/);
+});
+
+test("le grand huit s'affiche, et on range son wagon avec les flèches", async ({ browser, page }) => {
+  // La 3D est dessinée par le processeur sur les machines sans carte graphique (« ?file3d » la force).
+  test.setTimeout(90_000);
+  const erreurs: string[] = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto("/jouer/file");
+  await page.getByRole("button", { name: "Créer un salon" }).click();
+  await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  const lien = new URL(page.url()).pathname;
+  await page.goto(`${lien}?file3d`);
+  await entrer(page, "Hôte");
+  const invite = (await nouvelAppareil(browser)).page;
+  await invite.goto(lien);
+  await entrer(invite, "Invité", "gobelin");
+  await page.getByRole("button", { name: "Lancer la partie" }).click();
+  await expect(page.locator(".lf[data-relief] canvas.lf-toile")).toBeVisible({ timeout: 30_000 });
+  await sansDefiler(page, "écrire, en 3D");
+  await page.getByRole("button", { name: "Ne plus attendre" }).click();
+  const liste = page.getByRole("list", { name: /La file/ });
+  await expect(liste.getByRole("listitem")).toHaveCount(2);
+  const enHaut = async () => (await page.locator(".lf-rang").first().getAttribute("data-moi")) === "";
+  const avant = await enHaut();
+  await page.getByRole("button", { name: avant ? "Descendre, vers 1" : "Monter, vers 100" }).click();
+  await expect.poll(enHaut).toBe(!avant);
+  await page.keyboard.press(avant ? "ArrowUp" : "ArrowDown");
+  await expect.poll(enHaut).toBe(avant);
+  await sansDefiler(page, "ranger, en 3D");
+  expect(erreurs).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import type { CarteFile, Paquet } from "@/lib/file";
 
 /**
- * Les cartes de La file, par paquet. Chaque carte : la question, ce que veut dire le ticket 1 (le premier au comptoir),
+ * Les cartes de La file, par paquet. Chaque carte : la question, ce que veut dire le ticket 1 (tout en bas),
  * ce que veut dire le plus grand ticket. Textes courts, sans nom réel. `oeuvre` : on y répond plutôt par une affiche.
  */
 const c = (paquet: Paquet, question: string, bas: string, haut: string, oeuvre = false): CarteFile =>

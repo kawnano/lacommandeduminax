@@ -6,7 +6,7 @@ import { jouerEffet, type Effet } from "@/components/son/effets";
 
 /**
  * Ce que le salon de La file fait entendre quand la vue du serveur change : quelqu'un arrive, une carte est tirée,
- * une réponse validée, la file s'ouvre, le comptoir appelle, la fin.
+ * une réponse validée, le train est à quai, l'appel, la fin.
  */
 export function effetDeLaFile(avant: VueFile | null, apres: VueFile): Effet | null {
   if (!avant) return null;

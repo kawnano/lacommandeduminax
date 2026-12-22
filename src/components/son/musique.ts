@@ -12,7 +12,7 @@
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage" | "noel" | "lucarne" | "neuf-vies";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage" | "noel" | "lucarne" | "neuf-vies" | "poids-lourd";
 
 type Mesure = {
   accord: number[];
@@ -20,6 +20,8 @@ type Mesure = {
   basse: number[];
   /** Une mélodie écrite, une note par croche ; 0 = la note d'avant continue. */
   chant?: number[];
+  /** Un riff de guitare écrit, une note par croche ; 0 = silence. Il se tait quatre mesures sur seize. */
+  riff?: number[];
   /** Des notes de célesta écrites, une par croche ; 0 = silence. */
   perles?: number[];
 };
@@ -362,6 +364,35 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     feutre: 5000,
     vinyle: 0,
   },
+  // Le poids lourd : rock de gala de catch, la guitare qui tremble, la basse qui court, les cuivres qui répondent et le tambour des tribunes.
+  // Celle de la maquette, voulue par le PO sur le site (22/12), un peu plus bas.
+  "poids-lourd": {
+    tempo: 146,
+    swing: 0.05,
+    mesures: [
+      { accord: [55, 59, 64], basse: [40, 40, 47, 40, 43, 40, 47, 45], riff: [64, 0, 67, 64, 0, 71, 69, 67] }, // Mim
+      { accord: [55, 59, 64], basse: [40, 40, 47, 40, 43, 40, 47, 45], riff: [64, 0, 67, 64, 0, 62, 64, 0] }, // Mim
+      { accord: [55, 59, 62], basse: [43, 43, 50, 43, 47, 43, 50, 47], riff: [67, 0, 71, 67, 0, 74, 71, 69] }, // Sol
+      { accord: [57, 61, 64], basse: [45, 45, 52, 45, 49, 45, 52, 49], riff: [69, 0, 73, 69, 0, 71, 69, 67] }, // La
+      { accord: [55, 59, 64], basse: [40, 40, 47, 40, 43, 40, 47, 45], riff: [64, 0, 67, 64, 0, 71, 69, 67] }, // Mim
+      { accord: [55, 60, 64], basse: [48, 48, 43, 48, 52, 48, 43, 47], riff: [72, 0, 71, 67, 0, 64, 67, 0] }, // Do
+      { accord: [54, 57, 59, 63], basse: [47, 47, 42, 47, 51, 47, 42, 45], riff: [71, 0, 69, 66, 0, 63, 66, 69] }, // Si7
+      { accord: [54, 57, 59, 63], basse: [47, 0, 47, 0, 47, 46, 43, 42], riff: [71, 71, 0, 71, 71, 0, 75, 0] }, // Si7, l'appel
+    ],
+    clavier: "cuivre",
+    relances: [[3, 0.7], [6, 0.35]],
+    melodie: 0,
+    basse: "slap",
+    grosseCaisse: [0, 3, 4],
+    caisseClaire: [2, 6],
+    claps: [2, 6],
+    tambour: [0, 5],
+    charleston: "croches",
+    cloche: false,
+    niveau: 0.6,
+    feutre: 3400,
+    vinyle: 0.08,
+  },
 };
 
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -638,6 +669,37 @@ function clarinette(l: Lecture, midi: number, t: number, tenue: number) {
   }
 }
 
+/** Guitare de surf : une corde pincée, très filtrée, avec le tremblement de l'ampli. */
+function guitare(l: Lecture, midi: number, t: number, force: number, tenue: number) {
+  const c = l.mix.context as AudioContext;
+  const o = c.createOscillator();
+  const filtre = c.createBiquadFilter();
+  const g = c.createGain();
+  const tremblement = c.createGain();
+  const lfo = c.createOscillator();
+  const ampleur = c.createGain();
+  o.type = "sawtooth";
+  o.frequency.value = hz(midi);
+  l.ondulation.connect(o.detune);
+  filtre.type = "lowpass";
+  filtre.Q.value = 2;
+  filtre.frequency.setValueAtTime(2600, t);
+  filtre.frequency.exponentialRampToValueAtTime(700, t + tenue);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.085 * force, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + tenue);
+  lfo.frequency.value = 9;
+  ampleur.gain.value = 0.35;
+  tremblement.gain.value = 0.65;
+  lfo.connect(ampleur).connect(tremblement.gain);
+  o.connect(filtre).connect(g).connect(tremblement).connect(l.mix);
+  for (const x of [o, lfo]) {
+    x.start(t);
+    x.stop(t + tenue + 0.05);
+  }
+  o.addEventListener("ended", () => l.ondulation.disconnect(o.detune));
+}
+
 /** Un claquement de doigts : un éclat sec et un petit choc de bois. */
 function doigts(l: Lecture, t: number) {
   frotte(l, t, 0.13, 0.05, "bandpass", 2300);
@@ -708,6 +770,8 @@ function jouerCroche(l: Lecture, t: number) {
   }
   const perle = m.perles?.[croche];
   if (perle) celesta(l, perle, t, 1);
+  const corde = m.riff?.[croche];
+  if (corde && l.mesure % 16 >= 4) guitare(l, corde, t, croche === 0 ? 1 : 0.8, noire * 0.75);
 
   // Basse : une note par temps, ou par croche.
   const parCroche = m.basse.length === 8;

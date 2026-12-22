@@ -1,4 +1,5 @@
 import "@/styles/balance.css";
+import "@/styles/poste.css";
 import "@/styles/file.css";
 import "@/styles/nain.css";
 import "@/styles/etage.css";

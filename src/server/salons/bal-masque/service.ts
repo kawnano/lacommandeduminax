@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { estCode, LONGUEUR_PSEUDO } from "@/lib/balance";
-import { ENCORE, IDS } from "@/lib/bal-masque/regles";
+import { ENCORE, IDS, THEMES } from "@/lib/bal-masque/regles";
 import { MAX_BAL, MIN_BAL, TEMPS, type GesteBal } from "@/lib/bal-masque/salon";
 import { estFigurine } from "@/lib/figurines";
 import type { Resultat } from "@/lib/types";
@@ -23,14 +23,15 @@ const texte = (max: number) =>
 const perso = z.enum(IDS);
 const taille = z.number().int().min(MIN_BAL).max(MAX_BAL);
 const sans = z.enum(["proche", "parfois", "rien"]);
+const theme = z.enum(THEMES);
 const temps = z.union([z.literal(TEMPS[0]), z.literal(TEMPS[1]), z.literal(TEMPS[2])]);
 
-const schemaOuverture = z.object({ seul: z.object({ perso, taille, sans }).optional() });
+const schemaOuverture = z.object({ seul: z.object({ perso, theme: theme.default("melange"), taille, sans }).optional() });
 const schemaGeste = z.discriminatedUnion("type", [
   z.object({ type: z.literal("rejoindre"), pseudo: texte(LONGUEUR_PSEUDO).optional(), figurine: z.string().max(20).refine(estFigurine).optional(), perso: perso.optional() }),
   z.object({ type: z.literal("quitter") }),
   z.object({ type: z.literal("perso"), perso }),
-  z.object({ type: z.literal("regler"), reglages: z.object({ taille, sans, temps }).partial() }),
+  z.object({ type: z.literal("regler"), reglages: z.object({ theme, taille, sans, temps }).partial() }),
   z.object({ type: z.literal("lancer") }),
   z.object({ type: z.literal("pret") }),
   z.object({ type: z.literal("dire"), mot: texte(40) }),
@@ -57,7 +58,7 @@ export async function ouvrir(brut: unknown, adresse: string): Promise<Resultat<{
     if (!seul) return { code: moteur.creerSalon() };
     const compte = await identiteDuCompte();
     const jeton = await jetonAppareilOuNouveau();
-    const code = moteur.creerSalon({ seul: true, reglages: { taille: seul.taille, sans: seul.sans } });
+    const code = moteur.creerSalon({ seul: true, reglages: { theme: seul.theme, taille: seul.taille, sans: seul.sans } });
     moteur.rejoindre(code, jeton, compte ?? { nom: "Toi", figurine: seul.perso, compteId: null, admin: false }, seul.perso);
     moteur.lancer(code, jeton);
     return { code };

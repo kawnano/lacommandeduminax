@@ -4,14 +4,16 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
-import { IDS, type IdBal, type MotIntrus } from "@/lib/bal-masque/regles";
+import { IDS, type IdBal, type MotIntrus, type Theme } from "@/lib/bal-masque/regles";
 import { SURNOMS } from "@/lib/bande";
+import { teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import { demarrerMoteur, type MoteurBal } from "./moteur";
 
-/** Le portrait d'une figurine, comme partout sur le site. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
-export function Tete({ id, nom, toi }: { id: IdBal; nom?: string; toi?: boolean }) {
-  return <img className="bm-tete" data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
+/** Le portrait d'une figurine, comme partout sur le site ; `couleur` : celle du joueur, à distance. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
+export function Tete({ id, nom, toi, couleur }: { id: IdBal; nom?: string; toi?: boolean; couleur?: number | null }) {
+  const marque = typeof couleur === "number";
+  return <img className={`bm-tete${marque ? " mq-portrait" : ""}`} style={marque ? teinte(couleur) : undefined} data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
 }
 
 const suivreToucher = (rappel: () => void) => {
@@ -28,6 +30,7 @@ export function useScene() {
   const racine = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const bulle = useRef<HTMLDivElement>(null);
+  const noms = useRef<HTMLDivElement>(null);
   const moteur = useRef<MoteurBal | null>(null);
   const toucherRef = useRef<((id: IdBal) => void) | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
@@ -39,6 +42,7 @@ export function useScene() {
       toile: toile.current!,
       racine: racine.current!,
       bulle: bulle.current!,
+      noms: noms.current!,
       surPret: () => setEtat("pret"),
       surEchec: () => setEtat("echec"),
       surLegende: setLegende,
@@ -70,6 +74,7 @@ export function useScene() {
         }}
       />
       <div className="bm-voile" />
+      <div ref={noms} className="bm-noms" aria-hidden="true" />
       <div ref={bulle} className="bm-bulle" data-vide="" aria-live="polite" />
     </>
   );
@@ -108,9 +113,9 @@ export function Grille({ choisie, choisir, prises = [] }: { choisie: IdBal; choi
 }
 
 /** Une ligne de réglage : son nom, puis quelques valeurs. */
-export function Segments<T extends string | number>({ titre, valeurs, choisi, choisir, large }: { titre: string; valeurs: readonly (readonly [T, string])[]; choisi: T; choisir: (v: T) => void; large?: boolean }) {
+export function Segments<T extends string | number>({ titre, valeurs, choisi, choisir, large, grille }: { titre: string; valeurs: readonly (readonly [T, string])[]; choisi: T; choisir: (v: T) => void; large?: boolean; /** Sur deux lignes au téléphone. */ grille?: boolean }) {
   return (
-    <div className="bm-ligne" data-large={large || undefined}>
+    <div className="bm-ligne" data-large={large || grille || undefined} data-grille={grille || undefined}>
       <span>{titre}</span>
       <div className="bm-seg" role="radiogroup" aria-label={titre}>
         {valeurs.map(([v, texte]) => (
@@ -122,6 +127,14 @@ export function Segments<T extends string | number>({ titre, valeurs, choisi, ch
     </div>
   );
 }
+export const NOMS_THEMES: readonly (readonly [Theme, string])[] = [
+  ["melange", "Mélange"],
+  ["personnages", "Personnages"],
+  ["films", "Films"],
+  ["series", "Séries"],
+  ["musique", "Musique"],
+  ["mots", "Mots"],
+];
 export const MOTS_INTRUS: readonly (readonly [MotIntrus, string])[] = [
   ["proche", "Proche"],
   ["parfois", "Parfois rien"],
@@ -129,7 +142,15 @@ export const MOTS_INTRUS: readonly (readonly [MotIntrus, string])[] = [
 ];
 
 /** Le contenu de « Comment jouer ». */
-export const CommentJouer = () => <FicheJeu fiche={FICHES.bal} />;
+export const CommentJouer = () => (
+  <>
+    <FicheJeu fiche={FICHES.bal} />
+    {/* La phrase de TMDB est imposée par ses conditions. */}
+    <p className="bm-sources">
+      Images : AniList, TMDB, Deezer. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </p>
+  </>
+);
 
 /** L'écran de chargement, et ce qu'on dit si la 3D ne marche pas. */
 export function Chargement({ etat }: { etat: Scene["etat"] }) {

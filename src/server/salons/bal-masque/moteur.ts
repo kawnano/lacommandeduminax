@@ -1,7 +1,8 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { creer, demasquer, depouiller, dire as direIndice, idee, IDS, estDuBal, MAX_TOURS, melanger, refus, remarque, tourSuivant, voteOrdinateur, TOURS, type Bal, type Depouillement, type IdBal, type Remarque, type Voix } from "@/lib/bal-masque/regles";
+import { carteDe, creer, demasquer, depouiller, dire as direIndice, idee, IDS, estDuBal, GENRES, MAX_TOURS, melanger, refus, remarque, tourSuivant, voteOrdinateur, TOURS, type Bal, type Depouillement, type IdBal, type Remarque, type Voix } from "@/lib/bal-masque/regles";
 import { DUREES, MAX_BAL, MIN_BAL, REGLAGES_BAL, type PartieBalVue, type PhaseBal, type ReglagesBal, type VueBal } from "@/lib/bal-masque/salon";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
@@ -26,7 +27,7 @@ export class ErreurBal extends Error {
   }
 }
 
-type Joueur = Identite & { id: string; jeton: string; perso: IdBal; connexions: number; enLigne: boolean; victoires: number };
+type Joueur = Identite & { id: string; jeton: string; perso: IdBal; couleur: number; connexions: number; enLigne: boolean; victoires: number };
 
 type Partie = {
   bal: Bal;
@@ -152,16 +153,19 @@ function ordinateur(s: Salon, p: Partie, id: IdBal): boolean {
 function vuePartie(s: Salon, p: Partie, pour: Joueur): PartieBalVue {
   const { bal } = p;
   const moi = figurineDe(p, pour.id);
+  const mot = moi && bal.gens.find((g) => g.id === moi)!.mot;
   const intrus = bal.gens.find((g) => g.role === "intrus")!;
   const cible = s.phase === "masque" || s.phase === "fin" ? p.issue?.cible : null;
   return {
     numero: s.numero,
     gens: bal.gens.map((g) => {
       const joueur = p.joueurs.get(g.id) ?? null;
+      const j = joueur ? s.joueurs.get(joueur) : undefined;
       return {
         id: g.id,
         joueur,
-        nom: (joueur && s.joueurs.get(joueur)?.nom) || null,
+        nom: j?.nom || null,
+        couleur: s.seul ? null : (j?.couleur ?? null),
         indices: g.indices,
         pret: s.phase === "carton" ? p.prets.has(g.id) || ordinateur(s, p, g.id) : s.phase === "vote" && !!p.votes[g.id],
       };
@@ -170,14 +174,16 @@ function vuePartie(s: Salon, p: Partie, pour: Joueur): PartieBalVue {
     parle: s.phase === "indices" ? bal.passage[p.rang] : null,
     dit: p.dit,
     moi,
-    mot: moi && bal.gens.find((g) => g.id === moi)!.mot,
+    mot,
+    genre: bal.paire.genre,
+    carte: carteDe(bal, mot),
     vote: (moi && p.votes[moi]) || null,
     finLe: p.finLe,
     raison: p.raison,
     remarque: s.phase === "vote" ? p.remarque : null,
     votes: s.phase === "votes" || s.phase === "sauve" ? p.comptes : null,
     revele: cible ? { id: cible, role: cible === intrus.id ? "intrus" : "invite" } : null,
-    fin: s.phase === "fin" && bal.fin ? { gagne: bal.fin.gagne, intrus: intrus.id, mot: bal.mot, motIntrus: bal.motIntrus } : null,
+    fin: s.phase === "fin" && bal.fin ? { gagne: bal.fin.gagne, intrus: intrus.id, mot: bal.mot, carte: carteDe(bal, bal.mot), motIntrus: bal.motIntrus, carteIntrus: carteDe(bal, bal.motIntrus) } : null,
   };
 }
 
@@ -188,7 +194,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueBal {
     seul: s.seul,
     phase: s.phase,
     reglages: s.reglages,
-    joueurs: [...s.joueurs.values()].map((j) => ({ id: j.id, nom: j.nom, figurine: j.figurine, perso: j.perso, enLigne: j.enLigne, hote: j.id === s.hoteId, victoires: j.victoires })),
+    joueurs: [...s.joueurs.values()].map((j) => ({ id: j.id, nom: j.nom, figurine: j.figurine, perso: j.perso, couleur: j.couleur, enLigne: j.enLigne, hote: j.id === s.hoteId, victoires: j.victoires })),
     partie: s.partie && vuePartie(s, s.partie, pour),
     maintenant,
   };
@@ -250,7 +256,7 @@ export function joueurPresent(code: string, jeton: string): boolean {
 
 const prises = (s: Salon, sauf?: Joueur) => [...s.joueurs.values()].filter((j) => j !== sauf).map((j) => j.perso);
 
-/** Rejoindre (ou revenir) : le même appareil retrouve sa place. Chacun sa figurine : on reconnaît chaque joueur à son masque. */
+/** Rejoindre (ou revenir) : le même appareil retrouve sa place. Chacun sa figurine : un masque chacun, à la couleur du joueur. */
 export function rejoindre(code: string, jeton: string, identite: Identite, perso?: IdBal): string {
   const s = salonDe(code);
   for (const j of s.joueurs.values())
@@ -265,7 +271,9 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
   const libres = IDS.filter((f) => !p.includes(f));
   const voulu = [perso, identite.figurine].find((f): f is IdBal => estDuBal(f) && !p.includes(f));
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, perso: voulu ?? libres[randomInt(libres.length)], connexions: 0, enLigne: true, victoires: 0 });
+  const figurine = voulu ?? libres[randomInt(libres.length)];
+  const couleur = couleurLibre([...s.joueurs.values()].map((j) => j.couleur), figurine);
+  s.joueurs.set(id, { ...identite, id, jeton, perso: figurine, couleur, connexions: 0, enLigne: true, victoires: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;
@@ -376,6 +384,21 @@ function laisser(s: Salon, p: Partie, ms: number, suite: () => void) {
   plusTard(s, Math.max(0, p.finLe - Date.now()) + MARGE_MS, suite);
 }
 
+/** Une paire du thème, jamais sortie dans ce salon tant qu'il en reste ; le mélange tire d'abord au sort ce qu'on aura (film, série…). */
+function tirerPaire(s: Salon): number {
+  const voulus = GENRES[s.reglages.theme];
+  const genre = voulus[randomInt(voulus.length)];
+  const toutes = LEXIQUE.paires.flatMap((p, i) => (p.genre === genre ? [i] : []));
+  let neuves = toutes.filter((i) => !s.sorties.includes(i));
+  if (!neuves.length) {
+    s.sorties = s.sorties.filter((i) => !toutes.includes(i));
+    neuves = toutes;
+  }
+  const paire = neuves[randomInt(neuves.length)];
+  s.sorties.push(paire);
+  return paire;
+}
+
 /** Lance la partie (ou la suivante) : les joueurs en ligne, et l'ordinateur pour compléter. */
 export function lancer(code: string, jeton: string) {
   const s = salonDe(code);
@@ -386,10 +409,7 @@ export function lancer(code: string, jeton: string) {
   const ids = joueurs.map((j) => j.perso);
   const libres = melanger(IDS.filter((f) => !ids.includes(f)), hasard);
   while (ids.length < Math.max(MIN_BAL, s.reglages.taille)) ids.push(libres.pop()!);
-  if (s.sorties.length >= LEXIQUE.paires.length) s.sorties = [];
-  const neuves = LEXIQUE.paires.map((_, i) => i).filter((i) => !s.sorties.includes(i));
-  const paire = neuves[randomInt(neuves.length)];
-  s.sorties.push(paire);
+  const paire = tirerPaire(s);
   s.numero++;
   s.phase = "carton";
   s.partie = {
@@ -525,7 +545,7 @@ function finir(s: Salon, p: Partie) {
   noterPartie({
     jeu: "bal",
     debut: new Date(p.debutLe),
-    reglages: { mode: s.seul ? "seul" : "salon", taille: bal.gens.length, sans: s.reglages.sans },
+    reglages: { mode: s.seul ? "seul" : "salon", taille: bal.gens.length, sans: s.reglages.sans, theme: s.reglages.theme },
     resultat: { gagne, tours: bal.tour, sansMot: !bal.motIntrus, joueurs: joueurs.length },
     joueurs: joueurs.map(({ j, f, gagnant }) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: f, gagnant })),
   });

@@ -98,6 +98,54 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   await expect(hote.getByRole("button", { name: /Manche suivante|Le podium/ })).toBeVisible();
 });
 
+test("au poste de police, en 3D : l'aiguille suit le doigt, et le résultat attend qu'elle s'arrête", async ({ browser, page }) => {
+  // La 3D est dessinée par le processeur sur les machines sans carte graphique (« ?balance3d » la force).
+  test.setTimeout(90_000);
+  const erreurs: string[] = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto("/jouer");
+  await page.getByRole("button", { name: "Créer un salon" }).click();
+  await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  const lien = new URL(page.url()).pathname;
+  await page.goto(`${lien}?balance3d`);
+  await entrer(page, "Hôte");
+  const invite = (await nouvelAppareil(browser)).page;
+  await invite.goto(lien);
+  await entrer(invite, "Invité", "gobelin");
+  await page.getByRole("button", { name: "Lancer la partie" }).click();
+  await expect(page.locator(".bp[data-relief] canvas.bp-toile")).toBeVisible({ timeout: 30_000 });
+  // Au plus deux manches : à la première ou à la seconde, c'est à la page en 3D de deviner.
+  const suite = page.getByRole("button", { name: /Manche suivante|Le podium/ });
+  for (let manche = 0; manche < 2; manche++) {
+    const balancer = page.getByRole("button", { name: "Balancer" });
+    await expect(balancer.or(page.getByText("Invité cherche"))).toBeVisible();
+    await sansDefiler(page, "indice, en 3D");
+    if (await balancer.isVisible()) {
+      await page.getByLabel("Ton indice").fill("Le chat");
+      await balancer.click();
+      await invite.getByRole("button", { name: "Je pose" }).click();
+      await suite.click();
+      continue;
+    }
+    await invite.getByLabel("Ton indice").fill("Le chat");
+    await invite.getByRole("button", { name: "Balancer" }).click();
+    const glissiere = page.getByRole("slider", { name: "Ta tête sur le cadran" });
+    await expect(glissiere).toHaveValue("50");
+    const zone = (await page.locator(".bp-libre").boundingBox())!;
+    await page.mouse.click(zone.x + zone.width * 0.95, zone.y + zone.height * 0.75);
+    await expect.poll(async () => Number(await glissiere.inputValue())).toBeGreaterThan(55);
+    await sansDefiler(page, "poser, en 3D");
+    await page.getByRole("button", { name: "Je pose" }).click();
+    // Les points tombent après l'aiguille : jusque-là, ni score ni suite.
+    await expect(page.getByRole("img", { name: /La cible était à/ })).toHaveCount(0);
+    await expect(suite).toBeVisible();
+    await expect(page.getByRole("img", { name: /La cible était à/ })).toBeVisible();
+    await sansDefiler(page, "révélation, en 3D");
+    if (manche === 0) await suite.click();
+  }
+  expect(erreurs).toEqual([]);
+});
+
 test("un code inconnu ne mène nulle part", async ({ page }) => {
   await page.goto("/jouer/ZZZZ");
   await expect(page.getByRole("heading", { name: "Ce code n'existe plus" })).toBeVisible();
