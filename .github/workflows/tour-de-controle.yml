@@ -1,0 +1,49 @@
+# La Tour de contrôle (app du Mac du PO, deploy/mac/) : construite sur un Mac de GitHub à chaque
+# changement, pour qu'elle compile du premier coup chez le PO. Ouvre l'app et garde une capture de la fenêtre.
+# Ne contacte pas le serveur et n'a accès à aucun secret.
+name: Tour de contrôle
+
+on:
+  pull_request:
+    paths:
+      - deploy/mac/**
+      - deploy/tableau/**
+      - deploy/production.sh
+      - .github/workflows/tour-de-controle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    name: Construire l'app (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Scripts (syntaxe)
+        run: |
+          for f in deploy/mac/*.sh deploy/tableau/*.sh deploy/tableau/minax-tableau deploy/tableau/minax-mesurer deploy/production.sh; do
+            bash -n "$f"
+          done
+      - name: Installer l'app (sans le serveur)
+        env:
+          MINAX_SANS_SERVEUR: "1"
+          MINAX_APP: ${{ runner.temp }}/Tour de contrôle.app
+        run: bash deploy/mac/installer-tour.sh
+      - name: Ouvrir l'app et la photographier
+        continue-on-error: true
+        run: |
+          open "$RUNNER_TEMP/Tour de contrôle.app"
+          sleep 12
+          pgrep -x TourDeControle
+          screencapture -x "$RUNNER_TEMP/tour-de-controle.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour-de-controle
+          path: ${{ runner.temp }}/tour-de-controle.png
+          if-no-files-found: ignore

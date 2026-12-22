@@ -1,0 +1,139 @@
+#!/bin/bash
+# minax-tableau : seule commande que la clé « minax-tableau » (Tour de contrôle, Mac du PO) peut lancer
+# (« command= » dans /home/deploiement/.ssh/authorized_keys). LECTURE SEULE :
+#   versions en service, historique des mises en service, état du serveur et des conteneurs,
+#   mesures des 7 derniers jours (minax-mesurer), sauvegardes, et statistiques d'usage de la production
+#   (comptes, personnes actives, temps passé, parties, The Jungles) : des totaux, jamais une réponse secrète.
+# Elle ne peut rien mettre en service, rien écrire, rien lire des secrets.
+#
+# Sortie : un objet JSON. Une partie illisible vaut null, le reste s'affiche quand même.
+set -uo pipefail
+umask 077
+
+RACINE="${MINAX_RACINE:-/srv/minax}"
+ETAT="$RACINE/etat"
+VERSIONS="$RACINE/versions"
+
+read -r -a DEMANDE <<< "${SSH_ORIGINAL_COMMAND:-}"
+case "${DEMANDE[0]:-tableau}" in
+  tableau) ;;
+  *) echo "ERREUR : commande non autorisée (tableau)" >&2; exit 1 ;;
+esac
+
+compose() { docker compose --project-directory "$RACINE" -f "$RACINE/compose.yml" "$@"; }
+json_ou_null() { local s; s="$(cat)"; jq -e . > /dev/null 2>&1 <<< "$s" && echo "$s" || echo null; }
+
+# ——— Versions ———
+version_de() { # env → {"version":…,"depuis":…} ou null
+  local f="$ETAT/$1.version" v d
+  [ -f "$f" ] || { echo null; return; }
+  read -r v d < "$f"
+  jq -cn --arg v "$v" --arg d "$d" '{version: $v, depuis: $d}'
+}
+lignes() { jq -Rsc "split(\"\n\") | map(select(length > 0) | split(\" \") | $1)" 2>/dev/null || echo '[]'; }
+historique="$(tail -n 80 "$ETAT/historique.log" 2>/dev/null | lignes '{le: .[0], env: .[1], version: .[2], statut: .[3]}')"
+gardees="$(find "$VERSIONS" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | lignes '.[0]')"
+
+# ——— Serveur ———
+systeme="$(
+  read -r disponibilite _ < /proc/uptime
+  read -r c1 c5 c15 _ < /proc/loadavg
+  mem="$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{d=$2} /^SwapTotal:/{st=$2} /^SwapFree:/{sf=$2}
+    END{printf "%d %d %d %d", t*1024, d*1024, st*1024, sf*1024}' /proc/meminfo)"
+  read -r mt md st sf <<< "$mem"
+  dq="$(df -P -B1 / | awk 'NR==2{print $2, $3, $4}')"
+  read -r dt du dd <<< "$dq"
+  jq -cn --argjson dispo "${disponibilite%.*}" --argjson c1 "$c1" --argjson c5 "$c5" --argjson c15 "$c15" \
+    --argjson coeurs "$(nproc)" --argjson mt "$mt" --argjson md "$md" --argjson st "$st" --argjson sf "$sf" \
+    --argjson dt "$dt" --argjson du "$du" --argjson dd "$dd" \
+    '{depuis_secondes: $dispo, charge: [$c1, $c5, $c15], coeurs: $coeurs,
+      memoire: {total: $mt, disponible: $md}, echange: {total: $st, libre: $sf},
+      disque: {total: $dt, utilise: $du, libre: $dd}}'
+)"
+systeme="$(json_ou_null <<< "$systeme")"
+
+conteneurs="$(
+  {
+    docker ps -a --filter label=com.docker.compose.project=minax \
+      --format '{"nom":{{json .Names}},"service":{{json (.Label "com.docker.compose.service")}},"etat":{{json .State}},"statut":{{json .Status}}}' 2>/dev/null
+  } | jq -sc '.' 2>/dev/null
+)"
+stats="$(docker stats --no-stream --format '{"nom":{{json .Name}},"processeur":{{json .CPUPerc}},"memoire":{{json .MemUsage}},"memoire_pct":{{json .MemPerc}}}' 2>/dev/null | jq -sc '.' 2>/dev/null)"
+conteneurs="$(jq -cn --argjson c "${conteneurs:-[]}" --argjson s "${stats:-[]}" \
+  '$c | map(. as $x | . + (($s | map(select(.nom == $x.nom)) | first) // {}))' 2>/dev/null || echo '[]')"
+
+mesures="$(tail -n 2016 "$ETAT/mesures.log" 2>/dev/null | lignes 'map(tonumber? // null)')"
+sauvegardes="$(lignes '{jour: .[0], octets: (.[1] | tonumber? // null)}' < "$ETAT/sauvegardes.txt" 2>/dev/null || echo '[]')"
+
+# ——— Base de données (lecture seule) ———
+id_postgres="$(compose ps -q postgres 2>/dev/null || true)"
+sql() { # base requête → JSON ou null
+  [ -n "$id_postgres" ] || { echo null; return; }
+  docker exec -u postgres -e PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=15000' \
+    "$id_postgres" psql -X -q -At -v ON_ERROR_STOP=1 -d "$1" -c "$2" 2>/dev/null | json_ou_null
+}
+
+tailles_bases="$(sql postgres "select coalesce(json_object_agg(datname, pg_database_size(datname)), '{}') from pg_database where datname like 'minax\_%'")"
+
+JOUR="(now() at time zone 'Europe/Paris')::date"
+comptes="$(sql minax_production "
+select json_build_object(
+  'total', count(*) filter (where desactive_le is null),
+  'nouveaux_7j', count(*) filter (where cree_le > now() - interval '7 days'),
+  'nouveaux_30j', count(*) filter (where cree_le > now() - interval '30 days'),
+  'par_jour', (select coalesce(json_agg(json_build_object('jour', j, 'n', n) order by j), '[]')
+               from (select (cree_le at time zone 'Europe/Paris')::date j, count(*) n from compte
+                     where cree_le > now() - interval '30 days' group by 1) s))
+from compte")"
+
+activite="$(sql minax_production "
+with t as (select * from temps_passe where jour > $JOUR - 30)
+select json_build_object(
+  'aujourdhui', (select count(distinct compte_id) from t where jour = $JOUR),
+  'actifs_7j', (select count(distinct compte_id) from t where jour > $JOUR - 7),
+  'actifs_30j', (select count(distinct compte_id) from t),
+  'secondes_7j', (select coalesce(sum(secondes), 0) from t where jour > $JOUR - 7),
+  'par_jour', (select coalesce(json_agg(json_build_object('jour', jour, 'actifs', a, 'secondes', s) order by jour), '[]')
+               from (select jour, count(distinct compte_id) a, sum(secondes) s from t group by jour) x),
+  'par_zone', (select coalesce(json_agg(json_build_object('zone', zone, 'secondes', s) order by s desc), '[]')
+               from (select zone, sum(secondes) s from t where jour > $JOUR - 7 group by zone) x),
+  'plus_actifs', (select coalesce(json_agg(json_build_object('nom', nom, 'secondes', s) order by s desc), '[]')
+               from (select c.nom_affiche nom, sum(t.secondes) s from t join compte c on c.id = t.compte_id
+                     where t.jour > $JOUR - 7 group by c.id, c.nom_affiche order by s desc limit 5) x))")"
+
+parties="$(sql minax_production "
+select json_build_object(
+  'total', (select count(*) from partie),
+  'p7j', (select count(*) from partie where fin_le > now() - interval '7 days'),
+  'par_jeu', (select coalesce(json_agg(x order by x.total desc), '[]') from (
+    select p.jeu,
+           count(*) filter (where p.fin_le > now() - interval '7 days') p7j,
+           count(*) filter (where p.fin_le > now() - interval '30 days') p30j,
+           count(*) total,
+           (select count(distinct pj.compte_id) from partie_joueur pj join partie p2 on p2.id = pj.partie_id
+             where p2.jeu = p.jeu and p2.fin_le > now() - interval '30 days') joueurs_30j
+    from partie p group by p.jeu) x))")"
+
+jungles="$(sql minax_production "
+select json_build_object(
+  'nom', e.nom, 'numero', e.numero, 'phase', e.phase,
+  'questions', (select count(*) from question q where q.edition_id = e.id),
+  'participants', (select count(distinct compte_id) from (
+      select p.compte_id from proposition p join question q on q.id = p.question_id where q.edition_id = e.id
+      union select r.compte_id from reponse_signee r join question q on q.id = r.question_id where q.edition_id = e.id) u),
+  'propositions', (select count(*) from proposition p join question q on q.id = p.question_id where q.edition_id = e.id),
+  'votes_secrets', (select count(*) from reponse_secrete r join question q on q.id = r.question_id where q.edition_id = e.id))
+from edition e where e.origine = 'site' order by e.annee desc, e.numero desc limit 1")"
+
+jq -n \
+  --arg le "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --argjson preprod "$(version_de preprod)" --argjson production "$(version_de production)" \
+  --argjson historique "${historique:-[]}" --argjson gardees "${gardees:-[]}" \
+  --argjson systeme "$systeme" --argjson conteneurs "${conteneurs:-[]}" \
+  --argjson mesures "${mesures:-[]}" --argjson sauvegardes "${sauvegardes:-[]}" \
+  --argjson bases "$tailles_bases" --argjson comptes "$comptes" --argjson activite "$activite" \
+  --argjson parties "$parties" --argjson jungles "$jungles" \
+  '{le: $le,
+    versions: {preprod: $preprod, production: $production, historique: $historique, gardees: $gardees},
+    serveur: {systeme: $systeme, conteneurs: $conteneurs, mesures: $mesures, sauvegardes: $sauvegardes, bases: $bases},
+    usage: {comptes: $comptes, activite: $activite, parties: $parties, jungles: $jungles}}'
