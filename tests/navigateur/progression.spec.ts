@@ -112,6 +112,24 @@ test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour"
   await expect(fiche.getByRole("link")).toBeVisible();
 });
 
+test("le Bazar : la vitrine reste à sa place, quel que soit le rayon ou l'objet", async ({ page, isMobile }) => {
+  test.skip(isMobile, "au téléphone, l'objet s'essaie dans une feuille");
+  await creerCompte(page, "vitrine");
+  // Bas, l'étal dépasse l'écran sur « Tout » mais pas sur un seul rayon ; le grand écran centre la page.
+  for (const [width, height] of [[1470, 832], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/bazar");
+    const vitrine = page.getByRole("region", { name: "Ma figurine" });
+    const place = await vitrine.boundingBox();
+    for (const rayon of ["Compagnons", "Auras", "Tout"]) {
+      await page.getByRole("button", { name: rayon, exact: true }).click();
+      expect(await vitrine.boundingBox(), `${width} px, ${rayon}`).toEqual(place);
+    }
+    await page.locator(".carte-objet").first().click();
+    expect(await vitrine.boundingBox(), `${width} px, un objet choisi`).toEqual(place);
+  }
+});
+
 test("sans compte : le Bazar n'est pas dans le menu, et sa page propose de se connecter", async ({ page }) => {
   await page.goto("/bazar");
   await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
