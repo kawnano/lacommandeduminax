@@ -146,6 +146,7 @@
 .carrousel-jeux{--l:12rem;position:relative;height:calc(var(--l)*4/3);margin:var(--e1) calc(var(--marge)*-1) var(--e5);perspective:60rem;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .carrousel-jeux>li{position:absolute;top:0;left:50%;width:var(--l);margin-left:calc(var(--l)/-2);transition:transform .7s var(--courbe),filter .7s var(--courbe),opacity .5s ease;will-change:transform}
 .carrousel-jeux[data-glisse]>li{transition:none}
+.carrousel-jeux>li[data-deuxieme]{visibility:hidden}
 .carrousel-jeux .carte-jeu{-webkit-user-drag:none}
 .carrousel-jeux>li:not([data-centre]) .carte-jeu{box-shadow:none}
 @media (hover:hover){.carrousel-jeux>li:not([data-centre]) a.carte-jeu:hover{transform:none}}

@@ -42,3 +42,27 @@
   .accueil .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4;justify-items:start}
   .accueil .affiche[data-perso] .affiche-quand{display:none}
 }
+
+/* ---------- Petit téléphone (moins de 390 px) : rien n'est coupé à droite ---------- */
+@media (max-width:24.3rem){
+  .editions .affiche .temps b{font-size:.75rem}
+  .editions .affiche .temps{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px}
+  .carte-edition .bouton{padding-inline:var(--e2);font-size:.875rem;gap:var(--e1);white-space:nowrap}
+  .rejoindre-partie{padding-left:var(--e3);gap:var(--e1)}
+  .rejoindre-partie button{padding-inline:var(--e2);font-size:.875rem}
+  .rejoindre-partie input::placeholder{font-size:.8125rem}
+}
+@media (max-width:22.49rem){
+  /* Les questions : l'assiette rend de la place à « Suivant ». */
+  .ta-commande{grid-template-columns:7.75rem minmax(0,1fr)}
+  .ta-commande .service.plateau{--l:7.75rem}
+  .ta-commande .place{--w:2.125rem}
+  .ta-commande .plateau.seul .place{--w:2.5rem}
+  .ta-commande .forme-portrait .place{--w:1.75rem}
+  .ta-commande .bas-questions .bouton{min-width:0;padding-inline:var(--e3)}
+}
+
+/* ---------- Tablette : le titre de The Jungles s'arrête avant les trois temps ---------- */
+@media (min-width:48rem) and (max-width:68.74rem){
+  .editions .affiche .affiche-nom{font-size:clamp(2.1rem,4.4vw,3rem)}
+}

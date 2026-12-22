@@ -100,3 +100,9 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
   .tl-d-an{animation:none!important}
   .tl-d-doigt,.tl-d-nom,.tl-d-l1{opacity:0}
 }
+
+/* Grand écran (la règle : grands-ecrans.css) : plus de tierlists par rangée. */
+@media (min-width:100rem) and (min-height:50rem){
+  .tl-large{--l:min(92rem,calc(100vw - var(--colonne) - 2*var(--marge) - 1rem))}
+  .tl-large .tl-planches{grid-template-columns:repeat(6,minmax(0,1fr))}
+}

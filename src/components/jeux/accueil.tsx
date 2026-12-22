@@ -81,8 +81,11 @@ export function AccueilJeu({
   );
 }
 
+/** Sur un grand écran, la démo grandit pour tenir sa place à côté du texte, sans dépasser cette échelle. */
+const PLUS_GRANDE_DEMO = 1.6;
+
 /**
- * Une démo dessinée à taille fixe (`largeur` x `hauteur`), réduite pour tenir dans la place qu'on lui laisse.
+ * Une démo dessinée à taille fixe (`largeur` x `hauteur`), agrandie ou réduite pour tenir dans la place qu'on lui laisse.
  * Ses animations CSS (toutes de `duree` ms) repartent ensemble, même si l'écran s'affiche par morceaux.
  */
 export function CadreDemo({ largeur, hauteur, duree, className, children }: { largeur: number; hauteur: number; duree: number; className?: string; children: ReactNode }) {
@@ -93,7 +96,7 @@ export function CadreDemo({ largeur, hauteur, duree, className, children }: { la
     if (!el) return;
     const o = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      setK(Math.max(0.4, Math.min(1.25, width / largeur, height / hauteur)));
+      setK(Math.max(0.4, Math.min(PLUS_GRANDE_DEMO, width / largeur, height / hauteur)));
     });
     o.observe(el);
     // Toutes les animations de la démo sur la même horloge.
