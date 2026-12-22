@@ -1,6 +1,8 @@
 # Les questions des Jungles : répondre plus vite
 
-Maquettes jouables du 22/12/2026, en attente du choix du PO : https://claude.ai/artifact/EVfzupnegNBbtqENcsdyX3 (pistes A et B, téléphone et ordinateur). Rien n'est construit sur le site.
+**Écarté par le PO le 22/12/2026 (« Aucune des deux ») : ne rien construire. L'écran validé le 17/12 reste tel quel.**
+
+Maquettes jouables du 22/12/2026 : https://claude.ai/artifact/EVfzupnegNBbtqENcsdyX3 (pistes A et B, téléphone et ordinateur). Rien n'est construit sur le site.
 
 ## Le problème
 Pendant les propositions, tout remplir demande environ 75 touchers (choisir, puis « Suivant », puis la cloche, 41 fois ; estimé d'après le code).
@@ -25,7 +27,7 @@ La présentation validée le 17/12 (« c'est très bien ») ne change pas : titr
 ## Piste B : la figurine pose la question
 La figurine est au centre, la question est dans sa bulle, les idées sont des cartes en main. La carte jouée se pose à ses pieds, la bulle réagit, puis pose la question suivante. Plus de personnalité, mais des affiches un peu plus petites sur ordinateur et une présentation à refaire (le vote devra suivre).
 
-## Recommandation
+## Recommandation donnée au PO, non retenue
 La B pour le plaisir de jouer, la A si le PO préfère ne pas toucher à un écran qu'il aime. L'enchaînement est le même dans les deux.
 
 ## Option à part, non dessinée
