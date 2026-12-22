@@ -1,24 +1,26 @@
 /**
  * Le visage d'une figurine dans un jeu : le jeu dit à chaque image de quelle humeur elle est, le visage suit.
  * Marche avec tous les moteurs qui lisent les `.corps` (figurines3d.ts, figurines-perspective.ts, ville3d) : on leur passe
- * `preparerVisage(id)` au chargement, puis on appelle `modele.visage?.vivre("rire", t)` juste avant de dessiner.
+ * `preparerVisage(id)` au chargement, puis on donne à chaque pose son `humeur` ; le moteur fait vivre le visage juste avant de le dessiner.
  * Un visage ne prend jamais plus d'une petite part du temps : si l'appareil est lent, il se redessine moins souvent.
  */
 import corps from "@/components/accueil/corps.json";
-import { creerJeu, type Jeu, type NomExpression } from "@/lib/expressions";
+import { creerJeu, etatDe, traits, type Jeu, type NomExpression } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 import { creerVisage3dDoucement, type Maillage } from "./visage3d";
 
 /** L'adresse du modèle sans traits d'une figurine, avec sa tenue (par exemple "-noel"). */
 export const adresseVisage = (id: string, habit = "") => `/bande/visages/${id}${habit}.corps?v=${corps.version}`;
 
+/** L'humeur du moment, à l'heure `t` (ms). `qui` : deux joueurs avec la même figurine ont chacun la leur. `parle` : la bouche bouge. */
+export type Humeur = { nom: NomExpression; t: number; qui?: number; parle?: boolean };
 export type VisageJeu = {
   /** Le modèle à envoyer à la carte graphique, visage compris. */
   maillage: Maillage;
   /** Où ce modèle a été rangé : points, reste, couleurs. */
   brancher: (gl: WebGL2RenderingContext, tampons: readonly (WebGLBuffer | null)[]) => void;
-  /** L'humeur du moment, à l'heure `t` (ms). `qui` : deux joueurs avec la même figurine ont chacun leur humeur. */
-  vivre: (humeur: NomExpression, t: number, qui?: number) => void;
+  /** À appeler juste avant de dessiner la figurine. */
+  vivre: (humeur: Humeur) => void;
 };
 export type Preparateur = (m: Maillage) => Promise<VisageJeu | null>;
 
@@ -34,6 +36,7 @@ export const preparerVisage =
     const visage = VISAGES[id as keyof typeof VISAGES];
     if (!visage) return null;
     const pret = await creerVisage3dDoucement(m, visage);
+    pret.modeler(traits(visage, etatDe({})));
     const jeux = new Map<number, Jeu>();
     const graine = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 17;
     const cle = {};
@@ -49,11 +52,12 @@ export const preparerVisage =
         gl = g;
         tampons = t;
       },
-      vivre(humeur, t, qui = 0) {
+      vivre({ nom, t, qui = 0, parle }) {
         if (!gl) return;
         let jeu = jeux.get(qui);
         if (!jeu) jeux.set(qui, (jeu = creerJeu({ graine: graine + qui, calme })));
-        if (jeu.nom !== humeur) jeu.jouer(humeur, t, { passage: 180 });
+        if (jeu.nom !== nom) jeu.jouer(nom, t, { passage: 180 });
+        if (parle) jeu.parler(160, t);
         vus.set(cle, t);
         for (const [k, quand] of vus) if (Math.abs(t - quand) > 300) vus.delete(k);
         if (qui === dernierQui && t >= dernier && t - dernier < Math.max(PAS, cout * PART * vus.size)) return;

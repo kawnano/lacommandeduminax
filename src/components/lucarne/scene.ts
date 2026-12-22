@@ -784,8 +784,7 @@ export function creerScene(toiles: Toiles) {
         const f = PAR_ID[v.id];
         const p = f.proportions;
         const taille = (f.gabarit / ((p.cou - modele.bas) * p.corps + 2 * p.hr * p.tete)) * 1.25;
-        modele.visage?.vivre(v.verrou ? "neutre" : "sourire", t * 1000);
-        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0, teinte: v.verrou ? OMBRE : undefined });
+        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0, teinte: v.verrou ? OMBRE : undefined, humeur: { nom: v.verrou ? "neutre" : "sourire", t: t * 1000 } });
       }
       monde(cd, sx, sy);
       devantCage(cd, -1);
@@ -837,9 +836,7 @@ export function creerScene(toiles: Toiles) {
     const b0 = m.ballons.find((b) => !b.leurre);
     for (const p of m.joueurs) {
       const f = p.exclu > 0 ? null : pose(p, t, b0);
-      if (!f) continue;
-      f.modele.visage?.vivre(humeur(p, m), t * 1000, p === m.joueurs[0] ? 0 : 1);
-      r3.dessiner(f);
+      if (f) r3.dessiner({ ...f, humeur: { nom: humeur(p, m), t: t * 1000, qui: p === m.joueurs[0] ? 0 : 1 } });
     }
     // Le devant : ballons, cages, effets.
     monde(cd, sx, sy);

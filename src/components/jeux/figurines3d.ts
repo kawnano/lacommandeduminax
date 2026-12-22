@@ -5,7 +5,7 @@
  * Même format et même lumière que src/components/site/tetes3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import corps from "@/components/accueil/corps.json";
-import type { Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
+import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
 
 /** L'adresse du modèle d'une figurine, avec sa tenue (par exemple "-noel") ; la version suit les modèles recalculés. */
@@ -207,6 +207,8 @@ export type Pose = {
   flash: number;
   /** Multiplie la couleur : une figurine pas encore gagnée se montre en ombre. */
   teinte?: readonly [number, number, number];
+  /** Ce que dit son visage, pour un modèle chargé avec un visage. */
+  humeur?: Humeur;
 };
 
 export type Rendu3D = {
@@ -300,6 +302,7 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
     const g = gl!;
     const m = f.modele;
     const r = f.proportions;
+    if (f.humeur) m.visage?.vivre(f.humeur);
     g.clear(g.DEPTH_BUFFER_BIT); // chaque figurine a sa propre profondeur : jamais l'une dans l'autre
     g.uniform1f(U.angle, f.angle);
     g.uniform1f(U.echelle, m.echelle);

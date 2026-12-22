@@ -3,7 +3,7 @@
  * masque qui tombe), la caméra et la bulle. Il ne connaît ni React ni les règles : la page lui donne la vue du serveur, et à chaque
  * étape il remet tout le monde en place avant de jouer la suite. Une animation manquée (onglet caché, réseau coupé) ne décale rien.
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { ENCORE, IDS, melanger, type IdBal, type Remarque } from "@/lib/bal-masque/regles";
 import { DUREES, type PartieBalVue, type VueBal } from "@/lib/bal-masque/salon";
 import { nomDe } from "./noms";
@@ -76,7 +76,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       liste.map((id) => {
         let p = demandees.get(id);
         if (!p) {
-          p = sc.charger(id, [adresseCorps(id)], arret.signal);
+          p = sc.charger(id, [adresseVisage(id)], arret.signal);
           demandees.set(id, p);
           p.then(
             // Arrivée en retard : elle entre par le côté et rejoint sa place.

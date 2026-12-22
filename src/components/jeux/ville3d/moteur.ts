@@ -5,6 +5,7 @@
  */
 import { logiciel } from "../carte-graphique";
 import type { Proportions } from "@/lib/figurines-animees";
+import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
 import { deballer, lumiere, tourner } from "../figurines3d";
 import type { Maille, P3 } from "./briques";
 
@@ -99,24 +100,24 @@ void bouger(vec3 p,inout vec3 o,out vec3 w){
  // Il se penche autour de son ventre, pas de ses pieds.
  float sp=sin(penche),kp=cos(penche);w.y-=1.2;w.xy=vec2(w.x*kp-w.y*sp,w.x*sp+w.y*kp);w.y+=1.2;o.xy=vec2(o.x*kp-o.y*sp,o.x*sp+o.y*kp);}`;
 const VS_FIG = `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
-uniform vec3 L[9];out vec3 N,D,W;out vec4 C;out float V;${CORPS}
+layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in vec2 l2;
+uniform vec3 L[9];out vec3 N,D,W;out vec4 C;out float V,J;${CORPS}
 void main(){
  vec3 o=vec3(n,1.-abs(n.x)-abs(n.y));if(o.z<0.)o.xy=(1.-abs(o.yx))*vec2(o.x<0.?-1.:1.,o.y<0.?-1.:1.);o=normalize(o);vec3 w;bouger(p,o,w);
  N=o;W=w;C=vec4(c.rgb*c.rgb,c.a*2.);
- float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2);D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
+ float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2.x);J=l2.y;D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
  gl_Position=VP*vec4(pos+w*taille,1);}`;
 const VS_FIG_OMBRE = `#version 300 es
 layout(location=0)in vec3 p;${CORPS}
 void main(){vec3 o=vec3(0),w;bouger(p,o,w);gl_Position=VP*vec4(pos+w*taille,1);}`;
 const FS_FIG = `#version 300 es
-precision highp float;in vec3 N,D,W;in vec4 C;in float V;uniform float flash;uniform vec3 teinte;out vec4 s;
+precision highp float;in vec3 N,D,W;in vec4 C;in float V,J;uniform float flash;uniform vec3 teinte;out vec4 s;
 float boite(vec3 d,vec3 n,vec2 s,float w){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n,u=vec3(0,1,0);vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.+w,1.-w,max(a.x,a.y))/(1.+w*w*.6);}
 vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
  c+=vec3(1.,.95,.88)*5.2*boite(d,normalize(vec3(-.75,.85,.7)),vec2(.55,.5),w);
  c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
  c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}
-void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
+void main(){if(J<0.)discard;vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
  if(g>1.)c=C.rgb*env(reflect(v,n),2.-g)*mix(.3,1.,V);
  else{f*=mix(.35,1.,g);c=C.rgb*max(gl_FrontFacing?D:vec3(1.),0.)*(1.-f)+f*env(reflect(v,n),(1.-g)*.55)*V;}
  c*=.56*teinte;c+=vec3(.45,.6,1.2)*pow(clamp(1.-abs(n.z),0.,1.),2.5)*.32*smoothstep(-.4,.6,n.y-n.x*.6);
@@ -177,7 +178,7 @@ function lumiereDeNuit() {
 
 /** Une maille envoyée à la carte graphique. */
 export type Envoi = { vao: WebGLVertexArrayObject; nb: number; liberer: () => void };
-export type Modele3D = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number };
+export type Modele3D = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number; visage?: VisageJeu };
 export type Matrice = Float32Array<ArrayBuffer>;
 export type Objet = {
   maille: Envoi;
@@ -203,6 +204,8 @@ export type Figurine = {
   regard?: number;
   flash?: number;
   teinte?: number[];
+  /** Ce que dit son visage, pour un modèle chargé avec un visage. */
+  humeur?: Humeur;
 };
 /** Un rond doux face à la caméra : a = 0 pour une lueur, plus pour de la fumée ; dur = 1 pour un bord net. */
 export type Rond = { x: number; y: number; z: number; r: number; c: number[]; a?: number; dur?: number };
@@ -238,7 +241,7 @@ export type Image3D = {
 export type Moteur3D = {
   gl: WebGL2RenderingContext;
   mailler: (m: Maille) => Envoi;
-  charger: (adresse: string) => Promise<Modele3D>;
+  charger: (adresse: string, visage?: Preparateur) => Promise<Modele3D>;
   /** Dessine une image ; rend la matrice de vue. */
   dessiner: (s: Image3D) => Matrice;
   perdue: () => boolean;
@@ -358,10 +361,12 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
       },
     };
   }
-  async function charger(adresse: string): Promise<Modele3D> {
+  async function charger(adresse: string, preparer?: Preparateur): Promise<Modele3D> {
     const r = await fetch(adresse);
     if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const m = await deballer(await r.arrayBuffer()),
+    const lu = await deballer(await r.arrayBuffer()),
+      visage = (await preparer?.(lu)) ?? undefined,
+      m = visage?.maillage ?? lu,
       echelle = m.echelle / 2047;
     let bas = 1e9;
     for (let i = 0; i < m.n; i++) bas = Math.min(bas, m.points[i * 4 + 1] * echelle);
@@ -371,18 +376,19 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, nb, type, norm, pas, debut);
     };
-    tampon(m.points as BufferSource);
+    const points = tampon(m.points as BufferSource);
     champ(0, 3, gl.SHORT, false, 8, 0);
-    tampon(m.reste as BufferSource);
+    const reste = tampon(m.reste as BufferSource);
     champ(1, 2, gl.BYTE, true, 12, 0);
     champ(3, 4, gl.BYTE, true, 12, 2);
     champ(4, 4, gl.BYTE, true, 12, 6);
-    champ(5, 1, gl.BYTE, true, 12, 10);
-    tampon(m.couleurs as BufferSource);
+    champ(5, 2, gl.BYTE, true, 12, 10);
+    const couleurs = tampon(m.couleurs as BufferSource);
     champ(2, 4, gl.UNSIGNED_BYTE, true, 4, 0);
     tampon(m.indices as BufferSource, gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
-    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas };
+    visage?.brancher(gl, [points, reste, couleurs]);
+    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, visage };
   }
 
   function poserFigurine(pr: Programme, f: Figurine, VP: Matrice) {
@@ -513,7 +519,10 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     // 4. Les figurines
     p = P.fig;
     gl.useProgram(p.p);
-    for (const f of s.figurines) poserFigurine(p, f, VP);
+    for (const f of s.figurines) {
+      if (f.humeur) f.modele.visage?.vivre(f.humeur);
+      poserFigurine(p, f, VP);
+    }
     // 5. Ce qui est transparent : chats fantômes, halos et fumée, puis la brume
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
