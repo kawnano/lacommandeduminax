@@ -105,10 +105,10 @@ button:focus-visible{outline:3px solid #1c6dd0;outline-offset:3px}
 <div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
 <div style="height: 104px; display: grid; place-items: center">
 <div style="width: 100%; max-width: 230px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: #35a06a; border-radius: 14px; padding: 14px 12px; font-weight: 700; font-size: 15px"><span>Londres</span><span style="display: flex; gap: 4px">
-<sc-for list="{{votes}}" as="t" hint-placeholder-count="3"><b style="padding: 3px 5px 2px; border-radius: 6px; background: {{t.c}}; font-size: 12px; line-height: 1.1">{{t.s}}</b></sc-for>
+<sc-for list="{{votes}}" as="t" hint-placeholder-count="3"><span style="display: grid; justify-items: center"><img src="{{t.src}}" alt="" style="width: 32px; height: 32px; border-radius: 50%; background: {{t.c}}"><b style="margin-top: -7px; position: relative; padding: 3px 4px 2px; border-radius: 6px; background: {{t.c}}; box-shadow: 0 0 0 1.5px #35a06a; font-size: 11px; line-height: 1.1">{{t.s}}</b></span></sc-for>
 </span></div>
 </div>
-<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">Pas de place pour les têtes</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">L'étiquette seule : votes et réponses.</p></div>
+<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">Les votes et les réponses</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">La petite figurine reste, avec ses trois lettres.</p></div>
 </div>
 
 <div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
@@ -141,12 +141,12 @@ const J = (nom, s, fig, c) => ({ nom, s, c, src: B + T[fig] });
 const EQUIPE = [J('Toi', 'TOI', 'nain', '#4aa3ff'), J('Mojito', 'MOJ', 'nain', '#ff9a2e'), J('Pixel', 'PIX', 'gobelin', '#ff8ac6'), J('Kebab', 'KEB', 'gobelin', '#ffd935'), J('Tornade', 'TOR', 'chat', '#35c46a'), J('Moustique', 'MOU', 'ours', '#a386ff'), J('Banane', 'BAN', 'nain', '#2fd0cc'), J('Mochi', 'MOC', 'gorille', '#ff6652'), J('Zinzin', 'ZIN', 'chat', '#b9e23c'), J('Caillou', 'CAI', 'base', '#c4895a'), J('Ninja', 'NIN', 'parrain', '#b4dcff'), J('Panda', 'PAN', 'durag', '#e9e2d6')];
 const JEUX = [
   { nom: 'La balance', tel: '334cafe8bd5e345503659f316d580d0e', pc: 'd6cff471d66100259d978acb5da29fae', m: ['Salon', 'Partie', 'Révélation', 'Résultats'], debut: 1, note: 'Les têtes ne se cachent plus : elles se décalent, et un trait garde leur vraie place.' },
-  { nom: 'Dernier étage', tel: '43ba61f375892568799721fc9cf7cda2', pc: '6e273e8fc8a089e9e111c0b3a4aec77e', m: ['Salon', 'Question', 'Votes', 'Résultats'], debut: 2, note: 'Qui a voté quoi se lit tout de suite.' },
+  { nom: 'Dernier étage', tel: 'f2b665e68b97351efe3fd565aff16273', pc: 'd52f3e72f970508c8ae1125f6f00434a', m: ['Salon', 'Question', 'Votes', 'Résultats'], debut: 2, note: 'La petite figurine reste dans les votes, avec le nom.' },
   { nom: 'La file', tel: '263f4997515eb1f50c47e128fe5764a7', pc: '823fdedd6dc098ac7038f84e0b1e7a71', m: ['Écrire', 'Ranger', "L'appel", 'Résultats'], debut: 1, note: "Une tête sans étiquette n'est pas un joueur : ici, L'Ours est une réponse." },
-  { nom: 'Le nain et les 5 questions', tel: 'a66dab95cec103ba6cba81af94a4c9c3', pc: '85f2cdd5e85722dbc98e81e646c22942', m: ['Salon', 'Question', 'Réponse', 'Résultats'], debut: 1, note: "Le nain qui mène le jeu n'a pas d'étiquette, même face à un autre Nain." },
+  { nom: 'Le nain et les 5 questions', tel: 'a66dab95cec103ba6cba81af94a4c9c3', pc: '85f2cdd5e85722dbc98e81e646c22942', m: ['Salon', 'Question', 'Réponse', 'Résultats'], debut: 1, note: "Le nain qui mène le jeu n'a pas d'étiquette. Dans les réponses, la petite figurine restera, comme dans Dernier étage." },
   { nom: 'La lucarne', tel: '8cc42cb4ccb143818e6d4ddcc52d1fbe', pc: 'e95c3ddfda69ac80795a7ba8e378f02d', m: ['Salon', 'Match', 'Résultats'], debut: 1, note: 'La couleur au sol, le nom au-dessus de la tête.' },
   { nom: 'Le poids lourd', tel: 'f62f7dbb96a641838be81e9f3a969035', pc: '6a6b267102a676ef7620586526e78c5e', m: ['Salon', 'Combat', 'Mêlée', 'Résultats'], debut: 2, note: "Deux amis peuvent y prendre la même figurine. Aujourd'hui, le jeu le refuse." },
-  { nom: 'Le bal masqué', tel: '6fb97ae5e2df05dc0fc5e2e8fd865e12', pc: 'db55a90646710f730028661af6a2ffa0', m: ['Indices', 'Discussion', 'Votes', 'Résultats'], debut: 1, note: 'Le masque prend la couleur du joueur.' },
+  { nom: 'Le bal masqué', tel: '6fb97ae5e2df05dc0fc5e2e8fd865e12', pc: 'db55a90646710f730028661af6a2ffa0', m: ['Indices', 'Discussion', 'Votes', 'Résultats'], debut: 1, note: 'Le masque prend la couleur du joueur. Dans les votes, la petite figurine restera, comme dans Dernier étage.' },
   { nom: 'À douze, en sombre', tel: 'cedaf9cfef146801df8e191f997e97b4', pc: 'cc9215fd694e483b70abf0a88fdbd0b8', m: ['Salon', 'Partie', 'Révélation', 'Résultats'], debut: 2, note: 'Le cas le plus serré : douze joueurs sur un téléphone.' },
 ];
 class Component extends DCLogic {
