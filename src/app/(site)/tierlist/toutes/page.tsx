@@ -22,7 +22,7 @@ export default function PageTierlists() {
         <Link href="/tierlist" className="rond -ml-2" aria-label="Accueil de la Tierlist">
           <Icone nom="gauche" />
         </Link>
-        <h1 className="titre">Toutes les tierlists</h1>
+        <h1 className="titre-page">Toutes les tierlists</h1>
       </div>
       <Suspense fallback={<Chargement lignes={6} />}>
         <Liste />

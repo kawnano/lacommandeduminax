@@ -25,7 +25,7 @@ describe("progression : règles", () => {
 
   it("chaque niveau donne quelque chose, un titre au 5e, au 10e et au 15e", () => {
     for (let n = 2; n <= 60; n++) expect(cadeauDe(n).minax > 0 || cadeauDe(n).titre !== null, `niveau ${n}`).toBe(true);
-    expect([4, 5, 10, 15, 40].map(titreDe)).toEqual(["Le nouveau", "L’habitué", "Le pilier du comptoir", "Le client douteux", "Le client douteux"]);
+    expect([4, 5, 10, 15, 40].map(titreDe)).toEqual(["Le nouveau", "L'habitué", "Le pilier du comptoir", "Le client douteux", "Le client douteux"]);
   });
 
   it("trois défis par jour, 100 XP, jamais deux fois le même jeu, et ils changent", () => {
@@ -56,7 +56,7 @@ describe("progression : profil", () => {
   it("montre cinq niveaux, jusqu'au prochain titre", () => {
     expect(chemin(1).map((c) => c.niveau)).toEqual([1, 2, 3, 4, 5]);
     expect(chemin(1)[0]).toEqual({ niveau: 1, minax: MINAX_BIENVENUE, titre: null });
-    expect(chemin(1)[4].titre).toBe("L’habitué");
+    expect(chemin(1)[4].titre).toBe("L'habitué");
     expect(chemin(9).map((c) => c.niveau)).toEqual([9, 10, 11, 12, 15]);
     expect(chemin(40).map((c) => c.niveau)).toEqual([40, 41, 42, 43, 44]);
   });
