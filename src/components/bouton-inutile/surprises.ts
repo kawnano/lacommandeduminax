@@ -13,7 +13,7 @@ const arc = (k: number) => Math.sin(k * Math.PI);
 
 /** Le Gorille tombe du ciel, l'affiche pend, il s'excuse, la recloue et repart d'un bond. */
 async function atterrissage(c: Scene) {
-  const g = await c.figurine("gorille", { taille: T() * 1.15, x: L() * 0.42, y: -40, angle: 0.25, jA: 0.5, jB: -0.5 });
+  const g = await c.figurine("gorille", { taille: T() * 1.15, x: L() * 0.42, y: -40, angle: 0.25, jA: 0.5, jB: -0.5, humeur: "crie" });
   const a = grandBloc();
   const r = a?.getBoundingClientRect();
   if (r && ordi()) g.x = r.left + r.width * 0.42;
@@ -29,6 +29,7 @@ async function atterrissage(c: Scene) {
   );
   son("fracas");
   g.jA = g.jB = 0;
+  g.humeur = "ko";
   poussiere(g.x, S, 26, 420);
   if (a) c.style(a, { transformOrigin: "0 0", rotate: "0deg" });
   secouer(c, g.x, S, 1.5, a ?? undefined);
@@ -41,6 +42,7 @@ async function atterrissage(c: Scene) {
   await c.attendre(700);
   await g.tourner(-0.5);
   await c.attendre(350);
+  g.humeur = "gene";
   g.dire("Pardon.");
   await c.attendre(1100);
   g.taire();
@@ -52,6 +54,7 @@ async function atterrissage(c: Scene) {
     const r0 = parseFloat(a.style.rotate) || 0;
     await c.faire(480, (k) => (a.style.rotate = `${mix(r0, 0, k)}deg`), elastique);
   }
+  g.humeur = "fier";
   await g.tourner(0.2);
   await c.attendre(350);
   await c.faire(140, (k) => (g.ecrase = -0.25 * k));
@@ -68,7 +71,7 @@ async function atterrissage(c: Scene) {
 
 /** Des têtes du Chat sortent de tous les bords, puis lui, en énorme. */
 async function habibooPartout(c: Scene) {
-  const grand = await c.figurine("chat", { taille: T() * (ordi() ? 2.3 : 2), y: H() * 1.75 });
+  const grand = await c.figurine("chat", { taille: T() * (ordi() ? 2.3 : 2), y: H() * 1.75, humeur: "rire" });
   const n = ordi() ? 16 : 12;
   const l = L();
   const h = H();
@@ -116,7 +119,7 @@ async function casse(c: Scene) {
   if (!s || !piece0 || !texte) return rien(c);
   const t = T() * (ordi() ? 0.72 : 0.8);
   const bord = L() + 120;
-  const [rat, ctl] = await Promise.all([c.figurine("rat", { taille: t, x: bord, angle: -1.1 }), c.figurine("controleur", { taille: t * 1.08, x: bord + 60, angle: -1.1 })]);
+  const [rat, ctl] = await Promise.all([c.figurine("rat", { taille: t, x: bord, angle: -1.1, humeur: "malicieux" }), c.figurine("controleur", { taille: t * 1.08, x: bord + 60, angle: -1.1, humeur: "colere" })]);
   const r = s.getBoundingClientRect();
   const rp = piece0.getBoundingClientRect();
   const y = ordi() ? r.bottom + 30 : r.bottom + t * 2.1;
@@ -152,9 +155,11 @@ async function casse(c: Scene) {
     await c.attendre(45);
   }
   const porte = c.toujours(() => poser(...enMain()));
+  rat.humeur = "rire";
   rat.dire("Merci.");
   await c.attendre(500);
   rat.taire();
+  rat.humeur = "peur";
   const fuite = rat.aller(bord, ordi() ? 640 : 330, 18);
   aCote(fuite);
   await c.attendre(ordi() ? 500 : 250);
@@ -290,7 +295,7 @@ async function fuite(c: Scene) {
 
 /** Tout flotte, on peut pousser les morceaux du doigt ; L'IA passe en vrille. */
 async function gravite(c: Scene) {
-  const ia = await c.figurine("fee", { x: -90, y: H() * 0.55, taille: T() * 0.9 });
+  const ia = await c.figurine("fee", { x: -90, y: H() * 0.55, taille: T() * 0.9, humeur: "surpris" });
   glisse(120, 520, 1.2, 0.1);
   const l = blocs().map((e) => {
     const r = e.getBoundingClientRect();
@@ -334,6 +339,7 @@ async function gravite(c: Scene) {
   aCote(
     (async () => {
       await c.attendre(1800);
+      ia.humeur = "gene";
       ia.dire("Oups.");
       await c.attendre(1300);
       ia.taire();
@@ -376,7 +382,7 @@ async function gravite(c: Scene) {
 async function tour(c: Scene) {
   const t = T();
   const S = sol();
-  const g = await c.figurine("gobelin", { x: ordi() ? L() * 0.46 : L() * 0.28, y: S + t * 4, angle: 0.15 });
+  const g = await c.figurine("gobelin", { x: ordi() ? L() * 0.46 : L() * 0.28, y: S + t * 4, angle: 0.15, humeur: "malicieux" });
   await c.faire(520, (k) => (g.y = mix(S + t * 4, S, k)), elastique);
   son("pose");
   g.dire("Est-ce que t'as une tour ?");
@@ -402,12 +408,14 @@ async function tour(c: Scene) {
 type Gobelin = Awaited<ReturnType<Scene["figurine"]>>;
 
 async function menteur(c: Scene, g: Gobelin) {
+  g.humeur = "sceptique";
   g.dire("Elle est où ?");
   await g.tourner(-0.9, 300);
   await c.attendre(500);
   await g.tourner(0.9, 500);
   await c.attendre(600);
   g.taire();
+  g.humeur = "colere";
   await g.tourner(0, 200);
   await c.attendre(250);
   const m = c.poser(el("bi-tampon", "Menteur"));
@@ -415,12 +423,14 @@ async function menteur(c: Scene, g: Gobelin) {
   await c.attendre(200);
   son("tampon");
   secouer(c, L() / 2, H() * 0.35, 0.8);
+  g.humeur = "crie";
   aCote(g.sauter(T() * 0.5));
   await c.attendre(1500);
 }
 
 async function monterUneTour(c: Scene, g: Gobelin, S: number) {
   const t = T();
+  g.humeur = "content";
   g.dire("Tiens.");
   await c.attendre(500);
   const icones = tous(".menu .jouet,.barre.fixe .jouet,.bouton-inviter .jouet,.bouton-reglages .jouet,.ticket .jouet,.ticket .vignette-defi img")
@@ -472,10 +482,12 @@ async function monterUneTour(c: Scene, g: Gobelin, S: number) {
     son("pose");
     if (i === 1) g.taire();
   }
+  g.humeur = "fier";
   g.dire("Une tour.");
   g.regard = 0.5;
   await c.attendre(1700);
   vent();
+  g.humeur = "choque";
   g.taire();
   son("fracas");
   p.forEach((q, i) => {
@@ -502,6 +514,7 @@ async function monterUneTour(c: Scene, g: Gobelin, S: number) {
   });
   g.regard = 0;
   await c.attendre(250);
+  g.humeur = "larmes";
   g.dire("C'était une tour.");
   await c.attendre(1200);
   g.taire();
@@ -602,7 +615,7 @@ async function multiplication(c: Scene) {
 /** Plus de lumière : le doigt éclaire, des yeux brillent, il faut trouver Le Dealer. */
 async function panne(c: Scene) {
   const t = T() * 0.85;
-  const g = await c.figurine("durag", { taille: t, x: hasard(L() * (ordi() ? 0.3 : 0.2), L() * 0.82), y: hasard(H() * 0.42, sol()), angle: -0.1 });
+  const g = await c.figurine("durag", { taille: t, x: hasard(L() * (ordi() ? 0.3 : 0.2), L() * 0.82), y: hasard(H() * 0.42, sol()), angle: -0.1, humeur: "surpris" });
   son("tampon");
   note(90, 0, 0.5, 0.2, { forme: "sawtooth", vers: 30, filtre: [300, 80] });
   const R = ordi() ? 190 : 118;
@@ -648,6 +661,7 @@ async function panne(c: Scene) {
   auto();
   b.remove();
   eclairer(points[0].x, points[0].y + t * 0.4);
+  g.humeur = "malicieux";
   g.dire("T'as rien vu.");
   son("entree");
   await c.attendre(1300);
@@ -669,7 +683,7 @@ async function danse(c: Scene) {
   const danseurs = await Promise.all(
     rangs.flatMap((r, j) =>
       r.map((id, i) =>
-        c.figurine(id, { taille: t * (j ? 1 : 0.92), x: L() * (((i + 0.5) / r.length) * 0.94 + 0.03), y: sol() + (ordi() ? 0 : 40) - (rangs.length - 1 - j) * t * 2.6 + dehors }),
+        c.figurine(id, { taille: t * (j ? 1 : 0.92), x: L() * (((i + 0.5) / r.length) * 0.94 + 0.03), y: sol() + (ordi() ? 0 : 40) - (rangs.length - 1 - j) * t * 2.6 + dehors, humeur: (["content", "rire", "sourire"] as const)[i % 3] }),
       ),
     ),
   );
@@ -721,6 +735,7 @@ async function danse(c: Scene) {
   son("victoire");
   papiers(L() * 0.25, H() * 0.4, 30);
   papiers(L() * 0.75, H() * 0.4, 30);
+  for (const d of danseurs) d.humeur = "victoire";
   await c.attendre(700);
   c.devoiler();
   await c.faire(
@@ -736,7 +751,7 @@ async function danse(c: Scene) {
 /** Le Parrain emporte le bouton, l'essaie, et le renvoie : « Il ne sert à rien. » */
 async function saisie(c: Scene) {
   const t = T();
-  const p = await c.figurine("parrain", { x: L() + 100, taille: t, angle: -1.1 });
+  const p = await c.figurine("parrain", { x: L() + 100, taille: t, angle: -1.1, humeur: "colere" });
   const d = new Doublure(c);
   const S = ordi() ? Math.min(sol(), d.y + t * 1.25) : sol() + 26;
   p.y = S;
@@ -745,6 +760,7 @@ async function saisie(c: Scene) {
   const X = d.x + t * 1.35;
   await p.aller(ordi() ? X : Math.min(X, L() - t), ordi() ? 640 : 210, 9);
   await p.tourner(-0.45);
+  p.humeur = "fier";
   p.dire("Ce bouton est à moi.");
   await c.attendre(1500);
   p.taire();
@@ -804,7 +820,7 @@ export async function rien(c: Scene) {
 async function or(c: Scene) {
   const t = T() * 1.25;
   const y = H() * 0.5 + t * 1.75;
-  const g = await c.figurine("dore", { taille: t, y: -20, angle: -2 * Math.PI });
+  const g = await c.figurine("dore", { taille: t, y: -20, angle: -2 * Math.PI, humeur: "emerveille" });
   c.bouton.dataset.or = "";
   c.ensuite(() => delete c.bouton.dataset.or);
   [523, 659, 784, 1046, 1318].forEach((f, i) => note(f, i * 0.12, 0.9, 0.09, { forme: "triangle" }));

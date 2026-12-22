@@ -4,6 +4,7 @@
  * partie.ts (un vrai salon) ou demo.ts (la démo de l'accueil).
  */
 import type { PoseFigurine } from "@/components/jeux/plein-jour/figurines";
+import type { NomExpression } from "@/lib/expressions";
 import { appliquer, croix, echelle, melanger, mul, norme, plus, scalaire, suite, tourY, tourZ, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
 import { creerPleinJour, type Ambiance, type Envoi, type Objet, type PanneauPose, type Vue } from "@/components/jeux/plein-jour/moteur";
 import { arrondi, chargerImage, ecrire, ecrirePlanche, type Panneau, type Planche } from "@/components/jeux/plein-jour/panneaux";
@@ -77,6 +78,8 @@ type Place = {
 const doux = (a: number, b: number, dt: number, vite: number) => a + (b - a) * (1 - Math.exp(-dt * vite));
 /** La hauteur de tout le monde dans son wagon. */
 const HAUTEUR = 2.28;
+
+const CRIS = ["fourire", "peur", "victoire", "choque"] as const;
 
 export type SceneFile = NonNullable<ReturnType<typeof creerScene>>;
 
@@ -378,12 +381,21 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
           z: FORCE[2] + 1.3,
           lacet: 0.35 + Math.sin(S.t * 0.7) * 0.12 * vent,
           regard: palet > 0.05 ? 0.25 : 0,
+          humeur: { nom: palet > 0.6 ? "effort" : palet > 0.05 ? "concentre" : "neutre", t: S.t * 1000 },
           taille: 1.42,
           ecrase: Math.sin(S.t * 2.2) * 0.012 * vent,
         }),
       );
   }
 
+  /** Dans la descente, les uns rient, les autres ont peur ; à l'arrêt, on voit qui s'est trompé. */
+  function humeur(g: Place): NomExpression {
+    if (S.roule) return CRIS[g.place % CRIS.length];
+    if (g.hors) return "triste";
+    if (g.u < 1) return "surpris";
+    if (g.estNul) return "gene";
+    return "sourire";
+  }
   function dessinerPassager(g: Place, o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
     const estMoi = g.id === S.moi;
     let T = matriceWagon(g.place);
@@ -399,7 +411,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     }
     if (g.vol) {
       const { p: q, r: tour, t } = g.vol;
-      f.push(...poseFigurine(g.figurine, { parent: suite(translation(...q), tourZ(tour)), y: -0.7 }));
+      f.push(...poseFigurine(g.figurine, { parent: suite(translation(...q), tourZ(tour)), y: -0.7, humeur: { nom: t < 0.75 ? "choque" : "peur", t: S.t * 1000 } }));
       if (t > 0.6) o.push({ maille: maille.ballons, M: suite(translation(q[0], q[1] + 1.35, q[2]), tourZ(Math.sin(S.t * 2 + g.phase) * 0.1), echelle(Math.min(1, (t - 0.6) * 3))) });
       return;
     }
@@ -415,6 +427,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
         ecrase: g.ecrase + saut * 0.1 + Math.sin(S.t * 2.6 + g.phase) * 0.008 * vent,
         regard: crie * 3,
         teinte: g.hors ? GRIS : undefined,
+        humeur: { nom: humeur(g), t: S.t * 1000 },
       }),
     );
     if (g.couleur) o.push({ maille: aLaCouleur(g.couleur).dossier, M: suite(T, translation(0, 1.5, -0.66)) });

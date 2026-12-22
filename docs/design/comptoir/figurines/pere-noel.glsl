@@ -17,11 +17,14 @@ void bonnetNoel(inout H h,vec3 p,vec3 c,float r,float ax,float az,float cote){
  vec3 o=b-vec3(1.1,.72,-.1)*r;float po=length(o)-.21*r;po+=r*.014*sin(o.x*95./r)*sin(o.y*95./r)*sin(o.z*95./r);
  U(h,co,18);U(h,fo*.8,19);U(h,po*.8,19);}
 H map(vec3 p){p/=TAILLE;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=CARRURE;
- // jambes et chaussures
- vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);U(h,smin(cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c,.14,.23*c)),.07),4);
+ // bottes à revers de fourrure et boucle, pantalon
+ vec3 f=q-vec3(.16*c+.02,0,.08);float pi=(length(f.xz/vec2(.172,.283))-1.)*.172;U(h,smax(pi,abs(p.y-.03)-.028,.016),6);float bt=smin(smax(ell(f-vec3(0,.12,0),vec3(.16,.14,.265)),.05-p.y,.01),cap(q,vec3(.16*c,.16,0),vec3(.155*c,.3,0),.13),.06);U(h,bt,5);
+ U(h,pose(bt,abs(p.y-.2-.1*(q.z-.1))-.02,.014),7);U(h,box(q-vec3(.16*c+.02,.2,.165),vec3(.036,.032,.014),.01),8);
+ U(h,(length(vec2(length(q.xz-vec2(.16*c,0.))-.115,p.y-.335))-.052+poil(q)*.4)*.85,9);
+ U(h,smin(cap(q,vec3(.16*c,.33,0),vec3(.14*c,.5,0),.13),ell(p-vec3(0,.52,0),vec3(.28*c,.14,.23*c)),.07),4);
  // corps, bras et mains
  U(h,smax(rc(p,vec3(0,.62,0),vec3(0,.88,0),.29*c,.24*c),.48-p.y,.04),3);U(h,length(vec2(length(p.xz)-.2*c,p.y-1.03))-.045,3);
- U(h,os(q,vec3(.26*c,.9,0),vec3(.3*c+.17,.7,.05),vec3(.3*c+.13,.52,.2),.1*c,.09*c,.075*c),3);U(h,ell(q-vec3(.3*c+.12,.47,.25),vec3(.09,.09,.09)),1);
+ U(h,os(q,vec3(.26*c,.9,0),vec3(.3*c+.17,.7,.05),vec3(.3*c+.13,.52,.2),.1*c,.09*c,.075*c),3);U(h,smin(ell(q-vec3(.3*c+.12,.465,.25),vec3(.095,.1,.095)),ell(q-vec3(.3*c+.05,.49,.3),vec3(.04,.055,.045)),.03),16);
  //@tete
  // tête
  float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);U(h,te,1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
@@ -34,7 +37,7 @@ H map(vec3 p){p/=TAILLE;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=CARRURE;
  //@corps
  // ventre, ceinture et boucle, fourrure du manteau et des poignets
  U(h,ell(p-vec3(0,.72,.06),vec3(.36,.31,.33)*vec3(c,1,c)),3);
- U(h,smax(ell(p-vec3(0,.66,.06),vec3(.375,.075,.345)*vec3(c,1,c)),abs(p.y-.66)-.05,.02),7);U(h,box(p-vec3(0,.66,.06+.345*c),vec3(.085,.065,.03),.015),8);
+ U(h,smax(ell(p-vec3(0,.66,.06),vec3(.375,.075,.345)*vec3(c,1,c)),abs(p.y-.66)-.05,.02),7);vec3 bo=p-vec3(0,.66,.06+.352*c);U(h,max(box(bo,vec3(.092,.072,.03),.018),-box(bo,vec3(.055,.038,.08),.01)),8);U(h,box(bo-vec3(.02,0,.008),vec3(.045,.011,.018),.006),8);
  U(h,(length(vec2((length((p.xz-vec2(0,.04))/vec2(.3*c,.285*c))-1.)*.3*c,(p.y-.5)*.75))-.05+poil(p)*.5)*.8,9);
  U(h,(length(q-vec3(.3*c+.13,.55,.18))-.105+poil(q)*.4)*.85,9);
  U(h,smax(cap(p,vec3(0,.88,.27),vec3(0,.52,.36),.05),-ell(p-vec3(0,.66,.06),vec3(.39,.08,.36)*vec3(c,1,c)),.01),9);
@@ -42,12 +45,14 @@ H map(vec3 p){p/=TAILLE;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=CARRURE;
  U(h,ell(q-vec3(.25,1.25,.36),vec3(.08,.055,.05)),10);
  // le sac de cadeaux, sur le dos
  vec3 s=p-vec3(-.12,.95,-.42);s.xy=rot(-.35)*s.xy;float sa=ell(s,vec3(.36,.42,.3));sa+=.012*sin(s.y*40.+sin(s.x*20.))*smoothstep(.2,-.3,s.y);U(h,sa,14);U(h,rc(s,vec3(0,.34,0),vec3(.02,.5,0),.07,.12),14);U(h,tor(s-vec3(0,.38,0),.075,.022),15);
+ // la pièce cousue du sac
+ vec2 pz=rot(.2)*(s.xy-vec2(.08,-.1));float pq=max(abs(pz.x)-.085,abs(pz.y)-.075);U(h,smax(pose(sa,pq,.03),s.z,.01),21);float pc=1e3;for(int i=0;i<3;i++){float k=float(i)-1.;pc=min(pc,min(max(abs(pz.x-k*.05)-.008,abs(abs(pz.y)-.075)-.02),max(abs(pz.y-k*.045)-.008,abs(abs(pz.x)-.085)-.02)));}U(h,smax(pose(sa,pc,.042),s.z,.01),9);
  // 2. Ce qui le rend unique : ajouter ici son objet, sa coiffe ou son costume.
  //    Formes : ell (boule), cap (bâton), rc (bâton qui s'affine), box (boîte), tor (anneau), os (bras plié), poil (fourrure).
  //    U(h, forme, numéro de couleur) ajoute une pièce ; smin soude deux formes ; smax(a,-b,k) creuse b dans a.
  bonnetNoel(h,p,vec3(0,1.66,-0.03),0.47,-0.3,0.12,1.);h.d*=TAILLE;return h;}
 // 3. Les couleurs : g va de .2 (mat) à 1. (brillant).
 vec3 mat(int m,vec3 p,out float g){if(m==18){g=.3;return vec3(.6,.035,.03);}if(m==19){g=.2;return vec3(.92,.9,.86);}g=.5;p/=TAILLE;
- if(m==1)return PEAU;if(m==2){g=.35;return POILS;}if(m==3){g=.25;return HAUT;}if(m==4){g=.2;return BAS;}if(m==5)return CHAUSSURES;if(m==6)return vec3(.68,.05,.035);
+ if(m==1)return PEAU;if(m==2){g=.35;return POILS;}if(m==3){g=.25;return HAUT;}if(m==4){g=.2;return BAS;}if(m==5)return CHAUSSURES;if(m==6)return vec3(.09,.06,.045);if(m==16){g=.3;return vec3(.03,.19,.07);}if(m==21){g=.3;return vec3(.3,.15,.06);}
  if(m==7){g=.6;return vec3(.03,.025,.025);}if(m==8){g=1.25;return vec3(.95,.7,.25);}if(m==9){g=.2;return vec3(.93,.91,.87);}if(m==10)return vec3(.9,.45,.42);if(m==14){g=.2;p.y+=.02*sin(p.x*30.);return vec3(.52,.36,.2);}if(m==15){g=.3;return vec3(.75,.12,.08);}
  if(m==13)return PEAU*vec3(.2,.1,.1);g=1.;if(m==12)return vec3(.95);return vec3(.008);}

@@ -374,6 +374,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
           lacet: Math.sin(S.t * 0.7) * 0.12 * vent + (large ? 0.22 : 0),
           taille: q.taille,
           regard: S.indice ? 0 : -0.15,
+          humeur: { nom: S.indice ? "malicieux" : "pensif", t: S.t * 1000 },
           ecrase: Math.sin(S.t * 2.2) * 0.01 * vent,
         }),
       );
@@ -388,7 +389,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       o.push({ maille: maille.marches[i], M: translation(x, BUREAU, 0.2) });
       p.push({ p: numeros[i], M: suite(translation(x, BUREAU + h / 2, 1.27), echelle(0.95, 0.95, 1)) });
       const saut = i ? 0 : Math.abs(Math.sin(S.t * 4)) * 0.3 * vent;
-      f.push(...poserFigurine(figurine, { x, y: BUREAU + h + saut, z: 0.1, taille: 0.72, lacet: Math.sin(S.t * 0.8 + i) * 0.15 * vent, ecrase: Math.sin(S.t * 2.2 + i * 2) * 0.01 * vent }));
+      f.push(...poserFigurine(figurine, { x, y: BUREAU + h + saut, z: 0.1, taille: 0.72, lacet: Math.sin(S.t * 0.8 + i) * 0.15 * vent, ecrase: Math.sin(S.t * 2.2 + i * 2) * 0.01 * vent, humeur: { nom: (["victoire", "content", "boude"] as const)[i], t: S.t * 1000 } }));
     });
   }
 

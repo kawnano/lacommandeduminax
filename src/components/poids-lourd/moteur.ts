@@ -3,7 +3,7 @@
  * le serveur), la caméra, les commandes, les sons. Il ne connaît pas React : la page lui dit quoi montrer, il la prévient quand
  * le tableau change, quand quelqu'un sort, et quand le combat est fini.
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { creerFinesse } from "@/components/jeux/finesse";
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
 import { habitDeSaison } from "@/components/site/periode";
@@ -137,7 +137,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
 
   // --- Les figurines : deux pour le premier écran, les autres juste après ---
   const demandees = new Map<IdLutteur, Promise<void>>();
-  const adresses = (id: IdLutteur) => [habit && adresseCorps(id, habit), adresseCorps(id)].filter(Boolean) as string[];
+  const adresses = (id: IdLutteur) => [habit && adresseVisage(id, habit), adresseVisage(id)].filter(Boolean) as string[];
   function besoin(ids: readonly IdLutteur[]) {
     return Promise.all(
       ids.map((id) => {
