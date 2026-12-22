@@ -339,14 +339,69 @@
 .de-d{display:flex;flex-direction:column;gap:12px;color:var(--ivoire)}
 .de-d-haut{display:grid;justify-items:center}
 .de-d-question .de-enonce{min-height:2.5em;font-size:1.25rem;margin:0}
-.de-d .de-choix{gap:8px}
-.de-d-choix{min-height:54px}
-.de-d .de-pions img{width:24px;height:24px;animation:de-d-vote .35s var(--courbe) backwards}
+.de-d .de-question{padding:10px 14px 12px}
+.de-d .de-choix{grid-template-columns:minmax(0,1fr);gap:8px}
+.de-d .de-choix .de-d-choix{min-height:54px;padding:5px 8px 5px 7px;font-size:1rem}
+.de-d .de-pions img{width:36px;height:36px;animation:de-d-vote .35s var(--courbe) backwards}
 .de-d-temps{display:grid;justify-items:center;margin-top:6px}
 .de-d-temps span{display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--ivoire);color:var(--encre);font:400 1rem/1 var(--de-titre);box-shadow:var(--de-ombre);animation:j-legende .3s var(--courbe) both}
 .de-d-temps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--velours);color:var(--laiton-clair);font:800 .875rem/1 var(--de-chiffres)}
 @keyframes de-d-vote{from{scale:.3;opacity:0}}
 @media (prefers-reduced-motion:reduce){.de-d *{animation:none!important}}
+
+/* La démo en 3D (src/components/etage/cabine/) : la toile derrière tout l'écran, la carte de la question au-dessus de la cabine.
+   .de3-demo est la place où la cabine se cale. */
+.de3{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;width:100%;height:100%;min-height:0;padding-top:12px;pointer-events:none}
+.de3[data-plat]{display:contents}
+.de :is(.j-accueil-demo,.j-salon-demo):has(.de3-demo){position:static}
+.de3-carte{display:grid;gap:8px;width:100%;max-width:44rem;margin-inline:auto}
+.de3-carte .de-question{padding:10px 14px;text-align:center}
+/* Toujours la place de deux lignes : la cabine ne bouge pas d'une question à l'autre. */
+.de3-carte .de-enonce{display:grid;align-content:center;min-height:2.5em;font-size:1.0625rem}
+.de3-carte .de-choix{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.de3-carte .de-d-choix{min-height:42px;padding:4px 8px 4px 5px;grid-template-columns:32px minmax(0,1fr)}
+.de3-demo{min-height:0;margin-bottom:2.875rem}
+.de3-decor{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.de3-toile{display:block;width:100%;height:100%;animation:de3-parait .4s both}
+.de3-legende{position:absolute;left:50%;bottom:var(--sous-legende,10.25rem);translate:-50% 0;width:max-content;max-width:calc(100% - 2rem);margin:0;padding:10px 18px 8px;border-radius:999px;background:var(--ivoire);color:var(--encre);font:400 1.0625rem/1 var(--de-titre);box-shadow:var(--de-ombre);animation:de3-parait .3s both}
+@keyframes de3-parait{from{opacity:0}}
+@media (max-width:899px) and (max-height:46rem),(max-width:68.74rem) and (max-height:33rem){
+  /* Petit téléphone : les quatre réponses sur un rang, la cabine garde la hauteur. */
+  .de3{gap:8px;padding-top:8px}
+  .de3-carte{gap:6px}
+  .de3-carte .de-question{padding:8px}
+  .de3-carte .de-enonce{font-size:.9375rem;letter-spacing:-.02em}
+  @media (min-width:390px){.de3-carte .de-enonce{min-height:0;white-space:nowrap}}
+  .de3-carte .de-choix{display:flex;gap:5px}
+  .de3-carte .de-d-choix{flex:1 1 auto;min-height:36px;grid-template-columns:22px auto;justify-content:start;gap:5px;padding:3px 4px;border-radius:12px;font-size:.8125rem;white-space:nowrap}
+  .de3-carte .de-lettre{width:22px;height:22px;font-size:.8125rem}
+}
+@media (min-width:900px) and (min-height:560px){
+  .de3{gap:16px;padding-top:56px}
+  .j-salon-demo .de3{padding-top:0}
+  .de3-carte{gap:12px;max-width:52rem}
+  .de3-carte .de-question{padding:16px 22px}
+  .de3-carte .de-enonce{min-height:0;font-size:1.5rem}
+  .de3-carte .de-choix{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .de3-carte .de-d-choix{min-height:56px;padding:6px 12px 6px 9px;font-size:1.125rem}
+  .de3-demo{margin-bottom:2.5rem}
+  .j-salon-demo .de3-demo{margin-bottom:3rem}
+  /* Au milieu de la colonne de droite, sous la cabine. */
+  .de3-legende{left:calc(50% + 14.75rem);bottom:1.25rem;font-size:1.25rem}
+  .j-salon-demo .de3-legende{left:calc(50% + 16rem)}
+}
+/* Fenêtre étroite sur ordinateur : les réponses en deux rangs. */
+@media (min-width:900px) and (max-width:1239px) and (min-height:560px){
+  .de3-carte .de-choix{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .de3-carte .de-enonce{min-height:2.5em}
+}
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* Téléphone couché : la démo à droite, à côté des boutons du coin. */
+  .de3{padding:0 6.25rem 0 0;gap:6px}
+  .de3-demo{margin-bottom:2.25rem}
+  .de3-legende{left:calc(50% + 8.375rem);bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){.de3-toile,.de3-legende{animation:none}}
 
 /* Grand écran (docs/design/grands-ecrans/) : l'immeuble et la question se tiennent au milieu, la question se lit de loin. */
 @media (min-width:100rem) and (min-height:50rem){
@@ -357,6 +412,8 @@
   .de-enonce{font-size:2rem}
   .de-choix{gap:1.25rem}
   .de-choix :is(button,.de-d-choix){min-height:7.5rem;padding:.75rem 1.25rem;font-size:1.5rem}
+  .de3-carte .de-d-choix{min-height:4.5rem;padding:.5rem 1rem}
+  .de.j-accueil .de3-legende{left:calc(50% + 17rem)}
   .de-t{width:4.5rem}
   .de-nom{max-width:7rem}
 }

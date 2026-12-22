@@ -103,11 +103,7 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
   return (
     <div className="bl-ecran nn-partie" data-phase={revele ? "revele" : avant ? "avant" : "question"}>
       <div className="bl-haut">
-        <ol className="nn-progres" aria-label={`Question ${q.numero} sur ${q.total}`}>
-          {Array.from({ length: q.total }, (_, i) => (
-            <li key={i} data-resultat={i < index || (i === index && revele) ? (moi.resultats[i]?.juste ? "juste" : "faux") : i === index ? "en-cours" : undefined} />
-          ))}
-        </ol>
+        <Progres vue={vue} />
         <Coin agir={agir} />
       </div>
 
@@ -128,33 +124,59 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
 
       <Meche fraction={ouverte ? restant / duree : avant ? 1 : 0} secondes={secondes ?? (avant ? Math.round(duree / 1000) : 0)} urgent={peutRepondre && (secondes ?? 9) <= 3} muette={revele || avant} />
 
-      <div className="nn-choix" role="group" aria-label="Réponses" data-son="aucun">
-        {q.choix.map((c, i) => {
-          const etat = revele ? (i === q.juste ? "juste" : i === monChoix ? "faux" : "eteint") : i === monChoix ? "choisi" : monChoix !== null || !ouverte ? "eteint" : undefined;
-          const qui = revele && q.choixDe ? vue.joueurs.filter((j) => q.choixDe?.[j.id] === i) : [];
-          return (
-            <button key={i} type="button" className="nn-reponse" data-etat={etat} data-long={c.length > CHOIX_LONG ? "" : undefined} aria-pressed={i === monChoix} disabled={!peutRepondre && !revele} aria-disabled={revele || undefined} onClick={() => repondre(i)}>
-              <span className="nn-lettre" aria-hidden="true">
-                {LETTRES[i]}
+      <Dalles vue={vue} monChoix={monChoix} avant={avant} ouverte={ouverte} peutRepondre={peutRepondre} repondre={repondre} />
+    </div>
+  );
+}
+
+/** Les cinq questions en losanges : celles qu'on a eues, celle où l'on est. */
+export function Progres({ vue }: { vue: VueNain }) {
+  const q = vue.question;
+  const moi = vue.joueurs.find((j) => j.id === vue.moi);
+  if (!q || !moi) return null;
+  const index = q.numero - 1;
+  return (
+    <ol className="nn-progres" aria-label={`Question ${q.numero} sur ${q.total}`}>
+      {Array.from({ length: q.total }, (_, i) => (
+        <li key={i} data-resultat={i < index || (i === index && vue.phase === "revele") ? (moi.resultats[i]?.juste ? "juste" : "faux") : i === index ? "en-cours" : undefined} />
+      ))}
+    </ol>
+  );
+}
+
+type ProprietesDalles = { vue: VueNain; monChoix: number | null; avant: boolean; ouverte: boolean; peutRepondre: boolean; repondre?: (i: number) => void };
+/** Les quatre réponses ; à la révélation, la tête de chacun sur ce qu'il a choisi. */
+export function Dalles({ vue, monChoix, avant, ouverte, peutRepondre, repondre }: ProprietesDalles) {
+  const q = vue.question;
+  if (!q) return null;
+  const revele = vue.phase === "revele";
+  return (
+    <div className="nn-choix" role="group" aria-label="Réponses" data-son="aucun">
+      {q.choix.map((c, i) => {
+        const etat = revele ? (i === q.juste ? "juste" : i === monChoix ? "faux" : "eteint") : i === monChoix ? "choisi" : monChoix !== null || !ouverte ? "eteint" : undefined;
+        const qui = revele && q.choixDe ? vue.joueurs.filter((j) => q.choixDe?.[j.id] === i) : [];
+        return (
+          <button key={i} type="button" className="nn-reponse" data-etat={etat} data-long={c.length > CHOIX_LONG ? "" : undefined} aria-pressed={i === monChoix} disabled={!peutRepondre && !revele} aria-disabled={revele || undefined} onClick={() => repondre?.(i)}>
+            <span className="nn-lettre" aria-hidden="true">
+              {LETTRES[i]}
+            </span>
+            <span className="nn-libelle">{avant ? "" : c}</span>
+            {qui.length > 0 && (
+              <span className="nn-qui">
+                {qui.map((j) => (
+                  <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+                ))}
               </span>
-              <span className="nn-libelle">{avant ? "" : c}</span>
-              {qui.length > 0 && (
-                <span className="nn-qui">
-                  {qui.map((j) => (
-                    <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
-                  ))}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 /** Le temps qui reste : une mèche qui se consume, et les secondes au bout. En volume, la mine dessine la corde et la flamme. */
-function Meche({ fraction, secondes, urgent, muette }: { fraction: number; secondes: number; urgent: boolean; muette: boolean }) {
+export function Meche({ fraction, secondes, urgent, muette }: { fraction: number; secondes: number; urgent: boolean; muette: boolean }) {
   return (
     <div className="nn-temps" data-urgent={urgent ? "" : undefined} role="timer" aria-label={`${secondes} secondes`}>
       <span className="nn-meche" style={{ "--reste": Math.max(0, Math.min(1, fraction)) } as CSSProperties}>
