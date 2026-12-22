@@ -345,7 +345,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : nuit ? "#2c3437" : "#22292c";
       ctx.fillRect(x0, y0, w, hh);
       ctx.fillStyle = b.nom === "IMPÔTS" ? "#ffffff" : nuit ? "#f3d27f" : "#f6f8f8";
-      const fs = Math.min(hh * 0.5, w / (b.nom.length * 0.62));
+      // Le nom tient dans son panneau, bords compris : on mesure, les lettres de Bungee n'ont pas toutes la même largeur.
+      ctx.font = "400 100px Bungee,Geologica,sans-serif";
+      const fs = Math.min(hh * 0.5, (w * 86) / ctx.measureText(b.nom).width);
       if (fs > 3) {
         ctx.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
         ctx.textAlign = "center";

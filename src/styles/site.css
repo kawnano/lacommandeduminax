@@ -2,6 +2,9 @@
    Le reste vient de composants.css (Le comptoir), repris tel quel.
    Règle : une seule surface par écran, le comptoir. Pas de carte, pas de carte dans une carte. */
 
+/* Rien n'élargit la page : une question qui arrive en glissant ou une bulle près du bord faisait reculer tout l'écran au
+   téléphone, et sortir la barre du bas. (`clip` et non `hidden` : ce qui colle en haut ou en bas continue de coller.) */
+html,body{overflow-x:clip}
 .page{width:100%;max-width:44rem;margin-inline:auto;padding-inline:var(--marge)}
 .etroit{max-width:var(--lecture)}
 .pile{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
@@ -24,7 +27,8 @@
 
 /* Infobulle : la bulle du comptoir, posée au-dessus du « ? » */
 .infobulle{position:relative;display:inline-flex;vertical-align:middle}
-.infobulle .bulle{position:absolute;bottom:calc(100% + var(--e2));left:50%;transform:translateX(-50%);width:max-content;max-width:min(18rem,calc(100vw - 2rem));z-index:30;font-weight:var(--normal);letter-spacing:0;line-height:1.35}
+.infobulle .bulle{position:absolute;bottom:calc(100% + var(--e2));left:50%;transform:translateX(calc(-50% + var(--decale,0px)));width:max-content;max-width:min(18rem,calc(100vw - 2rem));z-index:30;font-weight:var(--normal);letter-spacing:0;line-height:1.35}
+.infobulle .bulle::after{translate:calc(var(--decale,0px)*-1) 0}
 .infobulle .rond{color:var(--texte-doux)}
 
 /* Le haut du site. Au téléphone : le logo et le compte, le menu est en bas. */
@@ -95,6 +99,11 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 .ecran-compte{display:flex;flex-direction:column;gap:var(--e5);min-height:100svh;padding-block:var(--e7) calc(var(--e5) + env(safe-area-inset-bottom))}
 .ecran-compte .grand-logo{width:6rem;margin-left:-.75rem}
 .ecran-compte .bas{margin-top:auto;display:grid;gap:var(--e3)}
+
+/* Une adresse qui n'existe pas (src/app/not-found.tsx) */
+.introuvable{display:grid;justify-items:center;align-content:center;gap:var(--e3);min-height:100svh;padding-block:var(--e5);text-align:center}
+.introuvable img{width:auto;height:min(46svh,22rem)}
+.introuvable .bouton{margin-top:var(--e3)}
 
 /* Zones qui reçoivent le focus par programme (changement de question) : pas de cadre. */
 [tabindex="-1"]:focus-visible{outline:none}
