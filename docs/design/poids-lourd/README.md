@@ -6,18 +6,18 @@ Tous sur le ring, le dernier debout gagne la ceinture. Demandé par le PO le 22/
 - En local : `python3 construire-modeles.py` (produit `maquette/modeles.js`), puis `python3 -m http.server` dans `maquette/` et ouvrir `index.html`. `?test` arrête la boucle et expose `window.__pl` ; `essai.html` dessine une image précise d'un combat.
 
 ## Le combat
-- De 4 à 9 figurines, un combat dure 30 à 40 secondes. Les autres sont joués par l'ordinateur dans la maquette.
+- De 4 à 9 figurines, un combat dure entre 1 min 30 et 2 min (« entre 1min30 et 2 minutes », le PO, 22/12), en quatre rounds. Les autres sont joués par l'ordinateur dans la maquette.
 - **Charger** : maintenir, relâcher. Plus on maintient, plus le choc est fort et long.
-- **Saisir** : tout près, on soulève l'adversaire, on le porte vers le bord et on le jette, même par-dessus les cordes. Celui qui est porté se débat en tapant vite.
+- **Saisir** : tout près, on soulève l'adversaire, on le porte vers le bord et on le jette. Il passe par-dessus les cordes si une a déjà cassé de ce côté. Celui qui est porté se débat en tapant vite.
 - **Les cordes** : trois par côté. Elles renvoient ; un corps projeté fort en casse une. À zéro, le côté est ouvert.
-- **Le ring rétrécit** : un bord tremble puis tombe à 20, 36 et 52 s (les cordes partent avec le premier), puis les derniers panneaux un par un. Il y a toujours un gagnant.
+- **Le ring rétrécit** : un bord tremble quatre secondes puis tombe (alertes à 34, 62 et 88 s). Des cordes neuves montent autour de ce qui reste : trois par côté aux rounds 2 et 3, une seule au dernier. Vers 1 min 40, les quatre derniers panneaux tombent un par un. Il y a toujours un gagnant.
 - **Le poids** : sortir quelqu'un donne 22 % de son poids. On grossit, on cogne plus fort, on va moins vite.
 - **Le public lance** une chaise (prochain choc bien plus fort), une banane (glissade) ou un poulet (+14 kg).
 - **Éliminé, on reste dans la partie** : on rejoint le premier rang et on choisit quoi lancer, et où.
 - Commandes : pouce gauche pour bouger, boutons Charger et Saisir ; au clavier flèches, Espace, Entrée. Les gestes s'affichent une fois, quand ils servent.
 
 ## Équilibre
-300 combats simulés à neuf : chaque figurine gagne entre 6 et 18 % du temps (11 % serait parfait). Les lourds poussent plus fort, les légers courent et chargent plus vite.
+400 combats simulés par taille de groupe (4, 6 et 9) : durée médiane 1 min 42 à 1 min 44, 93 à 96 % des combats entre 1 min 30 et 2 min. À neuf, la première sortie arrive vers 20 s et il reste cinq figurines à une minute ; chaque figurine gagne entre 8 et 14 % du temps (11 % serait parfait). Les lourds poussent plus fort, les légers courent et chargent plus vite. Tout le rythme se règle dans `RYTHME` et `CHUTES`, en haut de `regles.js`.
 
 ## Choix de Claude, à confirmer par le PO
 Le poids gagné en sortant quelqu'un, le lancer depuis le public, les trois objets, aucun pouvoir propre à chaque figurine (La lucarne en a déjà).

@@ -238,6 +238,7 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
     const NP = 25, NC = 6, cordesV = new Float32Array(12 * NP * NC * 9), ci = [];
     for (let r = 0; r < 12; r++) for (let i = 0; i < NP - 1; i++) for (let j = 0; j < NC; j++) { const a = r * NP * NC + i * NC + j, b = r * NP * NC + i * NC + ((j + 1) % NC); ci.push(a, a + NC, b, b, a + NC, b + NC); }
     const cordes = maille({ v: cordesV, idx: new Uint32Array(ci) }, true);
+    const vieillesV = new Float32Array(cordesV.length), vieilles = maille({ v: vieillesV, idx: new Uint32Array(ci) }, true);
     const TEINTES = [P.blanc, P.jaune, P.rouge], HAUTEURS = [0.42, 0.8, 1.18];
 
     const texture = (c, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const e = gl.getExtension("EXT_texture_filter_anisotropic"); if (e) gl.texParameteri(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
@@ -270,7 +271,11 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
         case "tapis": poussiere(e.f.x, e.f.z, 7, 1.6); secouer(0.08); break;
         case "jet": S.joie = Math.min(1, S.joie + 0.35); poussiere(e.a.x, e.a.z, 5, 1); break;
         case "corde": S.cotes[e.c].casse[e.reste] = 0.001; S.cotes[e.c].osc = 0.6; eclats(e.x, 0.9, e.z, 10, 4, [P.jaune, P.blanc]); S.joie = Math.min(1, S.joie + 0.4); break;
-        case "cordes": for (let i = 0; i < 3; i++) if (!S.cotes[e.c].casse[i]) S.cotes[e.c].casse[i] = 0.001; break;
+        case "cordes": // les cordes partent avec le bord ; des neuves montent autour du ring plus petit
+          vieillesV.set(cordesV); gl.bindBuffer(gl.ARRAY_BUFFER, vieilles.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, vieillesV);
+          S.vieilles = 0.0001; S.monte = 0; S.nbCordes = e.n; S.etape = e.etape;
+          for (const c of S.cotes) { c.casse = [0, 0, 0]; c.osc = 0; }
+          break;
         case "cordesTouche": S.cotes[e.c].osc = Math.min(0.5, e.v * 0.05); break;
         case "dehors": S.joie = 1; poussiere(e.x, e.z, 6, 1.4); secouer(0.16); V(e.f).sol = { x: e.x, z: e.z, t: 0 }; if (e.par) eclats(e.par.x, 1.6, e.par.z, 8, 2.5, [P.jaune]); break;
         case "tuile": poussiere(e.t.x, e.t.z, 2, 1.2); break;
@@ -282,7 +287,7 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
     }
     const confettis = (x, z, n = 6) => { for (let i = 0; i < n; i++) poser({ x: x + h(-3, 3), y: h(4, 6), z: z + h(-2.5, 2.5), vy: h(-1.6, -0.8), vx: h(-0.4, 0.4), taille: h(0.05, 0.1), c: HABITS[Math.floor(Math.random() * 8)], forme: 2, rot: h(0, 6), vr: h(-7, 7), vie: h(2.5, 4) }); };
 
-    function nouveau() { S.cotes = R.COTES.map(() => ({ casse: [0, 0, 0], osc: 0, ph: 0 })); grains.length = 0; }
+    function nouveau() { S.cotes = R.COTES.map(() => ({ casse: [0, 0, 0], osc: 0, ph: 0 })); S.vieilles = 0; S.monte = 1; S.nbCordes = 3; S.etape = 0; grains.length = 0; }
     nouveau();
 
     // --- La caméra : vise un point, à une distance, sous un angle ; `bas`/`haut` = part de l'écran prise par l'interface ---
@@ -363,7 +368,9 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
 
     // --- Les cordes ---
     function majCordes(m, dt) {
-      const L = R.CORDES;
+      const L = m.L;
+      S.monte = Math.min(1, S.monte + dt / 0.55); if (S.vieilles) S.vieilles += dt;
+      const monte = 1 - Math.pow(1 - S.monte, 3);
       let o = 0;
       const mettre = (x, y, z, nx, ny, nz, c) => { cordesV[o++] = x; cordesV[o++] = y; cordesV[o++] = z; cordesV[o++] = nx; cordesV[o++] = ny; cordesV[o++] = nz; cordesV[o++] = c[0]; cordesV[o++] = c[1]; cordesV[o++] = c[2]; };
       for (let c = 0; c < 4; c++) {
@@ -372,7 +379,7 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
         for (const f of m.lutteurs) if (f.tend[c]) { const p = f.x * n.x + f.z * n.z + f.r * 0.55 - L; if (p > 0) pousse.push([f.x * tx + f.z * tz, p]); }
         for (let r = 0; r < 3; r++) {
           if (vis.casse[r]) vis.casse[r] += dt;
-          const mort = vis.casse[r], coule = m.cotes[c].cordes <= 0 && m.anneaux > 0 ? Math.max(0, mort - 0.25) : 0;
+          const mort = vis.casse[r];
           for (let i = 0; i < NP; i++) {
             const s = -L + (2 * L * i) / (NP - 1);
             let d = 0, y = HAUTEURS[r], a = s;
@@ -383,7 +390,7 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
               y = HAUTEURS[r] * (1 - u) + u * Math.max(0.05 - 1.2 * (n.z === 1 || 1 ? 1 : 0), HAUTEURS[r] - bout * 3.2);
               a = e * (L - bout * L * (1 - 0.86 * u)); d = u * (0.12 + bout * 0.35) + Math.sin(mort * 20 + bout * 5) * Math.exp(-mort * 3) * bout * 0.8;
             }
-            y -= coule * coule * 9;
+            y = r < S.nbCordes ? y - (1 - monte) * 1.8 : -4;
             const px = n.x * (L + d) + tx * a, pz = n.z * (L + d) + tz * a, ray = 0.05;
             for (let j = 0; j < NC; j++) { const g = (j / NC) * 2 * Math.PI, cn = Math.cos(g), sn = Math.sin(g); mettre(px + n.x * cn * ray, y + sn * ray, pz + n.z * cn * ray, n.x * cn, sn, n.z * cn, TEINTES[r]); }
           }
@@ -425,8 +432,14 @@ void main(){float r=length(U),a;if(F<.5)a=smoothstep(1.,.2,r)*.8;else if(F<1.5){
       const bas = S.cam.pente < 0.42;
       if (bas) dessinerMaille(M.portique, ID);
       const coin = (t) => { const u = t.tombe, tr = t.alerte && !u && !S.calme ? 0.035 : 0; return suite(translation(t.x + Math.sin(S.t * 60 + t.i) * tr, -8 * u * u + (tr ? Math.sin(S.t * 47 + t.j) * tr : 0), t.z), tourX(u * (0.5 + (t.i % 3) * 0.3)), tourZ(u * (t.j % 2 ? 0.7 : -0.6))); };
-      for (const [sx, sz, k] of [[-1, -1, 0], [1, -1, 7], [-1, 1, 56], [1, 1, 63]]) { const t = m.tuiles[k]; if (t.tombe > 1.2) continue; dessinerMaille(M.poteau, suite(translation(0, -8 * t.tombe * t.tombe, 0), translation(sx * R.CORDES, 0, sz * R.CORDES), tourZ(-sx * t.tombe * 1.2))); }
-      if (m.anneaux === 0 || m.tuiles[0].tombe < 2) dessinerMaille(cordes, ID);
+      for (let e = 0; e <= Math.min(3, S.etape); e++) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const q = R.CORDES - R.TUILE * e, t = m.tuiles.find((t) => t.x * sx > 0 && t.z * sz > 0 && t.anneau === e && Math.abs(t.x) === Math.abs(t.z));
+        if (t.tombe > 1.2) continue;
+        const y = e === S.etape ? -1.8 * Math.pow(1 - S.monte, 3) : 0;
+        dessinerMaille(M.poteau, suite(translation(0, y - 8 * t.tombe * t.tombe, 0), translation(sx * q, 0, sz * q), tourZ(-sx * t.tombe * 1.2)));
+      }
+      if (S.nbCordes) dessinerMaille(cordes, ID);
+      if (S.vieilles && S.vieilles < 1.2) dessinerMaille(vieilles, translation(0, -8 * S.vieilles * S.vieilles, 0));
 
       // Le tapis, panneau par panneau ; il marque où les ombres ont le droit de tomber.
       gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); gl.stencilFunc(gl.ALWAYS, 1, 255);

@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: maquette faite, avis du PO attendu
+statut: maquette appréciée par le PO (« c'est super »), combats allongés à sa demande, feu vert pour le site attendu
 dépend de: demande du PO le 22/12
 branche: claude/project-thread-4fypin
 ---

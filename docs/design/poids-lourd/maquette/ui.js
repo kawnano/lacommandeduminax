@@ -89,6 +89,7 @@
       case "lutte": if (e.f === moi) Son.effet("lutte"); break;
       case "libere": Son.effet("libere"); break;
       case "tuile": Son.effet("tuile"); break;
+      case "cordes": if (e.n) { Son.effet("gong"); annoncer(e.etape < 3 ? "Round " + (e.etape + 1) : "Final", "", 1.3); } break;
       case "alerte": Son.effet("alerte"); if (e.k < 3) annoncer("Au centre", "", 1.3); break;
       case "dehors": {
         Son.effet("dehors"); filer(e.f, e.par);
@@ -175,8 +176,8 @@
     if (E.ecran !== "choix") {
       reste += dt * E.vitesse;
       let n = 0;
-      while (reste > 1 / 60 && n++ < 14) { reste -= 1 / 60; R.avancer(m, 1 / 60); const ev = m.evts; m.evts = []; for (const e of ev) { traiter(e); if (moi) noter(e, moi); } }
-      if (n > 13) reste = 0;
+      while (reste > 1 / 60 && n++ < 28) { reste -= 1 / 60; R.avancer(m, 1 / 60); const ev = m.evts; m.evts = []; for (const e of ev) { traiter(e); if (moi) noter(e, moi); } }
+      if (n > 27) reste = 0;
     } else { const f = m.lutteurs[0]; f.angle += dt * 0.9; f.id = E.moi; }
     if (E.recharge > 0) E.recharge -= dt;
     $("p-recharge").style.width = Math.max(0, Math.min(1, 1 - E.recharge / 3)) * 100 + "%";
@@ -238,7 +239,7 @@
     $("ai-gestes").innerHTML = [
       [k ? "<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>" : I.bouge, "Bouger", ""],
       [k ? "<kbd>Espace</kbd>" : I.charge, "Charger", "Plus tu maintiens, plus ça cogne."],
-      [k ? "<kbd>Entrée</kbd>" : I.saisir, "Saisir, puis jeter", "Même par-dessus les cordes."],
+      [k ? "<kbd>Entrée</kbd>" : I.saisir, "Saisir, puis jeter", "Par-dessus, si une corde a cassé."],
       [I.ring, "Le ring rétrécit", "Tu sors quelqu'un, tu grossis."],
     ].map(([a, b, c]) => `<li><span class="ic">${a}</span><span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</span></li>`).join("");
     $("ai-ok").focus({ preventScroll: true });
@@ -252,7 +253,7 @@
   clic("a-jouer", combat); clic("a-moi", choix); clic("c-jouer", combat); clic("f-revanche", combat); clic("f-changer", choix);
   clic("b-son", basculeSon); clic("pa-son", basculeSon); clic("b-aide", () => aide(true)); clic("pa-aide", () => aide(true)); clic("ai-ok", () => aide(false));
   clic("b-pause", () => { if (!E.m.fini) mettrePause(true); }); clic("pa-reprendre", () => mettrePause(false)); clic("pa-quitter", () => { mettrePause(false); accueil(); });
-  clic("p-passer", () => { E.vitesse = 5; jeu.classList.remove("public"); });
+  clic("p-passer", () => { E.vitesse = 8; jeu.classList.remove("public"); });
   $("c-grille").innerHTML = R.IDS.map((i) => `<button type="button" data-id="${i}" aria-label="${R.FICHES[i].nom}">${img(i)}</button>`).join("");
   $("c-grille").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; Son.effet("clic"); E.moi = b.dataset.id; garder("moi", E.moi); neuf(E.moi, 0); Object.assign(E.m.lutteurs[0], { x: 0, z: 0, angle: 0 }); fiche(); });
   $("c-nombre").innerHTML = [3, 5, 8].map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("");

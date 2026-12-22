@@ -3,9 +3,12 @@
 // Repère : x vers la droite, z vers la caméra, y vers le haut ; le tapis est à y = 0, le sol de la salle à y = SOL.
 "use strict";
 (function (racine) {
-  const DEMI = 5, TUILE = 1.25, N = 8, SOL = -1.3, CORDES = 4.72, HAUT_CORDES = 1.05, G = 16, CASSE = 5.1;
+  const DEMI = 5, TUILE = 1.25, N = 8, SOL = -1.3, CORDES = 4.72, G = 16, CASSE = 5.1;
   // Quand chaque bord du ring commence à trembler (secondes) ; il tombe ALERTE plus tard. Ensuite, les derniers panneaux un par un.
-  const CHUTES = [20, 36, 52], ALERTE = 3.2, FIN_TUILES = 65;
+  const CHUTES = [34, 62, 88], ALERTE = 4;
+  // Le rythme (le PO, 22/12 : un combat dure entre 1 min 30 et 2 min). À chaque bord tombé, des cordes neuves remontent autour du ring
+  // plus petit : 3 par côté, puis 2, puis 1, puis plus rien. `chocs` : les chocs poussent un peu plus fort à chaque étape.
+  const RYTHME = { cordes: [3, 3, 3, 1], chocs: [0.88, 0.78, 0.68, 0.7], haut: [0, 0.75, 1.05, 2], derniers: 96, pas: 4 };
 
   const FICHES = {
     nain: { nom: "Le Nain", kg: 58, r: 0.4, prise: 0.45, taille: 0.66 },
@@ -28,11 +31,11 @@
   function creer({ ids, joueur = null, niveau = 0.6, hasard = Math.random, demo = false }) {
     const m = {
       t: 0, hasard, niveau, demo, evts: [], joueur, fini: false, vainqueur: null, ordre: [],
-      tuiles: [], cotes: COTES.map(() => ({ cordes: 3 })), objets: [], prochainObjet: 5, anneaux: 0, nObjet: 0, lutteurs: [],
+      tuiles: [], cotes: COTES.map(() => ({ cordes: 3 })), objets: [], prochainObjet: 5, anneaux: 0, etape: 0, L: CORDES, nObjet: 0, lutteurs: [],
     };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = (i + 0.5) * TUILE - DEMI, z = (j + 0.5) * TUILE - DEMI;
-      m.tuiles.push({ i, j, x, z, anneau: Math.min(i, j, N - 1 - i, N - 1 - j), alerte: 0, tombe: 0, retard: ((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 1.1 });
+      m.tuiles.push({ i, j, x, z, anneau: Math.min(i, j, N - 1 - i, N - 1 - j), alerte: 0, tombe: 0, retard: ((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 2 });
     }
     ids.forEach((id, k) => {
       const a = (k / ids.length) * 2 * Math.PI + Math.PI / 2, R = ids.length > 5 ? 3.3 : 2.6, F = FICHES[id];
@@ -86,7 +89,7 @@
   /** Le choc d'une charge : a percute b. */
   function choc(m, a, b, c, nx, nz) {
     const dx = Math.sin(a.angle) * 0.6 + nx * 0.4, dz = Math.cos(a.angle) * 0.6 + nz * 0.4, l = Math.hypot(dx, dz) || 1;
-    const k = (2.7 + 4.1 * c) * Math.pow(masse(a) / masse(b), 0.36) * (a.chaise ? 1.55 : 1);
+    const k = RYTHME.chocs[Math.min(3, m.etape)] * (2.7 + 4.1 * c) * Math.pow(masse(a) / masse(b), 0.36) * (a.chaise ? 1.55 : 1);
     assommer(m, b, 0.32 + 0.45 * c + (a.chaise ? 0.3 : 0));
     b.vx = (dx / l) * k; b.vz = (dz / l) * k; b.vy = 0.9 + 1.3 * c; b.y = Math.max(b.y, 0.02);
     b.dernier = a; b.dernierT = 4; b.angle = Math.atan2(-dx, -dz);
@@ -151,7 +154,7 @@
 
   function objets(m, dt) {
     m.prochainObjet -= dt;
-    if (m.prochainObjet <= 0 && m.t < 80) {
+    if (m.prochainObjet <= 0 && m.t < 115) {
       m.prochainObjet = 5.5 + m.hasard() * 3.5;
       const libres = m.tuiles.filter((t) => !t.tombe && !t.alerte && (t.anneau > 0 || m.anneaux > 0));
       const t = libres[Math.floor(m.hasard() * libres.length)];
@@ -195,9 +198,16 @@
       }
     });
     const restantes = m.tuiles.filter((t) => t.anneau === 3 && !t.alerte && !t.tombe);
-    if (m.t >= FIN_TUILES + (4 - restantes.length) * 4.5 && restantes.length) {
+    if (m.t >= RYTHME.derniers + (4 - restantes.length) * RYTHME.pas && restantes.length) {
       restantes[Math.floor(m.hasard() * restantes.length)].alerte = 0.0001;
       m.evts.push({ type: "alerte", k: 3 });
+    }
+    // Le bord s'en va : les cordes tombent avec lui et d'autres remontent autour de ce qui reste.
+    if (m.etape < m.anneaux && m.t >= CHUTES[m.etape] + ALERTE) {
+      m.etape++; m.L = CORDES - TUILE * m.etape;
+      for (const c of m.cotes) c.cordes = RYTHME.cordes[m.etape];
+      for (const f of m.lutteurs) { f.tend.fill(0); f.corde = -1; }
+      m.evts.push({ type: "cordes", etape: m.etape, n: RYTHME.cordes[m.etape] });
     }
     for (const t of m.tuiles) {
       if (t.tombe) { t.tombe += dt; continue; }
@@ -205,9 +215,9 @@
       t.alerte += dt;
       if (t.alerte > ALERTE + (t.anneau < 3 ? t.retard : 0)) {
         t.tombe = 0.0001; m.evts.push({ type: "tuile", t });
-        if (t.anneau === 0) for (let c = 0; c < 4; c++) {
-          const n = COTES[c];
-          if (m.cotes[c].cordes > 0 && t.x * n.x + t.z * n.z > DEMI - TUILE) { m.cotes[c].cordes = 0; m.evts.push({ type: "cordes", c }); }
+        if (t.anneau === 3 && m.etape < 4) { // le dernier carré se défait : plus rien ne retient personne
+          m.etape = 4; for (const c of m.cotes) c.cordes = 0;
+          m.evts.push({ type: "cordes", etape: 4, n: 0 });
         }
       }
     }
@@ -217,7 +227,7 @@
   function cordes(m, f, dt) {
     let tendues = 0;
     for (let c = 0; c < 4; c++) {
-      const n = COTES[c], cote = m.cotes[c], pen = f.x * n.x + f.z * n.z - (CORDES - f.r * 0.5), vn = f.vx * n.x + f.vz * n.z;
+      const n = COTES[c], cote = m.cotes[c], pen = f.x * n.x + f.z * n.z - (m.L - f.r * 0.5), vn = f.vx * n.x + f.vz * n.z;
       if (f.tend[c]) {
         if (cote.cordes <= 0) { f.tend[c] = 0; continue; }
         if (pen <= 0) {
@@ -234,7 +244,7 @@
         f.vx += n.x * a; f.vz += n.z * a; tendues++;
         continue;
       }
-      if (cote.cordes <= 0 || f.y > HAUT_CORDES || f.y < -0.05 || pen < 0 || pen > 0.8 || vn <= 0) continue;
+      if (cote.cordes <= 0 || f.y > RYTHME.haut[cote.cordes] || f.y < -0.05 || pen < 0 || pen > 0.8 || vn <= 0) continue;
       f.tend[c] = Math.max(0.01, vn);
       if (vn > CASSE && f.etat === "sonne") {
         cote.cordes--; m.evts.push({ type: "corde", c, reste: cote.cordes, x: f.x, z: f.z });
@@ -380,7 +390,7 @@
       const px = x + d.x * r, pz = z + d.z * r;
       if (sur(m, px, pz)) continue;
       let garde = false;
-      for (let c = 0; c < 4; c++) if (m.cotes[c].cordes > 0 && !m.anneaux && px * COTES[c].x + pz * COTES[c].z > DEMI) garde = true;
+      for (let c = 0; c < 4; c++) if (m.cotes[c].cordes > 0 && px * COTES[c].x + pz * COTES[c].z > m.L + 0.2) garde = true;
       if (garde) continue;
       fx -= d.x; fz -= d.z; n++;
     }
@@ -451,6 +461,10 @@
     e.frappe = false;
     if (ia.esquive > 0) { e.x = ia.ex + peur.x; e.z = ia.ez + peur.z; return; }
 
+    // Le bord tremble sous ses pieds : il rentre d'abord (les moins vifs attendent un peu).
+    const dessous = tuileA(m, f.x, f.z);
+    if (dessous && dessous.alerte > 0.4 + (1 - niv) * (0.3 + (f.k % 3) * 0.4)) { const l = Math.hypot(f.x, f.z) || 1; e.x = -f.x / l; e.z = -f.z / l; return; }
+
     // Ce que le public a lancé.
     for (const q of m.objets) {
       if (!q.pose) continue;
@@ -502,5 +516,5 @@
     }
   }
 
-  racine.Regles = { creer, avancer, lancerObjet, solide, vivants, enJeu, masse, vitesseMax, FICHES, IDS, COTES, OBJETS, DEMI, TUILE, N, SOL, CORDES, CHUTES, ALERTE };
+  racine.Regles = { creer, avancer, lancerObjet, solide, vivants, enJeu, masse, vitesseMax, FICHES, IDS, COTES, OBJETS, DEMI, TUILE, N, SOL, CORDES, CHUTES, ALERTE, RYTHME };
 })(typeof window === "undefined" ? globalThis : window);
