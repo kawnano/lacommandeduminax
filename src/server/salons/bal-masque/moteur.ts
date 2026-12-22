@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { creer, demasquer, depouiller, dire as direIndice, idee, IDS, estDuBal, MAX_TOURS, melanger, refus, remarque, tourSuivant, voteOrdinateur, TOURS, type Bal, type Depouillement, type IdBal, type Remarque, type Voix } from "@/lib/bal-masque/regles";
+import { carteDe, creer, demasquer, depouiller, dire as direIndice, idee, IDS, estDuBal, GENRES, MAX_TOURS, melanger, refus, remarque, tourSuivant, voteOrdinateur, TOURS, type Bal, type Depouillement, type IdBal, type Remarque, type Voix } from "@/lib/bal-masque/regles";
 import { DUREES, MAX_BAL, MIN_BAL, REGLAGES_BAL, type PartieBalVue, type PhaseBal, type ReglagesBal, type VueBal } from "@/lib/bal-masque/salon";
 import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
@@ -153,6 +153,7 @@ function ordinateur(s: Salon, p: Partie, id: IdBal): boolean {
 function vuePartie(s: Salon, p: Partie, pour: Joueur): PartieBalVue {
   const { bal } = p;
   const moi = figurineDe(p, pour.id);
+  const mot = moi && bal.gens.find((g) => g.id === moi)!.mot;
   const intrus = bal.gens.find((g) => g.role === "intrus")!;
   const cible = s.phase === "masque" || s.phase === "fin" ? p.issue?.cible : null;
   return {
@@ -173,14 +174,16 @@ function vuePartie(s: Salon, p: Partie, pour: Joueur): PartieBalVue {
     parle: s.phase === "indices" ? bal.passage[p.rang] : null,
     dit: p.dit,
     moi,
-    mot: moi && bal.gens.find((g) => g.id === moi)!.mot,
+    mot,
+    genre: bal.paire.genre,
+    carte: carteDe(bal, mot),
     vote: (moi && p.votes[moi]) || null,
     finLe: p.finLe,
     raison: p.raison,
     remarque: s.phase === "vote" ? p.remarque : null,
     votes: s.phase === "votes" || s.phase === "sauve" ? p.comptes : null,
     revele: cible ? { id: cible, role: cible === intrus.id ? "intrus" : "invite" } : null,
-    fin: s.phase === "fin" && bal.fin ? { gagne: bal.fin.gagne, intrus: intrus.id, mot: bal.mot, motIntrus: bal.motIntrus } : null,
+    fin: s.phase === "fin" && bal.fin ? { gagne: bal.fin.gagne, intrus: intrus.id, mot: bal.mot, carte: carteDe(bal, bal.mot), motIntrus: bal.motIntrus, carteIntrus: carteDe(bal, bal.motIntrus) } : null,
   };
 }
 
@@ -381,6 +384,21 @@ function laisser(s: Salon, p: Partie, ms: number, suite: () => void) {
   plusTard(s, Math.max(0, p.finLe - Date.now()) + MARGE_MS, suite);
 }
 
+/** Une paire du thème, jamais sortie dans ce salon tant qu'il en reste ; le mélange tire d'abord au sort ce qu'on aura (film, série…). */
+function tirerPaire(s: Salon): number {
+  const voulus = GENRES[s.reglages.theme];
+  const genre = voulus[randomInt(voulus.length)];
+  const toutes = LEXIQUE.paires.flatMap((p, i) => (p.genre === genre ? [i] : []));
+  let neuves = toutes.filter((i) => !s.sorties.includes(i));
+  if (!neuves.length) {
+    s.sorties = s.sorties.filter((i) => !toutes.includes(i));
+    neuves = toutes;
+  }
+  const paire = neuves[randomInt(neuves.length)];
+  s.sorties.push(paire);
+  return paire;
+}
+
 /** Lance la partie (ou la suivante) : les joueurs en ligne, et l'ordinateur pour compléter. */
 export function lancer(code: string, jeton: string) {
   const s = salonDe(code);
@@ -391,10 +409,7 @@ export function lancer(code: string, jeton: string) {
   const ids = joueurs.map((j) => j.perso);
   const libres = melanger(IDS.filter((f) => !ids.includes(f)), hasard);
   while (ids.length < Math.max(MIN_BAL, s.reglages.taille)) ids.push(libres.pop()!);
-  if (s.sorties.length >= LEXIQUE.paires.length) s.sorties = [];
-  const neuves = LEXIQUE.paires.map((_, i) => i).filter((i) => !s.sorties.includes(i));
-  const paire = neuves[randomInt(neuves.length)];
-  s.sorties.push(paire);
+  const paire = tirerPaire(s);
   s.numero++;
   s.phase = "carton";
   s.partie = {
@@ -530,7 +545,7 @@ function finir(s: Salon, p: Partie) {
   noterPartie({
     jeu: "bal",
     debut: new Date(p.debutLe),
-    reglages: { mode: s.seul ? "seul" : "salon", taille: bal.gens.length, sans: s.reglages.sans },
+    reglages: { mode: s.seul ? "seul" : "salon", taille: bal.gens.length, sans: s.reglages.sans, theme: s.reglages.theme },
     resultat: { gagne, tours: bal.tour, sansMot: !bal.motIntrus, joueurs: joueurs.length },
     joueurs: joueurs.map(({ j, f, gagnant }) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: f, gagnant })),
   });

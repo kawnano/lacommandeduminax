@@ -4,6 +4,7 @@ import type { IdBal } from "@/lib/bal-masque/regles";
 import type { PhaseBal, VueBal } from "@/lib/bal-masque/salon";
 import type { PartieFinie } from "@/server/activite/service";
 import * as m from "@/server/salons/bal-masque/moteur";
+import { LEXIQUE } from "@/server/salons/bal-masque/mots";
 
 const notees = vi.hoisted(() => [] as PartieFinie[]);
 vi.mock("@/server/activite/service", async (original) => ({
@@ -106,6 +107,11 @@ describe("moteur du Bal masqué", () => {
         expect(texte).not.toContain(`"${autre}"`);
         expect(texte).not.toContain("invite\"");
         expect(texte).not.toContain("cote");
+        // La carte illustrée est la mienne ; rien ne nomme celle de l'autre, pas même l'adresse de son image.
+        const [k, l] = bal.paire.mots[0] === autre ? [1, 0] : [0, 1];
+        expect(v.partie!.carte).toEqual(bal.paire.cartes![k]);
+        expect(texte).not.toContain(bal.paire.cartes![l].id);
+        expect(texte).not.toContain(bal.paire.cartes![l].texte);
         if (v.phase === "vote") expect(v.partie!.votes).toBeNull();
         if (v.phase !== "masque") expect(texte).not.toContain("intrus\"");
       }
@@ -124,6 +130,25 @@ describe("moteur du Bal masqué", () => {
     secret();
   });
 
+  it("le thème décide de ce qu'on a ; une paire ne revient pas tant qu'il en reste", () => {
+    const { code, va } = salon({ theme: "films" });
+    const total = LEXIQUE.paires.filter((p) => p.genre === "film").length;
+    const vues = new Set<string>();
+    for (let n = 0; n < total; n++) {
+      m.lancer(code, "a");
+      expect(va().partie!.genre).toBe("film");
+      vues.add(m._bal(code).paire.mots[0]);
+      prets(code);
+      // Personne n'écrit : l'ordinateur joue pour tous, quatre tours au plus.
+      vi.advanceTimersByTime(1_200_000);
+      expect(va().phase).toBe("fin");
+    }
+    expect(vues.size).toBe(total);
+    m.regler(code, "a", { theme: "mots" });
+    m.lancer(code, "a");
+    expect(va().partie).toMatchObject({ genre: "mot", carte: null });
+  });
+
   it("deux tours d'indices, le vote, un masque tombe, la partie est notée ; on peut rejouer", () => {
     const { code, va, vb } = salon({ sans: "proche" });
     m.lancer(code, "a");
@@ -132,7 +157,7 @@ describe("moteur du Bal masqué", () => {
     const intrus = bal.gens.find((g) => g.role === "intrus")!.id;
     expect(() => m.voter(code, "a", "gorille")).toThrow("moment");
     for (let n = 0; monTour(va); n++) {
-      expect(() => m.dire(code, "a", va().partie!.mot!)).toThrow("Pas ton mot");
+      expect(() => m.dire(code, "a", va().partie!.mot!)).toThrow("écrit sur ton carton");
       m.dire(code, "a", `Nain${n}`);
       expect(() => m.dire(code, "a", "encore")).toThrow("tour");
       vi.advanceTimersByTime(100);

@@ -1,6 +1,7 @@
 /** Le bal masqué : les règles, et l'équilibre entre l'intrus et les invités. */
 import { describe, expect, it } from "vitest";
-import { creer, de, demasquer, depouiller, dire, ENCORE, idee, IDS, MAX_TOURS, refus, simple, tourSuivant, TOURS, voteOrdinateur, type Bal, type IdBal, type MotIntrus, type Voix } from "@/lib/bal-masque/regles";
+import { GENRES, THEMES, creer, de, demasquer, depouiller, dire, ENCORE, idee, IDS, MAX_TOURS, refus, simple, tourSuivant, TOURS, voteOrdinateur, type Bal, type IdBal, type MotIntrus, type Voix } from "@/lib/bal-masque/regles";
+import { RECHERCHES } from "@/server/salons/bal-masque/cartons";
 import { LEXIQUE } from "@/server/salons/bal-masque/mots";
 
 /** Un hasard qui se rejoue à l'identique. */
@@ -51,7 +52,7 @@ describe("Le bal masqué : les règles", () => {
     const m = bal();
     const g = m.gens.find((x) => x.role === "invite")!;
     expect(refus(m, g.id, "  ")).toBe("Écris un mot.");
-    expect(refus(m, g.id, `les ${g.mot!.toUpperCase()}s`)).toBe("Pas ton mot lui-même.");
+    expect(refus(m, g.id, `les ${g.mot!.toUpperCase()}s`)).toBe("C'est écrit sur ton carton.");
     expect(refus(m, g.id, "un mot beaucoup trop long")).toMatch(/Plus court/);
     dire(m, quatre[0], "Crudités");
     expect(refus(m, g.id, "la crudite")).toBe("Déjà dit.");
@@ -117,17 +118,35 @@ describe("Le bal masqué : l'ordinateur et les mots", () => {
   });
 
   it("chaque paire a de quoi parler, sans redite entre ses listes ni mot interdit", () => {
-    expect(new Set(LEXIQUE.paires.flatMap((p) => p.mots)).size).toBe(LEXIQUE.paires.length * 2);
+    // Un même titre peut être un personnage et une série, jamais deux fois dans le même thème.
+    const noms = LEXIQUE.paires.flatMap((p) => p.mots.map((m) => `${p.genre} ${m}`));
+    expect(noms.filter((n, i) => noms.indexOf(n) !== i)).toEqual([]);
     for (const p of LEXIQUE.paires) {
       const tous = [...p.deux, ...p.a, ...p.b].map(simple);
-      expect(new Set(tous).size, p.mots.join(" / ")).toBe(tous.length);
+      expect.soft(tous.filter((t, i) => tous.indexOf(t) !== i), p.mots.join(" / ")).toEqual([]);
       for (const l of [p.deux, p.a, p.b]) expect(l.length, p.mots.join(" / ")).toBeGreaterThanOrEqual(8);
       for (const [mot, l] of [[p.mots[0], [...p.deux, ...p.a]], [p.mots[1], [...p.deux, ...p.b]]] as const) {
         const m = creer({ ids: quatre, sans: "proche", lexique: { paires: [p], vagues: LEXIQUE.vagues }, hasard: graine(2) });
         const g = m.gens[0];
         g.mot = mot;
-        for (const i of l) expect(refus(m, g.id, i), `${mot} : ${i}`).toBeNull();
+        for (const i of l) expect.soft(refus(m, g.id, i), `${mot} : ${i}`).toBeNull();
       }
     }
+  });
+
+  it("chaque carton illustré a une phrase courte, de quoi trouver son image, et aucun indice ne répète son titre", () => {
+    const illustrees = LEXIQUE.paires.filter((p) => p.cartes);
+    expect(illustrees.length).toBe(LEXIQUE.paires.filter((p) => p.genre !== "mot").length);
+    for (const theme of THEMES) expect(LEXIQUE.paires.filter((p) => GENRES[theme].includes(p.genre)).length, theme).toBeGreaterThanOrEqual(15);
+    const fautes: string[] = [];
+    for (const p of illustrees)
+      for (const [k, c] of p.cartes!.entries()) {
+        const mot = p.mots[k];
+        if (!RECHERCHES.get(c.id)?.titre) fautes.push(`${mot} : pas d'image à chercher`);
+        if (!c.sous || c.texte.length > 105) fautes.push(`${mot} : phrase de ${c.texte.length} signes`);
+        const siens = simple(mot).split(" ").filter((x) => x.length > 3);
+        for (const i of [...p.deux, ...(k ? p.b : p.a)]) if (simple(i).split(" ").some((x) => siens.includes(x))) fautes.push(`${mot} : ${i}`);
+      }
+    expect(fautes).toEqual([]);
   });
 });
