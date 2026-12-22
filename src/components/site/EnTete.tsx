@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { Defis } from "./Defis";
+import { BoutonMenu } from "./BoutonMenu";
 import { BoutonReglages } from "./Reglages";
 import { Guirlande } from "./Decor";
 
@@ -17,7 +18,7 @@ const FIGURINES = ["gobelin", "nain", "chat", "ours"];
 
 /**
  * Le haut du site (docs/design/navigation/progression.md). Sur ordinateur, une colonne à gauche : la tête qui tourne et le nom, le menu,
- * puis la carte jaune du compte. Sur téléphone et tablette, une ligne en haut (nom, Inviter, Réglages, compte) et le menu au pouce, en bas.
+ * puis la carte jaune du compte ; elle se replie en une bande d'illustrations. Sur téléphone et tablette, une ligne en haut (nom, Inviter, Réglages, compte) et le menu au pouce, en bas.
  * Le menu est le même pour tous : il arrive avec la page, sans attendre le compte (qui arrive ensuite, en différé).
  */
 export function EnTete() {
@@ -32,6 +33,7 @@ export function EnTete() {
           du Minax
         </span>
       </Link>
+      <BoutonMenu />
       <Suspense fallback={<Liens chemin={null} />}>
         <LiensNavigation />
       </Suspense>

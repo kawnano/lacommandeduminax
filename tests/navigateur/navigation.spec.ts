@@ -121,6 +121,33 @@ test("sur ordinateur, la colonne de gauche est entière et ne recouvre jamais la
   }
 });
 
+test("sur ordinateur, le menu se replie, le choix reste d'une page à l'autre, et un jeu le couvre", async ({ page, isMobile }) => {
+  test.skip(isMobile, "colonne : ordinateur seulement");
+  await page.goto("/");
+  const colonne = page.locator('header.haut:not([style*="display: none"])');
+  const large = (await colonne.boundingBox())!.width;
+  await page.getByRole("button", { name: "Replier le menu" }).click();
+  expect((await colonne.boundingBox())!.width).toBeLessThan(large / 2);
+  // Les entrées gardent leur nom, montré au survol.
+  const jeux = page.locator("nav.menu").getByRole("link", { name: "Jeux" });
+  await jeux.hover();
+  await expect(jeux.locator("span")).toHaveCSS("opacity", "1");
+  await jeux.click();
+  await expect(page).toHaveURL(/\/jeux$/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Déplier le menu" })).toHaveAttribute("aria-expanded", "false");
+  expect((await colonne.boundingBox())!.width).toBeLessThan(large / 2);
+  await page.getByRole("button", { name: "Déplier le menu" }).click();
+  expect((await colonne.boundingBox())!.width).toBe(large);
+  // Pendant un jeu, plein écran : rien du menu ne se voit ni ne se touche.
+  for (const chemin of ["/jeux/course-du-rat", "/jeux/lucarne", "/jouer", "/jouer/etage", "/jouer/file", "/jouer/nain"]) {
+    await page.goto(chemin);
+    await page.getByRole("heading").first().waitFor();
+    const dessous = await page.evaluate(() => [60, 200, 400, innerHeight - 60].some((y) => document.elementFromPoint(100, y)?.closest("header.haut")));
+    expect(dessous, `${chemin} : le menu se voit`).toBe(false);
+  }
+});
+
 /** Le site défile encore : rien ne bloque <html> ni <body>, et une page plus haute que l'écran descend (molette sur ordinateur). */
 async function defileEncore(page: Page, etape: string, telephone: boolean) {
   const bloque = await page.evaluate(() =>

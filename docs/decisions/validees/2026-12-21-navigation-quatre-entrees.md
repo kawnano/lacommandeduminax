@@ -21,5 +21,7 @@
 
 9. Profil (22/12) : la 1re version avait « trop d'infos d'un coup » sur ordinateur ; à la 2e (la figurine et le nom, trois portes, une chose à la fois), le PO répond « c'est mieux », avec une réserve sur les réglages dans les jeux, traitée à part.
 
+10. Ordinateur (22/12) : le PO veut pouvoir ne pas voir tout le menu ; la colonne se replie en une bande d'illustrations, et le choix reste.
+
 ## Pas encore décidé
 La question des lunettes (`docs/decisions/a-trancher/2026-12-21-navigation-et-progression.md`).

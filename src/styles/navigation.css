@@ -12,7 +12,7 @@
 /* ----- Téléphone et tablette ----- */
 @media (max-width:68.74rem){
   body:has(>.haut:not([style*="display: none"])){--bas-menu:calc(5.75rem + env(safe-area-inset-bottom))}
-  .menu,.bienvenue,.lien-profil-nom,.edition-roi,.carte-edition>.jouet{display:none}
+  .menu,.bouton-menu,.bienvenue,.lien-profil-nom,.edition-roi,.carte-edition>.jouet{display:none}
   .carte-compte{display:contents}
   .haut{position:sticky;top:0;gap:var(--e1);min-height:4rem;padding-block:var(--e2);background:var(--fond)}
   .haut .logo{margin-right:auto;font-size:1rem;white-space:nowrap}
@@ -70,6 +70,28 @@
   .bienvenue .bouton{width:100%;min-height:46px;padding-inline:var(--e2);font-size:.9375rem;white-space:nowrap}
   .carte-compte>.bouton.second{grid-column:1;grid-row:2;justify-self:start;min-height:var(--cible);padding-inline:var(--e3);box-shadow:none;color:var(--or-texte);font-size:var(--t-petit)}
   .carte-compte>.bouton.second:hover{background:var(--or-ici)}
+  /* Replier : un petit bouton posé sur le bord de la colonne. Repliée, il reste les illustrations ; le nom vient au survol et au clavier. */
+  .bouton-menu{position:fixed;z-index:1;top:22px;left:calc(var(--colonne) - 38px);display:grid;place-items:center;width:var(--cible);height:var(--cible)}
+  .bouton-menu>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--carte);box-shadow:var(--ombre-carte),0 0 0 1px rgb(20 30 36 / .1);transition:transform var(--vite)}
+  .bouton-menu .ic{width:14px;height:14px}.bouton-menu:hover>span{transform:scale(1.14)}
+  :root[data-menu=replie] .bouton-menu .ic{transform:rotate(180deg)}
+  :root[data-menu=replie] body:has(>.haut:not([style*="display: none"])){--colonne:7.75rem}
+  :root[data-menu=replie] .haut{width:5.875rem;padding:var(--e4) 12px 12px}
+  :root[data-menu=replie] .haut .logo{justify-content:center}:root[data-menu=replie] .haut .logo>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :root[data-menu=replie] .menu a{position:relative;justify-content:center;padding:2px}
+  :root[data-menu=replie] .menu a>span{
+    position:absolute;z-index:2;left:calc(100% + 18px);top:50%;translate:0 -50%;padding:.5rem .875rem;border-radius:999px;background:var(--plaque);color:var(--sur-plaque);
+    font-size:var(--t-petit);opacity:0;pointer-events:none;transition:opacity var(--vite)
+  }
+  :root[data-menu=replie] .menu a:is(:hover,:focus-visible)>span{opacity:1}
+  :root[data-menu=replie] .carte-compte{grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px}
+  :root[data-menu=replie] .carte-compte>*{grid-column:1!important;grid-row:auto!important}
+  :root[data-menu=replie] .carte-compte>.lien-profil{order:-1;justify-content:center;padding:5px}
+  :root[data-menu=replie] :is(.lien-profil-nom,.bienvenue-tetes img+img,.carte-compte>.bouton.second){display:none}
+  /* Sans compte, une figurine suffit : la toucher mène à « Choisir ma figurine ». */
+  :root[data-menu=replie] .bienvenue{position:relative}:root[data-menu=replie] .bienvenue .bouton{position:absolute;inset:0;min-height:0;opacity:0}
+  :root[data-menu=replie] .bienvenue:focus-within .bienvenue-tetes img{outline:3px solid var(--contour,currentColor);outline-offset:3px}
+  @media (min-height:37.5rem){:root[data-menu=replie] .haut{overflow:visible}}
   main.contenu{padding-top:1.5rem;padding-bottom:1.5rem}
   .scene-saison{left:var(--colonne)!important}
 

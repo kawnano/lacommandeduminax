@@ -7,3 +7,4 @@
 - Tests : `iphone.spec.ts` attend un menu qui flotte à 12 px au plus du bord (avant : collé), nouveau test de la colonne dans `navigation.spec.ts`.
 - Vérifié de 320 à 1280 px, clair, sombre, fêtes, avec et sans compte. Safari : par les vérifications de GitHub.
 - Suite : étape 2, la commande du jour côté serveur.
+- Ajouté à 1 h 15, demande du PO (« des fois tu ne veux pas voir tout le menu sur le desktop, il y a une version repliée ? ») : la colonne se replie en une bande d'illustrations (`src/components/site/menu.ts`, `BoutonMenu.tsx`), choix gardé sur l'appareil. Pendant un jeu, l'écran du jeu couvre le menu : vérifié par un test sur les six jeux.
