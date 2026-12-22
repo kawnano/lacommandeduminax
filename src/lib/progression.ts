@@ -4,6 +4,7 @@
  * L'XP fait monter de niveau ; les Minax s'échangent au Bazar. Seule la commande du jour donne de l'XP : au plus 100 par jour,
  * les mêmes défis pour tout le monde, et chacun peut les finir seul.
  */
+import type { Tenue } from "./bazar";
 
 // ——— Niveaux ———
 
@@ -113,6 +114,9 @@ export type CommandeDTO = {
   faits: number;
   finie: boolean;
   progression: ProgressionDTO;
+  /** Les objets du Bazar achetés, et ceux que l'on porte (src/lib/bazar.ts). */
+  possedes: string[];
+  tenue: Tenue;
   gains: GainDTO[];
 };
 

@@ -162,6 +162,13 @@
       "when": 1797898352804,
       "tag": "0022_progression",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797899777551,
+      "tag": "0023_bazar",
+      "breakpoints": true
     }
   ]
 }

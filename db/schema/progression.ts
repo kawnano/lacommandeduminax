@@ -18,6 +18,9 @@ export const progression = pgTable(
     xp: integer("xp").notNull().default(0),
     /** Les Minax en poche. */
     minax: integer("minax").notNull().default(0),
+    /** Ce qui est porté : l'identifiant d'un objet du Bazar (src/lib/bazar.ts), ou rien. */
+    compagnon: text("compagnon"),
+    aura: text("aura"),
     changeLe: timestamp("change_le", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [check("progression_positive", sql`${t.xp} >= 0 and ${t.minax} >= 0`)],

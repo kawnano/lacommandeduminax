@@ -8,6 +8,9 @@
 .defi-fait .ic{width:20px;height:20px;stroke-width:3}
 .defi-buts{display:inline-flex;gap:5px}.defi-buts i{width:20px;height:20px;opacity:.28;filter:grayscale(1)}.defi-buts [data-ok]{opacity:1;filter:none}.defi-buts svg{display:block;width:100%}
 .defi-compte{font-size:var(--t-petit);white-space:nowrap}
+.vignette-objet{--h:46px;grid-template-rows:100%;position:relative;isolation:isolate;container-type:size}.vignette-objet img{height:100%}
+.solde{display:inline-flex;align-items:center;gap:6px;min-height:var(--cible);padding:0 13px 0 7px;border-radius:var(--r-bouton);background:var(--papier);color:var(--texte);font:400 1.0625rem/1 Bungee,var(--police);box-shadow:0 2px 4px rgb(52 56 59 / .12)}
+.solde .piece{font-size:.9375rem}
 .minax{display:inline-flex;align-items:center;gap:7px;font-weight:var(--fort);white-space:nowrap}
 .piece{display:inline-grid;place-items:center;flex:none;width:1.65em;height:1.65em;border:.13em solid #ffda62;border-radius:50%;background:linear-gradient(145deg,#ffe997,#f7bb2e 70%);box-shadow:inset 0 .1em .08em #ce8105,0 .12em #b87508;color:#8a4d00;font:400 .8125rem/1 Bungee,var(--police)}
 .jauge{display:block;height:12px;border-radius:20px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
@@ -24,6 +27,15 @@
   .carte-compte .lien-profil .niveau{right:auto;left:calc(6px + 3rem - 14px);bottom:2px}
   :root[data-menu=replie] .menu .rappel{position:absolute;right:-4px;top:2px;min-width:0;height:22px;padding:0 7px;font-size:var(--t-mini)}
   :root[data-menu=replie] .carte-compte .lien-profil .niveau{left:auto;right:0;bottom:0}
+}
+
+/* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
+.haut:has(.bienvenue) [data-compte]{display:none}
+@media (max-width:68.74rem){.barre.fixe>a{font-size:.75rem}.solde-menu{display:none}}
+@media (min-width:36rem) and (max-width:68.74rem){.solde-menu{display:inline-flex}}
+@media (min-width:68.75rem){
+  .carte-compte>.solde-menu{grid-column:1;grid-row:2;justify-self:start}
+  :root[data-menu=replie] .carte-compte>.solde-menu{justify-self:center;gap:4px;padding:0 8px 0 4px;font-size:.8125rem}:root[data-menu=replie] .solde-menu .piece{font-size:.6875rem}
 }
 
 /* L'étiquette du défi, sur l'affiche de son jeu. */
@@ -101,15 +113,30 @@
 .gain{max-width:35rem;margin:auto auto 0;padding:0 0 env(safe-area-inset-bottom);overflow:hidden auto}
 .gain[open]{animation:gain-feuille .34s cubic-bezier(.2,.9,.3,1)}
 @keyframes gain-feuille{from{opacity:.4;transform:translateY(50%)}}
-.gain-scene{position:relative;isolation:isolate;height:clamp(150px,calc(92dvh - 25rem),44dvh);background:radial-gradient(ellipse at 50% 65%,var(--or-clair),transparent 69%) var(--or);overflow:hidden}
-.gain-scene::before{content:"";position:absolute;z-index:-1;left:50%;top:60%;width:160%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgb(255 246 195 / .3) 0 9deg,transparent 9deg 24deg);mask-image:radial-gradient(#000 20%,transparent 56%);animation:gain-rayons 90s linear infinite}
-[data-theme=sombre] .gain-scene::before{opacity:.25}
-@keyframes gain-rayons{to{rotate:1turn}}
-.gain-scene img{position:absolute;left:50%;bottom:4%;height:94%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 6px rgb(106 66 21 / .25));transform-origin:50% 94%}
-.gain-scene img[data-portrait]{height:80%;bottom:8%}
-.gain-socle{position:absolute;left:50%;bottom:3%;width:min(66%,17rem);height:12%;translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
-.gain[data-fini] .gain-scene img{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
+/* La figurine sur son socle, dans la lumière : ce qu'elle porte se règle ici. */
+.scene{position:relative;isolation:isolate;container-type:size;background:radial-gradient(ellipse at 50% 65%,var(--or-clair),transparent 69%) var(--or);overflow:hidden}
+.scene::before{content:"";position:absolute;z-index:-1;left:50%;top:60%;width:160%;min-width:110cqh;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgb(255 246 195 / .3) 0 9deg,transparent 9deg 24deg);mask-image:radial-gradient(#000 20%,transparent 56%);animation:scene-rayons 90s linear infinite}
+[data-theme=sombre] .scene::before{opacity:.25}
+@keyframes scene-rayons{to{rotate:1turn}}
+.scene{--h:min(94cqh,118cqw)}
+.scene-figurine{position:absolute;left:50%;bottom:4%;height:var(--h);width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 6px rgb(106 66 21 / .25));transform-origin:50% 94%}
+.scene-figurine[data-portrait]{height:calc(var(--h)*.84);bottom:8%}
+.scene-socle{position:absolute;left:50%;bottom:3%;width:min(66%,calc(var(--h)*.72));height:calc(var(--h)*.12);translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
+.scene-ami{position:absolute;right:max(1cqw,calc(50% - var(--h)*.56));bottom:2%;height:calc(var(--h)*.42);width:auto;filter:drop-shadow(0 5px 4px rgb(81 54 0 / .25));animation:scene-arrive .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes scene-arrive{from{transform:translateY(12px) scale(.7);opacity:0}}
+.gain[data-fini] .scene-figurine{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
 @keyframes gain-saute{0%{transform:scale(1.04,.94)}35%{transform:translateY(-7%) scale(.98,1.04)}70%{transform:scale(1.03,.96)}100%{transform:none}}
+/* Les auras : un anneau de lumière autour de la figurine, dessiné sans image. */
+.aura{--a:#fff8d6;--b:#fff;position:absolute;left:50%;bottom:calc(var(--h)*.1);height:calc(var(--h)*.86);aspect-ratio:.84;translate:-50% 0;rotate:10deg;border:max(2px,1.2cqh) solid var(--a);border-radius:50%;box-shadow:0 0 5cqh 1.4cqh var(--b),inset 0 0 6cqh 1.6cqh color-mix(in srgb,var(--b) 70%,transparent);animation:aura-souffle 3.4s ease-in-out infinite}
+.aura::before,.aura::after{content:"";position:absolute;width:26%;aspect-ratio:1;background:var(--a);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.aura::before{right:0;top:0}.aura::after{left:2%;bottom:8%;width:18%}
+.aura[data-aura=boreale]{--a:#a5fff4;--b:#5fe9d6}
+.aura[data-aura=braise]{--a:#ffb36b;--b:#f2572b}
+.aura[data-aura=gyrophare]{--a:#eaf0ff;--b:#3f7bff;animation:aura-gyrophare 1.8s ease-in-out infinite}
+@keyframes aura-souffle{50%{opacity:.72;scale:1.03}}
+@keyframes aura-gyrophare{0%,40%{--b:#3f7bff}50%,90%{--b:#ff3b4e}100%{--b:#3f7bff}}
+@property --b{syntax:"<color>";inherits:true;initial-value:#fff}
+.gain>.scene{height:clamp(150px,calc(92dvh - 25rem),44dvh)}
 .gain-texte{display:grid;align-content:center;gap:12px;padding:20px 20px 22px}
 .gain-texte>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .gain-texte h2{margin-top:-8px;font:400 1.875rem/1.05 Bungee,var(--police)}
@@ -124,12 +151,58 @@
   .gain{width:min(53.75rem,90vw);max-width:none;margin:auto}
   .gain[open]{display:grid;grid-template-columns:1fr 1fr;animation-name:gain-apparait}
   @keyframes gain-apparait{from{opacity:0;transform:scale(.93) translateY(12px)}}
-  .gain-scene{height:auto;min-height:min(29.375rem,80dvh)}
-  .gain-scene img{height:88%}
+  .gain>.scene{height:min(29.375rem,80dvh)}
   .gain-texte{gap:16px;padding:34px}
 }
+/* ----- Le Bazar ----- */
+.bazar{display:grid;gap:26px;min-width:0}
+.bazar-heros{display:none}
+.bazar-etal{display:grid;gap:14px;align-content:start;min-width:0}
+.bazar-etal header{display:flex;align-items:center;gap:10px}
+.bazar-etal header .jouet{width:70px;height:70px}
+.bazar-etal h1{flex:1;font:400 clamp(1.6875rem,2.6vw,2.25rem)/1 Bungee,var(--police)}
+.bazar-rayons{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.bazar-rayons button{min-height:var(--cible);padding:0 1rem;border-radius:var(--r-bouton);background:var(--creux);font-size:.9375rem;font-weight:var(--fort)}
+.bazar-rayons [aria-pressed=true]{background:var(--texte);color:var(--fond)}
+.bazar-etal ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,46%),1fr));gap:12px}
+.carte-objet{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:12px;border-radius:19px;background:var(--carte);text-align:left;overflow:hidden;box-shadow:0 2px 3px rgb(21 39 57 / .05),0 9px 18px -12px rgb(31 52 61 / .25);transition:transform .18s,box-shadow .18s;font-size:.9375rem;line-height:1.25}
+.carte-objet>b{padding:11px 13px 3px;font-weight:var(--fort)}.carte-objet>small,.carte-objet>.minax{padding:0 13px}.carte-objet>small{font-size:var(--t-petit);color:var(--texte-doux)}
+.carte-objet .minax[data-cher]{color:var(--texte-doux)}.carte-objet .minax[data-cher] .piece{opacity:.55}
+.carte-objet-image{--h:min(84cqh,96cqw);position:relative;isolation:isolate;container-type:size;display:grid;grid-template-rows:100%;place-items:center;height:clamp(104px,31vw,150px);width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,rgb(255 255 255 / .4),transparent 65%),color-mix(in srgb,var(--teinte) var(--force-teinte),#101416)}
+.carte-objet-image img{width:auto;height:96%;filter:drop-shadow(0 8px 5px rgb(57 40 16 / .2));transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.carte-objet-image .aura{height:74%;bottom:13%;aspect-ratio:1}
+.carte-objet[aria-pressed=true]{outline:4px solid var(--texte);outline-offset:-1px}
+.carte-objet-porte{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;background:rgb(23 27 27 / .9);color:#fff;font-size:.75rem;font-weight:var(--fort);line-height:1.2}
+.carte-objet-porte .ic{width:13px;height:13px;stroke-width:3}
+@media (hover:hover){.carte-objet:hover{transform:translateY(-4px);box-shadow:0 14px 22px -12px rgb(31 52 61 / .4)}.carte-objet:hover img{transform:scale(1.08) rotate(3deg)}}
+.bazar-info{display:grid;gap:6px;padding:20px 20px 22px}
+.bazar-info h2{font:400 1.625rem/1.1 Bungee,var(--police)}
+.bazar-sur{font-size:var(--t-mini);font-weight:var(--fort);opacity:.8}
+.bazar-info>p:not(.gain-xp){min-height:1.4em;font-size:.9375rem;line-height:1.4}
+.bazar-info .bouton{margin-top:10px}
+.bazar-info .bouton .piece{font-size:.8125rem}.bazar-info .bouton small{font-size:var(--t-petit);font-weight:var(--normal);opacity:.8}
+.bazar-feuille{position:fixed}
+.bazar-feuille>.scene{height:min(80vw,44dvh)}
+.bazar-fermer{position:absolute;z-index:3;top:10px;right:10px;background:color-mix(in srgb,var(--carte) 88%,transparent)}
+@media (max-width:22.5rem){.bazar-rayons button{padding:0 .75rem;font-size:var(--t-petit)}.bazar-etal h1{font-size:1.375rem}.bazar-etal header .jouet{width:56px;height:56px}}
+@media (min-width:48rem) and (max-width:68.74rem){.bazar-feuille[open]{grid-template-columns:1fr 1fr}.bazar-feuille .bazar-info{align-content:center}}
+@media (min-width:68.75rem){
+  .page:has(.bazar:not([style*="display: none"]):not([style*="display: none"] *)){max-width:86rem;padding-inline:1.625rem 2.125rem}
+  .bazar{grid-template-columns:minmax(20.625rem,35%) minmax(0,1fr);align-items:start}
+  .bazar-heros{position:sticky;top:1.5rem;display:flex;flex-direction:column;height:min(calc(100dvh - 3rem),47rem);border-radius:28px;background:var(--or);color:var(--or-texte);box-shadow:var(--ombre-objet);overflow:hidden}
+  .bazar-heros .scene{flex:1}
+  .bazar-heros .bazar-info{position:relative;min-height:12.25rem;align-content:start;padding:18px 26px 26px}
+  .bazar-heros .gain-xp{min-height:0;margin:8px 0 0}
+  .bazar-heros .bazar-info>.rond{position:absolute;top:10px;right:14px}
+  .bazar-niveau,.bazar-essai{position:absolute;z-index:4;top:18px;left:18px;padding:6px 14px 5px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font:400 1rem/1.2 Bungee,var(--police);rotate:-5deg}
+  .bazar-essai{left:auto;right:18px;rotate:4deg;background:#fff9df;color:#221a0a;box-shadow:0 2px 5px rgb(106 66 21 / .2)}
+  .bazar-etal{gap:18px}.bazar-etal header{gap:14px;margin-bottom:-6px}.bazar-etal header .jouet{width:84px;height:84px}
+  .bazar-etal ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.carte-objet-image{height:clamp(130px,21dvh,190px)}
+}
+
 @media (prefers-reduced-motion:reduce){
+  .carte-objet,.carte-objet-image img{transition:none}
   .confetti{display:none}
-  .gain[open],.gain-mot,.gain-scene::before,.gain[data-fini] .gain-scene img,.gain[data-fini] .gain-texte li{animation:none}
+  .gain[open],.gain-mot,.scene::before,.scene-ami,.aura,.gain[data-fini] .scene-figurine,.gain[data-fini] .gain-texte li{animation:none}
   .jauge>i,.ticket-reste,.ticket-reste>div,.ticket-suivant>button>.ic{transition:none}
 }

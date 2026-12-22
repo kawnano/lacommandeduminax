@@ -53,6 +53,7 @@ test("la commande du jour : du premier défi au niveau 2, annoncée une seule fo
   await lien(page, "Accueil").click();
   await expect(ticket(page)).toContainText(/3 ?\/ ?3/);
   await expect(ticket(page).getByRole("link", { name: "Jouer" })).toHaveCount(0);
+  await expect(ticket(page).getByRole("link", { name: "Essayer" })).toBeVisible();
   await expect(page.locator(".haut .niveau")).toHaveText("2");
   await page.reload();
   await expect(ticket(page)).toContainText(/3 ?\/ ?3/);
@@ -67,6 +68,45 @@ test("le rappel « 0/3 » s'affiche ailleurs que sur l'accueil, et l'affiche d'u
   await lien(page, "Accueil").click();
   await expect(ticket(page)).toBeVisible();
   await expect(page.locator(".rappel").filter({ visible: true })).toHaveCount(0);
+});
+
+test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour", async ({ page, isMobile }) => {
+  await creerCompte(page, "bazar");
+  await page.goto("/");
+  await lien(page, "Bazar").click();
+  await expect(page.getByRole("heading", { name: "Le Bazar" })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Tu as 100 Minax" })).toBeVisible();
+
+  // Sur ordinateur, l'objet s'essaie à côté ; au téléphone, dans une feuille.
+  const fiche = isMobile ? page.getByRole("dialog") : page.getByRole("region", { name: "Ma figurine" });
+  await page.getByRole("button", { name: /^Mini-ours/ }).click();
+  await expect(fiche.locator(".scene-ami")).toBeVisible();
+  await expect(fiche).toContainText("Il te restera 25 Minax");
+  await fiche.getByRole("button", { name: /^Acheter/ }).click();
+  await expect(fiche).toContainText("Sur ta figurine");
+
+  await page.reload();
+  await expect(page.getByRole("status", { name: "Tu as 25 Minax" })).toBeVisible();
+  const ours = page.getByRole("button", { name: /Mini-ours/ });
+  await expect(ours).toContainText("Équipé");
+  await ours.click();
+  await fiche.getByRole("button", { name: "Retirer" }).click();
+  await expect(fiche.getByRole("button", { name: "Équiper" })).toBeVisible();
+  await expect(fiche.getByRole("button", { name: "Équiper" })).toBeEnabled();
+  await fiche.getByRole("button", { name: isMobile ? "Fermer" : "Reposer" }).click();
+
+  // Trop cher : le bouton mène au prochain défi, pas à un achat.
+  await page.getByRole("button", { name: /^Boréale/ }).click();
+  await expect(fiche).toContainText("Il te manque 95 Minax");
+  await expect(fiche.getByRole("button", { name: /^Acheter/ })).toHaveCount(0);
+  await expect(fiche.getByRole("link")).toBeVisible();
+});
+
+test("sans compte : le Bazar n'est pas dans le menu, et sa page propose de se connecter", async ({ page }) => {
+  await page.goto("/bazar");
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(lien(page, "Jeux")).toBeVisible();
+  await expect(lien(page, "Bazar")).toHaveCount(0);
 });
 
 test("sans compte : pas de ticket, pas de niveau, et rien à lire", async ({ page }) => {

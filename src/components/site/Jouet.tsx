@@ -1,5 +1,5 @@
 /** Les illustrations en relief du menu (docs/design/navigation/), servies par notre serveur. */
-export type NomJouet = "maison" | "trophee" | "manette" | "reglages" | "liste";
+export type NomJouet = "maison" | "trophee" | "manette" | "reglages" | "liste" | "bazar";
 
 export function Jouet({ nom, className = "" }: { nom: NomJouet; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur

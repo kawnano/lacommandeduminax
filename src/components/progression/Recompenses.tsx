@@ -2,18 +2,20 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import type { Tenue } from "@/lib/bazar";
+import { portraitFigurine } from "@/lib/figurines";
 import type { CommandeDTO, GainDTO, ProgressionDTO } from "@/lib/progression";
 import { jouerEffet } from "@/components/son/effets";
 import { gainsVus } from "@/server/progression/actions";
 import { avancement, Jauge } from "./Niveau";
 import { poserCommande, useCommande } from "./magasin";
+import { Scene } from "./Scene";
 import { Fait } from "./Vignette";
 
 /** Pas pendant un jeu ni un salon : l'annonce attend que l'on en sorte. */
 const enJeu = (chemin: string) => /^\/(jouer|jeux\/(?!classements))/.test(chemin);
 
-type Lot = { gains: GainDTO[]; progression: ProgressionDTO };
+type Lot = { gains: GainDTO[]; progression: ProgressionDTO; tenue: Tenue };
 
 /**
  * Relit la commande du jour à chaque changement de page hors des jeux, et annonce ce qui vient d'être gagné : un mot pour un défi,
@@ -60,7 +62,7 @@ export function Recompenses({ initiale, figurine }: { initiale: CommandeDTO; fig
     const gains = c.gains.filter((g) => !annonces.current.has(g.cle));
     if (!gains.length) return;
     gains.forEach((g) => annonces.current.add(g.cle));
-    setLot({ gains, progression: c.progression });
+    setLot({ gains, progression: c.progression, tenue: c.tenue });
     void gainsVus(gains.map((g) => g.cle)).catch(() => {});
   }, [c, jeu, lot]);
 
@@ -108,15 +110,10 @@ function Feuille({ lot, figurine, fermer }: { lot: Lot; figurine: string; fermer
     return () => minuteurs.forEach(clearTimeout);
   }, []);
 
-  const pose = FIGURINES.includes(figurine) || figurine === "base" || figurine === "fee";
   const fini = temps === 2;
   return (
     <dialog ref={feuille} className="feuille gain" aria-labelledby="titre-gain" onClose={fermer} data-fini={fini || undefined}>
-      <div className="gain-scene" aria-hidden="true">
-        <i className="gain-socle" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- sa figurine, servie par notre serveur */}
-        <img src={pose ? imageBande(`/bande/entiere/${figurine}.webp`) : portraitFigurine(figurine, 512)} alt="" data-portrait={!pose || undefined} />
-      </div>
+      <Scene figurine={figurine} tenue={lot.tenue} />
       <div className="gain-texte">
         <span>{gains.some((g) => g.cle.startsWith("commande:")) ? "Commande terminée" : "Bien joué"}</span>
         <h2 id="titre-gain">{niveau ? `Niveau ${fini ? p.niveau : p.niveau - 1}` : "Tout est fait"}</h2>

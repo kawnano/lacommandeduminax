@@ -176,11 +176,11 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-direct")).toHaveText("En direct");
   await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
 
-  // Le menu : 3 onglets, en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
+  // Le menu : 4 entrées (le Bazar : avec un compte), en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   await expect(menu).toHaveCount(1);
   await expect(menu).toHaveClass(isMobile ? /barre/ : /menu/);
-  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux"]);
+  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux", "Bazar"]);
   await expect(menu.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
 
   // L'essentiel tient sans défiler : l'affiche et la rangée de cartes sont dans l'écran.
