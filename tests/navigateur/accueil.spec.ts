@@ -237,6 +237,9 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(carte).toBeVisible();
   await expect(carte.getByText("Terminée")).toBeVisible();
   await expect(carte.locator(".nom-edition-tampon")).toHaveCount(0);
+  // L'année reste sous le titre, pas au milieu de la carte.
+  const [titre, annee] = [(await carte.locator(".affiche-nom").boundingBox())!, (await carte.locator(".affiche-annee").boundingBox())!];
+  expect(annee.y - (titre.y + titre.height)).toBeLessThan(40);
   await expect(carte.getByRole("link", { name: "Le récap" })).toHaveAttribute("href", /^\/recap\/bande\//);
   await sansDefilementHorizontal(page);
   await carte.getByRole("link", { name: "Les gagnants" }).click();
