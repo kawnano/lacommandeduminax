@@ -10,6 +10,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import type { Resultat } from "@/lib/types";
 import { DemoEtage } from "./DemoEtage";
+import { Jouet } from "@/components/site/Jouet";
 
 /** L'accueil du jeu : une montée se joue toute seule, puis « Ouvrir une cabine ». Avec ou sans compte. */
 export function EntreeEtage() {
@@ -32,6 +33,7 @@ export function EntreeEtage() {
   };
   const bouton = (
     <button type="button" className="bouton large" disabled={envoi} aria-busy={envoi} onClick={() => void ouvrir()}>
+      <Jouet nom="manette" />
       Ouvrir une cabine
     </button>
   );

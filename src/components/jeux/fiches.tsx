@@ -5,7 +5,7 @@
  */
 import { REGLAGES_NAIN_DEFAUT } from "@/lib/nain";
 import type { IdJeu } from "./cartes";
-import { Ballon, Bulle, Cadran, Carte, Choix, Chrono, Etages, Fleche, Geste, Gros, Ligne, Picto, Rangs, Tampon, Tete, Ticket, type Fiche } from "./fiche";
+import { Ballon, Bulle, Cadran, Carte, Choix, Chrono, Etages, Fleche, Geste, Gros, Halteres, Ligne, Picto, Rangs, Tampon, Tete, Ticket, type Fiche } from "./fiche";
 
 export const FICHES: Record<IdJeu, Fiche> = {
   file: {
@@ -44,6 +44,34 @@ export const FICHES: Record<IdJeu, Fiche> = {
         ),
         texte: "Rangez-vous. Raté : Nul",
       },
+    ],
+  },
+
+  plus: {
+    joueurs: "Seul",
+    seul: true,
+    but: {
+      image: (
+        <Ligne serre>
+          <Halteres />
+          <Tete f="gorille" />
+        </Ligne>
+      ),
+      texte: "Soulever le plus de kilos, sans se tromper",
+    },
+    etapes: [
+      {
+        image: (
+          <Ligne serre>
+            <Gros petit>330 m</Gros>
+            <Gros action>?</Gros>
+          </Ligne>
+        ),
+        texte: "La carte de droite : plus ou moins ?",
+      },
+      { image: <Halteres />, texte: "Plus c'est serré, plus c'est lourd" },
+      { image: <Chrono s={10} />, texte: "10 secondes par carte" },
+      { image: <Tampon>Lâché</Tampon>, texte: "Une erreur, il lâche tout" },
     ],
   },
 

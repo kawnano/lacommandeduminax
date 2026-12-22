@@ -16,22 +16,35 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 /* Icônes : trait de 1,9 sur une grille de 24 */
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* Boutons : une seule famille, la pilule aux lettres fortes. Jamais un texte souligné.
-   .bouton          rouge, l'action de l'écran (une seule par écran)
-   .bouton.second   contour, une autre action à côté
-   .bouton.texte    discret : une teinte légère de la couleur du texte (Passer, Annuler, Tout voir)
-   .rond            une icône seule, 44 px
+/* Boutons : la matière du menu. Des objets en relief posés sur le comptoir, l'or pour dire « choisi »,
+   le jouet 3D (.jouet) qui se penche au survol. Jamais un texte souligné.
+   .bouton          rouge en relief, l'action de l'écran (une seule par écran) ; s'enfonce quand on appuie
+   .bouton.second   carte posée : les autres choix de l'écran
+   .bouton.texte    discret : une teinte de la couleur du texte (Passer, Annuler, Tout voir)
+   .bouton.sombre   plein, sombre sur clair : l'action d'une carte à côté du bouton rouge (Jouer, Choisir ma figurine)
+   .rond            une icône seule : carte ronde posée, en or quand ce qu'elle ouvre est ouvert
+   .ici             le choix fait, l'endroit où l'on est : en or (avec .bouton, .rond, .pastille)
    .petit           44 px de haut au lieu de 52, lettres de 14 (avec .bouton) */
-.bouton{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--h-bouton);padding:0 var(--e5);border-radius:var(--r-bouton);font-weight:var(--fort);background:var(--action);color:var(--sur-action);transition:transform var(--vite),background var(--vite)}
-.bouton:active{transform:scale(.97);background:var(--action-presse)}
-.bouton.second{background:none;color:var(--texte);box-shadow:inset 0 0 0 var(--filet) var(--texte)}.bouton.second:active{background:var(--creux)}
-.bouton.texte{background:color-mix(in srgb,currentColor 10%,transparent);color:var(--texte);min-height:var(--cible);padding:0 var(--e4)}.bouton.texte:not(:disabled):active{background:color-mix(in srgb,currentColor 18%,transparent)}
-.bouton.texte.large{min-height:var(--h-bouton)}.bouton.petit{min-height:var(--cible);padding:0 var(--e4);font-size:var(--t-petit)}
+.bouton{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--h-bouton);padding:0 var(--e5) 3px;border-radius:var(--r-relief);font-weight:var(--fort);background:var(--action);color:var(--sur-action);box-shadow:inset 0 2px rgb(255 255 255 / .22),inset 0 -4px var(--bord-action),var(--ombre-action);transition:transform var(--vite),background var(--vite),box-shadow var(--vite)}
+.bouton:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 2px rgb(255 255 255 / .22),inset 0 -1px var(--bord-action)}
+.bouton.second{background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte)}
+.bouton.second:not(:disabled):active,.rond:not(:disabled):active{box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}
+.bouton.texte{background:color-mix(in srgb,currentColor 9%,transparent);color:var(--texte);box-shadow:inset 0 -3px color-mix(in srgb,currentColor 10%,transparent);min-height:var(--cible);padding:0 var(--e4) 2px}.bouton.texte:not(:disabled):active{background:color-mix(in srgb,currentColor 16%,transparent);box-shadow:none;transform:translateY(2px)}
+.bouton.texte.large{min-height:var(--h-bouton)}.bouton.petit{min-height:var(--cible);padding:0 var(--e4) 2px;font-size:var(--t-petit)}
+.bouton.sombre{background:var(--texte);color:var(--fond);box-shadow:inset 0 2px color-mix(in srgb,var(--fond) 25%,transparent),inset 0 -4px color-mix(in srgb,var(--texte) 60%,#000),var(--ombre-carte)}.bouton.sombre:not(:disabled):active{box-shadow:inset 0 2px color-mix(in srgb,var(--fond) 25%,transparent),inset 0 -1px color-mix(in srgb,var(--texte) 60%,#000)}
 .bouton.large{width:100%}
-.bouton:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default;transform:none}
+.bouton:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default;transform:none}.bouton:disabled .jouet{filter:grayscale(1) opacity(.55)}
 .bouton[aria-busy=true]{pointer-events:none}.bouton[aria-busy=true]::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:tourne .8s linear infinite}
-.rond{display:inline-grid;place-items:center;width:var(--cible);height:var(--cible);border-radius:50%;transition:background var(--vite)}
-@media (hover:hover){.bouton:not(.second,.texte,:disabled):hover{background:var(--action-presse)}.bouton.second:not(:disabled):hover,.rond:hover{background:var(--creux)}.bouton.texte:not(:disabled):hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
+.rond{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);transition:transform var(--vite),background var(--vite),box-shadow var(--vite)}
+/* Dans un champ ou une phrase, l'icône reste à plat. */
+.saisie .rond,.infobulle .rond{background:none;box-shadow:none}@media (hover:hover){.saisie .rond:hover,.infobulle .rond:hover{background:var(--creux)}}
+.rond:not(:disabled):active{transform:translateY(2px)}.rond:disabled{background:var(--creux);color:var(--trait);box-shadow:none;cursor:default}
+:is(.bouton,.rond).ici,.rond[aria-expanded=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+/* Le jouet 3D d'un bouton : il déborde un peu, comme dans le menu ; choisi, il se soulève. */
+.bouton .jouet{width:2.75rem;height:2.75rem;margin:-.5rem -.125rem -.5rem -.625rem}.rond .jouet{width:30px;height:30px}
+:is(.bouton,.rond,.pastille).ici .jouet,.rond[aria-expanded=true] .jouet{transform:translateY(-3px) scale(1.12) rotate(-5deg)}
+@media (hover:hover){.bouton:not(.second,.texte,.sombre,.ici,:disabled):hover{background:color-mix(in srgb,var(--action) 90%,#fff)}.bouton.sombre:not(:disabled):hover{background:color-mix(in srgb,var(--texte) 88%,var(--fond))}.bouton.second:not(.ici,:disabled):hover,.rond:not(.ici,[aria-expanded=true],:disabled):hover{background:var(--carte-survol)}.bouton.texte:not(:disabled):hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+  :is(.bouton,.rond,.pastille):not(.ici,:disabled):hover .jouet{transform:rotate(-7deg) scale(1.12)}}
 /* Un lien au milieu d'une phrase : une petite pilule teintée, pas de soulignement. */
 .lien{display:inline-flex;align-items:center;gap:var(--e1);padding:.05em .6em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);color:var(--texte);font-weight:var(--fort);transition:background var(--vite)}
 @media (hover:hover){.lien:hover{background:color-mix(in srgb,currentColor 16%,transparent)}}
@@ -47,13 +60,19 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 
 /* Choix : pastilles (un ou plusieurs) et interrupteur */
 .choix{display:flex;flex-wrap:wrap;gap:var(--e2)}
-.pastille{min-height:var(--cible);padding:0 1.1rem;border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--trait);transition:background var(--vite),transform var(--vite)}
-.pastille[aria-pressed=true],.pastille[aria-checked=true]{background:var(--texte);color:var(--fond);box-shadow:none;font-weight:var(--fort)}
-.pastille:not(:disabled):active{transform:scale(.97)}
-@media (hover:hover){.pastille:not([aria-pressed=true],[aria-checked=true],:disabled):hover{background:var(--creux)}}
+.pastille{position:relative;min-height:var(--cible);padding:0 1.1rem 2px;border-radius:var(--r-relief);background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);transition:background var(--vite),transform var(--vite),box-shadow var(--vite)}
+.pastille[aria-pressed=true],.pastille[aria-checked=true],.pastille.ici{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord);font-weight:var(--fort)}
+.pastille:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}
+.pastille:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default}
+@media (hover:hover){.pastille:not([aria-pressed=true],[aria-checked=true],.ici,:disabled):hover{background:var(--carte-survol)}}
+/* Plusieurs choix collés, un seul possible (Clair / Sombre / Auto) : une carte, le choix fait en or. */
+.cartouche{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:calc(var(--r-relief) + 4px);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),var(--ombre-carte)}
+.cartouche>*{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--cible);padding:0 var(--e3) 2px;border-radius:var(--r-relief);font-weight:var(--fort);transition:background var(--vite)}
+.cartouche>[aria-checked=true],.cartouche>[aria-pressed=true],.cartouche>[aria-current]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+@media (hover:hover){.cartouche>:not([aria-checked=true],[aria-pressed=true],[aria-current],:disabled):hover{background:var(--carte-survol)}}
 .bascule{display:flex;align-items:center;justify-content:space-between;gap:var(--e4);min-height:var(--cible);width:100%;text-align:left}
 .bascule i{width:52px;height:32px;border-radius:16px;background:var(--trait);position:relative;flex:none;transition:background var(--pose)}.bascule i::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:var(--surface);transition:transform var(--pose) var(--courbe)}
-.bascule[aria-checked=true] i{background:var(--texte)}.bascule[aria-checked=true] i::after{transform:translateX(20px)}
+.bascule[aria-checked=true] i{background:var(--or-trait)}.bascule[aria-checked=true] i::after{transform:translateX(20px)}
 
 /* Une personne */
 .qui{display:inline-flex;align-items:center;gap:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
@@ -64,7 +83,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .pochette{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-image);margin-bottom:var(--e3);transition:transform var(--pose) var(--courbe)}
 .oeuvre b{display:block;font-size:var(--t-sous-titre);font-weight:var(--fort);line-height:1.2;letter-spacing:var(--ajuste)}.oeuvre .auteur{display:block;color:var(--texte-doux)}.oeuvre .qui{margin-top:var(--e2)}
 .oeuvre .coche{position:absolute;top:var(--e2);right:var(--e2);width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
-.oeuvre[aria-pressed=true] .pochette{outline:4px solid var(--texte);outline-offset:3px}.oeuvre[aria-pressed=true] .coche{background:var(--texte);color:var(--fond)}
+.oeuvre[aria-pressed=true] .pochette{outline:4px solid var(--or-trait);outline-offset:3px}.oeuvre[aria-pressed=true] .coche{background:var(--or-ici);color:var(--or-texte);box-shadow:0 0 0 2px var(--or-trait)}
 @media (hover:hover){a.oeuvre:hover .pochette,button.oeuvre:not([aria-disabled=true]):hover .pochette{transform:translateY(-4px)}}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:var(--e5) var(--e4)}
 @media (min-width:48rem){.grille{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:var(--e6) var(--e5)}}

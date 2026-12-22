@@ -8,6 +8,7 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
 import { classementCourse } from "@/server/course-du-rat/lecture";
 import { classementLucarne } from "@/server/lucarne/lecture";
+import { classementPlus } from "@/server/plus-ou-moins/lecture";
 
 export const metadata: Metadata = { title: "Classements" };
 
@@ -18,7 +19,7 @@ type Ligne = { rang: number; nom: string; figurine: string | null; score: string
 
 /**
  * Les classements des jeux qui en ont (le PO, 19/12 : la liste des jeux reste la liste des jeux, les classements à portée de main,
- * depuis la barre du haut de Jeux) : La course du rat (meilleur magot) et La lucarne (meilleur tournoi). Sans compte aussi.
+ * depuis la barre du haut de Jeux) : La course du rat (meilleur magot), La lucarne (meilleur tournoi) et Plus ou moins (barre la plus lourde). Sans compte aussi.
  */
 export default function PageClassements() {
   return (
@@ -37,7 +38,7 @@ export default function PageClassements() {
 }
 
 async function Tableaux() {
-  const [course, lucarne] = await Promise.all([classementCourse(), classementLucarne()]);
+  const [course, lucarne, plus] = await Promise.all([classementCourse(), classementLucarne(), classementPlus()]);
   const lignesCourse = course.ok
     ? { lignes: course.donnees.lignes.map((l) => ({ ...l, score: enEuros(l.magot) })), moi: course.donnees.moi && { ...course.donnees.moi, score: enEuros(course.donnees.moi.magot) } }
     : null;
@@ -45,10 +46,15 @@ async function Tableaux() {
   const lignesLucarne = lucarne.ok
     ? { lignes: lucarne.donnees.lignes.map((l) => ({ ...l, score: pts(l.points) })), moi: lucarne.donnees.moi && { ...lucarne.donnees.moi, score: pts(lucarne.donnees.moi.points) } }
     : null;
+  const kg = (n: number) => `${n.toLocaleString("fr-FR")} kg`;
+  const lignesPlus = plus.ok
+    ? { lignes: plus.donnees.lignes.map((l) => ({ ...l, score: kg(l.kilos) })), moi: plus.donnees.moi && { ...plus.donnees.moi, score: kg(plus.donnees.moi.kilos) } }
+    : null;
   return (
     <div className="classements-grille">
       <Tableau titre="La course du rat" sous="Meilleur magot" jeu="course" href="/jeux/course-du-rat" donnees={lignesCourse} />
       <Tableau titre="La lucarne" sous="Meilleur tournoi" jeu="lucarne" href="/jeux/lucarne" donnees={lignesLucarne} />
+      <Tableau titre="Plus ou moins" sous="Barre la plus lourde" jeu="plus" href="/jeux/plus-ou-moins" donnees={lignesPlus} />
     </div>
   );
 }
