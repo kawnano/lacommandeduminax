@@ -11,7 +11,7 @@ import type { NomExpression } from "@/lib/expressions";
 import { FIGURINE_BASE } from "@/lib/figurines";
 import { estAnimable, PROPORTIONS, PROPORTIONS_BASE } from "@/lib/figurines-animees";
 import { batirGalerie, BRINS, FACE, type Galerie, type Plan } from "./galerie";
-import { borner, CAILLOU, caillou, dynamite, GALERIES, gemme, lanterne, mix, PIERRE, pioche } from "./roche";
+import { CAILLOU, caillou, dynamite, GALERIES, gemme, lanterne, mix, PIERRE, pioche } from "./roche";
 
 export type Qui = "toi" | "adv";
 export type Mineur = { figurine: string; couleur: string };
@@ -396,14 +396,16 @@ export function creerMine(toile: HTMLCanvasElement, { forcer, calme }: { forcer:
 
   let pasDe = 0;
   function dessiner() {
-    const dt = pasDe;
+    // La marche suit la vraie heure : elle finit quand la question s'ouvre, même sur un appareil lent.
+    const vrai = pasDe;
+    const dt = Math.min(vrai, 0.1);
     pasDe = 0;
     objets.length = figurines.length = ronds.length = lampes.length = 0;
     let elan = 0;
     let u = 1;
     let de = ici;
     if (marche) {
-      marche.t += dt;
+      marche.t += vrai;
       const t = Math.min(1, marche.t / MARCHE_S);
       de = marche.de;
       u = lisse(t);

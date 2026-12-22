@@ -137,7 +137,7 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
         creer: (c, forcer) => creerMine(c, { forcer, calme }),
         pas(dt) {
           bruler();
-          toile.current?.scene.avancer(Math.min(dt, 0.1));
+          toile.current?.scene.avancer(dt);
         },
         surTaille: () => montrer(),
         surPanne: () => {

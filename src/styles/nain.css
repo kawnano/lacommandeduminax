@@ -243,7 +243,7 @@
 /* Grand écran (docs/design/grands-ecrans/) : la galerie s'élargit et montre plus de mine, les mots grandissent d'un cran. */
 @media (min-width:100rem) and (min-height:50rem){
   .nn .nn-partie{max-width:72rem;row-gap:1.25rem}
-  .nn-partie .nn-galerie-bloc{max-height:27rem}
+  .nn-partie .nn-galerie-bloc{max-height:38dvh}
   .nn .j-salon-col{max-width:72rem}
   .nn-salon .nn-galerie-bloc,.nn-fin-salon .nn-galerie-bloc{max-height:29rem}
   .nn-choix,.nn-question,.nn-temps{width:100%;max-width:60rem;margin-inline:auto}
