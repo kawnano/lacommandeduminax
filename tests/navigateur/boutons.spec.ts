@@ -18,6 +18,8 @@ async function soulignes(page: Page, chemin: string): Promise<string[]> {
 }
 
 test("aucun bouton ni lien n'est un simple texte souligné, sans compte", async ({ page }) => {
+  // Dix-huit pages à la suite, une seconde chacune au moins : 19 s au calme, plus de 30 s sur une machine chargée.
+  test.setTimeout(60_000);
   for (const chemin of PAGES_PUBLIQUES) expect(await soulignes(page, chemin), chemin).toEqual([]);
 });
 
