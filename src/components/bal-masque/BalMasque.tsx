@@ -11,7 +11,7 @@ import { estDuBal, type IdBal } from "@/lib/bal-masque/regles";
 import { TAILLES } from "@/lib/bal-masque/salon";
 import { SURNOMS } from "@/lib/bande";
 import { changerChoix, useChoix } from "./choix";
-import { Chargement, CommentJouer, Grille, MOTS_INTRUS, Segments, useScene } from "./commun";
+import { Chargement, CommentJouer, Grille, MOTS_INTRUS, NOMS_THEMES, Segments, useScene } from "./commun";
 import { Fin, Partie } from "./Partie";
 import { ouvrirBal, useSalonBal } from "./useSalonBal";
 
@@ -72,7 +72,7 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
     setEnvoi(true);
     setErreur(null);
     if (seul) changerChoix({ moi });
-    const r = await ouvrirBal(seul ? { seul: { perso: moi, taille: choix.taille, sans: choix.sans } } : {});
+    const r = await ouvrirBal(seul ? { seul: { perso: moi, theme: choix.theme, taille: choix.taille, sans: choix.sans } } : {});
     if (r.ok && !seul) return router.push(`/jeux/bal-masque/${r.donnees.code}`);
     setEnvoi(false);
     if (r.ok) setPartie(r.donnees.code);
@@ -134,7 +134,7 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
             <h1>
               <span>Le bal</span> <span>masqué</span>
             </h1>
-            <p>Un mot chacun. L&apos;intrus n&apos;a pas le même.</p>
+            <p>Un carton chacun. L&apos;intrus n&apos;a pas le même.</p>
           </header>
           <div className="bm-legende" data-cache={!scene.legende || undefined} aria-hidden="true">
             {scene.legende ?? "\u00a0"}
@@ -156,8 +156,9 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
           <div className="bm-bas" data-bas="">
             <b className="bm-nom">{SURNOMS[moi]}</b>
             <Grille choisie={moi} choisir={(id) => changerChoix({ moi: id })} />
+            <Segments titre="Thème" grille valeurs={NOMS_THEMES} choisi={choix.theme} choisir={(theme) => changerChoix({ theme })} />
             <Segments titre="Joueurs" valeurs={TAILLES.map((n) => [n, String(n)] as const)} choisi={choix.taille} choisir={(taille) => changerChoix({ taille })} />
-            <Segments titre="Le mot de l'intrus" large valeurs={MOTS_INTRUS} choisi={choix.sans} choisir={(sans) => changerChoix({ sans })} />
+            <Segments titre="Le carton de l'intrus" large valeurs={MOTS_INTRUS} choisi={choix.sans} choisir={(sans) => changerChoix({ sans })} />
             {alerte}
             <button type="button" className="bm-bouton bm-rouge" disabled={envoi} aria-busy={envoi} onClick={() => ouvrir(true)}>
               Lancer la partie
