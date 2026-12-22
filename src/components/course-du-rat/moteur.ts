@@ -31,8 +31,8 @@ export const R = {
   bonusDuree: 8, // secondes de « Cote x2 »
   aimantDuree: 7, // secondes d'aimant : les billets proches viennent au rat
   egout: 14, // secondes sous terre (la longueur du passage se compte à la vitesse du moment)
-  entrePlaques: 26, // secondes de rue au moins entre deux plaques ouvertes
-  premierePlaque: 11, // secondes avant la première
+  entrePlaques: 32, // secondes de rue au moins entre deux plaques ouvertes
+  premierePlaque: 20, // secondes avant la première
   descente: 0.5, // le rat plonge, le trou avale l'écran ; puis il tombe du plafond des égouts
   montee: 0.42, // le jet d'eau l'emporte vers le jour ; puis il jaillit de la plaque
   rattrape: 7, // secondes pendant lesquelles le contrôleur reste sur tes talons après un faux pas
@@ -1612,7 +1612,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     // la vrille tourne autour du ventre du rat, pas de ses pieds
     const v = rat.vrille,
       h = 0.55;
-    return { x: rat.x * VOIE + h * Math.sin(v), y: rat.y + h * (1 - Math.cos(v)), z: -recul, taille: TAILLE_FIGURINE, roulis: -penche * 0.3 + v, lacet: -penche * 0.2, mouvement: m, flash: 0 };
+    // le poids passe d'un pied sur l'autre
+    const appui = reduit.matches ? 0 : 0.035 * Math.sin(m.phi) * m.foulee * (1 - groupe);
+    return { x: rat.x * VOIE + h * Math.sin(v), y: rat.y + h * (1 - Math.cos(v)), z: -recul, taille: TAILLE_FIGURINE, roulis: -penche * 0.3 + v + appui, lacet: -penche * 0.2, mouvement: m, flash: 0 };
   }
   function mouvementControleur(): MouvementFigurine {
     // il ralentit en arrivant sur le rat, puis s'arrête, bras levé
