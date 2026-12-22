@@ -18,7 +18,7 @@ const GPU = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"
 const estOmbre = (d, i) => d[i + 3] < 200 && Math.max(d[i], d[i + 1], d[i + 2]) < 40;
 
 /** Adoucit l'ombre au bord de l'image, pour qu'elle ne soit jamais coupée net ; ou l'enlève tout à fait. */
-async function ombre(png, garder, noir = 4) {
+async function ombre(png, garder, noir = 12) {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: l, height: h } = info;
   // L'ombre vient de peu de rayons : son grain est fondu avec celui des points d'ombre autour.
@@ -55,7 +55,7 @@ page.on("pageerror", (e) => console.error(e.message));
 await page.goto("file://" + path.join(ici, "moteur.html"));
 for (const id of process.argv.slice(2)) {
   const t = Date.now(), src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8");
-  const vue = async (w, h, n, angle) => debruiter(Buffer.from((await page.evaluate((a) => globalThis.rendre(a), { nom: id, src, w, h, n, angle, zoom: 2.9, vue: [0.55, 7.5, 1.13] })).split(",")[1], "base64"));
+  const vue = async (w, h, n, angle, force) => debruiter(Buffer.from((await page.evaluate((a) => globalThis.rendre(a), { nom: id, src, w, h, n, angle, zoom: 2.9, vue: [0.55, 7.5, 1.13] })).split(",")[1], "base64"), force);
   const deja = (...f) => fs.existsSync(path.join(...f));
   if (!process.env.TOUR) {
     const brute = await vue(900, 1200, PASSES, 0.28), image = await ombre(brute, true);
@@ -71,7 +71,7 @@ for (const id of process.argv.slice(2)) {
     console.log(id, "image", Math.round((Date.now() - t) / 1000), "s");
   }
   const long = id === "nain" || Boolean(process.env.LONG), nb = long ? 24 : 12, vues = [];
-  for (let i = 0; i < nb; i++) vues.push(await ombre(await vue(480, 640, PASSES_TOUR, 0.28 + (i / nb) * Math.PI * 2), true));
+  for (let i = 0; i < nb; i++) vues.push(await ombre(await vue(480, 640, PASSES_TOUR, 0.28 + (i / nb) * Math.PI * 2, 0.13), true));
   const planche = async (liste, l, h, f) => {
     const cases = await Promise.all(liste.map(async (v, i) => ({ input: await sharp(v).resize(l, h).png().toBuffer(), left: (i % 6) * l, top: Math.floor(i / 6) * h })));
     await sharp({ create: { width: l * 6, height: h * (liste.length / 6), channels: 4, background: "#0000" } }).composite(cases).webp({ quality: 80, alphaQuality: 80 }).toFile(f);
