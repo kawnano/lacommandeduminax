@@ -79,10 +79,8 @@ h1,h2,p,ol{margin:0;padding:0;list-style:none}
 .carte{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--surface);color:var(--texte)}
 .carte .art{flex:1;min-height:0;position:relative;overflow:hidden}
 .carte .art>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.membre{position:absolute;inset:0;background:var(--jaune)}
-.membre img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:contain}
 .carte .bas{padding:8px 10px 10px;display:grid;gap:1px;text-align:center}
-.carte .nom{font-weight:600;font-size:1rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carte .nom{font-weight:600;font-size:1rem;line-height:1.15;text-wrap:balance}
 .carte .sous{font-size:.8125rem;color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .carte .val{font:400 1.6rem/1.05 var(--titre);white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:3px}
 .carte .val small{font:600 .9375rem/1 var(--police)}
@@ -123,8 +121,9 @@ h1,h2,p,ol{margin:0;padding:0;list-style:none}
 #app[data-phase=accueil] :is(.sous,.poids){display:none}
 .legende{position:absolute;z-index:4;left:75%;top:0;translate:-50% -62%;display:flex;align-items:center;gap:5px;padding:7px 14px 7px 9px;border-radius:999px;background:var(--craie);color:#10282a;font-weight:600;white-space:nowrap;box-shadow:0 0 0 4px var(--sol);animation:pop .28s var(--courbe)}
 .legende .ic{stroke-width:3.2;width:20px;height:20px}
-#themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#themes button{min-height:46px;padding:0 6px;border-radius:14px;background:var(--sol-clair);font-weight:600;font-size:.875rem;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#themes button:first-child{grid-column:span 2}
+#themes button{min-height:54px;padding:0 2px;border-radius:14px;background:var(--sol-clair);font-weight:600;font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 #themes .ic{width:19px;height:19px}
 #themes button[aria-checked=true]{background:var(--craie);color:#10282a}
 .bouton{min-height:54px;padding:0 20px;border-radius:999px;background:var(--action);color:#fff;font-weight:600;font-size:1.0625rem;transition:transform .12s,background .12s}
@@ -170,7 +169,7 @@ h1,h2,p,ol{margin:0;padding:0;list-style:none}
 .segments button{min-height:44px;border-radius:999px;font-weight:600;font-size:.9375rem}.segments [aria-pressed=true]{background:var(--texte);color:var(--surface)}
 
 /* Petits téléphones */
-@media (max-width:374px){#themes button{font-size:.8125rem;gap:4px}#themes .ic{width:16px;height:16px}}
+@media (max-width:374px){#themes button{font-size:.75rem}}
 @media (max-width:1150px) and (min-width:900px){#app[data-phase=jeu] #abattre{display:none}#app #bulle{left:calc(50% + 6rem)}}
 @media (max-height:620px) and (max-width:899px){#titre p{display:none}#app{gap:9px}#cartes{height:31dvh}#choix button{min-height:58px}#fin{gap:10px}#rangs li{padding-block:3px}#total b{font-size:2.7rem}}
 
@@ -197,7 +196,7 @@ h1,h2,p,ol{margin:0;padding:0;list-style:none}
   #app[data-phase=accueil]::before{content:"";grid-area:1/1/-1/2;margin:-20px calc(clamp(24px,4vw,64px)*-1/2) -28px calc(clamp(24px,4vw,64px)*-1);background:var(--sol);z-index:2}
   #app[data-phase=accueil] #titre{grid-area:2/1;padding:0;text-align:left;color:var(--craie)}
   #titre h1{justify-content:flex-start;font-size:2.7rem}#titre i{background:var(--craie);color:var(--sol)}#titre p{font-size:1.1875rem;margin-top:12px}
-  #app[data-phase=accueil] #depart{grid-area:3/1;gap:20px}#themes button{min-height:52px}
+  #app[data-phase=accueil] #depart{grid-area:3/1;gap:20px}#themes button{min-height:62px;font-size:.9375rem}
   #app[data-phase=accueil] #scene{grid-area:1/2/4/3;margin-top:40px}
   #app[data-phase=accueil] #cartes{grid-area:4/2;height:124px;width:min(100%,560px);justify-self:center;align-self:end}
   #app[data-phase=accueil]{grid-template-rows:1fr auto auto minmax(124px,1fr)}

@@ -22,7 +22,7 @@ const calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const memoire = { lire(c, d) { try { return JSON.parse(localStorage.getItem("plus-ou-moins:" + c)) ?? d; } catch { return d; } }, ecrire(c, v) { try { localStorage.setItem("plus-ou-moins:" + c, JSON.stringify(v)); } catch {} } };
 const hasard = (t) => t[Math.floor(Math.random() * t.length)];
 
-let sujet = memoire.lire("sujet", "tout");
+let sujet = memoire.lire("sujet", "tout"); if (!SUJETS[sujet]) sujet = "tout";
 let record = memoire.lire("record", 0);
 let j = null;           // la partie en cours, ou la démo
 let tour = 0;           // annule les suites prévues quand on change d'écran
@@ -81,7 +81,8 @@ const poidsDe = (r) => POIDS.find(([m]) => r >= m)[1];
 function suivante(jeu, a) {
   const but = Math.max(REGLES.ecartMin, REGLES.ecartDebut - REGLES.ecartPas * jeu.bonnes), toutes = SUJETS[jeu.sujet].cartes;
   const libres = (n) => toutes.filter((c) => c !== a && ecart(a, c) >= REGLES.ecartMin && !jeu.vues.slice(-n).includes(c));
-  let l = libres(Math.min(toutes.length - 3, 40)); if (l.length < 3) l = libres(3);
+  // Une carte déjà vue revient le plus tard possible.
+  let n = Math.min(toutes.length - 3, 40), l = libres(n); while (l.length < 2 && n > 3) l = libres(--n);
   // Autant de « plus » que de « moins » quand c'est possible : sinon une carte extrême donne la réponse.
   const sens = Math.random() < 0.5, cote = l.filter((c) => c[2] > a[2] === sens); if (cote.length > 1) l = cote;
   return hasard(l.sort((x, y) => Math.abs(Math.log(ecart(a, x) / but)) - Math.abs(Math.log(ecart(a, y) / but))).slice(0, 3));
@@ -91,7 +92,7 @@ function premiere(jeu) {
   const l = t.slice(q, t.length - q).filter((c) => !jeu.vues.includes(c));
   return hasard(l.length ? l : t.slice(q, t.length - q));
 }
-const nouveauSujet = (sauf) => hasard(Object.keys(SUJETS).filter((s) => s !== sauf && s !== "nous"));
+const nouveauSujet = (sauf) => hasard(Object.keys(SUJETS).filter((s) => s !== sauf));
 
 /* ---------- Les cartes à l'écran ---------- */
 const valeur = (v) => { const [n, u] = SUJETS[j.sujet].ecrire(v); return `${n}${u ? ` <small>${u}</small>` : ""}`; };

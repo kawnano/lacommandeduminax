@@ -39,21 +39,43 @@ const SUJETS = {
     ].map(([n, v, d]) => [n, null, v, () => monument(d)]),
   },
   films: {
-    nom: "Films", plus: "Plus long", moins: "Moins long", sous: "durée",
-    ecrire: (v) => { const m = Math.round(v); return [`${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`, ""]; },
-    icone: '<path d="M4 9h16v11H4zM4 9l1-5 15-1v3zM9 4l2 4M14.500 3.500l2 4"/>'.replace("14.500 3.500", "14.5 3.5"),
+    nom: "Films", plus: "Plus gros", moins: "Moins gros", sous: "recettes",
+    ecrire: (v) => [nombre(v), "M$"],
+    icone: '<path d="M4 9h16v11H4zM4 9l1-5 15-1v3zM9 4l2 4M14.5 3.5l2 4"/>',
     cartes: [
-      ["Le Retour du roi", 201, "anneaux"], ["Titanic", 194, "titanic"], ["Le Parrain", 175, "parrain"], ["Interstellar", 169, "interstellar"], ["Gladiator", 155, "gladiator"], ["Inception", 148, "inception"],
-      ["Forrest Gump", 142, "forrest"], ["Matrix", 136, "matrix"], ["Jurassic Park", 127, "jurassic"], ["Les Dents de la mer", 124, "dents"], ["Retour vers le futur", 116, "retour"],
-      ["Shrek", 90, "shrek"], ["Le Roi lion", 88, "lion"], ["Toy Story", 81, "toystory"],
+      ["Avengers: Endgame", 2943, "avengers"], ["Avatar", 2924, "avatar"], ["Titanic", 2223, "titanic"], ["Spider-Man: No Way Home", 1921, "spiderman"], ["Top Gun: Maverick", 1452, "topgun"], ["Barbie", 1448, "barbie"],
+      ["Super Mario Bros.", 1367, "mario"], ["La Reine des neiges", 1269, "neige"], ["Le Retour du roi", 1126, "anneaux"], ["Skyfall", 1111, "skyfall"], ["Joker", 1079, "joker"], ["Jurassic Park", 1058, "jurassic"],
+      ["The Dark Knight", 1010, "chevalier"], ["Le Roi lion", 988, "lion"], ["Oppenheimer", 986, "oppenheimer"], ["Harry Potter 1", 967, "potter"], ["Le Monde de Nemo", 936, "nemo"], ["Shrek 2", 934, "shrek"],
+      ["Bohemian Rhapsody", 879, "bohemian"], ["Inception", 839, "inception"], ["Interstellar", 759, "interstellar"], ["Forrest Gump", 678, "forrest"], ["Les Dents de la mer", 495, "dents"], ["Matrix", 467, "matrix"],
+      ["Cars", 462, "cars"], ["300", 454, "troiscents"], ["Gladiator", 452, "gladiator"], ["Ocean's Eleven", 451, "oceans"], ["Django Unchained", 450, "django"], ["Dune", 430, "dune"], ["Seul au monde", 427, "ballon"],
+      ["Chihiro", 396, "chihiro"], ["Retour vers le futur", 394, "retour"], ["Le Loup de Wall Street", 390, "loup"], ["Toy Story", 385, "toystory"], ["Le Parrain", 250, "parrain"], ["Pulp Fiction", 213, "pulp"], ["Fight Club", 101, "fight"],
     ].map(([n, v, d]) => [n, null, v, () => film(d)]),
   },
-  nous: {
-    nom: "Entre nous", plus: "Plus", moins: "Moins", sous: "parties jouées",
+  series: {
+    nom: "Séries", plus: "Plus long", moins: "Moins long", sous: "épisodes",
     ecrire: (v) => [nombre(v), ""],
-    icone: '<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20q0-7 6.500-7t6.500 7M15.500 5a3.500 3.500 0 0 1 0 6.500M18 13.500q3.500 1.500 3.500 6.500"/>'.replace(/(\.\d)00/g, "$1"),
-    /* Nombres inventés pour la maquette : sur le site, ceux de l'historique des parties. */
-    cartes: [["Le Nain", 212, "nain"], ["Le Roi gobelin", 164, "gobelin"], ["Le Chat", 148, "chat"], ["Le Parrain", 57, "parrain"], ["Le Randonneur", 96, "randonneur"], ["Le Roi du mercato", 301, "coureur"], ["Le Gorille", 121, "gorille"], ["L'Ours", 34, "ours"], ["Le Dealer", 78, "durag"]].map(([n, v, d]) => [n, null, v, () => membre(d)]),
+    icone: '<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8 2.500l4 4.500 4-4.500M8 22h8"/>'.replace(/\.500/g, ".5"),
+    cartes: [
+      ["Kaamelott", 458, "kaamelott"], ["Dragon Ball Z", 291, "boule"], ["The Big Bang Theory", 279, "bang"], ["Friends", 236, "friends"], ["X-Files", 218, "xfiles"], ["How I Met Your Mother", 208, "parapluie"],
+      ["24 Heures chrono", 204, "chrono"], ["The Office", 201, "office"], ["The Walking Dead", 177, "marcheurs"], ["Dr House", 177, "house"], ["Malcolm", 151, "malcolm"], ["Suits", 134, "suits"], ["Lost", 121, "lost"],
+      ["Dexter", 96, "dexter"], ["Prison Break", 90, "prison"], ["Vikings", 89, "vikings"], ["Game of Thrones", 73, "trone"], ["Breaking Bad", 62, "breaking"], ["Stranger Things", 42, "stranger"], ["La Casa de papel", 41, "casa"],
+      ["Death Note", 37, "cahier"], ["Peaky Blinders", 36, "peaky"], ["Black Mirror", 33, "miroir"], ["Squid Game", 22, "squid"], ["Arcane", 18, "arcane"], ["Sherlock", 13, "sherlock"], ["Chernobyl", 5, "chernobyl"],
+    ].map(([n, v, d]) => [n, null, v, () => serie(d)]),
+  },
+  musique: {
+    nom: "Musique", plus: "Plus écouté", moins: "Moins écouté", sous: "auditeurs par mois",
+    ecrire: (v) => [nombre(v, v < 100 ? 1 : 0), "millions"],
+    icone: '<circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12"/>',
+    cartes: [
+      ["Bruno Mars", 122, "#7a2f1f", "#f3b73c", "BM"], ["The Weeknd", 120.5, "#8f1a16", "#ff6a4a", "TW"], ["Rihanna", 114, "#1f8f7a", "#ffd9c2", "R"], ["Taylor Swift", 99.9, "#c9a7d8", "#fff1b8", "TS"], ["Drake", 96.2, "#23262e", "#f0b23c", "D"],
+      ["Lady Gaga", 93.9, "#d9327a", "#dff1f8", "LG"], ["Ed Sheeran", 93.4, "#e8742c", "#ffe7a1", "ES"], ["Bad Bunny", 92.7, "#f3c433", "#e2505a", "BB"], ["Coldplay", 89.3, "#2b5fa8", "#ffd23c", "CP"], ["Shakira", 79.1, "#b3602a", "#f7d9a0", "S"],
+      ["David Guetta", 77.8, "#3f9bff", "#e6edf0", "DG"], ["Michael Jackson", 77.4, "#c3202b", "#fff", "MJ"], ["Billie Eilish", 76.7, "#2f7d4a", "#b9f26a", "BE"], ["Dua Lipa", 73.5, "#f0418a", "#c5f0ff", "DL"], ["Eminem", 72.7, "#5b6b78", "#f4f0ea", "E"],
+      ["Kanye West", 71.7, "#d9702f", "#f7c7a0", "KW"], ["Kendrick Lamar", 69.7, "#4a5a3a", "#e0d2a0", "KL"], ["Travis Scott", 68.6, "#6a4426", "#e0a92e", "TS"], ["Queen", 60.7, "#5a3a8a", "#f3c433", "Q"], ["Adele", 59.9, "#3f4d5a", "#e9e2d2", "A"],
+      ["Arctic Monkeys", 58.6, "#17181c", "#fff", "AM"], ["Linkin Park", 53.9, "#9c4a30", "#dfe8ea", "LP"], ["50 Cent", 45.8, "#2a3547", "#c9d3d6", "50"], ["ABBA", 39.8, "#2b7fc0", "#ffe08a", "ABBA"], ["Snoop Dogg", 38.9, "#2f5d3a", "#a5ecae", "SD"],
+      ["Nirvana", 37.9, "#1f86b8", "#ffe95a", "N"], ["Gorillaz", 37.4, "#48808a", "#f7a7bd", "G"], ["AC/DC", 34.8, "#8f1a16", "#c9d3d6", "AC"], ["Metallica", 33.4, "#3a3d45", "#8fb3d9", "M"], ["The Beatles", 31.8, "#e59a52", "#fff", "B"],
+      ["Daft Punk", 28.5, "#c9a24a", "#e6edf0", "DP"], ["2Pac", 28.2, "#33404d", "#f0a04a", "2P"], ["Bob Marley", 21.7, "#2f7d4a", "#f3c433", "BM"], ["Stromae", 17.3, "#4fb8a0", "#ffd9c2", "S"], ["Céline Dion", 18, "#e6c9d2", "#c98aa0", "CD"],
+      ["GIMS", 16.6, "#2a2130", "#f3b73c", "G"], ["Indila", 10.5, "#a3481c", "#f7d9a0", "I"], ["Aya Nakamura", 8.6, "#f08b3e", "#ffe3ec", "AN"], ["Jul", 8.5, "#6fd0f0", "#fff", "J"],
+    ].map(([n, v, ...d]) => [n, null, v, () => vinyle(...d)]),
   },
 };
 /* Le classement, inventé lui aussi : [figurine, nom, kilos]. */
