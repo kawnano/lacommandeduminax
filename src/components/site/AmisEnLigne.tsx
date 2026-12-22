@@ -121,7 +121,7 @@ export function AmisEnLigne({ adresse, qr, visible }: { adresse: string; qr: str
                   </span>
                   <span className="gens-nom">
                     <b>{g.nom}</b>
-                    {fait && <small>{fait}</small>}
+                    {fait ? <small>{fait}</small> : <small>Libre pour un duel de quiz</small>}
                   </span>
                   {g.partie ? (
                     <Link href={`/jouer/${g.partie}`} className="bouton sombre" aria-label={`Rejoindre ${g.nom}`} onClick={() => feuille.current?.close()}>

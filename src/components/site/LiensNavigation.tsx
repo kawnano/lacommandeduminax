@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { Rappel } from "@/components/progression/Niveau";
 import { Jouet, type NomJouet } from "./Jouet";
 
@@ -17,15 +18,15 @@ const LIENS: { href: string; texte: string; icone: NomJouet; aussi?: string[]; /
   { href: "/bazar", texte: "Bazar", icone: "bazar", compte: true },
 ];
 
-export function LiensNavigation() {
-  return <Liens chemin={usePathname()} />;
+export function LiensNavigation({ appelJeux }: { /** La pastille posée sur Jeux quand un contrat attend. */ appelJeux?: ReactNode }) {
+  return <Liens chemin={usePathname()} appelJeux={appelJeux} />;
 }
 
 /**
  * Les deux menus. Sans chemin (en attendant la page demandée, src/components/site/EnTete.tsx), aucun onglet n'est marqué :
  * le menu est là dès le premier affichage, l'onglet de la page s'allume juste après.
  */
-export function Liens({ chemin }: { chemin: string | null }) {
+export function Liens({ chemin, appelJeux }: { chemin: string | null; appelJeux?: ReactNode }) {
   // Les jeux (Tierlist, contrat, La balance) ont leur propre style et leur propre code : ils se chargent au toucher.
   const actif = (l: (typeof LIENS)[number]) => chemin !== null && (l.href === "/" ? chemin === "/" : [l.href, ...(l.aussi ?? [])].some((h) => chemin.startsWith(h)));
   return (
@@ -36,6 +37,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
             {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}
+            {l.href === "/jeux" && appelJeux}
           </Link>
         ))}
       </nav>
@@ -45,6 +47,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
             {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}
+            {l.href === "/jeux" && appelJeux}
           </Link>
         ))}
       </nav>

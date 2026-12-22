@@ -37,6 +37,15 @@ export async function widgetContrat(): Promise<WidgetContratDTO | null> {
   return r.ok ? r.donnees : null;
 }
 
+/** Un contrat attend ma réponse ou mon vote (la pastille du menu). */
+export async function contratAppelle(): Promise<boolean> {
+  await connection();
+  if (modeSimulation()) return false;
+  const moi = await compteDepuisJeton(await jetonDuCookie());
+  if (!moi || moi.desactive) return false;
+  return service.appelle(moi.id).catch(() => false);
+}
+
 /** Le tampon « Contrat rempli » sur sa propre figurine (en-tête). */
 export async function monTampon(compteId: string): Promise<boolean> {
   if (modeSimulation()) return false;

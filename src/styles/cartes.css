@@ -186,7 +186,7 @@
 .kc-fleche:disabled{opacity:.3;cursor:default}
 .kc-etat{display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:600;color:var(--texte)}
 .kc-etat:not(:empty){min-height:36px}
-.kc-actions{display:flex;gap:10px;justify-content:center;padding:4px 14px 22px}
+.kc-actions{display:flex;gap:10px;justify-content:center;padding:4px 14px calc(22px + env(safe-area-inset-bottom))}
 
 /* Le tiroir du détail (téléphone), posé sur la carte */
 .kc-tiroir{position:absolute;inset:0;z-index:4;border-radius:min(5cqi,20px);background:var(--surface);color:var(--texte);display:flex;flex-direction:column;
@@ -274,7 +274,7 @@
   .kc-pc{width:auto}.kc-mc{width:100%}.kc-mn{max-width:none}
   .kc-mc b{font-size:20px}
   .kc-scene{grid-column:2;grid-row:2}
-  .kc-rail{padding-inline:calc((100cqi - min(70cqi,440px))/2)}
+  .kc-rail{padding-inline:calc((100cqi - min(70cqi,440px))/2);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
   .kc-place{flex-basis:min(70cqi,440px)}
   .kc-fleche{display:grid}
   .kc-actions{grid-column:2;grid-row:3}

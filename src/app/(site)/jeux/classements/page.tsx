@@ -30,7 +30,7 @@ export default function PageClassements() {
         <Link href="/jeux" className="rond" aria-label="Retour aux jeux">
           <Icone nom="gauche" />
         </Link>
-        <h1>Classements</h1>
+        <h1 className="titre-page">Classements</h1>
       </div>
       <Suspense fallback={<Chargement lignes={3} />}>
         <Tableaux />

@@ -117,6 +117,9 @@ test("poids des pages connectées au premier affichage", async ({ context, page 
   for (const chemin of PAGES_CONNECTEES) verifierPoids(chemin, await mesurerPoids(context, chemin));
 });
 
+/** Le temps laissé suit le nombre de pages (deux mesures d'environ 5 s chacune) : une page de plus ne fait pas échouer la suite entière. */
+const DUREE_PAR_PAGE = 20_000;
+
 /** Deux mesures, on garde la meilleure de chaque : les machines de GitHub sont partagées, une seule mesure peut tomber sur un moment chargé. */
 async function mesurerVitesseDeuxFois(context: BrowserContext, chemin: string): Promise<Vitesse> {
   const mesures: Vitesse[] = [];
@@ -137,12 +140,12 @@ function verifierVitesse(chemin: string, v: Vitesse) {
 }
 
 test("vitesse des pages publiques sur un téléphone moyen", async ({ context }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(PAGES_PUBLIQUES.length * DUREE_PAR_PAGE);
   for (const chemin of PAGES_PUBLIQUES) verifierVitesse(chemin, await mesurerVitesseDeuxFois(context, chemin));
 });
 
 test("vitesse des pages connectées sur un téléphone moyen", async ({ context, page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(PAGES_CONNECTEES.length * DUREE_PAR_PAGE);
   await creerCompte(page, "vitesse");
   // L'onglet où le compte a été créé reste sur l'accueil et y dessine la figurine 3D en continu, sans carte graphique :
   // ouvert à côté, il ajoutait environ 100 ms de blocage à chaque page mesurée (docs/qualite/budgets.md).

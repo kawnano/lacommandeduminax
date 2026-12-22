@@ -59,6 +59,15 @@ export async function identifiantLibre(identifiant: string): Promise<boolean> {
   return !lignes.some((l) => l.identifiant === identifiant || identifiantDepuisPseudo(l.nomAffiche) === identifiant);
 }
 
+const PSEUDOS_ESSAYES = 60;
+
+/** La même question, posée pendant la saisie : limitée par adresse, et « libre » au-delà (l'inscription vérifie de toute façon). */
+export async function pseudoLibre(pseudo: string, ip: string): Promise<boolean> {
+  const identifiant = identifiantDepuisPseudo(nettoyerNom(pseudo));
+  if (!identifiantValide(identifiant) || !consommer(`pseudo:${ip}`, PSEUDOS_ESSAYES, 600_000)) return true;
+  return identifiantLibre(identifiant);
+}
+
 /** Crée le compte et l'ajoute à la communauté. `id` permet de fixer l'id (inscription par passkey). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Transaction = PgTransaction<any, any, any>;

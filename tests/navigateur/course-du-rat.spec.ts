@@ -23,6 +23,8 @@ async function courirJusquALaFin(page: Page): Promise<string> {
 
 test("sans compte : la carte mène au jeu, pause, course, record gardé sur l'appareil", async ({ page }) => {
   test.setTimeout(90_000);
+  // « Record » se mérite : il faut en avoir déjà un à battre.
+  await page.addInitScript(() => localStorage.getItem("course-du-rat") ?? localStorage.setItem("course-du-rat", JSON.stringify({ record: 1 })));
   await page.goto("/jeux");
   await ouvrirJeuAccueil(page, "course");
   await expect(page).toHaveURL(/\/jeux\/course-du-rat$/);
