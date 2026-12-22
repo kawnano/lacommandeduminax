@@ -1,6 +1,6 @@
-# Plus ou moins · maquette du jeu
+# Plus ou moins · maquette et règles du jeu
 
-Demande du PO le 22/12/2026 : « propose moi une maquette du jeu plus ou moins ». **Maquette seulement, rien sur le site.** Maquette en ligne (privée) : https://claude.ai/artifact/GDiYdDRv2iEbX9sKC4TGkf
+Demande du PO le 22/12/2026 : « propose moi une maquette du jeu plus ou moins ». Validé et construit le même jour (`docs/decisions/validees/2026-12-22-plus-ou-moins.md`). Maquette en ligne (privée) : https://claude.ai/artifact/GDiYdDRv2iEbX9sKC4TGkf
 
 En local : ouvrir `maquette/index.html` avec un petit serveur (`npx serve docs/design/plus-ou-moins/maquette`).
 
@@ -13,7 +13,7 @@ Jeu solo, le monde du Gorille : il tient une barre au-dessus de la tête. Une qu
 - 10 secondes par réponse. Une erreur ou le temps écoulé : il lâche tout, c'est fini.
 - Le score est en kilos (barre vide : 20 kg). À la fin, le prochain à battre.
 
-Les valeurs sont dans `REGLES` et `POIDS`, en haut de `maquette/jeu.js`.
+Sur le site, les valeurs sont dans `REGLES`, en haut de `src/lib/plus-ou-moins.ts`.
 
 ## Les écrans
 Modèle commun des jeux (`docs/design/accueil-jeux/README.md`) : l'accueil joue tout seul, un bouton rouge « Soulever », l'aide sous « ? ». Rien ne défile. Clavier : flèches haut et bas. Le temps s'arrête et les cartes se cachent quand une feuille est ouverte.
@@ -45,20 +45,18 @@ Une question n'est posée que si les deux cartes ont la valeur. Pour une note, u
 
 Tous les dessins sont faits par nous (`maquette/dessins.js`) : aucun logo, aucune affiche ni photo reprise.
 
-## Un jeu presque infini (à construire)
-La maquette ne peut pas appeler nos bases : elle montre un échantillon. Sur le site :
-1. **Une réserve de cartes dans notre base**, remplie la nuit par notre serveur (`src/server/catalogue/`), pour que la partie n'attende jamais un service extérieur et continue s'il tombe. Il faut une requête par film ou série : les recettes et les épisodes ne sont que dans la fiche détaillée.
-2. **Seulement du connu** : films et séries au-dessus d'un nombre de votes, artistes au-dessus d'un nombre de fans. Le seuil baisse pendant la partie : plus on tient, moins c'est évident.
-3. **Écarter les valeurs vides** : recettes ou budget à zéro, vitesse à zéro (fréquent chez Deezer), note avec trop peu de votes. La carte reste, la question n'est pas posée.
-4. **Les images** : TMDB a des images en largeur, sans titre, qui remplissent la carte mieux qu'une affiche ; Deezer donne la photo de l'artiste, relayée sans être gardée (règle déjà en place).
-5. La phrase imposée par TMDB et le nom de Deezer, dans la feuille « ? ».
-6. À vérifier avant : combien de temps les conditions de TMDB et de Deezer permettent de garder un chiffre, et que TMDB est allumé en production (`TMDB_JETON`).
+## Sur le site
+- **La réserve** (`src/server/plus-ou-moins/reserve.ts`, table `carte_plus`) : notre serveur lit les films et séries les plus votés chez TMDB, les artistes et morceaux connus chez Deezer, en fond, deux fois par jour au plus et avec la moitié du quota. Une partie n'attend jamais un service extérieur. Une carte est relue au bout de 30 jours et oubliée à 90.
+- **Tant qu'un sujet a moins de 60 cartes**, les cartes écrites à la main (`contenu.ts`) servent. C'est aussi ce que voient les tests, catalogues coupés.
+- **Du plus connu au moins connu** : la partie commence avec les œuvres les plus votées ou écoutées, puis élargit.
+- **Une valeur vide ou douteuse n'est pas posée** : recettes à zéro, vitesse absente. L'année d'un morceau n'est posée que si le disque et l'enregistrement disent la même (les rééditions trompent).
+- **Images** : affiches TMDB et photos Deezer, relayées par notre serveur, jamais gardées. L'affiche plutôt que l'image large : elle remplit mieux la carte du téléphone.
+- **Artistes** : « Fans sur Deezer » (la maquette montrait les auditeurs de Spotify).
+- **La seconde valeur reste sur le serveur** jusqu'à la réponse ; le serveur compte les kilos et le temps.
+- Sans compte, le record reste sur l'appareil. Avec un compte, il entre au classement (table `score_plus`).
 
 ## Ce qui reste au PO
-1. La musique du jeu : aucune ici, seulement des bruits de fonte. Une piste passera par la planche d'écoute.
-
-## Pour construire
-La valeur de la seconde carte doit rester sur le serveur jusqu'à la réponse, et le score y être compté.
+La musique du jeu : aucune, seulement des bruits de fonte. Une piste passera par la planche d'écoute.
 
 ## Le Gorille
 Trois poses calculées depuis `docs/design/comptoir/figurines/gorille.glsl`. Pour les refaire : `node maquette/modeles/rendre.mjs <tient|force|lache> 840 240 sortie.png` (environ 4 minutes par pose).

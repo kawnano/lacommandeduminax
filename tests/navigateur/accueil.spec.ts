@@ -167,9 +167,9 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu");
-  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
+  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Plus ou moins", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
     await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
-  await expect(cartes).toHaveCount(10);
+  await expect(cartes).toHaveCount(11);
   await expect(rangee.getByRole("heading")).toHaveCount(0);
   await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
   await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-joueurs")).toHaveText("2 à 12");
@@ -206,7 +206,7 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   await expect(rangee.locator("li:not([data-centre])").filter({ visible: true })).toHaveCount(2);
   const premier = await centre.locator(".carte-jeu").getAttribute("data-jeu");
   const cercle = rangee.locator(".carrousel-jeux");
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     await cercle.evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
   }
   await expect(centre.locator(".carte-jeu")).toHaveAttribute("data-jeu", premier!);
@@ -252,8 +252,8 @@ test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
   // Sans compte : pas de contrat ; tous les autres jeux, dans une seule grille, chacun avec à combien on joue.
-  await expect(grille).toHaveCount(7);
-  await expect(grille.locator(".cj-joueurs")).toHaveCount(7);
+  await expect(grille).toHaveCount(8);
+  await expect(grille.locator(".cj-joueurs")).toHaveCount(8);
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
   await expect(grille.filter({ hasText: "Dernier étage" }).locator(".cj-joueurs")).toHaveText("1 à 8");
   await sansDefilementHorizontal(page);
@@ -276,6 +276,7 @@ test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un"
   for (const [titre, lien] of [
     ["La course du rat", "/jeux/course-du-rat"],
     ["La lucarne", "/jeux/lucarne"],
+    ["Plus ou moins", "/jeux/plus-ou-moins"],
   ]) {
     const tableau = page.getByRole("region", { name: titre });
     await expect(tableau).toBeVisible();

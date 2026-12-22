@@ -55,7 +55,7 @@ type Regle = {
   /** En deux mots, sous la vignette. */
   court: string;
   /** Le jeu concerné (cartes de src/components/jeux/cartes.ts), pour l'image et l'étiquette ; vide : n'importe lequel. */
-  jeu: "course" | "etage" | "lucarne" | "tierlist" | null;
+  jeu: "course" | "etage" | "lucarne" | "tierlist" | "plus" | null;
   /** Où l'on va pour le faire. */
   lien: string;
   but: number;
@@ -73,12 +73,14 @@ const somme = (l: number[]) => l.reduce((a, b) => a + b, 0);
 const COURSE = "/jeux/course-du-rat";
 const ETAGE = "/jouer/etage";
 const LUCARNE = "/jeux/lucarne";
+const PLUS = "/jeux/plus-ou-moins";
 
 /** Pour se mettre en jambes : une partie. */
 const FACILES: Regle[] = [
   { id: "course", nom: "Faire une course", court: "La course du rat", jeu: "course", lien: COURSE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "course").length },
   { id: "etage", nom: "Jouer à Dernier étage", court: "Dernier étage", jeu: "etage", lien: ETAGE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "etage").length },
   { id: "lucarne", nom: "Jouer un match", court: "La lucarne", jeu: "lucarne", lien: LUCARNE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "lucarne").length },
+  { id: "plus", nom: "Jouer à Plus ou moins", court: "Plus ou moins", jeu: "plus", lien: PLUS, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "plus").length },
 ];
 /** Pour varier. */
 const VARIES: Regle[] = [
@@ -91,6 +93,7 @@ const CORSES: Regle[] = [
   { id: "billets", nom: "Ramasser 100 billets", court: "100 billets", jeu: "course", lien: COURSE, but: 100, unite: "billets", xp: 50, compter: (j) => somme(vraies(j, "course").map((p) => nombre(p.resultat?.billets))) },
   { id: "victoire", nom: "Gagner un match", court: "Une victoire", jeu: "lucarne", lien: LUCARNE, but: 1, unite: "", xp: 50, compter: (j) => vraies(j, "lucarne").filter((p) => p.gagnant).length },
   { id: "cinquieme", nom: "Monter au 5e étage", court: "5e étage", jeu: "etage", lien: ETAGE, but: 5, unite: "étages", xp: 50, compter: (j) => Math.max(0, ...vraies(j, "etage").map((p) => nombre(p.resultat?.etage))) },
+  { id: "kilos", nom: "Soulever 200 kg", court: "200 kg", jeu: "plus", lien: PLUS, but: 200, unite: "kg", xp: 50, compter: (j) => Math.max(0, ...vraies(j, "plus").map((p) => p.score ?? 0)) },
 ];
 
 /** Les trois défis d'un jour (AAAA-MM-JJ, heure de Paris) : les mêmes pour tous, jamais deux fois le même jeu. */

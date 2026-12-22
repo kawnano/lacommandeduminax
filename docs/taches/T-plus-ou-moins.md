@@ -1,18 +1,20 @@
 ---
-responsable: claude (designer)
-statut: 3e maquette faite, le PO aime le reste
+responsable: claude (dev-front, dev-back, designer)
+statut: construit, en préproduction à la fusion de la PR 108 ; retours du PO attendus
 dépend de: rien
 branche: claude/project-thread-ekxm23
 ---
 # Plus ou moins
 
-Jeu solo de comparaison, avec le Gorille. Maquette et règles : `docs/design/plus-ou-moins/README.md`.
+Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plus-ou-moins/README.md`. Décision : `docs/decisions/validees/2026-12-22-plus-ou-moins.md`.
 
 ## Fichiers
-`docs/design/plus-ou-moins/` seulement. Rien sur le site tant que le PO n'a pas validé.
+`src/lib/plus-ou-moins.ts`, `src/server/plus-ou-moins/`, `src/app/api/plus-ou-moins/`, `src/components/plus-ou-moins/`, `src/styles/plus-ou-moins.css`, `db/schema/plus.ts` (migration 0025), `public/jeux/plus-ou-moins/`.
 
 ## Fini quand
-- [x] Une maquette jouable, téléphone et ordinateur.
-- [x] « Entre nous » enlevé, Séries et Musique ajoutés, Films agrandi (retour du PO, 22/12).
-- [x] La question change à chaque carte : 5 comparaisons pour les films, 4 pour les séries, 4 pour la musique (retour du PO, 22/12).
-- [ ] L'accord du PO pour construire.
+- [x] Une maquette jouable, validée par le PO.
+- [x] Le jeu, sans compte et avec, téléphone et ordinateur, clair et sombre.
+- [x] Classement, affiche, fiche « Comment jouer », défis du jour, touches au choix.
+- [x] Tests : règles, tirage, lecture des catalogues, réserve, partie, navigateur.
+- [ ] Vérifier en préproduction que la réserve se remplit (TMDB et Deezer sont injoignables depuis le cloud).
+- [ ] La musique, après la planche d'écoute.

@@ -20,7 +20,9 @@ export type Effet =
   | "compte" // un chiffre du compte à rebours
   | "cloche" // la sonnette, en grand (une cloche qui se lève)
   | "revele" // on découvre la réponse
-  | "victoire"; // le gagnant
+  | "victoire" // le gagnant
+  | "disque" // un disque de fonte qui glisse sur la barre
+  | "fracas"; // la barre et ses disques qui tombent
 
 type Voies = NonNullable<ReturnType<typeof voiesAudio>>;
 type Note = { forme?: OscillatorType; vers?: number; attaque?: number; echo?: number };
@@ -151,6 +153,17 @@ export function jouerEffet(effet: Effet) {
       sonnette(v, t, 0.13);
       sonnette(v, t + 0.16, 0.13);
       for (const f of ACCORD) note(v, f, t + 0.3, 1.8, 0.05, { forme: "triangle", attaque: 0.02, echo: 0.4 });
+      break;
+    case "disque":
+      // Des harmoniques désaccordées, comme une plaque de fonte.
+      [1, 2.76, 5.4, 8.9].forEach((m, i) => note(v, 270 * m, t, 0.5 / (i + 1), 0.11 / (i + 1), { attaque: 0.002, echo: 0.15 }));
+      break;
+    case "fracas":
+      // Elle rebondit deux fois.
+      [0, 0.42, 0.6].forEach((r, i) => {
+        note(v, 62, t + r, 0.35, 0.34 / (i + 1), { forme: "triangle" });
+        for (const f of [210, 583, 1130]) note(v, f, t + r, 0.5, 0.06 / (i + 1), { attaque: 0.002, echo: 0.2 });
+      });
       break;
   }
 }

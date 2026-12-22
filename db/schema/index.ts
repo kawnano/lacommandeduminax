@@ -10,3 +10,4 @@ export * from "./lucarne";
 export * from "./activite";
 export * from "./figurine";
 export * from "./progression";
+export * from "./plus";
