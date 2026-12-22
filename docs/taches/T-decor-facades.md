@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en cours, version 2 à valider par le PO avant fusion
+statut: en cours, rue en vraie 3D à valider par le PO avant fusion
 dépend de: docs/taches/T-course-du-rat.md
 branche: claude/project-thread-e8as10
 ---
@@ -8,7 +8,9 @@ branche: claude/project-thread-e8as10
 
 Demande du PO (18/12) : « des façades plus jolies, plus variées ; l'idée est de créer des modèles réutilisables dans d'autres contextes ». Relancée le 22/12 : « travailler sur les modèles pour le jeu de la course du rat ».
 
-Fichiers : `docs/design/decor/` (modèle 3D `facade.glsl`, réglages `immeubles.json`, fabrication `decor.mjs`, `rendre.mjs`, `planche.py`, mode d'emploi `LISEZMOI.md`), `public/jeux/course-du-rat/facades.webp` et `facades-nuit.webp`, `src/components/course-du-rat/facades.ts` (écrit par `planche.py`), `moteur.ts` (`dessinerFacade`) et `CourseDuRat.tsx` (images à charger).
+Versions refusées le 22/12 : images plaquées sur les murs (« abominable, je ne vois rien »), puis images style jouet (« on voit que c'est des images », trottoirs trop grands, trop d'arbres et de lampadaires, « les 3 voies où l'on court c'est notre focus »).
+
+Version actuelle : une rue en vraie 3D, dessinée en WebGL derrière le jeu. Fichiers : `src/components/jeux/decor3d/` (`maillage.ts`, `immeubles.ts`, `rue.ts`), `src/components/course-du-rat/moteur.ts` et `CourseDuRat.tsx`, mode d'emploi `docs/design/decor/LISEZMOI.md`. Sans carte graphique, ou si l'appareil est trop lent, le jeu garde la rue 2D ; `?rue3d` dans l'adresse force la 3D.
 
 Fini quand : la rue du jeu est faite des façades du kit, en perspective, de jour et de nuit, sans ralentir le jeu (390 px et ordinateur), le PO a validé le rendu, les tests passent.
 
