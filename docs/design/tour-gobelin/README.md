@@ -32,7 +32,7 @@ Ensuite, hors maquette, une couche à la fois, chacune avec un seul bouton en pl
 - Le bouton du trône (couronne, en haut à gauche) apparaît à 1 milliard d'or gagné depuis le début ; une pastille dit combien de couronnes on gagnerait.
 - Couronnes totales = racine cubique de l'or gagné depuis le début, en milliards (1 milliard : 1 ; 8 milliards : 2 ; 1 000 milliards : 10). Chaque couronne : +1 % de production, pour toujours (+2 % avec « Couronne lourde »). Les couronnes servent aussi à payer les décrets, sans perdre leur bonus.
 - L'écran du trône montre la tour (un étage par métier recruté, avec le nombre de recrues) et la tour neuve en pointillés, les couronnes à gagner, la jauge jusqu'à la prochaine, et le bouton « Bâtir la tour neuve » (deux touches pour confirmer).
-- On repart de zéro : or, gobelins, améliorations. On garde couronnes, décrets, exploits de mémoire (métiers déjà vus).
+- On repart de zéro : or, gobelins, améliorations. On garde ses couronnes, ses décrets et la liste des métiers déjà vus.
 - Décrets (arbre à 4 rangs) : Doigts bénis (1, toucher ×3) ; Recrues fidèles (3, 10 piocheurs au départ), Pluie de pépites (3, pépite 2× plus souvent), Longue absence (5, 24 h au lieu de 8) ; Marchands du Roi (10, recrues −10 %), Frénésie tenace (10, pépite 2× plus longue et frénésie 60 s) ; Métiers connus (25, métiers déjà vus dévoilés), Couronne lourde (50).
 - Boutons de maquette : « sauter loin » (or gagné ×10, au moins 1 milliard) et « tout effacer ».
 11. Les gobelins nommés : un œuf à chaque tour neuve, un gobelin unique qu'on nomme chef d'un métier.
