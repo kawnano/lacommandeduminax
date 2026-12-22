@@ -6,8 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { portraitFigurine } from "@/lib/figurines";
-import type { DefiRecu, Presence } from "@/lib/nain";
 import { jouerEffet } from "@/components/son/effets";
+import { usePresence } from "./presence";
 
 const VUS = "minax:defis-vus";
 
@@ -25,31 +25,12 @@ function lireVus(): string[] {
  */
 export function Defis() {
   const chemin = usePathname();
-  const [defis, setDefis] = useState<DefiRecu[]>([]);
+  const defis = usePresence()?.defis ?? [];
   const [vus, setVus] = useState<string[]>([]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (sessionStorage n'existe pas sur le serveur)
     setVus(lireVus());
-    let vivant = true;
-    const lire = async () => {
-      if (document.hidden) return;
-      try {
-        const p = (await (await fetch("/api/presence", { cache: "no-store" })).json()) as Presence;
-        if (vivant && Array.isArray(p.defis)) setDefis(p.defis);
-      } catch {
-        /* réseau coupé : on réessaiera */
-      }
-    };
-    void lire();
-    const i = setInterval(lire, 20_000);
-    const retour = () => !document.hidden && void lire();
-    document.addEventListener("visibilitychange", retour);
-    return () => {
-      vivant = false;
-      clearInterval(i);
-      document.removeEventListener("visibilitychange", retour);
-    };
   }, []);
 
   const defi = defis.find((d) => !vus.includes(d.code));

@@ -1,6 +1,6 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 7 h 25 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 11 h 15 (heure de Paris).*
 
 ## En bref
 **22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Étape 2 faite : la commande du jour (trois défis, XP, niveaux et Minax comptés par le serveur, tables `progression` et `gain`). Étape 3 faite : le Bazar (cinq compagnons, quatre auras ; lunettes et poses plus tard). Étape 4 faite : un visiteur garde ses XP en créant son compte. Étape 5 faite : le profil devient une loge (la figurine, le nom, trois portes : Ma tenue, Exploits, Souvenirs) ; connexion, admin et déconnexion passent dans les Réglages. Reste à regarder l'ensemble en préproduction. Jusqu'à la préproduction seulement.
@@ -49,6 +49,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | Accueil des jeux (19/12, PR 75 et suivante) : kit commun (« ? » et Comment jouer, gestes selon l'appareil, indices de première partie, accueil avec démo qui joue seule, Qui es-tu ? / salon / fin communs, démo à droite sur ordinateur) ; appliqué à La course du rat, La file et Dernier étage ; La balance, Le nain, Le contrat, la Tierlist et La lucarne en cours dans leurs fils | `src/components/jeux/`, `src/styles/jeux.css`, `docs/design/accueil-jeux/`, `docs/taches/T-accueil-jeux.md` |
 | Accueil en cercle (21/12, PR 92) : les jeux tournent sans fin, un seul au milieu, voisins flous ; l'affiche des Jungles en vedette | `src/components/jeux/Carrousel.tsx`, `src/styles/accueil.css`, `docs/taches/T-accueil-carrousel-fiches.md` |
 | Fiche de chaque jeu (21/12) : le but et 3 ou 4 étapes en vignettes dans « Comment jouer », pastille « La fiche du jeu » sur l'accueil des jeux | `src/components/jeux/fiche.tsx`, `src/components/jeux/fiches.tsx`, `docs/taches/T-accueil-carrousel-fiches.md` |
+| Parties en cours (22/12, PR 122) : l'affiche d'une partie d'amis dans le carrousel et dans Jeux, avec leurs têtes et « Rejoindre » ; visible par défaut, l'hôte peut la cacher ; membres connectés seulement | `src/server/salons/parties.ts`, `src/server/presence/`, `src/components/jeux/CartePartie.tsx`, `docs/design/parties-en-cours/` |
 
 **Backend V1 : fini** (B0 à B8).
 

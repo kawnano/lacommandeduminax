@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CarteJeu } from "@/components/jeux/CarteJeu";
+import { PartiesGrille } from "@/components/jeux/PartiesGrille";
 import { cartesJeux } from "@/components/jeux/cartes";
 import { RejoindrePartie } from "@/components/jeux/RejoindrePartie";
 import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
 import { widgetContrat } from "@/server/contrat/lecture";
 import { etiquettes } from "@/lib/progression";
+import { partiesDuMembre } from "@/server/presence/service";
 import { moi } from "@/server/lecture/comptes";
 import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
 
@@ -41,9 +43,10 @@ async function Grille() {
   const cartes = cartesJeux({ connecte: Boolean(m), contrat, defis: etiquettes(commande) });
   return (
     <ul className="grille-jeux">
+      {m && <PartiesGrille parties={await partiesDuMembre(m.compteId)} moi={m.figurine} />}
       {cartes.map((c, i) => (
         <li key={c.id}>
-          <CarteJeu carte={c} taille="grande" tot={i < 4} vedette={i === 0} />
+          <CarteJeu carte={c} taille="grande" tot={i < 4} vedette={i === 0} membre={Boolean(m)} />
         </li>
       ))}
     </ul>

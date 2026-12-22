@@ -8,7 +8,7 @@ import { CHOIX_RYTHME, MAX_JOUEURS_ETAGE, NOM_RYTHME, nombreEtage, type GesteEta
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { FeuilleAide } from "@/components/jeux/aide";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import { Coin, Piece, envoyerEtage, type Agir } from "./commun";
 import { DemoEtage } from "./DemoEtage";
@@ -166,6 +166,7 @@ function Lobby({ vue, agir }: { vue: VueEtage; agir: Agir }) {
               ))}
             </div>
           </div>
+          <SurAccueil code={vue.code} hote={hote} className="de-reglage" />
         </div>
         <button type="button" className="bouton second" onClick={() => setReglages(false)}>
           OK

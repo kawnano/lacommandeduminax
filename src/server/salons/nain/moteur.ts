@@ -19,6 +19,7 @@ import {
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 import type { QuestionNain } from "./questions";
 
@@ -250,6 +251,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("nain", existe);
+declarerParties("nain", MAX_JOUEURS_NAIN, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  accepte: s.phase === "attente" || s.phase === "fin",
+  reservee: !!s.invite,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);
