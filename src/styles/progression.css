@@ -1,0 +1,135 @@
+/* La progression (docs/design/navigation/progression.md) : la commande du jour, le niveau dans le menu, et ce que l'on vient de gagner. */
+
+/* Un défi en image : le jeu où il se fait, sur son carré de couleur. */
+.vignette-defi{--teinte:#f8e5aa;display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--teinte) var(--force-teinte),#101416);overflow:hidden}
+.vignette-defi[data-teinte=lucarne]{--teinte:#b3deca}.vignette-defi[data-teinte=course]{--teinte:#f2c4b4}.vignette-defi[data-teinte=etage]{--teinte:#d6c5ed}.vignette-defi[data-teinte=tierlist]{--teinte:#c5d7f2}
+.vignette-defi img{width:88%;height:88%;object-fit:contain}.vignette-defi svg{width:76%}.vignette-defi .piece{font-size:1.125rem}
+.defi-fait{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--vert-fond);color:var(--vert-texte)}
+.defi-fait .ic{width:20px;height:20px;stroke-width:3}
+.defi-buts{display:inline-flex;gap:5px}.defi-buts i{width:20px;height:20px;opacity:.28;filter:grayscale(1)}.defi-buts [data-ok]{opacity:1;filter:none}.defi-buts svg{display:block;width:100%}
+.defi-compte{font-size:var(--t-petit);white-space:nowrap}
+.minax{display:inline-flex;align-items:center;gap:7px;font-weight:var(--fort);white-space:nowrap}
+.piece{display:inline-grid;place-items:center;flex:none;width:1.65em;height:1.65em;border:.13em solid #ffda62;border-radius:50%;background:linear-gradient(145deg,#ffe997,#f7bb2e 70%);box-shadow:inset 0 .1em .08em #ce8105,0 .12em #b87508;color:#8a4d00;font:400 .8125rem/1 Bungee,var(--police)}
+.jauge{display:block;height:12px;border-radius:20px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.jauge>i{display:block;height:100%;border-radius:20px;background:currentColor;transition:width .7s cubic-bezier(.3,.8,.3,1)}
+
+/* ----- Dans le menu ----- */
+.lien-profil{position:relative}
+.niveau{position:absolute;right:-5px;bottom:-3px;min-width:1.5rem;padding:4px 5px 3px;border-radius:20px;background:var(--plaque);color:var(--sur-plaque);font:400 .75rem/1.1 Bungee,var(--police);text-align:center}
+.lien-profil-nom .jauge{height:8px;margin-top:5px}
+.rappel{display:grid;grid-auto-flow:column;place-items:center;min-width:34px;height:26px;padding:0 9px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font-size:var(--t-mini);font-style:normal;letter-spacing:0}
+@media (max-width:68.74rem){.barre.fixe .rappel{position:absolute;top:2px;left:calc(50% + 6px);min-width:0;height:20px;padding:0 6px;font-size:.6875rem}}
+@media (min-width:68.75rem){
+  .menu .rappel{margin-left:auto}
+  .carte-compte .lien-profil .niveau{right:auto;left:calc(6px + 3rem - 14px);bottom:2px}
+  :root[data-menu=replie] .menu .rappel{position:absolute;right:-4px;top:2px;min-width:0;height:22px;padding:0 7px;font-size:var(--t-mini)}
+  :root[data-menu=replie] .carte-compte .lien-profil .niveau{left:auto;right:0;bottom:0}
+}
+
+/* L'étiquette du défi, sur l'affiche de son jeu. */
+.cj-defi{position:absolute;z-index:3;left:6cqi;top:23cqi;max-width:88cqi;padding:.3em .8em;border-radius:var(--r-bouton);background:#ffdc77;color:#18160e;font-size:clamp(.75rem,6.4cqi,.9375rem);font-weight:var(--fort);line-height:1.3;white-space:nowrap;rotate:-4deg}
+
+/* ----- Le ticket ----- */
+.ticket{position:relative;min-width:0;border-radius:22px;background:var(--papier);box-shadow:var(--ombre-objet)}
+.ticket b{display:block;font-weight:var(--fort)}
+.ticket small{display:block;font-size:var(--t-mini);color:var(--texte-doux)}
+.ticket li{display:flex;align-items:center}
+.ticket-tampon{flex:none;padding:5px 11px 3px;border:2px solid currentColor;border-radius:10px;color:var(--tampon);font:400 1.25rem/1.1 Bungee,var(--police);white-space:nowrap;rotate:6deg}
+.ticket-bonus{position:relative;display:flex;justify-content:space-between;align-items:center;gap:var(--e2);border-top:2px dashed var(--pointille);font-size:.9375rem}
+.ticket-bonus::before,.ticket-bonus::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--fond)}
+.ticket-bonus::before{left:-10px}.ticket-bonus::after{right:-10px}
+.ticket-suivant{display:flex;align-items:center}
+.ticket-suivant .bouton{flex:none;white-space:nowrap}
+
+@media (max-width:68.74rem){
+  .ticket-ordinateur{display:none}
+  .ticket-suivant{gap:6px;padding:7px 10px 7px 7px}
+  .ticket-suivant>button{display:flex;flex:1;align-items:center;gap:10px;min-width:0;min-height:50px;border-radius:16px;text-align:left}
+  .ticket-suivant>button>span:nth-child(2){min-width:0}
+  .ticket-suivant b{overflow:hidden;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-suivant small{font-size:.75rem;white-space:nowrap}
+  .ticket-suivant>button>.ic{flex:none;width:18px;height:18px;margin-left:auto;color:var(--texte-doux);rotate:90deg;transition:rotate var(--pose)}
+  .ticket[data-ouvert] .ticket-suivant>button>.ic{rotate:-90deg}
+  .ticket-reste{display:grid;grid-template-rows:0fr;overflow:clip;overflow-clip-margin:12px;transition:grid-template-rows .3s var(--courbe)}
+  .ticket-reste>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility .3s}
+  .ticket[data-ouvert] .ticket-reste{grid-template-rows:1fr}.ticket[data-ouvert] .ticket-reste>div{visibility:visible}
+  .ticket-reste li{gap:11px;min-height:58px;margin:0 14px;border-top:1px solid color-mix(in srgb,var(--pointille) 55%,transparent);font-size:.9375rem}
+  .ticket-reste li>:nth-child(3){margin-left:auto}.ticket-reste .vignette-defi{width:42px;height:42px}
+  .ticket-bonus{padding:13px 14px 14px}
+}
+/* Un téléphone dans son navigateur (390 x 664 utiles) : l'affiche, le ticket et les jeux tiennent sans défiler. La date reste dans The Jungles. */
+@media (max-width:47.99rem) and (max-height:50rem){
+  .accueil:has(.rangee-jeux):has(.ticket){margin-bottom:-1rem}
+  .accueil:has(.ticket) .affiche-quand{display:none}
+  .accueil:has(.ticket) .carrousel-jeux{--l:min(44vw,clamp(7.75rem,(100dvh - 31.5rem)*.75 - (100vw - 24.375rem)*.3,12rem))}
+  .accueil:has(.ticket) .carte-jeu-etat{font-size:min(var(--t-mini),8cqi);white-space:nowrap}
+}
+@media (min-width:48rem) and (max-width:68.74rem) and (max-height:67rem){.accueil:has(.ticket) .carrousel-jeux{--l:12.25rem}}
+@media (max-width:22.5rem){.ticket-telephone .ticket-suivant .vignette-defi{display:none}.ticket-telephone .ticket-suivant{padding-left:14px}.ticket-telephone .ticket-suivant b{font-size:.9375rem}}
+@media (min-width:68.75rem){
+  .ticket-telephone{display:none}
+  .ticket-ordinateur{padding:14px 18px 0}
+  .ticket-ordinateur header{display:flex;align-items:center;gap:var(--e3)}
+  .ticket-ordinateur header .jouet{width:52px;height:52px;margin:-4px 0}
+  .ticket-ordinateur h2{flex:1;font:400 clamp(1rem,1.5vw,1.375rem)/1.05 Bungee,var(--police)}
+  .ticket-ordinateur ul{display:flex;gap:10px;margin:12px 0 10px}
+  .ticket-ordinateur li{position:relative;flex:1;min-width:0;gap:10px;min-height:46px}
+  .ticket-ordinateur li>span:last-child{min-width:0}
+  .ticket-ordinateur li b{overflow:hidden;font-size:clamp(.84375rem,1.05vw,.9375rem);line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-ordinateur li .vignette-defi{width:46px;height:46px}
+  .ticket-ordinateur li .defi-fait{position:absolute;left:30px;bottom:-5px;width:22px;height:22px;box-shadow:0 0 0 3px var(--papier)}.ticket-ordinateur li .defi-fait .ic{width:13px;height:13px}
+  .ticket-ordinateur .ticket-suivant{gap:var(--e3);padding:8px 10px 8px 8px;border-radius:18px;background:var(--vert-fond)}
+  .ticket-ordinateur .ticket-suivant>span:nth-child(2){flex:1;min-width:0}
+  .ticket-ordinateur .ticket-suivant b{line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-ordinateur .ticket-suivant .defi-compte{color:var(--vert-texte)}
+  .ticket-ordinateur .ticket-suivant .defi-buts{display:flex;margin-top:3px}.ticket-ordinateur .ticket-suivant .defi-buts i{width:18px;height:18px}
+  .ticket-ordinateur .ticket-suivant strong{font-size:.9375rem;font-weight:var(--fort);color:var(--vert-texte);white-space:nowrap}
+  .ticket-ordinateur .ticket-bonus{margin:14px -18px 0;padding:12px 18px}
+  /* Le carrousel cède la place au ticket ; les deux tiennent dans la hauteur de l'écran. */
+  .rangee-jeux:has(.ticket){grid-template-rows:minmax(0,1fr) auto;align-items:center}
+  .accueil:has(.rangee-jeux .ticket) .carrousel-jeux{--l:min(60cqi,calc((100dvh - 21.875rem)*.72))}
+}
+@media (min-width:68.75rem) and (max-width:77.49rem){.ticket-ordinateur .ticket-suivant strong{display:none}.ticket-ordinateur ul:has(li:nth-child(3)) li>span:last-child{display:none}}
+
+/* ----- Ce que l'on vient de gagner ----- */
+.gain-mot{position:fixed;z-index:30;left:50%;bottom:calc(var(--bas-menu) + 14px);translate:-50% 0;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 2rem);padding:8px 20px 8px 8px;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);font-size:.9375rem;pointer-events:none;animation:gain-monte .4s var(--courbe)}
+/* Sur ordinateur, à côté de la carte du compte, là où la barre d'XP avance. */
+@media (min-width:68.75rem){.gain-mot{left:calc(var(--colonne) + 6px);bottom:22px;translate:none}}
+.gain-mot b{font-weight:var(--fort);white-space:nowrap}
+@keyframes gain-monte{from{opacity:0;transform:translateY(1rem)}}
+
+.gain{max-width:35rem;margin:auto auto 0;padding:0 0 env(safe-area-inset-bottom);overflow:hidden auto}
+.gain[open]{animation:gain-feuille .34s cubic-bezier(.2,.9,.3,1)}
+@keyframes gain-feuille{from{opacity:.4;transform:translateY(50%)}}
+.gain-scene{position:relative;isolation:isolate;height:clamp(150px,calc(92dvh - 25rem),44dvh);background:radial-gradient(ellipse at 50% 65%,var(--or-clair),transparent 69%) var(--or);overflow:hidden}
+.gain-scene::before{content:"";position:absolute;z-index:-1;left:50%;top:60%;width:160%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgb(255 246 195 / .3) 0 9deg,transparent 9deg 24deg);mask-image:radial-gradient(#000 20%,transparent 56%);animation:gain-rayons 90s linear infinite}
+[data-theme=sombre] .gain-scene::before{opacity:.25}
+@keyframes gain-rayons{to{rotate:1turn}}
+.gain-scene img{position:absolute;left:50%;bottom:4%;height:94%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 6px rgb(106 66 21 / .25));transform-origin:50% 94%}
+.gain-scene img[data-portrait]{height:80%;bottom:8%}
+.gain-socle{position:absolute;left:50%;bottom:3%;width:min(66%,17rem);height:12%;translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
+.gain[data-fini] .gain-scene img{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes gain-saute{0%{transform:scale(1.04,.94)}35%{transform:translateY(-7%) scale(.98,1.04)}70%{transform:scale(1.03,.96)}100%{transform:none}}
+.gain-texte{display:grid;align-content:center;gap:12px;padding:20px 20px 22px}
+.gain-texte>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
+.gain-texte h2{margin-top:-8px;font:400 1.875rem/1.05 Bungee,var(--police)}
+.gain-xp{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:var(--fort)}
+.gain-texte ul{display:grid;gap:var(--e2);min-height:3.125rem}
+.gain-texte li{display:flex;align-items:center;gap:var(--e3)}
+.gain-texte li b{display:block;font-weight:var(--fort)}.gain-texte li small{display:block;font-size:var(--t-petit);color:var(--texte-doux)}
+.gain:not([data-fini]) .gain-texte li{visibility:hidden}.gain[data-fini] .gain-texte li{animation:gain-monte .4s ease-out both}.gain[data-fini] .gain-texte li:nth-child(2){animation-delay:.12s}
+.confetti{position:absolute;top:-14px;z-index:6;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:gain-pluie 2s ease-in both}
+@keyframes gain-pluie{to{transform:translateY(100dvh) rotate(500deg)}}
+@media (min-width:48rem){
+  .gain{width:min(53.75rem,90vw);max-width:none;margin:auto}
+  .gain[open]{display:grid;grid-template-columns:1fr 1fr;animation-name:gain-apparait}
+  @keyframes gain-apparait{from{opacity:0;transform:scale(.93) translateY(12px)}}
+  .gain-scene{height:auto;min-height:min(29.375rem,80dvh)}
+  .gain-scene img{height:88%}
+  .gain-texte{gap:16px;padding:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .confetti{display:none}
+  .gain[open],.gain-mot,.gain-scene::before,.gain[data-fini] .gain-scene img,.gain[data-fini] .gain-texte li{animation:none}
+  .jauge>i,.ticket-reste,.ticket-reste>div,.ticket-suivant>button>.ic{transition:none}
+}

@@ -194,6 +194,7 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false }: { cart
         </span>
         {carte.direct && <span className="cj-direct">En direct</span>}
       </span>
+      {carte.defi && <span className="cj-defi">{carte.defi}</span>}
       <span className="cj-bas">
         <b className="carte-jeu-nom">{carte.nom}</b>
         <span className="carte-jeu-accroche">{carte.accroche}</span>
@@ -207,27 +208,30 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false }: { cart
   );
 }
 
-/** À gauche du premier jeu, la grille complète. Inviter reste accessible juste avant. */
-export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.ReactNode }) {
+/** À gauche du premier jeu, la grille complète. Inviter reste accessible juste avant. Dessous, la commande du jour. */
+export function RangeeJeux({ cartes, avant, children }: { cartes: Carte[]; avant?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="rangee-jeux" aria-label="Jeux">
-      <Carrousel>
-        {cartes.map((c, i) => (
-          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} />
-        ))}
-        {avant}
-        <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
-          <span className="cj-mosaique" aria-hidden="true">
-            {["chat", "gobelin", "ours", "nain"].map((f) => (
-              <Tete key={f} f={f} ch="eager" />
-            ))}
-          </span>
-          <span className="cj-bas">
-            <b className="carte-jeu-nom">Tout voir</b>
-            <span className="carte-jeu-accroche">Les {cartes.length} jeux</span>
-          </span>
-        </Link>
-      </Carrousel>
-    </section>
+    <div className="rangee-jeux">
+      <section aria-label="Jeux">
+        <Carrousel>
+          {cartes.map((c, i) => (
+            <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} />
+          ))}
+          {avant}
+          <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
+            <span className="cj-mosaique" aria-hidden="true">
+              {["chat", "gobelin", "ours", "nain"].map((f) => (
+                <Tete key={f} f={f} ch="eager" />
+              ))}
+            </span>
+            <span className="cj-bas">
+              <b className="carte-jeu-nom">Tout voir</b>
+              <span className="carte-jeu-accroche">Les {cartes.length} jeux</span>
+            </span>
+          </Link>
+        </Carrousel>
+      </section>
+      {children}
+    </div>
   );
 }

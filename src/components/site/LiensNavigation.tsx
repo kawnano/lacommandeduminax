@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Rappel } from "@/components/progression/Niveau";
 import { Jouet, type NomJouet } from "./Jouet";
 
 /**
@@ -33,6 +34,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
           <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
+            {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}
           </Link>
         ))}
       </nav>
@@ -41,6 +43,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
           <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
+            {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}
           </Link>
         ))}
       </nav>

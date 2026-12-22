@@ -1,0 +1,141 @@
+/** Progression : niveaux et défis du jour (règles pures), puis gains attribués une seule fois sur une vraie base. */
+import { randomBytes } from "node:crypto";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { jourParis } from "@/lib/jour";
+import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, MINAX_BIENVENUE, niveauDe, palier, titreDe, type PartieDuJour } from "@/lib/progression";
+import { avecBase } from "./outils-base";
+
+const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (cookie.valeur ? { value: cookie.valeur } : undefined) }),
+  headers: async () => new Headers(),
+}));
+
+const jours = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
+
+describe("progression : règles", () => {
+  it("monte de niveau quand le palier est plein, le reste continue", () => {
+    expect(niveauDe(0)).toEqual({ niveau: 1, xp: 0, palier: 100 });
+    expect(niveauDe(99).niveau).toBe(1);
+    expect(niveauDe(100)).toEqual({ niveau: 2, xp: 0, palier: 150 });
+    const jusquA9 = [1, 2, 3, 4, 5, 6, 7, 8].reduce((t, n) => t + palier(n), 0);
+    expect(niveauDe(jusquA9 + 460)).toEqual({ niveau: 9, xp: 460, palier: 500 });
+    expect(niveauDe(-5).niveau).toBe(1);
+  });
+
+  it("chaque niveau donne quelque chose, un titre au 5e, au 10e et au 15e", () => {
+    for (let n = 2; n <= 60; n++) expect(cadeauDe(n).minax > 0 || cadeauDe(n).titre !== null, `niveau ${n}`).toBe(true);
+    expect([4, 5, 10, 15, 40].map(titreDe)).toEqual(["Le nouveau", "L’habitué", "Le pilier du comptoir", "Le client douteux", "Le client douteux"]);
+  });
+
+  it("trois défis par jour, 100 XP, jamais deux fois le même jeu, et ils changent", () => {
+    const vus = new Set<string>();
+    for (const jour of jours) {
+      const d = defisDuJour(jour);
+      expect(d).toHaveLength(3);
+      expect(d.reduce((t, x) => t + x.xp, 0)).toBe(100);
+      const jeux = d.map((x) => x.jeu).filter(Boolean);
+      expect(new Set(jeux).size, jour).toBe(jeux.length);
+      d.forEach((x) => vus.add(x.id));
+    }
+    expect(vus.size).toBe(9);
+    expect(jours.slice(1).every((j, i) => defisDuJour(j).map((d) => d.id).join() !== defisDuJour(jours[i]).map((d) => d.id).join())).toBe(true);
+  });
+
+  it("compte les vraies parties seulement, sans dépasser le but", () => {
+    const jour = jours.find((j) => defisDuJour(j)[2].id === "buts")!;
+    const match = (score: number, duree = 60): PartieDuJour => ({ jeu: "lucarne", duree, score, gagnant: false, resultat: null });
+    const buts = (parties: PartieDuJour[]) => etatDesDefis(jour, { parties, tierlists: 0 })[2];
+    expect(buts([match(2)])).toMatchObject({ n: 2, fait: false });
+    expect(buts([match(2), match(9, 5)])).toMatchObject({ n: 2, fait: false });
+    expect(buts([match(2), match(4)])).toMatchObject({ n: 3, fait: true });
+  });
+});
+
+describe.skipIf(!avecBase)("progression (base réelle)", async () => {
+  const { eq, inArray, like } = await import("drizzle-orm");
+  const schema = await import("../../../db/schema");
+  const { db, fermerBase } = await import("@/server/db");
+  const { creerSession } = await import("@/server/auth/sessions");
+  const comptes = await import("@/server/auth/comptes");
+  const { enregistrerPartie } = await import("@/server/activite/service");
+  const service = await import("@/server/progression/service");
+  const { gainsVus } = await import("@/server/progression/actions");
+
+  const s = randomBytes(3).toString("hex");
+  const parties: string[] = [];
+  async function compteDeTest(nom: string) {
+    const cree = await comptes.creerCompte({ identifiant: `p${nom}${s}`, nomAffiche: `${nom}${s}` });
+    if (!cree.ok) throw new Error(cree.message);
+    return cree.donnees.compteId;
+  }
+  /** De quoi finir n'importe quel défi de partie du jour, à midi à Paris. */
+  const midi = new Date("2027-01-10T11:00:00Z");
+  const jour = jourParis(midi);
+  async function jouerTout(compteId: string, fin = midi) {
+    const debut = new Date(fin.getTime() - 60_000);
+    const j = (score: number | null, gagnant: boolean | null) => [{ compteId, nom: "x", score, gagnant }];
+    parties.push(await enregistrerPartie({ jeu: "lucarne", debut, fin, joueurs: j(5, true) }));
+    parties.push(await enregistrerPartie({ jeu: "course", debut, fin, resultat: { billets: 150 }, joueurs: j(900, null) }));
+    parties.push(await enregistrerPartie({ jeu: "etage", debut, fin, resultat: { etage: 6 }, joueurs: j(4, true) }));
+  }
+  async function classerUneTierlist(compteId: string, le = midi) {
+    const [t] = await db().insert(schema.tierlist).values({ titre: `t${s}`, auteurId: compteId, cartes: [], lignes: ["S"] } as unknown as typeof schema.tierlist.$inferInsert).returning({ id: schema.tierlist.id });
+    await db().insert(schema.classementTierlist).values({ tierlistId: t.id, compteId, places: {}, majLe: le });
+    return t.id;
+  }
+  const totaux = async (id: string) => (await db().select().from(schema.progression).where(eq(schema.progression.compteId, id)))[0];
+
+  afterAll(async () => {
+    if (parties.length) await db().delete(schema.partie).where(inArray(schema.partie.id, parties));
+    await db().delete(schema.tierlist).where(eq(schema.tierlist.titre, `t${s}`));
+    await db().delete(schema.compte).where(like(schema.compte.identifiant, `%${s}`));
+    vi.unstubAllEnvs();
+    await fermerBase();
+  });
+
+  it("à l'arrivée : de quoi s'offrir un objet, niveau 1, rien à annoncer", async () => {
+    const id = await compteDeTest("neuf");
+    const c = await service.avancer(id, midi);
+    expect(c).toMatchObject({ faits: 0, finie: false, gains: [], progression: { niveau: 1, xp: 0, minax: MINAX_BIENVENUE, titre: "Le nouveau" } });
+    expect((await service.avancer(id, midi)).progression.minax).toBe(MINAX_BIENVENUE);
+  });
+
+  it("une commande finie est payée une seule fois, même demandée dix fois en même temps", async () => {
+    const id = await compteDeTest("plein");
+    await jouerTout(id);
+    await classerUneTierlist(id);
+    await Promise.all(Array.from({ length: 10 }, () => service.avancer(id, midi)));
+    const c = await service.avancer(id, midi);
+    const niveau2 = cadeauDe(2).minax;
+    expect(c).toMatchObject({ faits: 3, finie: true, progression: { niveau: 2, xp: 0, minax: MINAX_BIENVENUE + BONUS_COMMANDE + niveau2 } });
+    expect(await totaux(id)).toMatchObject({ xp: 100, minax: MINAX_BIENVENUE + BONUS_COMMANDE + niveau2 });
+    expect(c.gains.map((g) => g.cle).sort()).toEqual([`commande:${jour}`, ...c.defis.map((d) => `defi:${jour}:${d.id}`), "niveau:2"].sort());
+    // Le lendemain : d'autres défis, à refaire.
+    const demain = new Date(midi.getTime() + 24 * 3_600_000);
+    expect(await service.avancer(id, demain)).toMatchObject({ faits: 0, finie: false });
+  });
+
+  it("une partie d'hier ne compte pas aujourd'hui (minuit à Paris)", async () => {
+    const id = await compteDeTest("hier");
+    await jouerTout(id, new Date("2027-01-09T22:59:00Z")); // 23 h 59 à Paris
+    expect((await service.avancer(id, new Date("2027-01-09T23:01:00Z"))).faits).toBe(0); // 0 h 01 le 10
+  });
+
+  it("chacun ne marque comme vus que ses propres gains", async () => {
+    const [a, b] = [await compteDeTest("vua"), await compteDeTest("vub")];
+    for (const id of [a, b]) {
+      await jouerTout(id);
+      await service.avancer(id, midi);
+    }
+    vi.stubEnv("DONNEES", "base");
+    cookie.valeur = await creerSession(a);
+    const cles = (await service.avancer(a, midi)).gains.map((g) => g.cle);
+    expect(cles.length).toBeGreaterThan(0);
+    expect((await gainsVus(cles)).ok).toBe(true);
+    expect((await service.avancer(a, midi)).gains).toEqual([]);
+    expect((await service.avancer(b, midi)).gains.length).toBe(cles.length);
+    cookie.valeur = undefined;
+    expect(await gainsVus(cles)).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
+  });
+});

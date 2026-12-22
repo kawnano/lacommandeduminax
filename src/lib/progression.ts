@@ -1,0 +1,139 @@
+/**
+ * La progression (docs/design/navigation/progression.md) : les niveaux, les titres et la commande du jour.
+ * Règles pures, partagées par le serveur (qui attribue) et les écrans (qui montrent). Le navigateur n'attribue jamais rien.
+ * L'XP fait monter de niveau ; les Minax s'échangent au Bazar. Seule la commande du jour donne de l'XP : au plus 100 par jour,
+ * les mêmes défis pour tout le monde, et chacun peut les finir seul.
+ */
+
+// ——— Niveaux ———
+
+/** L'XP à gagner pour passer du niveau `n` au suivant : 100 au premier, puis 50 de plus à chaque niveau. */
+export const palier = (n: number) => 50 + 50 * n;
+
+/** Le niveau d'un total d'XP, et où l'on en est dans ce niveau. */
+export function niveauDe(total: number): { niveau: number; xp: number; palier: number } {
+  let niveau = 1;
+  let xp = Math.max(0, Math.floor(total));
+  while (xp >= palier(niveau)) xp -= palier(niveau++);
+  return { niveau, xp, palier: palier(niveau) };
+}
+
+const TITRES: readonly (readonly [number, string])[] = [
+  [1, "Le nouveau"],
+  [5, "L’habitué"],
+  [10, "Le pilier du comptoir"],
+  [15, "Le client douteux"],
+];
+
+/** Le titre porté à un niveau : le dernier gagné. */
+export const titreDe = (niveau: number) => TITRES.findLast(([n]) => n <= niveau)![1];
+
+/** Ce que donne l'arrivée à un niveau : des Minax, ou un titre tous les cinq niveaux. */
+export type Cadeau = { niveau: number; minax: number; titre: string | null };
+export function cadeauDe(niveau: number): Cadeau {
+  const titre = TITRES.find(([n]) => n === niveau && n > 1)?.[1] ?? null;
+  if (titre) return { niveau, minax: 0, titre };
+  return { niveau, minax: niveau % 5 === 0 ? 100 : Math.min(40, 10 + 5 * Math.floor(niveau / 3)), titre: null };
+}
+
+// ——— La commande du jour ———
+
+/** Ce que gagne une commande complète. */
+export const BONUS_COMMANDE = 25;
+/** Ce que l'on trouve dans ses poches en arrivant : de quoi s'offrir un premier objet. */
+export const MINAX_BIENVENUE = 100;
+
+/** Ce que le serveur sait d'une partie finie dans la journée. */
+export type PartieDuJour = { jeu: string; duree: number; score: number | null; gagnant: boolean | null; resultat: Record<string, unknown> | null };
+export type Journee = { parties: PartieDuJour[]; tierlists: number };
+
+type Regle = {
+  id: string;
+  /** Ce qu'il faut faire. */
+  nom: string;
+  /** En deux mots, sous la vignette. */
+  court: string;
+  /** Le jeu concerné (cartes de src/components/jeux/cartes.ts), pour l'image et l'étiquette ; vide : n'importe lequel. */
+  jeu: "course" | "etage" | "lucarne" | "tierlist" | null;
+  /** Où l'on va pour le faire. */
+  lien: string;
+  but: number;
+  /** Ce que l'on compte, quand il en faut plusieurs (« 2 / 3 buts »). */
+  unite: string;
+  xp: number;
+  compter: (j: Journee) => number;
+};
+
+/** Un match ou une course de quelques secondes ne compte pas. */
+const vraies = (j: Journee, jeu?: string) => j.parties.filter((p) => p.duree >= 20 && (!jeu || p.jeu === jeu));
+const nombre = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const somme = (l: number[]) => l.reduce((a, b) => a + b, 0);
+
+const COURSE = "/jeux/course-du-rat";
+const ETAGE = "/jouer/etage";
+const LUCARNE = "/jeux/lucarne";
+
+/** Pour se mettre en jambes : une partie. */
+const FACILES: Regle[] = [
+  { id: "course", nom: "Faire une course", court: "La course du rat", jeu: "course", lien: COURSE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "course").length },
+  { id: "etage", nom: "Jouer à Dernier étage", court: "Dernier étage", jeu: "etage", lien: ETAGE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "etage").length },
+  { id: "lucarne", nom: "Jouer un match", court: "La lucarne", jeu: "lucarne", lien: LUCARNE, but: 1, unite: "", xp: 20, compter: (j) => vraies(j, "lucarne").length },
+];
+/** Pour varier. */
+const VARIES: Regle[] = [
+  { id: "tierlist", nom: "Classer une Tierlist", court: "Une Tierlist", jeu: "tierlist", lien: "/tierlist", but: 1, unite: "", xp: 30, compter: (j) => j.tierlists },
+  { id: "deux-jeux", nom: "Jouer à 2 jeux différents", court: "2 jeux différents", jeu: null, lien: "/jeux", but: 2, unite: "jeux", xp: 30, compter: (j) => new Set(vraies(j).map((p) => p.jeu)).size },
+];
+/** Pour de vrai : un peu d'adresse. */
+const CORSES: Regle[] = [
+  { id: "buts", nom: "Marquer 3 buts", court: "3 buts", jeu: "lucarne", lien: LUCARNE, but: 3, unite: "buts", xp: 50, compter: (j) => somme(vraies(j, "lucarne").map((p) => p.score ?? 0)) },
+  { id: "billets", nom: "Ramasser 100 billets", court: "100 billets", jeu: "course", lien: COURSE, but: 100, unite: "billets", xp: 50, compter: (j) => somme(vraies(j, "course").map((p) => nombre(p.resultat?.billets))) },
+  { id: "victoire", nom: "Gagner un match", court: "Une victoire", jeu: "lucarne", lien: LUCARNE, but: 1, unite: "", xp: 50, compter: (j) => vraies(j, "lucarne").filter((p) => p.gagnant).length },
+  { id: "cinquieme", nom: "Monter au 5e étage", court: "5e étage", jeu: "etage", lien: ETAGE, but: 5, unite: "étages", xp: 50, compter: (j) => Math.max(0, ...vraies(j, "etage").map((p) => nombre(p.resultat?.etage))) },
+];
+
+/** Les trois défis d'un jour (AAAA-MM-JJ, heure de Paris) : les mêmes pour tous, jamais deux fois le même jeu. */
+export function defisDuJour(jour: string): Regle[] {
+  const n = Math.floor(Date.parse(`${jour}T00:00:00Z`) / 86_400_000);
+  const corse = CORSES[n % CORSES.length];
+  const faciles = FACILES.filter((d) => d.jeu !== corse.jeu);
+  return [faciles[(n + Math.floor(n / CORSES.length)) % faciles.length], VARIES[n % VARIES.length], corse];
+}
+
+// ——— Ce que reçoivent les écrans ———
+
+export type DefiDTO = Pick<Regle, "id" | "nom" | "court" | "jeu" | "lien" | "but" | "unite" | "xp"> & { n: number; fait: boolean };
+/** Un gain que la personne n'a pas encore vu. */
+export type GainDTO = { cle: string; nom: string; xp: number; minax: number; titre: string | null };
+export type ProgressionDTO = { niveau: number; xp: number; palier: number; minax: number; titre: string; cadeau: Cadeau };
+/** `le` : l'heure de la lecture (ms). L'écran garde toujours la plus récente. */
+export type CommandeDTO = {
+  le: number;
+  defis: DefiDTO[];
+  faits: number;
+  finie: boolean;
+  progression: ProgressionDTO;
+  gains: GainDTO[];
+};
+
+export function progressionDe(xp: number, minax: number): ProgressionDTO {
+  const n = niveauDe(xp);
+  return { ...n, minax, titre: titreDe(n.niveau), cadeau: cadeauDe(n.niveau + 1) };
+}
+
+/** Les défis d'un jour et où l'on en est. */
+export function etatDesDefis(jour: string, journee: Journee): DefiDTO[] {
+  return defisDuJour(jour).map(({ compter, ...d }) => {
+    const n = Math.min(d.but, compter(journee));
+    return { ...d, n, fait: n >= d.but };
+  });
+}
+
+/** Le prochain défi à faire ; aucun quand la commande est finie. */
+export const prochain = (c: CommandeDTO) => c.defis.find((d) => !d.fait) ?? null;
+
+/** L'étiquette des affiches de jeux : « Défi · 2/3 buts », ou « Défi du jour » quand une partie suffit. */
+export function etiquettes(c: CommandeDTO | null): Record<string, string> {
+  const reste = (c?.defis ?? []).filter((d) => d.jeu && !d.fait);
+  return Object.fromEntries(reste.map((d) => [d.jeu, d.but > 1 ? `Défi · ${d.n}/${d.but} ${d.unite}` : "Défi du jour"]));
+}

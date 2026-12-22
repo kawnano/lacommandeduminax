@@ -40,6 +40,13 @@
   --carte:#fafbfb;
   --carte-survol:#e6ebed;
   --carte-filet:#fff;
+  /* Le ticket de la commande du jour et ses vignettes. */
+  --papier:#fffdf6;
+  --pointille:#d7d5cb;
+  --tampon:#bc3728;
+  --vert-fond:#d9efe4;
+  --vert-texte:#166039;
+  --force-teinte:100%;
   --ombre-carte:0 12px 35px -14px rgb(25 36 49 / .25);
   --ombre-menu:0 8px 28px rgb(35 50 56 / .25);
   /* Lettres */
@@ -109,6 +116,12 @@
   --carte:#1f2528;
   --carte-survol:#2c3437;
   --carte-filet:#ffffff14;
+  --papier:#262621;
+  --pointille:#56554a;
+  --tampon:#ff8471;
+  --vert-fond:#1f3a2d;
+  --vert-texte:#83d9aa;
+  --force-teinte:66%;
   --ombre-carte:0 12px 35px -14px rgb(0 0 0 / .6);
   --ombre-menu:0 8px 28px rgb(0 0 0 / .5);
   --ombre-objet:26px 26px 44px -18px rgb(0 0 0 / .6),0 2px 3px rgb(0 0 0 / .4);

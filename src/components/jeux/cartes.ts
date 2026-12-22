@@ -18,6 +18,8 @@ export type CarteJeu = {
   etat: string | null;
   /** Quelque chose attend d'être fait : la carte passe devant, son état en jaune. */
   aToi: boolean;
+  /** Un défi du jour se fait dans ce jeu : son étiquette (src/lib/progression.ts). */
+  defi: string | null;
   /** La pastille du haut : à combien on joue (« Seul », « 2 à 12 »…). Le PO, 19/12 : l'info qui compte sur l'affiche. */
   joueurs: string;
   /** Jouable seul : l'icône d'une personne, sinon celle de deux. */
@@ -25,6 +27,8 @@ export type CarteJeu = {
   /** Se joue en direct, dans un salon (src/server/salons/). */
   direct: boolean;
 };
+
+type SansDefi = Omit<CarteJeu, "defi">;
 
 /** Le contrat, selon ce qui presse : répondre, voter, sa mission et le temps qui reste, ou en écrire un. */
 function etatContrat(d: WidgetContratDTO | null): { etat: string; aToi: boolean } {
@@ -47,14 +51,17 @@ function etatContrat(d: WidgetContratDTO | null): { etat: string; aToi: boolean 
 export function cartesJeux({
   connecte,
   contrat,
+  defis = {},
 }: {
   connecte: boolean;
   contrat: WidgetContratDTO | null;
+  /** Les étiquettes des défis du jour encore à faire, par jeu. */
+  defis?: Record<string, string>;
 }): CarteJeu[] {
   const libre = { etat: null, aToi: false };
-  const cartes: CarteJeu[] = [
+  const cartes: SansDefi[] = [
     ...(connecte
-      ? [{ id: "contrat", nom: "Le contrat", accroche: "Missions secrètes", href: "/contrat", joueurs: "Plusieurs jours", seul: false, direct: false, ...etatContrat(contrat) } satisfies CarteJeu]
+      ? [{ id: "contrat", nom: "Le contrat", accroche: "Missions secrètes", href: "/contrat", joueurs: "Plusieurs jours", seul: false, direct: false, ...etatContrat(contrat) } satisfies SansDefi]
       : []),
     { id: "course", nom: "La course du rat", accroche: "Fuis le fisc", href: "/jeux/course-du-rat", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "lucarne", nom: "La lucarne", accroche: "Foot à grosses têtes", href: "/jeux/lucarne", joueurs: "Seul ou à 2", seul: true, direct: false, ...libre },
@@ -64,6 +71,6 @@ export function cartesJeux({
     { id: "nain", nom: "Le nain et les 5 questions", accroche: "Quiz en duel", href: "/jouer/nain", joueurs: "2 joueurs", seul: false, direct: true, ...libre },
     { id: "tierlist", nom: "Tierlist", accroche: "Classe tout, de S à D", href: "/tierlist", joueurs: "Seul", seul: true, direct: false, ...libre },
   ];
-  const rang = (c: CarteJeu) => (c.aToi ? 0 : c.href ? 1 : 2);
-  return cartes.map((c, i) => ({ c, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);
+  const rang = (c: Pick<CarteJeu, "aToi" | "href">) => (c.aToi ? 0 : c.href ? 1 : 2);
+  return cartes.map((c, i) => ({ c: { ...c, defi: defis[c.id] ?? null }, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);
 }

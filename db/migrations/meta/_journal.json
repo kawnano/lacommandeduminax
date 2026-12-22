@@ -155,6 +155,13 @@
       "when": 1797679485203,
       "tag": "0021_lucarne_objectifs",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797898352804,
+      "tag": "0022_progression",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,9 @@ import { RejoindrePartie } from "@/components/jeux/RejoindrePartie";
 import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
 import { widgetContrat } from "@/server/contrat/lecture";
+import { etiquettes } from "@/lib/progression";
 import { moi } from "@/server/lecture/comptes";
+import { commandeDuJour } from "@/server/progression/lecture";
 
 export const metadata: Metadata = { title: "Jeux" };
 
@@ -35,8 +37,8 @@ export default function PageJeux() {
 
 async function Grille() {
   const m = await moi();
-  const contrat = m ? await widgetContrat() : null;
-  const cartes = cartesJeux({ connecte: Boolean(m), contrat });
+  const [contrat, commande] = m ? await Promise.all([widgetContrat(), commandeDuJour(m.compteId)]) : [null, null];
+  const cartes = cartesJeux({ connecte: Boolean(m), contrat, defis: etiquettes(commande) });
   return (
     <ul className="grille-jeux">
       {cartes.map((c, i) => (
