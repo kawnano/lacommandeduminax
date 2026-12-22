@@ -2,15 +2,29 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
 import { CadreDemo } from "@/components/jeux/accueil";
+import { DemoScene, type CreerDemo } from "@/components/jeux/plein-jour/DemoScene";
 import { portraitNet } from "@/lib/figurines";
+import type { LegendeContrat } from "./scene/demo";
 
-const TEMPS = ["Une cible, une mission", "Fais-le en douce", "Contrat rempli"];
+const LEGENDES: Record<LegendeContrat, string> = {
+  cible: "Une cible, une mission",
+  douce: "Fais-le en douce",
+  rempli: "Contrat rempli",
+};
+
+const charger = (habit: "" | "-noel") => (): Promise<CreerDemo<LegendeContrat>> => import("./scene/demo").then((m) => (hote, o) => m.creerDemoContrat(hote, { ...o, habit }));
+/** Une par tenue : la même fonction à chaque rendu. */
+const CHARGER = { "": charger(""), "-noel": charger("-noel") };
 
 /**
- * La démo de l'accueil du contrat (9 s, en boucle) : le parrain glisse une enveloppe, le contrat sort (la cible cerclée
- * de rouge, la mission), la cible dit la phrase sans se douter de rien, et le tampon tombe.
+ * La démo de l'accueil du contrat (9 s, en boucle) : le parrain pousse le contrat vers nous (la cible cerclée de rouge, la mission),
+ * la cible dit la phrase sans se douter de rien, et le tampon tombe. Sans 3D, la même histoire à plat.
  */
 export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
+  return <DemoScene prefixe="ctd" charger={CHARGER[habit]} legendes={LEGENDES} aPlat={<DemoAPlat habit={habit} />} />;
+}
+
+function DemoAPlat({ habit }: { habit: "" | "-noel" }) {
   return (
     <CadreDemo largeur={340} hauteur={480} duree={9000} className="ct-d">
       <img className="ct-d-parrain" {...portraitNet("parrain", 256, habit)} alt="" width={256} height={256} fetchPriority="high" />
@@ -19,7 +33,7 @@ export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
       </div>
       <div className="ct-d-an ct-d-papier">
         <div className="ct-d-photo">
-          <img {...portraitNet("gobelin", 128)} alt="" width={128} height={128} />
+          <img {...portraitNet("gobelin", 256, habit)} alt="" width={256} height={256} />
           <span className="ct-d-an ct-d-bulle">Au revoir !</span>
         </div>
         <p className="ct-d-delai">
@@ -32,7 +46,7 @@ export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
         <span className="ct-d-sceau">M</span>
       </div>
       <div className="ct-d-temps">
-        {TEMPS.map((t, i) => (
+        {Object.values(LEGENDES).map((t, i) => (
           <div key={t} className={`ct-d-an ct-d-k${i + 1}`}>
             <span>{i + 1}</span>
             {t}

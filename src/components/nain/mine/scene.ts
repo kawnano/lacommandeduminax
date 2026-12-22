@@ -250,6 +250,7 @@ export function creerMine(toile: HTMLCanvasElement, { forcer, calme }: { forcer:
       { maille: g.bois, M, teinte: [0.8, 0.78, 0.76] },
       { maille: g.gemmes, M, teinte: [0.3, 0.3, 0.3], sansOmbre: true },
     );
+    if (g.mur && present) objets.push({ maille: g.mur, M: placer(camX - g.X, dy, 0), teinte: lueur(0.55), sansOmbre: true });
     const accrocher = (x: number, y: number, z: number, e: number, halo: number, force: number, a: number) => {
       objets.push({ maille: petit("lanterne", lanterne), M: placer(x, y, z, { rz: calme ? 0 : Math.sin(temps * 1.1 + a) * 0.05, e }), sansOmbre: true });
       ronds.push({ x, y, z: z + 0.3, r: halo, c: [0.4, 0.24, 0.09], a: 0 });

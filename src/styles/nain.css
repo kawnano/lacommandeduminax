@@ -19,7 +19,7 @@
 .nn:is(.bl-plein,.j-accueil){background:radial-gradient(120% 70% at 50% 26%,#6b4630 0,#3b2418 58%,#24140d 100%)}
 .nn .j-salon{position:absolute;z-index:1;background:none}
 .nn-toile{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
-[data-troisd]>.nn-toile{opacity:1}
+[data-troisd] .nn-toile{opacity:1}
 .nn .bl-ecran{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;height:100%;min-height:0}
 .nn-aide{font-weight:var(--fort);font-size:1.25rem}
 
@@ -156,7 +156,59 @@
 .nn-qui .mq-tete{width:36px;margin-left:-6px}
 .nn-qui img{border-radius:50%}
 
-/* L'accueil (docs/design/accueil-jeux/) : une question en 10 s, trois temps */
+/* L'accueil (docs/design/accueil-jeux/) : le duel de la démo, dans la vraie mine, derrière tout l'écran. Il se règle sur la place qu'on lui laisse. */
+.nn-accueil{isolation:isolate}
+.nn-accueil .j-accueil-demo:has(>.nn-demo){position:static;display:grid}
+.nn-demo{display:grid;width:100%;min-height:0;pointer-events:none}
+.nn-decor{position:absolute;inset:0 auto 0 0;z-index:-1;width:100%}
+.nn-place{container-type:size;min-width:0;margin-block:var(--e2) var(--e3)}
+.nn-joue{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;grid-template-areas:"galerie" "question" "temps" "choix";gap:var(--e2);height:100%;max-width:32rem;margin-inline:auto;text-align:center;transition:opacity .35s}
+.nn-demo:not([data-troisd]) .nn-joue,.nn-demo[data-noir] :is(.nn-joue,.nn-toile){opacity:0}
+.nn-joue .nn-galerie-bloc{grid-area:galerie}
+.nn-joue .nn-progres{grid-area:galerie;place-self:end center;flex:none;gap:6px;padding:0 0 6px}
+.nn-joue .nn-progres li{width:11px;height:11px;border-radius:3px}
+.nn-joue .nn-progres li[data-resultat=en-cours]{box-shadow:inset 0 0 0 2px var(--texte)}
+.nn-joue .nn-texte{grid-area:question;min-height:1.2em}
+.nn-joue .nn-temps{height:1.5rem;margin:0}
+.nn-joue .nn-reponse{height:3.5rem}
+.nn-joue .nn-plaque{gap:2px 5px}
+.nn-joue :is(.nn-mineur-score,.nn-gain){font-size:1.0625rem}
+.nn-joue .nn-repondu{width:18px;height:18px}
+.nn-joue .nn-qui{right:3px}
+.nn-joue .nn-qui .mq-tete{width:30px}
+.nn .j-salon-demo:has(>.nn-demo){position:static}
+.nn .j-salon-avec-demo:has(.nn-demo) .j-salon-col{background:color-mix(in srgb,var(--fond) 95%,transparent)}
+@container (max-width:40rem) and (min-height:34rem){
+  .nn-joue{grid-template-rows:minmax(0,46cqw) auto auto auto;align-content:center}
+}
+@container (max-height:23rem){
+  .nn-joue .nn-choix{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2)}
+  .nn-joue .nn-reponse{height:2.75rem;padding:4px;font-size:1rem}
+  .nn-joue .nn-lettre{display:none}
+  .nn-joue{gap:6px}
+  .nn-joue .nn-texte{font-size:1.125rem}
+  .nn-joue .nn-temps{height:1.25rem}
+  .nn-joue .nn-plaque{min-height:1.875rem;padding-top:8px}
+  .nn-joue .nn-progres{padding-bottom:5px}
+  .nn-joue .nn-qui{top:-30px;right:2px;bottom:auto}
+  .nn-joue .nn-bulle{padding:5px 12px 6px;font-size:.875rem}
+}
+/* Des amis à défier prennent la place : il reste le duel, la question et les réponses. */
+@container (max-height:13rem){
+  .nn-joue :is(.nn-temps,.nn-plaque,.nn-progres){display:none}
+  .nn-joue .nn-reponse{height:2.25rem}
+}
+@container (min-width:40rem) and (min-height:34rem){
+  .nn-joue{max-width:56rem;grid-template-rows:minmax(0,max(22rem,42cqh)) auto auto auto;align-content:center;row-gap:var(--e4)}
+  .nn-joue .nn-reponse{height:clamp(4.5rem,12cqh,7rem)}
+  .nn-joue .nn-plaque{gap:2px 8px}
+  .nn-joue :is(.nn-mineur-score,.nn-gain){font-size:1.5rem}
+  .nn-joue .nn-repondu{width:22px;height:22px}
+  .nn-joue .nn-qui .mq-tete{width:36px}
+  .nn-joue .nn-progres li{width:16px;height:16px;border-radius:5px}
+}
+
+/* Sans 3D : une question en 10 s, trois temps */
 .nn-accueil .nn-titre{justify-items:inherit;text-align:inherit}
 .nn-accueil .nn-titre>span:first-child{font-size:inherit}
 .nn-accueil .j-accueil-titre{font-size:clamp(3.4rem,2.6rem + 4vw,5.5rem)}
@@ -169,7 +221,7 @@
 .nn-d-tete[data-moi]{left:20px}.nn-d-tete[data-adv]{right:20px}
 .nn-d-tete img{width:100%;height:100%;border-radius:50%}
 .nn-d-gain{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-weight:var(--fort);font-size:20px;opacity:0;animation-name:nn-d-gain}
-.nn-d-nain{position:absolute;left:50%;bottom:12px;width:104px;height:103px;margin-left:-52px;transform-origin:50% 94%;animation-name:nn-d-nain}
+.nn-d-nain{position:absolute;left:50%;bottom:12px;width:100px;height:99px;margin-left:-50px;transform-origin:50% 94%;animation-name:nn-d-nain}
 .nn-d-bulle{position:absolute;left:50%;bottom:124px;translate:-50% 0;display:grid;width:max-content;margin:0;padding:8px 14px;border-radius:15px;background:var(--texte);color:#2c1604;font-weight:var(--fort);font-size:15px;line-height:1.25;text-align:center}
 .nn-d-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--texte);border-bottom:0}
 .nn-d-bulle>*{grid-area:1/1}

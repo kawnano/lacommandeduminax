@@ -1,75 +1,100 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { CadreDemo } from "@/components/jeux/accueil";
-import { portraitFigurine } from "@/lib/figurines";
+import { DemoScene, type CreerDemo } from "@/components/jeux/plein-jour/DemoScene";
+import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
+import { portraitNet } from "@/lib/figurines";
 import { SECURITE } from "@/lib/etage";
+import type { LegendeEtage } from "./cabine/demo";
 import { Cadran, LETTRES } from "./commun";
+import { etageDe, FIGURINES, PAS, QUESTIONS, type Temps } from "./questions";
 
-/* Une montée jouée par cinq figurines, en boucle : une question pour tous, chacun vote, la majorité répond, ça monte. */
-const QUESTIONS = [
-  { texte: "Combien de pattes a une araignée ?", choix: ["6", "8", "10", "12"], juste: 1, votes: [0, 1, 1, 3, 1] },
-  { texte: "Quelle planète est la plus proche du Soleil ?", choix: ["Vénus", "Mars", "Mercure", "Terre"], juste: 2, votes: [2, 2, 0, 2, 1] },
-  { texte: "Combien de joueurs dans une équipe de foot ?", choix: ["9", "10", "11", "12"], juste: 2, votes: [2, 2, 1, 2, 3] },
-];
-const FIGURINES = ["chat", "ours", "gorille", "parrain", "randonneur"];
-const TEMPS = ["Une question pour tous", "Chacun vote", "La majorité répond", "Ça monte"];
-/** Les temps de la boucle, en millisecondes depuis le début de la question. */
-const PAS = [0, 1700, 3700, 5200, 7400];
+const LEGENDES: Record<LegendeEtage, string> = { question: "Une question pour tous", vote: "Chacun vote", majorite: "La majorité répond", monte: "Ça monte" };
+const TEMPS = Object.values(LEGENDES);
+/** L'état des réponses, comme dans la partie. */
+const etatDe = (t: Temps) => (t === 3 ? "revele" : t === 2 ? "verrou" : "ouvert");
 
-const reduit = (rappel: () => void) => {
-  const m = matchMedia("(prefers-reduced-motion: reduce)");
-  m.addEventListener("change", rappel);
-  return () => m.removeEventListener("change", rappel);
-};
+type Moment = { n: number; temps: Temps };
 
-/** La démo de l'accueil de Dernier étage : les vrais éléments du jeu (cadran, question, réponses, pions), joués tout seuls. */
+/** La démo de Dernier étage : la vraie carte de question, et dessous la cabine en 3D qui vote et qui monte. Sans 3D, la même montée à plat. */
 export function DemoEtage() {
-  const immobile = useSyncExternalStore(reduit, () => matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
-  const [n, setN] = useState(0);
-  const [temps, setTemps] = useState(0);
-  useEffect(() => {
-    if (immobile) return;
-    const minuteurs = PAS.slice(1).map((t, i) =>
-      setTimeout(() => {
-        if (i === PAS.length - 2) {
-          setN((x) => x + 1);
-          setTemps(0);
-        } else setTemps(i + 1);
-      }, t),
-    );
-    return () => minuteurs.forEach(clearTimeout);
-  }, [n, immobile]);
-
-  const q = QUESTIONS[n % QUESTIONS.length];
-  const t = immobile ? 3 : temps;
-  const etage = 3 + (n % 3) + (t >= 3 ? 1 : 0);
-  // Les votes arrivent un par un pendant « Chacun vote ».
-  const votants = t === 0 ? 0 : FIGURINES.length;
-  const etat = t >= 3 ? "revele" : t === 2 ? "verrou" : "ouvert";
+  /** La question à l'écran, menée par la cabine ; null quand la démo est à plat (elle a sa propre carte). */
+  const [moment, setMoment] = useState<Moment | null>({ n: 0, temps: 0 });
+  const [charger] = useState(() => async (): Promise<CreerDemo<LegendeEtage>> => {
+    const aPlat = () => setMoment(null);
+    const { creerDemoEtage } = await import("./cabine/demo").catch((e: unknown) => {
+      aPlat();
+      throw e;
+    });
+    return (hote, o) => {
+      const demo = creerDemoEtage(hote, {
+        ...o,
+        surMoment: (n, temps) => setMoment({ n, temps }),
+        surPanne: () => {
+          aPlat();
+          o.surPanne();
+        },
+      });
+      if (!demo) aPlat();
+      return demo;
+    };
+  });
   return (
-    <CadreDemo largeur={354} hauteur={500} duree={0} className="de-d">
-      <div className="de-d-haut">
-        <Cadran etage={etage} surs={SECURITE} />
-      </div>
+    <div className="de3" data-plat={moment ? undefined : ""}>
+      {moment && (
+        <div className="de3-carte" aria-hidden="true">
+          <Question {...moment} />
+        </div>
+      )}
+      <DemoScene prefixe="de3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />
+    </div>
+  );
+}
+
+/** La question et ses quatre réponses, aux classes de la partie. `tetes` : qui a voté quoi (en 3D, les lettres levées le disent). */
+function Question({ n, temps, tetes }: Moment & { tetes?: boolean }) {
+  const q = QUESTIONS[n % QUESTIONS.length];
+  return (
+    <>
       <section className="de-carte de-question de-d-question">
         <p className="de-enonce">{q.texte}</p>
       </section>
-      <div className="de-choix" data-etat={etat}>
+      <div className="de-choix" data-etat={etatDe(temps)}>
         {q.choix.map((c, i) => (
-          <div key={c} className="de-d-choix" data-groupe={t >= 2 && i === q.juste ? "" : undefined} data-juste={t >= 3 && i === q.juste ? "" : undefined}>
+          <div key={i} className="de-d-choix" data-groupe={temps >= 2 && i === q.juste ? "" : undefined} data-juste={temps >= 3 && i === q.juste ? "" : undefined}>
             <span className="de-lettre">{LETTRES[i]}</span>
             <span className="de-txt">{c}</span>
-            <span className="de-pions">
-              {FIGURINES.slice(0, votants).map((f, j) =>
-                q.votes[j] === i ? <img key={f} src={portraitFigurine(f, 128)} alt="" style={{ animationDelay: `${j * 0.25}s` }} /> : null,
-              )}
-            </span>
-            <span className="de-tag">3/5</span>
+            {tetes && (
+              <span className="de-pions">
+                {temps > 0 && FIGURINES.map((f, j) => (q.votes[j] === i ? <img key={f} {...portraitNet(f, 128)} alt="" style={{ animationDelay: `${j * 0.25}s` }} /> : null))}
+              </span>
+            )}
+            <span className="de-tag">{q.votes.filter((v) => v === q.juste).length}/5</span>
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+/** La même montée à plat, pour les appareils sans 3D : le cadran, la question, les réponses et les têtes de chacun. */
+function DemoAPlat() {
+  const immobile = useMouvementsReduits();
+  const [{ n, temps }, setMoment] = useState<Moment>({ n: 0, temps: 0 });
+  useEffect(() => {
+    if (immobile) return;
+    const minuteurs = PAS.slice(1).map((t, i) => setTimeout(() => setMoment(i === PAS.length - 2 ? { n: n + 1, temps: 0 } : { n, temps: (i + 1) as Temps }), t));
+    return () => minuteurs.forEach(clearTimeout);
+  }, [n, immobile]);
+  const t = immobile ? 3 : temps;
+  return (
+    <CadreDemo largeur={354} hauteur={500} duree={0} className="de-d">
+      <div className="de-d-haut">
+        <Cadran etage={etageDe(n) + (t >= 3 ? 1 : 0)} surs={SECURITE} />
+      </div>
+      <Question n={n} temps={t} tetes />
       <div className="de-d-temps">
         <span key={`${n}-${t}`}>
           <b>{t + 1}</b>
