@@ -32,6 +32,9 @@
    (les écrans de questions tiennent sans défiler sur un ordinateur portable bas, test propositions.spec.ts). */
 :root[data-periode=noel] .guirlande{display:flex;position:absolute;z-index:-1;inset:0 0 auto;height:34px;overflow:hidden;pointer-events:none;justify-content:center}
 .guirlande>svg{flex:none;overflow:visible;width:112px;height:34px}
+/* Remontée et un peu plus petite là où le nom du site est dessous : les ampoules pendent au-dessus des lettres, jamais dessus. */
+:root[data-periode=noel] .haut .guirlande{top:-9px}
+.haut .guirlande>svg{width:92px;height:28px}
 .guirlande .fil{fill:none;stroke:var(--fil);stroke-width:1.4}
 .guirlande .douille{fill:var(--douille)}
 .guirlande .reflet{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;opacity:.65}
