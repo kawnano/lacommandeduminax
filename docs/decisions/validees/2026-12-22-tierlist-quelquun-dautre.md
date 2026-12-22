@@ -10,4 +10,4 @@
 3. Les noms écrits restent dans la base du site ; aucun dans le dépôt.
 
 ## Choix de Claude, à confirmer
-Les figurines sont celles du site. Créer une figurine sur mesure pour quelqu'un, dans l'atelier, serait une suite possible : huit étapes de plus, donc pas dans cet écran.
+Les figurines sont celles du site. Créer une figurine sur mesure pour quelqu'un, dans l'atelier, serait une suite possible : huit étapes de plus, donc pas dans cet écran. Suite donnée le soir même, en version courte : `2026-12-22-tierlist-figurine-rapide.md`.

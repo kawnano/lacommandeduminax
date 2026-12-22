@@ -3,6 +3,7 @@
  * Brief : docs/briefs/tierlist.md. Maquette : docs/design/tierlists/.
  */
 import bande from "../components/site/bande.json";
+import { lireRapide } from "./figurine-rapide";
 import { A_CHOISIR, imageBande } from "./figurines";
 
 /** `personne` : quelqu'un qui n'est pas membre, avec une figurine choisie et un nom écrit par l'auteur (le PO, 22/12). */
@@ -52,6 +53,8 @@ export type PageTierlistDTO = {
   peutModifier: boolean;
   /** Créée sans compte : l'appareil qui l'a créée peut la modifier (clé gardée dans le navigateur). */
   sansAuteur: boolean;
+  /** Un salon Discord est branché, et ce compte peut y envoyer sa tierlist. */
+  discord: boolean;
   monClassement: ClassementDTO | null;
   autres: ClassementDTO[];
 };
@@ -76,6 +79,8 @@ export const LONGUEUR_NOM = 20;
 export const FIGURINES_BANDE: readonly string[] = bande.ids;
 /** Les figurines qu'on peut donner à une personne ajoutée : la neutre d'abord, puis toutes les autres. */
 export const FIGURINES_PERSONNE: readonly string[] = A_CHOISIR;
+/** Une figurine qu'une personne ajoutée peut porter : une de celles-là, ou une rapide, faite pour elle (figurine-rapide.ts). */
+export const estFigurinePersonne = (f: string | null | undefined): f is string => !!f && (FIGURINES_PERSONNE.includes(f) || !!lireRapide(f));
 /** Une carte qui se dessine comme une tête de figurine. */
 export const aUneTete = (c: { genre: GenreCarte }) => c.genre === "bande" || c.genre === "personne";
 export const teteFigurine = (id: string) => imageBande(`/bande/tetes/${id}.webp`);

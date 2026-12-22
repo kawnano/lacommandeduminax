@@ -91,8 +91,8 @@ export function creerFigurines(gl: WebGL2RenderingContext, reflet: P3) {
   const L = lumiere(reflet);
   const R = new Float32Array(27);
 
-  async function charger(adresse: string, { arret, visage: preparer }: { arret?: AbortSignal; visage?: Preparateur } = {}): Promise<ModeleDeFace> {
-    const { m, visage } = await ouvrirModele(gl, adresse, preparer, arret);
+  async function charger(source: Parameters<typeof ouvrirModele>[1], { arret, visage: preparer }: { arret?: AbortSignal; visage?: Preparateur } = {}): Promise<ModeleDeFace> {
+    const { m, visage } = await ouvrirModele(gl, source, preparer, arret);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;

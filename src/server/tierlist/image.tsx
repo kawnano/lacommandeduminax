@@ -5,6 +5,8 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { aUneTete, LONGUEUR_NOM, TEINTES_MOTS, type CarteDTO, type Places, type TierlistDTO } from "@/lib/tierlist";
+import { lireRapide } from "@/lib/figurine-rapide";
+import { portraitRapide } from "@/server/figurine-rapide";
 import { imageAServir } from "@/server/catalogue/images";
 import { texteSur } from "@/server/palmares/texte";
 
@@ -33,7 +35,7 @@ async function enPng(octets: Uint8Array | Buffer): Promise<string | null> {
 }
 
 /** Le portrait d'un membre posé sur son rond d'ardoise claire, comme sur le site (rond centré, rayon 40 %). */
-async function portraitSurRond(octets: Buffer): Promise<string | null> {
+async function portraitSurRond(octets: Uint8Array): Promise<string | null> {
   const c = CARTE * 2;
   const rond = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}"><circle cx="${c * 0.5}" cy="${c * 0.5}" r="${c * 0.4}" fill="#3a4a51"/></svg>`);
   try {
@@ -46,6 +48,11 @@ async function portraitSurRond(octets: Buffer): Promise<string | null> {
 }
 
 async function visuel(c: CarteDTO): Promise<string | null> {
+  const rapide = aUneTete(c) ? lireRapide(c.figurine) : null;
+  if (rapide) {
+    const portrait = await portraitRapide(rapide, 256).catch(() => null);
+    return portrait ? portraitSurRond(portrait) : null;
+  }
   if (aUneTete(c) && c.figurine && /^[a-z]+$/.test(c.figurine)) {
     const brut = await readFile(path.join(process.cwd(), "public", "bande", "portraits", `${c.figurine}-256.webp`)).catch(() => null);
     return brut ? portraitSurRond(brut) : null;

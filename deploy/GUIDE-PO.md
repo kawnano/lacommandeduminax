@@ -75,4 +75,6 @@ Suis `deploy/MISE-EN-PRODUCTION.md` : la répétition (une fois), le jour J, et 
 
 **Restaurer une sauvegarde** : voir `deploy/RESTAURER.md`.
 
+**Brancher Discord** (tierlists) : dans Discord, Paramètres du serveur, Intégrations, Webhooks, Nouveau webhook ; choisis le salon, puis « Copier l'URL du webhook ». Le secret s'appelle `DISCORD_TIERLIST`, et cette adresse ne se partage pas : qui l'a peut écrire dans le salon. Même chemin : `sudo minax-secret preprod DISCORD_TIERLIST`.
+
 **Prénoms de la bande** : ils ne sont jamais dans le dépôt (public) et ne s'affichent plus : les figurines portent leur surnom (« Le Roi gobelin »). Le réglage `BANDE_PRENOMS` du serveur (`nain=Prénom;gobelin=Prénom;randonneur=Prénom/Autre`) sert seulement à reconnaître la figurine d'un pseudo. Même chemin : `sudo minax-secret preprod BANDE_PRENOMS`, puis `production`.

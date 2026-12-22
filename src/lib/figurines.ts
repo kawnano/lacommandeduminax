@@ -7,6 +7,8 @@
  * Figurine personnalisée (l'atelier, 18/12) : son id est `perso.<compte>.<empreinte>` ; `portraitFigurine` et `imageFigurine`
  * donnent alors le portrait que le compte a enregistré (servi par /api/figurines/). Les écrans ne changent pas.
  * Ailleurs (images de la bande en pied, animateurs…), une figurine personnalisée compte comme la base (`figurineDeLaBande`).
+ * Figurine rapide (Tierlist, 22/12) : son id est `rapide.<cinq chiffres>` et dit tout d'elle (src/lib/figurine-rapide.ts) ; le serveur
+ * dessine son portrait. Seules les cartes de Tierlist en portent.
  * Voir docs/architecture/avatar-figurine.md.
  */
 import type { ImageRef } from "./types";
@@ -76,6 +78,7 @@ export const sansHabit = (id: string) => id === "pere-noel";
 export function portraitFigurine(id: string, taille: Taille = 256, habit: "" | "-noel" = ""): string {
   const p = lirePerso(id);
   if (p) return `/api/figurines/${p.compteId}/${p.empreinte}-${taille}.webp`;
+  if (id.startsWith("rapide.")) return imageBande(`/api/figurines/rapide/${id.slice(7)}-${taille}.webp`);
   return imageBande(`/bande/portraits/${id}${sansHabit(id) ? "" : habit}-${taille}.webp`);
 }
 
