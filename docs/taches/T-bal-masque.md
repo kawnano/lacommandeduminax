@@ -10,5 +10,6 @@ Jeu à mot secret façon Undercover, dans une salle de bal en 3D. Règles, équi
 
 ## Fini quand
 - [x] Une maquette jouable contre l'ordinateur, au téléphone et sur ordinateur.
-- [ ] L'avis du PO.
+- [x] La version classique demandée par le PO : un intrus, deux tours, un vote, un intrus parfois sans mot.
+- [ ] L'avis du PO sur cette version.
 - [ ] La construction dans les salons, si le PO dit oui.

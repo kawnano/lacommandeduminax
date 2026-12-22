@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Le bal masqué</title>
-<meta name="claude:search" content="Maquette jouable d'un jeu de mots et de bluff dans une salle de bal en 3D : chaque figurine masquée reçoit un mot secret, un intrus a un mot proche, un autre n'a rien. On donne un indice, on chuchote pendant la valse, on vote et un masque tombe. On joue contre l'ordinateur, au téléphone ou au clavier. Genre Undercover, Mr White, loup-garou, déduction sociale.">
+<meta name="claude:search" content="Maquette jouable d'un jeu de mots et de bluff dans une salle de bal en 3D : chaque figurine masquée reçoit un mot secret, un intrus a un mot proche, ou rien. Deux tours d'indices, un vote, un masque tombe. On joue contre l'ordinateur, au téléphone ou au clavier. Genre Undercover, l'intrus, l'imposteur, déduction sociale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Rozha+One&display=swap">
 <style>
@@ -40,7 +40,7 @@ h1,h2,.titre{font-family:"Rozha One",Georgia,serif;font-weight:400;margin:0}
 #e-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(10 35 30/.94),rgb(10 35 30/.6) 24%,rgb(10 35 30/0) 40%,rgb(10 35 30/0) 62%,rgb(10 35 30/.94) 88%)}
 h1{font-size:clamp(52px,16vw,104px);line-height:.86;margin-top:10px;color:var(--clair);text-shadow:0 2px 0 var(--or-bas),0 12px 26px rgb(0 0 0/.55)}
 h1 span{display:block}
-.phrase{margin:16px 0 0;font-size:18px;font-weight:700;max-width:19rem;text-shadow:0 1px 8px var(--nuit)}
+.phrase{margin:16px 0 0;font-size:18px;font-weight:700;max-width:19rem;text-wrap:balance;text-shadow:0 1px 8px var(--nuit)}
 #legende{align-self:end;justify-self:center;margin-bottom:16px;padding:9px 18px;border-radius:14px;background:var(--papier);color:var(--encre);font-weight:800;font-size:17px;transition:opacity .25s,transform .25s}
 #legende.cache{opacity:0;transform:translateY(8px)}
 
@@ -53,13 +53,10 @@ h1 span{display:block}
 .grille .tete{width:100%;height:100%}
 .grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--or);transform:scale(1.1)}
 .ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:48px}
-.ligne small{display:block;font-weight:500;font-size:14px;color:var(--doux)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,44px);gap:2px;padding:4px;border-radius:18px;background:var(--vert)}
 .seg button{min-height:44px;border-radius:14px;font-weight:800}
 .seg button[aria-pressed=true]{background:var(--or);color:var(--encre);box-shadow:inset 0 -3px var(--or-bas)}
-.bascule{width:64px;height:38px;border-radius:19px;background:var(--vert);position:relative;flex:none;box-shadow:inset 0 0 0 2px rgb(255 255 255/.14)}
-.bascule::after{content:"";position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:var(--doux);transition:transform .15s}
-.bascule[aria-checked=true]{background:var(--or)}.bascule[aria-checked=true]::after{background:var(--encre);transform:translateX(26px)}
+.ligne.pile{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.ligne.pile .seg{grid-auto-columns:minmax(0,1fr);justify-self:stretch}
 
 /* La partie */
 #hud{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
@@ -73,7 +70,6 @@ h1 span{display:block}
 #bulle{position:absolute;left:0;top:0;z-index:3;max-width:min(270px,76vw);padding:8px 18px 10px;border-radius:20px;background:#fffaf0;color:var(--encre);font:400 28px/1.05 "Rozha One",Georgia,serif;text-align:center;box-shadow:0 12px 22px -10px rgb(0 0 0/.7);transition:opacity .15s;white-space:nowrap}
 #bulle::after{content:"";position:absolute;left:calc(50% + var(--dx,0px));bottom:-9px;width:22px;height:22px;margin-left:-11px;background:#fffaf0;transform:rotate(45deg);border-radius:0 0 5px 0;z-index:-1}
 #bulle.petit{font:700 17px/1.25 Figtree,sans-serif;white-space:normal;text-wrap:balance;width:max-content;padding:9px 16px}
-#bulle.secret{background:#fbd9e4}#bulle.secret::after{background:#fbd9e4}
 #bulle.vide{opacity:0}
 #annonce{position:absolute;left:0;right:0;top:calc(var(--ht) + 2px);text-align:center;padding:0 16px;z-index:4}
 #annonce .titre{font-size:clamp(44px,13vw,84px);line-height:.95;text-shadow:0 2px 0 var(--or-bas),0 10px 26px rgb(0 0 0/.75)}
@@ -91,14 +87,13 @@ h1 span{display:block}
 .qui .tete{width:38px;height:38px;background:#d9c8a2}
 .qui b{display:block;font-size:13px;font-weight:700;line-height:1.25;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qui span{display:block;font-size:15px;font-weight:800;line-height:1.18}
-.qui i{font-style:normal;color:var(--rose)}
 .qui.parle{background:#f6d88c}
 .qui.toi b{color:var(--rose)}
-#carnet.vote .qui:not(.sorti):not(.toi){box-shadow:inset 0 0 0 2px #d9c295}
+#carnet.vote .qui:not(.hors):not(.toi){box-shadow:inset 0 0 0 2px #d9c295}
 #carnet .qui.choisi{background:#f7c9d8;box-shadow:inset 0 0 0 3px var(--rose)!important}
-.qui.sorti{opacity:.66;background:none;min-height:38px}.qui.sorti span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qui.sorti .tete{filter:grayscale(1)}
+.qui.hors{opacity:.5;background:none}
 .qui em{font-style:normal;font-weight:800;font-size:13px;padding:1px 8px;border-radius:8px;background:var(--rose);color:#fff;display:inline-block}
-.qui em.invite{background:var(--vert2)}.qui em.blanc{background:#fff;color:var(--encre);box-shadow:inset 0 0 0 1.5px #b9a77e}
+.qui em.invite{background:var(--vert2)}
 .voix{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:46px;gap:0}
 .voix img{width:20px;height:20px;border-radius:50%;margin:-2px 0 0 -5px;background:var(--vert);box-shadow:0 0 0 1.5px var(--papier);animation:entre .2s}
 #action{display:grid;align-content:center;min-height:98px;gap:8px}
@@ -171,7 +166,7 @@ h1 span{display:block}
 @media (max-height:480px) and (min-width:560px){
   #e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,21rem) 1fr;padding-block:12px;background:linear-gradient(90deg,rgb(10 35 30/.95),rgb(10 35 30/.76) 34%,rgb(10 35 30/0) 62%)}
   #e-accueil>*,#e-salon>*,#e-fin>*{grid-column:1}.bas{gap:6px;justify-self:start}h1{font-size:46px;margin:0}#legende{grid-column:2;grid-row:3;margin:0}
-  .b.action{min-height:48px}.duo .b{min-height:48px}.ligne{min-height:40px}#e-salon h2{line-height:1;font-size:22px}#s-nom{font-size:20px}.phrase{font-size:15px;margin-top:8px}.ligne small{display:none}
+  .b.action{min-height:48px}.duo .b{min-height:48px}.ligne{min-height:40px}#e-salon h2{line-height:1;font-size:22px}#s-nom{font-size:20px}.phrase{font-size:15px;margin-top:8px}
   #e-fin h2{padding:0;font-size:32px;text-align:left}#f-mots .tete{width:24px;height:24px}
   #feuillet{left:10px;right:auto;bottom:8px;top:auto;width:330px;border-radius:18px;padding:8px;gap:5px}#carnet{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
   .qui{min-height:34px;padding:2px 5px}.qui .tete{width:24px;height:24px}.qui>div:not(.voix){display:block}.qui b{font-size:13px;line-height:1.1}.qui span{font-size:13px;line-height:1.1}#action{min-height:80px;gap:4px}#champ,#action .b.action{height:44px;min-height:44px}
@@ -191,14 +186,14 @@ h1 span{display:block}
     <div id="bulle" class="vide" aria-live="polite"></div>
     <div id="annonce" aria-live="polite"></div>
     <div id="feuillet">
-      <div id="etapes"><b></b><span data-e="indices">Indices</span><span data-e="valse">Valse</span><span data-e="vote">Vote</span></div>
+      <div id="etapes"><b>Indices</b><span data-e="1">Tour 1</span><span data-e="2">Tour 2</span><span data-e="vote">Vote</span></div>
       <div id="carnet"></div>
       <div id="action"></div>
     </div>
   </div>
 
   <section class="ecran" id="e-accueil" aria-label="Accueil">
-    <header><h1><span>Le bal</span><span>masqué</span></h1><p class="phrase">Un mot chacun. L'un de vous n'a pas le même.</p></header>
+    <header><h1><span>Le bal</span><span>masqué</span></h1><p class="phrase">Un mot chacun. L'intrus n'a pas le même.</p></header>
     <div id="legende" class="cache"></div>
     <div class="bas"><button class="b action" id="a-jouer" type="button">Entrer au bal</button></div>
   </section>
@@ -210,8 +205,7 @@ h1 span{display:block}
       <div class="titre" id="s-nom"></div>
       <div class="grille" id="s-grille"></div>
       <div class="ligne"><span>Joueurs</span><div class="seg" id="s-nombre"></div></div>
-      <div class="ligne"><span id="l-valse">La valse<small>On chuchote un mot à son cavalier</small></span><button class="bascule" id="s-valse" type="button" role="switch" aria-labelledby="l-valse"></button></div>
-      <div class="ligne"><span id="l-blanc">Le carton blanc<small>Quelqu'un n'a pas de mot, et le sait</small></span><button class="bascule" id="s-blanc" type="button" role="switch" aria-labelledby="l-blanc"></button></div>
+      <div class="ligne pile"><span id="l-sans">Le mot de l'intrus</span><div class="seg" id="s-sans" role="group" aria-labelledby="l-sans"><button type="button" data-v="proche">Proche</button><button type="button" data-v="parfois">Parfois rien</button><button type="button" data-v="rien">Rien</button></div></div>
       <button class="b action" id="s-jouer" type="button">Lancer la partie</button>
     </div>
   </section>
@@ -249,10 +243,9 @@ h1 span{display:block}
   <div class="feuille" id="f-aide" hidden><div role="dialog" aria-label="Comment jouer">
     <h2>Comment jouer</h2>
     <ul class="regles">
-      <li><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h4"/></svg><div><b>Un mot secret chacun</b>L'intrus a un mot proche. Il ne le sait pas.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><div><b>Un indice</b>Assez clair pour les invités, pas trop pour l'intrus.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0"/></svg><div><b>La valse</b>Chuchote un mot à ton cavalier. Lui seul l'entend.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M12 8C9 5 6 6 3 5c0 6 2 10 6 10 2 0 2-3 3-3s1 3 3 3c4 0 6-4 6-10-3 1-6 0-9 3z"/></svg><div><b>Le vote</b>Un masque tombe. Un intrus démasqué peut encore gagner s'il trouve votre mot.</div></li>
+      <li><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h4"/></svg><div><b>Un mot secret chacun</b>L'intrus a un mot proche et ne le sait pas. Parfois, il n'a rien.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><div><b>Deux tours d'indices</b>Un mot chacun. Assez clair pour les invités, pas trop pour l'intrus.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 8C9 5 6 6 3 5c0 6 2 10 6 10 2 0 2-3 3-3s1 3 3 3c4 0 6-4 6-10-3 1-6 0-9 3z"/></svg><div><b>Un seul vote</b>L'intrus démasqué, les invités gagnent. Sinon, c'est lui.</div></li>
     </ul>
     <button class="b action" id="ai-ok" type="button">Compris</button>
   </div></div>

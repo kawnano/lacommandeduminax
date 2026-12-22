@@ -230,19 +230,18 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
     [[1, 4, 0], [2, 4, 16], [3, 2, 32]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); gl.vertexAttribDivisor(l, 1); });
     gl.bindVertexArray(null);
 
-    const S = { modeles: {}, masques: {}, gens: {}, cam: null, vp: ID, t: 0, l: 1, h: 1, dpr: 1, nuit: 0, nuitVers: 0, projo: { x: 0, z: 0, r: 1.3, k: 0 }, projoVers: { x: 0, z: 0, r: 1.3, k: 0 }, calme: false, reflet: true, net: 2, valse: null };
+    const S = { modeles: {}, masques: {}, gens: {}, cam: null, vp: ID, t: 0, l: 1, h: 1, dpr: 1, nuit: 0, nuitVers: 0, projo: { x: 0, z: 0, r: 1.3, k: 0 }, projoVers: { x: 0, z: 0, r: 1.3, k: 0 }, calme: false, reflet: true, net: 2 };
     const h = (a, b) => a + Math.random() * (b - a);
 
     // --- Les gens : chacun a une place, une humeur, un masque ---
     function installer(ids) {
-      S.gens = {}; S.valse = null; grains.length = 0;
+      S.gens = {}; grains.length = 0;
       ids.forEach((id, i) => (S.gens[id] = { id, k: i * 1.7, x: 0, z: 0, y: 0, lac: 0, but: { x: 0, z: 0, y: 0, lac: 0 }, pas: 0, vit: 0, masque: { pose: true }, humeur: "", depuis: 0, rou: 0, tan: 0, ecr: 0, reg: 0, regVers: 0 }));
     }
     function placer(id, x, z, lac = 0, net, y = 0) { const g = S.gens[id]; Object.assign(g.but, { x, z, lac, y }); if (net) Object.assign(g, { x, z, lac, y }); }
     /** En fer à cheval, face à la caméra. */
     function cercle(ids, net, { rx = 3.1, rz = 2.1, z = -0.55, ouvre = 1.75 } = {}) { const n = ids.length; ids.forEach((id, i) => { const a = n < 2 ? 0 : (i / (n - 1) - 0.5) * 2 * ouvre; placer(id, Math.sin(a) * rx, z - Math.cos(a) * rz, -Math.sin(a) * 0.75, net); }); }
     function humeur(id, h2) { const g = S.gens[id]; g.humeur = h2; g.depuis = 0; }
-    function valser(groupes) { S.valse = groupes && { groupes, t: 0 }; }
     /** Le masque se détache et tombe. */
     function tomber(id) { const g = S.gens[id]; if (!g.masque.pose || !g.fig) { g.masque.pose = false; return; } const m = figs.matriceTete(g.fig, mul), c = window.Masques.centre(id), axe = [0, 1, 2].map((i) => m[i] * c[0] + m[4 + i] * c[1] + m[8 + i] * c[2] + m[12 + i]), q = axe[1] - g.y; g.masque = { pose: false, m, x: 0, y: 0, z: 0, vx: Math.sin(g.lac) * 0.9, vz: Math.cos(g.lac) * 0.9 + 0.3, vy: 1.6, rx: 0, vr: 3.2, axe }; for (let i = 0; i < 26; i++) { const a = h(0, 6.28); poser({ x: g.x + Math.sin(g.lac) * 0.5, y: g.y + q, z: g.z + 0.5, vx: Math.cos(a) * h(0.4, 1.6), vy: h(0.4, 2.4), vz: Math.sin(a) * h(0.4, 1.6), g: 3.4, taille: h(0.03, 0.08), c: [1, 0.85, 0.45], vie: h(0.6, 1.3) }); } }
     /** Le masque resté par terre disparaît dans une poussière d'or. */
@@ -271,12 +270,10 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
     function animer(g, dt) {
       const T = S.t, mo = S.modeles[g.id]; g.depuis += dt;
       let tan = 0, rou = 0, ecr = Math.sin(T * 2.3 + g.k) * 0.012, jA = 0, jB = 0, y = 0, lac = g.but.lac;
-      const dx = g.but.x - g.x, dz = g.but.z - g.z, d = Math.hypot(dx, dz), vmax = S.valse && g.danse ? 5 : 3.1, pas = Math.min(d, Math.min(vmax, d * 5 + 0.15) * dt);
+      const dx = g.but.x - g.x, dz = g.but.z - g.z, d = Math.hypot(dx, dz), pas = Math.min(d, Math.min(3.1, d * 5 + 0.15) * dt);
       if (d > 1e-4) { g.x += (dx / d) * pas; g.z += (dz / d) * pas; } g.y += (g.but.y - g.y) * Math.min(1, dt * 7);
       const v = dt > 0 ? pas / dt : 0; g.vit += (v - g.vit) * Math.min(1, dt * 12); g.pas += pas;
-      if (g.danse) { // un, deux, trois : on se balance, on se soulève sur le temps fort
-        const b = (T * 2.5 + g.phase) * Math.PI; y = Math.abs(Math.sin(b * 0.5)) * 0.1; rou = Math.sin(b * 0.5) * 0.13; jA = Math.sin(b) * 0.38; jB = -jA; ecr = -0.03 + Math.abs(Math.sin(b * 0.5)) * 0.05;
-      } else if (g.vit > 0.35) { const m = g.pas * 4.8, a = Math.min(0.7, g.vit * 0.3); jA = Math.sin(m) * a; jB = -jA; rou = Math.sin(m) * 0.09; y = Math.abs(Math.cos(m)) * 0.07; tan = 0.08; if (d > 0.5) lac = Math.atan2(dx, dz); }
+      if (g.vit > 0.35) { const m = g.pas * 4.8, a = Math.min(0.7, g.vit * 0.3); jA = Math.sin(m) * a; jB = -jA; rou = Math.sin(m) * 0.09; y = Math.abs(Math.cos(m)) * 0.07; tan = 0.08; if (d > 0.5) lac = Math.atan2(dx, dz); }
       else if (g.humeur === "parle") { const u = g.depuis; ecr = Math.sin(u * 13) * 0.045 * Math.exp(-u * 1.1) + 0.01; y = u < 0.45 ? Math.sin((u / 0.45) * Math.PI) * 0.2 : 0; tan = Math.sin(u * 6) * 0.05 * Math.exp(-u * 0.7); rou = Math.sin(u * 4.4) * 0.05; }
       else if (g.humeur === "tremble") { rou = Math.sin(T * 38) * 0.03; ecr = -0.05; }
       else if (g.humeur === "choque") { const u = g.depuis; tan = -0.28 * Math.exp(-u * 1.4) * Math.cos(u * 5); ecr = 0.07 * Math.exp(-u * 2) * Math.sin(u * 16); }
@@ -285,7 +282,7 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
       else rou = Math.sin(T * 1.25 + g.k) * 0.03;
       if (S.calme) { y = rou = 0; if (!g.vit) tan = 0; }
       const k = Math.min(1, dt * 14); g.tan += (tan - g.tan) * k; g.rou += (rou - g.rou) * k; g.ecr += (ecr - g.ecr) * Math.min(1, dt * 18); g.reg += (g.regVers - g.reg) * Math.min(1, dt * 6);
-      let dl = (lac - g.lac) % (2 * Math.PI); if (dl > Math.PI) dl -= 2 * Math.PI; if (dl < -Math.PI) dl += 2 * Math.PI; g.lac += dl * Math.min(1, dt * (g.danse ? 14 : 8));
+      let dl = (lac - g.lac) % (2 * Math.PI); if (dl > Math.PI) dl -= 2 * Math.PI; if (dl < -Math.PI) dl += 2 * Math.PI; g.lac += dl * Math.min(1, dt * 8);
       // Sa lumière : la salle, plus le projecteur s'il est dessus.
       const p = S.projo, s = p.k * Math.max(0, Math.min(1, (1.35 - Math.hypot(g.x - p.x, g.z - p.z) / p.r) / 0.6)), l = 1 - 0.8 * S.nuit + s * (0.12 + 0.95 * S.nuit), loin = g.z < -4.5 ? 0.86 : 1;
       g.fig = { modele: mo, prop: window.Figurines.PROPORTIONS[g.id], x: g.x, y: g.y + y, z: g.z, lacet: g.lac, tangage: g.tan, roulis: g.rou, jA, jB, ecrase: g.ecr, regard: g.reg, taille: TAILLES[g.id], teinte: [l * loin, l * loin * (1 - 0.02 * S.nuit), l * loin * (0.97 + 0.1 * S.nuit * (1 - s))], sansOmbre: g.y > 0.03 };
@@ -297,16 +294,6 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
         g.mm = suite(translation(q.x + q.axe[0], q.y + q.axe[1], q.z + q.axe[2]), tourY(g.lacTombe ?? (g.lacTombe = g.lac)), tourX(q.rx), tourY(-g.lacTombe), translation(-q.axe[0], -q.axe[1], -q.axe[2]), q.m);
       }
     }
-    function danser(dt) {
-      for (const id in S.gens) S.gens[id].danse = false;
-      if (!S.valse) return;
-      S.valse.t += dt; const n = S.valse.groupes.length, t = S.valse.t * (S.calme ? 0 : 1);
-      S.valse.groupes.forEach((gr, i) => {
-        const vedette = S.valse.vedette === i && S.valse.centre, a = (i / n) * 2 * Math.PI + t * 0.34, r = n < 2 ? 0 : S.valse.rayon || 2.25, cx = vedette ? 0 : Math.sin(a) * r, cz = vedette ? 0.5 : S.valse.centre ? -2.3 - Math.cos(a) * r * 0.5 : -0.35 - Math.cos(a) * r * 0.78;
-        gr.forEach((id, j) => { const b = vedette ? [-1.5, 1.5, Math.PI][(j - S.valse.moi + gr.length) % gr.length] + Math.sin(t * 0.9) * 0.22 : t * 1.35 + i + (j / gr.length) * 2 * Math.PI, e = gr.length > 2 ? 0.78 : 0.6, g = S.gens[id]; g.danse = true; g.phase = i * 0.37; placer(id, cx + Math.sin(b) * e, cz + Math.cos(b) * e, vedette ? (b > 3 || b < -3 ? 0 : -b * 0.72) : b + Math.PI); });
-      });
-    }
-
     function dessinerMaille(q, mod, teinte) { gl.uniformMatrix4fv(solide.U.mod, false, mod); gl.uniform3fv(solide.U.teinte, teinte || [1, 1, 1]); gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.nb, gl.UNSIGNED_INT, 0); }
     function commun(pr, vp) { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.U.vp, false, vp); gl.uniform3fv(pr.U.oeil, S.oeil); gl.uniform1f(pr.U.nuit, S.nuit); gl.uniform1f(pr.U.force, S.projo.k); gl.uniform3f(pr.U.projo, S.projo.x, S.projo.z, S.projo.r); }
 
@@ -316,7 +303,7 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
       if (toile.width !== l || toile.height !== ha) { toile.width = l; toile.height = ha; }
       S.l = l; S.h = ha; S.dpr = dpr;
       S.nuit += (S.nuitVers - S.nuit) * Math.min(1, dt * 4); for (const q of ["x", "z", "r", "k"]) S.projo[q] += (S.projoVers[q] - S.projo[q]) * Math.min(1, dt * (q === "k" ? 6 : S.projoVers.vite || 7));
-      danser(dt); camera(typeof o.camera === "function" ? o.camera() : o.camera, dt);
+      camera(typeof o.camera === "function" ? o.camera() : o.camera, dt);
       const gens = Object.values(S.gens).filter((g) => S.modeles[g.id]); for (const g of gens) animer(g, dt);
       if (o.muet) return;
       const liste = gens.map((g) => g.fig), avecMasque = gens.filter((g) => g.mm && S.masques[g.id] && (g.masque.pose || g.masque.m));
@@ -352,7 +339,7 @@ void main(){float r=length(U),a=F<.5?pow(max(1.-r,0.),2.2):F<1.5?smoothstep(1.,.
     /** Pour les essais sans dessin : fait vieillir la poussière. */
     const vieillir = (dt) => { for (const g of grains) { g.age += dt; g.vy -= g.g * dt; g.x += g.vx * dt; g.y = Math.max(0.03, g.y + g.vy * dt); g.z += g.vz * dt; } };
     async function charger(id, b64) { const m = await figs.charger(b64); S.masques[id] = maille(window.Masques.sculpter(atelier(), id, m)); m.points = m.indices = null; S.modeles[id] = m; }
-    return { S, gl, charger, installer, placer, cercle, humeur, valser, tomber, ramasser, confettis, distance, projeter, tete, toucher, rendre, vieillir, nuit: (v) => (S.nuitVers = v), projo: (p) => Object.assign(S.projoVers, p) };
+    return { S, gl, charger, installer, placer, cercle, humeur, tomber, ramasser, confettis, distance, projeter, tete, toucher, rendre, vieillir, nuit: (v) => (S.nuitVers = v), projo: (p) => Object.assign(S.projoVers, p) };
   }
   window.Scene = { creer };
 })();

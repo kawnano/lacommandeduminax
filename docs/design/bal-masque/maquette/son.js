@@ -59,7 +59,6 @@
     clic: (t) => note(1300, t, 0.05, 0.05, { forme: "triangle", echo: 0 }),
     carton: (t) => { souffle(t, 0.16, 0.1, { f: 1800, vers: 4200 }); note(880, t + 0.1, 0.4, 0.05); note(1320, t + 0.17, 0.5, 0.04); },
     mot: (t, d) => { note(520 + (d.k || 0) * 34, t, 0.16, 0.12, { forme: "triangle" }); note(780 + (d.k || 0) * 34, t + 0.05, 0.2, 0.06); },
-    secret: (t) => { for (let i = 0; i < 4; i++) souffle(t + i * 0.09, 0.09, 0.07, { f: 3200 + i * 500, q: 1.4 }); },
     choix: (t) => note(660, t, 0.1, 0.08, { forme: "triangle" }),
     jeton: (t, d) => note(700 + (d.k || 0) * 45, t, 0.08, 0.07, { forme: "triangle" }),
     noir: (t) => { note(180, t, 0.7, 0.16, { vers: 60 }); souffle(t, 0.5, 0.05, { type: "lowpass", f: 900, vers: 200 }); },
