@@ -217,6 +217,17 @@ export function Ballon({ cage = false }: { cage?: boolean }) {
   );
 }
 
+/** Quatre disques de fonte, du plus léger au plus lourd. */
+export function Halteres() {
+  return (
+    <svg className="jf-picto" viewBox="0 0 40 40">
+      {["#f4f3ee", "#3da35d", "#f2b92c", "#2f6fd0"].map((c, i) => (
+        <rect key={c} x={4 + i * 8.5} y={14 - i * 3.5} width="7" height={12 + i * 7} rx="2" style={{ fill: c, stroke: "#10282a", strokeWidth: 1.2 }} />
+      ))}
+    </svg>
+  );
+}
+
 /** Un petit pictogramme au trait (contrat, photo, partage, jauge). */
 export function Picto({ nom }: { nom: "contrat" | "photo" | "partage" | "jauge" | "lettre" }) {
   const traits: Record<typeof nom, ReactNode> = {

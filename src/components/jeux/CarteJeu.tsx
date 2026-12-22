@@ -2,7 +2,10 @@
 import Link from "next/link";
 import { imageBande } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
+import type { PartieEnCours } from "@/lib/presence";
 import { Carrousel } from "./Carrousel";
+import { Occupants } from "./CartePartie";
+import { IconeJoueurs } from "./IconeJoueurs";
 import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
 const entiere = (f: string) => imageBande(`/bande/entiere/${f}.webp`);
@@ -24,7 +27,7 @@ function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargem
 /**
  * Le décor de chaque affiche, dans l'univers du jeu (le PO, 19/12 : « les affiches donnent envie ») : le bureau du parrain et sa cible,
  * la balance sur le comptoir, l'ardoise des rangs, le ticket de la file, le nain sous les projecteurs, le cadran de l'ascenseur,
- * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit.
+ * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, la salle de sport du Gorille.
  */
 function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
   switch (id) {
@@ -144,6 +147,13 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
           <Perso ch={ch} f="coureur" className="cj-coureur" />
         </>
       );
+    case "plus":
+      return (
+        <>
+          <span className="cj-rayon" />
+          <img className="cj-souleve" src="/jeux/plus-ou-moins/gorille-affiche.webp" alt="" width={640} height={470} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />
+        </>
+      );
     case "lucarne":
       return (
         <>
@@ -160,28 +170,14 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
   }
 }
 
-/** Une personne ou deux : seul ou à plusieurs, comme sur la pastille. */
-function IconeJoueurs({ seul }: { seul: boolean }) {
-  return seul ? (
-    <svg className="cj-ic" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6" />
-    </svg>
-  ) : (
-    <svg className="cj-ic cj-ic-large" viewBox="0 0 28 24" aria-hidden="true">
-      <circle cx="9" cy="8" r="3.6" />
-      <circle cx="19.5" cy="8.5" r="3.2" />
-      <path d="M2 21c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6M17 15.6c3.6-.4 7.2 1.4 8.4 5.4" />
-    </svg>
-  );
-}
-
 /**
  * L'affiche d'un jeu, la même partout (le PO, 19/12) : dans le carrousel de l'accueil et dans la grille de Jeux.
  * En haut, à combien on joue (et « En direct ») ; en bas, le nom, une ligne, et l'état quand quelque chose attend.
  * Toute l'affiche se touche. Pas de rouge : il reste à l'action principale de l'écran.
+ * `membre` : montrer ceux qui y jouent en ce moment.
  */
-export function CarteJeu({ carte, taille, tot = false, vedette = false }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean; vedette?: boolean }) {
+export function CarteJeu({ carte, taille, tot = false, vedette = false, membre = false }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean; vedette?: boolean; membre?: boolean }) {
+  const accroche = <span className="carte-jeu-accroche">{carte.accroche}</span>;
   return (
     <Link href={carte.href ?? "/jeux"} prefetch={false} className="carte-jeu" data-jeu={carte.id} data-taille={taille}>
       <span className="cj-decor" aria-hidden="true">
@@ -197,7 +193,7 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false }: { cart
       {carte.defi && <span className="cj-defi">{carte.defi}</span>}
       <span className="cj-bas">
         <b className="carte-jeu-nom">{carte.nom}</b>
-        <span className="carte-jeu-accroche">{carte.accroche}</span>
+        {membre ? <Occupants jeu={carte.id}>{accroche}</Occupants> : accroche}
         {carte.etat && (
           <span className="carte-jeu-etat" data-a-toi={carte.aToi || undefined}>
             {carte.etat}
@@ -208,14 +204,14 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false }: { cart
   );
 }
 
-/** À gauche du premier jeu, la grille complète. Inviter reste accessible juste avant. Dessous, la commande du jour. */
-export function RangeeJeux({ cartes, avant, children }: { cartes: Carte[]; avant?: React.ReactNode; children?: React.ReactNode }) {
+/** À gauche du premier jeu, la grille complète. Inviter reste accessible juste avant. Dessous, la commande du jour. `membre` : sa figurine, et les parties de ses amis. */
+export function RangeeJeux({ cartes, membre, avant, children }: { cartes: Carte[]; membre?: { parties: PartieEnCours[]; figurine: string }; avant?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="rangee-jeux">
       <section aria-label="Jeux">
-        <Carrousel>
+        <Carrousel membre={membre}>
           {cartes.map((c, i) => (
-            <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} />
+            <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} membre={!!membre} />
           ))}
           {avant}
           <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
