@@ -93,12 +93,6 @@
 @media (min-width:58rem) and (max-width:68.74rem) and (max-height:56rem){
   .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:var(--e5);row-gap:var(--e4)}
   .accueil:has(.rangee-jeux)>.affiche{grid-row:1/3}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 44%}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.8cqi,4rem)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{grid-column:2;grid-row:2/4;max-width:100%}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .temps{grid-template-columns:1fr;row-gap:var(--e3)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-actions{grid-column:1/-1}
   .accueil:has(.rangee-jeux):not(:has(.ticket))>.rangee-jeux{grid-row:1/3;align-self:center}
   .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(15rem,calc((100dvh - 23rem)*.7));margin-bottom:0}
 }

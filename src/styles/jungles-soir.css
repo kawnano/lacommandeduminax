@@ -128,7 +128,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 /* ---------- L'affiche : la scène en fond, le titre en ampoules en haut, les trois temps et l'action en bas ---------- */
 .gs-affiche{
   --fond:#0c1238;--surface:#fff6e0;--creux:rgb(255 246 224 / .2);--texte:#fff6e0;--texte-doux:#d9d3e6;--trait:rgb(255 246 224 / .55);
-  grid-template:auto minmax(var(--gens,12rem),1fr) auto auto/minmax(0,1fr);row-gap:var(--e3);align-content:stretch;background:#0c1238;color:#fff6e0
+  container-type:inline-size;grid-template:auto minmax(var(--gens,12rem),1fr) auto auto/minmax(0,1fr);row-gap:var(--e3);align-content:stretch;background:#0c1238;color:#fff6e0
 }
 .gs-affiche::before{display:none}
 /* L'image remplit le cadre par la largeur ou par la hauteur : --l est sa largeur réelle, et la bulle se pose dessus. */
@@ -254,6 +254,12 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche .affiche-actions .bouton.large{min-width:0}
   .accueil:has(.gs-affiche){grid-template-columns:minmax(0,1fr)}
   .accueil:has(.gs-affiche)>:is(.gs-affiche,.ticket,.rangee-jeux){grid-area:auto}
+}
+/* Une affiche étroite (petit ordinateur, tablette couchée) : les trois temps sans leur détail. */
+@container (width < 29rem){
+  .gs-affiche .temps span{display:none}
+  .gs-affiche .temps b{align-self:center}
+  .gs-affiche .temps i{grid-row:auto}
 }
 @keyframes bulle-part{to{opacity:0;visibility:hidden}}
 

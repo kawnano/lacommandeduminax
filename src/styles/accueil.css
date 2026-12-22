@@ -32,23 +32,6 @@
 .affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
 .affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
 
-/* La figurine : un membre de la bande en 3D, entier, posé debout, qui lâche sa phrase dans une bulle au-dessus de lui.
-   La bulle a sa place réservée : elle ne cache jamais la tête, la figurine n'est jamais coupée. */
-.perso{position:relative;z-index:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:end;width:100%}
-.perso-bouton{grid-row:2;position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
-.perso-bouton:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
-.perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--pose)}
-/* La photo de secours (appareil sans 3D) est un buste : en médaillon, posée en bas, jamais agrandie en gros plan. */
-.perso img{inset:auto 15% 0;width:70%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--creux)}
-.perso.prete canvas,.perso.prete img{opacity:1}
-
-/* La phrase : une bulle juste au-dessus de la tête, sa pointe vers la figurine (au milieu de sa toile).
-   Au téléphone, la colonne est étroite : la bulle s'aligne à droite et déborde vers la gauche, la pointe reste sur la tête. */
-.phrase{grid-row:1;justify-self:end;min-height:2.5rem;width:max-content;max-width:min(15rem,70vw);display:flex;align-items:flex-end;margin-bottom:-.6rem;pointer-events:none}
-.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;text-wrap:balance;transform-origin:50% 100%;animation:bulle .4s var(--courbe) .2s both}
-.phrase>span::after{content:"";position:absolute;right:clamp(.75rem,calc(50cqi - .55rem),calc(100% - 1.85rem));bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
-@keyframes bulle{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-
 /* Les trois temps : proposer, voter, cérémonie. Au téléphone, en ligne ; sur ordinateur, l'un sous l'autre avec leur détail. */
 .temps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
 .temps::before{content:"";position:absolute;left:1rem;right:16%;top:1rem;height:var(--filet);background:var(--creux)}
@@ -68,15 +51,6 @@
 .affiche-entree .bouton.large{flex:1 1 9rem;width:auto}
 .affiche-quand{font-size:var(--t-petit);color:var(--texte-doux);text-align:center;text-wrap:balance}
 
-/* L'affiche avec sa figurine (accueil) : au téléphone, le titre à gauche, la figurine à droite, puis les temps et l'action. */
-.affiche[data-perso]{grid-template-columns:minmax(0,1fr) 40%;column-gap:var(--e2);row-gap:var(--e3);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
-.affiche[data-perso] .affiche-actions{gap:var(--e2)}
-.affiche[data-perso] .affiche-texte,.affiche[data-perso] .nom-edition{display:contents}
-.affiche[data-perso] .affiche-nom{grid-column:1;grid-row:1;align-self:end}
-.affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;align-self:start;margin-top:var(--e1)}
-.affiche[data-perso] .perso{grid-column:2;grid-row:1/span 2;align-self:end}
-.affiche[data-perso] .temps,.affiche[data-perso] .affiche-actions{grid-column:1/-1}
-.affiche[data-perso] .affiche-nom{font-size:clamp(2rem,1.2rem + 3vw,2.6rem)}
 
 
 /* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */
@@ -84,19 +58,7 @@
   .page:has(:is(.accueil,.editions,.jeux,.classements):not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
 
   .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
-  .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:var(--e3);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .affiche[data-perso] .affiche-nom{align-self:start}
-  .affiche[data-perso] .affiche-annee{margin-bottom:var(--e4)}
   .affiche::before{right:-4rem;top:50%;transform:translateY(-50%);width:26rem}
-  .affiche[data-perso]{container-type:inline-size}
-  .affiche[data-perso] .affiche-nom{font-size:clamp(2.4rem,9.5cqi,4.25rem)}
-  .affiche[data-perso] .perso{grid-column:2;grid-row:1/-1;align-self:end;justify-self:center;max-width:24rem;margin:0}
-  .affiche[data-perso] .temps{grid-column:1;grid-row:3;align-self:center}
-  .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4}
-  .affiche[data-perso] .affiche-actions{align-self:end}
-  .phrase{justify-self:center;max-width:14rem}
-  .phrase>span::after{right:calc(50% - .55rem)}
-  .phrase>span{font-size:var(--t-texte)}
 
   .temps{grid-template-columns:minmax(0,1fr);gap:var(--e3)}
   .temps::before{left:1.0625rem;right:auto;top:1.125rem;bottom:1.125rem;width:var(--filet);height:auto}
@@ -358,16 +320,8 @@ a.carte-jeu:active{transform:scale(.97)}
   :is(.accueil,.editions) .affiche{row-gap:var(--e2);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
   /* Le bas de la page garde la place du menu ; la rangée des jeux s'arrête juste au-dessus : rien ne défile. */
   .accueil:has(.rangee-jeux){margin-top:calc(var(--e4)*-1);margin-bottom:-1.75rem}
-  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 26%;column-gap:var(--e1)}
   .accueil:has(.rangee-jeux){gap:clamp(10px,calc(10dvh - 56px),28px)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{container-type:inline-size;grid-template-columns:minmax(0,1fr) 30%;padding-block:1.25rem var(--e3);row-gap:6px}
-  .accueil .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.5cqi,3rem)}
   .accueil .nom-edition-tampon{top:-.1em}
-  .accueil .affiche[data-perso] .perso{grid-row:2/4;max-width:6.5rem;justify-self:end}
-  .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;display:flex;justify-content:space-between;gap:2px;align-self:end}
-  .accueil .affiche[data-perso] .temps li{gap:3px}
-  .accueil .affiche[data-perso] .temps i{width:1rem;height:1rem;font-size:.625rem}
-  .accueil .affiche[data-perso] .temps b{font-size:clamp(.75rem,3.75cqi,.8125rem)}
   .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,1fr);align-items:center}
   .accueil .affiche-actions .affiche-quand{grid-column:1/-1;justify-self:start;text-align:left;text-wrap:pretty}
   .accueil .affiche-actions .avance{grid-column:2;grid-row:2;gap:6px;font-size:.75rem}
@@ -383,16 +337,10 @@ a.carte-jeu:active{transform:scale(.97)}
   .editions .temps{grid-template-columns:repeat(3,auto);justify-content:space-between}
   :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
-  .accueil .phrase{position:absolute;right:98%;top:0;max-width:min(33vw,10rem);min-height:0}
-  @container (width < 308px){
-    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
-  }
   @container (width < 285px){
     .accueil .affiche-annee{font-size:1rem}
     .accueil .affiche-actions .avance progress{display:none}
   }
-  .accueil .phrase>span::after{right:0;rotate:-35deg}
-  .accueil .phrase>span{padding:var(--e1) var(--e2);font-size:.8125rem}
   .affiche-entree{flex-wrap:nowrap;justify-content:space-between}
   .affiche-entree .bouton.large{flex:1 1 auto;padding-inline:var(--e4)}
   .affiche-entree .bouton.texte{flex:none;padding-inline:var(--e1)}
@@ -412,8 +360,6 @@ a.carte-jeu:active{transform:scale(.97)}
   /* L'accueil sur ordinateur : l'affiche en une bande, les trois temps en ligne, l'action et l'avancement côte à côte ;
      le carrousel reste dans l'écran dessous. */
   .accueil:has(.rangee-jeux){gap:var(--e5)}
-  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,15rem);grid-template-rows:auto auto 1fr auto;padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .accueil .affiche[data-perso] .perso{max-width:12rem}
   :is(.accueil,.editions) .temps{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:var(--e6)}
   :is(.accueil,.editions) .temps::before{display:none}
   .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,22rem);align-items:center;column-gap:var(--e5)}
@@ -441,15 +387,7 @@ a.carte-jeu:active{transform:scale(.97)}
   /* L'accueil sur ordinateur (le PO, 21/12 : « plus d'accent sur The Jungles ») : l'affiche des Jungles en grand à gauche, le titre
      et la figurine en vedette ; à droite, les jeux qui tournent, un seul au milieu. */
   .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,.92fr) minmax(0,1fr);column-gap:3%;align-items:center}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto auto 1fr auto;row-gap:var(--e4);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.8cqi,5rem)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;margin:0}
-  /* La figurine aussi grande que la colonne le permet, sans que l'affiche dépasse de l'écran (portable de 720 px de haut). */
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{grid-column:2;grid-row:2/4;max-width:clamp(10rem,calc((100dvh - 23rem)*.75),100%);align-self:end}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .temps{grid-column:1;grid-row:3;grid-template-columns:1fr;align-self:end}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-actions{grid-column:1/-1;grid-row:4}
   .accueil:has(.rangee-jeux) .affiche::before{right:-2rem;width:30rem}
-  .accueil:has(.rangee-jeux) .phrase{max-width:13rem}
   .accueil:has(.rangee-jeux) .carrousel-jeux{--l:44cqi;margin:0}
   @container (width < 480px){
     .affiche-entree{flex-wrap:nowrap}
@@ -459,6 +397,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-ejecte,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-ejecte,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }
