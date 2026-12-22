@@ -20,6 +20,8 @@ describe("ambiance de chaque page", () => {
     expect(ambiancePour("/jeux/course-du-rat")).toBe("course");
     // Le silence, tant que le PO n'a pas écouté sa musique.
     expect(ambiancePour("/jeux/plus-ou-moins")).toBeNull();
+    expect(ambiancePour("/jeux/poids-lourd")).toBeNull();
+    expect(ambiancePour("/jeux/poids-lourd/ABCD")).toBeNull();
     expect(ambiancePour("/jeux/lucarne")).toBe("lucarne");
     expect(ambiancePour("/jeux/lucarne/ABCD")).toBe("lucarne");
     expect(ambiancePour("/jungles")).toBe("jungles");

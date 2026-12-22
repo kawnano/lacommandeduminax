@@ -85,6 +85,8 @@ export function useScene(surFin: (m: Melee) => void) {
       minuteurs.forEach(clearTimeout);
       m.arreter();
       moteur.current = null;
+      // Next garde la page quittée, cachée : si on y revient, la scène se recharge.
+      setEtat("chargement");
     };
   }, []);
 

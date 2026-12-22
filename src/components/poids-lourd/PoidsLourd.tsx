@@ -66,6 +66,16 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
     else if (ecran !== "combat") m.menu();
   }, [etat, ecran, moi, moteur]);
 
+  // On quitte la page (Next la garde, cachée) : au retour, on repart de l'accueil du jeu, pas d'un combat arrêté.
+  useEffect(
+    () => () => {
+      setEcran("accueil");
+      setPause(false);
+      setOuverture(false);
+    },
+    [],
+  );
+
   function mettrePause(oui: boolean) {
     setPause(oui);
     moteur.current?.pause(oui);

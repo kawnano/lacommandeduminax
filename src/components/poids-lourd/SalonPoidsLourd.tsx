@@ -77,7 +77,11 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
     flux.onerror = () => {
       if (flux.readyState === EventSource.CLOSED) setFerme(true);
     };
-    return () => flux.close();
+    return () => {
+      flux.close();
+      suivi.current = null;
+      setVue(null);
+    };
   }, [code, rejoint]);
 
   // La scène suit le salon : le combat du serveur, le gagnant, ou un combat qui se joue seul en attendant.

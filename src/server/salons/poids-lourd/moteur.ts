@@ -261,6 +261,7 @@ export function quitter(code: string, jeton: string) {
   const j = joueurDe(s, jeton);
   confier(s, j, true);
   if (s.partie) s.partie.ids = s.partie.ids.map((id) => (id === j.id ? null : id));
+  if (s.ring) s.ring = s.ring.map((p) => (p.joueur === j.id ? { ...p, joueur: null, nom: null } : p));
   s.joueurs.delete(j.id);
   s.ecouteurs.delete(j.id);
   if (!s.joueurs.size) return fermer(code);

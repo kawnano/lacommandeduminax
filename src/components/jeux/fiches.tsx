@@ -90,25 +90,25 @@ export const FICHES: Record<IdJeu, Fiche> = {
     etapes: [
       {
         image: (
-          <Ligne>
-            <Tete f="gorille" taille="s" />
-            <Geste doigt="droite" />
-            <Tete f="nain" taille="s" />
+          <Ligne serre>
+            <Tete f="gorille" />
+            <Fleche sens="droite" />
+            <Tete f="nain" />
           </Ligne>
         ),
-        texte: "Maintiens, lâche : tu charges",
+        texte: "Maintiens, lâche\u00a0: tu charges",
       },
       {
         image: (
           <Ligne colonne>
-            <Tete f="nain" taille="s" />
-            <Tete f="gorille" taille="s" />
+            <Tete f="nain" />
+            <Tete f="gorille" />
           </Ligne>
         ),
-        texte: "Tout près : saisis, puis jette",
+        texte: "Tout près\u00a0: saisis, puis jette",
       },
       { image: <Gros action>+20 kg</Gros>, texte: "Tu sors quelqu'un, tu grossis" },
-      { image: <Geste doigt="cote" />, texte: "Le ring rétrécit : au centre" },
+      { image: <Picto nom="ring" />, texte: "Le ring rétrécit\u00a0: au centre" },
     ],
   },
 
