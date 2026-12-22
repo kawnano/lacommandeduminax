@@ -19,6 +19,8 @@ button.tl-lettre{align-self:stretch;min-height:var(--cible);border-radius:4px}
 .tl-vignette img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 .tl-vignette.est-tete img{filter:drop-shadow(0 3px 3px rgb(0 0 0/.35))}
 button.tl-vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-offset:2px}
+/* Une personne ajoutée : son nom sous sa tête, car deux personnes peuvent porter la même figurine. */
+.tl-nom{position:absolute;left:50%;bottom:-4px;translate:-50% 0;z-index:1;max-width:calc(100% + 6px);padding:1px 5px 2px;border-radius:5px;background:#f3f1e7;color:#26302f;font-size:.625rem;font-weight:var(--fort);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.4);pointer-events:none}
 .tl-pastille{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--craie);color:var(--ardoise);font-size:11px;font-weight:var(--fort);display:grid;place-items:center;font-style:normal}
 .tl-mot{container-type:size;width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:var(--fort);line-height:1.05;padding:6%;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 /* Une carte sans image : son titre en gros au milieu (règle du PO pour tout le site). --t vient de la longueur du titre. */

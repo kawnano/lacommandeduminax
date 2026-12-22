@@ -229,6 +229,41 @@ test("modèle Jungle : les 9 membres d'office, on en retire, on en remet ; puis 
   await expect(page.getByRole("button", { name: "Modifier les cartes" })).toHaveCount(0);
 });
 
+test("quelqu'un d'autre : une figurine, un nom, à la création puis en cours de route", async ({ page }) => {
+  await page.goto("/tierlist/creer");
+  const cartes = page.getByRole("list", { name: /cartes$/ });
+  const nom = page.getByRole("textbox", { name: "Son nom" });
+  const ajouter = page.getByRole("button", { name: "Ajouter", exact: true });
+  await expect(ajouter).toBeDisabled();
+  // Deux personnes sur la même figurine : leurs noms les distinguent.
+  await page.getByRole("radio", { name: "Neutre" }).click();
+  for (const n of ["Le cousin", "La voisine"]) {
+    await nom.fill(n);
+    await nom.press("Enter");
+    await expect(cartes.getByText(n)).toBeVisible();
+    await expect(nom).toHaveValue("");
+  }
+  await expect(page.getByRole("list", { name: "11 cartes" })).toBeVisible();
+  // Le même nom sur la même figurine ne s'ajoute pas deux fois.
+  await nom.fill("le cousin");
+  await expect(ajouter).toBeDisabled();
+  await page.getByLabel("Titre").fill("Le repas de famille");
+  await page.getByRole("button", { name: "Publier 11 cartes" }).click();
+  await expect(page).toHaveURL(/jouer=1$/);
+
+  // En plein jeu : une troisième personne, avec une autre figurine.
+  await page.getByRole("button", { name: "Modifier les cartes" }).click();
+  await page.getByRole("button", { name: "Quelqu'un d'autre" }).click();
+  await page.locator(".tl-feuille .tl-figurines button").last().click();
+  await nom.fill("La prof");
+  await ajouter.click();
+  await page.getByRole("button", { name: "Enregistrer 12 cartes" }).click();
+  await expect(page.locator(".avance span")).toHaveText("0 / 12");
+  await classer(page, [0, 1, 2, 3, 4, 0, 1, 2, 3, 0, 0, 1]);
+  const ardoise = page.getByRole("region", { name: "Tierlist" });
+  for (const n of ["Le cousin", "La voisine", "La prof"]) await expect(ardoise.locator(".tl-nom", { hasText: n })).toBeVisible();
+});
+
 test("l'accueil : une démo, une action, les règles derrière « ? », la liste à part", async ({ page }) => {
   await page.goto("/tierlist");
   await expect(page.getByRole("heading", { name: "Tierlist", level: 1 })).toBeVisible();

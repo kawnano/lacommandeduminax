@@ -6,7 +6,7 @@ import { modifierTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Choix, cleDeCarte, type Choisie } from "./Choix";
-import { Visuel } from "./Visuel";
+import { NomSousTete, Visuel } from "./Visuel";
 
 type Proprietes = {
   id: string;
@@ -75,6 +75,7 @@ export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, 
               <li key={c.id}>
                 <button type="button" aria-label={`Enlever ${c.titre}`} onClick={() => basculerCarte(c.id)}>
                   <Visuel carte={c} />
+                  <NomSousTete carte={c} />
                   <i className="tl-pastille">
                     <Icone nom="croix" className="ic h-3 w-3" />
                   </i>
@@ -85,6 +86,7 @@ export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, 
             <li key={a.cle}>
               <button type="button" className="nouvelle" aria-label={`Enlever ${a.apercu.titre}`} onClick={() => basculer(a)}>
                 <Visuel carte={a.apercu} />
+                <NomSousTete carte={a.apercu} />
                 <i className="tl-pastille">
                   <Icone nom="croix" className="ic h-3 w-3" />
                 </i>

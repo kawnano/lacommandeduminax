@@ -1,0 +1,1 @@
+ALTER TYPE "public"."genre_carte" ADD VALUE 'personne';

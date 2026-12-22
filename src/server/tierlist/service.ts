@@ -4,7 +4,9 @@ import { and, asc, count, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { z } from "zod";
 import {
   FIGURINES_BANDE,
+  FIGURINES_PERSONNE,
   JEUX_DE_LIGNES,
+  LONGUEUR_NOM,
   LONGUEUR_TITRE,
   MAX_CARTES,
   MIN_CARTES,
@@ -19,7 +21,7 @@ import {
   type TierlistDTO,
 } from "@/lib/tierlist";
 import { figurineActuelle, figurineDuNom, surnomDe } from "@/lib/bande";
-import { lirePerso } from "@/lib/figurines";
+import { FIGURINE_BASE, lirePerso } from "@/lib/figurines";
 import type { Id } from "@/lib/types";
 import { carteTierlist, classementTierlist, compte, oeuvre, tierlist } from "../../../db/schema";
 import { ErreurAcces } from "../acces";
@@ -53,6 +55,7 @@ const schemaCarte = z.discriminatedUnion("genre", [
   z.object({ genre: z.literal("bande"), figurine: z.string().refine((f) => FIGURINES_BANDE.includes(f)) }),
   z.object({ genre: z.literal("oeuvre"), cle: z.string().min(3).max(300).refine(estCleCatalogue) }),
   z.object({ genre: z.literal("mot"), titre: schemaTitre.pipe(z.string().max(40)) }),
+  z.object({ genre: z.literal("personne"), figurine: z.string().refine((f) => FIGURINES_PERSONNE.includes(f)), titre: schemaTitre.pipe(z.string().max(LONGUEUR_NOM)) }),
 ]);
 
 export const schemaTierlist = z.object({
@@ -74,13 +77,14 @@ type LigneCarte = typeof carteTierlist.$inferSelect & { image: string | null; ty
 
 function carteDTO(c: LigneCarte): CarteDTO {
   const figurine = c.genre === "bande" ? figurineActuelle(prenomsBande(), c.figurine) : null;
+  const choisie = c.genre === "personne" ? (FIGURINES_PERSONNE.includes(c.figurine ?? "") ? c.figurine : FIGURINE_BASE) : figurine;
   return {
     id: c.id,
     genre: c.genre,
     // Le surnom d'aujourd'hui, pas le nom enregistré à la création (les anciennes cartes portaient un prénom).
     titre: figurine ? surnomDe(figurine) : c.titre,
     sousTitre: c.sousTitre,
-    figurine,
+    figurine: choisie,
     image: c.genre === "oeuvre" ? imageCarte(c.image) : null,
     teinte: c.ordre % TEINTES_MOTS.length,
   };
@@ -118,9 +122,9 @@ const personne = (p: { id: string; nom: string; figurine: string | null; identif
 
 /** Crée une tierlist (entrée déjà vérifiée par `schemaTierlist`). `auteurId` vide : sans compte. */
 type NouvelleCarte = Omit<typeof carteTierlist.$inferInsert, "tierlistId" | "ordre">;
-/** Ce qui rend deux cartes identiques : la même figurine, la même œuvre, le même mot. */
+/** Ce qui rend deux cartes identiques : le même membre, la même œuvre, le même mot, le même nom sur la même figurine. */
 const signature = (c: { genre: string; figurine?: string | null; oeuvreId?: Id | null; titre: string }) =>
-  c.genre === "bande" ? `bande:${c.figurine}` : c.genre === "oeuvre" ? `oeuvre:${c.oeuvreId}` : `mot:${c.titre.toLowerCase()}`;
+  c.genre === "bande" ? `bande:${c.figurine}` : c.genre === "oeuvre" ? `oeuvre:${c.oeuvreId}` : c.genre === "personne" ? `personne:${c.figurine}:${c.titre.toLowerCase()}` : `mot:${c.titre.toLowerCase()}`;
 
 /** Prépare les cartes envoyées : relit les œuvres dans le catalogue, enlève les doublons. */
 async function preparer(entrees: z.infer<typeof schemaCarte>[]): Promise<NouvelleCarte[]> {
@@ -136,6 +140,7 @@ async function preparer(entrees: z.infer<typeof schemaCarte>[]): Promise<Nouvell
     let carte: NouvelleCarte;
     if (c.genre === "bande") carte = { genre: "bande", titre: surnomDe(c.figurine), figurine: c.figurine };
     else if (c.genre === "mot") carte = { genre: "mot", titre: c.titre };
+    else if (c.genre === "personne") carte = { genre: "personne", titre: c.titre, figurine: c.figurine };
     else {
       const o = parCle.get(c.cle);
       if (!o) throw new ErreurAcces("INVALIDE", "Une œuvre est introuvable. Retire-la et recommence.");
