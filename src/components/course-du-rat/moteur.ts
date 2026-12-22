@@ -1169,7 +1169,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       if (indice.reste <= 0) finIndice();
       return;
     }
-    if (vuTuto) return;
+    if (vuTuto || mene()) return;
     for (const ob of objets) {
       if (!estObstacle(ob) || ob.x !== rat.couloir || ob.z <= 0.5 || ob.z > vit * 1.15) continue;
       const g = GESTE[ob.type];
