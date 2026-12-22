@@ -1,23 +1,21 @@
 /**
- * La toile du grand huit posée dans un élément : elle suit sa taille, avance avec l'heure, s'allège si l'appareil peine, et prévient
+ * La toile d'un décor en plein jour posée dans un élément : elle suit sa taille, avance avec l'heure, s'allège si l'appareil peine, et prévient
  * (`surPanne`) quand il vaut mieux passer au dessin à plat. La toile est créée ici et non par React : une page quittée puis retrouvée
  * repart avec une toile neuve.
  */
-import { creerScene, type SceneFile } from "./scene";
-
-const GARDE = "file:a-plat";
-/** `?file3d` dans l'adresse : la 3D même sans carte graphique (captures et tests). */
-const forcee = () => new URLSearchParams(location.search).has("file3d");
-const tropLent = () => {
+/** `?<jeu>3d` dans l'adresse (`?file3d`) : la 3D même sans carte graphique (captures et tests). */
+const forcee = (jeu: string) => new URLSearchParams(location.search).has(`${jeu}3d`);
+const garde = (jeu: string) => `${jeu}:a-plat`;
+const tropLent = (jeu: string) => {
   try {
-    return sessionStorage.getItem(GARDE) !== null;
+    return sessionStorage.getItem(garde(jeu)) !== null;
   } catch {
     return false;
   }
 };
-const noterTropLent = () => {
+const noterTropLent = (jeu: string) => {
   try {
-    sessionStorage.setItem(GARDE, "1");
+    sessionStorage.setItem(garde(jeu), "1");
   } catch {
     /* navigation privée : on réessaiera la 3D la prochaine fois */
   }
@@ -28,8 +26,11 @@ const FINESSE_MIN = 0.7;
 const LENTE_S = 1 / 34;
 const TRES_LENTE_S = 1 / 14;
 
-export type Toile = {
-  scene: SceneFile;
+/** Ce que la toile demande à la scène d'un jeu. */
+export type SceneToile = { dessiner: () => void; taille: (l: number, h: number, finesse: number) => void; perdue: () => boolean; detruire: () => void };
+
+export type Toile<S extends SceneToile> = {
+  scene: S;
   toile: HTMLCanvasElement;
   taille: () => { l: number; h: number };
   /** Remet la toile à la taille de l'écran (après une photo). */
@@ -38,18 +39,21 @@ export type Toile = {
 };
 
 /**
- * `pas(dt)` est appelé avant chaque image, avec le temps vraiment écoulé en secondes. Rend null si l'appareil ne sait pas faire :
- * rien n'est ajouté à la page.
+ * `jeu` et `classe` : le nom court du jeu et la classe de sa toile. `creer` fait sa scène. `pas(dt)` est appelé avant chaque image, avec
+ * le temps vraiment écoulé en secondes. Rend null si l'appareil ne sait pas faire : rien n'est ajouté à la page.
  */
-export function monterToile(hote: HTMLElement, { pas, surTaille, surPanne, calme }: { pas: (dt: number) => void; surTaille: () => void; surPanne: () => void; calme: boolean }): Toile | null {
-  const forcer = forcee();
-  if (!forcer && tropLent()) return null;
+export function monterToile<S extends SceneToile>(
+  hote: HTMLElement,
+  { jeu, classe, creer, pas, surTaille, surPanne }: { jeu: string; classe: string; creer: (toile: HTMLCanvasElement, forcer: boolean) => S | null; pas: (dt: number) => void; surTaille: () => void; surPanne: () => void },
+): Toile<S> | null {
+  const forcer = forcee(jeu);
+  if (!forcer && tropLent(jeu)) return null;
   const toile = document.createElement("canvas");
-  toile.className = "lf-toile";
+  toile.className = classe;
   toile.setAttribute("aria-hidden", "true");
-  let creee: SceneFile | null = null;
+  let creee: S | null = null;
   try {
-    creee = creerScene(toile, { forcer, calme });
+    creee = creer(toile, forcer);
   } catch {
     creee = null; // La carte graphique a refusé un dessin : le jeu continue à plat.
   }
@@ -103,7 +107,7 @@ export function monterToile(hote: HTMLElement, { pas, surTaille, surPanne, calme
       remettre();
     }
     if (tresLentes > 45 && finesse <= FINESSE_MIN) {
-      noterTropLent();
+      noterTropLent(jeu);
       panne();
     }
   }

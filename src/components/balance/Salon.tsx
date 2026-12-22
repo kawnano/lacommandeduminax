@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as EvenementPointeur } from "react";
 import {
   CHOIX_INDICE,
   CHOIX_POSE,
@@ -30,7 +30,11 @@ import { BoutonReglages } from "@/components/site/Reglages";
 import { Cadran, type TeteCadran } from "./Cadran";
 import { useSonsSalon, useTicFinal } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
+import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
 import { DemoBalance } from "./DemoBalance";
+import { Poste } from "./Poste";
+import { deroule } from "./poste/horloge";
+import { creerLien, type Lien } from "./poste/lien";
 
 type Compte = { nom: string; figurine: string } | null;
 type Reponse = Resultat<{ moi?: string }>;
@@ -54,7 +58,11 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   const [ferme, setFerme] = useState(dejaFerme);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
-  useSonsSalon(vue);
+  const calme = useMouvementsReduits();
+  /** Le poste de police en 3D, tant que l'appareil suit ; sinon la même partie à plat. */
+  const [relief, setRelief] = useState(true);
+  const [lien] = useState(creerLien);
+  useSonsSalon(vue, relief);
   useAmbiance("balance");
 
   // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
@@ -94,11 +102,13 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
-  else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} />;
-  else ecran = <Partie vue={vue} agir={agir} noms={noms} decalage={decalage} />;
+  else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} relief={relief} />;
+  else ecran = <Partie vue={vue} agir={agir} noms={noms} decalage={decalage} lien={relief ? lien : null} calme={calme} />;
+  const auPoste = relief && rejoint && !ferme && vue !== null && vue.phase !== "attente";
 
   return (
-    <div className="bl-plein">
+    <div className="bl-plein bp" data-relief={auPoste ? "" : undefined}>
+      {auPoste && <Poste vue={vue} noms={noms} lien={lien} calme={calme} surPanne={() => setRelief(false)} />}
       {ecran}
       {erreur && (
         <div className="bl-erreur" role="alert">
@@ -218,7 +228,7 @@ function Lobby({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Repon
           {r.tours} {r.tours > 1 ? "tours" : "tour"} · Poser {SECONDES(r.tempsPose)}
         </span>
       </LigneReglages>
-      <FeuilleAide ouverte={feuille === "reglages"} surFermer={() => setFeuille((f) => (f === "reglages" ? null : f))} titre="Réglages" className="bl-feuille-reglages">
+      <FeuilleAide ouverte={feuille === "reglages"} surFermer={() => setFeuille((f) => (f === "reglages" ? null : f))} titre="Réglages" className="bp bl-feuille-reglages">
         <ReglagesBalance vue={vue} agir={agir} hote={hote} onCartes={() => setFeuille("cartes")} />
       </FeuilleAide>
       {feuille === "cartes" && <CartesPerso vue={vue} agir={agir} onFermer={() => setFeuille("reglages")} />}
@@ -271,7 +281,7 @@ function CartesPerso({ vue, agir, onFermer }: { vue: VueSalon; agir: (g: Geste) 
     ref.current?.showModal();
   }, []);
   return (
-    <dialog ref={ref} className="feuille bl-feuille" onClose={onFermer} aria-labelledby="bl-cartes-titre">
+    <dialog ref={ref} className="feuille bp bl-feuille" onClose={onFermer} aria-labelledby="bl-cartes-titre">
       <header>
         <h2 id="bl-cartes-titre">Cartes perso</h2>
         <button type="button" className="bl-rond" onClick={() => ref.current?.close()} aria-label="Fermer">
@@ -341,8 +351,10 @@ function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: num
   );
 }
 
-function Joueurs({ vue }: { vue: VueSalon }) {
+/** `scores` : cachés jusqu'à la fin de la révélation, on montre ceux d'avant la manche. */
+function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
   const m = vue.manche!;
+  const score = (j: JoueurVue) => (scores ? j.score : j.score - (j.points ?? 0));
   return (
     <div className="bl-haut bl-bande">
       <span className="bl-manche">
@@ -356,10 +368,10 @@ function Joueurs({ vue }: { vue: VueSalon }) {
             data-moi={j.id === vue.moi ? "" : undefined}
             data-pose={j.pose ? "" : undefined}
             data-hors={j.enLigne ? undefined : ""}
-            aria-label={`${j.nom} : ${j.score}`}
+            aria-label={`${j.nom} : ${score(j)}`}
           >
             <img src={portraitFigurine(j.figurine, 128)} alt="" />
-            <b>{j.score}</b>
+            <b>{score(j)}</b>
             {j.pose && (
               <i className="bl-pose" aria-hidden="true">
                 <Icone nom="coche" />
@@ -409,17 +421,38 @@ function Bouts({ vue }: { vue: VueSalon }) {
 
 type Historique = { numero: number; gauche: string; droite: string; indice: Indice | null; balance: string; gagnant: string | null };
 
-function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number> }) {
+/**
+ * Vrai quand le résultat de la manche peut s'afficher : à plat, tout de suite ; au poste, quand l'aiguille s'est arrêtée. L'attente est
+ * comptée ici, pas dans la scène : si elle s'arrête en route, la partie continue.
+ */
+function useDevoile(vue: VueSalon, suspense: boolean): boolean {
+  const m = vue.manche!;
+  const revele = vue.phase === "revele";
+  // Arrivé en pleine révélation (page rechargée) : pas de suspense, elle est déjà passée.
+  const [vus, setVus] = useState(() => (revele ? m.numero : 0));
+  const tetes = vue.joueurs.filter((j) => m.devins.includes(j.id) && j.position !== null).length;
+  const attente = deroule(tetes, m.passee).fini;
+  useEffect(() => {
+    if (!revele || !suspense || vus === m.numero) return;
+    const t = setTimeout(() => setVus(m.numero), attente * 1000);
+    return () => clearTimeout(t);
+  }, [revele, suspense, vus, m.numero, attente]);
+  return !suspense || !revele || vus === m.numero;
+}
+
+/** `lien` : la partie se joue au poste, en 3D ; null : à plat. */
+function Partie({ vue, agir, noms, decalage, lien, calme }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; lien: Lien | null; calme: boolean }) {
   const m = vue.manche!;
   const moi = vue.joueurs.find((j) => j.id === vue.moi);
   const hote = !!moi?.hote;
   const balance = vue.joueurs.find((j) => j.id === m.balanceId);
   const jeSuisBalance = m.balanceId === vue.moi;
   const jeDevine = m.devins.includes(vue.moi);
+  const devoile = useDevoile(vue, !!lien && !calme);
   const [historique, setHistorique] = useState<Historique[]>([]);
 
   // Les manches passées, pour la colonne de gauche sur ordinateur (ajoutées pendant le rendu, une fois par manche révélée).
-  if (vue.phase === "revele" && !historique.some((x) => x.numero === m.numero)) {
+  if (vue.phase === "revele" && devoile && !historique.some((x) => x.numero === m.numero)) {
     const meilleur = vue.joueurs.filter((j) => m.devins.includes(j.id) && (j.points ?? 0) > 0).sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0];
     setHistorique((h) =>
       [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: balance?.figurine ?? FIGURINE_BASE, gagnant: meilleur?.figurine ?? null }, ...h].slice(0, 4),
@@ -430,7 +463,7 @@ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste)
 
   return (
     <div className="bl-ecran bl-partie" data-phase={vue.phase}>
-      <Joueurs vue={vue} />
+      <Joueurs vue={vue} scores={devoile} />
       <aside className="bl-manches" aria-label="Manches jouées">
         {historique.map((h) => (
           <div key={h.numero}>
@@ -445,13 +478,13 @@ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste)
           </div>
         ))}
       </aside>
-      {balance && FIGURINES.includes(balance.figurine) && <img className="bl-grande-balance" src={imageBande(`/bande/animateur/${balance.figurine}-l.webp`)} alt="" aria-hidden="true" />}
+      {!lien && balance && FIGURINES.includes(balance.figurine) && <img className="bl-grande-balance" src={imageBande(`/bande/animateur/${balance.figurine}-l.webp`)} alt="" aria-hidden="true" />}
       {vue.phase === "indice" && jeSuisBalance ? (
-        <DonnerIndice vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} />
+        <DonnerIndice vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} relief={!!lien} />
       ) : vue.phase === "poser" && jeDevine ? (
-        <Poser vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} />
+        <Poser vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} lien={lien} />
       ) : (
-        <Regarder vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} />
+        <Regarder vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} relief={!!lien} devoile={devoile} />
       )}
     </div>
   );
@@ -462,8 +495,11 @@ const tetesDe = (vue: VueSalon, sauf?: string): TeteCadran[] =>
     j.position === null || j.id === sauf ? [] : [{ id: j.id, figurine: j.figurine, nom: j.nom, position: j.position, points: j.points, moi: j.id === vue.moi }],
   );
 
+/** La place du cadran, qui se dessine derrière, dans la scène : ce qu'il montre est dit aux lecteurs d'écran. */
+const AuPoste = ({ libelle }: { libelle: string }) => <div className="bp-libre" role="img" aria-label={libelle} />;
+
 /** La balance donne son indice : elle seule voit la cible. */
-function DonnerIndice({ vue, agir, noms, decalage, duree }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number }) {
+function DonnerIndice({ vue, agir, noms, decalage, duree, relief }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; relief: boolean }) {
   const m = vue.manche!;
   const [genre, setGenre] = useState<Indice["genre"]>("mot");
   const [mot, setMot] = useState("");
@@ -479,9 +515,13 @@ function DonnerIndice({ vue, agir, noms, decalage, duree }: { vue: VueSalon; agi
           <Icone nom="cadenas" />
           Toi seul
         </span>
-        <div className="bl-zone">
-          <Cadran cible={m.cible} tetes={[]} aiguille={null} libelle={`La cible est à ${Math.round(m.cible ?? 0)} sur 100`} />
-        </div>
+        {relief ? (
+          <AuPoste libelle={`La cible est à ${Math.round(m.cible ?? 0)} sur 100`} />
+        ) : (
+          <div className="bl-zone">
+            <Cadran cible={m.cible} tetes={[]} aiguille={null} libelle={`La cible est à ${Math.round(m.cible ?? 0)} sur 100`} />
+          </div>
+        )}
         <Bouts vue={vue} />
       </div>
       <form
@@ -581,11 +621,12 @@ export function ChercherOeuvre({ choisie, onChoisir }: { choisie: { titre: strin
 }
 
 /** Les autres posent leur tête. Les têtes des autres restent cachées tant que tout le monde n'a pas posé (réglage par défaut). */
-function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean }) {
+function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean; lien: Lien | null }) {
   const m = vue.manche!;
   const moi = vue.joueurs.find((j) => j.id === vue.moi)!;
   const [pos, setPos] = useState(moi.position ?? 50);
   const pose = moi.pose;
+  const [tourne, setTourne] = useState(false);
   const envoye = useRef({ v: -1, t: 0 });
   const attente = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -601,6 +642,7 @@ function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir
   const bouger = (v: number) => {
     if (pose) return;
     setPos(v);
+    setTourne(true);
     const maintenant = Date.now();
     const envoyer = () => {
       envoye.current = { v, t: Date.now() };
@@ -611,6 +653,16 @@ function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir
     else attente.current = setTimeout(envoyer, 120);
   };
 
+  // Au poste, la scène lit ma place à chaque image, et dit quelle valeur montre le doigt.
+  useEffect(() => {
+    lien?.placer(pos);
+    return () => lien?.placer(null);
+  }, [lien, pos]);
+  const viser = (e: EvenementPointeur) => {
+    const v = lien?.valeur(e.clientX, e.clientY) ?? null;
+    if (v !== null) bouger(v);
+  };
+
   const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, position: pos, moi: true, pose }], [vue, moi, pos, pose]);
   const restants = m.devins.filter((d) => !vue.joueurs.find((j) => j.id === d)?.pose).length;
 
@@ -618,9 +670,23 @@ function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir
     <>
       <div className="bl-milieu">
         <Bulle indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
-        <div className="bl-zone">
-          <Cadran cible={null} tetes={tetes} aiguille={pos} onBouger={pose ? undefined : bouger} libelle="Le cadran : fais glisser ta tête" />
-        </div>
+        {lien ? (
+          <div
+            className="bp-libre"
+            data-glisse={pose ? undefined : ""}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              viser(e);
+            }}
+            onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && viser(e)}
+          >
+            {m.numero === 1 && !tourne && !pose && <span className="bp-geste">Tourne l&apos;aiguille</span>}
+          </div>
+        ) : (
+          <div className="bl-zone">
+            <Cadran cible={null} tetes={tetes} aiguille={pos} onBouger={pose ? undefined : bouger} libelle="Le cadran : fais glisser ta tête" />
+          </div>
+        )}
         <Bouts vue={vue} />
         <label className="bl-glissiere">
           <span className="cache">Ta tête sur le cadran</span>
@@ -655,7 +721,7 @@ function Passer({ agir }: { agir: (g: Geste) => Promise<Reponse> }) {
 }
 
 /** Ce que voient ceux qui ne jouent pas ce moment : la balance pendant qu'on pose, tout le monde pendant l'indice, et la révélation. */
-function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean }) {
+function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean; relief: boolean; devoile: boolean }) {
   const m = vue.manche!;
   const balance = vue.joueurs.find((j) => j.id === m.balanceId);
   const revele = vue.phase === "revele";
@@ -664,20 +730,28 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
   const ptsBalance = balance?.points ?? null;
   const mille = revele ? vue.joueurs.filter((j) => m.devins.includes(j.id) && j.points === 4) : [];
   const [suite, setSuite] = useState(false);
+  const libelle = revele && devoile && m.cible !== null ? `La cible était à ${Math.round(m.cible)} sur 100` : "Le cadran";
   return (
     <>
       <div className="bl-milieu">
         <Bulle indice={m.indice} balance={balance} noms={noms} />
-        <div className="bl-zone">
-          <Cadran
-            cible={m.cible}
-            tetes={tetes}
-            aiguille={revele ? m.cible : null}
-            libelle={revele && m.cible !== null ? `La cible était à ${Math.round(m.cible)} sur 100` : "Le cadran"}
-          />
-        </div>
+        {relief ? (
+          <AuPoste libelle={libelle} />
+        ) : (
+          <div className="bl-zone">
+            <Cadran cible={m.cible} tetes={tetes} aiguille={revele ? m.cible : null} libelle={libelle} />
+          </div>
+        )}
         <Bouts vue={vue} />
-        {revele && (
+        {relief && revele && devoile && (
+          <div role="status">
+            <p className="bp-annonce">{m.passee ? "Temps écoulé" : mille.length ? "Dans le mille" : vue.joueurs.some((j) => j.points) ? "" : "Tous à côté"}</p>
+            <ul className="cache">
+              {vue.joueurs.map((j) => j.points !== null && <li key={j.id}>{`${j.nom} : +${j.points}`}</li>)}
+            </ul>
+          </div>
+        )}
+        {revele && !relief && (
           <div className="bl-resultat">
             {m.passee ? (
               <span className="bl-tampon">Temps écoulé</span>
@@ -702,7 +776,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
       </div>
       <div className="bl-bas">
         {!revele && <Minuteur finLe={m.finLe} duree={duree} decalage={decalage} />}
-        {revele ? (
+        {revele && !devoile ? null : revele ? (
           hote ? (
             <button
               type="button"
@@ -744,7 +818,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
 
 // --- La fin -----------------------------------------------------------------------------------
 
-function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse> }) {
+function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; relief: boolean }) {
   const classes = [...vue.joueurs].sort((a, b) => b.score - a.score);
   const podium = [classes[1], classes[0], classes[2]].filter(Boolean) as JoueurVue[];
   const reste = classes.slice(3);
@@ -768,33 +842,50 @@ function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse
       }
     >
       <Bilan tampon="Podium" />
-      <ol className="bl-podium" aria-label="Podium">
-        {podium.map((j) => {
-          const rang = classes.indexOf(j) + 1;
-          return (
-            <li key={j.id} data-rang={rang}>
-              {rang === 1 && FIGURINES.includes(j.figurine) ? (
-                <img className="bl-podium-corps" src={imageBande(`/bande/animateur/${j.figurine}-l.webp`)} alt="" />
-              ) : (
-                <img src={portraitFigurine(j.figurine, 256)} alt="" />
-              )}
-              <span>{j.nom}</span>
-              <b>{j.score}</b>
-              <i>{rang}</i>
-            </li>
-          );
-        })}
-      </ol>
-      {reste.length > 0 && (
-        <ol className="bl-suite" start={4}>
-          {reste.map((j) => (
-            <li key={j.id}>
-              <img src={portraitFigurine(j.figurine, 128)} alt="" />
-              <span>{j.nom}</span>
-              <b>{j.score}</b>
-            </li>
-          ))}
-        </ol>
+      {relief ? (
+        <>
+          <div className="bp-libre" />
+          <ol className="bp-scores" aria-label="Podium">
+            {classes.map((j) => (
+              <li key={j.id} data-moi={j.id === vue.moi ? "" : undefined}>
+                <img src={portraitFigurine(j.figurine, 128)} alt="" />
+                <span>{j.nom}</span>
+                <b>{j.score}</b>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <>
+          <ol className="bl-podium" aria-label="Podium">
+            {podium.map((j) => {
+              const rang = classes.indexOf(j) + 1;
+              return (
+                <li key={j.id} data-rang={rang}>
+                  {rang === 1 && FIGURINES.includes(j.figurine) ? (
+                    <img className="bl-podium-corps" src={imageBande(`/bande/animateur/${j.figurine}-l.webp`)} alt="" />
+                  ) : (
+                    <img src={portraitFigurine(j.figurine, 256)} alt="" />
+                  )}
+                  <span>{j.nom}</span>
+                  <b>{j.score}</b>
+                  <i>{rang}</i>
+                </li>
+              );
+            })}
+          </ol>
+          {reste.length > 0 && (
+            <ol className="bl-suite" start={4}>
+              {reste.map((j) => (
+                <li key={j.id}>
+                  <img src={portraitFigurine(j.figurine, 128)} alt="" />
+                  <span>{j.nom}</span>
+                  <b>{j.score}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
     </CadreSalon>
   );

@@ -56,3 +56,41 @@ export function arrondi(g: CanvasRenderingContext2D, x: number, y: number, l: nu
   g.fillStyle = couleur;
   g.fill();
 }
+
+/** Ce qu'on écrit sur une planche : un texte, avec une image devant si besoin (une affiche, ou le portrait d'un membre, en rond). */
+export type Planche = { texte: string; image?: string | null; rond?: boolean };
+
+/** Une image pour un panneau, ou null. Seulement celles de notre serveur : une image d'ailleurs ne peut pas être copiée dans la scène. */
+export async function chargerImage(chemin: string): Promise<HTMLImageElement | null> {
+  const adresse = new URL(chemin, location.href);
+  if (adresse.origin !== location.origin) return null;
+  const image = new Image();
+  image.src = adresse.href;
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  }
+}
+
+/** Écrit une planche, son image à gauche quand elle est arrivée. */
+export function ecrirePlanche(p: Panneau, q: Planche, image: HTMLImageElement | null, { marge = 10, ...style }: Pick<Boite, "police" | "max" | "min" | "couleur" | "interligne"> & { marge?: number }) {
+  const { g, l, h } = p;
+  g.clearRect(0, 0, l, h);
+  let x = marge + 14;
+  if (image) {
+    const cote = h - marge * 2;
+    const large = q.rond ? cote : Math.min(cote, (cote * image.naturalWidth) / image.naturalHeight);
+    g.save();
+    g.beginPath();
+    if (q.rond) g.arc(marge + cote / 2, h / 2, cote / 2, 0, Math.PI * 2);
+    else g.roundRect(marge, marge, large, cote, 14);
+    g.clip();
+    g.drawImage(image, marge, marge, large, cote);
+    g.restore();
+    x = marge + large + 18;
+  }
+  ecrire(g, q.texte, { x, y: marge, l: l - x - marge - 14, h: h - marge * 2, ...style });
+  p.maj();
+}

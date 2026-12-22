@@ -1,10 +1,11 @@
 /** Le grand huit d'un vrai salon : la scène suit ce que dit le serveur (VueFile), sur son horloge. Les règles restent au serveur. */
 import type { ReponseFile, VueFile } from "@/lib/file";
+import type { Planche } from "@/components/jeux/plein-jour/panneaux";
+import { margesAutour, monterToile } from "@/components/jeux/plein-jour/toile";
 import { portraitFigurine } from "@/lib/figurines";
 import { bruit, type SonFile } from "../bruits";
 import { conduireAppel, type Moment } from "./appel";
-import type { Planche } from "./scene";
-import { margesAutour, monterToile } from "./toile";
+import { toileFile } from "./scene";
 
 const COCHE = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 /** En retard de plus que ça (onglet caché, arrivée en pleine descente), on ne déroule que la fin. */
@@ -46,7 +47,7 @@ export function creerPartie(
   let libre = "";
   let images = 0;
 
-  const t = monterToile(hote, { pas, surTaille: () => cadrer(true), surPanne, calme });
+  const t = monterToile(hote, { ...toileFile(calme), pas, surTaille: () => cadrer(true), surPanne });
   if (!t) return null;
   const { scene, taille, remettre } = t;
   const { S } = scene;

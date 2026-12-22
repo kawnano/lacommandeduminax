@@ -1,6 +1,6 @@
 /* La file (docs/design/la-file/README.md et univers.md) : jeu coopératif en temps réel, au grand huit. Chargé par src/app/(site)/jouer/layout.tsx,
    avec balance.css dont il reprend le cadre (bl-plein, bl-haut, bl-bas, segments). Plein écran, jamais de défilement pour jouer.
-   Le parc en 3D est derrière (.lf-parc) et l'interface se range autour du train ([data-relief]) ; sans 3D, la même partie se joue à plat. */
+   Le parc en 3D est derrière (.lf-decor) et l'interface se range autour du train ([data-relief]) ; sans 3D, la même partie se joue à plat. */
 
 /* Le parc au coucher du soleil : la nuit pour les lettres, le papier des tickets, le rouge pour agir. Mêmes couleurs en clair et en sombre. */
 .lf:is(.bl-plein,.j-accueil,.feuille){
@@ -19,7 +19,7 @@
 .lf .j-salon{isolation:isolate}
 
 /* La toile du parc, derrière l'interface */
-.lf-parc{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lf-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .lf-toile{display:block;width:100%;height:100%;animation:lf-parait .4s both}
 .lf>:is(.lf-partie,.bl-centre,.bl-erreur){position:relative;z-index:1}
 .lf[data-relief] .j-salon{background:none;z-index:1}
@@ -267,7 +267,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-demo{position:absolute;inset:0;pointer-events:none}
 .lf-accueil .j-accueil-demo:has(>.lf-demo){position:static;display:grid}
 .lf-accueil .lf-demo{position:static;margin-bottom:3.25rem}
-.lf-accueil .lf-parc{z-index:-2}
+.lf-accueil .lf-decor{z-index:-2}
 .lf-accueil:has(.lf-toile) :is(.j-voir-fiche,.bouton.texte){background:var(--papier-lf);color:var(--nuit)}
 .lf-accueil{isolation:isolate}
 .lf-accueil .j-accueil-titre{color:var(--papier-lf);font-size:clamp(3.2rem,16vw,5.5rem);line-height:.88;text-shadow:0 3px 0 var(--nuit),0 0 1px var(--nuit),0 14px 28px rgb(70 20 50 / .45)}
@@ -290,7 +290,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
   .lf .j-salon-demo{position:static}
   .lf .j-salon-demo .j-salon-etiquette{display:none}
   .lf .j-salon-demo .lf-demo{position:static;width:100%;height:calc(100% - 2.5rem);margin:0;grid-row:1/-1}
-  .lf .j-salon-demo .lf-parc{z-index:-1}
+  .lf .j-salon-demo .lf-decor{z-index:-1}
   .lf .j-salon-avec-demo .j-salon-col{background:color-mix(in srgb,var(--fond) 94%,transparent);box-shadow:0 24px 50px -24px rgb(70 20 50 / .8)}
   .lf-legende{left:calc(50% + 13rem);bottom:1.5rem}
   .lf-demo{margin-bottom:2.5rem}

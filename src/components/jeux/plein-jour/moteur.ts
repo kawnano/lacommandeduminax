@@ -1,7 +1,7 @@
 /**
  * Le moteur des décors en plein jour, en WebGL direct (aucune bibliothèque) : un soleil et ses ombres portées, un ciel, de la brume au
  * loin, les volumes de ../ville3d/briques.ts, des panneaux écrits (enseignes, étiquettes) et les figurines du site, avec une caméra qui
- * se cale dans la place laissée libre par l'interface. Premier jeu : La file. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
+ * se cale dans la place laissée libre par l'interface. Jeux : La file, La balance. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import { logiciel } from "../carte-graphique";
 import { Maille, type P3 } from "../ville3d/briques";
@@ -30,8 +30,8 @@ precision mediump float;void main(){}`;
 const VS_P = `#version 300 es
 uniform mat4 VP,M;out vec2 u;out vec3 W,N;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);u=vec2(q.x,1.-q.y);vec4 w=M*vec4(q-.5,0,1);W=w.xyz;N=normalize(mat3(M)*vec3(0,0,1));gl_Position=VP*w;}`;
 const FS_P = `#version 300 es
-precision highp float;precision highp sampler2DShadow;in vec2 u;in vec3 W,N;out vec4 s;uniform sampler2D image;uniform float opacite;${LUMIERE}
-void main(){vec4 t=texture(image,u);if(t.a*opacite<.02)discard;vec3 a=pow(t.rgb/max(t.a,.001),vec3(2.2));vec3 c=eclairer(a,N,W,.12,1.);s=vec4(fin(loin(c,W)),t.a*opacite);}`;
+precision highp float;precision highp sampler2DShadow;in vec2 u;in vec3 W,N;out vec4 s;uniform sampler2D image;uniform float opacite,lueur;${LUMIERE}
+void main(){vec4 t=texture(image,u);if(t.a*opacite<.02)discard;vec3 a=pow(t.rgb/max(t.a,.001),vec3(2.2));vec3 c=mix(eclairer(a,N,W,.12,1.),a*1.35,lueur);s=vec4(fin(loin(c,W)),t.a*opacite);}`;
 // Confettis, boulons, débris : la même petite pièce, posée beaucoup de fois.
 const VS_M = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec4 n;layout(location=2)in vec4 c;layout(location=3)in vec4 e;layout(location=4)in vec4 i0;layout(location=5)in vec2 i1;layout(location=6)in vec3 i2;
@@ -50,8 +50,11 @@ void main(){vec3 d=normalize(X*(u.x*opt.x-opt.z)+Y*(u.y*opt.y-opt.w)-Z);float y=
 
 export type Envoi = { vao: WebGLVertexArrayObject; nb: number };
 export type Objet = { maille: Envoi; M?: Matrice; sansOmbre?: boolean };
-/** Un panneau posé : un rectangle de 1 sur 1 mis à sa taille et à sa place par `M`, sa face vers +z. */
-export type PanneauPose = { p: Panneau; M: Matrice; opacite?: number };
+/**
+ * Un panneau posé : un rectangle de 1 sur 1 mis à sa taille et à sa place par `M`, sa face vers +z. `lueur` : de 0 (éclairé comme le
+ * reste, à l'ombre s'il y est) à 1 (sa propre lumière : un écran, un rayon, un visage qu'on doit toujours lire).
+ */
+export type PanneauPose = { p: Panneau; M: Matrice; opacite?: number; lueur?: number };
 /** Une petite pièce qui vole (confetti, boulon) : place, taille, deux rotations, couleur. */
 export type Piece = { x: number; y: number; z: number; e: number; a: number; b: number; c: P3 };
 /**
@@ -77,7 +80,7 @@ export type Scene = {
   objets: Objet[];
   figurines: PoseFigurine[];
   panneaux: PanneauPose[];
-  pieces: Piece[];
+  pieces: readonly Piece[];
   /** Où tombent les ombres : autour de quel point, sur quel rayon. */
   ombre: { centre: P3; rayon: number };
   t: number;
@@ -331,6 +334,7 @@ export function creerPleinJour(toile: HTMLCanvasElement, { forcer = false }: { f
         gl.bindTexture(gl.TEXTURE_2D, q.p.texture);
         gl.uniformMatrix4fv(P.panneau.u.M, false, q.M);
         gl.uniform1f(P.panneau.u.opacite, q.opacite ?? 1);
+        gl.uniform1f(P.panneau.u.lueur, q.lueur ?? 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       gl.activeTexture(gl.TEXTURE0);

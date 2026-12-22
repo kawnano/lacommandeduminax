@@ -1,9 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
-import { useEffect, useRef, useState } from "react";
 import { CadreDemo } from "@/components/jeux/accueil";
-import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
+import { DemoScene } from "@/components/jeux/plein-jour/DemoScene";
 import { portraitFigurine } from "@/lib/figurines";
 import type { LegendeFile } from "./grandhuit/demo";
 
@@ -14,52 +13,11 @@ const LEGENDES: Record<LegendeFile, string> = {
   ejecter: "Mal placé : éjecté",
 };
 
+const charger = () => import("./grandhuit/demo").then((m) => m.creerDemoFile);
+
 /** La démo de La file : une manche du grand huit se joue toute seule, derrière tout l'écran. Sans 3D, la même manche à plat. */
 export function DemoFile() {
-  const place = useRef<HTMLDivElement>(null);
-  const fond = useRef<HTMLDivElement>(null);
-  const [aPlat, setAPlat] = useState(false);
-  const [legende, setLegende] = useState<LegendeFile | null>(null);
-  const calme = useMouvementsReduits();
-
-  useEffect(() => {
-    const libre = place.current;
-    const hote = fond.current;
-    if (!libre || !hote || aPlat) return;
-    let demo: { arreter: () => void } | null = null;
-    let parti = false;
-    let lancee = false;
-    // Dans le salon, au téléphone, la démo n'est pas affichée : rien à télécharger ni à dessiner.
-    const regard = new ResizeObserver(() => {
-      if (lancee || libre.clientWidth < 40) return;
-      lancee = true;
-      import("./grandhuit/demo")
-        .then(({ creerDemoFile }) => {
-          if (parti) return;
-          demo = creerDemoFile(hote, { libre, calme, surLegende: setLegende, surPanne: () => setAPlat(true) });
-          if (!demo) setAPlat(true);
-        })
-        .catch(() => !parti && setAPlat(true));
-    });
-    regard.observe(libre);
-    return () => {
-      parti = true;
-      regard.disconnect();
-      demo?.arreter();
-    };
-  }, [calme, aPlat]);
-
-  if (aPlat) return <DemoAPlat />;
-  return (
-    <div ref={place} className="lf-demo" aria-hidden="true">
-      <div ref={fond} className="lf-parc" />
-      {legende && !calme && (
-        <p key={legende} className="lf-legende">
-          {LEGENDES[legende]}
-        </p>
-      )}
-    </div>
-  );
+  return <DemoScene prefixe="lf" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
 }
 
 /* Une manche en trois temps (10 s) : un ticket secret chacun, une réponse qui colle, on se range. Le Parrain s'est trompé : Nul. */

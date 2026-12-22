@@ -3,14 +3,13 @@
  * montre où tombe un ticket, la descente et la boucle. Cette scène sait dessiner et bouger ; ce qui se passe et quand est décidé par
  * partie.ts (un vrai salon) ou demo.ts (la démo de l'accueil).
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
-import type { ModeleFigurine, PoseFigurine } from "@/components/jeux/plein-jour/figurines";
+import type { PoseFigurine } from "@/components/jeux/plein-jour/figurines";
 import { appliquer, croix, echelle, melanger, mul, norme, plus, scalaire, suite, tourY, tourZ, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
-import { creerPleinJour, type Ambiance, type Envoi, type Objet, type PanneauPose, type Piece, type Vue } from "@/components/jeux/plein-jour/moteur";
-import { arrondi, ecrire, type Panneau } from "@/components/jeux/plein-jour/panneaux";
+import { creerPleinJour, type Ambiance, type Envoi, type Objet, type PanneauPose, type Vue } from "@/components/jeux/plein-jour/moteur";
+import { arrondi, chargerImage, ecrire, ecrirePlanche, type Panneau, type Planche } from "@/components/jeux/plein-jour/panneaux";
+import { aleatoire, creerPieces } from "@/components/jeux/plein-jour/pieces";
+import { creerTroupe } from "@/components/jeux/plein-jour/troupe";
 import type { P3 } from "@/components/jeux/ville3d/briques";
-import { estAnimable, PROPORTIONS, PROPORTIONS_BASE } from "@/lib/figurines-animees";
-import { FIGURINE_BASE } from "@/lib/figurines";
 import * as V from "./modeles";
 import { BOUCLE, PAS_WAGON, S_BOUCLE, S_DEPART, surLaVoie } from "./voie";
 
@@ -57,8 +56,6 @@ const CONFETTIS: P3[] = [
 ];
 
 export type Passager = { id: string; figurine: string; hors?: boolean };
-/** Ce qu'on écrit sur une planche : un texte, avec une image devant si besoin (une affiche, ou le portrait d'un membre). */
-export type Planche = { texte: string; image?: string | null; rond?: boolean };
 type Vol = { p: P3; v: P3; r: number; t: number };
 type Place = {
   id: string;
@@ -76,20 +73,15 @@ type Place = {
   phase: number;
   ecrase: number;
 };
-type Debris = Piece & { vx: number; vy: number; vz: number; va: number; vb: number; vie: number };
 
 const doux = (a: number, b: number, dt: number, vite: number) => a + (b - a) * (1 - Math.exp(-dt * vite));
-const aleatoire = (large: number) => (Math.random() - 0.5) * large;
-/** La figurine à dessiner : celles de l'atelier n'ont pas de modèle animé, la figurine de base prend leur place. */
-const modele3d = (figurine: string) => (estAnimable(figurine) ? figurine : FIGURINE_BASE);
-const proportions = (figurine: string) => (estAnimable(figurine) ? PROPORTIONS[figurine] : PROPORTIONS_BASE);
-/** Tête agrandie comprise, tout le monde a la même taille dans son wagon. */
-const taille = (figurine: string, m: ModeleFigurine) => {
-  const r = proportions(figurine);
-  return 2.28 / ((r.cou - m.bas) * r.corps + (Math.min(m.haut, 1.05) - r.cou) * r.tete);
-};
+/** La hauteur de tout le monde dans son wagon. */
+const HAUTEUR = 2.28;
 
 export type SceneFile = NonNullable<ReturnType<typeof creerScene>>;
+
+/** Ce que la toile commune demande pour monter le grand huit. */
+export const toileFile = (calme: boolean) => ({ jeu: "file", classe: "lf-toile", creer: (toile: HTMLCanvasElement, forcer: boolean) => creerScene(toile, { forcer, calme }) });
 
 /** La scène sur cette toile ; null si l'appareil ne sait pas faire (le jeu passe alors à son dessin à plat). */
 export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = false }: { forcer?: boolean; calme?: boolean } = {}) {
@@ -122,8 +114,9 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   const tampon = panneau(1.8, 1);
   const tickets = new Map<string, Panneau>();
   const reponses = new Map<string, { long: boolean; p: Panneau; ecrit: string }>();
-  const modeles = new Map<string, ModeleFigurine | null>();
   const arret = new AbortController();
+  const { charger, poser: poseFigurine } = creerTroupe(r, HAUTEUR, arret.signal);
+  const debris = creerPieces(CONFETTIS);
 
   /** Ce que la partie ou la démo règle ; le reste de l'état est à la scène. */
   const S = {
@@ -143,7 +136,6 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   };
   let ordre: string[] = [];
   let gens = new Map<string, Place>();
-  let debris: Debris[] = [];
   let palet = 0;
   let paletV = 0;
   let avance = 0;
@@ -222,48 +214,15 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const p = deja && deja.long === long ? deja.p : panneau(long ? L_REPONSE.long : L_REPONSE.court, H_REPONSE);
     reponses.set(id, { long, p, ecrit: cle });
     let image: HTMLImageElement | null = null;
-    const f = () => {
-      const { g, l, h } = p;
-      g.clearRect(0, 0, l, h);
-      let x = 24;
-      if (image) {
-        const cote = h - 20;
-        const large = q.rond ? cote : Math.min(cote, (cote * image.naturalWidth) / image.naturalHeight);
-        g.save();
-        g.beginPath();
-        if (q.rond) g.arc(10 + cote / 2, h / 2, cote / 2, 0, Math.PI * 2);
-        else g.roundRect(10, 10, large, cote, 14);
-        g.clip();
-        g.drawImage(image, 10, 10, large, cote);
-        g.restore();
-        x = large + 28;
-      }
-      ecrire(g, q.texte, { x, y: 10, l: l - x - 24, h: h - 20, police: TEXTE, max: long ? 124 : 116, min: 40, couleur: "#3a2440", interligne: 1 });
-      p.maj();
-    };
+    const f = () => ecrirePlanche(p, q, image, { police: TEXTE, max: long ? 124 : 116, min: 40, couleur: "#3a2440", interligne: 1 });
     reecrire.set(`reponse:${id}`, f);
     f();
     if (!q.image) return;
-    const adresse = new URL(q.image, location.href);
-    // Une image d'ailleurs ne peut pas être copiée dans la scène ; toutes les nôtres passent par notre serveur.
-    if (adresse.origin !== location.origin) return;
-    const i = new Image();
-    i.onload = () => {
-      if (arret.signal.aborted || reponses.get(id)?.ecrit !== cle) return;
+    void chargerImage(q.image).then((i) => {
+      if (!i || arret.signal.aborted || reponses.get(id)?.ecrit !== cle) return;
       image = i;
       f();
-    };
-    i.src = adresse.href;
-  }
-
-  function charger(figurine: string) {
-    const id = modele3d(figurine);
-    if (modeles.has(id)) return;
-    modeles.set(id, null);
-    r.charger(adresseCorps(id), arret.signal).then(
-      (m) => modeles.set(id, m),
-      () => {}, // Son wagon reste vide : la partie continue.
-    );
+    });
   }
 
   /** Un nouveau train, à l'arrêt. */
@@ -277,7 +236,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     vitesse = 0;
     colle = 0;
     S.roule = false;
-    debris = [];
+    debris.vider();
   }
   /** Le nouvel ordre : ceux qui changent de wagon sautent de l'un à l'autre. Dit si quelqu'un a bougé. */
   function ranger(file: readonly string[]) {
@@ -309,33 +268,14 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
 
   function confettis(x: number, y: number, z: number, n: number) {
     if (calme) return;
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28;
-      const f = 2 + Math.random() * 6;
-      debris.push({
-        x,
-        y,
-        z,
-        vx: Math.cos(a) * f * 0.8,
-        vy: 3 + Math.random() * 7,
-        vz: Math.sin(a) * f * 0.5,
-        a: Math.random() * 6,
-        b: Math.random() * 6,
-        va: aleatoire(12),
-        vb: aleatoire(12),
-        e: 0.13 + Math.random() * 0.1,
-        c: CONFETTIS[i % CONFETTIS.length],
-        vie: 2.4 + Math.random() * 1.6,
-      });
-    }
-    debris = debris.slice(-400);
+    debris.confettis(x, y, z, n);
   }
   /** Des boulons qui sautent de la voie, sous le wagon de tête. */
   function boulons(n: number) {
     if (calme) return;
     const q = surLaVoie(surVoie(0) + 1.4).p;
     for (let i = 0; i < n; i++)
-      debris.push({ x: q[0] + aleatoire(1), y: q[1], z: q[2] + 0.4, vx: aleatoire(5), vy: 6 + Math.random() * 4, vz: 2, a: 0, b: 0, va: 9, vb: 14, e: 0.42, c: [0.45, 0.48, 0.55], vie: 2 });
+      debris.lancer({ x: q[0] + aleatoire(1), y: q[1], z: q[2] + 0.4, vx: aleatoire(5), vy: 6 + Math.random() * 4, vz: 2, a: 0, b: 0, va: 9, vb: 14, e: 0.42, c: [0.45, 0.48, 0.55], vie: 2 });
   }
   /** Éjecté du train. */
   function ejecter(id: string) {
@@ -394,24 +334,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       q.p = plus(q.p, q.v, dt);
       q.r = porte ? doux(q.r % (Math.PI * 2), Math.sin(S.t * 2 + g.phase) * 0.18, dt, 5) : q.r + 7 * dt;
     }
-    for (const c of debris) {
-      c.vy -= 9 * dt;
-      c.vx *= 1 - dt * 1.2;
-      c.vz *= 1 - dt * 1.2;
-      c.vy *= 1 - dt * 0.9;
-      c.x += c.vx * dt;
-      c.y += c.vy * dt;
-      c.z += c.vz * dt;
-      c.a += c.va * dt;
-      c.b += c.vb * dt;
-      c.vie -= dt;
-    }
-    if (debris.length) debris = debris.filter((c) => c.vie > 0);
-  }
-
-  function poseFigurine(figurine: string, o: Partial<PoseFigurine>): PoseFigurine[] {
-    const m = modeles.get(modele3d(figurine));
-    return m ? [{ modele: m, proportions: proportions(figurine), x: 0, y: 0, z: 0, ...o, taille: taille(figurine, m) * (o.taille ?? 1) }] : [];
+    debris.avancer(dt);
   }
 
   function dessinerForce(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
@@ -523,7 +446,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     }
     // Le train entier dans la carte des ombres, sans la gaspiller sur un petit train.
     const rayon = S.mode === "force" ? 8 : S.roule ? 17 : Math.max(11, ordre.length * 1.25 + 4);
-    r.rendre({ vue, ambiance: SOIR, objets: o, figurines: f, panneaux: p, pieces: debris, ombre: { centre: vue.cible, rayon }, t: S.t * vent });
+    r.rendre({ vue, ambiance: SOIR, objets: o, figurines: f, panneaux: p, pieces: debris.toutes(), ombre: { centre: vue.cible, rayon }, t: S.t * vent });
   }
 
   /** Le cadre qui montre tout le train et ses deux bouts. */

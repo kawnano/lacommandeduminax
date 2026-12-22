@@ -1,0 +1,128 @@
+/* La balance au poste de police (docs/design/la-balance/README.md). Chargé par src/app/(site)/jouer/layout.tsx, après balance.css dont il
+   garde le cadre (bl-plein, bl-haut, bl-bas). Le poste en 3D est derrière (.bp-decor) et l'interface se range autour du cadran
+   ([data-relief]) ; sans 3D, la même partie se joue à plat, aux mêmes couleurs. */
+
+/* Le poste : l'encre bleu nuit, le papier, le rouge de l'aiguille pour agir. Mêmes couleurs en clair et en sombre. */
+.bp:is(.bl-plein,.j-accueil,.feuille){
+  color-scheme:light;
+  --nuit-bp:#1d2b3f;--papier-bp:#fdf6e3;--mur:linear-gradient(180deg,#d3e4d5 0,#c3dacb 64%,#8fb9a9 100%);
+  --fond:#d6e6d8;--surface:#fffaf0;--creux:#dfe3d4;
+  --texte:var(--nuit-bp);--texte-doux:#40545a;--trait:#7f9793;
+  --action:#d3281f;--action-presse:#a81c15;--bord-action:#8c140d;--sur-action:#fff;--ombre-action:0 14px 24px -14px rgb(120 20 10 / .9);
+  --carte:#fdf6e3;--carte-survol:#fff;--carte-filet:#fff;--bord-carte:#c9c3b3;--ombre-carte:0 12px 22px -12px rgb(20 40 60 / .7);
+  --or-ici:#f1c04a;--or-texte:var(--nuit-bp);--or-bord:#b07f12;--or-trait:#b07f12;
+  --jaune:#ffd75a;--jaune-creux:#ffab3d;--jaune-trait:#1a8148;--jaune-texte:var(--nuit-bp);
+  --succes:#17713f;--alerte:#b3231a;--voile:rgb(20 40 38 / .6);--ombre-douce:rgb(20 50 45 / .4)
+}
+.bp:is(.bl-plein,.j-accueil),.bp .j-salon{background:var(--mur)}
+.bp .j-salon{isolation:isolate}
+:root .bp .bl-cadran{--z2:var(--jaune);--z3:var(--jaune-creux);--z4:var(--jaune-trait)}
+:root .bp .bl-d-cadran{--z2:var(--jaune);--z3:var(--jaune-creux);--z4:var(--jaune-trait)}
+:root .bp .bl-face{fill:var(--papier-bp);stroke:#27406b}
+:root .bp :is(.bl-tete-cadran,.bl-d-pts) b[data-n="4"],:root .bp .bl-d-pts[data-n="4"]{color:#fff}
+.bp :is(.bl-aiguille,.bl-d-aiguille){stroke:#d3281f}
+.bp .bl-traits{stroke:#27406b}
+.bp .bl-pied{fill:#27406b}
+
+/* La toile du poste, derrière l'interface */
+.bp-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bp-toile{display:block;width:100%;height:100%;animation:bp-parait .4s both}
+.bp>:is(.bl-partie,.bl-centre,.bl-erreur){position:relative;z-index:1}
+.bp>.bl-erreur{position:fixed;z-index:41}
+.bp[data-relief] .j-salon{background:none;z-index:1}
+/* Les points de la manche, accrochés aux têtes */
+.bp-points b{position:absolute;left:0;top:0;padding:0 .5em .05em;border-radius:.65em;background:#ffd75a;color:var(--nuit-bp);font:400 1.1875rem/1.3 Bungee,var(--police);white-space:nowrap;box-shadow:0 8px 14px -8px rgb(20 50 45 / .8);will-change:transform}
+.bp-points b[data-n="0"]{background:#c5cfca}
+.bp-points b[data-n="3"]{background:#ffab3d}
+.bp-points b[data-n="4"]{background:#17713f;color:#fff}
+.bp-points b[data-balance]{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
+.bp-points b span{display:block;animation:bp-saute .35s cubic-bezier(.2,1.8,.4,1) both}
+
+/* ---------- La partie au poste ---------- */
+.bp-libre{flex:1;position:relative;min-height:0;touch-action:none}
+.bp-libre[data-glisse]{cursor:grab}
+.bp-libre[data-glisse]:active{cursor:grabbing}
+.bp-geste{position:absolute;left:50%;bottom:6px;translate:-50% 0;padding:9px 16px;border-radius:12px;background:var(--nuit-bp);color:var(--papier-bp);font-weight:var(--fort);white-space:nowrap;pointer-events:none;animation:bp-parait .3s both}
+/* L'indice est sur la pancarte et les deux bouts sur le détecteur ; leurs textes restent là pour les lecteurs d'écran, la glissière pour le clavier. */
+.bp[data-relief] .bl-partie :is(.bl-bulle-ligne,.bl-bouts,.bl-glissiere){position:absolute;width:1px;min-height:0;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bp[data-relief] .bl-milieu:has(.bl-glissiere input:focus-visible) .bp-libre{outline:3px solid var(--nuit-bp);outline-offset:-4px;border-radius:20px}
+.bp[data-relief] .bl-milieu{position:relative}
+.bp[data-relief] .bl-secret{position:absolute;top:0;left:50%;translate:-50% 0;z-index:1}
+.bp[data-relief] .bl-bande li img{background:#cfe3cf;box-shadow:0 0 0 2px var(--papier-bp)}
+.bp[data-relief] .bl-bande li[data-balance] img{box-shadow:0 0 0 4px #f1c04a}
+.bp[data-relief] .bl-bande li b{position:relative;margin-top:-7px;padding:0 7px;border-radius:8px;background:var(--papier-bp)}
+.bp[data-relief] .bl-bande li[data-moi] b{background:var(--nuit-bp);color:var(--papier-bp)}
+.bp[data-relief] .bl-pose{background:#17713f;color:#fff}
+.bp[data-relief] .bl-minuteur span{background:var(--papier-bp)}
+.bp[data-relief] :is(.bl-statut,.j-statut){background:var(--papier-bp);color:var(--texte);border-radius:var(--r-relief)}
+.bp-annonce{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:400 clamp(2.2rem,10vw,4.25rem)/.95 Bungee,var(--police);color:var(--papier-bp);text-shadow:0 3px 0 var(--nuit-bp),0 0 1px var(--nuit-bp),0 12px 26px rgb(20 50 45 / .6);pointer-events:none;animation:bl-tampon .35s var(--courbe) both}
+/* Donner l'indice : sur une plaque de papier */
+.bp[data-relief] .bl-indice{padding:var(--e3);border-radius:22px;background:var(--papier-bp);box-shadow:0 18px 34px -18px rgb(20 50 45 / .8)}
+.bp[data-relief] .bl-indice .bl-segments{background:var(--creux);box-shadow:none}
+.bp[data-relief] .bl-indice .saisie{background:#fff}
+
+/* La fin : le podium devant la toise, tout le monde dessous */
+.bp-scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:6px;flex:none;max-height:45%;overflow-y:auto;padding:10px;border-radius:20px;background:var(--papier-bp);box-shadow:0 18px 34px -18px rgb(20 50 45 / .8)}
+.bp-scores li{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 10px 4px 4px;border-radius:13px;background:#ece8d9;font-weight:var(--fort)}
+.bp-scores li[data-moi]{background:var(--nuit-bp);color:var(--papier-bp)}
+.bp-scores img{flex:none;width:2.125rem;height:2.125rem;border-radius:50%;background:#cfe3cf}
+.bp-scores span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-petit)}
+.bp[data-relief] .bl-fin-salon .j-salon-milieu{justify-content:flex-start;gap:var(--e2)}
+.bp[data-relief] .bl-fin-salon .j-tampon{padding:0;border:0;background:none;color:var(--papier-bp);font-size:clamp(2.6rem,12vw,5rem);line-height:.95;rotate:none;text-shadow:0 3px 0 var(--nuit-bp),0 0 1px var(--nuit-bp),0 12px 26px rgb(20 50 45 / .5)}
+.bp[data-relief] .bl-fin-salon .j-salon-jeu{padding:6px 10px 4px;border-radius:10px;background:var(--papier-bp);color:var(--nuit-bp)}
+
+/* ---------- L'accueil et le salon : la démo joue derrière tout l'écran ; .bp-demo est la place où le détecteur se cale ---------- */
+.bp-demo{position:absolute;inset:0;pointer-events:none}
+.bl-accueil .j-accueil-demo:has(>.bp-demo){position:static;display:grid}
+.bl-accueil .bp-demo{position:static;margin-bottom:3.25rem}
+.bl-accueil .bp-decor{z-index:-2}
+.bl-accueil{isolation:isolate}
+.bp.bl-accueil .j-accueil-titre{color:var(--papier-bp);font-size:clamp(2.9rem,14.2vw,5.25rem);line-height:.88;text-shadow:0 3px 0 var(--nuit-bp),0 0 2px var(--nuit-bp),0 14px 28px rgb(20 50 45 / .45)}
+.bl-accueil:has(.bp-toile) :is(.j-voir-fiche,.bouton.texte){background:var(--papier-bp);color:var(--nuit-bp)}
+.bp-legende{position:absolute;left:50%;bottom:var(--sous-legende,10.5rem);translate:-50% 0;width:max-content;max-width:calc(100% - 2rem);padding:9px 16px;border-radius:12px;background:var(--nuit-bp);color:var(--papier-bp);font-weight:var(--fort);text-align:center;animation:bp-parait .3s both}
+
+@media (min-width:64rem){
+  /* Tout l'écran est au poste ; les manches jouées sont épinglées à droite, sur le tableau de l'enquête. */
+  .bp[data-relief] .bl-partie{max-width:none;grid-template-columns:minmax(0,1fr);grid-template-areas:"haut" "milieu" "bas"}
+  .bp[data-relief] .bl-bande ol{justify-content:center}
+  .bp[data-relief] .bl-manches{position:absolute;top:4.5rem;right:0;width:13rem;gap:var(--e2);padding:0;max-height:55%}
+  .bp[data-relief] .bl-manches>div{gap:4px;padding:10px 12px;border:0;border-radius:6px;background:var(--papier-bp);box-shadow:0 12px 20px -12px rgb(20 40 38 / .8);rotate:-1.2deg}
+  .bp[data-relief] .bl-manches>div:nth-child(even){rotate:1deg}
+  .bp[data-relief] .bl-manches>div:nth-child(n+3){display:none}
+  .bp[data-relief] .bl-manches .bl-gagnant{position:absolute;right:8px;bottom:8px}
+  .bp[data-relief] .bl-manches>div{position:relative}
+}
+@media (min-width:900px) and (min-height:560px){
+  .bp[data-relief] .bl-fin-salon{justify-content:flex-start}
+  .bp[data-relief] .bl-fin-salon .j-salon-col{max-width:25rem}
+  .bp[data-relief] .bl-fin-salon .j-salon-milieu{justify-content:center}
+  .bp[data-relief] .bl-fin-salon .j-tampon{text-align:left}
+  .bp[data-relief] .bl-fin-salon .bp-libre{position:fixed;inset:24px 40px 24px calc(25rem + 80px)}
+  .bp .j-salon-demo{position:static}
+  .bp .j-salon-demo .j-salon-etiquette{display:none}
+  .bp .j-salon-demo .bp-demo{position:static;width:100%;height:calc(100% - 2.5rem);margin:0;grid-row:1/-1}
+  .bp .j-salon-demo .bp-decor{z-index:-1}
+  .bp .j-salon-avec-demo .j-salon-col{background:color-mix(in srgb,var(--papier-bp) 95%,transparent);box-shadow:0 24px 50px -24px rgb(20 50 45 / .8)}
+  .bp-legende{left:calc(50% + 13rem);bottom:1.5rem}
+  .bp-demo{margin-bottom:2.5rem}
+}
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .bp[data-relief] .bl-partie{max-width:none}
+  .bp[data-relief] .bl-bas>.bouton,.bp[data-relief] .bl-bas>.bl-statut{max-width:26rem;margin-inline:auto}
+  /* L'indice à droite du cadran */
+  .bp[data-relief] .bl-partie:has(>.bl-indice){grid-template-columns:minmax(0,1fr) 23rem;grid-template-areas:"haut haut" "milieu bas";grid-template-rows:auto minmax(0,1fr)}
+  .bp[data-relief] .bl-partie>.bl-indice{align-self:end;padding:10px;gap:var(--e2)}
+  .bp[data-relief] .bl-fin-salon .j-salon-col{max-width:none}
+  .bp[data-relief] .bl-fin-salon .j-salon-milieu{display:grid;grid-template-columns:minmax(0,1fr) 20rem;grid-template-rows:auto minmax(0,1fr);gap:var(--e2) var(--e5)}
+  .bp[data-relief] .bl-fin-salon .bp-libre{grid-area:1/1/3/2}
+  .bp[data-relief] .bl-fin-salon .j-bilan{grid-area:1/2}
+  .bp[data-relief] .bl-fin-salon .j-tampon{font-size:2.4rem}
+  .bp[data-relief] .bp-scores{grid-area:2/2;align-self:end;max-height:100%}
+  .bp-legende{left:auto;right:20px;translate:none;bottom:12px}
+  .bp.bl-accueil .j-accueil-titre{font-size:2.8rem}
+}
+@keyframes bp-parait{from{opacity:0}}
+@keyframes bp-saute{from{scale:0}}
+@media (prefers-reduced-motion:reduce){
+  .bp-toile,.bp-legende,.bp-geste{animation:none}
+}

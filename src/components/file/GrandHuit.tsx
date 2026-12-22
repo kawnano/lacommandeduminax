@@ -63,5 +63,5 @@ export function GrandHuit({
 
   useEffect(() => suivre(), [vue, noms, vu]);
 
-  return <div ref={hote} className="lf-parc" aria-hidden="true" />;
+  return <div ref={hote} className="lf-decor" aria-hidden="true" />;
 }

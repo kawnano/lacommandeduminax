@@ -1,8 +1,9 @@
 /** La démo de La file : une manche se joue toute seule, avec cinq figurines. Un oubli, un éjecté, et on recommence. */
+import { margesAutour, monterToile } from "@/components/jeux/plein-jour/toile";
 import { FIGURINES } from "@/lib/figurines";
 import { conduireAppel } from "./appel";
 import { deroule } from "./horloge";
-import { margesAutour, monterToile } from "./toile";
+import { toileFile } from "./scene";
 
 /** Une carte et cinq réponses, du plus petit ticket au plus grand. */
 const CARTES: { bas: string; haut: string; reponses: [string, number][] }[] = [
@@ -33,7 +34,7 @@ export function creerDemoFile(hote: HTMLElement, { libre, calme, surLegende, sur
   let legende: LegendeFile | null = null;
   let boucle = false;
 
-  const m = monterToile(hote, { pas: (dt) => pas(Math.min(dt, 0.1)), surTaille: () => cadrer(true), surPanne, calme });
+  const m = monterToile(hote, { ...toileFile(calme), pas: (dt) => pas(Math.min(dt, 0.1)), surTaille: () => cadrer(true), surPanne });
   if (!m) return null;
   const { scene, taille } = m;
 
