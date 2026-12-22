@@ -108,7 +108,10 @@ const VIDE: Omit<Vue, "sujet" | "record"> = {
 
 export type Meneur = ReturnType<typeof creerMeneur>;
 
-export function creerMeneur(demos: Record<IdSujet, TourDemo[]>) {
+/** `monRecord` : celui de mon compte, au classement ; 0 sans compte ou sans partie. */
+export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
+  // Mon record avant la partie : « Record » se mérite, la première barre n'en bat aucun.
+  let aBattre = monRecord;
   let vue: Vue = { ...VIDE, sujet: "tout", record: 0, tour: demos.tout[0] };
   let partie: string | null = null;
   let reste: number = REGLES.temps;
@@ -223,7 +226,9 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>) {
         const sansCompte = !fin?.classement.connecte;
         const record = sansCompte ? tour.n > 0 && kilos > vue.record : fin.record === true;
         if (sansCompte && record) garderMemo({ record: kilos });
-        changer({ phase: "fin", bulle: record && kilos > 200 ? dire("record") : null, record: sansCompte && record ? kilos : vue.record, fin: { tour, valeur, tard: !choix, kilos, record, classement: fin?.classement ?? null } });
+        const avant = sansCompte ? vue.record : aBattre;
+        if (record) aBattre = kilos;
+        changer({ phase: "fin", bulle: record && avant > 0 && kilos > 200 ? dire("record") : null, record: sansCompte && record ? kilos : vue.record, fin: { tour, valeur, tard: !choix, kilos, record: record && avant > 0, classement: fin?.classement ?? null } });
       });
     });
   }

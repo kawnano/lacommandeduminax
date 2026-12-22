@@ -33,7 +33,7 @@ export function CadreSalon({ jeu, coin, demo, bas, className, children, etiquett
       </section>
       {demo && (
         <div className="j-salon-demo">
-          <span className="j-salon-etiquette">Comment on joue</span>
+          <span className="j-salon-etiquette">Comment jouer</span>
           {demo}
         </div>
       )}
@@ -210,7 +210,7 @@ export function LancerOuAttendre({ hote, nomHote, pret, onLancer, attente = "En 
     return (
       <p className="j-statut">
         <span className="j-points" />
-        {nomHote ? `${nomHote} lance` : "En attente du lancement"}
+        {nomHote ? `En attente de ${nomHote}` : "En attente du lancement"}
       </p>
     );
   return (
@@ -263,7 +263,7 @@ export function Rejouer({ hote, nomHote, onRejouer, onSalon }: { hote: boolean; 
     return (
       <p className="j-statut">
         <span className="j-points" />
-        {nomHote ? `${nomHote} relance` : "En attente de la suite"}
+        {nomHote ? `En attente de ${nomHote}` : "En attente de la suite"}
       </p>
     );
   return (

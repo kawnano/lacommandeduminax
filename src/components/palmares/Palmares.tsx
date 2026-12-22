@@ -8,7 +8,10 @@ import { formatMoyenne, parTheme, pluriel, regrouperReponses, totauxUtiles } fro
 
 /** Le palmarès d'une édition, à lire sur téléphone. */
 export function Palmares({ palmares }: { palmares: PalmaresDTO }) {
-  const themes = parTheme(palmares);
+  // Les trophées d'abord : la page s'ouvre sur un gagnant, les thèmes sans vote (« Ton année ») ferment la marche.
+  const parOrdre = parTheme(palmares);
+  const aGagnant = (g: (typeof parOrdre)[number]) => g.resultats.some((r) => r.question.type === "categorie");
+  const themes = [...parOrdre.filter(aGagnant), ...parOrdre.filter((g) => !aGagnant(g))];
   const predictions = palmares.predictionsPrecedentes ?? [];
   // Les prédictions de l'an dernier ferment le dernier thème : pas de pastille de plus sur la piste.
   const groupes = themes.map((g, i) => ({

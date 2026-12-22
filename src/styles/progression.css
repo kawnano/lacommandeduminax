@@ -22,8 +22,12 @@
 .lien-profil-nom .jauge{height:8px;margin-top:5px}
 .rappel{display:grid;grid-auto-flow:column;place-items:center;min-width:34px;height:26px;padding:0 9px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font-size:var(--t-mini);font-style:normal;letter-spacing:0}
 @media (max-width:68.74rem){.barre.fixe .rappel{position:absolute;top:2px;left:calc(50% + 6px);min-width:0;height:20px;padding:0 6px;font-size:.6875rem}}
+/* Un contrat attend une réponse : un point rouge sur Jeux. */
+.appel-contrat{width:14px;height:14px;border-radius:50%;background:var(--action);box-shadow:0 0 0 2px var(--carte)}
+@media (max-width:68.74rem){.barre.fixe .appel-contrat{position:absolute;top:4px;left:calc(50% + 14px)}}
 @media (min-width:68.75rem){
-  .menu .rappel{margin-left:auto}
+  .menu :is(.rappel,.appel-contrat){margin-left:auto}
+  :root[data-menu=replie] .menu .appel-contrat{position:absolute;right:2px;top:4px}
   .carte-compte .lien-profil .niveau{right:auto;left:calc(6px + 3rem - 14px);bottom:2px}
   :root[data-menu=replie] .menu .rappel{position:absolute;right:-4px;top:2px;min-width:0;height:22px;padding:0 7px;font-size:var(--t-mini)}
   :root[data-menu=replie] .carte-compte .lien-profil .niveau{left:auto;right:0;bottom:0}
@@ -31,13 +35,13 @@
 
 /* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
 .haut:has(.bienvenue) [data-compte]{display:none}
-/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; dans le profil, les Réglages prennent la place du portrait. */
+/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; les Réglages juste avant (le PO, 22/12 : le son et le mode sombre depuis partout). Dans le profil, ils prennent la place du portrait. */
 @media (max-width:68.74rem){
   .haut .bouton-en-ligne{margin-right:var(--e1)}
   body:not(:has(.loge:not([style*="display: none"] *))) .haut .solde-menu{margin-right:calc(-1*var(--cible) - var(--e1));padding-right:calc(var(--cible) + 10px)}
   .barre.fixe>a{font-size:.75rem}
-  .haut:has(.solde-menu) .bouton-reglages{display:none}
-  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{display:grid}
+  .haut:has(.solde-menu) .logo{order:-2}.haut:has(.solde-menu) .bouton-reglages{order:-1}
+  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{order:0}
   body:has(.loge:not([style*="display: none"] *)) .haut :is(.bouton-inviter,.lien-profil){display:none}
 }
 @media (min-width:68.75rem){
