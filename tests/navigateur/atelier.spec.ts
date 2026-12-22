@@ -59,7 +59,10 @@ test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page
   expect(image.headers()["content-type"]).toBe("image/webp");
 
   // La modifier : l'atelier rouvre avec ses choix ; sans changement, rien à enregistrer.
-  await (await ouvrirPorte(page, "Ma tenue")).getByRole("link", { name: "Modifier la mienne" }).click();
+  // Le profil est resté là où on l'a quitté : sur « Ma tenue », avec la nouvelle figurine portée.
+  const tenue = page.getByRole("region", { name: "Ma tenue" });
+  await expect(tenue.getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "La mienne" })).toHaveAttribute("aria-pressed", "true");
+  await tenue.getByRole("link", { name: "Modifier la mienne" }).click();
   await page.getByRole("button", { name: "Visage" }).click();
   await expect(rangee(page, "Barbe").getByRole("button", { name: "Longue" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Bas" }).click();
