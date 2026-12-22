@@ -84,6 +84,8 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
 .cr-fenetre h2{margin:0;font-size:var(--t-section);letter-spacing:var(--ajuste)}
 .cr-actions{display:grid;gap:10px;width:100%}
 .cr-actions .bouton{width:100%}
+.cr-duo{display:flex;gap:10px;align-items:center}
+.cr-reglages{flex:none;width:var(--h-bouton);height:var(--h-bouton);background:var(--creux)}
 .cr-score{font:400 clamp(3rem,2.4rem + 3vw,4.2rem)/1 var(--titre);margin:0}
 .cr-detail{margin:-6px 0 0;color:var(--texte-doux);font-size:var(--t-petit)}
 .cr-fin .cr-panneau{background:var(--fond);padding:6px 10px;border-radius:16px}

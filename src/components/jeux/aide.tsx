@@ -9,6 +9,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/ui/Icone";
+import { ACTIONS, ecrireTouche, useTouches } from "./touches";
 
 /* ---------- Doigt ou clavier ---------- */
 const CLAVIER = "(hover: hover) and (pointer: fine)";
@@ -99,6 +100,13 @@ export function Gestes({ commandes, clavierSeulement = false }: { commandes: Com
       ))}
     </ul>
   );
+}
+
+/** La commande des quiz à quatre réponses, avec les touches choisies dans les réglages. */
+export function GestesQuiz() {
+  const t = useTouches("quiz");
+  const rangee = (place: number) => ACTIONS.quiz.map((a) => ecrireTouche(t[a.id][place]));
+  return <Gestes clavierSeulement commandes={[{ action: "Répondre", doigt: "toucher", touches: rangee(0), detail: `ou ${rangee(1).join(", ")}` }]} />;
 }
 
 /* ---------- La feuille « Comment jouer » ---------- */

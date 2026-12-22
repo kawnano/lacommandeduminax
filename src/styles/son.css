@@ -7,10 +7,11 @@
 /* Tout le son coupé : un petit haut-parleur barré sur le bouton. */
 .signe-muet{position:absolute;right:-1px;bottom:-1px;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--fond);pointer-events:none}
 .signe-muet .ic{width:.8125rem;height:.8125rem;stroke-width:2.6}
-:is(.rond,.bl-rond,.cr-rond,.cr-pause):has(.signe-muet){position:relative}
+:is(.rond,.bl-rond,.cr-rond,.cr-pause,.lu-rond):has(.signe-muet){position:relative}
 
 /* La feuille : en bas au téléphone ; sur ordinateur, un panneau qui tombe sous le bouton. */
-.feuille-reglages{padding-top:var(--e4)}
+/* Ouverte depuis le haut d'un jeu, qui laisse passer les appuis vers la partie : la feuille, elle, les prend toujours. */
+.feuille-reglages{padding-top:var(--e4);pointer-events:auto}
 .feuille-reglages header{margin-bottom:var(--e3)}
 .partie-reglages h3{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);margin-bottom:var(--e1)}
 .partie-reglages+.partie-reglages{margin-top:var(--e5)}
@@ -62,3 +63,24 @@
 .ligne-son input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--texte);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ligne-son input[type=range]::-webkit-slider-thumb{transition:none}.feuille-reglages[open]{animation:none}}
 .reglage-decor{margin-top:var(--e3);font-weight:var(--fort)}
+
+/* Les touches d'un jeu (seulement au clavier) : une ligne par action, chaque touche dessinée comme sur le clavier. */
+.reglage-touches{display:grid;gap:var(--e3);justify-items:start}
+.reglage-touches ul{display:grid;gap:var(--e2);width:100%;margin:0;padding:0;list-style:none}
+.reglage-touches li{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,5.25rem);gap:var(--e2);align-items:center}
+.reglage-touches li>span{font-weight:var(--fort)}
+.case-touche{min-height:var(--cible);padding:0 6px;border-radius:10px;background:var(--fond);border:2px solid var(--texte);box-shadow:0 3px 0 var(--texte);font-size:var(--t-petit);font-weight:var(--fort);line-height:1;color:var(--texte);transition:translate var(--vite),box-shadow var(--vite)}
+.case-touche[data-fleche]:not([data-attente]){font-size:1.375rem}
+.case-touche:active,.case-touche[data-attente]{translate:0 3px;box-shadow:none}
+.case-touche[data-attente]{border-color:var(--action);border-style:dashed;color:var(--action);animation:touche-attend 1s infinite alternate}
+@keyframes touche-attend{to{background:var(--surface)}}
+.case-touche:focus-visible{outline:3px solid var(--texte);outline-offset:4px}
+@media (hover:hover){.case-touche:not([data-attente]):hover{background:var(--creux)}}
+@media (prefers-reduced-motion:reduce){.case-touche{transition:none}.case-touche[data-attente]{animation:none}}
+/* Avec les touches, la feuille se pose au milieu, en deux colonnes : tout se voit d'un coup, sans défiler. */
+@media (min-width:48rem){
+  .feuille-reglages.avec-touches{inset:0;margin:auto;width:min(46rem,calc(100vw - 2rem));height:fit-content;max-height:calc(100svh - 2rem)}
+  .feuille-reglages.avec-touches[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:var(--e6);align-items:start}
+  .feuille-reglages.avec-touches header{grid-column:1/-1}
+  .feuille-reglages.avec-touches .partie-touches{grid-column:2;grid-row:2/4;margin-top:0}
+}
