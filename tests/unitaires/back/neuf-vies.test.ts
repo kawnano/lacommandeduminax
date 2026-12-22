@@ -10,6 +10,8 @@ vi.mock("next/headers", () => ({
 }));
 
 describe.skipIf(!avecBase)("Les neuf vies (base réelle)", async () => {
+  // Sans quoi les parties ne sont pas notées dans l'historique (mode simulation).
+  vi.stubEnv("DONNEES", "base");
   const { eq, like } = await import("drizzle-orm");
   const schema = await import("../../../db/schema");
   const { db, fermerBase } = await import("@/server/db");
@@ -28,6 +30,7 @@ describe.skipIf(!avecBase)("Les neuf vies (base réelle)", async () => {
 
   afterAll(async () => {
     await db().delete(schema.compte).where(like(schema.compte.identifiant, `%${s}`));
+    vi.unstubAllEnvs();
     await fermerBase();
   });
 
