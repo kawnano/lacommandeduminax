@@ -42,7 +42,7 @@
 .bp-marques b[data-genre=prime] i{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
 
 /* ---------- La partie au poste ---------- */
-.bp[data-relief] .bl-partie{grid-template-columns:minmax(0,1fr)}
+.bp .bl-partie{grid-template-columns:minmax(0,1fr)}
 .bp-libre{flex:1;position:relative;min-height:0;touch-action:none}
 .bp-libre[data-glisse]{cursor:grab}
 .bp-libre[data-glisse]:active{cursor:grabbing}
@@ -71,6 +71,14 @@
   .bp .bl-bande:has(li:nth-child(7)){flex-wrap:wrap}
   .bp .bl-bande:has(li:nth-child(7)) .bl-manche{margin-right:auto}
   .bp .bl-bande:has(li:nth-child(7)) ol{order:1;flex:1 0 100%;justify-content:center}
+  /* À dix et plus, sur deux lignes : les trois lettres gardent leur taille. */
+  .bp .bl-bande:has(li:nth-child(10)) ol{flex-wrap:wrap;gap:2px 0}
+  .bp .bl-bande:has(li:nth-child(10)) li{flex:0 0 16.6%}
+  .bp .bl-bande:has(li:nth-child(10)) li img{max-width:2.1rem}
+}
+
+@media (max-height:44rem) and (orientation:portrait){
+  .bp-annonce{font-size:1.75rem}
 }
 
 /* La fin : le podium devant la toise, tout le monde dessous */
@@ -78,7 +86,8 @@
 .bp-scores li{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 10px 4px 4px;border-radius:13px;background:#ece8d9;font-weight:var(--fort)}
 .bp-scores li[data-moi]{background:var(--nuit-bp);color:var(--papier-bp)}
 .bp-scores img{flex:none;width:2.125rem;height:2.125rem;border-radius:50%;background:#cfe3cf}
-.bp-scores span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-petit)}
+.bp-scores b{margin-left:auto}
+.bp-scores span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-petit)}
 .bp[data-relief] .bl-fin-salon .j-salon-milieu{justify-content:flex-start;gap:var(--e2)}
 .bp[data-relief] .bl-fin-salon .j-tampon{padding:0;border:0;background:none;color:var(--papier-bp);font-size:clamp(2.6rem,12vw,5rem);line-height:.95;rotate:none;text-shadow:0 3px 0 var(--nuit-bp),0 0 1px var(--nuit-bp),0 12px 26px rgb(20 50 45 / .5)}
 .bp[data-relief] .bl-fin-salon .j-salon-jeu{padding:6px 10px 4px;border-radius:10px;background:var(--papier-bp);color:var(--nuit-bp)}

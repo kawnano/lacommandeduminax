@@ -6,7 +6,6 @@ const BLEU = "#27406b";
 const NUIT = "#1c2f50";
 const OR = "#f1c04a";
 const ROUGE = "#e2342b";
-const VERT = "#23443f";
 const SOMBRE = "#1d2b2a";
 const PAPIER = "#fdf6e3";
 

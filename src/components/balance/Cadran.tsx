@@ -5,7 +5,7 @@ import { useRef, type PointerEvent as EvenementPointeur } from "react";
 import { ZONES } from "@/lib/balance";
 import { teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
-import { ecarter } from "./poste/cadran";
+import { ecarter, TIGE_MAX } from "./poste/cadran";
 
 /**
  * Le cadran de la balance, à aiguille, en demi-cercle, de 0 (bout gauche) à 100 (bout droit).
@@ -130,6 +130,7 @@ export function Cadran({
         <path className="bl-traits" d={TRAITS} />
         {aiguille !== null && <line className="bl-aiguille" x1={CX} y1={CY} x2={f(ax)} y2={f(ay)} />}
         {tetes.map((t, i) => {
+          if (Math.abs(places[i] - t.position) >= TIGE_MAX) return null;
           const [x1, y1] = point(R - 8, t.position);
           const [x2, y2] = point(R + 14, places[i]);
           return <line key={t.id} className="mq-trait" style={teinte(t.couleur)} x1={f(x1)} y1={f(y1)} x2={f(x2)} y2={f(y2)} />;

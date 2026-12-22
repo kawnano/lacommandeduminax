@@ -175,7 +175,8 @@
 .bl-suite{grid-area:suite;display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--e2)}
 .bl-suite li{display:flex;align-items:center;gap:var(--e2);font-size:var(--t-petit)}
 .bl-suite img{width:2rem;height:2rem;border-radius:50%}
-.bl-suite span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-suite b{margin-left:auto}
+.bl-suite span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .bl-mini .bl-face{stroke-width:5}
 .bl-mini .bl-zone-2{fill:var(--jaune-creux)}.bl-mini .bl-zone-4{fill:var(--jaune-trait)}

@@ -763,7 +763,8 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
               <span className="bl-tampon">Temps écoulé</span>
             ) : mille.length ? (
               <span className="bl-mille">
-                {mille.map((j) => (
+                {/* À plus de deux, la place manque : leurs têtes sont déjà au bord du cadran. */}
+                {(mille.length > 2 ? [] : mille).map((j) => (
                   <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                 ))}
                 <span className="bl-tampon">Dans le mille</span>

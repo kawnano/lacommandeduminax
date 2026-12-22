@@ -10,6 +10,9 @@ export const PANCARTE = { l: 4.8, h: 1.44 };
 /** L'écart le plus petit entre deux têtes, en unités du cadran (0 à 100) : un peu plus qu'un jeton. */
 export const SERRE = 8.6;
 
+/** Une tête plus loin que ça de sa position n'a plus de tige : elle traverserait le cadran. */
+export const TIGE_MAX = 14;
+
 const borner = (v: number) => Math.max(0, Math.min(100, v));
 export const angleDe = (v: number) => Math.PI * (1 - v / 100);
 export const pointCadran = (rayon: number, v: number): [number, number] => [Math.cos(angleDe(v)) * rayon, CENTRE_Y + Math.sin(angleDe(v)) * rayon];

@@ -12,7 +12,7 @@ import { creerTroupe } from "@/components/jeux/plein-jour/troupe";
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import { ZONES } from "@/lib/balance";
 import { portraitFigurine } from "@/lib/figurines";
-import { angleDe, CENTRE_Y, ecarter, JETON, PANCARTE, pointCadran, RAYON_TETES, valeurDe } from "./cadran";
+import { angleDe, CENTRE_Y, ecarter, JETON, PANCARTE, pointCadran, RAYON_TETES, TIGE_MAX, valeurDe } from "./cadran";
 import * as V from "./modeles";
 
 /** Le poste, en plein jour. */
@@ -57,8 +57,6 @@ const PLACE = {
   large: { x: -8.3, y: BUREAU, z: -0.9, taille: 0.9, p: 1, pz: 2.3 },
 };
 const HAUTEUR = 5.6;
-/** Une tête plus loin que ça de sa position (en unités du cadran) n'a plus de tige. */
-const TIGE_MAX = 14;
 
 /** `couleur` : celle du joueur (src/lib/joueurs.ts) ; sans elle, un jeton bleu nuit, et rouge pour moi. */
 export type Tete = { id: string; figurine: string; position: number; couleur?: string };
@@ -381,7 +379,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       );
     if (vu.indice < 0.01) return;
     const T = matricePancarte();
-    o.push({ maille: maille.pancarte, M: T });
+    o.push({ maille: maille.pancarte, M: T, sansOmbre: true });
     p.push({ p: indice, M: suite(T, translation(0, 0, 0.115), echelle(PANCARTE.l, PANCARTE.h, 1)) });
   }
   function dessinerPodium(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
