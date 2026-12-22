@@ -15,6 +15,10 @@ Fichier latin repris du paquet npm @fontsource/berkshire-swash (5.3.1).
 
 Fichiers latins repris des paquets npm @fontsource/limelight et @fontsource/big-shoulders-display (5.3.1).
 
+bowlby-one.woff2 (titres du Poids lourd)
+Copyright (c) 2011 by vernon adams
+Fichier latin repris du paquet npm @fontsource/bowlby-one.
+
 Ces polices sont sous licence SIL Open Font License, Version 1.1.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is available with a FAQ at: https://scripts.sil.org/OFL

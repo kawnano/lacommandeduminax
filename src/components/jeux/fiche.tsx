@@ -269,14 +269,15 @@ export function Toits({ nom }: { nom: "murs" | "elan" | "brume" | "sardine" }) {
   );
 }
 
-/** Un petit pictogramme au trait (contrat, photo, partage, jauge). */
-export function Picto({ nom }: { nom: "contrat" | "photo" | "partage" | "jauge" | "lettre" }) {
+/** Un petit pictogramme au trait (contrat, photo, partage, jauge, ring qui rétrécit). */
+export function Picto({ nom }: { nom: "contrat" | "photo" | "partage" | "jauge" | "lettre" | "ring" }) {
   const traits: Record<typeof nom, ReactNode> = {
     contrat: <path d="M12 6h14l6 6v22H12zM26 6v6h6M16 18h12M16 23h12M16 28h7" />,
     photo: <path d="M7 13h6l3-4h8l3 4h6v18H7zM20 27a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />,
     partage: <path d="M20 25V7M13 13l7-7 7 7M10 19v13h20V19" />,
     jauge: <path d="M8 26a12 12 0 0 1 24 0M20 26l6-8M8 31h24" />,
     lettre: <path d="M6 11h28v19H6zM6 11l14 11 14-11" />,
+    ring: <path d="M14 14h12v12H14zM4 4l6 6M10 5v5H5M36 4l-6 6M30 5v5h5M4 36l6-6M5 30h5v5M36 36l-6-6M35 30h-5v5" />,
   };
   return (
     <svg className="jf-picto" viewBox="0 0 40 40">

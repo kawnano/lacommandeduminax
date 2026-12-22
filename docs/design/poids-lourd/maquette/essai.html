@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Essai du ring</title>
+<style>html,body{margin:0;height:100%;background:#220b2a}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="gl"></canvas>
+<script src="modeles.js"></script><script src="regles.js"></script><script src="figurines.js"></script><script src="scene.js"></script>
+<script>
+// Pour regarder une image précise : essai(secondes, { pente, dist, ... }) fait jouer l'ordinateur puis dessine.
+let sc, m;
+const pret = (async () => { sc = Scene.creer(document.getElementById("gl")); await Promise.all(Regles.IDS.map((i) => sc.charger(i, MODELES[i].corps))); })();
+async function essai(t, o = {}) {
+  await pret;
+  if (!m || o.neuf) { let g = o.graine || 7; m = Regles.creer({ ids: Regles.IDS, joueur: o.joueur, hasard: () => ((g = (g * 16807) % 2147483647) / 2147483647) }); if (o.joueur) m.lutteurs.find((f) => f.id === o.joueur).ia = m.lutteurs[1].ia && { ...m.lutteurs.find((f) => f.id !== o.joueur).ia, cible: null }; sc.nouveau(); }
+  const w = o.w || 5.5, p = o.pente || 0.85, h = o.haut || 0.1, b = o.bas || 0.05;
+  sc.S.l = innerWidth; sc.S.h = innerHeight;
+  const cam = { x: 0, y: 0, z: 0, lacet: 0, pente: p, dist: o.dist || sc.distance(w, p, h, b), haut: h, bas: b, net: true, ...o.cam };
+  while (m.t < t && !m.fini) { Regles.avancer(m, 1 / 60); for (const e of m.evts) sc.evenement(e, o.joueur); m.evts = []; if (t - m.t < 0.8) sc.rendre(m, { dt: 1 / 60, camera: cam, joueur: o.joueur, faisceaux: true }); }
+  sc.rendre(m, { dt: 1 / 60, camera: cam, joueur: o.joueur, faisceaux: true, ...o.rendu });
+  return m.t;
+}
+</script>
