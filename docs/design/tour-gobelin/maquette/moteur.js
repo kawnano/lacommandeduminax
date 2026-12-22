@@ -125,11 +125,23 @@ H oeuf(vec3 p){H h=H(1e3,0);vec3 c=p-vec3(0,.42,0);c.y*=1.-.12*smoothstep(-.4,.4
  return h;}
 // La pépite qui roule, le rat
 H pepite(vec3 p){H h=H(1e3,0);float d=ell(p-vec3(0,.2,0),vec3(.22,.18,.2));d+=.03*sin(p.x*17.)*sin(p.y*13.)*sin(p.z*15.);U(h,d*.8,8);return h;}
+H filon(vec3 p){H h=H(1e3,0);vec3 q=p-vec3(0,.6,0);
+ float d=ell(q,vec3(.98,.68,.72));
+ d+=.05*sin(q.x*5.+1.)*sin(q.y*6.)*sin(q.z*4.+2.)+.025*sin(q.x*11.+q.z*9.)*sin(q.y*13.+1.);
+ d=max(d,dot(q,normalize(vec3(.6,.8,.35)))-.6);d=max(d,dot(q,normalize(vec3(-.7,.6,.45)))-.64);d=max(d,dot(q,normalize(vec3(.15,.9,-.5)))-.58);
+ d=max(d,dot(q,normalize(vec3(.9,-.05,.5)))-.82);d=max(d,dot(q,normalize(vec3(-.95,.05,.35)))-.84);d=max(d,dot(q,normalize(vec3(.1,.35,1.)))-.66);
+ d=max(d,-q.y-.58);
+ float v=abs(sin(q.x*3.1+q.y*4.2+sin(q.z*2.6+q.x*1.7)*1.6)),w=.14+.08*sin(q.y*5.+q.z*4.+q.x*2.),k=smoothstep(-.5,.2,sin(q.x*2.3-q.z*1.9+.5));
+ float v2=abs(sin(q.x*-2.4+q.y*6.+q.z*2.+1.3)),k2=smoothstep(.1,.5,sin(q.z*3.1+q.y*2.+2.));
+ bool vn=(v<w*k)||(v2<.1*k2);U(h,d*.7+(vn?-.006:0.),vn?31:30);
+ float nn=.012*sin(q.x*40.)*sin(q.y*37.)*sin(q.z*43.);U(h,ell(q-vec3(-.36,.18,.6),vec3(.15,.12,.1))*.8+nn,8);U(h,ell(q-vec3(.38,-.08,.62),vec3(.1,.085,.08))*.8,8);U(h,ell(q-vec3(.02,.42,.48),vec3(.1,.08,.08))*.8,8);
+ U(h,ell(q-vec3(.66,.24,.22),vec3(.09,.075,.08))*.8,8);U(h,ell(q-vec3(-.7,-.1,.3),vec3(.08,.07,.07))*.8,8);
+ return h;}
 H rat(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);U(h,ell(p-vec3(0,.16,0),vec3(.13,.13,.26)),28);U(h,ell(p-vec3(0,.2,.25),vec3(.09,.09,.13)),28);
  U(h,ell(q-vec3(.07,.3,.22),vec3(.05,.06,.015)),29);U(h,length(p-vec3(0,.2,.39))-.025,29);U(h,length(q-vec3(.045,.24,.33))-.018,11);
  U(h,rc(p,vec3(0,.12,-.24),vec3(0,.08,-.62),.025,.008),29);for(int i=0;i<2;i++){float z=i==0?.12:-.12;U(h,ell(q-vec3(.08,.03,z),vec3(.04,.03,.06)),29);}return h;}
 ` + `ROI_GLSL` + `
-H scene(vec3 p){p/=uEch;p.xz=rot(uA)*p.xz;H h;if(uObj==0)h=gob(p);else if(uObj==1)h=mapRoi(p);else if(uObj==2)h=troll(p);else if(uObj==3)h=cabine(p);else if(uObj==4)h=oeuf(p);else if(uObj==5)h=pepite(p);else h=rat(p);h.d*=uEch;return h;}
+H scene(vec3 p){p/=uEch;p.xz=rot(uA)*p.xz;H h;if(uObj==0)h=gob(p);else if(uObj==1)h=mapRoi(p);else if(uObj==2)h=troll(p);else if(uObj==3)h=cabine(p);else if(uObj==4)h=oeuf(p);else if(uObj==5)h=pepite(p);else if(uObj==7)h=filon(p);else h=rat(p);h.d*=uEch;return h;}
 vec3 matGob(int m,vec3 p,out float g){g=.5;
  if(m==1)return uPeau;if(m==2)return uPeau*vec3(.62,.55,.4);if(m==3){g=1.;return vec3(.85,.6,.05);}if(m==4){g=.2;return uTenue2;}if(m==5){g=.22;return uTenue;}
  if(m==6){g=.3;return vec3(.88,.84,.74);}if(m==7){g=.3;return vec3(.24,.12,.05);}if(m==8){g=1.;return vec3(.85,.55,.08);}if(m==9)return uPeau*.3;if(m==10)return vec3(.05,.02,.01);
@@ -138,6 +150,7 @@ vec3 matGob(int m,vec3 p,out float g){g=.5;
  if(m==21){g=2.;return vec3(3.,1.1,.15);}if(m==22){g=.2;return vec3(.95,.93,.85);}if(m==23){g=.15;return vec3(.55,.42,.24);}if(m==24){g=2.;return vec3(.4,2.2,.5);}
  if(m==26){g=.2;return vec3(.55,.45,.3);}
  if(m==27){g=.4;vec3 c=p-vec3(0,.42,0);float s=step(.72,h2(floor(vec2(atan(c.x,c.z)*2.2,c.y*7.))));return mix(vec3(.9,.86,.74),uTenue,s);}
+ if(m==30){g=.04;float k=.5+.25*sin(p.x*9.+sin(p.y*7.)*2.)+.25*sin(p.z*11.+p.y*5.);return mix(vec3(.09,.07,.055),vec3(.24,.18,.13),k)*(.8+.35*smoothstep(.2,1.2,p.y));}if(m==31){g=2.;return vec3(1.5,.95,.22);}
  if(m==28){g=.3;return vec3(.32,.3,.3);}if(m==29){g=.3;return vec3(.85,.55,.55);}
  g=1.;if(m==12)return vec3(.95);return vec3(.008);}
 float ombreP(vec3 ro,vec3 rd){float r=1.,t=.02;for(int i=0;i<20;i++){float d=scene(ro+rd*t).d;r=min(r,8.*d/t);t+=clamp(d,.02,.2);if(r<.02||t>2.5)break;}return clamp(r,0.,1.);}
@@ -397,7 +410,7 @@ function copier(w, h, ss) {
 /* Un gobelin, le Roi, le troll ou un objet. g : description. ppm : pixels par unité du monde. */
 const DEF = {pas: 0, porte: 0, obj: 0, or: 0, nez: 0, dent: 0, coif: 0, out: 0, yeux: 0, leg: 0, ventre: 0, taille: 1, pose: .5, fill: 0, fis: 0,
   peau: [.15, .36, .085], tenue: [.4, .25, .1], tenue2: [.25, .2, .12], outM: [.45, .45, .47], ech: .42, angle: -.55};
-const BOITES = {0: [-.95, .95, -.32, 2.3], 1: [-.85, .9, -.3, 2.1], 2: [-1.05, 1.05, -.35, 2.05], 3: [-.42, .42, -.18, 1.38], 4: [-.45, .45, -.15, .85], 5: [-.3, .3, -.1, .45], 6: [-.35, .35, -.15, .45]};
+const BOITES = {0: [-.95, .95, -.32, 2.3], 1: [-.85, .9, -.3, 2.1], 2: [-1.05, 1.05, -.35, 2.05], 3: [-.42, .42, -.18, 1.38], 4: [-.45, .45, -.15, .85], 5: [-.3, .3, -.1, .45], 6: [-.35, .35, -.15, .45], 7: [-1.12, 1.12, -.12, 1.42]};
 function piece(gd, ppm, ss = 2, angle) {
   const g = Object.assign({}, DEF, gd), b = g.boite || BOITES[g.obj], e = g.ech;
   const crop = [b[0] * e, b[1] * e, b[2] * e, b[3] * e];
