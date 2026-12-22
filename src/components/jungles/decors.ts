@@ -28,6 +28,11 @@ export function imageSoir(nom: string, format: "webp" | "avif" = "webp"): string
   return imageBande(`/bande/jungles/${nom}.${format}`);
 }
 
+/** La même image pour `srcSet` : la grande (`-2x`) ne part que sur les écrans fins (Retina). */
+export function srcSetSoir(nom: string, format: "webp" | "avif"): string {
+  return `${imageSoir(nom, format)}, ${imageSoir(`${nom}-2x`, format)} 2x`;
+}
+
 /** Le titre en ampoules n'existe que pour « The Jungles » : un autre nom s'écrit en lettres. */
 export function aSonEnseigne(nom: string): boolean {
   return nom.trim().toLowerCase() === "the jungles";
