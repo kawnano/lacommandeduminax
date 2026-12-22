@@ -164,9 +164,9 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
 
   it("achète une seule fois, au prix du catalogue, et porte tout de suite", async () => {
     const id = await compteDeTest("achat");
-    await Promise.all([service.acheter(id, "ours"), service.acheter(id, "ours"), service.acheter(id, "ours")]);
+    await Promise.all([service.acheter(id, "fantome"), service.acheter(id, "fantome"), service.acheter(id, "fantome")]);
     const c = await service.avancer(id);
-    expect(c).toMatchObject({ possedes: ["ours"], tenue: { compagnon: "ours", aura: null }, progression: { minax: MINAX_BIENVENUE - 75 }, gains: [] });
+    expect(c).toMatchObject({ possedes: ["fantome"], tenue: { compagnon: "fantome", aura: null }, progression: { minax: MINAX_BIENVENUE - 75 }, gains: [] });
     await expect(service.acheter(id, "braise")).rejects.toThrow("Il te manque 75 Minax.");
     await expect(service.acheter(id, "tresor")).rejects.toThrow();
     expect((await totaux(id)).minax).toBe(25);
@@ -174,18 +174,32 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
 
   it("deux achats en même temps ne dépensent pas deux fois les mêmes Minax", async () => {
     const id = await compteDeTest("double");
-    const r = await Promise.allSettled([service.acheter(id, "ours"), service.acheter(id, "chat")]);
+    const r = await Promise.allSettled([service.acheter(id, "fantome"), service.acheter(id, "pirate")]);
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     expect((await service.avancer(id)).possedes).toHaveLength(1);
   });
 
   it("ne porte que ce qui est à soi, dans son rayon", async () => {
     const id = await compteDeTest("porte");
-    await service.acheter(id, "ours");
-    await expect(service.porter(id, "aura", "ours")).rejects.toThrow();
+    await service.acheter(id, "fantome");
+    await expect(service.porter(id, "aura", "fantome")).rejects.toThrow();
     await expect(service.porter(id, "aura", "braise")).rejects.toThrow("Cet objet n'est pas à toi.");
     await service.porter(id, "compagnon", null);
     expect((await service.avancer(id)).tenue).toEqual({ compagnon: null, aura: null });
+  });
+
+  it("L'IA vient avec Le Randonneur, sans rien payer, et repart avec lui", async () => {
+    const id = await compteDeTest("rando");
+    expect(await comptes.choisirFigurine(id, "randonneur")).toMatchObject({ ok: true });
+    expect(await service.avancer(id)).toMatchObject({ possedes: ["fee"], tenue: { compagnon: "fee" } });
+    await service.acheter(id, "fee");
+    expect((await service.avancer(id)).progression.minax).toBe(MINAX_BIENVENUE);
+    await service.acheter(id, "fantome");
+    expect((await service.avancer(id)).tenue.compagnon).toBe("fantome");
+    await service.porter(id, "compagnon", "fee");
+    await comptes.choisirFigurine(id, "nain");
+    expect(await service.avancer(id)).toMatchObject({ possedes: ["fantome"], tenue: { compagnon: null } });
+    await expect(service.porter(id, "compagnon", "fee")).rejects.toThrow("Cet objet n'est pas à toi.");
   });
 
   it("les exploits suivent l'historique du compte, et de lui seul", async () => {
@@ -201,7 +215,7 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
   it("le Bazar et la tenue demandent un compte", async () => {
     vi.stubEnv("DONNEES", "base");
     cookie.valeur = undefined;
-    expect(await acheterObjet("ours")).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
+    expect(await acheterObjet("fantome")).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
     expect(await porterObjet("aura", null)).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
   });
 

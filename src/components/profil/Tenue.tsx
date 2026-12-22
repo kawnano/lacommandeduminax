@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Tenue as TenuePortee } from "@/lib/bazar";
-import { objet, OBJETS, type Objet, type Rayon } from "@/lib/bazar";
+import { compagnonOffert, objet, OBJETS, type Objet, type Rayon } from "@/lib/bazar";
 import { A_CHOISIR, FIGURINE_BASE, imageBande, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { Dessin } from "@/components/bazar/Dessin";
 import { Jouet } from "@/components/site/Jouet";
@@ -36,7 +36,7 @@ function Case({ nom, couleur, porte, neutre, enCours, children, onClick, onSurvo
 
 /**
  * Ma tenue : ce que je porte, et le rayon de l'emplacement choisi, un seul à la fois. Toucher équipe tout de suite ; toucher ce que l'on
- * porte le retire (sauf la figurine). À la souris, survoler essaie. Ce que l'on n'a pas encore mène au Bazar.
+ * porte le retire (sauf la figurine et le compagnon offert avec elle). À la souris, survoler essaie. Ce que l'on n'a pas encore mène au Bazar.
  */
 export function Tenue({
   figurine,
@@ -74,6 +74,7 @@ export function Tenue({
   }, [place]);
 
   const portes = { figurine: null, compagnon: objet(tenue.compagnon), aura: objet(tenue.aura) };
+  const offert = compagnonOffert(figurine);
   const objets = place === "figurine" ? [] : OBJETS.filter((o) => o.rayon === place).sort((a, b) => Number(possedes.includes(b.id)) - Number(possedes.includes(a.id)));
 
   return (
@@ -115,7 +116,7 @@ export function Tenue({
             {objets.map((o) => (
               <li key={o.id}>
                 {possedes.includes(o.id) ? (
-                  <Case nom={o.nom} couleur={o.teinte} porte={tenue[place] === o.id} enCours={enCours} onClick={() => porter(place, tenue[place] === o.id ? null : o.id)} onSurvol={() => essayer(o)}>
+                  <Case nom={o.nom} couleur={o.teinte} porte={tenue[place] === o.id} enCours={enCours} onClick={() => (tenue[place] !== o.id ? porter(place, o.id) : o.id !== offert && porter(place, null))} onSurvol={() => essayer(o)}>
                     <Dessin objet={o} />
                   </Case>
                 ) : (
