@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter, test } from "./aide";
 
 // Le profil, une loge (docs/design/navigation/progression.md) : la figurine entière en 3D, choisie par chacun (jamais une photo envoyée), le nom,
 // et une porte à la fois : la tenue, les niveaux, les exploits, les souvenirs. Chaque changement reste après un rechargement.

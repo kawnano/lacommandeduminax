@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * La course du rat (docs/design/course-du-rat/README.md) : un jeu solo en plein écran, sans compte ou avec.

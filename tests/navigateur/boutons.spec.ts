@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, pageAdmin, PAGES_CONNECTEES, PAGES_PUBLIQUES } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { adresseAuHasard, pageAdmin, PAGES_CONNECTEES, PAGES_PUBLIQUES, test } from "./aide";
 
 // Le PO (18/12) : « aucun bouton ne soit juste un texte souligné ». Tout ce qui se touche a une forme
 // (pilule, rond, ligne, case) : docs/design/comptoir/README.md, « Les boutons ».
