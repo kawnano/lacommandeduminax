@@ -1,6 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import type { Presence } from "../../src/lib/presence";
-import { creerCompte, nouvelAppareil } from "./aide";
+import { creerCompte, nouvelAppareil, test } from "./aide";
 
 /**
  * Les parties en cours (docs/design/parties-en-cours/README.md) : un membre ouvre un salon, ses amis le voient dans le carrousel de

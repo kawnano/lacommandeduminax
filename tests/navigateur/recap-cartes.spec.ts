@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte, sansDefilementHorizontal, test } from "./aide";
 import { cartesPropres, fichiersZip, taillePng } from "./cartes-aide";
 
 // Récaps en cartes (chantier F, docs/design/recap/v3/parcours.md, contrat docs/architecture/recap-cartes.md).

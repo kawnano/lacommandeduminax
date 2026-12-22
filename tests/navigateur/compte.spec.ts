@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { connecteEnTantQue, ouvrirReglages } from "./aide";
+import { expect } from "@playwright/test";
+import { connecteEnTantQue, ouvrirReglages, test } from "./aide";
 
 // Chaque test se présente avec sa propre adresse (comme un appareil différent derrière Caddy) :
 // la limite de 5 inscriptions par heure et par adresse reste active, mais les tests ne se gênent pas.

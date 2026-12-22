@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * Dernier étage (docs/design/quiz-paliers/README.md) : un quiz à paliers joué ensemble, en direct, sur deux appareils.

@@ -84,6 +84,18 @@ export function srcSetFigurine(id: string): string {
   return TAILLES.map((t) => `${portraitFigurine(id, t)} ${t}w`).join(", ");
 }
 
+/**
+ * Une image et sa version deux fois plus grande, à étaler sur un `<img>` : les écrans fins (Retina, téléphones) prennent la grande, les autres
+ * gardent la légère. À utiliser dès qu'une image s'affiche plus grande que la moitié de son fichier, sinon elle est floue sur ces écrans.
+ */
+const nette = (src: string, double: string) => ({ src, srcSet: `${src} 1x, ${double} 2x` });
+/** La figurine en pied (3 de large pour 4 de haut). */
+export const enPied = (id: string) => nette(imageBande(`/bande/entiere/${id}.webp`), imageBande(`/bande/entiere/${id}-2x.webp`));
+/** La tête et le haut du corps, sur un carré. */
+export const teteNette = (id: string) => nette(imageBande(`/bande/tetes/${id}.webp`), imageBande(`/bande/tetes/${id}-2x.webp`));
+/** Le portrait affiché à sa taille réelle ou presque. */
+export const portraitNet = (id: string, taille: 128 | 256, habit: "" | "-noel" = "") => nette(portraitFigurine(id, taille, habit), portraitFigurine(id, taille === 128 ? 256 : 512, habit));
+
 /** Le portrait d'une figurine, comme une image : grand (512) et vignette (256). */
 export function imageFigurine(id: string): ImageRef {
   return { url: portraitFigurine(id, 512), urlVignette: portraitFigurine(id, 256), largeur: 512, hauteur: 512 };
