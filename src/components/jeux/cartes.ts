@@ -5,7 +5,7 @@ import { dans, type WidgetContratDTO } from "@/lib/contrat";
  * Le PO, 18/12 (docs/design/navigation/README.md) et 19/12 (docs/design/affiches-jeux/README.md). Un nouveau jeu = une entrée ici
  * et son décor dans CarteJeu.tsx : ni l'accueil ni le menu ne changent.
  */
-export type IdJeu = "contrat" | "balance" | "tierlist" | "file" | "nain" | "etage" | "course" | "lucarne" | "plus" | "neuf" | "poids";
+export type IdJeu = "contrat" | "balance" | "tierlist" | "file" | "nain" | "etage" | "course" | "lucarne" | "plus" | "neuf" | "poids" | "bal";
 
 export type CarteJeu = {
   id: IdJeu;
@@ -66,6 +66,7 @@ export function cartesJeux({
     { id: "course", nom: "La course du rat", accroche: "Fuis le fisc", href: "/jeux/course-du-rat", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "lucarne", nom: "La lucarne", accroche: "Foot à grosses têtes", href: "/jeux/lucarne", joueurs: "Seul ou à 2", seul: true, direct: false, ...libre },
     { id: "poids", nom: "Le poids lourd", accroche: "Le dernier sur le ring", href: "/jeux/poids-lourd", joueurs: "Seul ou à 9", seul: true, direct: false, ...libre },
+    { id: "bal", nom: "Le bal masqué", accroche: "Qui est l'intrus ?", href: "/jeux/bal-masque", joueurs: "Seul ou à 9", seul: true, direct: false, ...libre },
     { id: "plus", nom: "Plus ou moins", accroche: "Compare, charge la barre", href: "/jeux/plus-ou-moins", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "neuf", nom: "Les neuf vies", accroche: "Grimpe avant la brume", href: "/jeux/neuf-vies", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "balance", nom: "La balance", accroche: "Le cadran à deux bouts", href: "/jouer", joueurs: "2 à 12", seul: false, direct: true, ...libre },

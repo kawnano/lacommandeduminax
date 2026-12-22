@@ -1,0 +1,119 @@
+/* Maquette : reconnaître chaque joueur. Allumé par html[data-marques=oui]. */
+html:not([data-marques=oui]) :is(.jq,.jq-neuf,.jq-pin){display:none!important}
+.jq-tete,.jq-large{display:contents}
+.jq-ordi{display:none}
+html[data-marques=oui]{
+  & .jq-tete{display:inline-grid;justify-items:center}
+  & .jq-large{min-width:0;flex:1;display:flex}
+  /* Le disque de la tête prend la couleur du joueur. */
+  & img[style*="--jq"]{background:var(--jq)!important}
+  /* L'étiquette de trois lettres. */
+  & .jq{display:inline-flex;align-items:center;justify-content:center;gap:3px;position:relative;z-index:2;width:max-content;min-width:26px;margin-top:-7px;padding:2px 4px 1px;border-radius:6px;background:var(--jq);color:#16191b;font:600 .6875rem/1.1 Geologica,sans-serif;font-style:normal;letter-spacing:.03em;box-shadow:0 0 0 1.5px var(--jq-bord,var(--fond));animation:none;opacity:1;filter:none;border-top:0;height:auto;top:auto;left:auto;place-items:center}
+  & .jq em{font-style:normal;padding-left:3px;border-left:1.5px solid rgb(22 25 27/.35)}
+  /* Le pseudo en entier, quand il y a la place. */
+  & .jq-nom{display:inline-block;width:auto;max-width:100%;padding:.22em .55em .16em;border-radius:.5em;background:var(--jq);color:#16191b!important;font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;flex:0 1 auto}
+  & .jq-sans{display:none}
+
+  /* Le salon commun */
+  & .j-places img{border-radius:50%}
+  & .j-places .jq-nom{margin-top:-10px;position:relative;font-size:.8125rem;box-shadow:0 0 0 2px var(--fond)}
+  & .j-places li[data-hote] img{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--texte)}
+
+  /* La balance */
+  & .bl-pose{top:-3px;right:-3px;z-index:3}
+  & .bl-bulle-ligne .jq-nom{margin-top:-9px;position:relative;font-size:.8125rem;box-shadow:0 0 0 2px var(--fond);max-width:7.5rem}
+  & .bl-tete-cadran{display:grid;justify-items:center}
+  & .bl-tete-cadran>b{display:none}
+  & .bl-tete-cadran .jq{margin-top:-8px}
+  & .bl-tete-cadran .jq:has(em){font-size:.75rem}
+  & .bl-podium .jq-nom{margin-top:-12px;position:relative;font-size:.9375rem;box-shadow:0 0 0 2px var(--fond)}
+  & .bl-podium li[data-rang="1"] .jq-nom{margin-top:-4px}
+  & .bl-suite .jq-nom{font-size:.75rem;padding-inline:.45em}
+  & .bl-manches>div>.jq-tete{justify-self:start}
+  & .jq-pin{display:block}
+  & .bl-mille{gap:6px}
+  & .bl-mille .bl-tampon{white-space:nowrap}
+  & .bl-gain-balance img{width:2.25rem}
+  & .bl-manches .jq-tete{display:inline-grid;gap:0;flex:none}
+  & .bl-tete-cadran{left:clamp(4%,var(--x),96%)!important;top:var(--y)!important}
+  @media (max-width:600px){& .bl-tete-cadran .jq:has(em){font-size:.625rem;padding-inline:3px;gap:2px;letter-spacing:0}& .bl-tete-cadran .jq em{padding-left:2px}}
+
+  /* Dernier étage */
+  & .de-pions{display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding-left:0}
+  & .de-pions .jq-pion img{display:none}
+  & .de-pions .jq{margin:0;box-shadow:none}
+  & .de-t{display:grid;justify-items:center}
+  & .de-t .jq{--jq-bord:var(--velours)}
+  & .de-a-vote{right:-5px;top:-5px;bottom:auto}
+  & .de-joueurs{row-gap:12px;padding-bottom:12px}
+  & .de-joueurs .jq-nom{font-size:.8125rem}
+  & .de-fin-joueurs .jq-nom{display:none}
+  & .de-fin-joueurs .jq{--jq-bord:var(--ivoire)}
+  & .de-j-choix .jq-nom{font-size:.75rem;margin-top:-8px;position:relative}
+
+  /* La file */
+  & .lf-tete{position:relative;align-content:center}
+  & .lf-tete .jq{position:absolute;bottom:0;margin:0;left:50%;top:auto;translate:-50% 2px}
+  & .lf-statuts .jq{display:inline-flex}
+  & .lf-statuts i:not(.jq){top:-4px;left:24px;z-index:3}
+  & .lf-statuts img{opacity:.75}
+  & .lf-pire b{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.9375rem}
+  & .lf-rang[data-nul] .jq-ordi{margin-right:2.4rem}
+
+  /* Le nain */
+  & .nn-qui{display:flex;gap:3px;padding:0}
+  & .nn-qui .jq-pion img{display:none}
+  & .nn-qui .jq{margin:0;box-shadow:none;font-size:.75rem;padding:3px 6px 2px}
+  & .nn-joueur-nom{overflow:visible}
+  & .nn-bloc-nom.jq-nom{margin-top:-8px;position:relative}
+  & .bl-tete-cadran,& .bl-tete-cadran img{overflow:visible}
+}
+@media (min-width:900px){
+  html[data-marques=oui]{
+    & .de-t .jq{display:none}
+    & .lf-tete .jq{display:none}
+    & .jq-ordi{display:inline-block;margin-left:auto;flex:none;font-size:.8125rem}
+    & .de-pions{grid-template-columns:repeat(8,auto)}
+  }
+}
+
+@media (max-width:899px){
+  html[data-marques=oui]{
+    & .bl-bande:has(li:nth-child(7)){flex-wrap:wrap;row-gap:10px}
+    & .bl-bande:has(li:nth-child(7)) ol{order:3;flex:1 0 100%;justify-content:center;gap:4px}
+    & .bl-bande:has(li:nth-child(7)) .bl-coin{margin-left:auto}
+    & .bl-bande li{flex:1 1 0;max-width:2.6rem}
+    & .bl-bande ol:has(li:nth-child(10)){display:grid;grid-template-columns:repeat(6,2.6rem);justify-content:space-between;row-gap:4px;padding-inline:6px}
+    & .de-joueurs .de-nom.jq-nom{display:none}
+    & .j-places .jq-nom{font-size:.75rem;padding-inline:.45em}
+    & .jq-ordi{display:none}
+    & .nn-joueur-nom .jq-nom{font-size:.75rem;padding-inline:.45em}
+    & .nn-joueur{column-gap:5px}
+    & .bl-resultat{flex-wrap:wrap;row-gap:8px}
+    & .bl-gain-balance{margin-left:auto}
+  }
+}
+@media (min-width:900px){
+  html[data-marques=oui]{
+    & .bl-zone .bl-cadran{width:min(100cqw,calc(100cqh * 1.5))}
+  }
+}
+html[data-marques=oui]{
+  & .de-choix[data-etat=verrou] :is(button,.de-d-choix):not([data-groupe]),& .de-choix[data-etat=revele] :is(button,.de-d-choix):not([data-juste],[data-groupe]){opacity:1;background:#8d7770;color:#2a1210;box-shadow:none}
+}
+
+/* Le poids lourd */
+html[data-marques=oui]{
+  & .pl-tete[style*="--jq"]{background:var(--jq)!important}
+  & .pl-rang .pl-tete,& .pl-rang [data-toi] .pl-tete{box-shadow:none}
+  & .pl-rang [data-toi] .pl-tete,& .pl-places [data-toi] .pl-tete,& .pl-ordre [data-toi] .pl-tete{box-shadow:0 0 0 2.5px #fff}
+  & .pl-rang .jq,& .pl-ordre .jq{--jq-bord:rgb(34 11 42);display:flex;margin:-8px auto 0;text-shadow:none}
+  & .pl-fil .jq{margin:0 0 0 -3px;--jq-bord:transparent}
+  & .pl-pseudo{background:var(--jq);color:#16191b;max-width:8rem;font-weight:600;font-size:.8125rem;margin-top:0}
+  & .pl-pseudo[data-toi]{outline:2.5px solid #fff}
+  & .pl-places li{align-content:start}
+  & .pl-places .jq-nom{margin-top:-8px;position:relative;box-shadow:0 0 0 2px rgb(34 11 42);font-size:.75rem;padding-inline:.4em;max-width:none}
+  & .pl-rang li,& .pl-ordre li{display:grid;justify-items:center;align-content:start}
+  & .pl-rang .jq,& .pl-ordre .jq{font-size:.625rem;min-width:0;padding-inline:3px;letter-spacing:0}
+  & .pl-rang .pl-tete,& .pl-ordre .pl-tete{width:100%}
+}

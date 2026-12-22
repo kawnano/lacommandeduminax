@@ -1,12 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- portraits des joueurs */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { portraitFigurine } from "@/lib/figurines";
 import { CHOIX_RYTHME, MAX_JOUEURS_ETAGE, NOM_RYTHME, nombreEtage, type GesteEtage, type VueEtage } from "@/lib/etage";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { FeuilleAide } from "@/components/jeux/aide";
+import { Nom, Tete } from "@/components/jeux/marque";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { useAmbiance } from "@/components/son/useAmbiance";
@@ -205,18 +204,20 @@ function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
           { valeur: f.unanimes, nom: "à l'unanimité" },
         ]}
       />
-      <ul className="de-carte de-fin-joueurs" aria-label="Bonnes réponses" style={{ "--n": Math.max(5, vue.joueurs.length) } as React.CSSProperties}>
+      <ul className="de-carte de-fin-joueurs" aria-label="Bonnes réponses" data-serre={vue.joueurs.length > 5 ? "" : undefined} style={{ "--n": Math.max(5, vue.joueurs.length) } as React.CSSProperties}>
         <li className="de-legende" aria-hidden="true">
           Bonnes réponses
         </li>
         {vue.joueurs.map((j) => (
           <li key={j.id} data-top={j.justes === meilleur && meilleur > 0 ? "" : undefined}>
-            <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
+            <Tete joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
             <b>{j.justes}</b>
             <span className="de-barre" aria-hidden="true">
               <i style={{ width: `${(j.justes / total) * 100}%` }} />
             </span>
-            <span>{j.id === vue.moi ? "Toi" : j.nom}</span>
+            <Nom className="de-nom" couleur={j.couleur}>
+              {j.id === vue.moi ? "Toi" : j.nom}
+            </Nom>
           </li>
         ))}
       </ul>

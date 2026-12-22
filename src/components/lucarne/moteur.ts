@@ -7,7 +7,7 @@ import { creerIA, creerMatch, ENTREE_VIDE, IDS_DE_BASE, PAS, pas, TERRAIN as T, 
 import { habitDeSaison } from "@/components/site/periode";
 import { sansHabit } from "@/lib/figurines";
 import { adresseCorps } from "@/components/jeux/figurines3d";
-import { creerScene, type ModeScene, type Toiles } from "./scene";
+import { creerScene, type Marque, type ModeScene, type Toiles } from "./scene";
 import { jouerSon } from "./sons";
 
 export type Tableau = { buts: [number, number]; secondes: number; butEnOr: boolean; jauges: [number, number] };
@@ -30,7 +30,7 @@ export type Moteur = {
   /** Un match contre l'ordinateur, de ce niveau (0 à 1). */
   lancer: (moi: IdFigurine, autre: IdFigurine, niveau: number) => void;
   /** Un duel : la source donne le match, `moi` dit quel joueur je suis, `envoyer` part au serveur à chaque appui. */
-  suivre: (source: Source, moi: 0 | 1, envoyer: (e: Entree) => void) => void;
+  suivre: (source: Source, moi: 0 | 1, envoyer: (e: Entree) => void, marques: [Marque, Marque]) => void;
   appuyer: (t: Touche, oui: boolean) => void;
   pause: (oui: boolean) => void;
   /** Le match en cours (solo), pour l'écran de fin et les tests. */
@@ -67,6 +67,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let source: Source | null = null;
   let moi: 0 | 1 = 0;
   let envoyer: ((e: Entree) => void) | null = null;
+  let marques: [Marque, Marque] | null = null;
   let entree: Entree = { ...ENTREE_VIDE };
   let enPause = false;
   let finSignalee = false;
@@ -202,7 +203,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       } else if (match.fini) demo();
     } else sc.avancer(null, dt, false);
     if (vitrine) sc.centrer(vitrine.x, dt);
-    sc.dessiner(mode === "vitrine" ? null : match, t, { annonces: mode === "match", calme: calme.matches, vitrine: mode === "vitrine" ? vitrine : null });
+    sc.dessiner(mode === "vitrine" ? null : match, t, { annonces: mode === "match", calme: calme.matches, vitrine: mode === "vitrine" ? vitrine : null, marques: source ? marques : null });
   }
 
   function poserEntree(e: Entree) {
@@ -244,13 +245,14 @@ export function demarrerMoteur(o: Options): Moteur | null {
       mesurer();
       sc.centrer(T.L / 2, null);
     },
-    suivre(s, qui, f) {
+    suivre(s, qui, f, noms) {
       mode = "match";
       vitrine = null;
       source = s;
       solo = false;
       moi = qui;
       envoyer = f;
+      marques = noms;
       enPause = false;
       tableauAvant = "";
       sc.vider();

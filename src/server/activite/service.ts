@@ -15,7 +15,7 @@ import { noterProgres } from "../progression/service";
  * Une erreur de base est notée dans le journal du serveur et n'arrête rien.
  */
 
-export const JEUX = ["balance", "file", "course", "nain", "etage", "lucarne", "plus", "neuf", "poids"] as const;
+export const JEUX = ["balance", "file", "course", "nain", "etage", "lucarne", "plus", "neuf", "poids", "bal"] as const;
 export type Jeu = (typeof JEUX)[number];
 
 export type JoueurPartie = {

@@ -26,11 +26,17 @@ export type PosePerspective = {
   flash: number;
   teinte: readonly [number, number, number];
   sansOmbre: boolean;
+  /** La tête tournée vers le côté (radians) ; 0 par défaut. */
+  regard?: number;
 };
+/** De quel côté part l'ombre (par mètre de hauteur) et la couleur du sol dessous. */
+export type OmbreAuSol = { x: number; z: number; teinte: readonly [number, number, number] };
+/** Les points d'un modèle (quatre cases par point, à l'échelle du modèle), pour mouler un objet dessus (un masque sur le visage). */
+export type Releve = { points: Int16Array; indices: Uint16Array };
 
 const SOMMET = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
-uniform float echelle,portee,pied,cou,hanche,tete,corps,jA,jB,ecrase,regard,taille,larg,ombre;uniform vec2 prof;
+uniform float echelle,portee,pied,cou,hanche,tete,corps,jA,jB,ecrase,regard,taille,larg,ombre;uniform vec2 prof,fuite;
 uniform mat4 vp;uniform mat3 rot;uniform vec3 pos,pivotC,L[9];
 out vec3 N,D,W;out vec4 C;out float V;
 vec3 pivot(vec3 q,float a){float y=q.y-hanche,cs=cos(a),sn=sin(a);return vec3(q.x,hanche+q.z*sn+y*cs,q.z*cs-y*sn);}
@@ -48,19 +54,19 @@ void main(){
  q=mix(b,h,wt);q.y-=pied;
  q.y*=1.+ecrase;q.xz*=1.-ecrase*.5;
  W=pos+rot*(q*taille-pivotC);N=rot*o;
- if(ombre>0.){W.x+=max(W.y,0.)*.16;W.z-=max(W.y,0.)*.22;W.y=.012;}
+ if(ombre>0.){W.xz+=max(W.y,0.)*fuite;W.y=.012;}
  C=vec4(c.rgb*c.rgb,c.a*2.);
  float hh[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2);D=vec3(0);for(int i=0;i<9;i++)D+=hh[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
  gl_Position=vp*vec4(W,1);
 }`;
 const PIXEL = `#version 300 es
-precision highp float;in vec3 N,D,W;in vec4 C;in float V;uniform float flash,ombre;uniform vec3 teinte,oeil;out vec4 s;
+precision highp float;in vec3 N,D,W;in vec4 C;in float V;uniform float flash,ombre;uniform vec3 teinte,oeil,dessous;out vec4 s;
 float boite(vec3 d,vec3 n,vec2 s,float w){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n,u=vec3(0,1,0);vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.+w,1.-w,max(a.x,a.y))/(1.+w*w*.6);}
 vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
  c+=vec3(1.,.95,.88)*5.2*boite(d,normalize(vec3(-.75,.85,.7)),vec2(.55,.5),w);
  c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
  c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}
-void main(){if(ombre>0.){s=vec4(.62,.5,.62,1);return;}
+void main(){if(ombre>0.){s=vec4(dessous,1);return;}
  vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-oeil);float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
  if(g>1.)c=C.rgb*env(reflect(v,n),2.-g)*mix(.3,1.,V);
  else{f*=mix(.35,1.,g);c=C.rgb*max(gl_FrontFacing?D:vec3(1.),0.)*(1.-f)+f*env(reflect(v,n),(1.-g)*.55)*V;}
@@ -106,14 +112,47 @@ export function programme(gl: WebGL2RenderingContext, sommet: string, pixel: str
 /** Hauteur de la figurine debout (tête agrandie comprise), pour une taille donnée. */
 export const hauteurFigurine = (m: Modele, r: Proportions, taille: number) => ((r.cou - m.bas) * r.corps + (m.haut - r.cou) * r.tete) * taille;
 
-export function creerFigurines(gl: WebGL2RenderingContext) {
+/**
+ * La place exacte de la tête dans le monde (colonnes) : du repère du modèle à la scène, pour y poser un objet qui la suit
+ * (un masque, un chapeau). Mêmes calculs que le sommet dessiné.
+ */
+export function matriceTete(f: PosePerspective): Float32Array {
+  const m = f.modele;
+  const r = f.proportions;
+  const R = rotation(f.lacet, f.tangage, f.roulis);
+  const c = Math.cos(f.regard ?? 0);
+  const s = Math.sin(f.regard ?? 0);
+  const kx = f.taille * r.tete * (1 - f.ecrase / 2);
+  const ky = f.taille * r.tete * (1 + f.ecrase);
+  const dy = f.taille * (1 + f.ecrase) * ((r.cou - m.bas) * r.corps - r.cou * r.tete) - f.pivotY;
+  // R * (la tête tournée, agrandie, posée sur le cou)
+  const o = new Float32Array(16);
+  const colonnes = [
+    [kx * c, 0, -kx * s],
+    [0, ky, 0],
+    [kx * s, 0, kx * c],
+    [0, dy, 0],
+  ];
+  colonnes.forEach(([x, y, z], k) => {
+    for (let l = 0; l < 3; l++) o[k * 4 + l] = R[l] * x + R[3 + l] * y + R[6 + l] * z;
+  });
+  o[12] += f.x;
+  o[13] += f.y + f.pivotY;
+  o[14] += f.z;
+  o[15] = 1;
+  return o;
+}
+
+const OMBRE: OmbreAuSol = { x: 0.16, z: -0.22, teinte: [0.62, 0.5, 0.62] };
+
+export function creerFigurines(gl: WebGL2RenderingContext, ombreAuSol: OmbreAuSol = OMBRE) {
   const prog = programme(gl, SOMMET, PIXEL);
   if (!prog) return null;
   const { p, U } = prog;
   const L = lumiere();
   const R = new Float32Array(27);
 
-  async function charger(adresse: string, signal?: AbortSignal): Promise<Modele> {
+  async function charger(adresse: string, signal?: AbortSignal, relever?: (r: Releve, m: Modele) => void): Promise<Modele> {
     const r = await fetch(adresse, { signal });
     if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
     const m = await deballer(await r.arrayBuffer());
@@ -147,7 +186,9 @@ export function creerFigurines(gl: WebGL2RenderingContext) {
     champ(2, 4, gl.UNSIGNED_BYTE, true, 4, 0);
     tampon(m.indices, gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
-    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut };
+    const modele = { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut };
+    relever?.({ points: m.points, indices: m.indices }, modele);
+    return modele;
   }
 
   /** Dessine les figurines, ou seulement leurs ombres sur le sol (le jeu choisit le mélange et où elles ont le droit de tomber). */
@@ -156,6 +197,8 @@ export function creerFigurines(gl: WebGL2RenderingContext) {
     gl.uniformMatrix4fv(U.vp, false, vp);
     gl.uniform3fv(U.oeil, oeil);
     gl.uniform1f(U.ombre, ombre ? 1 : 0);
+    gl.uniform2f(U.fuite, ombreAuSol.x, ombreAuSol.z);
+    gl.uniform3fv(U.dessous, ombreAuSol.teinte);
     for (const f of liste) {
       if (ombre && f.sansOmbre) continue;
       const m = f.modele;
@@ -166,7 +209,7 @@ export function creerFigurines(gl: WebGL2RenderingContext) {
       for (const k of ["cou", "hanche", "tete", "corps", "larg"] as const) gl.uniform1f(U[k], r[k]);
       gl.uniform2f(U.prof, r.zmin ?? -0.45, r.zmax ?? 0.45);
       for (const k of ["jA", "jB", "ecrase", "taille", "flash"] as const) gl.uniform1f(U[k], f[k]);
-      gl.uniform1f(U.regard, 0);
+      gl.uniform1f(U.regard, f.regard ?? 0);
       gl.uniform3fv(U.teinte, f.teinte);
       gl.uniform3f(U.pivotC, 0, f.pivotY, 0);
       gl.uniform3f(U.pos, f.x, f.y + f.pivotY, f.z);

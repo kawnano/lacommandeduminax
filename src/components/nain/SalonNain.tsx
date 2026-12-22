@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Nom, teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
@@ -233,8 +234,10 @@ function Fin({ vue, agir }: { vue: VueNain; agir: Agir }) {
                 <span className="nn-vainqueur" aria-hidden={gagnant !== j.id}>
                   Vainqueur
                 </span>
-                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
-                <span className="nn-bloc-nom">{i === 0 ? "Toi" : j.nom}</span>
+                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+                <Nom className="nn-bloc-nom" couleur={j.couleur}>
+                  {i === 0 ? "Toi" : j.nom}
+                </Nom>
                 <b className="nn-bloc-score">{nombre(j.score)}</b>
                 <small>{stat(j)}</small>
               </div>
