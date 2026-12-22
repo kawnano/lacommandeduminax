@@ -1,4 +1,4 @@
-"""Assemble la maquette : python construire.py <site.json de capturer.js> <dossier des décors calculés> <sortie>
+"""Assemble la maquette : python construire.py <site.json de capturer.mjs> <dossier des décors calculés> <sortie>
 La sortie est une page autonome (index.html, css/, js/, images/ et les fichiers du site dont elle se sert)."""
 import json, re, shutil, sys
 from pathlib import Path

@@ -31,7 +31,10 @@
     document.body.classList.toggle("gs-questions", /^[qn]:/.test(cle));
     for (const a of $$(".haut a")) {
       const actif = a.getAttribute("href") === (cle === "accueil" ? "/" : "/jungles");
-      if (["/", "/jungles", "/jeux", "/bazar"].includes(a.getAttribute("href")) && a.closest("nav")) actif ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+      if (["/", "/jungles", "/jeux", "/bazar"].includes(a.getAttribute("href")) && a.closest("nav")) {
+        if (actif) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
     }
     window.scrollTo(0, 0);
     if (cle.startsWith("q:")) question(cle.slice(2));
@@ -52,7 +55,7 @@
     $$(".piste button").forEach((b, i) => { const l = ordre.filter((x) => themes[x] === i); b.classList.toggle("fini", l.length > 0 && l.every(faites)); });
     const mur = $$(".mur .tuile, .bande .membre", corps);
     if (!mur.length || !$(".places")) { simples(q); return; }
-    const max = $$(".places .place").length, modele = $(".place.pleine")?.cloneNode(true);
+    const max = $$(".places .place").length;
     const numerote = max > 1;
     if (!etat[q]) etat[q] = $$(".places .place.pleine button").map((b) => b.getAttribute("aria-label").replace("Retirer ", ""));
     const nom = (t) => ($("b:not(.tuile-coche b)", t) || t).textContent.trim();
@@ -192,7 +195,8 @@
     if (!d || !ici?.startsWith("q:")) return;
     const t = e.changedTouches[0], x = t.clientX - d.x;
     if (Math.abs(x) < 70 || Math.abs(x) < 2 * Math.abs(t.clientY - d.y) || Date.now() - d.t > 700) return;
-    x < 0 ? suivante() : precedente();
+    if (x < 0) suivante();
+    else precedente();
   }, { passive: true });
 
   montrer(pages[lue()] ? lue() : "accueil");

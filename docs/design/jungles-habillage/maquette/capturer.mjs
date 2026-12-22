@@ -1,8 +1,10 @@
-// Copie les vrais écrans du site (mode simulation) dans un seul fichier : node capturer.js <sortie> [port propositions] [port nominations]
+// Copie les vrais écrans du site (mode simulation) dans un seul fichier : node capturer.mjs <sortie> [port propositions] [port nominations]
 // La maquette part donc exactement de la structure actuelle, l'habillage se pose par-dessus.
-const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
-const fs = require("fs"), path = require("path");
-const R = path.resolve(__dirname, "../../../..");
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "@playwright/test";
+
+const R = path.resolve(import.meta.dirname, "../../../..");
 const [sortie, P = 3100, N = 3101] = process.argv.slice(2);
 const codes = JSON.parse(fs.readFileSync(R + "/db/editions/2026-the-jungles.json", "utf8"));
 const liste = [];
@@ -10,7 +12,7 @@ const liste = [];
 (async () => {
   const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-proxy-server"] });
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  const pages = {}, images = new Set();
+  const pages = {};
   let coque = null;
   const feuilles = new Set();
   async function prendre(p, nom, url, avant) {
