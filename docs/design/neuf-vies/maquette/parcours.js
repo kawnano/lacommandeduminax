@@ -126,5 +126,6 @@
     }
   }
   const api = { R, QUARTIERS, quartier, alea, Parcours };
-  if (typeof window !== "undefined") window.Parcours9 = api; else module.exports = api;
+  globalThis.Parcours9 = api;
+  if (typeof module !== "undefined") module.exports = api;
 })();

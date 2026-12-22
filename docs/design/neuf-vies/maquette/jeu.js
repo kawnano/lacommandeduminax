@@ -1,7 +1,7 @@
 // Les règles du jeu : courir, sauter, s'agripper, et ne jamais laisser la brume te toucher. Sans navigateur lui non plus.
 "use strict";
 (function () {
-  const { R, Parcours, quartier } = typeof window !== "undefined" ? window.Parcours9 : require("./parcours.js");
+  const { R, Parcours, quartier } = globalThis.Parcours9; // sans navigateur : charger parcours.js avant
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
   const vers = (v, c, d) => (v < c ? Math.min(c, v + d) : Math.max(c, v - d));
 

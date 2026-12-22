@@ -9,7 +9,7 @@
     { murs: ["#d8d2c8", "#a9c0de", "#e3c9a8", "#9fb0d6", "#d9b7b0"], volets: ["#2f58b8", "#2f7f8c", "#c9973b", "#7a4fa0"], toit: "#3f64c4" },
     { murs: ["#e6d6d8", "#cdb6dc", "#f0d2b6", "#b9b8e6"], volets: ["#b8567f", "#5a5fc0", "#e0a24a"], toit: "#c0607f" },
   ];
-  const PIERRE = "#efe2c4", OMBRE = "#2a2238", FER = "#2c2a3a", BOIS = "#8d5a34";
+  const PIERRE = "#efe2c4", FER = "#2c2a3a", BOIS = "#8d5a34";
 
   /** Un contour (points dans le plan de face, sens direct) extrudé de z0 à z1. */
   function prisme(m, pts, z0, z1) {
@@ -76,7 +76,7 @@
   }
 
   /** Une maison entière. feux : ce qui éclaire (fenêtres, lanternes). s : force de la couleur (le fond reste sage). */
-  function maison(b, z, { fond = 0, brut = false, feux = [], lampes = [], s = 0.74, lantern = true, eviter = [] } = {}) {
+  function maison(b, z, { brut = false, feux = [], lampes = [], s = 0.74, lantern = true, eviter = [] } = {}) {
     const m = new Maille(), r = alea(b.graine), pal = PALETTES[Math.min(3, b.q)], L = b.x1 - b.x0, H = b.y1 - b.y0, x = (b.x0 + b.x1) / 2;
     const mur = nuance(pal.murs[Math.floor(r() * pal.murs.length)], s), cadre = melange(mur, PIERRE, 0.55), volet = nuance(pal.volets[Math.floor(r() * pal.volets.length)], s + 0.05);
     const p = brut ? 1.2 : 2.5;
@@ -132,7 +132,7 @@
     },
     store(m, w) {
       const ray = (u) => (Math.floor(u * 9.99) % 2 ? "#fff4df" : "#e5383f"), f = (u, v) => [(-0.5 + u) * w, 0.46 - 0.74 * v - 0.1 * Math.sin(v * Math.PI) * -1.2, -1.5 + 2.45 * v];
-      const nu = 40; m.peindre("#fff", { brille: 0.35 });
+      m.peindre("#fff", { brille: 0.35 });
       for (let k = 0; k < 10; k++) { m.peindre(ray(k / 10 + 0.01), { brille: 0.35 }); m.nappe((u, v) => f((k + u) / 10, v), 1, 7); const x0 = (-0.5 + k / 10) * w, x1 = x0 + w / 10; m.nappe((u, v) => { const x = x0 + (x1 - x0) * u; return [x, -0.27 - v * (0.13 + 0.12 * Math.sin(u * Math.PI)), 0.96 + 0.02 * v]; }, 6, 2); }
       m.peindre(FER, { brille: 0.7 }); for (const c of [-1, 1]) m.tube([[c * (w / 2 - 0.03), -0.32, 0.92], [c * (w / 2 - 0.03), -0.75, -1.5]], 0.035, 5); m.tube([[-w / 2, -0.28, 0.94], [w / 2, -0.28, 0.94]], 0.035, 5);
     },
@@ -163,7 +163,7 @@
     cheminee(m, w, r) {
       PRISES.balcon(m, w, r, 1);
     },
-    terrasse(m, w, r, v) {
+    terrasse(m, w) {
       m.peindre("#fff1cf", { brille: 0.4 }); m.boite(0, -0.1, -0.35, w / 2, 0.1, 1.32, 0.05);
       m.peindre("#d9bd8c", { brille: 0.3 }); m.boite(0, -0.42, -0.35, w / 2 - 0.02, 0.24, 1.22, 0.04);
       // Une frise de carreaux peints

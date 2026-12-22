@@ -26,7 +26,7 @@
     const modeles = {}, prises = new Map(), petits = {};
     const petit = (nom, f) => (petits[nom] ||= (() => { const m = new Maille(); f(m); return m3.mailler(m); })());
     const calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let partie = null, maisons = new Map(), cotes = [], fonds = [], cam = { x: 0, y: 0, D: 20, demiL: 6, demiH: 10 }, amb = AMB[0], poussieres = [], secousse = 0, VP = null, temps = 0, anim = null, bribes = [], marques = [];
+    let partie = null, maisons = new Map(), cotes = [], fonds = [], cam = { x: 0, y: 0, D: 20, demiL: 6, demiH: 10 }, amb = AMB[0], poussieres = [], secousse = 0, VP = null, temps = 0, anim = null, marques = [];
 
     function taille(l, h) {
       toile.width = l; toile.height = h; const a = l / h;
@@ -35,7 +35,7 @@
     const prise = (p) => { const w = Math.round(p.w * 4) / 4, cle = p.genre + w + ":" + (p.graine % 4); let o = prises.get(cle); if (!o) { const m = new Maille(); V.PRISES[p.genre](m, w, alea(p.graine % 4 + 11), p.graine % 4); prises.set(cle, (o = m3.mailler(m))); } return o; };
 
     function nouvelle(p, marquesAmis = []) {
-      partie = p; for (const m of [...maisons.values(), ...cotes, ...fonds]) m.maille && m.maille.liberer(); maisons = new Map(); cotes = []; fonds = []; poussieres = []; bribes = []; marques = marquesAmis;
+      partie = p; for (const m of [...maisons.values(), ...cotes, ...fonds]) m.maille?.liberer(); maisons = new Map(); cotes = []; fonds = []; poussieres = []; marques = marquesAmis;
       const h = alea(p.p.graine + 5); cam.y = p.c.y + cam.demiH * cam.decale + 1; cam.x = 0; amb = AMB[0]; anim = { angle: 0.6, jA: 0, jB: 0, ecrase: 0, penche: 0, regard: 0, z: 0.2 };
       // Les tours de chaque côté du couloir, puis des maisons plus loin, qui s'arrêtent une à une : plus on monte, plus le ciel s'ouvre.
       for (const c of [-1, 1]) {
