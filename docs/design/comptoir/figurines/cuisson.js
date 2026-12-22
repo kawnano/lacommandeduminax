@@ -122,21 +122,24 @@ function suite(tris) {
   }
   return r;
 }
-async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes, couleur = 0, matieres = 20 }) {
+async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes, couleur = 0, matieres = 20, finesse = 0 }) {
   const [by, coupe, k] = boule, bz = coupe - 0.05, R = 1.3 / Math.min(k, 1), pos = [], mats = [], tri = [], tranches = new Set();
   for (let m = 1; m <= matieres; m++) {
     const n0 = 88, pas0 = (2 * R) / (n0 - 1), o0 = [-R, by - R, bz - 2 * pas0], d0 = grille(id, src, bz, m, o0, [n0, n0, n0], pas0), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (let z = 0, i = 0; z < n0; z++) for (let y = 0; y < n0; y++) for (let x = 0; x < n0; x++, i++) if (d0[i] < pas0) { [x, y, z].forEach((v, j) => { const c = o0[j] + v * pas0; lo[j] = Math.min(lo[j], c); hi[j] = Math.max(hi[j], c); }); }
     if (lo[0] > hi[0]) continue;
     const taille = Math.max(...hi.map((h, j) => h - lo[j])) + 2 * pas0, pas = Math.min(0.006, Math.max(0.0025, taille / 100)), o = lo.map((v) => v - pas0 - pas), n = hi.map((h, j) => Math.ceil((h + pas0 - o[j]) / pas) + 3);
-    const s = surface(grille(id, src, bz, m, o, n, pas), n, o, pas); if (!s.F.length) continue;
+    const g = grille(id, src, bz, m, o, n, pas), s = surface(g, n, o, pas); if (!s.F.length) continue;
     // L'ombre sert à garder des points là où elle change : sous les sourcils, autour des lunettes.
     const ns = s.V.length / 3, ws = 1024, hs = Math.ceil(ns / ws), e = new Float32Array(ws * hs * 4); for (let i = 0; i < ns; i++) e.set([s.V[i * 3], s.V[i * 3 + 1], s.V[i * 3 + 2], m], i * 4);
     const r0 = eclairer(id, src, bz, e, ws, hs, 160); deborder(s.F, r0.P, [r0.L[0]], 40);
     const ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / 160 / 0.2821;
     // La couleur aussi (avec `couleur`) : un col, des rayures ou un numéro de maillot ne sont faits que de couleur, sans relief à garder.
     const teinte = new Float32Array(ns * 3); if (couleur) for (let i = 0; i < ns; i++) for (let j = 0; j < 3; j++) teinte[i * 3 + j] = Math.sqrt(Math.max(0, r0.C[i * 4 + j]));
-    const { V, F } = simplifier(s, tolerance, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
+    // Avec `finesse`, une pièce petite (boucle, lacets) ou mince (numéro, rayures, biais) est moins simplifiée qu'une grande : sinon elle fond.
+    let juste = tolerance;
+    if (finesse) { let dedans = 0; for (const v of g) if (v < 0) dedans++; juste *= Math.min(1, Math.max(0.2, Math.min(taille / finesse, (dedans * pas) / ns / 0.05))); }
+    const { V, F } = simplifier(s, juste, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
     // Le modèle déborde un peu derrière : on le tranche net, sinon le bord de la face est dentelé.
     const point = (v) => { if (!neuf.has(v)) { neuf.set(v, pos.length / 3); pos.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); mats.push(m); } return neuf.get(v); };
     const bord = (a, b) => { const c = Math.min(a, b) + "/" + Math.max(a, b); if (!neuf.has(c)) { const t = (coupe - V[a * 3 + 2]) / (V[b * 3 + 2] - V[a * 3 + 2]); neuf.set(c, pos.length / 3); tranches.add(pos.length / 3); pos.push(V[a * 3] + (V[b * 3] - V[a * 3]) * t, V[a * 3 + 1] + (V[b * 3 + 1] - V[a * 3 + 1]) * t, coupe); mats.push(m); } return neuf.get(c); };

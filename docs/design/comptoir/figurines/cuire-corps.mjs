@@ -19,9 +19,10 @@ const ids = process.argv.slice(2).length ? process.argv.slice(2) : [...new Set(p
 // sortaient par le haut du cadre de l'accueil et du profil, et les poings du Gorille par les côtés. Les pieds ne bougent pas (l'ombre reste dessous).
 const ECHELLE = 0.9, CENTRE = 1.15 / ECHELLE, COUPE = -1.5, K = 0.8 / ECHELLE;
 // Le détail : plus petit, plus fin et plus lourd. Avec ces réglages, un personnage pèse 80 à 120 Ko.
-// À 0,06, les petites pièces fines fondaient dans les grandes ; COULEUR garde les points là où seule la couleur change
-// (rayures du costume, col du débardeur, numéro du maillot, albums de la doublure).
-const TOLERANCE = 0.04, MAX_ARETE = 0.35, NETTETE = 2, COULEUR = 4;
+// À 0,04, la fourrure et les grandes surfaces montraient des facettes ; à 0,06, les petites pièces fines fondaient dans les grandes ; COULEUR garde les points là où seule la couleur change
+// (albums de la doublure). Les motifs des tenues, eux, sont de vraies pièces (`pose` dans moteur.html) ; FINESSE simplifie moins
+// celles qui mesurent moins de 1 ou qui sont minces (numéro, lacets, rayures).
+const TOLERANCE = 0.032, MAX_ARETE = 0.35, NETTETE = 2, COULEUR = 4, FINESSE = 1;
 // Les matières vont jusqu'à 41 (le compagnon du randonneur numérote les siennes à partir de 30) : on les passe toutes.
 const MATIERES = 48, PASSES = 256;
 
@@ -41,7 +42,7 @@ fs.mkdirSync(sortie, { recursive: true });
 for (const id of ids) {
   const t = Date.now();
   const src = (avecNoel() ? habiller(id) : fs.readFileSync(path.join(ici, id + ".glsl"), "utf8")).replace(/\/\/.*$/gm, "");
-  const r = await page.evaluate((o) => globalThis.cuireTete(o), { id, src, boule: [CENTRE, COUPE, K], tolerance: TOLERANCE, nettete: NETTETE, maxArete: MAX_ARETE, couleur: COULEUR, matieres: MATIERES, passes: PASSES });
+  const r = await page.evaluate((o) => globalThis.cuireTete(o), { id, src, boule: [CENTRE, COUPE, K], tolerance: TOLERANCE, nettete: NETTETE, maxArete: MAX_ARETE, couleur: COULEUR, finesse: FINESSE, matieres: MATIERES, passes: PASSES });
   for (const s of r.sommets) s[2] += COUPE / K; // le cuiseur compte la profondeur depuis la coupe : on la remet au centre
   const o = emballer(r);
   fs.writeFileSync(path.join(sortie, `${id}${suffixeNoel()}.corps`), o);

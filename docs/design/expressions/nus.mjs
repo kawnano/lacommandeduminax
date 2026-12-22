@@ -50,8 +50,8 @@ function retirer(src, morceau, id) {
 
 // Les réglages et le format sont ceux de cuire-corps.mjs : seul le visage est plus serré.
 const reglages = fs.readFileSync(path.join(figurines, "cuire-corps.mjs"), "utf8");
-const { ECHELLE, CENTRE, COUPE, K, TOLERANCE, MAX_ARETE, NETTETE, COULEUR, MATIERES, PASSES } = new Function(
-  reglages.match(/^const ECHELLE.*$/m)[0] + reglages.match(/^const TOLERANCE.*$/m)[0] + reglages.match(/^const MATIERES.*$/m)[0] + "return {ECHELLE,CENTRE,COUPE,K,TOLERANCE,MAX_ARETE,NETTETE,COULEUR,MATIERES,PASSES};")();
+const { ECHELLE, CENTRE, COUPE, K, TOLERANCE, MAX_ARETE, NETTETE, COULEUR, FINESSE, MATIERES, PASSES } = new Function(
+  reglages.match(/^const ECHELLE.*$/m)[0] + reglages.match(/^const TOLERANCE.*$/m)[0] + reglages.match(/^const MATIERES.*$/m)[0] + "return {ECHELLE,CENTRE,COUPE,K,TOLERANCE,MAX_ARETE,NETTETE,COULEUR,FINESSE,MATIERES,PASSES};")();
 void ECHELLE;
 const source = fs.readFileSync(path.join(figurines, "cuire.mjs"), "utf8");
 const emballer = new Function("gzipSync", "Buffer", source.slice(source.indexOf("function emballer"), source.indexOf("const nav = await")).replace("(k === 10 ? 1 : k < 14 ? 2 : 4)", "(k === 10 ? 1 : k < 14 ? 4 : 16)") + "; return emballer;")(gzipSync, Buffer);
@@ -76,7 +76,7 @@ for (const id of ids) {
   const r = await page.evaluate(({ place: [e, x, y, z], arete, ...o }) => {
     globalThis.areteMax = (V, a, max) => (Math.abs((V[a * 3] - x) / e) < 0.42 && Math.abs((V[a * 3 + 1] - y) / e - 1.33) < 0.36 && (V[a * 3 + 2] - z) / e > 0.12 ? arete * e : max);
     return globalThis.cuireTete(o);
-  }, { place: PLACES[id] ?? [1, 0, 0, 0], arete: ARETE_VISAGE, id, src, boule: [CENTRE, COUPE, K], tolerance: TOLERANCE, nettete: NETTETE, maxArete: MAX_ARETE, couleur: COULEUR, matieres: MATIERES, passes: PASSES });
+  }, { place: PLACES[id] ?? [1, 0, 0, 0], arete: ARETE_VISAGE, id, src, boule: [CENTRE, COUPE, K], tolerance: TOLERANCE, nettete: NETTETE, maxArete: MAX_ARETE, couleur: COULEUR, finesse: FINESSE, matieres: MATIERES, passes: PASSES });
   for (const s of r.sommets) s[2] += COUPE / K;
   const o = emballer(r);
   fs.writeFileSync(path.join(sortie, `${id}${suffixeNoel()}.corps`), o);
