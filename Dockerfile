@@ -18,6 +18,9 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=dependances /app/node_modules ./node_modules
 COPY . .
+# La version (le commit) : une page ouverte avant une mise en ligne se recharge d'elle-même à la navigation
+# suivante au lieu de garder l'ancien style (Next.js, deploymentId). Vide dans les vérifications : rien ne change.
+ARG NEXT_DEPLOYMENT_ID=""
 # Le script « postbuild » range public/ et .next/static/ dans .next/standalone/.
 RUN npm run build
 

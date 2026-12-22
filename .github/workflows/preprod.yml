@@ -50,8 +50,8 @@ jobs:
 
       - name: Construire les images de cette version
         run: |
-          docker build --target application -t "minax:$VERSION" .
-          docker build --target migrations -t "minax-migrations:$VERSION" .
+          docker build --target application --build-arg NEXT_DEPLOYMENT_ID="$VERSION" -t "minax:$VERSION" .
+          docker build --target migrations --build-arg NEXT_DEPLOYMENT_ID="$VERSION" -t "minax-migrations:$VERSION" .
 
       - name: Préparer le paquet (images + configuration du serveur)
         run: |
