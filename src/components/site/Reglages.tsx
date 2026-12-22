@@ -9,6 +9,7 @@ import { reglages, suivreReglages, toutCoupe } from "@/components/son/reglages";
 import { Icone } from "@/components/ui/Icone";
 import { Jouet } from "./Jouet";
 import { ChoixApparence } from "./ChoixApparence";
+import { fermerACote, ouvrirDepuis } from "./feuille";
 import { changerDecor, decorAllume, periodeDuMoment, suivrePeriode } from "./periode";
 
 /**
@@ -41,12 +42,7 @@ export function BoutonReglages({
     const d = feuille.current;
     const b = bouton.current;
     if (!d || !b) return;
-    // Sur ordinateur, la feuille tombe sous le bouton (voir son.css), ou s'ouvre à côté quand il est dans la colonne ; au téléphone, elle monte du bas.
-    const r = b.getBoundingClientRect();
-    d.toggleAttribute("data-colonne", r.top > window.innerHeight / 2 && r.right < window.innerWidth / 2);
-    d.style.setProperty("--sous-bouton", `${Math.round(r.bottom + 8)}px`);
-    d.style.setProperty("--bord-droit", `${Math.max(12, Math.round(window.innerWidth - r.right))}px`);
-    d.showModal();
+    ouvrirDepuis(d, b);
     setOuvert(true);
   };
 
@@ -81,13 +77,7 @@ export function FeuilleReglages({ refFeuille, clavier, surFermeture, children }:
       className={`feuille feuille-reglages${jeu ? " avec-touches" : ""}`}
       aria-labelledby={titre}
       onClose={surFermeture}
-      onClick={(e) => {
-        // Un toucher à côté de la feuille la ferme.
-        const d = e.currentTarget;
-        if (e.target !== d) return;
-        const r = d.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
-      }}
+      onClick={fermerACote}
     >
       <header>
         <h2 id={titre} className="section">

@@ -25,6 +25,7 @@ import {
 } from "@/lib/file";
 import type { CodeErreur } from "@/lib/types";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 
 /**
@@ -315,6 +316,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("file", existe);
+declarerParties("file", MAX_JOUEURS, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.manche ? `Manche ${s.manche.numero}` : undefined,
+  accepte: true,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);

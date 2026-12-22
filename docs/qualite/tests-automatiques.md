@@ -11,6 +11,8 @@ Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur,
 | Inscription et connexion par mot de passe, pseudo pris, mauvais mot de passe, saisie avant la fin du chargement (PR 44), retour à la page demandée (PR 79) | `compte.spec.ts` |
 | Profil : figurine, vraie photo réduite par le serveur, fichier refusé, retirer, nom affiché (déjà pris), mot de passe | `profil.spec.ts` |
 | Accueil visiteur et membre, logo, une seule action rouge | `accueil.spec.ts` |
+| Parties en cours : l'affiche arrive chez les amis, on entre en un toucher, partie cachée, duel lancé | `parties.spec.ts` |
+| Qui est en ligne : deux membres se voient, défier, rejoindre sa partie, « Visible en ligne » éteint puis rallumé, Inviter au bas de la liste | `en-ligne.spec.ts`, `partage.spec.ts` |
 | Propositions : piste des thèmes, adresse et retour arrière, note qui avance seule, mot, choix multiples, idées de l'équipe, 3 choix au plus, retirer, recherche dans les catalogues (simulés), titre libre, YouTube (vidéos et chaînes), cloche, mouvements réduits, écran Merci, Mes réponses, avancement sur l'accueil | `propositions.spec.ts` |
 | Extraits musicaux : bouton lecture sur les idées (PR 72), barre de lecture, couper, son coupé en changeant de question | `propositions.spec.ts` |
 | Saisie avant la fin du chargement dans les questions (PR 48) | `questionnaire.spec.ts` |

@@ -69,22 +69,34 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
 });
 
-test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page, isMobile }) => {
-  for (const qui of ["visiteur", "membre"]) {
-    if (qui === "membre") await creerCompte(page, "inviter");
-    await page.goto("/jeux");
-    const haut = page.locator("header.haut");
-    const inviter = haut.getByRole("button", { name: "Inviter des amis" });
-    const reglages = haut.getByRole("button", { name: "Réglages" });
-    await expect(inviter, qui).toBeVisible();
-    // Au téléphone, avec un compte, les Réglages n'encombrent que le haut du profil.
-    if (isMobile && qui === "membre") await expect(reglages).toBeHidden();
-    else {
-      const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
-      expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), qui).toBe(true);
-  }
-  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
+test("visiteur : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+  await page.goto("/jeux");
+  const haut = page.locator("header.haut");
+  const inviter = haut.getByRole("button", { name: "Inviter des amis" });
+  await expect(inviter).toBeVisible();
+  const [a, b] = [await inviter.boundingBox(), await haut.getByRole("button", { name: "Réglages" }).boundingBox()];
+  expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await inviter.click();
   if (!test.info().project.use.isMobile) await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
+});
+
+test("membre : le même bouton ouvre les amis en ligne, et Inviter est au bas de la liste", async ({ page, isMobile }) => {
+  await creerCompte(page, "inviter");
+  await page.goto("/jeux");
+  const haut = page.locator("header.haut");
+  const amis = haut.getByRole("button", { name: /en ligne$/ });
+  await expect(amis).toBeVisible();
+  // Au téléphone, avec un compte, les Réglages n'encombrent que le haut du profil.
+  if (isMobile) await expect(haut.getByRole("button", { name: "Réglages" })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await amis.click();
+  const liste = page.getByRole("dialog", { name: "En ligne" });
+  await liste.getByRole("button", { name: "Inviter des amis" }).click();
+  if (!isMobile) {
+    await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
+    // Fermer l'invitation ramène à la liste.
+    await page.getByRole("dialog", { name: "Inviter" }).getByRole("button", { name: "Fermer" }).click();
+    await expect(liste).toBeVisible();
+  }
 });

@@ -17,6 +17,8 @@ export const R = {
   graviteBallon: -17,
   /** Le toit des cages penche vers le terrain : un ballon posé dessus roule et retombe en jeu. */
   toitPente: 9,
+  /** Le sol des cages, qui fait rouler vers le filet un ballon passé à moitié. */
+  cagePente: 4,
   vitesse: 6.3,
   saut: 11.6,
   frappe: 15.5,
@@ -169,6 +171,8 @@ export type Ballon = {
   coince: number;
   /** Juste après avoir sauté, il passe à travers les joueurs un court instant. */
   libre: number;
+  /** Depuis combien de temps il est arrêté au sol (il repart au-delà de ARRET). */
+  arret: number;
 };
 
 /** La tour du Roi gobelin, ou le bras du Troll (`troll`) : un mur devant le but. */
@@ -326,7 +330,7 @@ export function pied(p: Joueur) {
 
 const ORIGINE: Point = { x: 0, y: 0 };
 export function nouveauBallon(x: number, y: number, vx: number, vy: number): Ballon {
-  return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, dernier: null, dernierType: null, cible: 0, t: 0, duree: 1, p0: ORIGINE, p1: ORIGINE, p2: ORIGINE, auteur: 0, coince: 0, libre: 0 };
+  return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, dernier: null, dernierType: null, cible: 0, t: 0, duree: 1, p0: ORIGINE, p1: ORIGINE, p2: ORIGINE, auteur: 0, coince: 0, libre: 0, arret: 0 };
 }
 
 /** Un match : le premier joueur défend le but de gauche, le second celui de droite. */
@@ -747,6 +751,8 @@ function separer(m: Match) {
 /** Avance un ballon ; false : il disparaît (un leurre éteint, ou un leurre entré dans le but). */
 /** Au-delà de ce temps coincé entre les deux joueurs (en secondes), le ballon saute. */
 export const BLOCAGE = 0.15;
+/** Au-delà de ce temps arrêté au sol pendant le jeu (en secondes), le ballon repart en l'air. */
+export const ARRET = 3;
 
 function pasBallon(m: Match, b: Ballon, dt: number): boolean {
   if (b.leurre) {
@@ -804,6 +810,9 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
       b.vx *= 0.93;
     }
     if (b.vy === 0) b.vx *= Math.pow(0.35, dt);
+    // Le sol de la cage penche vers le filet : un ballon à moitié entré finit au fond, il ne reste jamais sur la ligne.
+    if (b.x > TERRAIN.L) b.vx += R.cagePente * dt;
+    else if (b.x < 0) b.vx -= R.cagePente * dt;
   }
   if (b.y > TERRAIN.PLAFOND - b.r) {
     b.y = TERRAIN.PLAFOND - b.r;
@@ -907,6 +916,18 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
     b.vx = hasard(-1.5, 1.5);
     b.dernier = null;
     for (const p of m.joueurs) p.recul = (signe(p.x - b.x) || -p.cote) * 6;
+    evt(m, { type: "rebond", force: 6, x: b.x, y: b.y });
+  }
+  // Arrêté au sol (un joueur planté dessus, ou personne ne vient) : il ne le reste jamais longtemps, il saute.
+  if (!b.leurre && m.etat === "jeu" && b.y < b.r + 0.05 && Math.hypot(b.vx, b.vy) < 0.3) b.arret += dt;
+  else b.arret = 0;
+  if (b.arret > ARRET) {
+    b.arret = 0;
+    b.libre = 0.3;
+    b.y += 0.15;
+    b.vy = hasard(10.5, 11.5);
+    b.vx = (signe(TERRAIN.L / 2 - b.x) || 1) * hasard(1, 2.5);
+    b.dernier = null;
     evt(m, { type: "rebond", force: 6, x: b.x, y: b.y });
   }
   const v = Math.hypot(b.vx, b.vy);

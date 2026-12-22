@@ -50,6 +50,10 @@ export const compte = pgTable(
     /** Figurine choisie par le compte (id de `bande.json`, ou « base ») ; vide : devinée d'après le pseudo (`src/lib/figurines.ts`). */
     figurine: text("figurine"),
     adminSite: boolean("admin_site").notNull().default(false),
+    /** Réglage « Visible en ligne » : éteint, le compte n'apparaît nulle part comme connecté, et ne voit plus les autres. */
+    visibleEnLigne: boolean("visible_en_ligne").notNull().default(true),
+    /** Dernière fois vu sur le site, à la minute près (src/server/en-ligne.ts). Pas noté quand le compte se cache. */
+    vuLe: horodatage("vu_le"),
     creeLe: creeLe(),
     desactiveLe: horodatage("desactive_le"),
   },

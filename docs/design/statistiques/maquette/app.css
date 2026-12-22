@@ -1,0 +1,66 @@
+/* Statistiques : ce qui s'ajoute à la loge (src/styles/profil.css). Préfixe st-. */
+.st-logo{width:44px;height:44px;object-fit:contain}
+.loge-places img.st-ico,.loge-places svg.st-ico{width:78%;height:78%;scale:1;translate:none;object-fit:contain}
+.loge .pf-figurine img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* Le chiffre en relief : la figurine quitte son socle et monte dessus. */
+.st-chiffre{position:absolute;z-index:1;left:50%;bottom:var(--bas);translate:-50% 0;--f:min(calc(var(--h)*.42),calc(90cqw/var(--n)));display:block;height:calc(var(--f)*.72);font:400 var(--f)/.72 Bungee,var(--police);white-space:nowrap;letter-spacing:-.02em;color:#fffaf0;pointer-events:none;
+  text-shadow:0 .012em #c98f22,0 .024em #c48a1f,0 .036em #be851c,0 .048em #b87f19,0 .06em #b17917,0 .072em #a97214,0 .084em #a06b12,0 .096em #966310,0 .108em #8b5a0e,0 .2em .12em rgb(90 58 8 / .38)}
+.loge[data-chiffre] .scene{--bas:max(calc(var(--h)*.09),1.625rem)}
+.st-chiffre b{display:block;font-weight:400}
+.st-chiffre small{font-size:.5em;margin-left:.08em;letter-spacing:0}
+.st-chiffre [data-rang],.st-jeux [data-rang]{vertical-align:top;margin-left:.04em}
+.st-chiffre [data-euro]{font:600 .62em/1 var(--police);-webkit-text-stroke:.055em #fffaf0;paint-order:stroke}
+.st-plaque{position:absolute;z-index:3;left:50%;bottom:calc(var(--h)*.005);translate:-50% 0;padding:5px 13px 4px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font:400 .9375rem/1.2 Bungee,var(--police);white-space:nowrap;rotate:-2deg}
+.loge[data-chiffre] .scene-socle,.loge[data-chiffre] .scene-ami{display:none}
+.loge[data-chiffre] .st-perche{position:absolute;inset:auto 0 calc(var(--bas) + min(calc(var(--h)*.42),calc(90cqw/var(--n)))*.72);height:0}
+.loge[data-chiffre] .pf-figurine{height:calc(var(--h)*var(--taille,1));bottom:calc(var(--h)*var(--taille,1)*-.066)}
+.loge[data-chiffre] .pf-figurine[data-figurine=nain]{--taille:1.26}
+.loge[data-chiffre] .pf-ombre{bottom:4.5%;height:3.5%;left:30%;right:30%}
+.st-saute .pf-anim{animation:st-monte .5s cubic-bezier(.3,1.4,.5,1)}
+.st-saute .st-chiffre b{animation:st-pousse .42s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
+@keyframes st-monte{0%{translate:0 0}40%{translate:0 -11%;scale:.98 1.03}80%{translate:0 0;scale:1.04 .96}}
+@keyframes st-pousse{from{scale:1 .2;opacity:.2}}
+
+
+.loge-tiroir[data-stats] header>*{white-space:nowrap}.loge-tiroir[data-stats] header>span{font-size:.875rem}
+
+/* Le détail : un jeu, un nombre. */
+.st-jeux li{display:grid;gap:6px;justify-items:center;align-content:start;text-align:center}
+.st-jeux .loge-case>img:not(.jouet){inset:8%;width:84%;height:84%}
+.st-jeux .loge-case>.jouet,.st-jeux .loge-case>svg{width:68%;height:68%;object-fit:contain}
+.st-jeux b{font:400 1rem/1 Bungee,var(--police);white-space:nowrap}
+.st-jeux li{min-width:0}.st-jeux b small{margin-left:.15em;font-family:inherit;font-weight:400;font-size:.7em!important;color:inherit}.st-jeux b [data-euro]{font:600 1em/1 var(--police)}
+.st-jeux li>small{font-size:.75rem;line-height:1.15;font-weight:var(--fort);color:var(--texte-doux);text-wrap:balance}
+.st-jeux [data-zero] .loge-case>*{filter:saturate(.35) opacity(.6)}
+.st-jeux [data-zero] b{font:var(--fort) .8125rem/1.25 var(--police)}
+.st-vide{display:grid;justify-items:center;gap:14px;padding:20px 18px 10px;text-align:center}
+.st-vide p{font-weight:var(--fort)}
+.st-msg{position:fixed;z-index:60;left:50%;bottom:120px;translate:-50% 0;padding:10px 18px;border-radius:14px;background:var(--plaque);color:var(--sur-plaque);font-weight:600;white-space:nowrap}
+
+@media (max-width:68.74rem){
+  .st-places{gap:0!important;justify-content:space-between!important;padding-inline:14px!important}
+  .st-places button{min-width:0!important;flex:1}
+  .loge-tiroir[data-stats]{min-height:calc(18.75rem + var(--bas-menu))}
+  .loge-tiroir[data-stats] .loge-exploits{padding-top:18px}
+  .st-jeux{grid-auto-columns:4.875rem}
+  .loge-tiroir[data-stats] header>span{font-size:.875rem}
+}
+@media (min-width:68.75rem){
+  .st-places{gap:0!important;justify-content:space-between}
+  .loge-tiroir[data-stats] header h1{font-size:1.375rem}
+  .loge-tiroir[data-stats]{min-height:33rem;align-content:start}
+  .loge-tiroir[data-stats] .loge-exploits{gap:26px}
+  .st-jeux{gap:16px 12px!important}
+  .st-jeux b{font-size:1.125rem}.st-jeux li>small{font-size:.8125rem}
+  .st-plaque{font-size:1.125rem;padding:7px 17px 5px}
+  .st-vide{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){.st-saute .pf-anim,.st-saute .st-chiffre b{animation:none}}
+/* Petit écran : le tiroir se tasse, le chiffre garde sa place. */
+@media (max-width:68.74rem) and (max-height:46rem){
+  .loge:has([data-stats]){--place:2.625rem;--medaille:4.25rem}
+  .loge-tiroir[data-stats]{min-height:calc(16.5rem + var(--bas-menu))}
+  .loge-tiroir[data-stats] .st-places{padding-top:2px}.loge-tiroir[data-stats] .st-places button{gap:4px}.loge-tiroir[data-stats] .st-jeux{padding-top:10px;padding-bottom:0}
+  .st-plaque{font-size:.8125rem;padding:4px 11px 3px}
+}

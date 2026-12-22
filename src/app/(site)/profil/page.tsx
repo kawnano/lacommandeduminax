@@ -10,6 +10,7 @@ import { nomsBande } from "@/server/lecture/bande";
 import { maFigurinePerso, moi } from "@/server/lecture/comptes";
 import { exploits } from "@/server/progression/exploits";
 import { commandeDuJour } from "@/server/progression/lecture";
+import { statistiques } from "@/server/progression/statistiques";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
@@ -28,7 +29,7 @@ export default function PageProfil() {
 async function Contenu() {
   const [m, noms] = await Promise.all([moi(), nomsBande()]);
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
-  const [tampon, perso, commande, faits] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId), commandeDuJour(m.compteId), exploits(m.compteId)]);
+  const [tampon, perso, commande, faits, chiffres] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId), commandeDuJour(m.compteId), exploits(m.compteId), statistiques(m.compteId)]);
   return (
     <Loge
       moi={m}
@@ -37,6 +38,7 @@ async function Contenu() {
       tampon={tampon}
       commande={commande}
       exploits={faits}
+      statistiques={chiffres}
       souvenirs={
         <Suspense fallback={<Chargement lignes={1} />}>
           <Souvenirs figurine={m.figurine} />

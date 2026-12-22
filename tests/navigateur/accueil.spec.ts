@@ -154,6 +154,8 @@ test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours"
 
 test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async ({ page, isMobile }) => {
   const pseudo = await creerCompte(page, "accueil");
+  // Les parties que d'autres tests ouvrent en même temps peuvent être dans le carrousel : elles n'y bougent plus, et ne comptent pas comme des jeux.
+  await page.route("**/api/presence*", (r) => r.abort());
   await page.goto("/");
   // Pas de « Salut » : le pseudo est sur le rond du profil, l'affiche prend toute la place.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La Commande du Minax");
@@ -166,14 +168,14 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   // Les jeux : une affiche par jeu (le PO, 19/12), qui dit à combien on joue ; le contrat pour les membres ; Inviter et Tout voir au bout.
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
-  const cartes = rangee.locator(".carte-jeu");
+  const cartes = rangee.locator(".carte-jeu:not([data-partie])");
   for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Plus ou moins", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
     await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
   await expect(cartes).toHaveCount(11);
   await expect(rangee.getByRole("heading")).toHaveCount(0);
   await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
-  await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-joueurs")).toHaveText("2 à 12");
-  await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-direct")).toHaveText("En direct");
+  await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-joueurs")).toHaveText("2 à 12");
+  await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-direct")).toHaveText("En direct");
   await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
 
   // Le menu : 4 entrées (le Bazar : avec un compte), en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
@@ -204,21 +206,23 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   const centre = rangee.locator("li[data-centre]");
   await expect(centre).toHaveCount(1);
   await expect(rangee.locator("li:not([data-centre])").filter({ visible: true })).toHaveCount(2);
-  const premier = await centre.locator(".carte-jeu").getAttribute("data-jeu");
+  const auMilieu = () => rangee.locator(".carrousel-jeux").evaluate((u) => [...u.children].findIndex((li) => li.hasAttribute("data-centre")));
+  const premier = await auMilieu();
+  const nombre = await rangee.locator(".carrousel-jeux > li").count();
   const cercle = rangee.locator(".carrousel-jeux");
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < nombre; i++) {
     await cercle.evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
   }
-  await expect(centre.locator(".carte-jeu")).toHaveAttribute("data-jeu", premier!);
+  await expect.poll(auMilieu).toBe(premier);
   // Toucher une voisine l'amène au milieu, sans l'ouvrir.
   const droite = (await centre.boundingBox())!;
   await page.mouse.click(droite.x + droite.width + 24, droite.y + droite.height / 2);
-  await expect(centre.locator(".carte-jeu")).not.toHaveAttribute("data-jeu", premier!);
+  await expect.poll(auMilieu).not.toBe(premier);
   await expect(page).toHaveURL(/\/$/);
 
   // L'affiche du milieu mène à son jeu.
   await rangee.locator(".carte-jeu[data-jeu=tierlist]").evaluate((c) => c.closest("li")!.setAttribute("data-cible", ""));
-  for (let i = 0; i < 10 && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
+  for (let i = 0; i < nombre && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
     await rangee.locator(".carrousel-jeux").evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
   await centre.locator(".carte-jeu").click();
   await expect(page).toHaveURL(/\/tierlist$/);
