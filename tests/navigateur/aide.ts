@@ -202,17 +202,19 @@ export async function sansDefilementHorizontal(page: Page, chemin: string) {
  * l'avance automatique en pause), puis on la touche.
  */
 export async function ouvrirJeuAccueil(page: Page, jeu: string) {
-  const carte = page.locator(`.carte-jeu[data-jeu=${jeu}]`);
+  // L'affiche du jeu, pas celle d'une partie en cours (parties.spec.ts) ouverte par un autre test.
+  const affiche = `.carte-jeu[data-jeu=${jeu}]:not([data-partie])`;
+  const carte = page.locator(affiche);
   await expect(carte).toHaveCount(1);
   const carrousel = page.locator(".carrousel-jeux");
   if (!(await carrousel.count())) return carte.click();
-  const auMilieu = carrousel.locator(`li[data-centre] [data-jeu=${jeu}]`);
+  const auMilieu = carrousel.locator(`li[data-centre] ${affiche}`);
   // Tant que la page n'est pas hydratée, les touches se perdent : on recommence (le pas est recalculé à chaque essai).
   await expect(async () => {
-    await carrousel.evaluate((u, id) => {
+    await carrousel.evaluate((u, selecteur) => {
       const lis = [...u.children];
       const n = lis.length;
-      const cible = lis.findIndex((li) => li.querySelector(`[data-jeu=${id}]`));
+      const cible = lis.findIndex((li) => li.querySelector(selecteur));
       const centre = lis.findIndex((li) => li.hasAttribute("data-centre"));
       const pas = (cible - centre + n) % n;
       const touche = (key: string) => u.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
@@ -220,7 +222,7 @@ export async function ouvrirJeuAccueil(page: Page, jeu: string) {
         touche("ArrowRight");
         touche("ArrowLeft");
       } else for (let i = 0; i < pas; i++) touche("ArrowRight");
-    }, jeu);
+    }, affiche);
     await expect(auMilieu).toHaveCount(1, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await auMilieu.click();

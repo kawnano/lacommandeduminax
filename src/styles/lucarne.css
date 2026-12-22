@@ -138,6 +138,11 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-erreur{margin:0;padding:10px 14px;border-radius:14px;background:rgb(255 95 162/.2);color:var(--lu-blanc);font-weight:700;font-size:.875rem}
 .lu-code{font:400 2.875rem var(--lu-titre);letter-spacing:.12em;color:var(--lu-jaune);background:rgb(0 0 0/.35);border-radius:18px;padding:6px 20px;justify-self:center}
 .lu-salon{display:grid;gap:12px;justify-items:center;text-align:center}
+/* « Sur l'accueil : Visible / Cachée » : les autres jeux l'ont dans leur feuille de réglages. */
+.lu-reglage{display:flex;align-items:center;gap:12px;font-size:.875rem;color:var(--lu-doux)}
+.lu-reglage .bl-segments{display:flex;gap:3px;padding:3px;border-radius:16px;background:#1b2050}
+.lu-reglage .bl-segments button{min-height:38px;padding:0 14px;border-radius:13px;font-weight:700;color:var(--lu-blanc)}
+.lu-reglage .bl-segments button[aria-checked=true]{background:var(--lu-jaune);color:var(--lu-nuit)}
 .lu-places{display:flex;gap:18px;align-items:center;justify-content:center}
 .lu-places>div{display:grid;justify-items:center;gap:6px;font-size:.875rem;max-width:8rem}
 .lu-places .lu-portrait,.lu-place-vide{width:64px;height:64px}

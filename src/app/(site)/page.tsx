@@ -9,6 +9,7 @@ import { widgetContrat } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { etiquettes } from "@/lib/progression";
 import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
+import { partiesDuMembre } from "@/server/presence/service";
 import { editionEnCours, vitrine } from "@/server/lecture/edition";
 
 export default function Accueil() {
@@ -40,13 +41,13 @@ async function Contenu() {
       </div>
     );
   }
-  const [r, contrat, commande] = await Promise.all([editionEnCours(), widgetContrat(), commandeDuJour(m.compteId)]);
+  const [r, contrat, commande, parties] = await Promise.all([editionEnCours(), widgetContrat(), commandeDuJour(m.compteId), partiesDuMembre(m.compteId)]);
   return (
     <div className="accueil">
       <h1 className="cache">La Commande du Minax</h1>
       <Affiche edition={edition} perso={r.ok ? r.donnees : null} connecte admin={m.adminSite} figurine />
       {commande && <TicketTelephone initiale={commande} />}
-      <RangeeJeux cartes={cartesJeux({ connecte: true, contrat, defis: etiquettes(commande) })} avant={<CarteInviter />}>
+      <RangeeJeux cartes={cartesJeux({ connecte: true, contrat, defis: etiquettes(commande) })} membre={{ parties, figurine: m.figurine }} avant={<CarteInviter />}>
         {commande && <TicketOrdinateur initiale={commande} />}
       </RangeeJeux>
     </div>
