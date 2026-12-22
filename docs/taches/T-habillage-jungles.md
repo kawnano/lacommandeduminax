@@ -12,4 +12,4 @@ Maquette, idée et notes de construction : `docs/design/jungles-habillage/README
 
 Validée par le PO le 22/12 : `docs/decisions/validees/2026-12-22-habillage-des-jungles.md`. Construite : affiche, questions, vote, nommés (la page vide sur ordinateur est corrigée), mes réponses et écran de fin.
 
-Reste : essai sur un vrai téléphone ; refaire les scènes quand les nouvelles tenues seront en ligne (PR 124) ; enlever les styles qui ne servent plus.
+Reste : essai sur un vrai téléphone ; refaire les scènes quand les nouvelles tenues seront en ligne (PR 124).

@@ -44,7 +44,6 @@ Les 41 questions jouées à 390 x 844, 375 x 667, 1280 x 720 et 1440 x 900 : auc
 - Les nommés ont maintenant la même disposition que les questions : la page n'est plus vide sur ordinateur.
 - `habillage.css` et `habiller.js` ne servent plus qu'à la maquette.
 - **Quand les tenues des figurines changent** : refaire les quatre scènes avec `decors/affiche.py`, puis les convertir en WebP (qualité 70) dans `public/bande/jungles/`.
-- Reste à nettoyer dans `accueil.css`, `navigation.css`, `progression.css`, `petits-ecrans.css`, `sombre.css` : les règles `.perso`, `.phrase`, `[data-perso]` et `.edition-roi`, qui ne servent plus.
 
 ## Refaire les images et la maquette
 ```
