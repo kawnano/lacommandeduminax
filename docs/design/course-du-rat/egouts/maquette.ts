@@ -3,15 +3,18 @@
  * Le PO : « est-ce que ce serait pas mieux de descendre plutôt que monter ? ». Une plaque ouverte dans la rue, rare :
  * on passe dessus, on plonge. En bas, le monde louche du rat : un tunnel voûté en briques, des rigoles d'eau, des lampes,
  * et ses obstacles (bonneteau à sauter, écran de crypto à glisser dessous, vendeur à l'imperméable et machine à sous
- * à éviter), des billets qui valent double. Au bout, l'échelle : on remonte dans la rue.
- * Retouche du PO (18h39) : « des trucs shady », « beaucoup moins d'égouts », « quelques bus en haut pour la hauteur » :
- * de temps en temps, une rampe monte sur une file de bus garés.
- * Tout le reste vient du jeu : la rue 3D, ses obstacles, les billets, le rat articulé.
+ * à éviter), des billets qui valent double. Au bout, un jet d'eau te propulse : la plaque saute, tu ressors dans la rue.
+ * Retouches du PO : 18h39 « des trucs shady », « beaucoup moins d'égouts », « quelques bus en haut pour la hauteur » ;
+ * 19h11 descente et remontée plus belles « sans impacter la fluidité de la run », des bonus « avec plus d'animation et
+ * d'effets visuels, qui ressortent bien ». La course ne s'arrête jamais : les passages se jouent pendant qu'on avance.
+ * Les effets (halos, étincelles, gouttes, passages) se dessinent sur une toile 2D posée sur la 3D : peu coûteux.
  * Construite par construire.mjs (un seul fichier JS, à côté de rat.corps).
  */
 import { creerRue3D, type Objet3D, type Ombre } from "../../../../src/components/jeux/decor3d/rue";
-import { Maillage, hex, melange } from "../../../../src/components/jeux/decor3d/maillage";
 import { creerFigurinesArticulees, RAT, type Articulee, type Mouvement } from "../../../../src/components/jeux/figurines-articulees";
+import * as Mo from "./modeles";
+
+const { TUNNEL, TOIT, BUS, RAMPE } = Mo;
 
 /* ---------- Réglages ---------- */
 const VOIE = 1.3,
@@ -28,301 +31,32 @@ const R = {
   saut: 9,
   glisse: 0.62,
   loin: 70,
-  egout: 190, // longueur d'un passage sous terre (environ 15 s)
-  iris: 0.42, // durée de la fermeture (puis de l'ouverture) du rond noir
+  egout: new URLSearchParams(location.search).has("court") ? 45 : 190, // longueur d'un passage sous terre (environ 15 s ; ?court pour filmer)
+  descente: 0.5, // le rat plonge, la caméra tombe avec lui dans le trou noir ; puis il atterrit en bas
+  montee: 0.42, // le jet d'eau le propulse vers le rond de jour ; puis il jaillit de la plaque
+  aimant: 7,
+  x2: 8,
+  bonus: 0.14, // chance d'un bonus dans un motif, quand aucun n'est actif
 };
 const TAILLE = 0.7,
-  TUNNEL = 12,
-  TOIT = 1.8, // le toit des bus, où l'on court
-  BUS = 7,
-  RAMPE = 4,
   ENTRE_PLAQUES = 380; // au moins ça de rue entre deux plaques ouvertes (environ 25 s)
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- Les modèles des égouts ---------- */
-const C = {
-  blanc: hex("#f7f4ec"),
-  creme: hex("#efe4cc"),
-  rouge: hex("#d63a2a"),
-  jaune: hex("#f2c230"),
-  orange: hex("#ec8a2a"),
-  noir: hex("#1d2733"),
-  brique: hex("#c9744f"),
-  brique2: hex("#b8623f"),
-  pierre: hex("#a79c8a"),
-  eau: hex("#5fc2b4"),
-  rouille: hex("#8a4f33"),
-  lampe: hex("#ffd98a"),
-  creme2: hex("#e9d9b4"),
-  verre: hex("#3a6184"),
-  gris: hex("#8d98a0"),
-  vert: hex("#2f9e6e"),
-  or: hex("#e8b23a"),
-  kraft: hex("#c99a5b"),
-  peau: hex("#d9a57a"),
-};
-const rond = (r: number, n = 16, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((i / n) * Math.PI * 2), cy + r * Math.sin((i / n) * Math.PI * 2)] as const);
-const lacet = (a: number) =>
-  [
-    [Math.cos(a), 0, -Math.sin(a)],
-    [0, 1, 0],
-    [Math.sin(a), 0, Math.cos(a)],
-  ] as const;
-const roulis = (a: number) =>
-  [
-    [Math.cos(a), Math.sin(a), 0],
-    [-Math.sin(a), Math.cos(a), 0],
-    [0, 0, 1],
-  ] as const;
-
-/** Un morceau de tunnel de 12 : sol de pierre, rigoles, murs et voûte en briques, arcs clairs, tuyaux, lampes. */
-function tunnel(): Maillage {
-  const m = new Maillage();
-  const L = TUNNEL,
-    X = 2.45,
-    BAS = 1.6,
-    RV = X; // voûte en plein cintre posée sur les murs
-  // le sol en dalles, deux rigoles d'eau entre les couloirs
-  for (let i = 0; i < 8; i++) m.boite([0, -0.05, i * 1.5 + 0.75], [X, 0.05, 0.74], i % 2 ? C.pierre : melange(C.pierre, C.blanc, 0.12), 0.02);
-  for (const x of [-0.65, 0.65]) m.boite([x, 0.004, L / 2], [0.11, 0.006, L / 2], C.eau, 0.004, { g: 0.95 });
-  // les murs et la voûte, en bandes de briques
-  for (const s of [-1, 1]) {
-    for (let k = 0; k < 4; k++) m.boite([s * (X + 0.1), k * 0.4 + 0.2, L / 2], [0.1, 0.2, L / 2], k % 2 ? C.brique : C.brique2, 0.01);
-    m.boite([s * (X - 0.12), 0.12, L / 2], [0.12, 0.12, L / 2], melange(C.pierre, C.noir, 0.15), 0.03);
-  }
-  const n = 12;
-  const arc = (rayon: number, z: number, dz: number, couleur: (i: number) => readonly [number, number, number], r: number) => {
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI,
-        a1 = ((i + 1) / n) * Math.PI,
-        am = (a0 + a1) / 2;
-      const c = 2 * rayon * Math.sin((a1 - a0) / 2);
-      m.boite([Math.cos(am) * rayon, BAS + Math.sin(am) * rayon, z], [0.1, c / 2 + 0.015, dz], couleur(i), r, { axes: roulis(am) });
-    }
-  };
-  arc(RV + 0.1, L / 2, L / 2, (i) => (i % 2 ? C.brique : C.brique2), 0.01);
-  // les arcs de pierre claire, deux par morceau : ils défilent et donnent la vitesse
-  for (const z of [0.2, 6.2]) {
-    for (const s of [-1, 1]) m.boite([s * (X - 0.02), BAS / 2, z], [0.1, BAS / 2, 0.18], C.creme, 0.03);
-    arc(RV - 0.02, z, 0.18, () => C.creme, 0.03);
-  }
-  // les tuyaux le long des murs (rouge, jaune) et au plafond (vert d'eau), avec leurs colliers
-  for (const [x, y, r, coul] of [
-    [X - 0.2, 1.25, 0.13, C.rouge],
-    [-X + 0.18, 0.8, 0.1, C.jaune],
-    [0.9, BAS + RV - 0.3, 0.12, hex("#5aa9a0")],
-  ] as const) {
-    m.prisme(rond(r, 14, x, y), 0, L, coul, coul, { g: 0.6 });
-    const sombre = melange(coul, C.noir, 0.35);
-    for (const z of [3, 9]) m.prisme(rond(r + 0.025, 14, x, y), z - 0.05, z + 0.05, sombre, sombre, { g: 0.4 });
-  }
-  // les lampes grillagées, une à gauche, une à droite
-  for (const [s, z] of [
-    [-1, 3],
-    [1, 9],
-  ] as const) {
-    m.boite([s * (X - 0.08), 1.95, z], [0.08, 0.05, 0.08], C.noir, 0.02);
-    m.boule([s * (X - 0.22), 1.86, z], 0.12, C.lampe, { g: 0.6, lum: 1 });
-    for (const dz of [-0.13, 0.13]) m.boite([s * (X - 0.22), 1.86, z + dz], [0.13, 0.13, 0.008], C.noir, 0.004);
-  }
-  return m;
-}
-/** Le fond du passage : un mur, et trois échelles sous la lumière de trois plaques. */
-function sortie(): Maillage {
-  const m = new Maillage();
-  m.boite([0, 2.2, 0.3], [2.6, 2.6, 0.3], C.brique2, 0.02);
-  for (const x of [-1.3, 0, 1.3]) {
-    m.boite([x, 2.0, -0.06], [0.42, 2.0, 0.05], melange(C.lampe, C.blanc, 0.4), 0.02, { lum: 0.9 });
-    for (const s of [-0.24, 0.24]) m.boite([x + s, 1.9, -0.14], [0.035, 1.9, 0.035], C.rouille, 0.02);
-    for (let k = 0; k < 9; k++) m.boite([x, 0.25 + k * 0.42, -0.14], [0.24, 0.022, 0.022], C.rouille, 0.01);
-  }
-  return m;
-}
-/** Le bonneteau, à sauter : un carton retourné, un tapis vert, trois gobelets, la bille, les billets misés. */
-function bonneteau(): Maillage {
-  const m = new Maillage();
-  m.boite([0, 0.24, 0.32], [0.44, 0.24, 0.3], C.kraft, 0.03);
-  m.boite([0, 0.24, 0.015], [0.44, 0.03, 0.006], melange(C.kraft, C.creme, 0.5), 0.005);
-  m.boite([0, 0.495, 0.32], [0.46, 0.012, 0.32], hex("#2f8a5a"), 0.008);
-  for (const [x, z] of [
-    [-0.25, 0.36],
-    [0, 0.3],
-    [0.25, 0.36],
-  ] as const) {
-    m.prisme(rond(0.095, 14, x, z), 0.505, 0.62, C.rouge, C.rouge, { g: 0.7 }, "y");
-    m.prisme(rond(0.08, 14, x, z), 0.62, 0.67, melange(C.rouge, C.blanc, 0.15), C.rouge, { g: 0.7 }, "y");
-  }
-  m.boule([0.12, 0.54, 0.16], 0.035, C.blanc, { g: 0.8 });
-  // les billets misés, en éventail, et une pile de jetons
-  for (let i = 0; i < 3; i++) m.boite([-0.27 + i * 0.03, 0.51 + i * 0.004, 0.12], [0.11, 0.004, 0.05], hex("#7cc48e"), 0.003, { axes: lacet(-0.3 + i * 0.25) });
-  for (let i = 0; i < 4; i++) m.prisme(rond(0.045, 12, 0.32, 0.14), 0.507 + i * 0.022, 0.525 + i * 0.022, i % 2 ? C.jaune : C.noir, i % 2 ? C.jaune : C.noir, { g: 0.6 }, "y");
-  return m;
-}
-/** L'écran de crypto qui pend au travers du couloir, à glisser dessous : la courbe monte, monte, puis s'effondre. */
-function crypto(): Maillage {
-  const m = new Maillage();
-  for (const x of [-0.6, 0.6]) m.boite([x, 0.88, 0.1], [0.035, 0.88, 0.035], C.gris, 0.02);
-  m.boite([0, 1.32, 0.1], [0.62, 0.3, 0.05], C.noir, 0.04);
-  m.boite([0, 1.32, 0.045], [0.56, 0.25, 0.004], hex("#0d1a24"), 0.01, { lum: 1.6 });
-  // les bougies vertes qui montent, la rouge qui tombe
-  const haut = [0.08, 0.12, 0.1, 0.18, 0.24, 0.32];
-  haut.forEach((h, i) => m.boite([-0.46 + i * 0.13, 1.12 + h / 2 + i * 0.035, 0.038], [0.04, h / 2, 0.006], hex("#3fd17a"), 0.01, { g: 0.9, lum: 2 }));
-  m.boite([0.36, 1.3, 0.038], [0.05, 0.2, 0.006], hex("#ff4a3a"), 0.01, { g: 0.9, lum: 2 });
-  // la pièce dorée, au-dessus
-  m.prisme(rond(0.17, 24, 0, 1.82), 0.06, 0.12, C.or, hex("#ffd45c"), { g: 0.9, lum: 1.45 }, "z");
-  m.prisme(rond(0.1, 6, 0, 1.82), 0.05, 0.06, melange(C.or, C.rouille, 0.3), melange(C.or, C.rouille, 0.3), { g: 0.8 }, "z");
-  return m;
-}
-/** Le vendeur à l'imperméable, à éviter : chapeau, lunettes noires, col relevé, l'imperméable ouvert plein de montres en or. */
-function vendeur(): Maillage {
-  const m = new Maillage();
-  const beige = hex("#c8a878"),
-    doublure = hex("#8c2f3a");
-  for (const x of [-0.11, 0.11]) m.boite([x, 0.28, 0.3], [0.08, 0.28, 0.08], C.noir, 0.04);
-  for (const x of [-0.11, 0.11]) m.boite([x, 0.05, 0.26], [0.09, 0.05, 0.12], hex("#3b2a22"), 0.04);
-  m.boite([0, 1.0, 0.32], [0.17, 0.42, 0.12], hex("#5b3f7a"), 0.08); // le pull en velours
-  m.boite([0, 1.0, 0.42], [0.2, 0.44, 0.06], beige, 0.06); // le dos de l'imperméable
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 6) * Math.PI;
-    m.boule([Math.cos(a) * 0.1, 1.32 - Math.sin(a) * 0.14, 0.195], 0.018, C.or, { g: 0.9, lum: 1.4 });
-  }
-  // les deux pans ouverts, doublure et montres face au joueur
-  const ang = 0.55;
-  for (const s of [-1, 1]) {
-    const ax = lacet(-s * ang);
-    const cx = s * (0.15 + 0.2 * Math.cos(ang)),
-      cz = 0.24 + 0.2 * Math.sin(ang);
-    m.boite([cx, 0.92, cz], [0.2, 0.5, 0.025], beige, 0.03, { axes: ax });
-    const devant = (u: number, v: number, e: number) => [cx + ax[0][0] * u + ax[2][0] * e, 0.92 + v, cz + ax[0][2] * u + ax[2][2] * e] as const;
-    m.boite(devant(0, 0, -0.026), [0.18, 0.47, 0.003], doublure, 0.01, { axes: ax });
-    for (let r = 0; r < 3; r++)
-      for (let k = 0; k < 2; k++) {
-        const p = devant(-0.06 + k * 0.12, 0.25 - r * 0.22, -0.034);
-        m.boite([p[0], p[1] + 0.06, p[2]], [0.012, 0.05, 0.004], C.or, 0.004, { axes: ax });
-        m.boite(p, [0.045, 0.045, 0.008], C.or, 0.02, { axes: ax, g: 0.9, lum: 1.4 });
-        m.boite(devant(-0.06 + k * 0.12, 0.25 - r * 0.22, -0.043), [0.03, 0.03, 0.003], C.blanc, 0.012, { axes: ax });
-      }
-  }
-  // la tête : col relevé, lunettes noires, chapeau
-  for (const s of [-1, 1]) m.boite([s * 0.13, 1.5, 0.3], [0.05, 0.1, 0.1], beige, 0.03);
-  m.boule([0, 1.6, 0.3], 0.17, C.peau, { g: 0.5 }, 3);
-  m.boite([0, 1.63, 0.15], [0.15, 0.035, 0.02], C.noir, 0.02, { g: 0.9 });
-  m.prisme(rond(0.3, 24, 0, 0.3), 1.72, 1.745, hex("#3a3a40"), hex("#3a3a40"), { g: 0.4 }, "y");
-  m.prisme(rond(0.17, 20, 0, 0.3), 1.745, 1.9, hex("#3a3a40"), hex("#45454c"), { g: 0.4 }, "y");
-  m.prisme(rond(0.175, 20, 0, 0.3), 1.745, 1.79, C.rouge, C.rouge, { g: 0.4 }, "y");
-  return m;
-}
-/** La machine à sous des paris clandestins, à éviter : trois fenêtres, la manette, le gyrophare. */
-function machine(): Maillage {
-  const m = new Maillage();
-  m.boite([0, 0.78, 0.35], [0.42, 0.78, 0.3], C.rouge, 0.08);
-  m.boite([0, 0.12, 0.04], [0.44, 0.12, 0.04], melange(C.rouge, C.noir, 0.3), 0.04);
-  m.boite([0, 1.04, 0.04], [0.36, 0.2, 0.012], C.or, 0.03);
-  const fenetres: ((x: number) => void)[] = [
-    (x) => {
-      for (const d of [-0.04, 0.04]) m.boule([x + d, 0.99, 0.015], 0.035, C.rouge, { g: 0.9 });
-      m.boite([x, 1.07, 0.02], [0.012, 0.05, 0.004], C.vert, 0.004);
-    },
-    (x) => m.boite([x, 1.04, 0.018], [0.07, 0.035, 0.008], C.or, 0.01, { g: 0.9 }),
-    (x) => {
-      for (const d of [-0.04, 0.04]) m.boule([x + d, 0.99, 0.015], 0.035, C.rouge, { g: 0.9 });
-      m.boite([x, 1.07, 0.02], [0.012, 0.05, 0.004], C.vert, 0.004);
-    },
-  ];
-  fenetres.forEach((f, i) => {
-    const x = -0.22 + i * 0.22;
-    m.boite([x, 1.04, 0.03], [0.095, 0.15, 0.004], C.blanc, 0.02, { lum: 0.6 });
-    f(x);
-  });
-  m.boite([0, 0.62, 0.04], [0.3, 0.06, 0.012], melange(C.rouge, C.noir, 0.4), 0.02);
-  m.boite([0, 0.62, 0.025], [0.08, 0.012, 0.004], C.noir, 0.004);
-  m.boite([0, 1.42, 0.04], [0.4, 0.07, 0.014], C.jaune, 0.03, { lum: 0.7 });
-  m.boule([0, 1.62, 0.35], 0.14, hex("#ffb23a"), { g: 0.9, lum: 2 }, 3);
-  // la manette sur le côté
-  m.boite([0.48, 0.95, 0.35], [0.05, 0.08, 0.06], C.gris, 0.03);
-  m.boite([0.52, 1.2, 0.35], [0.018, 0.25, 0.018], C.gris, 0.01);
-  m.boule([0.52, 1.47, 0.35], 0.065, C.rouge, { g: 0.9 });
-  return m;
-}
-function roue(m: Maillage, x: number, y: number, z: number, r: number) {
-  m.prisme(rond(r, 16, z, y), x - 0.07, x + 0.07, C.noir, C.noir, { g: 0.2 }, "x");
-  const s = Math.sign(x);
-  m.prisme(rond(r * 0.45, 10, z, y), x + s * 0.07 - 0.005, x + s * 0.07 + s * 0.012, C.gris, hex("#d9dee2"), { g: 0.6 }, "x");
-}
-/** Le bus garé, vu de l'arrière ; toit plat à 1,8 où l'on court. */
-function bus(corps: ReturnType<typeof hex>, bande: ReturnType<typeof hex>): Maillage {
-  const m = new Maillage();
-  const L = BUS;
-  m.boite([0, 1.02, L / 2], [0.56, 0.7, L / 2], corps, 0.12);
-  m.boite([0, TOIT - 0.04, L / 2], [0.53, 0.05, L / 2 - 0.08], melange(corps, C.blanc, 0.55), 0.05);
-  for (const z of [2, 4.8]) m.boite([0, TOIT + 0.03, z], [0.22, 0.03, 0.3], melange(corps, C.noir, 0.15), 0.02);
-  for (const s of [-1, 1]) {
-    m.boite([s * 0.565, 0.72, L / 2], [0.01, 0.07, L / 2 - 0.15], bande, 0.01);
-    for (let i = 0; i < 6; i++) m.boite([s * 0.565, 1.28, 0.55 + i * 1.08], [0.012, 0.22, 0.42], C.verre, 0.04, { g: 0.9, lum: 0.5 });
-  }
-  m.boite([0, 1.33, -0.005], [0.42, 0.2, 0.012], C.verre, 0.05, { g: 0.9, lum: 0.5 });
-  m.boite([0, 0.72, -0.005], [0.5, 0.07, 0.012], bande, 0.02);
-  for (const x of [-0.44, 0.44]) m.boite([x, 0.95, -0.005], [0.06, 0.1, 0.014], C.rouge, 0.03, { g: 0.8, lum: 0.7 });
-  m.boite([0, 0.36, -0.03], [0.58, 0.07, 0.05], C.noir, 0.03);
-  for (let i = 0; i < 4; i++) m.boite([0, 0.52 + i * 0.045, -0.01], [0.26, 0.012, 0.012], melange(corps, C.noir, 0.4), 0.004);
-  for (const z of [1.1, 5.6]) for (const x of [-0.5, 0.5]) roue(m, x, 0.3, z, 0.28);
-  return m;
-}
-/** La rampe : une planche de chantier sur des caisses, rayée jaune et noir, de 0 à 1,8 sur 4 (repère : z de -4 à 0). */
-function rampe(): Maillage {
-  const m = new Maillage();
-  const a = Math.atan2(TOIT, RAMPE),
-    l = Math.hypot(TOIT, RAMPE);
-  const axes = [
-    [1, 0, 0],
-    [0, Math.cos(a), -Math.sin(a)],
-    [0, Math.sin(a), Math.cos(a)],
-  ] as const;
-  m.boite([0, TOIT / 2 - 0.05, -RAMPE / 2], [0.52, 0.05, l / 2], C.kraft, 0.03, { axes });
-  for (let i = 0; i < 7; i++) {
-    const t = (i + 0.5) / 7;
-    m.boite([0, t * TOIT + 0.005, -RAMPE + t * RAMPE], [0.5, 0.012, 0.09], i % 2 ? C.noir : C.jaune, 0.008, { axes });
-  }
-  for (const [z, h] of [
-    [-1, 1.2],
-    [-2.3, 0.7],
-  ] as const)
-    m.boite([0, h / 2, z], [0.42, h / 2, 0.4], hex("#b98a4c"), 0.03);
-  return m;
-}
-/** La plaque d'égout ouverte dans la rue : le trou qui luit, le couvercle poussé de côté, des flèches qui y mènent. */
-function plaqueOuverte(): Maillage {
-  const m = new Maillage();
-  m.prisme(rond(0.52, 24), 0, 0.025, hex("#59636a"), hex("#6d777e"), { g: 0.4 }, "y");
-  m.prisme(rond(0.43, 24), 0.025, 0.03, hex("#101315"), hex("#101315"), {}, "y");
-  m.prisme(rond(0.3, 24), 0.03, 0.034, hex("#2f8a80"), hex("#3fa596"), { g: 0.8 }, "y");
-  // le couvercle relevé, appuyé sur le bord du trou
-  m.prisme(rond(0.42, 24, 0, 0.4), 0.56, 0.61, hex("#69737a"), hex("#7c868c"), { g: 0.4 }, "z");
-  for (const z of [-0.12, 0, 0.12]) m.boite([z, 0.4, 0.55], [0.035, 0.3, 0.01], hex("#4c555b"), 0.005);
-  // trois flèches jaunes au sol qui y mènent
-  for (let k = 0; k < 3; k++) {
-    const z = -1.0 - k * 0.8;
-    const pts = [
-      [-0.26, z - 0.28],
-      [-0.26, z - 0.42],
-      [0, z - 0.14],
-      [0.26, z - 0.42],
-      [0.26, z - 0.28],
-      [0, z],
-    ] as const;
-    m.prisme(pts, 0.005, 0.014, C.jaune, C.jaune, {}, "y");
-  }
-  return m;
-}
 /* ---------- Le monde ---------- */
-type Sorte = "factures" | "peage" | "guichet" | "billet" | "trou" | "bonneteau" | "crypto" | "vendeur" | "machine" | "sortie" | "bus" | "rampe";
-type Chose = { s: Sorte; l: number; z: number; y?: number; v?: number; pris?: boolean; touche?: boolean };
-const LONG: Partial<Record<Sorte, number>> = { guichet: 0.9, factures: 0.6, peage: 0.15, bonneteau: 0.62, crypto: 0.2, vendeur: 0.5, machine: 0.65, bus: BUS };
+type Bonus = "aimant" | "cote" | "potdevin";
+type Sorte = "factures" | "peage" | "guichet" | "billet" | "trou" | "bonneteau" | "crypto" | "vendeur" | "machine" | "bus" | "rampe" | "geyser" | "bouche" | "couvercle" | Bonus;
+type Chose = { s: Sorte; l: number; z: number; y?: number; v?: number; vy?: number; pris?: boolean; touche?: boolean; vole?: number };
+const LONG: Partial<Record<Sorte, number>> = { guichet: 0.9, factures: 0.6, peage: 0.15, bonneteau: 0.62, crypto: 0.2, vendeur: 0.5, machine: 0.7, bus: BUS };
 /** Ce qui se saute, ce qui se glisse dessous, ce qui s'évite. */
 const SAUTER = new Set<Sorte>(["factures", "bonneteau"]),
   GLISSER = new Set<Sorte>(["peage", "crypto"]),
-  EVITER = new Set<Sorte>(["guichet", "vendeur", "machine"]);
+  EVITER = new Set<Sorte>(["guichet", "vendeur", "machine"]),
+  BONUS = new Set<Sorte>(["aimant", "cote", "potdevin"]);
+const TEINTE: Record<Bonus, string> = { aimant: "255,90,70", cote: "255,206,84", potdevin: "120,230,150" };
 
-const toile = document.querySelector<HTMLCanvasElement>("canvas")!;
+const toile = document.querySelector<HTMLCanvasElement>("#jeu")!;
+const fx = document.querySelector<HTMLCanvasElement>("#effets")!;
+const g2 = fx.getContext("2d")!;
 const rue3d = creerRue3D(toile, { facade: FACADE, voie: VOIE, route: ROUTE, forcer: true });
 const ecran = (id: string) => document.getElementById(id)!;
 if (!rue3d) {
@@ -330,16 +64,23 @@ if (!rue3d) {
   throw new Error("WebGL2 indisponible");
 }
 const M = rue3d.modeles;
+const poser = rue3d.poser;
 const P = {
-  tunnel: rue3d.poser(tunnel()),
-  sortie: rue3d.poser(sortie()),
-  bonneteau: rue3d.poser(bonneteau()),
-  crypto: rue3d.poser(crypto()),
-  vendeur: rue3d.poser(vendeur()),
-  machine: rue3d.poser(machine()),
-  trou: rue3d.poser(plaqueOuverte()),
-  bus: [bus(hex("#7fc4b0"), C.creme), bus(hex("#f2c230"), C.rouge), bus(hex("#f6c3bb"), hex("#22396b"))].map(rue3d.poser),
-  rampe: rue3d.poser(rampe()),
+  tunnel: poser(Mo.tunnel()),
+  geyser: [poser(Mo.geyser(0)), poser(Mo.geyser(1))],
+  bonneteau: poser(Mo.bonneteau()),
+  crypto: poser(Mo.crypto()),
+  piece: poser(Mo.piece()),
+  vendeur: poser(Mo.vendeur()),
+  machine: [poser(Mo.machine(0)), poser(Mo.machine(1))],
+  trou: poser(Mo.plaqueOuverte()),
+  bouche: poser(Mo.bouche()),
+  couvercle: Array.from({ length: 8 }, (_, i) => poser(Mo.couvercle((i / 8) * Math.PI))),
+  bus: [Mo.bus(Mo.hex("#7fc4b0"), Mo.C.creme), Mo.bus(Mo.hex("#f2c230"), Mo.C.rouge), Mo.bus(Mo.hex("#f6c3bb"), Mo.hex("#22396b"))].map(poser),
+  rampe: poser(Mo.rampe()),
+  aimant: poser(Mo.aimant()),
+  cote: poser(Mo.cote()),
+  potdevin: poser(Mo.potDeVin()),
 };
 const figs = creerFigurinesArticulees(rue3d.gl)!;
 let ratM: Articulee | null = null;
@@ -351,18 +92,25 @@ const alea = () => {
   return graine / 2147483647;
 };
 const pioche = <T,>(l: readonly T[]) => l[Math.floor(alea() * l.length)];
+const lisse = (t: number) => {
+  const u = Math.min(1, Math.max(0, t));
+  return u * u * (3 - 2 * u);
+};
 
 /* ---------- État ---------- */
 let W = 0,
   H = 0,
   F = 0,
-  HZ = 0;
+  HZ = 0,
+  DPR = 1;
 function taille() {
   W = innerWidth;
   H = innerHeight;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  toile.width = Math.round(W * dpr);
-  toile.height = Math.round(H * dpr);
+  DPR = Math.min(2, devicePixelRatio || 1);
+  for (const t of [toile, fx]) {
+    t.width = Math.round(W * DPR);
+    t.height = Math.round(H * DPR);
+  }
   F = Math.min(H * 0.8, (W * 0.94 * CAM_D) / 4.1);
   HZ = H * PIEDS - (CAM_H * F) / CAM_D;
 }
@@ -371,8 +119,8 @@ taille();
 
 let etat: "menu" | "jeu" | "fin" = "menu";
 let monde: "rue" | "egout" = "rue";
-/** Le passage d'un monde à l'autre : le rond noir se ferme sur le rat, puis s'ouvre ailleurs. */
-let passage: { vers: "rue" | "egout"; t: number } | null = null;
+/** Le passage d'un monde à l'autre, joué en courant : t compte depuis le début. */
+let passage: { vers: "rue" | "egout"; t: number; l: number; trou?: Chose; z0?: number; gerbe?: boolean } | null = null;
 let dist = 0,
   t = 0,
   vit = 0,
@@ -384,14 +132,40 @@ let dist = 0,
   sansBus = 0,
   camY = 0,
   camCible = 0,
+  camH = CAM_H,
   secousse = 0,
+  flash = 0,
+  flashC = "255,255,255",
   tAff = 0;
+const actif = { aimant: 0, x2: 0, potdevin: false };
 let choses: Chose[] = [];
-const rat = { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, pas: 0, tombe: 0, penche: 0, plonge: 0 };
+const rat = { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, pas: 0, tombe: 0, penche: 0, vrille: 0, groupe: 0 };
 const rue = { g: [] as { z0: number; v: number }[], d: [] as { z0: number; v: number }[], zg: -8, zd: -6.7 };
 
+/* ---------- Les effets : des particules dans le monde, dessinées sur la toile 2D ---------- */
+type Part = { x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; t: number; vie: number; c: string; r: number; forme: "rond" | "etoile" | "anneau" | "texte" | "billet"; monde: boolean; txt?: string };
+const parts: Part[] = [];
+function part(p: Partial<Part> & { x: number; y: number; z: number }) {
+  if (parts.length > 260) return;
+  parts.push({ vx: 0, vy: 0, vz: 0, g: 0, t: 0, vie: 0.6, c: "255,255,255", r: 0.05, forme: "rond", monde: true, ...p });
+}
+/** Une gerbe de gouttes (ou d'étincelles) qui part d'un point. */
+function gerbe(x: number, y: number, z: number, n: number, o: { c: string[]; v: number; haut: number; g: number; vie: number; r: number; forme?: Part["forme"]; monde?: boolean }) {
+  if (calme) n = Math.ceil(n / 3);
+  for (let i = 0; i < n; i++) {
+    const a = alea() * Math.PI * 2,
+      v = o.v * (0.4 + alea() * 0.6);
+    part({ x, y, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v * 0.6, vy: o.haut * (0.5 + alea() * 0.7), g: o.g, vie: o.vie * (0.7 + alea() * 0.5), c: pioche(o.c), r: o.r * (0.6 + alea() * 0.7), forme: o.forme ?? "rond", monde: o.monde ?? true });
+  }
+}
+function projeter(x: number, y: number, z: number, dx = 0, dy = 0) {
+  const D = z + CAM_D;
+  if (D < 0.4) return null;
+  const k = F / D;
+  return [W / 2 + x * k + dx, HZ + dy - (y - camH) * k, k] as const;
+}
+
 /* ---------- Ce qui porte le rat : sol, rampe ou toit de bus ---------- */
-/** La hauteur du dessus de ce qui est sous le couloir l, à la distance z du rat (0 = le sol). */
 function appuiSous(l: number, z: number) {
   let h = 0;
   for (const c of choses) {
@@ -402,7 +176,6 @@ function appuiSous(l: number, z: number) {
   }
   return h;
 }
-/** Un bus dans le couloir l à hauteur du rat : on ne peut pas y passer de côté. */
 function busA(l: number, y: number) {
   return choses.some((c) => c.s === "bus" && c.l === l && c.z - dist < 0.3 && c.z - dist + BUS > -0.3 && y < TOIT - 0.3);
 }
@@ -410,6 +183,11 @@ function busA(l: number, y: number) {
 /* ---------- Ce qui arrive ---------- */
 function rangee(s: number, sortes: readonly Sorte[], libre: number, proba: number) {
   for (const l of [-1, 0, 1].filter((c) => c !== libre)) if (alea() < proba) choses.push({ s: pioche(sortes), l, z: s, v: Math.floor(alea() * 4) });
+}
+/** De temps en temps, un bonus au bout des billets du couloir libre. */
+function peutEtreUnBonus(s: number, l: number) {
+  const libre = !actif.aimant && !actif.x2 && !actif.potdevin && !choses.some((c) => BONUS.has(c.s));
+  if (libre && s > 60 && alea() < R.bonus) choses.push({ s: pioche(["aimant", "cote", "potdevin"] as const), l, z: s + 4.6, y: 0.62 });
 }
 function motifRue(s: number) {
   const couloirs = [-1, 0, 1];
@@ -434,7 +212,6 @@ function motifRue(s: number) {
       for (let k = 0; k < 4; k++) choses.push({ s: "billet", l: L, z: z + 1 + k * 1.6, y: TOIT + 0.5 });
       z += BUS + (i < nb - 1 ? 3 : 0);
     }
-    // à côté : un bus seul (sans rampe) ou des obstacles au sol, toujours un passage en bas
     const passe = pioche(couloirs.filter((c) => c !== L));
     for (const l of couloirs.filter((c) => c !== L && c !== passe)) {
       if (alea() < 0.5) choses.push({ s: "bus", l, z: s + 5 + alea() * 6, v: Math.floor(alea() * 3) });
@@ -446,14 +223,15 @@ function motifRue(s: number) {
   const libre = pioche(couloirs);
   rangee(s, ["factures", "peage", "guichet", "factures"], libre, 0.75);
   for (let k = 0; k < 4; k++) choses.push({ s: "billet", l: libre, z: s - 2 + k * 1.6, y: 0.45 });
+  peutEtreUnBonus(s, libre);
   return s + vit * 0.95;
 }
 function motifEgout(s: number) {
   if (s > finEgout - 14) return finEgout + 999;
   const libre = pioche([-1, 0, 1]);
   rangee(s, ["bonneteau", "crypto", "vendeur", "machine", "bonneteau", "crypto"], libre, 0.7);
-  // sous terre, plus de billets : le magot du rat
   for (let k = 0; k < 6; k++) choses.push({ s: "billet", l: libre, z: s - 3 + k * 1.4, y: 0.45 });
+  peutEtreUnBonus(s, libre);
   return s + vit * 0.9;
 }
 
@@ -466,31 +244,46 @@ function nouvellePartie() {
   sansBus = 2;
   camY = camCible = 0;
   choses = [];
+  parts.length = 0;
   monde = "rue";
   passage = null;
-  Object.assign(rat, { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, tombe: 0, penche: 0, plonge: 0 });
+  Object.assign(actif, { aimant: 0, x2: 0, potdevin: false });
+  Object.assign(rat, { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, tombe: 0, penche: 0, vrille: 0, groupe: 0 });
   vit = R.vitesseDepart;
   prochain = 24;
-  if (new URLSearchParams(location.search).has("trou")) choses.push({ s: "trou", l: 0, z: 9 });
+  const q = new URLSearchParams(location.search);
+  if (q.has("trou")) choses.push({ s: "trou", l: 0, z: 9 });
+  const b = q.get("bonus");
+  if (b === "aimant" || b === "cote" || b === "potdevin") choses.push({ s: b, l: 0, z: 7, y: 0.62 });
   hud();
 }
 function changerDeMonde(vers: "rue" | "egout") {
+  const l = passage!.l;
   monde = vers;
   choses = [];
-  rat.y = vers === "egout" ? 1.6 : 0;
-  rat.vy = vers === "egout" ? -2 : 7;
-  rat.plonge = 0;
+  parts.length = 0;
   rat.glisse = 0;
   rat.appui = 0;
-  camY = camCible = 0;
   if (vers === "egout") {
+    // il tombe du plafond, la caméra encore un peu haute
+    rat.y = 2.7;
+    rat.vy = 0;
+    camY = 0.6;
+    camCible = 0;
     finEgout = dist + R.egout;
     prochain = dist + 18;
-    choses.push({ s: "sortie", l: 0, z: finEgout });
+    passage!.z0 = dist;
+    choses.push({ s: "geyser", l: 0, z: finEgout });
   } else {
+    // il jaillit de la plaque, le couvercle saute
+    rat.y = -0.3;
+    rat.vy = 11;
+    camY = 0.5;
+    camCible = 0;
     prochain = dist + 22;
-    dernierTrou = dist; // pas d'autre plaque avant un bon moment
-    // la rue a continué sans nous : on la reconstruit devant
+    dernierTrou = dist;
+    choses.push({ s: "bouche", l, z: dist + 0.05 }, { s: "couvercle", l, z: dist + 0.5, y: 0.05, vy: 8, vole: 0 });
+    gerbe(l * VOIE, 0.1, 0.1, 34, { c: ["150,235,225", "255,255,255", "95,194,180"], v: 2.2, haut: 9, g: 22, vie: 0.9, r: 0.07 });
     rue.zg = rue.zd = dist - 8;
     rue.g = [];
     rue.d = [];
@@ -498,13 +291,17 @@ function changerDeMonde(vers: "rue" | "egout") {
 }
 
 /* ---------- Gestes ---------- */
+function libreDeBouger() {
+  if (!passage) return true;
+  // pendant un passage, on reprend la main dès que le rat est retombé dans l'autre monde
+  return monde === passage.vers && passage.t > (passage.vers === "egout" ? R.descente + 0.35 : R.montee + 0.45);
+}
 function geste(g: "gauche" | "droite" | "haut" | "bas") {
-  if (etat !== "jeu" || rat.tombe > 0 || passage) return;
+  if (etat !== "jeu" || rat.tombe > 0 || !libreDeBouger()) return;
   if (g === "gauche" || g === "droite") {
     const n = rat.couloir + (g === "gauche" ? -1 : 1);
     if (n < -1 || n > 1) return;
     if (busA(n, rat.y)) {
-      // contre le flanc d'un bus : on rebondit dans son couloir
       secousse = 0.15;
       rat.penche = g === "gauche" ? -1 : 1;
       return;
@@ -540,23 +337,22 @@ toile.addEventListener("pointermove", (e) => {
 });
 addEventListener("pointerup", () => (doigt = null));
 
-/* ---------- Le pilote (?auto, pour filmer) : prend les plaques ouvertes et les rampes, évite le reste ---------- */
+/* ---------- Le pilote (?auto, pour filmer) : prend les plaques, les rampes et les bonus, évite le reste ---------- */
 const pilote = new URLSearchParams(location.search).has("auto");
 function piloter() {
-  const devant = (l: number, a: number, b: number) => choses.filter((c) => c.l === l && c.z - dist > a && c.z - dist < b && !c.pris);
+  const devant = (l: number, a: number, b: number) => choses.filter((c) => c.l === l && c.z - dist > a && c.z - dist < b && !c.pris && !c.touche);
   const surRampe = (l: number, c: Chose) => choses.some((r) => r.s === "rampe" && r.l === l && Math.abs(r.z + RAMPE - c.z) < 0.01);
   const mur = (l: number) =>
     busA(l, rat.y) ||
     devant(l, -0.6, 8).some((c) => EVITER.has(c.s) || (c.s === "bus" && rat.y < TOIT - 0.4 && !surRampe(l, c)) || ((SAUTER.has(c.s) || GLISSER.has(c.s)) && c.z - dist < 2.5));
   const sol = rat.y <= rat.appui + 0.02;
-  // au bout d'un toit, au-dessus d'un trou entre deux bus : sauter
   if (rat.y > TOIT - 0.1 && sol && appuiSous(rat.couloir, 1.2) < TOIT - 0.1 && appuiSous(rat.couloir, 3.5) > TOIT - 0.1) return geste("haut");
   for (const c of devant(Math.round(rat.x), -0.3, 3)) {
     if (SAUTER.has(c.s) && sol && c.z - dist < 2.9) return geste("haut");
     if (GLISSER.has(c.s) && rat.glisse <= 0 && c.z - dist < 2.4) return geste("bas");
   }
   if (Math.abs(rat.x - rat.couloir) > 0.1) return;
-  const but = choses.find((c) => (c.s === "trou" || c.s === "rampe") && c.z - dist > 1 && c.z - dist < 22 && rat.y < 0.2);
+  const but = choses.find((c) => (c.s === "trou" || c.s === "rampe" || BONUS.has(c.s)) && c.z - dist > 1 && c.z - dist < 22 && rat.y < 0.2 && !c.pris);
   if (but && but.l !== rat.couloir) {
     const n = rat.couloir + Math.sign(but.l - rat.couloir);
     if (!mur(n)) return geste(n < rat.couloir ? "gauche" : "droite");
@@ -569,7 +365,7 @@ function piloter() {
 function perdre(raison: string) {
   etat = "fin";
   rat.tombe = 0.001;
-  secousse = 0.35;
+  secousse = calme ? 0 : 0.35;
   ecran("raison").textContent = raison;
   setTimeout(() => {
     ecran("score-fin").textContent = `${Math.floor(pts)} €`;
@@ -577,6 +373,37 @@ function perdre(raison: string) {
   }, 900);
 }
 const RAISONS: Partial<Record<Sorte, string>> = { guichet: "Contre le guichet", factures: "Dans les factures", peage: "Bloqué au péage", bonneteau: "Pris au bonneteau", crypto: "Ruiné par la crypto", vendeur: "Contre le vendeur", machine: "Contre la machine à sous", bus: "Contre le bus" };
+/** Un choc : le pot-de-vin l'achète (l'obstacle s'envole), sinon c'est perdu. */
+function choc(c: Chose) {
+  c.touche = true;
+  if (actif.potdevin) {
+    actif.potdevin = false;
+    c.vole = 0;
+    secousse = calme ? 0 : 0.14;
+    flash = 0.3;
+    flashC = TEINTE.potdevin;
+    gerbe(c.l * VOIE, 0.9, c.z - dist, 18, { c: ["124,196,142", "160,220,170"], v: 3, haut: 6, g: 9, vie: 1.1, r: 0.09, forme: "billet" });
+    return false;
+  }
+  if (pilote) return false; // le pilote filme : il ne perd jamais
+  perdre(RAISONS[c.s] ?? "");
+  return true;
+}
+function attraper(c: Chose) {
+  c.pris = true;
+  const b = c.s as Bonus;
+  if (b === "aimant") actif.aimant = R.aimant;
+  else if (b === "cote") actif.x2 = R.x2;
+  else actif.potdevin = true;
+  flash = 0.35;
+  flashC = TEINTE[b];
+  const x = rat.x * VOIE,
+    y = rat.y + 0.6;
+  part({ x, y, z: 0.3, r: 0.25, vie: 0.5, forme: "anneau", c: TEINTE[b], monde: false });
+  part({ x, y, z: 0.3, r: 0.12, vie: 0.35, forme: "anneau", c: "255,255,255", monde: false });
+  gerbe(x, y, 0.3, 22, { c: [TEINTE[b], "255,255,255", "255,240,190"], v: 3.4, haut: 3, g: 2, vie: 0.7, r: 0.07, forme: "etoile", monde: false });
+}
+
 function maj(dt: number) {
   if (monde === "rue")
     for (const [k, zk] of [
@@ -590,6 +417,7 @@ function maj(dt: number) {
       }
       rue[k] = rue[k].filter((b) => b.z0 + 8 - dist > -CAM_D - 6);
     }
+  majParts(dt);
   if (etat === "menu") {
     dist += 6 * dt;
     rat.pas += dt * 10;
@@ -606,56 +434,119 @@ function maj(dt: number) {
   const d = vit * dt;
   const avant = dist;
   dist += d;
-  pts += d;
+  pts += d * (actif.x2 > 0 ? 2 : 1);
   rat.pas += dt * (8 + vit * 0.55);
+  if (actif.aimant > 0) actif.aimant = Math.max(0, actif.aimant - dt);
+  if (actif.x2 > 0) actif.x2 = Math.max(0, actif.x2 - dt);
 
-  // le passage : le rond se ferme sur le rat, on change de monde, il se rouvre
+  // le passage : joué en courant, sans jamais ralentir
+  let scenarise = false;
   if (passage) {
-    passage.t += dt;
-    if (passage.vers === "egout" && monde === "rue") rat.plonge = Math.min(1, rat.plonge + dt * 3);
-    if (passage.t >= R.iris && monde !== passage.vers) changerDeMonde(passage.vers);
-    if (passage.t >= R.iris * 2) passage = null;
+    const p = passage;
+    p.t += dt;
+    if (p.vers === "egout" && monde === "rue") {
+      // il saute dans la plaque, se met en boule, disparaît ; la caméra plonge derrière lui
+      scenarise = true;
+      if (p.trou) p.trou.z = dist;
+      rat.y = 4 * p.t - 18 * p.t * p.t;
+      rat.groupe = 1;
+      camY = -0.55 * lisse(p.t / R.descente);
+      if (p.t > 0.2 && !p.gerbe) {
+        p.gerbe = true;
+        gerbe(p.l * VOIE, 0.05, 0.05, 20, { c: ["95,194,180", "150,235,225", "255,255,255"], v: 1.6, haut: 5, g: 16, vie: 0.6, r: 0.06 });
+      }
+      if (p.t >= R.descente) changerDeMonde("egout");
+    } else if (p.vers === "rue" && monde === "egout") {
+      // le jet d'eau l'emporte en vrille vers le rond de jour
+      scenarise = true;
+      rat.y = 12 * p.t - 5 * p.t * p.t;
+      rat.groupe = 1;
+      camY = 0.6 * lisse(p.t / R.montee);
+      if (!calme) for (let i = 0; i < 3; i++) part({ x: rat.x * VOIE + (alea() - 0.5) * 0.5, y: rat.y + alea() * 0.4, z: 0.2 + (alea() - 0.5) * 0.4, vx: (alea() - 0.5) * 2, vy: -2 - alea() * 3, g: 10, vie: 0.5, c: pioche(["150,235,225", "255,255,255"]), r: 0.05, monde: false });
+      if (p.t >= R.montee) changerDeMonde("rue");
+    } else if (p.t > (p.vers === "egout" ? R.descente : R.montee) + 1.1) passage = null;
+    if (passage?.vers === "rue") rat.vrille = Math.PI * 4 * lisse(passage.t / (R.montee + 0.72));
   }
-  if (!passage) while (prochain < dist + R.loin) prochain = monde === "rue" ? motifRue(prochain) : motifEgout(prochain);
+  if (!passage || monde === passage.vers) while (prochain < dist + R.loin) prochain = monde === "rue" ? motifRue(prochain) : motifEgout(prochain);
   if (pilote) piloter();
 
   rat.x += (rat.couloir - rat.x) * Math.min(1, dt * 14);
   rat.penche *= Math.max(0, 1 - dt * 8);
   if (rat.glisse > 0) rat.glisse -= dt;
-  // le front d'un bus qui arrive : trop bas, c'est le choc
+
+  // le front d'un bus qui arrive : trop bas, c'est le choc (le pot-de-vin te pose sur le toit)
   for (const c of choses) {
     if (c.s !== "bus" || c.touche || passage) continue;
     if (c.z - avant > 0.25 && c.z - dist <= 0.25 && Math.abs(c.l - rat.x) < 0.5 && rat.y < TOIT - 0.45) {
-      c.touche = true;
-      if (pilote) continue;
-      perdre(RAISONS.bus!);
-      return;
+      if (actif.potdevin) {
+        actif.potdevin = false;
+        c.touche = true;
+        rat.y = TOIT + 0.05;
+        rat.vy = 4;
+        flash = 0.3;
+        flashC = TEINTE.potdevin;
+        continue;
+      }
+      if (choc(c)) return;
     }
   }
-  if (rat.plonge > 0) rat.y = -rat.plonge * 1.4;
-  else {
-    // ce qui porte le rat : le sol, une rampe, un toit
+  if (!scenarise) {
     const sous = monde === "rue" ? appuiSous(Math.round(rat.x), 0) : 0;
+    const enLair = rat.y > sous + 0.02 || rat.vy > 0;
     rat.vy -= R.gravite * dt;
     rat.y += rat.vy * dt;
     if (rat.y <= sous) {
+      if (enLair && rat.vy < -9 && passage) {
+        // l'atterrissage après un passage : plouf ou éclaboussure
+        secousse = calme ? 0 : 0.1;
+        const eau = monde === "egout" ? ["95,194,180", "150,235,225", "255,255,255"] : ["150,235,225", "255,255,255"];
+        gerbe(rat.x * VOIE, 0.05, 0.1, 22, { c: eau, v: 3, haut: 3.5, g: 14, vie: 0.55, r: 0.06 });
+        part({ x: rat.x * VOIE, y: 0.03, z: 0.1, r: 0.5, vie: 0.45, forme: "anneau", c: eau[0] });
+      }
       rat.y = sous;
       rat.vy = 0;
       camCible = sous;
     }
     rat.appui = sous;
+    rat.groupe = Math.min(1, Math.max(0, (rat.y - sous) / 0.45) * (passage ? 1.6 : 1));
   }
-  camY += (camCible - camY) * Math.min(1, dt * 3);
+  if (!scenarise) camY += (camCible - camY) * Math.min(1, dt * (passage ? 2.4 : 3));
+  if (!passage) rat.vrille = 0;
 
-  if (passage) return hud();
-  // la sortie : le mur du fond arrive, on monte à l'échelle
-  if (monde === "egout" && finEgout - dist < 1.5) {
-    passage = { vers: "rue", t: 0 };
+  // ce qui vole : le couvercle, les obstacles achetés
+  for (const c of choses) {
+    if (c.s === "couvercle") {
+      c.vy = (c.vy ?? 0) - R.gravite * 0.8 * dt;
+      c.y = (c.y ?? 0) + c.vy * dt;
+      if (c.y < 0.03 && c.vy < 0) {
+        c.y = 0.03;
+        c.vy = Math.abs(c.vy) > 3 ? -c.vy * 0.3 : 0;
+      }
+    }
+    if (c.vole !== undefined) c.vole += dt;
+  }
+  // l'aimant : les billets proches viennent au rat
+  if (actif.aimant > 0)
+    for (const c of choses) {
+      if (c.s !== "billet" || c.pris) continue;
+      const z = c.z - dist;
+      if (z < -0.6 || z > 11 || Math.abs(c.l - rat.x) > 2.4) continue;
+      const k = Math.min(1, dt * 7);
+      c.l += (rat.x - c.l) * k;
+      c.y = (c.y ?? 0.45) + (rat.y + 0.5 - (c.y ?? 0.45)) * k;
+      c.z -= z * Math.min(1, dt * 4);
+      if (!calme && alea() < 0.3) part({ x: c.l * VOIE, y: c.y, z: c.z - dist, vie: 0.25, r: 0.035, c: "255,120,100", forme: "etoile" });
+    }
+
+  if (passage && monde !== passage.vers) return hud();
+  if (monde === "egout" && finEgout - dist < 0.35 && !passage) {
+    passage = { vers: "rue", t: 0, l: rat.couloir };
+    flash = 0;
     return hud();
   }
   const hRat = rat.glisse > 0 ? 0.62 : 1.25;
   for (const c of choses) {
-    if (c.pris || c.s === "sortie") continue;
+    if (c.pris || c.s === "geyser" || c.s === "bouche" || c.s === "couvercle") continue;
     const z = c.z - dist;
     const long = LONG[c.s] ?? 0;
     if (z > 0.45 || z + long < -0.45) continue;
@@ -664,100 +555,353 @@ function maj(dt: number) {
       if (dx < 0.55 && Math.abs((c.y ?? 0) - (rat.y + 0.5)) < 0.75) {
         c.pris = true;
         billets++;
-        pts += 10 * (monde === "egout" ? 2 : 1);
+        const v = 10 * (monde === "egout" ? 2 : 1) * (actif.x2 > 0 ? 2 : 1);
+        pts += v;
+        part({ x: rat.x * VOIE + 0.2 + alea() * 0.25, y: rat.y + 1.2, z: 0, vy: 3.2, vie: 0.32, c: v > 10 ? "255,214,92" : "140,230,160", r: 0.2, forme: "texte", txt: `+${v}`, monde: false });
+        gerbe(c.l * VOIE, c.y ?? 0.45, 0, 4, { c: ["200,255,210", "255,255,255"], v: 1.5, haut: 1.5, g: 0, vie: 0.3, r: 0.045, forme: "etoile", monde: false });
       }
       continue;
     }
+    if (BONUS.has(c.s)) {
+      if (dx < 0.6 && Math.abs((c.y ?? 0) - (rat.y + 0.5)) < 0.9) attraper(c);
+      continue;
+    }
     if (c.s === "trou") {
-      // on passe dessus en courant (pas en sautant) : on plonge
-      if (dx < 0.3 && Math.abs(z) < 0.3 && rat.y < 0.1) {
+      if (dx < 0.3 && Math.abs(z) < 0.3 && rat.y < 0.1 && !passage) {
         c.pris = true;
-        passage = { vers: "egout", t: 0 };
+        // la plaque reste, le rat s'y jette
+        choses.push({ s: "trou", l: c.l, z: c.z });
+        passage = { vers: "egout", t: 0, l: c.l, trou: choses[choses.length - 1] };
       }
       continue;
     }
     if (dx > 0.5 || c.touche || c.s === "bus" || c.s === "rampe") continue;
-    const heurte = EVITER.has(c.s) ? rat.y < 1.8 : c.s === "factures" ? rat.y < 0.55 : c.s === "bonneteau" ? rat.y < 0.62 : GLISSER.has(c.s) && rat.y + hRat > 0.98 && rat.y < 1.6;
-    if (heurte) {
-      c.touche = true;
-      if (pilote) continue; // le pilote filme : il ne perd jamais
-      perdre(RAISONS[c.s] ?? "");
-      return;
-    }
+    const heurte = EVITER.has(c.s) ? rat.y < 1.8 : c.s === "factures" ? rat.y < 0.55 : c.s === "bonneteau" ? rat.y < 0.66 : GLISSER.has(c.s) && rat.y + hRat > 0.98 && rat.y < 1.6;
+    if (heurte && choc(c)) return;
   }
-  choses = choses.filter((c) => c.z + (LONG[c.s] ?? 0) - dist > -CAM_D - 1 && !c.pris);
+  choses = choses.filter((c) => c.z + (LONG[c.s] ?? 0) - dist > -CAM_D - 1 && !c.pris && (c.s === "couvercle" || (c.vole ?? 0) < 1.2));
   hud();
+}
+function majParts(dt: number) {
+  const recul = etat === "jeu" ? vit * dt : etat === "menu" ? 6 * dt : 0;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.t += dt;
+    if (p.t > p.vie) {
+      parts.splice(i, 1);
+      continue;
+    }
+    p.vy -= p.g * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.z += p.vz * dt - (p.monde ? recul : 0);
+  }
 }
 
 /* ---------- Affichage ---------- */
 let affiche = "";
 function hud() {
-  const s = `${Math.floor(pts)} €|${billets}`;
+  const s = `${Math.floor(pts)}|${billets}|${Math.ceil(actif.aimant * 4)}|${Math.ceil(actif.x2 * 4)}|${actif.potdevin}`;
   if (s === affiche) return;
   affiche = s;
   ecran("pts").textContent = `${Math.floor(pts)} €`;
   ecran("billets").textContent = String(billets);
-}
-const voile = ecran("iris");
-function iris() {
-  // le rond, de tout l'écran à rien (fermeture sur le rat), puis l'inverse (ouverture)
-  if (!passage) {
-    voile.style.opacity = "0";
-    return;
+  for (const [id, reste] of [
+    ["b-aimant", actif.aimant / R.aimant],
+    ["b-x2", actif.x2 / R.x2],
+    ["b-potdevin", actif.potdevin ? 1 : 0],
+  ] as const) {
+    const e = ecran(id);
+    e.hidden = reste <= 0;
+    e.style.setProperty("--reste", String(reste));
   }
-  const k = passage.t < R.iris ? 1 - passage.t / R.iris : (passage.t - R.iris) / R.iris;
-  const r = Math.max(0, k * k * Math.hypot(W, H) * 0.75);
-  voile.style.opacity = "1";
-  voile.style.background = `radial-gradient(circle at 50% ${H * PIEDS - 40}px, transparent ${r}px, #0d0f10 ${r + 1}px)`;
 }
+
+/** Les effets sur la toile 2D : halos des bonus, particules, bonus actifs, passages. */
+function effets(dx: number, dy: number) {
+  const g = g2;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const diag = Math.hypot(W, H);
+  g.globalCompositeOperation = "lighter";
+  // les bonus brillent : halo, rayons qui tournent, étincelles
+  for (const c of choses) {
+    if (!BONUS.has(c.s) || c.pris) continue;
+    const z = c.z - dist;
+    if (z > 40 || z < -1) continue;
+    const q = projeter(c.l * VOIE, (c.y ?? 0.6) + 0.16 + Math.sin(tAff * 3 + c.z) * 0.07, z, dx, dy);
+    if (!q) continue;
+    const [px, py, k] = q;
+    const teinte = TEINTE[c.s as Bonus];
+    const r = 0.62 * k * (1 + 0.08 * Math.sin(tAff * 6));
+    const halo = g.createRadialGradient(px, py, 0, px, py, r);
+    halo.addColorStop(0, `rgba(${teinte},0.75)`);
+    halo.addColorStop(0.35, `rgba(${teinte},0.3)`);
+    halo.addColorStop(1, `rgba(${teinte},0)`);
+    g.fillStyle = halo;
+    g.fillRect(px - r, py - r, r * 2, r * 2);
+    g.strokeStyle = `rgba(${teinte},0.32)`;
+    g.lineWidth = Math.max(1, 0.03 * k);
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = tAff * 1.4 + (i / 8) * Math.PI * 2,
+        l = (i % 2 ? 0.55 : 0.85) * k;
+      g.moveTo(px + Math.cos(a) * 0.18 * k, py + Math.sin(a) * 0.18 * k);
+      g.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l);
+    }
+    g.stroke();
+    // une colonne de lumière qui le signale de loin
+    const col = g.createLinearGradient(px, py - 2.2 * k, px, py);
+    col.addColorStop(0, `rgba(${teinte},0)`);
+    col.addColorStop(1, `rgba(${teinte},0.22)`);
+    g.fillStyle = col;
+    g.fillRect(px - 0.09 * k, py - 2.2 * k, 0.18 * k, 2.2 * k);
+    if (!calme && alea() < 0.35) part({ x: c.l * VOIE + (alea() - 0.5) * 0.6, y: (c.y ?? 0.6) + alea() * 0.5, z: z + (alea() - 0.5) * 0.3, vy: 0.6, vie: 0.5, r: 0.05, c: pioche([teinte, "255,255,255"]), forme: "etoile" });
+  }
+  // les bonus actifs, autour du rat
+  const qr = projeter(rat.x * VOIE, rat.y + 0.5, 0, dx, dy);
+  if (qr && etat === "jeu" && !(passage && monde !== passage.vers)) {
+    const [px, py, k] = qr;
+    if (actif.potdevin) {
+      const r = 0.78 * k * (1 + 0.04 * Math.sin(tAff * 5));
+      const b = g.createRadialGradient(px, py, r * 0.6, px, py, r);
+      b.addColorStop(0, "rgba(120,230,150,0)");
+      b.addColorStop(0.85, "rgba(120,230,150,0.28)");
+      b.addColorStop(1, "rgba(200,255,215,0)");
+      g.fillStyle = b;
+      g.beginPath();
+      g.arc(px, py, r, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "rgba(220,255,230,0.5)";
+      g.lineWidth = Math.max(1, 0.025 * k);
+      g.beginPath();
+      g.arc(px, py, r * 0.92, tAff * 2, tAff * 2 + 1.2);
+      g.stroke();
+    }
+    if (actif.x2 > 0 && !calme && alea() < 0.5) part({ x: rat.x * VOIE + (alea() - 0.5) * 0.6, y: rat.y + 0.2 + alea() * 0.8, z: (alea() - 0.5) * 0.3, vz: -2, vy: 0.4, vie: 0.45, r: 0.05, c: pioche(["255,206,84", "255,240,190"]), forme: "etoile", monde: false });
+    if (actif.aimant > 0) {
+      g.strokeStyle = `rgba(255,110,90,${0.25 + 0.15 * Math.sin(tAff * 9)})`;
+      g.lineWidth = Math.max(1, 0.02 * k);
+      for (let i = 0; i < 3; i++) {
+        const r = ((tAff * 1.6 + i / 3) % 1) * 1.1 * k;
+        g.beginPath();
+        g.arc(px, py, r, 0, Math.PI * 2);
+        g.globalAlpha = 1 - r / (1.1 * k);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+  }
+  // les particules
+  for (const p of parts) {
+    const q = projeter(p.x, p.y, p.z, dx, dy);
+    if (!q) continue;
+    const [px, py, k] = q;
+    const a = 1 - p.t / p.vie;
+    const r = Math.max(1, p.r * k);
+    if (p.forme === "rond") {
+      g.fillStyle = `rgba(${p.c},${a})`;
+      g.beginPath();
+      g.arc(px, py, r, 0, Math.PI * 2);
+      g.fill();
+    } else if (p.forme === "etoile") {
+      g.fillStyle = `rgba(${p.c},${a})`;
+      const s = r * (1.4 + 0.6 * Math.sin(p.t * 30));
+      g.beginPath();
+      g.moveTo(px, py - s);
+      g.lineTo(px + s * 0.22, py - s * 0.22);
+      g.lineTo(px + s, py);
+      g.lineTo(px + s * 0.22, py + s * 0.22);
+      g.lineTo(px, py + s);
+      g.lineTo(px - s * 0.22, py + s * 0.22);
+      g.lineTo(px - s, py);
+      g.lineTo(px - s * 0.22, py - s * 0.22);
+      g.fill();
+    } else if (p.forme === "anneau") {
+      g.strokeStyle = `rgba(${p.c},${a * 0.9})`;
+      g.lineWidth = Math.max(1, 0.06 * k * a);
+      g.beginPath();
+      g.ellipse(px, py, r * (1 + p.t * 6), r * (1 + p.t * 6) * (p.y < 0.1 ? 0.35 : 1), 0, 0, Math.PI * 2);
+      g.stroke();
+    } else if (p.forme === "billet") {
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = `rgba(${p.c},${a})`;
+      g.save();
+      g.translate(px, py);
+      g.rotate(p.t * 9 + p.x * 7);
+      g.fillRect(-r * 1.6, -r * 0.8, r * 3.2, r * 1.6);
+      g.restore();
+      g.globalCompositeOperation = "lighter";
+    } else {
+      g.globalCompositeOperation = "source-over";
+      g.font = `400 ${Math.round(Math.max(12, 0.26 * k))}px Bungee, sans-serif`;
+      g.textAlign = "center";
+      g.fillStyle = `rgba(29,39,51,${a * 0.5})`;
+      g.fillText(p.txt ?? "", px + 1.5, py + 2);
+      g.fillStyle = `rgba(${p.c},${a})`;
+      g.fillText(p.txt ?? "", px, py);
+      g.globalCompositeOperation = "lighter";
+    }
+  }
+  g.globalCompositeOperation = "source-over";
+  // les passages
+  if (passage) {
+    const p = passage;
+    if (p.vers === "egout" && monde === "rue" && p.t > 0.16) {
+      // on tombe dans le trou : il grandit jusqu'à tout avaler, des traits filent vers le haut
+      const q = projeter(p.l * VOIE, 0, 0, dx, dy);
+      const [cx, cy, k] = q ?? [W / 2, H * PIEDS, F / CAM_D];
+      const u = lisse((p.t - 0.16) / (R.descente - 0.16));
+      const r = 0.43 * k + (diag * 1.2 - 0.43 * k) * u * u;
+      g.fillStyle = "#0b0f11";
+      g.beginPath();
+      g.ellipse(cx, cy - r * 0.3 * u, r, r * (0.35 + 0.65 * u), 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = `rgba(95,194,180,${0.7 * (1 - u * 0.6)})`;
+      g.lineWidth = 4 + u * 26;
+      g.stroke();
+      traits(cx, cy, r * 0.8, p.t, 0.22 * u);
+    } else if (p.vers === "egout" && monde === "egout") {
+      const u = p.t - R.descente;
+      // on sort du conduit par le haut : le noir s'ouvre en rond autour du rat qui tombe
+      if (u < 0.32) {
+        const r = diag * 1.1 * lisse(u / 0.32) ** 0.8;
+        g.fillStyle = "#0b0f11";
+        g.beginPath();
+        g.rect(0, 0, W, H);
+        g.arc(W / 2 + rat.x * VOIE * (F / CAM_D), H * 0.42, Math.max(1, r), 0, Math.PI * 2, true);
+        g.fill("evenodd");
+        traits(W / 2, H * 0.4, W * 0.4, p.t, 0.2 * (1 - u / 0.32));
+      }
+      // le puits de lumière d'où il est tombé, qui s'éloigne derrière lui
+      if (u < 1.2 && p.z0 !== undefined) {
+        const z = p.z0 - dist;
+        const h = projeter(p.l * VOIE, 4.05, z, dx, dy),
+          b = projeter(p.l * VOIE, 0, z, dx, dy);
+        if (h && b) {
+          const a = 0.28 * (1 - u / 1.2);
+          const gr = g.createLinearGradient(0, h[1], 0, b[1]);
+          gr.addColorStop(0, `rgba(255,240,200,${a})`);
+          gr.addColorStop(1, `rgba(255,240,200,0)`);
+          g.globalCompositeOperation = "lighter";
+          g.fillStyle = gr;
+          g.beginPath();
+          g.moveTo(h[0] - 0.4 * h[2], h[1]);
+          g.lineTo(h[0] + 0.4 * h[2], h[1]);
+          g.lineTo(b[0] + 0.7 * b[2], b[1]);
+          g.lineTo(b[0] - 0.7 * b[2], b[1]);
+          g.fill();
+          g.globalCompositeOperation = "source-over";
+        }
+      }
+    } else if (p.vers === "rue" && monde === "egout" && p.t > 0.12) {
+      // le rond de jour, là-haut, grandit jusqu'à éblouir
+      const u = lisse((p.t - 0.12) / (R.montee - 0.12));
+      const r = Math.max(1, 0.1 * H + diag * 1.3 * u * u);
+      const gr = g.createRadialGradient(W / 2, H * 0.12, 0, W / 2, H * 0.12, r);
+      gr.addColorStop(0, `rgba(255,250,232,${0.4 + 0.6 * u})`);
+      gr.addColorStop(0.6, `rgba(255,246,220,${0.9 * u})`);
+      gr.addColorStop(1, "rgba(255,246,220,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+    } else if (p.vers === "rue" && monde === "rue") {
+      const u = (p.t - R.montee) / 0.38;
+      if (u < 1) {
+        g.fillStyle = `rgba(255,250,235,${(1 - u) ** 1.6})`;
+        g.fillRect(0, 0, W, H);
+      }
+    }
+  }
+  if (flash > 0) {
+    g.fillStyle = `rgba(${flashC},${flash * 0.55})`;
+    g.fillRect(0, 0, W, H);
+  }
+}
+/** Des traits qui filent vers le haut : on tombe. */
+function traits(cx: number, cy: number, r: number, tt: number, a: number) {
+  if (a <= 0.01 || calme) return;
+  const g = g2;
+  g.strokeStyle = `rgba(150,235,225,${a})`;
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const x = cx + (((i * 0.618) % 1) - 0.5) * 2 * r;
+    const y = cy + r - (((tt * 3.2 + i * 0.37) % 1) * 2 * r);
+    g.moveTo(x, y);
+    g.lineTo(x, y + r * 0.25);
+  }
+  g.stroke();
+}
+
 const objets: Objet3D[] = [],
   ombres: Ombre[] = [],
   lampes: [number, number, number][] = [];
 function rendu(dt: number) {
   tAff += dt;
+  if (flash > 0) flash = Math.max(0, flash - dt);
   const sous = monde === "egout";
   document.body.classList.toggle("sous", sous);
-  const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H + camY * 0.85, camD: CAM_D };
+  camH = CAM_H + camY * 0.85;
+  const cam = { W, H, dpr: DPR, F, HZ, camH, camD: CAM_D };
   objets.length = ombres.length = lampes.length = 0;
   if (sous) {
-    // le tunnel, par morceaux de 12 qui se répètent, jusqu'au mur du fond
     const reste = dist % TUNNEL;
-    for (let z = -reste - TUNNEL; z < 66 && z + dist < finEgout; z += TUNNEL) {
+    for (let z = -reste - TUNNEL; z < 66 && z + dist < finEgout + 2.5; z += TUNNEL) {
       objets.push({ m: P.tunnel, x: 0, y: 0, z });
       for (const [lx, lz] of [
         [-2.2, 3],
         [2.2, 9],
       ])
-        if (z + lz > -3 && lampes.length < 7) lampes.push([lx, 1.86, z + lz]);
+        if (z + lz > -3 && lampes.length < 6) lampes.push([lx, 1.86, z + lz]);
     }
+    // une lumière juste devant le rat : ce qui arrive sort de l'ombre
+    lampes.push([0, 2.3, 3.5]);
+    if (finEgout - dist < 30) lampes.push([0, 3.2, finEgout - dist]);
   }
-  // une lumière juste devant le rat : ce qui arrive sort de l'ombre
-  if (sous) lampes.push([0, 2.3, 3.5]);
   for (const c of choses) {
     const z = c.z - dist;
     if (z > 64 || z + (LONG[c.s] ?? 0) < -CAM_D) continue;
     const x = c.l * VOIE;
+    const vol = c.vole ?? 0;
+    const dyv = vol ? 7 * vol - 9 * vol * vol : 0,
+      dzv = vol * 7;
     if (c.s === "billet") {
       if (z < -0.7) continue;
-      objets.push({ m: M.billet, x, y: (c.y ?? 0) + Math.sin(tAff * 5 + c.z) * 0.05, z, a: tAff * 3.5 + c.z * 0.3, e: 1.3 });
-    } else if (c.s === "sortie") objets.push({ m: P.sortie, x: 0, y: 0, z });
+      objets.push({ m: M.billet, x, y: (c.y ?? 0) + Math.sin(tAff * 5 + c.z) * 0.05, z, a: tAff * 3.5 + c.z * 0.3, e: 1.0 });
+    } else if (BONUS.has(c.s)) {
+      objets.push({ m: P[c.s as Bonus], x, y: (c.y ?? 0.6) + Math.sin(tAff * 3 + c.z) * 0.07, z, a: tAff * 2.6, e: 1 });
+      ombres.push({ x, z: z + 0.05, r: 0.25, a: 0.18 });
+    } else if (c.s === "geyser") objets.push({ m: P.geyser[Math.floor(tAff * 11) % 2], x: 0, y: 0, z });
     else if (c.s === "trou") objets.push({ m: P.trou, x, y: 0, z });
-    else if (c.s === "bus") {
+    else if (c.s === "bouche") objets.push({ m: P.bouche, x, y: 0, z });
+    else if (c.s === "couvercle") {
+      // il saute, part sur le côté (vers le trottoir) et en avant, en tournant sur lui-même
+      const k = Math.floor(((c.y ?? 0) > 0.06 ? tAff * 22 : 0) % 8);
+      const cote = c.l >= 0 ? 1 : -1,
+        tv = c.vole ?? 0;
+      const xc = x + cote * Math.min(1.5, tv * 2.6),
+        zc = z + Math.min(3, tv * 6);
+      objets.push({ m: P.couvercle[k], x: xc, y: (c.y ?? 0) + 0.03, z: zc, a: tAff * 3 });
+      ombres.push({ x: xc, z: zc, r: 0.45, a: 0.22 });
+    } else if (c.s === "bus") {
       objets.push({ m: P.bus[c.v ?? 0], x, y: 0, z });
       for (const zz of [1, 3.5, 6]) ombres.push({ x, z: z + zz, r: 0.8, a: 0.24 });
     } else if (c.s === "rampe") {
       objets.push({ m: P.rampe, x, y: 0, z: z + RAMPE });
       ombres.push({ x, z: z + RAMPE * 0.6, r: 0.6, a: 0.18 });
     } else if (c.s === "bonneteau" || c.s === "crypto" || c.s === "vendeur" || c.s === "machine") {
-      objets.push({ m: P[c.s], x, y: 0, z, a: c.s === "vendeur" ? Math.sin(tAff * 1.5 + c.z) * 0.12 : 0 });
-      ombres.push({ x, z: z + 0.3, r: 0.55, a: 0.3 });
+      const m = c.s === "machine" ? P.machine[Math.floor(tAff * 3) % 2] : P[c.s];
+      objets.push({ m, x, y: dyv, z: z + dzv, a: c.s === "vendeur" ? Math.sin(tAff * 1.5 + c.z) * 0.12 : vol * 9 });
+      if (c.s === "crypto") objets.push({ m: P.piece, x, y: 1.86 + dyv + Math.sin(tAff * 2.4) * 0.04, z: z + 0.12 + dzv, a: tAff * 3 });
+      if (!vol) ombres.push({ x, z: z + 0.3, r: 0.6, a: 0.3 });
     } else {
-      const l = M[c.s];
-      objets.push({ m: l[(c.v ?? 0) % l.length], x, y: 0, z });
-      ombres.push({ x, z: z + 0.3, r: 0.62, a: 0.24 });
+      const l = M[c.s as "factures" | "peage" | "guichet"];
+      objets.push({ m: l[(c.v ?? 0) % l.length], x, y: dyv, z: z + dzv, a: vol * 9 });
+      if (!vol) ombres.push({ x, z: z + 0.3, r: 0.62, a: 0.24 });
     }
   }
-  if (rat.plonge <= 0) ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.42 * Math.max(0.4, 1 - (rat.y - rat.appui) / 2.2), a: 0.32, y: rat.appui });
+  if (rat.y > -0.2) ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.42 * Math.max(0.4, 1 - (rat.y - rat.appui) / 2.2), a: 0.32, y: rat.appui });
   const immeubles = sous ? [] : [...rue.g.map((b) => ({ cote: -1, z0: b.z0, v: b.v })), ...rue.d.map((b) => ({ cote: 1, z0: b.z0, v: b.v }))];
   let dx = 0,
     dy = 0;
@@ -769,20 +913,23 @@ function rendu(dt: number) {
   const noir = [0.06, 0.07, 0.065] as const;
   const ambiance = sous ? { nuit: true, fond: noir, ciel: noir, sol: noir, decalage: [dx, dy] as const } : { nuit: false, fond: [0.894, 0.91, 0.918] as const, ciel: [0.81, 0.85, 0.87] as const, sol: [0.82, 0.84, 0.86] as const, decalage: [dx, dy] as const };
   rue3d!.dessiner(cam, dist, { immeubles, objets, ombres, lampes, sansRue: sous }, ambiance);
-  if (ratM && rat.plonge < 1) {
+  if (ratM && rat.y > -1.1) {
     let glisse = 0;
     if (rat.glisse > 0) glisse = Math.min(1, (R.glisse - rat.glisse) / 0.1, rat.glisse / 0.1);
     const m: Mouvement = {
       phi: rat.pas * (Math.PI / 4),
       foulee: rat.tombe > 0 ? Math.max(0, 1 - rat.tombe * 3) : 1,
-      groupe: Math.min(1, Math.max(rat.plonge, (rat.y - rat.appui) / 0.45)),
+      groupe: rat.groupe,
       glisse,
       chute: rat.tombe > 0 ? Math.min(1.25, rat.tombe * 3.2) : 0.1,
       regard: 0,
     };
-    figs.dessiner(ratM, { x: rat.x * VOIE, y: rat.y, z: 0, taille: TAILLE, roulis: -rat.penche * 0.3, lacet: -rat.penche * 0.2, mouvement: m }, cam, sous, ambiance.decalage);
+    // la vrille tourne autour du ventre du rat, pas de ses pieds
+    const v = rat.vrille,
+      h = 0.55;
+    figs.dessiner(ratM, { x: rat.x * VOIE + h * Math.sin(v), y: rat.y + h * (1 - Math.cos(v)), z: 0, taille: TAILLE, roulis: -rat.penche * 0.3 + v, lacet: -rat.penche * 0.2, mouvement: m }, cam, sous, ambiance.decalage);
   }
-  iris();
+  effets(dx, dy);
 }
 
 let avant = performance.now();
@@ -793,7 +940,13 @@ function boucle(maintenant: number) {
   rendu(dt);
   requestAnimationFrame(boucle);
 }
-requestAnimationFrame(boucle);
+// ?film : pas de boucle, le film avance image par image (window.avancer), au vrai rythme du jeu
+if (new URLSearchParams(location.search).has("film"))
+  (window as unknown as { avancer: (s: number) => void }).avancer = (s: number) => {
+    for (let i = 0; i < 3; i++) maj(s / 3);
+    rendu(s);
+  };
+else requestAnimationFrame(boucle);
 
 const egoutTout = new URLSearchParams(location.search).has("egout");
 for (const id of ["courir", "rejouer"])
@@ -803,6 +956,9 @@ for (const id of ["courir", "rejouer"])
     nouvellePartie();
     etat = "jeu";
     // ?egout : la partie commence sous terre (pour regarder les égouts tout de suite)
-    if (egoutTout) passage = { vers: "egout", t: R.iris };
+    if (egoutTout) {
+      passage = { vers: "egout", t: R.descente, l: 0 };
+      changerDeMonde("egout");
+    }
     toile.focus();
   });

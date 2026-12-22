@@ -153,6 +153,44 @@ export class Maillage {
     }
   }
 
+  /**
+   * Une pièce tournée (gobelet, chapeau, pièce de monnaie, bouteille) : le profil [rayon, hauteur], du bas vers le haut,
+   * tourne autour de l'axe vertical du point c. Un point répété fait une arête vive. `o.axes` couche ou tourne la pièce
+   * (le deuxième axe est celui de la rotation).
+   */
+  tour(profil: readonly (readonly [number, number])[], c: Vec3, couleur: Couleur, o: Options = {}, n = 20) {
+    if (this.simple) n = Math.max(6, n >> 1);
+    const [ax, ay, az] = o.axes ?? [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const monde = (l: Vec3): Vec3 => [ax[0] * l[0] + ay[0] * l[1] + az[0] * l[2], ax[1] * l[0] + ay[1] * l[1] + az[1] * l[2], ax[2] * l[0] + ay[2] * l[1] + az[2] * l[2]];
+    const meme = (a: readonly [number, number], b: readonly [number, number] | undefined) => !!b && a[0] === b[0] && a[1] === b[1];
+    const k = profil.length;
+    for (let j = 0; j < k; j++) {
+      const p = profil[j];
+      const av = meme(p, profil[j - 1]) ? p : (profil[j - 1] ?? p),
+        ap = meme(p, profil[j + 1]) ? p : (profil[j + 1] ?? p);
+      const dr = ap[0] - av[0],
+        dy = ap[1] - av[1],
+        l = Math.hypot(dr, dy) || 1;
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2,
+          ca = Math.cos(a),
+          sa = Math.sin(a);
+        const q = monde([p[0] * ca, p[1], p[0] * sa]);
+        this.sommet([c[0] + q[0], c[1] + q[1], c[2] + q[2]], monde([(dy / l) * ca, -dr / l, (dy / l) * sa]), couleur, o);
+      }
+    }
+    const b = this.s.length / PAR_SOMMET - k * (n + 1);
+    for (let j = 0; j < k - 1; j++)
+      for (let i = 0; i < n; i++) {
+        const q = b + j * (n + 1) + i;
+        this.i.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2);
+      }
+  }
+
   ajouter(m: Maillage) {
     const decal = this.s.length / PAR_SOMMET;
     for (const v of m.s) this.s.push(v);
