@@ -257,6 +257,14 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
 .cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -14%}}
+/* Le poids lourd : le ring sous les projecteurs, l'Ours au milieu, le Roi gobelin par-dessus les cordes. */
+.carte-jeu[data-jeu=poids]{--fond-affiche:#220b2a;--encre:#fff4e0;--titre:#ffcf33;--voile:rgb(34 11 42 / .95);--taille-nom:12cqi;background-image:radial-gradient(circle at 20% 0,rgb(255 207 130 / .5),transparent 34%),radial-gradient(circle at 80% 0,rgb(255 140 190 / .4),transparent 34%)}
+.cj-ring{position:absolute;left:-12%;right:-12%;top:47%;height:24%;background:linear-gradient(#5cc4b9,#2f8c83 80%,#e23a28 80%);clip-path:polygon(16% 0,84% 0,100% 80%,100% 100%,0 100%,0 80%)}
+.cj-lutteur{left:50%;translate:-60% 0;bottom:34%;height:49%;width:auto;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5))}
+.cj-ejecte{right:-3%;top:13%;height:31%;width:auto;rotate:64deg;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5));animation:cj-ejecte 2.4s var(--courbe) infinite}
+.cj-cordes{position:absolute;left:0;right:0;top:50%;height:13%;display:grid;align-content:space-between}
+.cj-cordes i{height:1.7cqi;background:#fff4e0;box-shadow:0 3px 4px rgb(0 0 0 / .35)}.cj-cordes i:nth-child(2){background:#ffcf33}.cj-cordes i:nth-child(3){background:#e23a28}
+@keyframes cj-ejecte{0%,55%,100%{translate:0 0}28%{translate:5% -9%;rotate:78deg}}
 /* Plus ou moins : la salle de sport, le Gorille et sa barre chargée. */
 .carte-jeu[data-jeu=plus]{--fond-affiche:#1b2c2e;--encre:#eef6f4;--titre:#ffd23f;--voile:rgb(20 34 36 / .95);--taille-nom:12cqi;background-image:linear-gradient(#7fd0c4 0 66%,#5fb8ab 66% 67.5%,transparent 67.5%)}
 .cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
@@ -440,6 +448,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-ejecte,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }
