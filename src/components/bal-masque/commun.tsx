@@ -9,7 +9,7 @@ import { SURNOMS } from "@/lib/bande";
 import { portraitFigurine } from "@/lib/figurines";
 import { demarrerMoteur, type MoteurBal } from "./moteur";
 
-/** Le portrait d'une figurine. Au bal, pas d'habit de saison : le bonnet cacherait le masque. */
+/** Le portrait d'une figurine, comme partout sur le site. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
 export function Tete({ id, nom, toi }: { id: IdBal; nom?: string; toi?: boolean }) {
   return <img className="bm-tete" data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
 }

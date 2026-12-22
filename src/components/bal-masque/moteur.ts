@@ -142,7 +142,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     if (g && vue.nom === "revele") return cadre(z.large ? 4.8 : 3.1, z.large ? 3.7 : 3.8, { x: g.x * 0.9, y: z.large ? 1.2 : 1.3, z: g.z, lacet: Math.sin(T * 0.3) * 0.04, pente: 0.17 });
     if (vue.nom === "choix") return cadre(2.6, 2.9, { x: 0, y: 1, z: 0, lacet: 0, pente: 0.1 });
     if (vue.nom === "accueil") return cadre(z.large ? 8.6 : 5.3, z.large ? 5.6 : 5.4, { x: 0, y: z.large ? 1.5 : 1.35, z: -0.3, lacet: Math.sin(T * 0.13) * 0.2, pente: 0.2 });
-    return cadre(z.large ? 7.8 : 4.9, z.large ? 4.2 : 3.6, { x: 0, y: 0.8, z: -0.35, lacet: Math.sin(T * 0.2) * 0.04, pente: z.large ? 0.27 : 0.42 });
+    return cadre(z.large ? 8.7 : 5.5, z.large ? 4.2 : 3.6, { x: 0, y: 0.8, z: -0.35, lacet: Math.sin(T * 0.2) * 0.04, pente: z.large ? 0.27 : 0.42 });
   }
   const voir = (nom: Vue["nom"], id?: IdBal) => void (vue = { nom, id });
   const enCercle = (liste: readonly IdBal[], d_un_coup: boolean) => sc.cercle(liste, d_un_coup || calme.matches, zone().large ? { rx: 3.2, rz: 2.1 } : { rx: 1.72, rz: 2.1, z: 0, ouvre: 1.9 });
