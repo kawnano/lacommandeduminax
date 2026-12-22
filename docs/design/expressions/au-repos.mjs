@@ -25,7 +25,7 @@ const ALLEGE = +(process.env.ALLEGE ?? 0.004);
 
 const noms = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(entree).filter((f) => f.endsWith(".corps")).map((f) => f.replace(".corps", "")).sort();
 for (const nom of noms) {
-  const visage = VISAGES[nom.replace(/-noel$/, "")];
+  const visage = VISAGES[nom] ?? VISAGES[nom.replace(/-noel$/, "")];
   const nu = await deballer(new Response(fs.readFileSync(path.join(entree, `${nom}.corps`)))), v = creerVisage3d(nu, visage);
   v.modeler(traits(visage, etatDe(EXPRESSIONS.neutre.r)));
   const point = (i) => {
