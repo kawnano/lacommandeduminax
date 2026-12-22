@@ -10,6 +10,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | La figurine animée : grosse tête, jambes qui marchent, saut écrasé, tête qui regarde | `src/components/jeux/figurines3d.ts` | `creerRendu3D(toile)`, puis `charger(adresseCorps(id))`, `effacer(...)` à chaque image et `dessiner({ modele, proportions, x, y, angle, jA, jB, ... })`. Exemple complet : `src/components/lucarne/scene.ts` |
 | Comment chaque figurine s'anime (cou, hanche, taille de la tête) | `src/lib/figurines-animees.ts` (`PROPORTIONS`) | Sans navigateur : les règles d'un jeu peuvent s'en servir sur le serveur (collisions) |
 | Têtes, portraits, figurines entières en image | `public/bande/` | Toujours par `imageBande()` / `portraitFigurine()` de `src/lib/figurines.ts` (cache) |
+| Le Gorille haltérophile : trois poses (tient, force, lâche) et l'affiche, en image détourée | `public/jeux/plus-ou-moins/`, scènes dans `docs/design/plus-ou-moins/maquette/modeles/` | `rendre.mjs` refait une pose ou en ajoute une (environ 4 minutes) |
 | Objets du Bazar (lunettes, poses, compagnons, auras) | `docs/design/navigation/objets-3d/` | Ils se posent sur n'importe quelle figurine |
 
 Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
@@ -18,6 +19,12 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
 | Rue de ville en vraie 3D : immeubles en jouet construits par le code, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
+
+## Dessins et objets
+| Quoi | Où | Pour s'en servir |
+|---|---|---|
+| Vignettes à plat : maillots, drapeaux, monuments, films, séries, vinyles | `src/components/plus-ou-moins/dessins.ts` | `dessiner(["monument", "eiffel"])` rend le SVG |
+| Barre et disques de fonte, qui se chargent selon un poids | `src/components/plus-ou-moins/Barre.tsx` | Donner la pose, les disques et les kilos |
 
 ## Encore dans un seul jeu (à ranger ici quand un autre jeu en a besoin)
 - La lucarne : les objets des pouvoirs (tour, valise, colis, bras du troll, neige) et le stade de nuit, dessinés par le code dans `src/components/lucarne/scene.ts` et `decor.ts`.
