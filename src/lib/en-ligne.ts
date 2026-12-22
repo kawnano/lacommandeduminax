@@ -1,4 +1,5 @@
 import { jourParis } from "./jour";
+import type { JeuSalon, JeuSeul } from "./presence";
 
 /** Qui est en ligne (docs/design/en-ligne/README.md) : la liste derrière le bouton des amis. */
 
@@ -6,7 +7,7 @@ import { jourParis } from "./jour";
 export type MembreVu = { id: string; nom: string; figurine: string; vuLe: string };
 
 /** Le jeu ouvert par quelqu'un, dit en une ligne. */
-const JOUE: Record<string, string> = {
+const JOUE: Record<JeuSalon | JeuSeul, string> = {
   balance: "Joue à La balance",
   file: "Joue à La file",
   nain: "Joue au nain",
@@ -15,7 +16,7 @@ const JOUE: Record<string, string> = {
   course: "Joue à La course du rat",
   plus: "Joue à Plus ou moins",
 };
-export const joueA = (jeu: string | null | undefined): string | null => (jeu ? (JOUE[jeu] ?? null) : null);
+export const joueA = (jeu: JeuSalon | JeuSeul | null): string | null => jeu && JOUE[jeu];
 
 const MINUTE = 60_000;
 const HEURE = 60 * MINUTE;

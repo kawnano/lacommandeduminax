@@ -54,3 +54,23 @@ test("deux membres se voient, l'un défie l'autre, puis se cache", async ({ brow
   await ami.reload();
   await expect(ami.getByText(`${moi} te défie au nain`)).toBeVisible();
 });
+
+test("la liste dit à quoi joue un ami, et fait entrer dans sa partie", async ({ browser, page }) => {
+  const ami = (await nouvelAppareil(browser)).page;
+  await ami.setViewportSize(page.viewportSize()!);
+  const nomAmi = await creerCompte(ami, "joueur");
+  await ami.goto("/jouer/etage");
+  await ami.getByRole("button", { name: /cabine|salon/i }).click();
+  await expect(ami).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  await expect(ami.getByRole("list", { name: "Joueurs" })).toBeVisible();
+  const code = ami.url().slice(-4);
+
+  await creerCompte(page, "moi");
+  await page.goto("/jeux");
+  await expect(page.getByRole("banner").getByRole("button", { name: /\d+ personnes? en ligne$/ })).toBeVisible();
+  const liste = await ouvrirListe(page);
+  const ligne = liste.getByRole("listitem").filter({ hasText: nomAmi });
+  await expect(ligne).toContainText("Joue à Dernier étage");
+  await ligne.getByRole("link", { name: `Rejoindre ${nomAmi}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/jouer/${code}$`));
+});

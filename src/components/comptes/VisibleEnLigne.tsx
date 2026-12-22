@@ -2,6 +2,7 @@
 
 import { useId, useOptimistic, useState, useTransition } from "react";
 import { reglerVisibilite } from "@/server/actions/comptes";
+import { relirePresence } from "@/components/site/presence";
 
 /** L'interrupteur « Visible en ligne » (docs/design/en-ligne/README.md) : allumé par défaut ; éteint, on ne voit plus les autres non plus. */
 export function VisibleEnLigne({ visible }: { visible: boolean }) {
@@ -22,6 +23,7 @@ export function VisibleEnLigne({ visible }: { visible: boolean }) {
             montrer(!montre);
             const r = await reglerVisibilite(!montre).catch(() => null);
             setErreur(!r?.ok);
+            if (r?.ok) relirePresence();
           })
         }
       >

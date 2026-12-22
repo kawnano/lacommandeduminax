@@ -1,6 +1,6 @@
 # Qui est en ligne
 
-*22/12/2026 (designer). Maquette à valider par le PO, rien n'est construit.*
+*22/12/2026 (designer). 2e version validée par le PO (« c'est parfait »), construite : `docs/taches/T-en-ligne.md`.*
 
 Maquette : https://claude.ai/artifact/9HY7cHZoTSnhDySGNfzgzu. Sources : `maquette/generer.py`.
 
@@ -11,7 +11,7 @@ Demande du PO (22/12) : « Qui est en ligne ? Un petit point vert sur les figuri
 
 La 1re version ajoutait une rangée de têtes dans la colonne de l'ordinateur : abandonnée.
 
-## Ce qu'on voit (2e version, à valider)
+## Ce qu'on voit (2e version, validée)
 - **Un seul bouton, le même partout** : le bouton Inviter devient la tête d'une personne en ligne, avec le point (une personne) ou leur nombre (plusieurs). Rien d'autre ne s'ajoute à l'écran. Personne en ligne : l'image d'aujourd'hui. Il ouvre la liste ; Inviter est en bas de la liste.
 - **Ordinateur** : le bouton reste à sa place dans la carte du compte, la liste s'ouvre à côté de la colonne, comme les Réglages.
 - **Téléphone** : le logo seul, sans le nom du site ; les Minax et sa tête forment une seule pastille (les Minax mènent au Bazar, la tête au profil) ; la liste monte du bas.
@@ -20,7 +20,7 @@ La 1re version ajoutait une rangée de têtes dans la colonne de l'ordinateur : 
 - **Où va le point** : seulement là où une tête représente un compte. Pas sur les affiches, ni sur les personnages, ni sur les réponses des Jungles.
 - **Le point** : `#1fa34a` en clair, `#3ddc73` en sombre, environ 28 % de la tête, 11 px au moins, cerné de la couleur du fond. Jamais seul : la liste s'appelle « En ligne » et le bouton a son nom pour les lecteurs d'écran.
 
-## Qui voit quoi (choix par défaut, à confirmer par le PO)
+## Qui voit quoi (validé avec la maquette)
 - Membres connectés seulement. Un visiteur ne voit rien.
 - La dernière connexion se voit aussi (demande du PO), les plus récentes d'abord.
 - Réglage « Visible en ligne », allumé par défaut. Éteint, on disparaît de la liste (dernière connexion comprise) et des parties, et on ne voit plus les autres : personne ne regarde sans être vu.
@@ -28,8 +28,5 @@ La 1re version ajoutait une rangée de têtes dans la colonne de l'ordinateur : 
 ## La source, commune avec « Parties en cours »
 Une seule route, `GET /api/presence` (toutes les 20 s, en mémoire), un seul lecteur côté page :
 `{ enLigne: [{ id, nom, figurine, jeu }], parties: [{ code, jeu, etat, places, joueurs, peutRejoindre }], defis }`.
-- `enLigne` = vu il y a moins d'une minute, comme aujourd'hui (`src/server/salons/nain/presence.ts`, à sortir du dossier du nain).
-- `parties` et `peutRejoindre` viennent des moteurs des salons (fil « Parties en cours »). Le jeu seul est annoncé par la page ouverte.
-- Le signal part aujourd'hui de l'en-tête (`src/components/site/Defis.tsx`) : en plein écran (La course du rat, La lucarne, Plus ou moins), on disparaît au bout d'une minute. À déplacer dans la mise en page racine.
-- « Visible en ligne » et la dernière connexion sont deux colonnes du compte (une migration). La dernière connexion s'écrit une fois par minute au plus, avec le temps passé (`src/server/activite/`) ; `temps_passe` ne garde que le jour, pas l'heure.
-- Le fil « Parties en cours » construit la base commune (`src/server/presence.ts`, lecteur partagé, signal depuis la racine). Attendre sa fusion.
+- `enLigne` = vu il y a moins d'une minute (`src/server/presence/`). `parties` et `peutRejoindre` viennent des moteurs des salons (`docs/design/parties-en-cours/README.md`).
+- « Visible en ligne » et la dernière connexion sont deux colonnes du compte. La dernière connexion s'écrit une fois par minute au plus et se lit à l'ouverture de la liste (`GET /api/en-ligne`).

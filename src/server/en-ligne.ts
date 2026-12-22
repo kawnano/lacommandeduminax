@@ -7,11 +7,12 @@ import { consommer } from "./auth/limiteur";
 import { db } from "./db";
 import { avecFigurine, colonnesFigurine } from "./figurine";
 import { modeSimulation } from "./mode";
+import { oublier } from "./presence/memoire";
 import { compteDepuisJeton } from "./session";
 
 /**
  * Ce que la base garde de « Qui est en ligne » : la dernière connexion de chacun et son réglage « Visible en ligne ».
- * Qui est là en ce moment reste en mémoire (la présence). Un compte caché n'est noté ni montré nulle part, et ne voit plus les autres.
+ * Qui est là en ce moment reste en mémoire (src/server/presence/). Un compte caché n'est noté ni montré nulle part, et ne voit plus les autres.
  */
 const CLE = Symbol.for("minax.enLigne");
 type Etat = { notes: Map<string, number>; caches: Promise<Set<string>> | null };
@@ -59,6 +60,7 @@ export async function changerVisibilite(compteId: string, visible: boolean): Pro
   const e = etat();
   e.caches = null;
   e.notes.delete(compteId);
+  if (!visible) oublier(compteId);
 }
 
 /** Les derniers membres vus sur le site, les plus récents d'abord, sauf soi. Vide pour un visiteur ou un compte caché. */

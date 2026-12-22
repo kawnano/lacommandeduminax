@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { ilYa, joueA, type MembreVu } from "@/lib/en-ligne";
-import type { MembreEnLigne } from "@/lib/nain";
+import type { Presence } from "@/lib/presence";
 import type { Resultat } from "@/lib/types";
 import { VisibleEnLigne } from "@/components/comptes/VisibleEnLigne";
 import { Inviter } from "@/components/partage/Inviter";
@@ -17,15 +17,17 @@ import { Jouet } from "./Jouet";
 import { usePresence } from "./presence";
 
 const parNom = new Intl.Collator("fr");
+const RIEN: Pick<Presence, "enLigne" | "parties"> = { enLigne: [], parties: [] };
 
 /**
  * Qui est en ligne (validé par le PO le 22/12, docs/design/en-ligne/README.md) : un seul bouton, à la place d'Inviter pour un membre.
  * Il porte la tête d'un ami connecté, avec un point vert, ou leur nombre s'ils sont plusieurs. Il ouvre la liste : qui est là
  * (rejoindre sa partie ou le défier), quand les autres sont passés, et Inviter en bas.
  */
-export function EnLigne({ adresse, qr, visible }: { adresse: string; qr: string; visible: boolean }) {
+export function AmisEnLigne({ adresse, qr, visible }: { adresse: string; qr: string; visible: boolean }) {
   const router = useRouter();
   const presence = usePresence();
+  const { enLigne, parties } = (visible && presence) || RIEN;
   const feuille = useRef<HTMLDialogElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const titre = useId();
@@ -34,9 +36,12 @@ export function EnLigne({ adresse, qr, visible }: { adresse: string; qr: string;
   const [envoi, setEnvoi] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  const partieDe = (id: string) => presence.parties.find((p) => p.peutRejoindre && p.joueurs.some((j) => j.id === id))?.code;
-  const gens = (visible ? presence.enLigne : [])
-    .map((m) => ({ ...m, partie: partieDe(m.id) }))
+  // Ceux dont on peut rejoindre la partie d'abord, puis par nom : la liste ne bouge pas à chaque lecture.
+  const gens = enLigne
+    .map((m) => {
+      const partie = parties.find((p) => p.joueurs.some((j) => j.id === m.id));
+      return { ...m, jeu: partie?.jeu ?? m.jeu, partie: partie?.peutRejoindre ? partie.code : null };
+    })
     .sort((a, b) => Number(!a.partie) - Number(!b.partie) || parNom.compare(a.nom, b.nom));
   const partis = visible ? (vus?.membres.filter((v) => !gens.some((g) => g.id === v.id)) ?? []) : [];
 
@@ -53,12 +58,12 @@ export function EnLigne({ adresse, qr, visible }: { adresse: string; qr: string;
       });
   };
 
-  const defier = async (m: MembreEnLigne) => {
-    setEnvoi(m.id);
+  const defier = async (id: string) => {
+    setEnvoi(id);
     setErreur(null);
     try {
       const r = (await (
-        await fetch("/api/nain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ defier: m.id }) })
+        await fetch("/api/nain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ defier: id }) })
       ).json()) as Resultat<{ code: string }>;
       if (r.ok) {
         feuille.current?.close();
@@ -123,7 +128,7 @@ export function EnLigne({ adresse, qr, visible }: { adresse: string; qr: string;
                       Rejoindre
                     </Link>
                   ) : g.jeu ? null : (
-                    <button type="button" className="bouton second" aria-label={`Défier ${g.nom}`} disabled={envoi !== null} aria-busy={envoi === g.id} onClick={() => void defier(g)}>
+                    <button type="button" className="bouton second" aria-label={`Défier ${g.nom}`} disabled={envoi !== null} aria-busy={envoi === g.id} onClick={() => void defier(g.id)}>
                       Défier
                     </button>
                   )}

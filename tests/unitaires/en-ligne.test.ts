@@ -21,9 +21,8 @@ describe("dernière connexion", () => {
     expect(ilYa(new Date("2026-12-21T12:00:00Z"), nuit)).toBe("hier");
   });
 
-  it("nomme le jeu ouvert, et rien pour un jeu inconnu", () => {
+  it("nomme le jeu ouvert", () => {
     expect(joueA("balance")).toBe("Joue à La balance");
     expect(joueA(null)).toBeNull();
-    expect(joueA("constructor-inconnu")).toBeNull();
   });
 });

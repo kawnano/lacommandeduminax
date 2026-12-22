@@ -69,6 +69,35 @@ describe.skipIf(!avecBase)("qui est en ligne (base réelle)", async () => {
     expect(await listeDe(ana)).toEqual([eve.id, ben.id]);
   });
 
+  it("caché : ni en ligne ni dans les parties pour les autres, et ne voit ni l'un ni l'autre", async () => {
+    const { presence } = await import("@/server/presence/service");
+    const file = await import("@/server/salons/file/moteur");
+    const voit = async (qui: { jeton: string }) => {
+      cookie.valeur = qui.jeton;
+      const p = await presence("10.0.0.1", null);
+      return { enLigne: p.enLigne.map((m) => m.id), parties: p.parties.map((x) => x.joueurs.map((j) => j.id)) };
+    };
+    const code = file.creerSalon();
+    file.rejoindre(code, "appareil-ben", { nom: "Ben", figurine: "nain", compteId: ben.id, admin: false });
+    await voit(ben);
+    expect(await voit(ana)).toEqual({ enLigne: [ben.id], parties: [[ben.id]] });
+    file.rejoindre(code, "appareil-eve", { nom: "Eve", figurine: "chat", compteId: eve.id, admin: false });
+
+    await service.changerVisibilite(ben.id, false);
+    expect(await voit(ana)).toEqual({ enLigne: [], parties: [[eve.id]] });
+    expect(await voit(ben)).toEqual({ enLigne: [], parties: [] });
+    await voit(ben); // son signal ne le remontre pas
+    expect((await voit(ana)).enLigne).toEqual([]);
+    await service.changerVisibilite(eve.id, false);
+    expect((await voit(ana)).parties).toEqual([]);
+
+    await service.changerVisibilite(ben.id, true);
+    await service.changerVisibilite(eve.id, true);
+    await voit(ben);
+    expect((await voit(ana)).enLigne).toEqual([ben.id]);
+    file._toutFermer();
+  });
+
   it("un compte désactivé disparaît de la liste", async () => {
     await db().update(schema.compte).set({ desactiveLe: new Date() }).where(eq(schema.compte.id, eve.id));
     expect(await listeDe(ana)).toEqual([ben.id]);

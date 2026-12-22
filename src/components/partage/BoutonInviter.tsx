@@ -1,4 +1,4 @@
-import { EnLigne } from "@/components/site/EnLigne";
+import { AmisEnLigne } from "@/components/site/AmisEnLigne";
 import { adresseSite, codeQr } from "./qr";
 import { Inviter } from "./Inviter";
 
@@ -19,5 +19,5 @@ export function BoutonInviter() {
 /** Pour un membre, le même bouton montre d'abord qui est en ligne ; Inviter est au bas de sa liste (le PO, 22/12). */
 export function BoutonEnLigne({ visible }: { visible: boolean }) {
   const adresse = adresseSite();
-  return <EnLigne adresse={adresse} qr={codeQr(adresse)} visible={visible} />;
+  return <AmisEnLigne adresse={adresse} qr={codeQr(adresse)} visible={visible} />;
 }
