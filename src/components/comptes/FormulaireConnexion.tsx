@@ -70,7 +70,7 @@ export function FormulaireConnexion() {
           <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
             Se connecter
           </button>
-          <p className="petit doux">Oublié ? Demande un lien à l’admin.</p>
+          <p className="petit doux">Oublié ? Demande un lien à l&apos;admin.</p>
         </form>
       )}
 

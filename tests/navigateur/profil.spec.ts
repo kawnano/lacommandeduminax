@@ -178,11 +178,11 @@ test("une porte à la fois : tenue, niveaux, exploits, souvenirs, et retour à l
   await niveaux.getByRole("button", { name: "Retour au profil" }).click();
 
   const exploits = await ouvrirPorte(page, "Exploits");
-  await expect(exploits.getByRole("listitem")).toHaveText([/Ballon d’or0 \/ 100 buts/, /Le grand patron0 \/ 10 contrats/, /Tout en haut0 \/ 15 étages/]);
+  await expect(exploits.getByRole("listitem")).toHaveText([/Ballon d'or0 \/ 100 buts/, /Le grand patron0 \/ 10 contrats/, /Tout en haut0 \/ 15 étages/]);
   await exploits.getByRole("button", { name: "Retour au profil" }).click();
 
   const souvenirs = await ouvrirPorte(page, "Souvenirs");
-  await souvenirs.getByRole("link", { name: "Créer une Tierlist" }).click();
+  await souvenirs.getByRole("link", { name: "Créer une tierlist" }).click();
   await expect(page).toHaveURL(/\/tierlist\/creer$/);
 });
 
