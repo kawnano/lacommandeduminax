@@ -33,8 +33,8 @@ it("un film : la bonne année parmi les films du même nom, et une seule demande
 });
 
 it("un personnage d'animé vient d'AniList, même si son nom y est écrit autrement", async () => {
-  reponse = () => ({ data: { Page: { characters: [{ id: 246, name: { full: "Gokuu" }, image: { large: "https://s4.anilist.co/goku.png" } }] } } });
-  expect(await imageDuCarton("personnage-son-goku")).toBe("https://s4.anilist.co/goku.png");
+  reponse = () => ({ data: { Page: { characters: [{ id: 127691, name: { full: "Gojou" }, image: { large: "https://s4.anilist.co/gojo.png" } }] } } });
+  expect(await imageDuCarton("personnage-satoru-gojo")).toBe("https://s4.anilist.co/gojo.png");
 });
 
 it("un morceau : celui du bon artiste, pas une reprise", async () => {

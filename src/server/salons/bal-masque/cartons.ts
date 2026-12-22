@@ -5,7 +5,8 @@ import type { TypeOeuvre } from "@/lib/types";
 /**
  * Les cartons illustrés du Bal masqué : deux personnages, films, séries, artistes ou morceaux proches, chacun avec ce qu'il faut
  * pour en parler sans le connaître. L'image vient de nos catalogues (images.ts) ; les textes sont à nous.
- * Une carte : son nom, d'où elle vient, une phrase, et si besoin l'œuvre dont on prend l'affiche (« film Titanic 1997 »).
+ * Une carte : son nom, d'où elle vient, une phrase, et si besoin ce qu'on cherche à la place du
+ * nom : l'œuvre dont on prend l'affiche (« film Titanic 1997 »), ou le nom tel que le catalogue l'écrit (« perso Gokuu Son »).
  * Puis les indices de l'ordinateur, comme dans mots.ts : pour les deux, pour la première, pour la seconde.
  */
 type Fiche = readonly [nom: string, sous: string, texte: string, source?: string];
@@ -72,7 +73,7 @@ export const CARTONS: readonly Paire[] = [
     "Pirate, Chapeau, Élastique, Viande, Bateau, Équipage, Trésor, Cicatrice",
   ),
   P(
-    ["Son Goku", "Dragon Ball", "Guerrier venu de l'espace, gentil et affamé, qui veut toujours un adversaire plus fort."],
+    ["Son Goku", "Dragon Ball", "Guerrier venu de l'espace, gentil et affamé, qui veut toujours un adversaire plus fort.", "perso Gokuu Son"],
     ["Saitama", "One Punch Man", "Héros chauve qui gagne tous ses combats d'un seul coup de poing, et s'ennuie."],
     "Invincible, Combat, Fort, Entraînement, Simple, Adversaire, Coup de poing, Costume, Sauver, Calme",
     "Saiyan, Nuage, Queue, Kamehameha, Blond, Boules, Enfant sauvage, Extraterrestre",
@@ -93,14 +94,14 @@ export const CARTONS: readonly Paire[] = [
     "Masque, Œil, Échecs, Prince, Robots, Sœur, Cape, Rébellion",
   ),
   P(
-    ["Levi Ackerman", "L'Attaque des Titans", "Le soldat le plus fort de l'humanité. Petit, froid et obsédé par le ménage."],
+    ["Levi Ackerman", "L'Attaque des Titans", "Le soldat le plus fort de l'humanité. Petit, froid et obsédé par le ménage.", "perso Levi"],
     ["Roronoa Zoro", "One Piece", "Bretteur aux cheveux verts qui se bat avec trois sabres et se perd tout le temps."],
     "Lames, Trancher, Sérieux, Bras droit, Loyal, Sang-froid, Redoutable, Peu bavard, Cicatrices, Peur de rien",
     "Ménage, Petit, Thé, Caporal, Mur, Balai, Géants, Voler",
     "Vert, Perdu, Bandana, Saké, Trois, Sieste, Bateau, Boucles d'oreilles",
   ),
   P(
-    ["Tanjiro Kamado", "Demon Slayer", "Garçon très gentil qui chasse les démons pour guérir sa sœur, devenue l'un d'eux."],
+    ["Tanjiro Kamado", "Demon Slayer", "Garçon très gentil qui chasse les démons pour guérir sa sœur, devenue l'un d'eux.", "perso Tanjirou Kamado"],
     ["Izuku Midoriya", "My Hero Academia", "Garçon né sans pouvoir qui hérite de celui de son idole et entre à l'école des héros."],
     "Gentil, Pleurer, Courage, Déterminé, Apprenti, Bras cassés, Hériter, Protéger, Vert, Bon élève",
     "Sœur, Démons, Sabre, Eau, Odorat, Front dur, Hanafuda, Charbon",
@@ -518,7 +519,7 @@ export const CARTONS: readonly Paire[] = [
     "Motivation, Film, Sport, Salle, Combat, Courir, Oscars, Énergie, Se lever, Gagner",
     "Rap, Spaghetti, Detroit, Trac, Battle, Une chance, Maman, Capuche",
     "Boxe, Années 80, Félin, Guitare, Escaliers, Gants, Regard, Riff"),
-  M(["Macarena", "Los del Río", "Tube espagnol des années 90, avec sa danse des bras que tout le monde connaît."], ["La Danse des canards", "J.J. Lionel", "Tube de 1981 où l'on imite un animal, coudes et derrière compris."],
+  M(["Macarena", "Los del Río", "Tube espagnol des années 90, avec sa danse des bras que tout le monde connaît."], ["La Danse des canards", "Jean-Jacques Lionel", "Tube de 1981 où l'on imite un animal, coudes et derrière compris."],
     "Danser, Mariage, Gestes, Mamie, Camping, Ridicule, Fête, Ensemble, Refrain, Enfants",
     "Espagne, Bras, Hanches, Années 90, Femme, Tourner, Été, Tête",
     "Coudes, Bec, Plumes, Accordéon, Mare, Années 80, Belge, Coin-coin"),

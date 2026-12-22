@@ -8,4 +8,4 @@ Demande du PO (`docs/decisions/validees/2026-12-22-bal-masque-catalogues.md`).
 - Écran : carton illustré, rappel en haut à gauche qu'on rouvre ou cache, les deux images à la fin ; phrase de TMDB dans « Comment jouer ».
 - Tests : règles, salon (rien ne nomme le carton de l'autre), images, navigateur.
 
-À savoir : les catalogues sont coupés pendant les tests ; les vraies images se contrôlent sur un serveur qui y a accès.
+À savoir : les catalogues sont coupés pendant les tests ; les 73 images d'AniList et de Deezer ont été contrôlées une à une, quatre corrigées. Celles de TMDB (films, séries) demandent la clé du serveur : à contrôler en préproduction, à `/api/bal-masque/carton/<id>`.

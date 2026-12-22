@@ -9,14 +9,22 @@ import { RECHERCHES, type Recherche } from "./cartons";
 const ECHEC_MS = 10 * 60_000;
 const adresses = new Map<string, { image: Promise<string | null>; jusqua: number }>();
 
+const imagees = async (r: Recherche, texte: string) => (await chercherFiches(r.type, texte, 8)).filter((f) => f.image);
+
+/** Un morceau a des dizaines de reprises : on ne veut que celui du bon artiste, cherché avec son nom, puis sans. */
+async function chercherMorceau(r: Recherche, artiste: string): Promise<string | null> {
+  for (const texte of [`${r.titre} ${artiste}`, r.titre]) {
+    const siens = (await imagees(r, texte)).filter((f) => f.sousTitre?.toLowerCase() === artiste.toLowerCase() && f.titre.toLowerCase().startsWith(r.titre.toLowerCase()));
+    if (siens.length) return siens[0].image;
+  }
+  return null;
+}
+
 async function chercher(r: Recherche): Promise<string | null> {
-  const fiches = await chercherFiches(r.type, r.avec ? `${r.titre} ${r.avec}` : r.titre, 8);
-  const imagees = fiches.filter((f) => f.image);
-  // Un morceau a des dizaines de reprises : d'abord celui du bon artiste.
-  const siennes = r.avec ? imagees.filter((f) => f.sousTitre?.toLowerCase() === r.avec!.toLowerCase()) : [];
-  const f = meilleureFiche(r.titre, r.annee, siennes.length ? siennes : imagees);
-  // AniList écrit les noms à sa façon (« Gokuu Son ») : sa première réponse est la bonne.
-  return (f ?? (r.type === "personnage" ? imagees[0] : null))?.image ?? null;
+  if (r.avec) return chercherMorceau(r, r.avec);
+  const fiches = await imagees(r, r.titre);
+  // AniList écrit parfois les noms à sa façon : à défaut du bon titre, sa première réponse.
+  return (meilleureFiche(r.titre, r.annee, fiches) ?? (r.type === "personnage" ? fiches[0] : null))?.image ?? null;
 }
 
 /** L'adresse de l'image chez le catalogue ; null si la carte n'existe pas ou si aucun catalogue ne la donne. */
