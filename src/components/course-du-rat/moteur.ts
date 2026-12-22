@@ -4,6 +4,7 @@
  * Règles et réglages : docs/design/course-du-rat/README.md. Le moteur ne connaît ni React ni le serveur :
  * la page lui donne ses éléments et reçoit les changements d'écran et la course finie.
  */
+import { actionAppuyee } from "@/components/jeux/touches";
 import { jouerEffet, type Effet } from "@/components/son/effets";
 import { ECHELLE_PLANCHE, POSES_CONTROLEUR, POSES_RAT, type Poses } from "./poses";
 
@@ -1090,21 +1091,20 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const clavier = (e: KeyboardEvent) => {
     // Une feuille ouverte par-dessus (les réglages) garde le clavier : Échap la ferme sans relancer la course.
     if (document.querySelector("dialog[open]")) return;
-    const k = e.key;
-    if (etat === "jeu") {
-      const g = ({ ArrowLeft: "gauche", a: "gauche", q: "gauche", ArrowRight: "droite", d: "droite", ArrowUp: "haut", w: "haut", z: "haut", " ": "haut", ArrowDown: "bas", s: "bas" } as const)[k as "a"];
-      if (g) {
-        e.preventDefault();
-        geste(g);
-        return;
-      }
+    // Les touches choisies dans les réglages ; Échap met toujours en pause.
+    const action = actionAppuyee("course", e);
+    const arret = action === "pause" || e.key === "Escape";
+    if (etat === "jeu" && action && !arret) {
+      e.preventDefault();
+      geste(action as Mouvement);
+      return;
     }
-    if ((k === "p" || k === "Escape") && (etat === "jeu" || etat === "decompte")) {
+    if (arret && (etat === "jeu" || etat === "decompte")) {
       e.preventDefault();
       pause();
       return;
     }
-    if ((k === "p" || k === "Escape") && etat === "pause") {
+    if (arret && etat === "pause") {
       e.preventDefault();
       reprendre();
     }

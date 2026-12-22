@@ -72,6 +72,87 @@ test("sans compte : créer, classer et récupérer l'image", async ({ page, requ
   await expect(page.getByRole("heading", { name: "Qui survit aux zombies" }).or(page.getByRole("link", { name: /Qui survit aux zombies/ })).first()).toBeVisible();
 });
 
+test("changer d'avis en plein classement : reprendre une carte posée, la glisser, annuler", async ({ page }) => {
+  await creerTierlistDeLaBande(page, "Qui change d'avis", ["Roi gobelin", "Parrain", "Ours", "Dealer"]);
+  const enMain = page.locator(".tl-carte b");
+  const surLigne = (n: number) => page.locator(`.tl-rang[data-n="${n}"] [data-carte]`);
+  const avancement = page.locator(".avance span");
+  await page.locator('[data-ligne="0"]').click();
+  await expect(page.getByText("Touche une carte posée pour la changer")).toBeVisible();
+  await page.locator('[data-ligne="0"]').click();
+  await expect(enMain).toHaveText("L'Ours");
+
+  // Toucher une carte posée la reprend en grand ; la carte en cours attend, tout tient encore à l'écran.
+  await page.getByRole("button", { name: "Le Roi gobelin, déplacer" }).click();
+  await expect(enMain).toHaveText("Le Roi gobelin");
+  await expect(page.getByText("Touche une carte posée pour la changer")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Laisser en S" })).toBeInViewport();
+  // Sa nouvelle ligne, et la carte en cours revient. L'avancement n'a pas bougé.
+  await page.getByRole("button", { name: "Poser en C" }).click();
+  await expect(enMain).toHaveText("L'Ours");
+  await expect(surLigne(0)).toHaveCount(1);
+  await expect(surLigne(3)).toHaveCount(1);
+  await expect(avancement).toHaveText("2 / 5");
+
+  // Annuler défait ce changement, sans rejouer la carte.
+  await page.getByRole("button", { name: "Annuler la dernière" }).click();
+  await expect(surLigne(0)).toHaveCount(2);
+  await expect(enMain).toHaveText("L'Ours");
+  await expect(avancement).toHaveText("2 / 5");
+
+  // Changer d'avis sur le changement d'avis : elle reste où elle était.
+  await page.getByRole("button", { name: "Le Parrain, déplacer" }).click();
+  await page.getByRole("button", { name: "Laisser en S" }).click();
+  await expect(enMain).toHaveText("L'Ours");
+  await expect(surLigne(0)).toHaveCount(2);
+
+  // Une carte en main se pose aussi en touchant une ligne à l'endroit où une autre carte est déjà.
+  await page.locator('[data-ligne="2"]').click();
+  await expect(enMain).toHaveText("Le Dealer");
+  await page.getByRole("button", { name: "Le Parrain, déplacer" }).click();
+  await surLigne(2).first().click();
+  await expect(surLigne(2)).toHaveCount(2);
+  await expect(enMain).toHaveText("Le Dealer");
+
+  // La glisser jusqu'à une autre ligne ; la carte en cours n'est pas posée au passage.
+  const glisser = async (n: number) => {
+    const roi = page.getByRole("button", { name: "Le Roi gobelin, déplacer" });
+    // Une carte qui vient d'être posée vole encore vers sa ligne : on l'attrape une fois arrivée.
+    await roi.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+    const carte = (await roi.boundingBox())!;
+    const ligne = (await page.locator(`.tl-rang[data-n="${n}"]`).boundingBox())!;
+    await page.mouse.move(carte.x + carte.width / 2, carte.y + carte.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(ligne.x + ligne.width * 0.7, ligne.y + ligne.height / 2, { steps: 8 });
+    await page.mouse.up();
+  };
+  await glisser(4);
+  await expect(surLigne(4)).toHaveCount(1);
+  await expect(surLigne(0)).toHaveCount(0);
+  await expect(page.locator(".tl-copie")).toHaveCount(0);
+  await expect(enMain).toHaveText("Le Dealer");
+  // Lâchée plus loin sur sa propre ligne : rien ne bouge.
+  await glisser(4);
+  await expect(surLigne(4)).toHaveCount(1);
+  await expect(avancement).toHaveText("3 / 5");
+
+  await classer(page, [1, 1]);
+  await expect(surLigne(1)).toHaveCount(2);
+  await expect(surLigne(2)).toHaveCount(2);
+  await expect(surLigne(4)).toHaveCount(1);
+});
+
+test("à l'aveugle : une carte posée ne se reprend pas", async ({ page }) => {
+  const chemin = await creerTierlistDeLaBande(page, "Sans retour", ["Nain", "Chat", "Ours"]);
+  await page.goto(chemin);
+  await page.getByRole("radio", { name: /À l'aveugle/ }).click();
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.locator('[data-ligne="0"]').click();
+  await expect(page.locator('.tl-rang[data-n="0"] [data-carte]')).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /, déplacer$/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Annuler la dernière" })).toBeDisabled();
+});
+
 test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ browser }) => {
   // Deux comptes, deux tierlists classées carte par carte : sans carte graphique, Safari dépasse les 30 s habituelles.
   test.slow();

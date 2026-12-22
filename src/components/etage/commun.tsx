@@ -36,7 +36,7 @@ export function Coin({ agir }: { agir?: Agir }) {
   const router = useRouter();
   return (
     <span className="bl-coin de-coin">
-      <BoutonReglages className="bl-rond" />
+      <BoutonReglages className="bl-rond" clavier="quiz" />
       <button
         type="button"
         className="bl-rond"

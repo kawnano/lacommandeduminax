@@ -8,7 +8,7 @@ import { portraitFigurine } from "@/lib/figurines";
 import type { MembreEnLigne, Presence } from "@/lib/nain";
 import type { Resultat } from "@/lib/types";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
-import { Gestes } from "@/components/jeux/aide";
+import { GestesQuiz } from "@/components/jeux/aide";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { TitreNain } from "./commun";
@@ -71,6 +71,7 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
   return (
     <AccueilJeu
       className="nn nn-accueil"
+      clavier="quiz"
       titre={<TitreNain balise="span" />}
       phrase="Un duel. Le plus rapide gagne."
       demo={<DemoNain />}
@@ -117,7 +118,7 @@ export function AideNain() {
   return (
     <>
       <FicheJeu fiche={FICHES.nain} />
-      <Gestes clavierSeulement commandes={[{ action: "Répondre", doigt: "toucher", touches: ["1", "2", "3", "4"], detail: "ou A, B, C, D" }]} />
+      <GestesQuiz />
     </>
   );
 }

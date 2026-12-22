@@ -7,6 +7,7 @@ import { coder, comparer, listeNoms, type ClassementDTO, type PageTierlistDTO, t
 import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
+import { dejaVu, marquerVu } from "@/components/jeux/aide";
 import { jouerEffet } from "@/components/son/effets";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -20,6 +21,8 @@ import { portrait } from "./portrait";
 import "@/styles/tierlist-jeu.css";
 
 type Etape = "depart" | "classer" | "fini" | "bande";
+/** Un geste à annuler : la carte, et la ligne d'où elle venait (null : elle était dans la pile). */
+type Geste = { id: string; de: number | null };
 type Memoire = { places: Places; aveugle: boolean };
 
 const cleLocale = (id: string) => `tierlist:${id}`;
@@ -39,6 +42,26 @@ function ecrireLocal(id: string, m: Memoire) {
   }
 }
 
+/** Une carte posée sur l'ardoise. */
+const vignette = (id: string) => document.querySelector<HTMLElement>(`.tl-rang [data-carte="${id}"]`);
+
+/** La carte vole de là où elle était jusqu'à sa nouvelle place, une fois celle-ci affichée (coupé en mouvements réduits). */
+function voler(cible: () => HTMLElement | null, depart?: DOMRect) {
+  if (!depart || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  requestAnimationFrame(() => {
+    const arrivee = cible();
+    const r = arrivee?.getBoundingClientRect();
+    if (!arrivee || !r?.width) return;
+    arrivee.animate(
+      [
+        { transform: `translate(${depart.left - r.left}px, ${depart.top - r.top}px) scale(${depart.width / r.width})`, transformOrigin: "top left" },
+        { transform: "none", transformOrigin: "top left" },
+      ],
+      { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" },
+    );
+  });
+}
+
 /** Le jeu d'une tierlist : avant de jouer, une carte à la fois, ta tierlist, la comparaison. */
 export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [cartes, setCartes] = useState(page.tierlist.cartes);
@@ -49,7 +72,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [aveugle, setAveugle] = useState(page.monClassement?.aveugle ?? false);
   const [places, setPlaces] = useState<Places>(page.monClassement?.places ?? {});
   const [file, setFile] = useState<string[]>(() => t.cartes.map((c) => c.id));
-  const [histo, setHisto] = useState<string[]>([]);
+  const [histo, setHisto] = useState<Geste[]>([]);
+  // La carte posée qu'on a reprise pour la changer de ligne.
   const [choisie, setChoisie] = useState<string | null>(null);
   const [vue, setVue] = useState<string>("bande");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -60,6 +84,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   // La dernière carte posée : la figurine la commente.
   const [pose, setPose] = useState<Pose | null>(null);
   const avant = useRef<Places | null>(null);
+  // À la première tierlist sur cet appareil : rappeler qu'une carte posée se change.
+  const [rappel, setRappel] = useState(false);
 
   // Créée sans compte sur cet appareil : sa clé permet d'en changer les cartes.
   useEffect(() => {
@@ -98,6 +124,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setFile(ordre);
     setPlaces({});
     setHisto([]);
+    setChoisie(null);
     setEtape("classer");
     scrollTo({ top: 0 });
   }
@@ -110,8 +137,9 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     const p = { ...places, [id]: n };
     const reste = file.slice(1);
     setPlaces(p);
-    setHisto([...histo, id]);
+    setHisto([...histo, { id, de: null }]);
     setFile(reste);
+    if (!aveugle) rappeler();
     jouerEffet(reste.length ? "pose" : "valider");
     if (!reste.length) {
       garder(p, aveugle);
@@ -119,25 +147,53 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
       scrollTo({ top: 0 });
       return;
     }
-    // La carte vole jusqu'à sa ligne (coupé en mouvements réduits).
-    if (depart && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      requestAnimationFrame(() => {
-        const arrivee = document.querySelector<HTMLElement>(`.tl-rang [data-carte="${id}"]`);
-        const r = arrivee?.getBoundingClientRect();
-        if (!arrivee || !r) return;
-        arrivee.animate(
-          [
-            { transform: `translate(${depart.left - r.left}px, ${depart.top - r.top}px) scale(${depart.width / r.width})`, transformOrigin: "top left" },
-            { transform: "none", transformOrigin: "top left" },
-          ],
-          { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" },
-        );
-      });
-    }
+    voler(() => vignette(id), depart);
+  }
+
+  /** Le rappel reste le temps de quelques cartes, une seule fois par appareil. */
+  function rappeler() {
+    if (!histo.length) setRappel(!dejaVu("tierlist:changer"));
+    else if (histo.length >= 3) setRappel(false);
+    marquerVu("tierlist:changer");
+  }
+
+  /** Reprendre une carte posée : elle revient en grand à la place de la carte en cours, qui attend son tour. */
+  function prendre(id: string) {
+    if (choisie === id) return reposer();
+    const depart = vignette(id)?.getBoundingClientRect();
+    setChoisie(id);
+    setRappel(false);
+    jouerEffet("carte");
+    voler(() => visuelCarte.current, depart);
+  }
+
+  /** Finalement non : la carte reprise retourne à sa ligne. */
+  function reposer() {
+    const id = choisie;
+    if (!id) return;
+    const depart = visuelCarte.current?.getBoundingClientRect();
+    setChoisie(null);
+    voler(() => vignette(id), depart);
+  }
+
+  /** Changer de ligne une carte déjà posée, reprise en main ou glissée. */
+  function changer(id: string, n: number, depart?: DOMRect) {
+    const de = places[id];
+    setChoisie(null);
+    setRappel(false);
+    voler(() => vignette(id), depart);
+    if (de === undefined || de === n) return;
+    const p = { ...places, [id]: n };
+    setPlaces(p);
+    jouerEffet("pose");
+    if (etape === "fini") return garder(p, aveugle);
+    setHisto([...histo, { id, de }]);
+    setPose({ n: (pose?.n ?? 0) + 1, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
   }
 
   /** Quitter en cours de route : on retrouve sa tierlist d'avant s'il y en avait une. */
   function quitter() {
+    setChoisie(null);
     if (avant.current) {
       setPlaces(avant.current);
       setFile([]);
@@ -151,7 +207,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   function passer() {
     const [id, ...reste] = file;
     if (!id) return;
-    setHisto([...histo, id]);
+    setHisto([...histo, { id, de: null }]);
     setFile(reste);
     if (!reste.length) {
       garder(places, aveugle);
@@ -167,8 +223,9 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     const p = Object.fromEntries(Object.entries(places).filter(([k]) => ids.has(k)));
     setCartes(nouvelles);
     setPlaces(p);
-    setHisto((h) => h.filter((id) => ids.has(id)));
+    setHisto((h) => h.filter((g) => ids.has(g.id)));
     setModif(false);
+    setChoisie(null);
     if (etape === "classer") {
       const reste = [...file.filter((id) => ids.has(id)), ...ajoutees];
       setFile(reste);
@@ -185,21 +242,21 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   }
 
   function annuler() {
-    const id = histo.at(-1);
-    if (!id) return;
+    if (choisie) return reposer();
+    const geste = histo.at(-1);
+    if (!geste) return;
+    const { id, de } = geste;
     const p = { ...places };
-    delete p[id];
+    if (de === null) {
+      delete p[id];
+      setFile([id, ...file]);
+    } else {
+      const depart = vignette(id)?.getBoundingClientRect();
+      p[id] = de;
+      voler(() => vignette(id), depart);
+    }
     setPlaces(p);
     setHisto(histo.slice(0, -1));
-    setFile([id, ...file]);
-  }
-
-  function deplacer(n: number) {
-    if (!choisie) return;
-    const p = { ...places, [choisie]: n };
-    setPlaces(p);
-    setChoisie(null);
-    garder(p, aveugle);
   }
 
   const comparaison = useMemo(() => {
@@ -229,7 +286,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           <button type="button" className="tl-mode" role="radio" aria-checked={!aveugle} onClick={() => setAveugle(false)}>
             <span>
               <b>Classique</b>
-              <small>Tu vois tout, tu ajustes à la fin</small>
+              <small>Tu vois tout, tu changes d&apos;avis quand tu veux</small>
             </span>
             <i />
           </button>
@@ -250,7 +307,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   }
 
   if (etape === "classer") {
-    const carte = t.cartes.find((c) => c.id === file[0]);
+    const carte = t.cartes.find((c) => c.id === (choisie ?? file[0]));
     if (!carte) return null;
     const fait = t.cartes.length - file.length;
     return (
@@ -273,7 +330,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
                   <Icone nom="crayon" />
                 </button>
               )}
-              <button type="button" className="rond" aria-label="Annuler la dernière" onClick={annuler} disabled={!histo.length || aveugle} style={{ opacity: !histo.length || aveugle ? 0.3 : 1 }}>
+              <button type="button" className="rond" aria-label="Annuler la dernière" onClick={annuler} disabled={(!histo.length && !choisie) || aveugle} style={{ opacity: (!histo.length && !choisie) || aveugle ? 0.3 : 1 }}>
                 <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
                 </svg>
@@ -283,7 +340,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           <p className="tl-titre-jeu doux petit text-center">{t.titre}</p>
           {/* La carte reste la chose principale ; la petite figurine à côté n'est qu'un bonus qui commente. */}
           <div className="tl-scene">
-            <div className="tl-carte tl-entree" key={carte.id} aria-live="polite">
+            <div className={`tl-carte${choisie ? "" : " tl-entree"}`} key={carte.id} aria-live="polite">
               <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
                 <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
               </span>
@@ -293,21 +350,36 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </div>
             <Presentateur membre={hoteDe(t.id)} derniere={pose} />
           </div>
-          <div className="tl-file" aria-hidden="true">
-            {aveugle ? (
-              <span className="tl-cadenas">
-                <Icone nom="cadenas" /> À l&apos;aveugle
-              </span>
-            ) : (
-              file.slice(1, 9).map((id) => {
-                const c = t.cartes.find((x) => x.id === id)!;
-                return <Visuel key={id} carte={c} />;
-              })
-            )}
-          </div>
-          <Ardoise lignes={t.lignes} cartes={t.cartes} places={places} surLigne={poser} />
-          <button type="button" className="tl-passer bouton texte" onClick={passer}>
-            {carte.genre === "bande" ? "Passer" : "Je connais pas"}
+          {rappel ? (
+            <p className="tl-rappel" role="status">
+              Touche une carte posée pour la changer
+            </p>
+          ) : (
+            <div className="tl-file" aria-hidden="true">
+              {aveugle ? (
+                <span className="tl-cadenas">
+                  <Icone nom="cadenas" /> À l&apos;aveugle
+                </span>
+              ) : (
+                // Une carte reprise en main : celle qui était en cours repasse en tête de la pile.
+                file.slice(choisie ? 0 : 1, choisie ? 8 : 9).map((id) => {
+                  const c = t.cartes.find((x) => x.id === id)!;
+                  return <Visuel key={id} carte={c} />;
+                })
+              )}
+            </div>
+          )}
+          <Ardoise
+            lignes={t.lignes}
+            cartes={t.cartes}
+            places={places}
+            surLigne={choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser}
+            surCarte={aveugle ? undefined : prendre}
+            surDepot={aveugle ? undefined : changer}
+            choisie={choisie}
+          />
+          <button type="button" className="tl-passer bouton texte" onClick={choisie ? reposer : passer}>
+            {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : carte.genre === "bande" ? "Passer" : "Je connais pas"}
           </button>
         </div>
         {modif && <Modifier id={t.id} cartes={cartes} cle={cle} fermer={() => setModif(false)} quandModifiee={quandModifiee} />}
@@ -332,7 +404,15 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             Touche une ligne pour la poser
           </p>
         )}
-        <Ardoise lignes={t.lignes} cartes={t.cartes} places={places} surLigne={choisie ? deplacer : undefined} surCarte={aveugle ? undefined : (id) => setChoisie(choisie === id ? null : id)} choisie={choisie} />
+        <Ardoise
+          lignes={t.lignes}
+          cartes={t.cartes}
+          places={places}
+          surLigne={choisie ? (n) => changer(choisie, n, vignette(choisie)?.getBoundingClientRect()) : undefined}
+          surCarte={aveugle ? undefined : (id) => setChoisie(choisie === id ? null : id)}
+          surDepot={aveugle ? undefined : changer}
+          choisie={choisie}
+        />
         <p className="doux petit">{aveugle ? "Faite à l'aveugle : rien ne bouge." : "Touche une carte pour la déplacer."}</p>
         <MessageErreur texte={erreur} />
         <div className="pile-serree">

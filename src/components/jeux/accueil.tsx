@@ -14,6 +14,7 @@ import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
 import { FeuilleAide } from "./aide";
+import type { JeuClavier } from "./touches";
 
 export function AccueilJeu({
   className,
@@ -25,6 +26,7 @@ export function AccueilJeu({
   second,
   retour = "/jeux",
   classeFeuille,
+  clavier,
 }: {
   className?: string;
   /** La classe du jeu posée sur la feuille « Comment jouer » (elle s'ouvre hors de l'accueil, sur le document). */
@@ -40,6 +42,8 @@ export function AccueilJeu({
   /** Ce qui vient en petit sous l'action (« J'ai un code », le meilleur score…). */
   second?: ReactNode;
   retour?: string;
+  /** Le jeu se joue au clavier : ses touches sont dans les réglages. */
+  clavier?: JeuClavier;
 }) {
   const [aideOuverte, setAideOuverte] = useState(false);
   const fermer = () => setAideOuverte(false);
@@ -53,7 +57,7 @@ export function AccueilJeu({
           <button type="button" className="rond j-rond j-bouton-aide" aria-label="Comment jouer" aria-haspopup="dialog" data-son="toucher" onClick={() => setAideOuverte(true)}>
             <span aria-hidden="true">?</span>
           </button>
-          <BoutonReglages className="rond j-rond" />
+          <BoutonReglages className="rond j-rond" clavier={clavier} />
         </span>
       </div>
       <div className="j-accueil-texte">

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
 import { Gestes, type Commande } from "@/components/jeux/aide";
+import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
@@ -87,23 +88,7 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: 
   return { racine, moteur, etat, tableau, toiles };
 }
 
-const TOUCHES: Record<string, Touche> = {
-  ArrowLeft: "g",
-  KeyA: "g",
-  KeyQ: "g",
-  ArrowRight: "d",
-  KeyD: "d",
-  ArrowUp: "saut",
-  KeyW: "saut",
-  KeyZ: "saut",
-  Space: "frappe",
-  KeyK: "frappe",
-  Enter: "pouvoir",
-  KeyE: "pouvoir",
-  ShiftLeft: "pouvoir",
-};
-
-/** Le clavier pendant le match. `pause` : Échap ou P (rien si une feuille est ouverte). */
+/** Le clavier pendant le match, avec les touches choisies dans les réglages. `pause` : Échap ou la touche de pause (rien si une feuille est ouverte). */
 export function useClavier(actif: boolean, moteur: React.RefObject<Moteur | null>, pause?: () => void) {
   const pauseRef = useRef(pause);
   useEffect(() => {
@@ -111,25 +96,38 @@ export function useClavier(actif: boolean, moteur: React.RefObject<Moteur | null
   });
   useEffect(() => {
     if (!actif) return;
+    // Ce que fait chaque touche tenue, noté à l'appui : au lâcher, on relâche bien la même chose, même si la feuille des réglages s'est ouverte entre-temps.
+    const tenues = new Map<string, Touche>();
+    const lacher = (code: string) => {
+      const t = tenues.get(code);
+      if (!t) return false;
+      tenues.delete(code);
+      // Deux touches pour la même action : elle ne s'arrête qu'une fois les deux relevées.
+      if (![...tenues.values()].includes(t)) moteur.current?.appuyer(t, false);
+      return true;
+    };
     const bas = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;
-      if (e.code === "Escape" || e.code === "KeyP") {
+      const action = actionAppuyee("lucarne", e);
+      if (e.key === "Escape" || action === "pause") {
         if (pauseRef.current) {
           e.preventDefault();
           pauseRef.current();
         }
         return;
       }
-      const t = TOUCHES[e.code];
-      if (!t) return;
+      if (!action) return;
       e.preventDefault();
-      moteur.current?.appuyer(t, true);
+      tenues.set(e.code, action as Touche);
+      moteur.current?.appuyer(action as Touche, true);
     };
     const haut = (e: KeyboardEvent) => {
-      const t = TOUCHES[e.code];
-      if (t) moteur.current?.appuyer(t, false);
+      if (lacher(e.code)) e.preventDefault();
     };
-    const tout = () => (["g", "d", "saut", "frappe", "pouvoir"] as const).forEach((t) => moteur.current?.appuyer(t, false));
+    const tout = () => {
+      tenues.clear();
+      (["g", "d", "saut", "frappe", "pouvoir"] as const).forEach((t) => moteur.current?.appuyer(t, false));
+    };
     addEventListener("keydown", bas);
     addEventListener("keyup", haut);
     addEventListener("blur", tout);
@@ -273,20 +271,21 @@ export function Commandes({ moteur, perso, jauge }: { moteur: React.RefObject<Mo
 }
 
 /** Les commandes du match pour « Comment jouer » : touches à l'ordinateur, boutons au doigt. */
-export const COMMANDES: Commande[] = [
-  { action: "Bouger", doigt: "cote", touches: ["\u2190", "\u2192"] },
-  { action: "Sauter", doigt: "haut", touches: ["\u2191"], detail: "une tête" },
-  { action: "Frapper", doigt: "toucher", touches: ["Espace"] },
-  { action: "Pouvoir", doigt: "toucher", touches: ["Entrée"], detail: "jauge pleine" },
-  { action: "Pause", touches: ["P"] },
+const commandes = (t: TableTouches): Commande[] => [
+  { action: "Bouger", doigt: "cote", touches: [ecrireTouche(t.g[0]), ecrireTouche(t.d[0])] },
+  { action: "Sauter", doigt: "haut", touches: [ecrireTouche(t.saut[0])], detail: "une tête" },
+  { action: "Frapper", doigt: "toucher", touches: [ecrireTouche(t.frappe[0])] },
+  { action: "Pouvoir", doigt: "toucher", touches: [ecrireTouche(t.pouvoir[0])], detail: "jauge pleine" },
+  { action: "Pause", touches: [ecrireTouche(t.pause[0])] },
 ];
 
 /** Le contenu de « Comment jouer » ; `jouer` : le bouton pour lancer depuis la feuille. */
 export function CommentJouer({ jouer }: { jouer?: ReactNode }) {
+  const touches = useTouches("lucarne");
   return (
     <>
       <FicheJeu fiche={FICHES.lucarne} />
-      <Gestes clavierSeulement commandes={COMMANDES} />
+      <Gestes clavierSeulement commandes={commandes(touches)} />
       {jouer}
     </>
   );

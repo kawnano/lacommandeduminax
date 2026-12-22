@@ -1,6 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { useClavier } from "@/components/jeux/aide";
+import { ReglageTouches } from "@/components/jeux/ReglageTouches";
+import type { JeuClavier } from "@/components/jeux/touches";
 import { ReglageSon } from "@/components/son/ReglageSon";
 import { reglages, suivreReglages, toutCoupe } from "@/components/son/reglages";
 import { Icone } from "@/components/ui/Icone";
@@ -12,8 +15,22 @@ import { changerDecor, decorAllume, periodeDuMoment, suivrePeriode } from "./per
  * Les réglages, au même endroit pour tout le monde (le PO, 18/12, docs/design/reglages/README.md) :
  * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre, et le décor de saison pendant les fêtes). Un seul bouton, en haut
  * du site (dans la carte du compte sur ordinateur), et dans le coin des jeux en plein écran. Tout reste sur l'appareil, avec ou sans compte.
+ * Dans un jeu qui se joue au clavier (`clavier`), la feuille montre aussi ses touches, à changer (le PO, 22/12).
+ * `illustre` : la roue en relief du menu. `children` : ce qu'un écran ajoute en bas de la feuille.
  */
-export function BoutonReglages({ className = "rond bouton-reglages", illustre = false, avantOuvrir }: { className?: string; /** La roue en relief du menu. */ illustre?: boolean; avantOuvrir?: () => void }) {
+export function BoutonReglages({
+  className = "rond bouton-reglages",
+  illustre = false,
+  clavier,
+  avantOuvrir,
+  children,
+}: {
+  className?: string;
+  illustre?: boolean;
+  clavier?: JeuClavier;
+  avantOuvrir?: () => void;
+  children?: ReactNode;
+}) {
   const feuille = useRef<HTMLDialogElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -43,20 +60,25 @@ export function BoutonReglages({ className = "rond bouton-reglages", illustre = 
           </span>
         )}
       </button>
-      <FeuilleReglages refFeuille={feuille} surFermeture={() => setOuvert(false)} />
+      <FeuilleReglages refFeuille={feuille} clavier={clavier} surFermeture={() => setOuvert(false)}>
+        {children}
+      </FeuilleReglages>
     </>
   );
 }
 
 /** La feuille elle-même, pour l'ouvrir d'ailleurs (le profil, par exemple) : `refFeuille.current.showModal()`. */
-export function FeuilleReglages({ refFeuille, surFermeture }: { refFeuille: RefObject<HTMLDialogElement | null>; surFermeture?: () => void }) {
+export function FeuilleReglages({ refFeuille, clavier, surFermeture, children }: { refFeuille: RefObject<HTMLDialogElement | null>; clavier?: JeuClavier; surFermeture?: () => void; children?: ReactNode }) {
   const titre = useId();
   const titreSon = useId();
   const titreApparence = useId();
+  const titreTouches = useId();
+  // Au doigt, pas de clavier : pas de touches à régler.
+  const jeu = useClavier() ? clavier : undefined;
   return (
     <dialog
       ref={refFeuille}
-      className="feuille feuille-reglages"
+      className={`feuille feuille-reglages${jeu ? " avec-touches" : ""}`}
       aria-labelledby={titre}
       onClose={surFermeture}
       onClick={(e) => {
@@ -84,6 +106,13 @@ export function FeuilleReglages({ refFeuille, surFermeture }: { refFeuille: RefO
         <ChoixApparence idTitre={titreApparence} />
         <ReglageDecor />
       </section>
+      {jeu && (
+        <section className="partie-reglages partie-touches" aria-labelledby={titreTouches}>
+          <h3 id={titreTouches}>Touches</h3>
+          <ReglageTouches jeu={jeu} />
+        </section>
+      )}
+      {children}
     </dialog>
   );
 }

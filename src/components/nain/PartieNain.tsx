@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { portraitFigurine } from "@/lib/figurines";
 import type { JoueurNainVue, VueNain } from "@/lib/nain";
+import { actionAppuyee } from "@/components/jeux/touches";
 import { jouerEffet } from "@/components/son/effets";
 import { Coin, nombre, useMaintenant, type Agir, type Decalage } from "./commun";
 import { ligne } from "./lignes";
@@ -49,10 +50,8 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, [role=dialog]")) return;
-      const k = e.key.toUpperCase();
-      const i = "1234".includes(k) ? Number(k) - 1 : LETTRES.indexOf(k);
-      if (i >= 0 && e.key.length === 1) repondre(i);
+      const i = actionAppuyee("quiz", e);
+      if (i !== null) repondre(Number(i));
     };
     addEventListener("keydown", touche);
     return () => removeEventListener("keydown", touche);

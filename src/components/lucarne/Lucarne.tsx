@@ -13,6 +13,7 @@ import { compter, estDebloque, nouveaux, OBJECTIFS, plusProche, type Compteurs, 
 import { estIdFigurine, PAR_ID, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, NIVEAU_RAPIDE, niveauDuTour, ORDRE, pointsVictoire, type ClassementLucarne } from "@/lib/lucarne/tournoi";
 import { finirMatchLucarne } from "@/server/lucarne/actions";
+import { ecrireTouche, useTouches } from "@/components/jeux/touches";
 import { BoutonAide, dejaVu, FeuilleAide, Indice, LegendeDemo, marquerVu, type Doigt } from "@/components/jeux/aide";
 import { Chargement, Commandes, CommentJouer, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import type { GesteDemo, GesteIndice } from "./moteur";
@@ -33,9 +34,9 @@ const LEGENDES: Record<GesteDemo, { doigt: Doigt; texte: string }> = {
   pouvoir: { doigt: "toucher", texte: "Jauge pleine : pouvoir" },
 };
 const INDICES: Record<GesteIndice, { doigt: Doigt; touche: string; texte: string }> = {
-  frappe: { doigt: "toucher", touche: "Espace", texte: "Frappe" },
-  saut: { doigt: "haut", touche: "\u2191", texte: "Saute, fais une tête" },
-  pouvoir: { doigt: "toucher", touche: "Entrée", texte: "Pouvoir" },
+  frappe: { doigt: "toucher", touche: "frappe", texte: "Frappe" },
+  saut: { doigt: "haut", touche: "saut", texte: "Saute, fais une tête" },
+  pouvoir: { doigt: "toucher", touche: "pouvoir", texte: "Pouvoir" },
 };
 
 type Ecran = "accueil" | "choix" | "tournoi" | "classement" | "duel" | "match" | "fin";
@@ -170,6 +171,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
   });
   useEffect(() => () => clearTimeout(finIndice.current), []);
   const enMatch = ecran === "match";
+  const touches = useTouches("lucarne");
 
   // En pause ou à la fin, la musique se fait toute petite.
   useEffect(() => {
@@ -251,12 +253,16 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
       {enMatch && autre && (
         <>
           <Hud tableau={tableau} gauche={{ perso: moiId, nom: f.nom }} droite={{ perso: autre.id, nom: autre.nom }}>
-            <button type="button" className="lu-rond lu-pause" onClick={basculerPause} aria-label="Pause">
-              <Icone nom="pause" />
-            </button>
+            <div className="lu-hud-boutons">
+              <button type="button" className="lu-rond" onClick={basculerPause} aria-label="Pause">
+                <Icone nom="pause" />
+              </button>
+              {/* Les réglages, à côté de la pause : les ouvrir met le match en pause. */}
+              <BoutonReglages className="lu-rond" clavier="lucarne" avantOuvrir={() => !pause && basculerPause()} />
+            </div>
           </Hud>
           {tactile && <Commandes moteur={moteur} perso={moiId} jauge={tableau?.jauges[0] ?? 0} />}
-          {indice && !pause && <Indice key={indice} className="lu-indice" doigt={INDICES[indice].doigt} touche={INDICES[indice].touche} texte={INDICES[indice].texte} />}
+          {indice && !pause && <Indice key={indice} className="lu-indice" doigt={INDICES[indice].doigt} touche={ecrireTouche(touches[INDICES[indice].touche][0])} texte={INDICES[indice].texte} />}
         </>
       )}
 
@@ -271,7 +277,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
               <button type="button" className="lu-bouton lu-discret" onClick={() => allerA("accueil")}>
                 Abandonner
               </button>
-              <BoutonReglages className="lu-rond" />
+              <BoutonReglages className="lu-rond" clavier="lucarne" />
             </div>
             <button type="button" className="lu-bouton lu-discret" aria-haspopup="dialog" onClick={() => setAide(true)}>
               Comment jouer
@@ -305,7 +311,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
                   />
                 )}
               </BoutonAide>
-              <BoutonReglages className="lu-rond" />
+              <BoutonReglages className="lu-rond" clavier="lucarne" />
             </span>
           </div>
           <header>

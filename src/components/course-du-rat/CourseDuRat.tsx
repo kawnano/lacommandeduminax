@@ -7,6 +7,7 @@ import { LienEntree } from "@/components/comptes/LienEntree";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { FeuilleAide, Gestes, Indice, LegendeDemo, type Commande, type Doigt } from "@/components/jeux/aide";
+import { ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
@@ -74,11 +75,11 @@ function rangs(c: ClassementCourse, monScore: number): Rang[] {
 }
 const rangEcrit = (n: number) => (n === 1 ? "1er" : `${n}e`);
 
-/* Les trois gestes : le dessin du doigt, la touche, les mots de la démo et de l'indice. */
-const GESTES: Record<GesteCourse, { doigt: Doigt; touche: string; demo: string; indice: string }> = {
-  saut: { doigt: "haut", touche: "\u2191", demo: "Saute les factures", indice: "Saute" },
-  glisse: { doigt: "bas", touche: "\u2193", demo: "Glisse sous le péage", indice: "Glisse" },
-  cote: { doigt: "cote", touche: "\u2190 \u2192", demo: "Évite le fourgon", indice: "Change de couloir" },
+/* Les trois gestes : le dessin du doigt, les touches (choisies dans les réglages), les mots de la démo et de l'indice. */
+const GESTES: Record<GesteCourse, { doigt: Doigt; touches: string[]; demo: string; indice: string }> = {
+  saut: { doigt: "haut", touches: ["haut"], demo: "Saute les factures", indice: "Saute" },
+  glisse: { doigt: "bas", touches: ["bas"], demo: "Glisse sous le péage", indice: "Glisse" },
+  cote: { doigt: "cote", touches: ["gauche", "droite"], demo: "Évite le fourgon", indice: "Change de couloir" },
 };
 
 export function CourseDuRat({ classementInitial }: { classementInitial: ClassementCourse }) {
@@ -97,6 +98,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
   const [indice, setIndice] = useState<GesteCourse | null>(null);
   const [aide, setAide] = useState(false);
   const [vueClassement, setVueClassement] = useState(false);
+  const touches = useTouches("course");
   const connecte = classement.connecte;
 
   // Sans compte, le record vit sur l'appareil ; avec un compte, c'est le classement qui le garde.
@@ -192,7 +194,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
               <button type="button" className="rond cr-rond j-bouton-aide" aria-label="Comment jouer" aria-haspopup="dialog" data-son="toucher" onClick={() => setAide(true)}>
                 <span aria-hidden="true">?</span>
               </button>
-              <BoutonReglages className="rond cr-rond" />
+              <BoutonReglages className="rond cr-rond" clavier="course" />
             </div>
           </div>
           <div className="cr-accueil">
@@ -261,7 +263,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
               <Icone nom="pause" />
             </button>
             {/* Les réglages, sous la pause : les ouvrir met la course en pause. */}
-            <BoutonReglages className="cr-pause" avantOuvrir={() => moteur.current?.pause()} />
+            <BoutonReglages className="cr-pause" clavier="course" avantOuvrir={() => moteur.current?.pause()} />
           </div>
         </div>
         <div className="cr-bulle" data-r="bulle">
@@ -271,7 +273,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
         </div>
         <div className="cr-decompte" data-r="decompte" aria-live="assertive" />
         {ecran === "jeu" && indice && (
-          <Indice key={indice} className="cr-indice" doigt={GESTES[indice].doigt === "cote" ? "gauche" : GESTES[indice].doigt} touche={GESTES[indice].touche} texte={GESTES[indice].indice} />
+          <Indice key={indice} className="cr-indice" doigt={GESTES[indice].doigt === "cote" ? "gauche" : GESTES[indice].doigt} touche={GESTES[indice].touches.map((a) => ecrireTouche(touches[a][0])).join(" ")} texte={GESTES[indice].indice} />
         )}
       </section>
 
@@ -283,9 +285,12 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
               <button ref={premier} className="bouton" type="button" onClick={() => moteur.current?.reprendre()}>
                 Reprendre
               </button>
-              <button className="bouton second" type="button" onClick={() => moteur.current?.menu()}>
-                Quitter
-              </button>
+              <div className="cr-duo">
+                <button className="bouton second" type="button" onClick={() => moteur.current?.menu()}>
+                  Quitter
+                </button>
+                <BoutonReglages className="rond cr-reglages" clavier="course" />
+              </div>
               <button className="bouton texte" type="button" aria-haspopup="dialog" onClick={() => setAide(true)}>
                 Comment jouer
               </button>
@@ -336,7 +341,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
       )}
       <FeuilleAide ouverte={aide} surFermer={() => setAide(false)} className="cr-feuille">
         <FicheJeu fiche={FICHES.course} />
-        <Gestes clavierSeulement commandes={COMMANDES} />
+        <Gestes clavierSeulement commandes={commandes(touches)} />
         <Legende items={BONUS} />
         {ecran === "menu" && (
           <button
@@ -386,11 +391,11 @@ function LigneRang({ r }: { r: Rang }) {
 type ItemLegende = { d: string; b: string; t: string };
 const dessin = (d: string) => <canvas width={128} height={112} data-legende={d} aria-hidden="true" />;
 /* Chaque geste avec l'obstacle qu'il évite ; la pause n'existe qu'au clavier (au doigt, il y a le bouton). */
-const COMMANDES: Commande[] = [
-  { action: "Sauter", doigt: "haut", touches: ["\u2191", "Espace"], detail: "les factures", visuel: dessin("factures") },
-  { action: "Glisser", doigt: "bas", touches: ["\u2193"], detail: "sous le péage", visuel: dessin("peage") },
-  { action: "Changer de couloir", doigt: "cote", touches: ["\u2190", "\u2192"], detail: "guichet, fourgon", visuel: dessin("guichet") },
-  { action: "Pause", touches: ["P"] },
+const commandes = (t: TableTouches): Commande[] => [
+  { action: "Sauter", doigt: "haut", touches: t.haut.map(ecrireTouche), detail: "les factures", visuel: dessin("factures") },
+  { action: "Glisser", doigt: "bas", touches: [ecrireTouche(t.bas[0])], detail: "sous le péage", visuel: dessin("peage") },
+  { action: "Changer de couloir", doigt: "cote", touches: [ecrireTouche(t.gauche[0]), ecrireTouche(t.droite[0])], detail: "guichet, fourgon", visuel: dessin("guichet") },
+  { action: "Pause", touches: [ecrireTouche(t.pause[0])] },
 ];
 const BONUS: ItemLegende[] = [
   { d: "billet", b: "+10 €", t: "billet" },

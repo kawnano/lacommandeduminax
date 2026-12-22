@@ -60,6 +60,15 @@
 .tl-plein .tl-ardoise>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
 .tl-plein .tl-rang{flex:1 1 0;min-height:2.75rem}
 .tl-plein .tl-vignette{width:40px;height:40px}
+/* Changer d'avis en plein jeu : toucher une carte posée la reprend en main, ou on la fait glisser jusqu'à une autre ligne. */
+.tl-plein button.tl-vignette{touch-action:none;-webkit-touch-callout:none;user-select:none}
+.tl-plein button.tl-vignette::after{content:"";position:absolute;inset:-2px -3px}
+/* La carte reprise laisse sa place en pointillés ; sa ligne reste touchable pour l'y remettre. */
+.tl-plein button.tl-vignette[aria-pressed=true]{outline:2px dashed var(--craie-douce);outline-offset:0}
+.tl-plein button.tl-vignette[aria-pressed=true]>*,button.tl-vignette[data-glisse]>*{opacity:.25}
+.tl-rang[data-survol]{background:rgb(243 241 231/.16)}
+.tl-vignette.tl-copie{position:fixed;z-index:70;margin:0;pointer-events:none;scale:1.25;filter:drop-shadow(0 10px 12px rgb(0 0 0/.45))}
+.tl-rappel{flex:none;display:grid;place-items:center;min-height:28px;margin:0;font-size:var(--t-petit);font-weight:var(--fort);text-align:center;animation:tl-entre var(--pose) var(--courbe)}
 .tl-passer{flex:none;align-self:center;min-height:var(--cible)}
 
 /* La petite figurine (même principe que les Jungles, mais en bonus) : debout contre le coin bas droit de la carte,
@@ -81,7 +90,7 @@
   .tl-plein .tl-titre-jeu{grid-area:titre;font-size:var(--t-texte)}
   .tl-plein .tl-carte{gap:var(--e3)}
   .tl-plein .tl-carte b{font-size:var(--t-section)}
-  .tl-plein .tl-file{grid-area:file}
+  .tl-plein :is(.tl-file,.tl-rappel){grid-area:file}
   .tl-plein .tl-passer{grid-area:passer}
   .tl-plein .tl-ardoise{grid-area:ardoise;padding:var(--e5) var(--e5) var(--e5) var(--e4)}
   .tl-plein .tl-rang{grid-template-columns:4.5rem minmax(0,1fr)}
@@ -105,4 +114,4 @@
 .tl-feuille-bas{position:sticky;bottom:0;display:grid;gap:var(--e2);padding:var(--e3) 0 calc(var(--e3) + env(safe-area-inset-bottom));background:var(--fond)}
 @keyframes tl-monte{from{opacity:0;transform:translateY(24px)}}
 
-@media (prefers-reduced-motion:reduce){.tl-entree,.tl-feuille{animation:none}}
+@media (prefers-reduced-motion:reduce){.tl-entree,.tl-feuille,.tl-rappel{animation:none}}

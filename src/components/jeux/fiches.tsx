@@ -271,6 +271,15 @@ export const FICHES: Record<IdJeu, Fiche> = {
         ),
         texte: "Touche sa ligne",
       },
+      {
+        image: (
+          <Ligne>
+            <Tete f="ours" />
+            <Geste doigt="glisser" />
+          </Ligne>
+        ),
+        texte: "Change d'avis quand tu veux",
+      },
       { image: <Picto nom="partage" />, texte: "Partage l'image" },
     ],
   },
