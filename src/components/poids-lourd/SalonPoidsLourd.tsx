@@ -4,17 +4,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
+import { Nom } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
-import { creerManette, creerSuivi, libre, TAILLES, type GestePoids, type JoueurPoidsVue, type MessagePoids, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
+import { creerManette, creerSuivi, libre, TAILLES, type GestePoids, type JoueurPoidsVue, type MessagePoids, type PlaceRing, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
 import { estLutteur, FICHES, type IdLutteur } from "@/lib/poids-lourd/regles";
+import { teinteJoueur } from "@/lib/joueurs";
 import type { Resultat } from "@/lib/types";
-import { Chargement, Commandes, CommentJouer, ConseilJeu, Fiche, Grille, Hud, Nombres, Ordre, Public, Tete, useClavier, useScene, useTactile } from "./commun";
+import { Chargement, Commandes, CommentJouer, ConseilJeu, Fiche, Grille, Hud, Nombres, Ordre, type Marques, Public, Tete, useClavier, useScene, useTactile } from "./commun";
 import { jouerSon } from "./sons";
+
+/** Les joueurs d'une liste de places, dans le même ordre ; null : l'ordinateur. */
+const marquer = (places: PlaceRing[]): Marques => places.map((p) => (p.joueur && p.couleur !== null ? { id: p.joueur, nom: p.nom ?? "", figurine: p.perso, couleur: p.couleur } : null));
 
 type Reponse = Resultat<{ moi?: string }>;
 /** Le pseudo et la figurine d'un visiteur, communs à tous les salons. */
@@ -46,8 +51,9 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
   const scene = useScene(() => {});
   const { racine, moteur, etat, tableau, vider } = scene;
   const enCombat = vue?.phase === "combat" && !!vue.ring;
-  const maPlace = vue?.ring?.find((p) => p.joueur === vue.moi) ?? null;
-  const joue = enCombat && !!maPlace;
+  const maPlace = vue?.ring?.findIndex((p) => p.joueur === vue.moi) ?? -1;
+  const monNumero = maPlace >= 0 ? maPlace : null;
+  const joue = enCombat && monNumero !== null;
   useClavier(joue, moteur);
 
   useEffect(() => {
@@ -88,7 +94,6 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
   // La scène suit le salon : le combat du serveur, le gagnant, ou un combat qui se joue seul en attendant.
   const phase = vue?.phase ?? "attente";
   const numero = vue?.numero ?? 0;
-  const monPerso = maPlace?.perso ?? null;
   const aGagne = !!vue?.resultat && vue.resultat[0].joueur === vue.moi;
   const aJoue = !!vue?.resultat?.some((l) => l.joueur === vue.moi);
   useEffect(() => {
@@ -97,10 +102,15 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
     if (phase === "combat" && suivi.current) {
       const s = suivi.current;
       vider();
-      m.suivre(s, monPerso, {
-        entree: creerManette((e) => void envoyer(code, { type: "entree", ...e })),
-        objet: (objet, x, z) => void envoyer(code, { type: "objet", objet, x, z }),
-      });
+      m.suivre(
+        s,
+        monNumero,
+        {
+          entree: creerManette((e) => void envoyer(code, { type: "entree", ...e })),
+          objet: (objet, x, z) => void envoyer(code, { type: "objet", objet, x, z }),
+        },
+        (vue?.ring ?? []).map((p) => (p.couleur === null ? null : teinteJoueur(p.couleur))),
+      );
     } else if (phase === "fin") {
       m.fete();
       if (aJoue) jouerSon(aGagne ? "gagne" : "perdu");
@@ -123,7 +133,6 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
   }
 
   const moi = vue?.joueurs.find((j) => j.id === vue.moi) ?? null;
-  const noms = Object.fromEntries((vue?.ring ?? []).filter((p) => p.joueur).map((p) => [p.perso, p.joueur === vue!.moi ? "Toi" : (p.nom ?? "")])) as Partial<Record<IdLutteur, string>>;
 
   return (
     <div className="pl-jeu" ref={racine} data-ecran={enCombat ? "combat" : phase === "fin" ? "fin" : "salon"} data-tactile={tactile}>
@@ -131,7 +140,7 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
 
       {enCombat && (
         <>
-          <Hud moi={monPerso} scene={scene} noms={noms} />
+          <Hud moi={monNumero} scene={scene} marques={marquer(vue?.ring ?? [])} />
           {tactile && joue && !tableau?.public && tableau?.moi !== "dehors" && <Commandes moteur={moteur} tableau={tableau} />}
           {joue && <ConseilJeu conseil={tableau?.conseil ?? null} tactile={tactile} />}
           {tableau?.public && <Public moteur={moteur} vignettes={scene.vignettes} tactile={tactile} />}
@@ -250,8 +259,8 @@ function Rejoindre({ code, surRejoint, surFerme }: { code: string; surRejoint: (
 function Place({ j, toi }: { j: JoueurPoidsVue; toi: boolean }) {
   return (
     <li data-toi={toi || undefined} data-hors={!j.enLigne || undefined}>
-      <Tete id={j.perso} />
-      <b>{toi ? "Toi" : j.nom}</b>
+      <Tete id={j.perso} couleur={j.couleur} />
+      <Nom couleur={j.couleur}>{toi ? "Toi" : j.nom}</Nom>
       {j.ceintures > 0 && <small>{j.ceintures === 1 ? "1 ceinture" : `${j.ceintures} ceintures`}</small>}
     </li>
   );
@@ -290,14 +299,14 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
         {change ? (
           <>
             <Fiche id={moi.perso} />
-            <Grille choisie={moi.perso} choisir={(perso) => void agir({ type: "perso", perso })} prises={vue.joueurs.filter((j) => j !== moi).map((j) => j.perso)} />
+            <Grille choisie={moi.perso} choisir={(perso) => void agir({ type: "perso", perso })} />
             <button type="button" className="pl-bouton pl-action" onClick={() => setChange(false)}>
               OK
             </button>
           </>
         ) : (
           <>
-            {r && <Ordre lignes={r.map((l) => ({ id: l.perso, nom: l.nom, toi: l.joueur === vue.moi }))} />}
+            {r && <Ordre lignes={r.map((l) => ({ id: l.perso, nom: l.nom, toi: l.joueur === vue.moi }))} marques={marquer(r)} moi={r.findIndex((l) => l.joueur === vue.moi)} />}
             <ul className="pl-places" aria-label="Dans le salon">
               {vue.joueurs.map((j) => (
                 <Place key={j.id} j={j} toi={j.id === vue.moi} />

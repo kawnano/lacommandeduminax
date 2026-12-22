@@ -129,23 +129,25 @@ test("à distance : l'un crée le salon, l'autre rejoint par le lien, l'ordinate
   await autre.getByRole("button", { name: "Rejoindre" }).click();
   await expect(autre.getByText("En attente de Hôte")).toBeVisible();
   await expect(autre.locator(".pl-places")).toContainText("+7");
-  // Chacun sa figurine : celle de l'autre n'est plus à prendre.
+  // La même figurine que l'autre : la couleur et le nom les distinguent.
   await autre.getByRole("button", { name: "Ma figurine" }).click();
-  await expect(autre.getByRole("radio", { name: "L'Ours, déjà prise" })).toBeDisabled();
-  await autre.getByRole("radio", { name: "Le Chat" }).click();
+  await autre.getByRole("radio", { name: "L'Ours" }).click();
   await autre.getByRole("button", { name: "OK" }).click();
 
   await page.getByRole("radio", { name: "4", exact: true }).click();
   await expect(autre.locator(".pl-places")).toContainText("+2");
   await page.getByRole("button", { name: "Lancer le combat" }).click();
   for (const p of [page, autre]) await expect(p.locator(".pl-rang li")).toHaveCount(4);
-  await expect(page.locator(".pl-rang [data-toi]")).toHaveAttribute("data-id", "ours");
-  await expect(autre.locator(".pl-rang [data-toi]")).toHaveAttribute("data-id", "chat");
-  await expect(autre.locator(".pl-pseudo[data-pseudo=ours]")).toHaveText("Hôte");
+  for (const p of [page, autre]) {
+    await expect(p.locator(".pl-rang [data-id=ours]")).toHaveCount(2);
+    await expect(p.locator(".pl-rang [data-toi] .mq-sigle")).toHaveText("TOI");
+    await expect(p.locator(".pl-pseudo")).toHaveCount(2);
+  }
+  await expect(autre.locator(".pl-pseudo").filter({ hasText: "Hôte" })).toHaveCount(1);
   await sansDefiler(page, "combat à distance");
 
   await page.getByRole("button", { name: "Quitter le salon" }).click();
   await expect(page).toHaveURL(/\/jeux\/poids-lourd$/);
-  await expect(autre.locator(".pl-pseudo[data-pseudo=ours]")).toHaveCount(0);
+  await expect(autre.locator(".pl-pseudo").filter({ hasText: "Hôte" })).toHaveCount(0);
   await expect(autre.locator(".pl-rang li")).toHaveCount(4);
 });

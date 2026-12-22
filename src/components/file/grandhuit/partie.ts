@@ -1,6 +1,7 @@
 /** Le grand huit d'un vrai salon : la scène suit ce que dit le serveur (VueFile), sur son horloge. Les règles restent au serveur. */
 import type { ReponseFile, VueFile } from "@/lib/file";
 import { portraitFigurine } from "@/lib/figurines";
+import { sigles, teinteJoueur } from "@/lib/joueurs";
 import { bruit, type SonFile } from "../bruits";
 import { conduireAppel, type Moment } from "./appel";
 import type { Planche } from "./scene";
@@ -151,7 +152,15 @@ export function creerPartie(
       if (montre !== "train") {
         montre = "train";
         Object.assign(S, { mode: "train", moi: vue.moi, signes: 0, signesBut: 1, paletBut: 0 });
-        scene.installer(m.file.map((id) => ({ id, figurine: joueur(id)?.figurine ?? "base", hors: joueur(id)?.enLigne === false })));
+        // Le pseudo en entier quand l'écran est large, sinon trois lettres.
+        const courts = sigles(vue.joueurs);
+        const nom = (id: string) => (taille().l >= 900 ? (id === vue.moi ? "Toi" : joueur(id)?.nom) : id === vue.moi ? "TOI" : courts.get(id));
+        scene.installer(
+          m.file.map((id) => {
+            const j = joueur(id);
+            return { id, figurine: j?.figurine ?? "base", hors: j?.enLigne === false, ...(j && { couleur: teinteJoueur(j.couleur), etiquette: nom(id) }) };
+          }),
+        );
         cadrer(true);
         son("cliquet");
       } else if (scene.ranger(m.file)) son("saute");

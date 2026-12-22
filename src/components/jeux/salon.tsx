@@ -9,6 +9,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
+import { Nom, teinte } from "@/components/jeux/marque";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
 import { FIGURINE_BASE, FIGURINES, portraitFigurine, SPECIALES } from "@/lib/figurines";
@@ -16,7 +17,7 @@ import { FIGURINE_BASE, FIGURINES, portraitFigurine, SPECIALES } from "@/lib/fig
 /** Le pseudo et la figurine d'un visiteur sans compte, gardés sur l'appareil pour tous les jeux. */
 const MEMOIRE = "balance:visiteur";
 
-export type JoueurSalon = { id: string; nom: string; figurine: string; hote?: boolean; enLigne?: boolean };
+export type JoueurSalon = { id: string; nom: string; figurine: string; couleur?: number; hote?: boolean; enLigne?: boolean };
 type Reponse = { ok: true } | { ok: false; erreur?: string; message: string };
 
 /** Le cadre de chaque écran du salon : le haut (nom du jeu, quitter), le milieu, le bas. La démo à droite sur ordinateur. */
@@ -133,15 +134,24 @@ export function CodeSalon({ code, jeu }: { code: string; jeu: string }) {
   );
 }
 
-/** Les joueurs présents, et les places libres pour compléter la rangée. */
+/** Les joueurs présents, sur leur couleur dès que le jeu en donne une (src/lib/joueurs.ts), et les places libres pour compléter la rangée. */
 export function Places({ joueurs, max, moi }: { joueurs: JoueurSalon[]; max: number; moi?: string }) {
   const libres = Math.max(0, Math.min(max, Math.ceil((joueurs.length + 1) / 4) * 4) - joueurs.length);
   return (
     <ul className="j-places" aria-label="Joueurs">
       {joueurs.map((j) => (
         <li key={j.id} data-hors={j.enLigne === false ? "" : undefined} data-hote={j.hote ? "" : undefined} data-moi={j.id === moi ? "" : undefined}>
-          <img src={portraitFigurine(j.figurine, 128)} alt="" />
-          <span>{j.nom}</span>
+          {j.couleur === undefined ? (
+            <>
+              <img src={portraitFigurine(j.figurine, 128)} alt="" />
+              <span>{j.nom}</span>
+            </>
+          ) : (
+            <>
+              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+              <Nom couleur={j.couleur}>{j.nom}</Nom>
+            </>
+          )}
         </li>
       ))}
       {Array.from({ length: libres }, (_, i) => (

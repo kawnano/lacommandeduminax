@@ -86,7 +86,8 @@
 .lf-oral svg{width:56px;height:56px}
 .lf-statuts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .lf-statuts li{position:relative;display:grid;justify-items:center;gap:2px;max-width:4.5rem}
-.lf-statuts img{width:34px;height:34px;border-radius:50%;background:var(--surface);opacity:.55}
+.lf-statuts .mq-tete{width:34px}
+.lf-statuts .mq-portrait{opacity:.55}
 .lf-statuts li[data-ok] img{opacity:1}
 .lf-statuts li[data-hors] img{filter:grayscale(1);opacity:.3}
 .lf-statuts i{position:absolute;top:20px;left:24px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--texte);color:var(--fond)}
@@ -108,8 +109,13 @@
 .lf-borne-ligne p{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lf-rang{position:relative;display:flex;align-items:center;gap:10px;height:100%;min-height:0}
 .lf-tete{display:grid;place-items:center;flex:none;width:2.75rem;height:100%}
-.lf-tete img{height:min(2.75rem,100%);aspect-ratio:1;border-radius:50%;background:var(--surface)}
-.lf-rang[data-moi] .lf-tete img{box-shadow:0 0 0 3px var(--texte)}
+.lf-tete .mq-tete{width:2.375rem}
+/* Beaucoup de monde : les lettres à côté de la tête, les rangs sont trop bas pour les mettre dessous. */
+.lf-file[data-serre] .lf-tete{width:3.75rem;justify-items:start}
+.lf-file[data-serre] .lf-tete .mq-tete{display:flex;align-items:center;width:auto}
+.lf-file[data-serre] .lf-tete .mq-portrait{width:1.625rem}
+.lf-file[data-serre] .lf-tete .mq-sigle{margin:0 0 0 -.25rem}
+.lf-rang[data-moi] .lf-tete .mq-portrait{box-shadow:0 0 0 2px var(--texte)}
 .lf-rang[data-hors] .lf-tete img{filter:grayscale(1);opacity:.4}
 .lf-rep{position:relative;display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:min(2.75rem,100%);padding:0 12px;border-radius:14px;background:var(--surface);transition:background var(--pose),box-shadow var(--pose)}
 .lf-partie[data-phase=ranger] .lf-rang[data-moi] .lf-rep{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
@@ -182,7 +188,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-pire-tetes img+img{margin-left:-1.25rem}
 .lf-pire>span:last-child{display:grid;min-width:0}
 .lf-pire small{font-size:var(--t-petit);color:var(--texte-doux)}
-.lf-pire b{font-size:var(--t-sous-titre);font-weight:var(--fort);overflow-wrap:anywhere}
+.lf-pire b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:var(--t-sous-titre);font-weight:var(--fort)}
 .lf-pastilles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .lf-pastilles li{display:grid;place-items:center;width:36px;height:36px;padding-top:2px;border:3px solid var(--succes);border-radius:50%;color:var(--succes);font-family:Bungee,var(--police);font-size:var(--t-petit)}
 .lf-pastilles li[data-nul]{border-color:var(--alerte);color:var(--alerte)}
@@ -247,7 +253,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf[data-relief] .lf-oral svg{width:32px;height:32px}
 .lf[data-relief] .lf-prochaine{min-height:3.5rem}
 .lf[data-relief] .lf-statuts{gap:4px;margin:0}
-.lf[data-relief] .lf-statuts img{width:30px;height:30px}
+.lf[data-relief] .lf-statuts .mq-tete{width:30px;--mq-bord:var(--papier-lf,#fff8ea)}
 .lf[data-relief] .lf-statuts i{top:17px;left:20px}
 
 /* La fin : la photo, le titre en lettres de fête foraine, les chiffres */

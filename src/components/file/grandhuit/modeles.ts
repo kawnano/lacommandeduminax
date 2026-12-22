@@ -195,6 +195,11 @@ export const planche = (l: number, h: number, couleur: string, bord: string) =>
     .boite(0, 0, 0, l / 2 + 0.08, h / 2 + 0.08, 0.07, 0.07, "")
     .peindre(couleur, { brille: 0.2 })
     .boite(0, 0, 0.05, l / 2, h / 2, 0.05, 0.04, "z-");
+/** Le dossier d'un joueur : sa couleur, derrière sa tête. */
+export function dossier(couleur: string) {
+  const m = new Maille().peindre(couleur, { brille: 0.4 });
+  return m.poser(0, 0, 0, { rx: Math.PI / 2 }, () => m.tour(0, -0.06, 0, [[0, 0], [0.92, 0], [0.97, 0.03], [0.97, 0.09], [0.92, 0.12], [0, 0.12]], 40));
+}
 /** Un ticket, à deux faces. */
 export const TICKET = { l: 1.02, h: 0.6 };
 export const ticket = () => planche(TICKET.l, TICKET.h, "#ffe9a8", "#c9762a").peindre("#fffaf0", { brille: 0.2 }).boite(0, 0, -0.05, TICKET.l / 2, TICKET.h / 2, 0.05, 0.04, "z+");

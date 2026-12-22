@@ -281,6 +281,13 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-toits{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
 .cj-grimpeur{left:57%;translate:-50% 0;bottom:23%;height:52%;width:auto;rotate:6deg;filter:drop-shadow(0 12px 12px rgb(10 12 46 / .6));animation:cj-bondit 1.5s cubic-bezier(.3,0,.3,1) infinite alternate}
 @keyframes cj-bondit{to{translate:-50% -7%;rotate:-3deg}}
+/* Le bal masqué : la salle du jeu, les masques sous le lustre. */
+@font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=bal]{--fond-affiche:#0a231e;--encre:#f8edd6;--titre:#f8edd6;--voile:rgb(10 35 30 / .97);--taille-nom:14.5cqi}
+.carte-jeu[data-jeu=bal] .carte-jeu-nom{font-family:"Rozha One",Georgia,serif;text-shadow:0 .4cqi 0 #b07f17}
+.cj-salle{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%);mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%)}
+/* Sur l'affiche d'une partie en cours, le nom monte et le lustre passe derrière « On attend » : la salle s'éteint un peu. */
+.carte-partie .cj-salle{-webkit-mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%);mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%)}
 /* Inviter, en dernier dans le carrousel : sur le comptoir. */
 .carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 

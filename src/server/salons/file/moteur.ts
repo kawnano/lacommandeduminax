@@ -23,6 +23,7 @@ import {
   type ReponseFile,
   type VueFile,
 } from "@/lib/file";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { codeLibre, declarerCodes } from "../codes";
 import { declarerParties } from "../parties";
@@ -47,6 +48,8 @@ export class ErreurFile extends Error {
 type Joueur = Identite & {
   id: string;
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   /** Combien de fois « nul » dans la partie. */
@@ -187,6 +190,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueFile {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     joue: !!m && m.joueurs.includes(j.id),
@@ -225,7 +229,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueFile {
             parfaits: s.historique.filter((h) => !h.nuls).length,
             nuls,
             manches: s.historique.length,
-            pires: pire ? [...s.joueurs.values()].filter((j) => j.nuls === pire).map((j) => ({ figurine: j.figurine, nom: j.nom })) : [],
+            pires: pire ? [...s.joueurs.values()].filter((j) => j.nuls === pire).map((j) => ({ figurine: j.figurine, nom: j.nom, couleur: j.couleur })) : [],
             fois: pire,
           }
         : null,
@@ -339,7 +343,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   }
   if (s.joueurs.size >= MAX_JOUEURS) throw new ErreurFile("INTERDIT", `Salon complet (${MAX_JOUEURS} joueurs).`);
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, nuls: 0 });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, nuls: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;

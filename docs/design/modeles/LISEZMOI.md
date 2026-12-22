@@ -13,6 +13,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | Comment chaque figurine s'anime (cou, hanche, taille de la tête) | `src/lib/figurines-animees.ts` (`PROPORTIONS`) | Sans navigateur : les règles d'un jeu peuvent s'en servir sur le serveur (collisions) |
 | Têtes, portraits, figurines entières en image | `public/bande/` | Toujours par `imageBande()` / `portraitFigurine()` de `src/lib/figurines.ts` (cache) |
 | Le Gorille haltérophile : trois poses (tient, force, lâche) et l'affiche, en image détourée | `public/jeux/plus-ou-moins/`, scènes dans `docs/design/plus-ou-moins/maquette/modeles/` | `rendre.mjs` refait une pose ou en ajoute une (environ 4 minutes) |
+| Un masque de bal moulé sur le visage de chacune des neuf figurines, qui se pose et tombe | `src/components/bal-masque/masques.ts` | Le masque se calcule dans le navigateur à partir du `.corps` ; `VISAGES` dit où sont les yeux. `matriceTete` de `figurines-perspective.ts` pose n'importe quel objet sur une tête animée. Exemple : `src/components/bal-masque/scene.ts` |
 | Objets du Bazar (lunettes, poses, compagnons, auras) | `docs/design/navigation/objets-3d/` | Ils se posent sur n'importe quelle figurine |
 
 Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
@@ -24,6 +25,7 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 | Obstacles et objets en jouet, en variantes : factures, caisse, barrières, péage, banderole, portique, guichet, kiosque, distributeur, fourgons, billet, carte | `src/components/jeux/decor3d/objets.ts` | `rue3d.modeles.<famille>[n]`, à poser dans `scene.objets` |
 | Vieille ville en vraie 3D, la nuit : maisons, donjons, balcons, tuiles, stores, linge, cheminées, chats, pigeons, sardine, savate, fanions | `src/components/jeux/ville3d/` | `creerMoteur3D(toile)`, `mailler(maille)` pour envoyer un volume (`briques.ts`), `ville.ts` pour les modèles, `dessiner({ objets, figurines, lampes, ronds, ... })` ; les figurines du site s'y posent. Exemple : `src/components/neuf-vies/scene.ts` |
 | Scène en plein jour : soleil et ombres portées, ciel, panneaux où l'on écrit, figurines du site sur un support qui bouge (wagon, siège) | `src/components/jeux/plein-jour/` | `creerPleinJour(toile)` rend `null` sans carte graphique ; volumes de `ville3d/briques.ts` ; exemple complet : `src/components/file/grandhuit/scene.ts` |
+| Salle de bal la nuit : rideaux, fenêtres, lustre, chandeliers, horloge, parquet en damier avec reflet, projecteur et noir | `src/components/bal-masque/scene.ts`, volumes dans `formes.ts` | `creerScene(toile)` : `placer`, `cercle`, `projo`, `nuit`, `rendre(dt, camera)` |
 
 ## Dessins et objets
 | Quoi | Où | Pour s'en servir |

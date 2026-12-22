@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { LONGUEUR_REPONSE, NOMS_PAQUETS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
 import { FIGURINES, portraitFigurine } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
+import { Tete } from "@/components/jeux/marque";
 import { ChercherOeuvre } from "@/components/balance/Salon";
 import { Affiche, Bas, Boulon, Coche, Haut, Membre, Micro, Minuteur, Mot, Oeil, Quitter, Reponse, useMaintenant, type Agir, type Decalage } from "./commun";
 import { deroule, retournes } from "./grandhuit/horloge";
@@ -209,7 +210,7 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
           )}
           <ul className="lf-statuts" aria-label="Réponses validées">
             {joueurs.map((j) => (
-              <Statut key={j.id} j={j} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
+              <Statut key={j.id} j={j} vue={vue} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
             ))}
           </ul>
         </div>
@@ -231,10 +232,10 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
   );
 }
 
-function Statut({ j, reponse, noms }: { j: JoueurFileVue; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
+function Statut({ j, vue, reponse, noms }: { j: JoueurFileVue; vue: VueFile; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
   return (
     <li data-ok={j.valide ? "" : undefined} data-hors={j.enLigne ? undefined : ""} aria-label={`${j.nom}${j.valide ? " : validé" : ""}`}>
-      <img src={portraitFigurine(j.figurine, 128)} alt="" />
+      <Tete joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
       {j.valide && (
         <i className="lf-pop">
           <Coche />
@@ -328,7 +329,7 @@ function File({ vue, agir, noms, decalage, relief, appeles, marques, verdict }: 
             return (
               <li key={id} className="lf-rang" data-moi={estMoi ? "" : undefined} data-nul={nuls.has(id) ? "" : undefined} data-hors={j.enLigne ? undefined : ""}>
                 <span className="lf-tete">
-                  <img src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
+                  <Tete joueurs={vue.joueurs} id={id} moi={vue.moi} />
                 </span>
                 <div className="lf-rep">
                   {r.oral ? <span className="lf-rep-texte">{j.nom}</span> : <Reponse reponse={m.reponses[id]} noms={noms} />}

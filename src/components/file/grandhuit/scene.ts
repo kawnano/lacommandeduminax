@@ -11,6 +11,7 @@ import { arrondi, ecrire, type Panneau } from "@/components/jeux/plein-jour/pann
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import { estAnimable, PROPORTIONS, PROPORTIONS_BASE } from "@/lib/figurines-animees";
 import { FIGURINE_BASE } from "@/lib/figurines";
+import { ENCRE_ETIQUETTE } from "@/lib/joueurs";
 import * as V from "./modeles";
 import { BOUCLE, PAS_WAGON, S_BOUCLE, S_DEPART, surLaVoie } from "./voie";
 
@@ -31,6 +32,8 @@ const TEXTE = "600 $ Geologica, sans-serif";
 /** Les planches du train : la réponse (plus longue quand le train est long, pour rester lisible), le bout de la carte. */
 const H_REPONSE = 1.12;
 const L_REPONSE = { court: 3.5, long: 5.4 };
+/** Son nom, au-dessus de son ticket : calé à droite, il s'allonge vers la gauche. */
+const ETIQUETTE = { l: 2.6, h: 0.5 };
 const BOUT = { l: 5.5, h: 0.86 };
 const BOUT_FORCE = { l: 3.3, h: 1.2 };
 /** Des pixels par unité de scène, pour écrire net. */
@@ -56,13 +59,15 @@ const CONFETTIS: P3[] = [
   [0.25, 0.1, 0.7],
 ];
 
-export type Passager = { id: string; figurine: string; hors?: boolean };
+/** `couleur` et `etiquette` : celles du joueur (src/lib/joueurs.ts). Sans elles, une planche dorée et pas de nom. */
+export type Passager = { id: string; figurine: string; hors?: boolean; couleur?: string; etiquette?: string };
 /** Ce qu'on écrit sur une planche : un texte, avec une image devant si besoin (une affiche, ou le portrait d'un membre). */
 export type Planche = { texte: string; image?: string | null; rond?: boolean };
 type Vol = { p: P3; v: P3; r: number; t: number };
 type Place = {
   id: string;
   figurine: string;
+  couleur?: string;
   hors: boolean;
   place: number;
   /** D'où il saute, et où il en est du saut (1 : assis). */
@@ -105,9 +110,6 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     wagons: V.COULEURS_WAGONS.map((c, i) => r.mailler(V.wagon(c, i === 0))),
     force: r.mailler(V.jeuDeForce()),
     palet: r.mailler(V.palet()),
-    reponses: Object.fromEntries(
-      (["court", "long"] as const).map((k) => [k, { autre: r.mailler(V.planche(L_REPONSE[k], H_REPONSE, "#fff8ea", "#ffcf4a")), moi: r.mailler(V.planche(L_REPONSE[k], H_REPONSE, "#fff8ea", "#f2435a")) }]),
-    ) as Record<keyof typeof L_REPONSE, Record<"autre" | "moi", Envoi>>,
     ticket: r.mailler(V.ticket()),
     bout: r.mailler(V.planche(BOUT.l, BOUT.h, "#3a2a55", "#ffcf4a")),
     boutForce: r.mailler(V.planche(BOUT_FORCE.l, BOUT_FORCE.h, "#3a2a55", "#ffcf4a")),
@@ -115,12 +117,23 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     ballons: r.mailler(V.ballons()),
     nuages: [5, 6, 7].map((g) => r.mailler(V.nuage(g))),
   };
+  /** Les planches de réponse et les dossiers, à la couleur de chacun : gardés, un par couleur. */
+  const teintes = new Map<string, Record<keyof typeof L_REPONSE | "dossier", Envoi>>();
+  function aLaCouleur(couleur = "#ffcf4a") {
+    let m = teintes.get(couleur);
+    if (!m) {
+      const reponse = (l: number) => r.mailler(V.planche(l, H_REPONSE, "#fff8ea", couleur));
+      teintes.set(couleur, (m = { court: reponse(L_REPONSE.court), long: reponse(L_REPONSE.long), dossier: r.mailler(V.dossier(couleur)) }));
+    }
+    return m;
+  }
   const panneau = (l: number, h: number) => r.panneau(Math.round(l * NET), Math.round(h * NET));
   const bouts = [panneau(BOUT.l, BOUT.h), panneau(BOUT.l, BOUT.h)];
   const boutsForce = [panneau(BOUT_FORCE.l, BOUT_FORCE.h), panneau(BOUT_FORCE.l, BOUT_FORCE.h)];
   const dos = panneau(V.TICKET.l, V.TICKET.h);
   const tampon = panneau(1.8, 1);
   const tickets = new Map<string, Panneau>();
+  const etiquettes = new Map<string, Panneau>();
   const reponses = new Map<string, { long: boolean; p: Panneau; ecrit: string }>();
   const modeles = new Map<string, ModeleFigurine | null>();
   const arret = new AbortController();
@@ -128,7 +141,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   /** Ce que la partie ou la démo règle ; le reste de l'état est à la scène. */
   const S = {
     mode: "train" as "train" | "force",
-    /** Mon joueur : sa planche a un bord rouge, et il est au pied du jeu de force. */
+    /** Mon joueur : quand il change de wagon, il passe devant. */
     moi: null as string | null,
     maFigurine: null as string | null,
     /** Les planches, les tickets et les bouts, dépliés (1) ou rangés (0). */
@@ -213,6 +226,21 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     ecrire(p.g, String(n), { x: 4, y: 0, l: p.l - 8, h: p.h + 4, police: TITRE, max: 96, couleur: "#3a2440" });
     p.maj();
   }
+  function ecrireEtiquette(id: string, texte: string, couleur: string) {
+    const p = etiquettes.get(id) ?? panneau(ETIQUETTE.l, ETIQUETTE.h);
+    etiquettes.set(id, p);
+    const f = () => {
+      const { g, l, h } = p;
+      g.clearRect(0, 0, l, h);
+      g.font = TEXTE.replace("600", "700").replace("$", "70px");
+      const large = Math.min(l, g.measureText(texte).width + 44);
+      arrondi(g, l - large, 0, large, h, 24, couleur);
+      ecrire(g, texte, { x: l - large + 14, y: 0, l: large - 28, h: h + 2, police: TEXTE.replace("600", "700"), max: 70, couleur: ENCRE_ETIQUETTE });
+      p.maj();
+    };
+    reecrire.set(`etiquette:${id}`, f);
+    f();
+  }
   /** La réponse d'un joueur, sur sa planche. Une image arrive après son texte. */
   function ecrireReponse(id: string, q: Planche) {
     const long = ordre.length > TRAIN_LONG;
@@ -270,9 +298,13 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   function installer(file: readonly Passager[]) {
     ordre = file.map((p) => p.id);
     gens = new Map(
-      file.map((p, i) => [p.id, { id: p.id, figurine: p.figurine, hors: !!p.hors, place: i, de: i, u: 1, tourne: 0, retourne: false, nul: 0, estNul: false, vol: null, phase: i * 1.3, ecrase: 0 }]),
+      file.map((p, i) => [p.id, { id: p.id, figurine: p.figurine, couleur: p.couleur, hors: !!p.hors, place: i, de: i, u: 1, tourne: 0, retourne: false, nul: 0, estNul: false, vol: null, phase: i * 1.3, ecrase: 0 }]),
     );
-    for (const p of file) charger(p.figurine);
+    etiquettes.clear();
+    for (const p of file) {
+      charger(p.figurine);
+      if (p.etiquette && p.couleur) ecrireEtiquette(p.id, p.etiquette, p.couleur);
+    }
     avance = 0;
     vitesse = 0;
     colle = 0;
@@ -468,6 +500,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
         teinte: g.hors ? GRIS : undefined,
       }),
     );
+    if (g.couleur) o.push({ maille: aLaCouleur(g.couleur).dossier, M: suite(T, translation(0, 1.5, -0.66)) });
     if (S.signes < 0.01) return;
     const e = echelle(S.signes);
     // Son ticket, au bout d'un bras à gauche : il se retourne à l'appel.
@@ -479,6 +512,8 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const numero = tickets.get(g.id);
     if (angle < Math.PI / 2) p.push({ p: dos, M: suite(K, translation(0, 0, 0.115), surTicket) });
     else if (numero) p.push({ p: numero, M: suite(K, tourY(Math.PI), translation(0, 0, 0.12), surTicket) });
+    const etiquette = etiquettes.get(g.id);
+    if (etiquette) p.push({ p: etiquette, M: suite(A, translation(0.02 - ETIQUETTE.l / 2, V.TICKET.h / 2 + 0.12 + ETIQUETTE.h / 2, 0.12), echelle(ETIQUETTE.l, ETIQUETTE.h, 1)) });
     // Sa réponse, sur une planche à droite, avec le tampon s'il est nul.
     const rep = reponses.get(g.id);
     if (!rep) return;
@@ -486,7 +521,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const l = L_REPONSE[genre];
     const B = suite(T, translation(1.05, 0.98, 0.2), e);
     const Q = suite(B, translation(0.2 + l / 2, 0, 0));
-    o.push({ maille: maille.bras, M: suite(B, translation(0.05, -0.1, -0.05), echelle(0.7, 0.1, 0.08)) }, { maille: maille.reponses[genre][estMoi ? "moi" : "autre"], M: Q });
+    o.push({ maille: maille.bras, M: suite(B, translation(0.05, -0.1, -0.05), echelle(0.7, 0.1, 0.08)) }, { maille: aLaCouleur(g.couleur)[genre], M: Q });
     p.push({ p: rep.p, M: suite(Q, translation(0, 0, 0.112), echelle(l, H_REPONSE, 1)) });
     if (g.nul > 0.02) {
       const k = 2.2 - 1.2 * Math.min(1, g.nul);
@@ -532,7 +567,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const a = centreWagon(0);
     const b = centreWagon(n - 1);
     const long = n > TRAIN_LONG ? L_REPONSE.long - L_REPONSE.court : 0;
-    return { cible: [1.42 + long / 2, (a[1] + b[1]) / 2 + 0.68, (a[2] + b[2]) / 2], demiL: 3.62 + long / 2, demiH: (b[1] - a[1]) * 0.565 + 2.75, lacet: 0, pente: 0.16, fov: 0.5 };
+    return { cible: [1.42 + long / 2, (a[1] + b[1]) / 2 + 0.68, (a[2] + b[2]) / 2], demiL: 3.62 + long / 2, demiH: (b[1] - a[1]) * (n > TRAIN_LONG ? 0.6 : 0.565) + 2.75, lacet: 0, pente: 0.16, fov: 0.5 };
   }
   const cadreForce = (): Partial<Vue> => ({ cible: [FORCE[0] + 0.6, 3.55, FORCE[2]], demiL: 4, demiH: 5.2, lacet: 0.05, pente: 0.04, fov: 0.5 });
   const cadreDescente = (): Partial<Vue> & { vite: number } => ({ cible: [1.4, 5.4, 0], demiL: 4.2, demiH: 5.6, lacet: 0.14, pente: 0.03, fov: 0.5, vite: 2.4 });
@@ -581,8 +616,8 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       const g = gens.get(id);
       return !!g && surVoie(g.place) >= S_BOUCLE - 5;
     },
-    /** La place d'un wagon à l'écran, à gauche de son ticket. */
-    ecran: (i: number) => r.projeter(appliquer(matriceWagon(i), [-1.95, 0.95, 0.6])),
+    /** La place d'un wagon à l'écran, au coin de son ticket. */
+    ecran: (i: number) => r.projeter(appliquer(matriceWagon(i), [-2, 0.34, 0.6])),
     perdue: r.perdue,
     detruire: () => {
       arret.abort();

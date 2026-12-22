@@ -11,4 +11,6 @@ L'univers validé le 22/12, branché sur les salons existants : règles et serve
 
 Fini quand : une partie de 2 à 12 se joue dans le parc au téléphone et à l'ordinateur, la même partie se joue à plat sans 3D, les vérifications passent.
 
-Reste après : la couleur et le pseudo de chaque joueur dans la scène (après la PR 140), la musique, l'essai sur un vrai téléphone.
+Fait aussi : la couleur et l'étiquette de chaque joueur (règle commune de la PR 140), en 3D, à plat et à la fin.
+
+Reste après : la musique, l'essai sur un vrai téléphone.
