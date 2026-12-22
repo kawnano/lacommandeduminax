@@ -91,14 +91,26 @@ test("les personnages à gagner : en ombre avec leur objectif, puis jouables une
 });
 
 test("un match rapide va jusqu'au bout", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   // Un écran de téléphone : moins de pixels à dessiner sans carte graphique, le match garde son rythme.
   await page.setViewportSize({ width: 390, height: 664 });
   await ouvrir(page);
   await page.getByRole("button", { name: "Match rapide" }).click();
   await expect(page.locator(".lu-score")).toBeVisible();
   const fin = page.getByRole("region", { name: "Fin du match" });
-  await expect(fin).toBeVisible({ timeout: 150_000 });
+  // 60 s de jeu, mais l'horloge s'arrête 3,3 s après chaque but (célébration, engagement) : contre un joueur qui ne touche
+  // à rien, l'ordinateur marque souvent et le match dure de 1 min 25 à plus de 2 min, même sur une machine rapide (mesuré
+  // le 22/12). On attend la fin tant que le match avance : l'horloge ou le score bouge au moins toutes les 45 s
+  // (le but en or arrête l'horloge jusqu'au prochain but).
+  const tableau = page.locator(".lu-hud");
+  let dernier = await tableau.innerText();
+  let depuis = Date.now();
+  while (!(await fin.isVisible())) {
+    await page.waitForTimeout(2000);
+    const maintenant = await tableau.innerText().catch(() => dernier);
+    if (maintenant !== dernier) [dernier, depuis] = [maintenant, Date.now()];
+    expect(Date.now() - depuis, `le match n'avance plus : ${dernier.replace(/\s+/g, " ")}`).toBeLessThan(45_000);
+  }
   await expect(fin.getByRole("heading")).toHaveText(/Gagné|Perdu/);
   await sansDefiler(page, "fin du match");
   await fin.getByRole("button", { name: "Menu" }).click();
