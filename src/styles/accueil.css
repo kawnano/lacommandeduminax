@@ -262,6 +262,13 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
 .cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
 @keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
+/* Les neuf vies : la vieille ville du jeu, la nuit, et le Chat qui saute devant. */
+@font-face{font-family:"Berkshire Swash";src:url(/polices/berkshire-swash.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=neuf]{--fond-affiche:#1a1c55;--encre:#f6f1ff;--titre:#fff3cf;--voile:rgb(17 20 62 / .97);--taille-nom:15cqi}
+.carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Berkshire Swash",Georgia,serif;text-shadow:0 .4cqi 0 #a03a52}
+.cj-toits{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
+.cj-grimpeur{left:57%;translate:-50% 0;bottom:23%;height:52%;width:auto;rotate:6deg;filter:drop-shadow(0 12px 12px rgb(10 12 46 / .6));animation:cj-bondit 1.5s cubic-bezier(.3,0,.3,1) infinite alternate}
+@keyframes cj-bondit{to{translate:-50% -7%;rotate:-3deg}}
 /* Inviter, en dernier dans le carrousel : sur le comptoir. */
 .carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 
@@ -428,6 +435,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }

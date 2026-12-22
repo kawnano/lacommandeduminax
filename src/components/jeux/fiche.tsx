@@ -228,6 +228,46 @@ export function Halteres() {
   );
 }
 
+/** Les quatre leçons des Neuf vies, dans les couleurs de la ville : les murs, le store, la brume, la sardine. */
+export function Toits({ nom }: { nom: "murs" | "store" | "brume" | "sardine" }) {
+  const dessins: Record<typeof nom, ReactNode> = {
+    murs: (
+      <>
+        <path d="M0 0h13v64H0zM51 0h13v64H51z" fill="#cf7f78" />
+        <path className="jf-toits-trait" d="M19 50C36 46 44 40 45 33M45 27C40 18 30 13 20 13" strokeDasharray="1 8" />
+        <path className="jf-toits-trait" d="m25 7-7 6 7 7" />
+      </>
+    ),
+    store: (
+      <>
+        <path d="M10 34h44v9l-5.5 5-5.5-5-5.5 5-5.5-5-5.5 5-5.5-5-5.5 5-5.5-5z" fill="#fff4df" />
+        <path d="M10 34h7.3v12L15.5 48 10 43zM24.7 34H32v9l-5.5 5-1.8-1.7zM39.3 34h7.4v12.3L43 43l-3.7 3.4z" fill="#e5383f" />
+        <path className="jf-toits-trait" d="M32 27V9m-8 8 8-8 8 8" />
+      </>
+    ),
+    brume: (
+      <>
+        <path d="M22 14l5 3a14 14 0 0 1 10 0l5-3c1 4 1 7 .6 9 .5 7-4.6 12-10.6 12S20.9 30 21.4 23c-.4-2-.4-5 .6-9Z" fill="#fff" />
+        <circle cx="28" cy="24" r="1.8" fill="#151a48" />
+        <circle cx="36" cy="24" r="1.8" fill="#151a48" />
+        <path d="M0 40c8-6 14-6 21 0s15 5 22 0 14-5 21 0v24H0z" fill="#c3cbf6" />
+      </>
+    ),
+    sardine: (
+      <>
+        <path d="M10 32c8 13 24 14 33 6l10 8V18l-10 8c-9-8-25-7-33 6Z" fill="#8fd0ff" />
+        <circle cx="20" cy="29.5" r="2.6" fill="#151a48" />
+        <path d="M29 24c3 5 3 11 0 16" fill="none" stroke="#5aa4dc" strokeWidth="2.5" strokeLinecap="round" />
+      </>
+    ),
+  };
+  return (
+    <svg className="jf-toits" viewBox="0 0 64 64">
+      {dessins[nom]}
+    </svg>
+  );
+}
+
 /** Un petit pictogramme au trait (contrat, photo, partage, jauge). */
 export function Picto({ nom }: { nom: "contrat" | "photo" | "partage" | "jauge" | "lettre" }) {
   const traits: Record<typeof nom, ReactNode> = {
