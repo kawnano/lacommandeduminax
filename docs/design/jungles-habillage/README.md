@@ -55,5 +55,18 @@ node maquette/capturer.mjs site.json 3100 3101             # deux sites en simul
 python maquette/construire.py site.json <dossier des png> <sortie>
 ```
 
-## Poids des images
-La scène et l'enseigne sont servies en AVIF (scène 41 à 69 Ko, enseigne 18 Ko), avec le WebP pour les navigateurs plus anciens. Une scène refaite se convertit dans les deux formats, aux mêmes dimensions : AVIF qualité 50, WebP qualité 68 à 70. Accueil sur un téléphone moyen simulé : scène affichée en 2 s environ (limite : 2,5 s).
+## Taille et poids des images
+Chaque image existe en AVIF, et en WebP pour les navigateurs plus anciens.
+
+| Image | Où | Largeur | Écrans fins (`-2x`) |
+|---|---|---|---|
+| `scene-debout` | ordinateur | 1000 | 1600 |
+| `scene-large` | tablette, très grand écran | 1200 | 1800 |
+| `scene-couche` | téléphone, écran de fin | 1120 | la même |
+| `scene-courte` | accueil d'un téléphone court | 1120 | la même |
+| `rideau` | édition finie | 600 | 1200 |
+| `enseigne` | titre en ampoules | 900 | la même |
+
+Une scène refaite se calcule avec `decors/affiche.py` (`debout 1600`, `couche 1800`, `courte 1400`, `passee 1200`, 64 passes : 4 à 8 minutes chacune sans carte graphique), puis se convertit : AVIF qualité 50, WebP qualité 68 à 70. Accueil sur un téléphone moyen simulé : scène affichée en 2 s environ (limite : 2,5 s).
+
+Sur ordinateur sans compte, l'affiche est seule sur la page The Jungles : elle garde la forme de la scène, au milieu.

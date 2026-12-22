@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, ouvrirReglages } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil, ouvrirReglages, test } from "./aide";
 
 /** Qui est en ligne (docs/design/en-ligne/README.md). Les autres tests ont aussi des comptes connectés : on cherche toujours le nôtre. */
 

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import type { EditionResumeDTO } from "@/lib/types";
 import { Affiche } from "@/components/accueil/Affiche";
 import { NomEdition } from "@/components/accueil/NomEdition";
-import { imageSoir } from "@/components/jungles/decors";
+import { imageSoir, srcSetSoir } from "@/components/jungles/decors";
 import { Nommes } from "@/components/jungles/Nommes";
 import { Questionnaire } from "@/components/jungles/Questionnaire";
 import { Chargement } from "@/components/ui/Chargement";
@@ -87,8 +87,10 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
 function CarteEdition({ edition }: { edition: EditionResumeDTO }) {
   return (
     <section className="carte-edition gs-finie" aria-labelledby={`edition-${edition.id}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- image déjà réduite, servie par notre serveur */}
-      <img className="gs-fond" src={imageSoir("rideau")} alt="" width={560} height={896} loading="lazy" decoding="async" draggable={false} />
+      <picture>
+        <source type="image/avif" srcSet={srcSetSoir("rideau", "avif")} />
+        <img className="gs-fond" src={imageSoir("rideau")} srcSet={srcSetSoir("rideau", "webp")} alt="" width={600} height={960} loading="lazy" decoding="async" draggable={false} />
+      </picture>
       <span className="etiquette-edition">Terminée</span>
       <NomEdition nom={edition.nom} annee={edition.annee} numero={edition.numero} id={`edition-${edition.id}`} />
       <div className="carte-edition-actions">

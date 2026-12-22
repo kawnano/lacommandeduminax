@@ -2,8 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import phrases from "@/components/accueil/phrases.json";
+import { caler, contour, visageDe } from "@/components/atelier/visage";
 import { CADRAGE_CORPS, creerVisage3d, creerVisage3dDoucement } from "@/components/figurines/visage3d";
 import { deballer } from "@/components/site/tetes3d";
+import { APPARENCE_NEUTRE, FORMES, reglages } from "@/lib/atelier";
 import { creerJeu, etatDe, EXPRESSIONS, NOMS_EXPRESSIONS, TAILLE_TRAITS, traits } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 
@@ -106,4 +108,29 @@ it("préparer un visage par petits morceaux donne exactement le même visage", a
   const [a, b] = [creerVisage3d(await lu(), VISAGES.base), await creerVisage3dDoucement(await lu(), VISAGES.base)];
   expect(Buffer.compare(Buffer.from(a.points.buffer), Buffer.from(b.points.buffer))).toBe(0);
   expect(b.indices.length).toBe(a.indices.length);
+});
+
+describe("les visages des figurines de l'atelier", () => {
+  it.each(FORMES.barbe)("barbe %s : dans les 41 expressions, la bouche est entière et reste sous le nez", (barbe) => {
+    const v = visageDe(reglages({ ...APPARENCE_NEUTRE, barbe }));
+    for (const nom of NOMS_EXPRESSIONS) {
+      const X = caler(traits(v, etatDe(EXPRESSIONS[nom].r)), v.moustache);
+      expect([...X].every(Number.isFinite), nom).toBe(true);
+      const c = contour(X);
+      const [bas, haut] = c.subarray(56);
+      for (let i = 0; i < 28; i++) expect(Math.abs(c[i * 2]), nom).toBeLessThan(0.2);
+      expect(bas, nom).toBeGreaterThan(1);
+      // Les coins d'un grand sourire remontent de chaque côté du nez ; au milieu, jamais dessus.
+      expect(Math.max(c[13], c[15]), nom).toBeLessThan(1.25);
+      expect(haut, nom).toBeLessThan(1.36);
+      expect(haut, nom).toBeGreaterThanOrEqual(bas);
+    }
+  });
+
+  it("au repos, c'est le visage de la figurine enregistrée", () => {
+    const v = visageDe(reglages(APPARENCE_NEUTRE));
+    const X = caler(traits(v, etatDe({})), v.moustache);
+    expect([X[12], X[13], X[14], X[15]]).toEqual([0.175, 1.36, 0.052, 0.07].map((x) => expect.closeTo(x, 3)));
+    expect([X[36], X[37], X[40]]).toEqual([0, expect.closeTo(1.12, 2), 0]);
+  });
 });

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * Plus ou moins (docs/design/plus-ou-moins/README.md) : un jeu solo en plein écran, sans compte ou avec.
