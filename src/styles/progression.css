@@ -2,7 +2,7 @@
 
 /* Un défi en image : le jeu où il se fait, sur son carré de couleur. */
 .vignette-defi{--teinte:#f8e5aa;display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--teinte) var(--force-teinte),#101416);overflow:hidden}
-.vignette-defi[data-teinte=lucarne]{--teinte:#b3deca}.vignette-defi[data-teinte=course]{--teinte:#f2c4b4}.vignette-defi[data-teinte=etage]{--teinte:#d6c5ed}.vignette-defi[data-teinte=tierlist]{--teinte:#c5d7f2}.vignette-defi[data-teinte=plus]{--teinte:#b9e4dc}
+.vignette-defi[data-teinte=lucarne]{--teinte:#b3deca}.vignette-defi[data-teinte=course]{--teinte:#f2c4b4}.vignette-defi[data-teinte=etage]{--teinte:#d6c5ed}.vignette-defi[data-teinte=tierlist]{--teinte:#c5d7f2}.vignette-defi[data-teinte=plus]{--teinte:#b9e4dc}.vignette-defi[data-teinte=neuf]{--teinte:#c9cdf5}
 .vignette-defi img{width:88%;height:88%;object-fit:contain}.vignette-defi svg{width:76%}.vignette-defi .piece{font-size:1.125rem}
 .defi-fait{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--vert-fond);color:var(--vert-texte)}
 .defi-fait .ic{width:20px;height:20px;stroke-width:3}
@@ -31,8 +31,10 @@
 
 /* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
 .haut:has(.bienvenue) [data-compte]{display:none}
-/* Au téléphone, le haut porte Inviter, les Minax et le portrait ; dans le profil, les Réglages prennent la place du portrait. */
+/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; dans le profil, les Réglages prennent la place du portrait. */
 @media (max-width:68.74rem){
+  .haut .bouton-en-ligne{margin-right:var(--e1)}
+  body:not(:has(.loge:not([style*="display: none"] *))) .haut .solde-menu{margin-right:calc(-1*var(--cible) - var(--e1));padding-right:calc(var(--cible) + 10px)}
   .barre.fixe>a{font-size:.75rem}
   .haut:has(.solde-menu) .bouton-reglages{display:none}
   body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{display:grid}

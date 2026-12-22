@@ -11,10 +11,14 @@
 @import "../styles/palmares.css" layer(components);
 @import "../styles/son.css" layer(components);
 @import "../styles/partage.css" layer(components);
+@import "../styles/parties.css" layer(components);
 @import "../styles/jeux.css" layer(components);
 @import "../styles/inscription.css" layer(components);
 @import "../styles/sombre.css" layer(components);
 @import "../styles/navigation.css" layer(components);
 @import "../styles/progression.css" layer(components);
+@import "../styles/bouton-inutile.css" layer(components);
+/* Téléphone couché et téléphones courts, après les écrans qu’ils resserrent. */
+@import "../styles/petits-ecrans.css" layer(components);
 /* Le décor de saison (Noël, Nouvel An…), après le reste : il ajuste quelques couleurs. */
 @import "../styles/periodes.css" layer(components);

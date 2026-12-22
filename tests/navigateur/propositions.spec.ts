@@ -236,6 +236,9 @@ test("ordinateur : retour et Suivant au même endroit sur chaque sorte de questi
     await expect(page.locator(".questionnaire .titre-question")).toBeVisible();
     const boite = (await bouton.boundingBox())!;
     positions[q] = { haut: Math.round(boite.y), bas: Math.round(boite.y + boite.height) };
+    // La figurine animateur est posée en entier sur la page, sans case autour (le PO, 22/12 : un rectangle se voyait derrière elle).
+    const fond = await page.locator(".animateur-scene").evaluate((e) => { const s = getComputedStyle(e); return `${s.backgroundColor} ${s.backgroundImage} ${s.overflow}`; });
+    expect(fond, q).toBe("rgba(0, 0, 0, 0) none visible");
   }
   const hauts = new Set(Object.values(positions).map((p) => p.haut));
   expect(hauts.size, JSON.stringify(positions)).toBe(1);

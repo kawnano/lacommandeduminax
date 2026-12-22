@@ -30,6 +30,7 @@ import {
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 import type { QuestionEtage } from "./questions";
 
@@ -308,6 +309,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("etage", existe);
+declarerParties("etage", MAX_JOUEURS_ETAGE, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.question ? `Étage ${s.question.etage}` : undefined,
+  accepte: true,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);

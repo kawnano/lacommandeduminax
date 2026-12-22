@@ -12,22 +12,28 @@
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage" | "noel" | "lucarne";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage" | "noel" | "lucarne" | "neuf-vies";
 
 type Mesure = {
   accord: number[];
   /** 4 notes (une par temps) ou 8 (une par croche) ; 0 = silence. */
   basse: number[];
+  /** Une mélodie écrite, une note par croche ; 0 = la note d'avant continue. */
+  chant?: number[];
+  /** Des notes de célesta écrites, une par croche ; 0 = silence. */
+  perles?: number[];
 };
 type Partition = {
   tempo: number;
   /** Part du croche-pointé (0 droit, 0,33 ternaire). */
   swing: number;
   mesures: Mesure[];
-  /** piano : piano électrique ; marimba : bois ; puce : petit carré façon console ; vibra : vibraphone ; cuivre : accords de cuivres brefs. */
-  clavier: "piano" | "marimba" | "puce" | "vibra" | "cuivre";
+  /** piano : piano électrique ; marimba : bois ; puce : petit carré façon console ; vibra : vibraphone ; cuivre : accords de cuivres brefs ; feutrine : accords mats, tout courts. */
+  clavier: "piano" | "marimba" | "puce" | "vibra" | "cuivre" | "feutrine";
   /** Le clavier rejoue l'accord sur ces croches (hors la première), avec cette chance. */
   relances: [number, number][];
+  /** Le clavier ne joue que ses relances : rien sur le premier temps. */
+  contretemps?: boolean;
   /** Le clavier égrène l'accord, une note par croche (au lieu de le plaquer). */
   arpege?: boolean;
   /** Petite mélodie au-dessus, avec cette chance par croche. */
@@ -55,6 +61,8 @@ type Partition = {
   claps?: number[];
   /** Le grand tambour des supporters, sur ces croches, une mesure sur deux. */
   tambour?: number[];
+  /** Des claquements de doigts, sur ces croches. */
+  doigts?: number[];
 };
 
 // Hauteurs en notes MIDI (60 = do central).
@@ -318,6 +326,42 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     feutre: 3600,
     vinyle: 0.1,
   },
+  // Les neuf vies : « À pas de chat », ré mineur sur la pointe des pattes. Contrebasse pincée, claquements de doigts ;
+  // la clarinette chante huit mesures, le célesta lui répond pendant les huit suivantes. Entendue par le PO dans la maquette (22/12).
+  "neuf-vies": {
+    tempo: 104,
+    swing: 0.2,
+    mesures: [
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], chant: [74, 0, 77, 76, 0, 73, 74, 0] }, // Rém
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 40, 41], chant: [69, 0, 0, 0, 0, 0, 0, 0] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], chant: [74, 0, 77, 76, 0, 79, 77, 0] },
+      { accord: [64, 67], basse: [45, 0, 0, 40, 0, 0, 37, 0], chant: [81, 0, 0, 0, 80, 0, 81, 0] }, // La7
+      { accord: [67, 70], basse: [43, 0, 0, 38, 0, 0, 46, 0], chant: [82, 0, 81, 79, 0, 77, 76, 0] }, // Solm
+      { accord: [64, 67], basse: [45, 0, 0, 40, 0, 0, 37, 0], chant: [79, 0, 77, 76, 0, 74, 73, 0] }, // La7
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], chant: [74, 0, 0, 69, 0, 0, 74, 0] }, // Rém
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 40, 41] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], perles: [0, 0, 86, 0, 0, 89, 0, 0] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 40, 41], perles: [0, 0, 0, 0, 93, 0, 0, 0] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], perles: [0, 0, 86, 0, 0, 89, 0, 0] },
+      { accord: [64, 67], basse: [45, 0, 0, 40, 0, 0, 37, 0], perles: [0, 0, 0, 0, 91, 0, 88, 0] },
+      { accord: [67, 70], basse: [43, 0, 0, 38, 0, 0, 46, 0], perles: [0, 0, 91, 0, 0, 94, 0, 0] },
+      { accord: [64, 67], basse: [45, 0, 0, 40, 0, 0, 37, 0], perles: [0, 0, 0, 0, 91, 0, 88, 0] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 41, 0], perles: [0, 0, 86, 0, 0, 81, 0, 0] },
+      { accord: [65, 69], basse: [38, 0, 0, 45, 0, 0, 40, 41] },
+    ],
+    clavier: "feutrine",
+    relances: [[3, 1], [6, 1]],
+    contretemps: true,
+    melodie: 0,
+    basse: "pizz",
+    grosseCaisse: [],
+    caisseClaire: [],
+    charleston: "aucun",
+    doigts: [2, 6],
+    cloche: false,
+    feutre: 5000,
+    vinyle: 0,
+  },
 };
 
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -575,6 +619,31 @@ function tambour(l: Lecture, t: number, force: number) {
   frotte(l, t, 0.05 * force, 0.09, "lowpass", 500);
 }
 
+/** Clarinette : la fondamentale et ses harmoniques impaires, soufflées, tenues puis lâchées. */
+function clarinette(l: Lecture, midi: number, t: number, tenue: number) {
+  const c = l.mix.context as AudioContext;
+  for (const [h, volume] of [[1, 0.075], [3, 0.022], [5, 0.008]]) {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = hz(midi) * h;
+    l.ondulation.connect(o.detune);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + 0.03);
+    g.gain.setValueAtTime(volume, t + tenue * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tenue + 0.08);
+    o.connect(g).connect(l.mix);
+    o.start(t);
+    o.stop(t + tenue + 0.13);
+    o.addEventListener("ended", () => l.ondulation.disconnect(o.detune));
+  }
+}
+
+/** Un claquement de doigts : un éclat sec et un petit choc de bois. */
+function doigts(l: Lecture, t: number) {
+  frotte(l, t, 0.13, 0.05, "bandpass", 2300);
+  partiel(l, 1500, t, 0.02, 0.03, "triangle", false);
+}
+
 /** Des mains qui claquent ensemble : trois éclats rapprochés, puis la queue. */
 function claps(l: Lecture, t: number) {
   for (let k = 0; k < 3; k++) frotte(l, t + k * 0.011, 0.07, 0.02, "bandpass", 1250);
@@ -596,6 +665,7 @@ function touche(l: Lecture, midi: number, t: number, force: number, tenue: numbe
   else if (c === "piano") piano(l, midi, t, force, tenue);
   else if (c === "vibra") vibra(l, midi, t, force, tenue);
   else if (c === "puce") puce(l, midi, t, force, Math.min(tenue, 0.18));
+  else if (c === "feutrine") partiel(l, hz(midi), t, 0.055 * force, 0.16, "triangle", false);
   else marimba(l, midi + 12, t, force);
 }
 
@@ -612,7 +682,7 @@ function jouerCroche(l: Lecture, t: number) {
   } else {
     // L'accord en début de mesure, égrené comme une main, parfois relancé plus doucement.
     const relance = p.relances.find(([k]) => k === croche);
-    if (croche === 0 || (relance && Math.random() < relance[1])) {
+    if ((croche === 0 && !p.contretemps) || (relance && Math.random() < relance[1])) {
       const force = croche === 0 ? hasard(0.85, 1) : hasard(0.45, 0.65);
       const tenue = croche === 0 ? noire * 3.6 : noire * 1.6;
       m.accord.forEach((n, i) => {
@@ -629,6 +699,16 @@ function jouerCroche(l: Lecture, t: number) {
     else touche(l, n, t, hasard(0.35, 0.6), noire * 1.5);
   }
 
+  // La mélodie écrite : chaque note tient jusqu'à la suivante (trois croches au plus).
+  const chantee = m.chant?.[croche];
+  if (m.chant && chantee) {
+    let n = 1;
+    while (n < 3 && croche + n < 8 && !m.chant[croche + n]) n++;
+    clarinette(l, chantee - 12, t, (n * noire * 0.9) / 2);
+  }
+  const perle = m.perles?.[croche];
+  if (perle) celesta(l, perle, t, 1);
+
   // Basse : une note par temps, ou par croche.
   const parCroche = m.basse.length === 8;
   if (parCroche || croche % 2 === 0) {
@@ -643,6 +723,7 @@ function jouerCroche(l: Lecture, t: number) {
   if (p.charleston === "croches" || (p.charleston === "temps" && croche % 2 === 0)) frotte(l, t, croche % 2 === 0 ? 0.035 : 0.022, 0.035, "highpass", 7500);
   if (p.bord?.includes(croche)) frotte(l, t, 0.05, 0.03, "bandpass", 3200);
   if (p.claps?.includes(croche)) claps(l, t);
+  if (p.doigts?.includes(croche)) doigts(l, t);
   if (p.tambour?.includes(croche) && l.mesure % 2 === 0) tambour(l, t, croche === 0 ? 1 : 0.7);
   // Noël : les grelots, plus marqués sur les temps 2 et 4.
   if (p.grelots) grelots(l, t, p.grelots * (croche === 2 || croche === 6 ? 0.026 : croche % 2 ? 0.012 : 0.016));

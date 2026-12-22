@@ -17,6 +17,7 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
   if (/^\/jeux\/lucarne(\/|$)/.test(chemin)) return "lucarne";
+  if (/^\/jeux\/neuf-vies(\/|$)/.test(chemin)) return "neuf-vies";
   // Plus ou moins : le silence, tant que le PO n'a pas écouté sa musique sur la planche.
   if (/^\/jeux\/plus-ou-moins(\/|$)/.test(chemin)) return null;
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";

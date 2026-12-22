@@ -1,60 +1,88 @@
 /**
- * Une rue de ville en vraie 3D (WebGL 2), à poser derrière un jeu dessiné en 2D : le ciel, le sol au-delà des trottoirs
- * et les immeubles en jouet de ./immeubles.ts, avec la lumière des figurines, de jour comme de nuit.
+ * Une rue de ville en vraie 3D (WebGL 2) : le ciel, la chaussée et ses trottoirs, les immeubles en jouet de ./immeubles.ts
+ * et les objets de ./objets.ts (obstacles, billets, lampadaires, arbres), avec la lumière des figurines, de jour comme de nuit.
  * La caméra est celle d'un jeu en perspective simple : un point (x, y, z) du monde, z compté depuis le joueur, tombe à
- * l'écran en X = W / 2 + x F / D, Y = HZ + (camH - y) F / D, avec D = z + camD. Le jeu dessine par-dessus, en 2D,
- * tout ce qui est plus près que la ligne des façades (route, trottoirs, obstacles, personnages).
+ * l'écran en X = W / 2 + x F / D, Y = HZ + (camH - y) F / D, avec D = z + camD. Les figurines articulées
+ * (../figurines-articulees.ts) se dessinent ensuite dans la même toile, avec la même caméra.
+ * Tout ce qui est au loin se fond dans la brume avant d'apparaître : la rue se prolonge sans qu'on la voie se construire.
  */
-import { ENSEIGNES, hasard, immeuble } from "./immeubles";
+import { logiciel } from "../carte-graphique";
+import { hasard, immeuble } from "./immeubles";
+import { dessinerLettres, zone, zoneMot } from "./lettres";
 import { Maillage, PAR_SOMMET, type Couleur } from "./maillage";
+import { LONGUEUR_ROUTE, modeles, type Modeles } from "./objets";
+import type { Commande, Livraison } from "./atelier";
 
 export type Camera = { W: number; H: number; dpr: number; F: number; HZ: number; camH: number; camD: number };
 export type Ambiance = { nuit: boolean; fond: Couleur; ciel: Couleur; sol: Couleur; decalage?: readonly [number, number] };
 /** Un immeuble posé : son côté (-1 à gauche, 1 à droite), son début le long de la rue (z du monde), sa variante. */
 export type Pose = { cote: number; z0: number; v: number };
+export type Modele = { vao: WebGLVertexArrayObject; nb: number };
+/** Un objet posé : où (z compté depuis le joueur), tourné de `a` autour de la verticale, agrandi de `e`. */
+export type Objet3D = { m: Modele; x: number; y: number; z: number; a?: number; e?: number };
+/** Une ombre douce au sol, sous un objet ou une figurine. */
+export type Ombre = { x: number; z: number; r: number; a: number; y?: number };
+export type Scene = { immeubles: readonly Pose[]; objets: readonly Objet3D[]; ombres: readonly Ombre[]; lampes: readonly (readonly [number, number, number])[] };
+type ModelesPrets = { [K in keyof Modeles]: Modeles[K] extends Maillage[] ? Modele[] : Modele };
 export type Rue3D = {
-  /** La largeur de chaque variante déjà prête (la liste s'allonge pendant les premières secondes). */
+  gl: WebGL2RenderingContext;
+  /** La largeur de chaque variante d'immeuble déjà prête (la liste s'allonge pendant les premières secondes). */
   largeurs: readonly number[];
-  dessiner: (cam: Camera, dist: number, poses: readonly Pose[], a: Ambiance) => void;
+  modeles: ModelesPrets;
+  dessiner: (cam: Camera, dist: number, scene: Scene, a: Ambiance) => void;
   perdue: () => boolean;
+  /** Arrête l'atelier en arrière-plan (la page se ferme). */
+  liberer: () => void;
+  /** Rend la carte graphique (on repasse en 2D). */
   detruire: () => void;
 };
 
+/** Distance où la brume couvre tout : ce qui naît plus loin apparaît doucement. */
+export const BRUME = { debut: 20, fin: 62 };
+const NB_LAMPES = 8;
+
 const SOMMET = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 x;layout(location=4)in vec2 t;
-uniform float cote,zc,facade,dist,F,HZ,W,H,camH,camD;uniform vec2 dec;
-out vec3 N,C,X,V;out vec2 T;out float Z;
+uniform vec3 o;uniform vec2 r;uniform float e,F,HZ,W,H,camH,camD;uniform vec2 dec;
+out vec3 N,C,X,V,P;out vec2 T;
 void main(){
- vec3 w=vec3(cote*(facade+p.z),p.y,zc-cote*p.x-dist);
- N=vec3(cote*n.z,n.y,-cote*n.x);C=c;X=x;T=t;Z=w.z;
+ vec3 l=p*e;
+ vec3 w=o+vec3(r.x*l.x+r.y*l.z,l.y,-r.y*l.x+r.x*l.z);
+ N=vec3(r.x*n.x+r.y*n.z,n.y,-r.y*n.x+r.x*n.z);C=c;X=x;T=t;P=w;
  V=normalize(vec3(0.,camH,-camD)-w);
  float D=w.z+camD;const float a=.3,b=400.;
  gl_Position=vec4((w.x*F+dec.x*D)/(W*.5),((H*.5-HZ-dec.y)*D+(w.y-camH)*F)/(H*.5),D*(b+a)/(b-a)-2.*b*a/(b-a),D);
 }`;
 const PIXEL = `#version 300 es
 precision highp float;
-in vec3 N,C,X,V;in vec2 T;in float Z;
-uniform sampler2D ens;uniform float nuit;uniform vec3 fond,mul;
+in vec3 N,C,X,V,P;in vec2 T;
+uniform sampler2D ens;uniform float nuit;uniform vec3 fond,mul;uniform vec4 lampes[${NB_LAMPES}];
 out vec4 o;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 void main(){
  vec3 n=normalize(N),v=normalize(V);
  vec3 b=lin(C*mul);
  float lettres=0.;
- if(X.z>.5){vec4 e=texture(ens,T);b=mix(b,lin(e.rgb),e.a);lettres=e.a;}
+ if(X.z>.5){vec4 e=texture(ens,T);vec3 k=X.z<1.5?e.rgb:X.z<2.5?vec3(.11,.15,.2):X.z<3.5?vec3(1.):X.z<4.5?vec3(.78,.16,.1):vec3(.95,.76,.19);b=mix(b,lin(k),e.a);lettres=X.z<1.5?e.a:0.;}
  float g=X.x;
  vec3 L=normalize(vec3(.28,.82,-.5));
  float d=max(dot(n,L),0.),hemi=.5+.5*n.y;
  vec3 amb=mix(vec3(.46,.43,.4),vec3(.66,.72,.8),hemi);
  vec3 sol=vec3(1.,.95,.86);
- if(nuit>.5){amb=mix(vec3(.03,.035,.06),vec3(.07,.09,.16),hemi);sol=vec3(.1,.13,.22);}
+ if(nuit>.5){amb=mix(vec3(.035,.04,.07),vec3(.08,.1,.18),hemi);sol=vec3(.1,.13,.22);}
  vec3 col=b*(amb+sol*d*.8);
  vec3 h=normalize(L+v);
  col+=sol*pow(max(dot(n,h),0.),20.+70.*g)*g*.45;
  col+=amb*pow(1.-max(dot(n,v),0.),3.)*.18*g;
- if(nuit>.5)col=mix(col,lin(vec3(1.,.8,.48))*1.4,max(X.y,lettres*.85));
+ if(nuit>.5){
+  // la lumière chaude des lampadaires sur la chaussée, les trottoirs et les obstacles
+  vec3 chaud=lin(vec3(1.,.8,.5));float s=0.;
+  for(int i=0;i<${NB_LAMPES};i++){vec3 q=lampes[i].xyz-P;float dd=dot(q,q);s+=lampes[i].w*max(dot(n,normalize(q)),0.)*2.6/(1.+dd*.55);}
+  col+=b*chaud*s;
+  col=mix(col,chaud*1.4,max(X.y,lettres*.85));
+ }
  col=col/(1.+col*.12);
- float f=clamp((Z-22.)/46.,0.,1.);
+ float f=clamp((P.z-${BRUME.debut.toFixed(1)})/${(BRUME.fin - BRUME.debut).toFixed(1)},0.,1.);
  col=mix(col,lin(fond),f);
  o=vec4(pow(col,vec3(1./2.2)),1.);
 }`;
@@ -63,6 +91,15 @@ void main(){vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*4.-1.;gl_Pos
 const CIEL_P = `#version 300 es
 precision highp float;uniform vec3 ciel,fond;uniform float hz,hp;out vec4 o;
 void main(){float y=hp-gl_FragCoord.y;float t=clamp(y/max(hz,1.),0.,1.);o=vec4(mix(ciel,fond,t*t*(3.-2.*t)),1.);}`;
+// Les ombres : un disque doux posé sur le sol, plus sombre au centre.
+const OMBRE_S = `#version 300 es
+uniform vec4 om;uniform float F,HZ,W,H,camH,camD;uniform vec2 dec;out vec2 q;
+void main(){q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+ vec3 w=vec3(om.x+q.x*om.z,om.w,om.y+q.y*om.z*.8);float D=w.z+camD;const float a=.3,b=400.;
+ gl_Position=vec4((w.x*F+dec.x*D)/(W*.5),((H*.5-HZ-dec.y)*D+(w.y-camH)*F)/(H*.5),D*(b+a)/(b-a)-2.*b*a/(b-a)-.002*D,D);}`;
+const OMBRE_P = `#version 300 es
+precision highp float;in vec2 q;uniform float force;out vec4 o;
+void main(){float r=length(q);o=vec4(.04,.07,.1,1)*force*smoothstep(1.,.15,r);}`;
 
 function programme(gl: WebGL2RenderingContext, s: string, p: string) {
   const prog = gl.createProgram();
@@ -79,110 +116,131 @@ function programme(gl: WebGL2RenderingContext, s: string, p: string) {
   return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
 }
 
-/** La texture des enseignes : un nom par ligne, centré, assez large pour un bandeau très allongé. */
-const LIGNE = 56,
-  RAPPORT = 1024 / LIGNE;
-function enseignes(): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 1024;
-  const x = c.getContext("2d")!;
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  x.fillStyle = "#f7f1e3";
-  ENSEIGNES.forEach((e, i) => {
-    let fs = LIGNE * 0.62;
-    x.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
-    const w = x.measureText(e).width;
-    if (w > 400) fs *= 400 / w;
-    x.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
-    x.fillText(e, 512, i * LIGNE + LIGNE / 2 + fs * 0.06);
-  });
-  return c;
-}
-
-/** Le rendu passe par le processeur (pas de carte graphique) : la 3D serait trop lente, on garde la rue en 2D. */
-function logiciel(gl: WebGL2RenderingContext) {
-  const ext = gl.getExtension("WEBGL_debug_renderer_info");
-  const nom = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  return /swiftshader|llvmpipe|software|softpipe/i.test(nom);
-}
-
 /**
- * `forcer` : dessiner même sans carte graphique (captures, tests de la 3D). Les variantes se construisent quelques-unes
- * par image, pour ne jamais bloquer la page : les premières sont prêtes tout de suite.
+ * `forcer` : dessiner même sans carte graphique (captures, tests de la 3D). Les variantes d'immeubles se construisent
+ * en arrière-plan (./atelier.ts) ; les premières sont prêtes tout de suite. `voie` : écart entre deux couloirs,
+ * `route` : demi-largeur de la chaussée, `facade` : distance des façades à l'axe de la rue.
  */
-export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; graine?: number; variantes?: number; forcer?: boolean }): Rue3D | null {
+export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: number; route: number; graine?: number; variantes?: number; forcer?: boolean }): Rue3D | null {
   const gl = toile.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl || (!o.forcer && logiciel(gl))) return null;
   const prog = programme(gl, SOMMET, PIXEL),
-    ciel = programme(gl, CIEL_S, CIEL_P);
-  if (!prog || !ciel) return null;
-  const U = (nom: string) => gl.getUniformLocation(prog, nom);
-  const u = Object.fromEntries(["cote", "zc", "facade", "dist", "F", "HZ", "W", "H", "camH", "camD", "dec", "ens", "nuit", "fond", "mul"].map((k) => [k, U(k)])) as Record<string, WebGLUniformLocation | null>;
-  const uc = Object.fromEntries(["ciel", "fond", "hz", "hp"].map((k) => [k, gl.getUniformLocation(ciel, k)])) as Record<string, WebGLUniformLocation | null>;
+    ciel = programme(gl, CIEL_S, CIEL_P),
+    ombre = programme(gl, OMBRE_S, OMBRE_P);
+  if (!prog || !ciel || !ombre) return null;
+  const uniformes = (p: WebGLProgram, noms: string[]) => Object.fromEntries(noms.map((k) => [k, gl.getUniformLocation(p, k)])) as Record<string, WebGLUniformLocation | null>;
+  const CAM = ["F", "HZ", "W", "H", "camH", "camD", "dec"];
+  const u = uniformes(prog, [...CAM, "o", "r", "e", "ens", "nuit", "fond", "mul", "lampes"]);
+  const uc = uniformes(ciel, ["ciel", "fond", "hz", "hp"]);
+  const uo = uniformes(ombre, [...CAM, "om", "force"]);
 
-  function envoyer(m: Maillage) {
+  function envoyer(s: ArrayLike<number>, i: ArrayLike<number>): Modele {
     const vao = gl!.createVertexArray();
     gl!.bindVertexArray(vao);
     gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
-    gl!.bufferData(gl!.ARRAY_BUFFER, new Float32Array(m.s), gl!.STATIC_DRAW);
+    gl!.bufferData(gl!.ARRAY_BUFFER, s instanceof Float32Array ? s : new Float32Array(s), gl!.STATIC_DRAW);
     const pas = PAR_SOMMET * 4;
-    for (const [i, nb, debut] of [
+    for (const [k, nb, debut] of [
       [0, 3, 0],
       [1, 3, 3],
       [2, 3, 6],
       [3, 3, 9],
       [4, 2, 12],
     ] as const) {
-      gl!.enableVertexAttribArray(i);
-      gl!.vertexAttribPointer(i, nb, gl!.FLOAT, false, pas, debut * 4);
+      gl!.enableVertexAttribArray(k);
+      gl!.vertexAttribPointer(k, nb, gl!.FLOAT, false, pas, debut * 4);
     }
     gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, gl!.createBuffer());
-    gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl!.STATIC_DRAW);
+    gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, i instanceof Uint32Array ? i : new Uint32Array(i), gl!.STATIC_DRAW);
     gl!.bindVertexArray(null);
-    return { vao, nb: m.i.length };
+    return { vao, nb: i.length };
+  }
+  const poser = (m: Maillage) => envoyer(m.s, m.i);
+
+  // Les immeubles : chaque variante en deux versions, arrondie de près, simple au loin (dans la brume, on ne voit pas le passage).
+  const total = o.variantes ?? 28;
+  const h = hasard(o.graine ?? 11);
+  const graines = Array.from({ length: total }, () => Math.floor(h() * 4294967296));
+  const variantes: { pres: Modele; loin: Modele }[] = [];
+  const largeurs: number[] = [];
+  const PREMIERES = 6;
+  function construire(n: number) {
+    const pres = immeuble(hasard(graines[n]), zone),
+      loin = immeuble(hasard(graines[n]), zone, true);
+    variantes.push({ pres: poser(pres.maillage), loin: poser(loin.maillage) });
+    largeurs.push(pres.largeur);
+  }
+  for (let n = 0; n < PREMIERES; n++) construire(n);
+  const attente: Livraison[] = [];
+  let atelier: Worker | null = null;
+  try {
+    atelier = new Worker(new URL("./atelier.ts", import.meta.url));
+    atelier.onmessage = (e: MessageEvent<Livraison>) => attente.push(e.data);
+    atelier.onerror = () => {
+      atelier?.terminate();
+      atelier = null;
+    };
+    atelier.postMessage({ graine: o.graine ?? 11, depart: PREMIERES, total } satisfies Commande);
+  } catch {
+    atelier = null;
+  }
+  /** Une variante de plus par image au plus : la carte graphique la reçoit sans à-coup. */
+  function recevoir() {
+    const l = attente.shift();
+    if (l) {
+      if (l.n === variantes.length) {
+        variantes.push({ pres: envoyer(l.pres[0], l.pres[1]), loin: envoyer(l.loin[0], l.loin[1]) });
+        largeurs.push(l.largeur);
+      }
+      return;
+    }
+    // sans atelier, une variante de temps en temps, dans la page
+    if (!atelier && variantes.length < total && Math.random() < 0.15) construire(variantes.length);
   }
 
-  // Chaque variante en deux versions : arrondie pour les immeubles proches, simple pour ceux du fond.
-  const h = hasard(o.graine ?? 11);
-  const variantes: { pres: { vao: WebGLVertexArrayObject; nb: number }; loin: { vao: WebGLVertexArrayObject; nb: number } }[] = [];
-  const largeurs: number[] = [];
-  const zone = (i: number, rapport: number) => {
-    const du = Math.min(1, rapport / RAPPORT) / 2;
-    return [0.5 - du, (i * LIGNE) / 1024, 0.5 + du, ((i + 1) * LIGNE) / 1024] as const;
-  };
-  const total = o.variantes ?? 28;
-  function construire(budget: number, auMoins = 0) {
-    const t0 = performance.now();
-    while (variantes.length < total && (variantes.length < auMoins || performance.now() - t0 < budget)) {
-      const graine = Math.floor(h() * 4294967296);
-      const pres = immeuble(hasard(graine), zone),
-        loin = immeuble(hasard(graine), zone, true);
-      variantes.push({ pres: envoyer(pres.maillage), loin: envoyer(loin.maillage) });
-      largeurs.push(pres.largeur);
-    }
-  }
-  construire(0, 10); // assez de variété pour la première rue
+  // Les objets, la route, et le sol au-delà des façades
+  const M = modeles(hasard((o.graine ?? 11) + 1), zoneMot, { voie: o.voie, route: o.route, facade: o.facade });
+  const pretes = Object.fromEntries(Object.entries(M).map(([k, v]) => [k, Array.isArray(v) ? v.map(poser) : poser(v)])) as ModelesPrets;
   const solM = new Maillage();
-  solM.boite([0, -0.05, 15], [300, 0.05, 15], [1, 1, 1], 0);
-  const sol = envoyer(solM);
+  solM.boite([0, 0.07, LONGUEUR_ROUTE / 2], [30, 0.05, LONGUEUR_ROUTE / 2 + 0.01], [1, 1, 1], 0, { g: 0.1 });
+  const sol = poser(solM);
 
   const tex = gl.createTexture();
-  const chargerEnseignes = () => {
+  const chargerLettres = () => {
     if (gl.isContextLost()) return;
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, enseignes());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dessinerLettres());
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
-  chargerEnseignes();
-  void document.fonts?.load("400 16px Bungee").then(chargerEnseignes, () => {});
+  chargerLettres();
+  void document.fonts?.load("400 16px Bungee").then(chargerLettres, () => {});
 
-  function dessiner(cam: Camera, dist: number, poses: readonly Pose[], a: Ambiance) {
+  const lampes = new Float32Array(NB_LAMPES * 4);
+  function camera(uu: Record<string, WebGLUniformLocation | null>, cam: Camera, a: Ambiance) {
+    gl!.uniform1f(uu.F, cam.F);
+    gl!.uniform1f(uu.HZ, cam.HZ);
+    gl!.uniform1f(uu.W, cam.W);
+    gl!.uniform1f(uu.H, cam.H);
+    gl!.uniform1f(uu.camH, cam.camH);
+    gl!.uniform1f(uu.camD, cam.camD);
+    gl!.uniform2f(uu.dec, a.decalage?.[0] ?? 0, a.decalage?.[1] ?? 0);
+  }
+  function placer(x: number, y: number, z: number, a: number, e: number) {
+    gl!.uniform3f(u.o, x, y, z);
+    gl!.uniform2f(u.r, Math.cos(a), Math.sin(a));
+    gl!.uniform1f(u.e, e);
+  }
+  function tracer(m: Modele) {
+    gl!.bindVertexArray(m.vao);
+    gl!.drawElements(gl!.TRIANGLES, m.nb, gl!.UNSIGNED_INT, 0);
+  }
+
+  function dessiner(cam: Camera, dist: number, sc: Scene, a: Ambiance) {
     const g = gl!;
+    recevoir();
     const l = Math.round(cam.W * cam.dpr),
       hh = Math.round(cam.H * cam.dpr);
     if (toile.width !== l || toile.height !== hh) {
@@ -192,6 +250,7 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; graine
     g.viewport(0, 0, l, hh);
     // le ciel, du haut de l'écran jusqu'à l'horizon
     g.disable(g.DEPTH_TEST);
+    g.disable(g.BLEND);
     g.useProgram(ciel);
     g.uniform3fv(uc.ciel, a.ciel);
     g.uniform3fv(uc.fond, a.fond);
@@ -200,46 +259,69 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; graine
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.clear(g.DEPTH_BUFFER_BIT);
     g.enable(g.DEPTH_TEST);
+    g.depthMask(true);
     g.useProgram(prog);
+    camera(u, cam, a);
     g.activeTexture(g.TEXTURE0);
     g.bindTexture(g.TEXTURE_2D, tex);
     g.uniform1i(u.ens, 0);
-    g.uniform1f(u.facade, o.facade);
-    g.uniform1f(u.dist, dist);
-    g.uniform1f(u.F, cam.F);
-    g.uniform1f(u.HZ, cam.HZ);
-    g.uniform1f(u.W, cam.W);
-    g.uniform1f(u.H, cam.H);
-    g.uniform1f(u.camH, cam.camH);
-    g.uniform1f(u.camD, cam.camD);
-    g.uniform2f(u.dec, a.decalage?.[0] ?? 0, a.decalage?.[1] ?? 0);
     g.uniform1f(u.nuit, a.nuit ? 1 : 0);
     g.uniform3fv(u.fond, a.fond);
-    // le sol, de chaque côté, au-delà des façades : blanc, teinté par `mul`
-    for (const cote of [-1, 1]) {
-      g.uniform1f(u.cote, cote);
-      g.uniform1f(u.zc, dist);
-      g.uniform3fv(u.mul, a.sol);
-      g.bindVertexArray(sol.vao);
-      g.drawElements(g.TRIANGLES, sol.nb, g.UNSIGNED_INT, 0);
-    }
+    lampes.fill(0);
+    sc.lampes.slice(0, NB_LAMPES).forEach((p, i) => lampes.set([p[0], p[1], p[2], 1], i * 4));
+    g.uniform4fv(u.lampes, lampes);
+    // la rue, par morceaux qui se répètent, et le sol au-delà des façades
+    const reste = dist % LONGUEUR_ROUTE;
     g.uniform3f(u.mul, 1, 1, 1);
-    for (const p of poses) {
-      const v = variantes[p.v % variantes.length];
-      const m = p.z0 - dist > 26 ? v.loin : v.pres;
-      g.uniform1f(u.cote, p.cote);
-      g.uniform1f(u.zc, p.z0 + largeurs[p.v % variantes.length] / 2);
-      g.bindVertexArray(m.vao);
-      g.drawElements(g.TRIANGLES, m.nb, g.UNSIGNED_INT, 0);
+    for (let z = -reste - LONGUEUR_ROUTE; z < BRUME.fin + 4; z += LONGUEUR_ROUTE) {
+      placer(0, 0, z, 0, 1);
+      tracer(pretes.route);
+    }
+    g.uniform3fv(u.mul, a.sol);
+    for (const cote of [-1, 1])
+      for (let z = -reste - LONGUEUR_ROUTE; z < BRUME.fin + 4; z += LONGUEUR_ROUTE) {
+        placer(cote * (o.facade + 30), 0, z, 0, 1);
+        tracer(sol);
+      }
+    g.uniform3f(u.mul, 1, 1, 1);
+    for (const p of sc.immeubles) {
+      const k = p.v % variantes.length;
+      const z = p.z0 - dist + largeurs[k] / 2;
+      placer(p.cote * o.facade, 0, z, p.cote * (Math.PI / 2), 1);
+      tracer(z - largeurs[k] / 2 > 40 ? variantes[k].loin : variantes[k].pres);
+    }
+    for (const ob of sc.objets) {
+      placer(ob.x, ob.y, ob.z, ob.a ?? 0, ob.e ?? 1);
+      tracer(ob.m);
     }
     g.bindVertexArray(null);
-    construire(4);
+    // les ombres, par-dessus le sol, sans écrire la profondeur
+    if (sc.ombres.length) {
+      g.useProgram(ombre);
+      camera(uo, cam, a);
+      g.enable(g.BLEND);
+      g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+      g.depthMask(false);
+      for (const s of sc.ombres) {
+        g.uniform4f(uo.om, s.x, s.z, s.r, (s.y ?? 0) + 0.006);
+        g.uniform1f(uo.force, s.a * (a.nuit ? 0.7 : 1));
+        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      }
+      g.depthMask(true);
+      g.disable(g.BLEND);
+    }
   }
 
   return {
+    gl,
     largeurs,
+    modeles: pretes,
     dessiner,
     perdue: () => gl.isContextLost(),
-    detruire: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    liberer: () => atelier?.terminate(),
+    detruire: () => {
+      atelier?.terminate();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    },
   };
 }

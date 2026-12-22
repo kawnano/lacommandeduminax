@@ -37,7 +37,7 @@ export const QUESTIONS_ETAGE: Readonly<Record<1 | 2 | 3, readonly QuestionEtage[
     ["De quelle couleur était le cheval blanc d'Henri IV ?", "Blanc", "Gris", "Noir", "Alezan"],
     ["Dans quel pays se trouvent les pyramides de Gizeh ?", "L'Égypte", "Le Mexique", "Le Soudan", "La Jordanie"],
     ["Combien d'heures compte une semaine ?", "168", "144", "172", "180"],
-    ["Quel instrument a des touches noires et blanches ?", "Le piano", "L'accordéon", "Le xylophone", "La harpe"],
+    ["Quel instrument a 88 touches ?", "Le piano", "L'accordéon", "Le xylophone", "La harpe"],
     ["Quelle planète est surnommée la planète rouge ?", "Mars", "Vénus", "Jupiter", "Mercure"],
     ["Dans quelle ville se trouve Big Ben ?", "Londres", "Dublin", "Édimbourg", "Oxford"],
     ["Combien de pattes a un insecte ?", "6", "8", "4", "10"],

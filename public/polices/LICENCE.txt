@@ -9,6 +9,10 @@ Copyright 2011 Eduardo Tunni (https://github.com/googlefonts/limelight)
 
 big-shoulders-800.woff2 (chiffres de Dernier étage)
 Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+berkshire-swash.woff2 (titres des Neuf vies)
+Copyright (c) 2012 Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved Font Name "Berkshire Swash"
+Fichier latin repris du paquet npm @fontsource/berkshire-swash (5.3.1).
+
 Fichiers latins repris des paquets npm @fontsource/limelight et @fontsource/big-shoulders-display (5.3.1).
 
 Ces polices sont sous licence SIL Open Font License, Version 1.1.

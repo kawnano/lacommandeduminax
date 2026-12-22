@@ -231,3 +231,11 @@
   .nn-d-temps>*{opacity:0}
   .nn *,.nn *::before,.nn *::after{animation:none!important;transition:none!important}
 }
+
+/* Téléphone couché, des amis en ligne : leurs têtes et « Défier » sur une ligne, pour que tout tienne. La fiche reste sous le « ? ». */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .nn-accueil:has(.nn-defier) .j-voir-fiche{display:none}
+  .nn-defier{display:grid;grid-template-columns:minmax(0,auto) minmax(9rem,1fr);align-items:center;gap:var(--e3)}
+  .nn-defier .nn-en-ligne-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .nn-defier .nn-membres{flex-wrap:nowrap;max-width:9.5rem;overflow-x:auto;scrollbar-width:none}
+}

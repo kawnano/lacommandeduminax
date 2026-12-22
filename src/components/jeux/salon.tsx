@@ -165,6 +165,44 @@ export function LigneReglages({ onOuvrir, children }: { onOuvrir: () => void; ch
   );
 }
 
+/**
+ * « Sur l'accueil : Visible / Cachée », le même réglage dans tous les jeux (docs/design/parties-en-cours/README.md) : la partie s'affiche
+ * dans le carrousel des membres, ou on n'entre qu'avec le code. Seul l'hôte le voit. `className` : la ligne de réglage du jeu.
+ */
+export function SurAccueil({ code, hote, className }: { code: string; hote: boolean; className: string }) {
+  const [visible, setVisible] = useState(true);
+  const adresse = `/api/salons/${code}/accueil`;
+  useEffect(() => {
+    if (!hote) return;
+    let vivant = true;
+    void fetch(adresse, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((r: { visible: boolean | null }) => vivant && r.visible !== null && setVisible(r.visible))
+      .catch(() => {});
+    return () => {
+      vivant = false;
+    };
+  }, [adresse, hote]);
+  if (!hote) return null;
+  const choisir = async (v: boolean) => {
+    setVisible(v);
+    const garde = await fetch(adresse, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ visible: v }) }).then((r) => r.ok, () => false);
+    if (!garde) setVisible(!v);
+  };
+  return (
+    <div className={className}>
+      <span>Sur l&apos;accueil</span>
+      <div className="bl-segments" role="radiogroup" aria-label="Sur l'accueil">
+        {[true, false].map((v) => (
+          <button key={String(v)} type="button" role="radio" aria-checked={visible === v} onClick={() => v !== visible && void choisir(v)}>
+            {v ? "Visible" : "Cachée"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Le bas du salon : « Lancer la partie » pour l'hôte, l'attente pour les autres. */
 export function LancerOuAttendre({ hote, nomHote, pret, onLancer, attente = "En attente des joueurs", libelle = "Lancer la partie" }: { hote: boolean; nomHote?: string; pret: boolean; onLancer: () => Promise<unknown>; attente?: string; libelle?: string }) {
   const [lance, setLance] = useState(false);

@@ -64,6 +64,8 @@ export function FormulaireConnexion() {
         <form onSubmit={avecMotDePasse} className="pile">
           <Champ id="identifiant" name="identifiant" etiquette="Pseudo" autoComplete="username" autoCapitalize="none" required />
           <Champ id="motDePasse" name="motDePasse" ref={champMdp} etiquette="Mot de passe" type="password" autoComplete="current-password" required />
+          {/* Sous le champ : plus bas, le message sortait de l'écran au téléphone. */}
+          <MessageErreur texte={erreur} />
           <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
             Se connecter
           </button>
@@ -71,7 +73,7 @@ export function FormulaireConnexion() {
         </form>
       )}
 
-      <MessageErreur texte={erreur} />
+      {!avecMdp && <MessageErreur texte={erreur} />}
 
       <div className="bas">
         <LienEntree vers="/inscription" className="bouton second large">
