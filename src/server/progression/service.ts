@@ -1,12 +1,13 @@
 import "server-only";
 import { and, asc, eq, gte, inArray, isNull, like, or } from "drizzle-orm";
-import { objet, type Rayon } from "@/lib/bazar";
+import { compagnonOffert, garderobe, objet, type Rayon } from "@/lib/bazar";
 import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, MINAX_BIENVENUE, niveauDe, progressionDe, type CommandeDTO, type GainDTO, type Journee } from "@/lib/progression";
 import type { Id } from "@/lib/types";
-import { classementTierlist, gain, partie, partieJoueur, progression } from "../../../db/schema";
+import { classementTierlist, compte, gain, partie, partieJoueur, progression } from "../../../db/schema";
 import { jourParis } from "@/lib/jour";
 import { ErreurAcces } from "../acces";
 import { db } from "../db";
+import { avecFigurine, colonnesFigurine } from "../figurine";
 
 /**
  * La progression d'un compte : défis du jour, XP, niveaux, Minax. Tout part de ce que le serveur a déjà noté
@@ -17,8 +18,13 @@ type Transaction = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0
 /** `vu` : rien à annoncer (la bienvenue, un achat). */
 type Ligne = { cle: string; xp?: number; minax?: number; vu?: boolean };
 
-/** La clé d'un achat : « achat:ours ». Un objet ne s'achète qu'une fois. */
+/** La clé d'un achat : « achat:pirate ». Un objet ne s'achète qu'une fois. */
 const ACHAT = "achat:";
+
+async function figurineDe(compteId: Id): Promise<string> {
+  const [l] = await db().select(colonnesFigurine).from(compte).where(eq(compte.id, compteId));
+  return l ? avecFigurine(l).figurine : "";
+}
 
 /** Ce qu'un compte a fait dans la journée (heure de Paris). */
 async function journee(compteId: Id, jour: string, maintenant: Date): Promise<Journee> {
@@ -78,12 +84,13 @@ export async function avancer(compteId: Id, maintenant = new Date()): Promise<Co
   const deja = await db().select({ cle: gain.cle }).from(gain).where(and(eq(gain.compteId, compteId), inArray(gain.cle, dus.map((d) => d.cle))));
   if (deja.length < dus.length) await db().transaction((tx) => crediter(tx, compteId, dus));
 
-  const [[total], lignes] = await Promise.all([
+  const [[total], figurine, lignes] = await Promise.all([
     db().select().from(progression).where(eq(progression.compteId, compteId)),
+    figurineDe(compteId),
     db().select().from(gain).where(and(eq(gain.compteId, compteId), or(isNull(gain.vuLe), like(gain.cle, `${ACHAT}%`)))).orderBy(asc(gain.creeLe), asc(gain.cle)),
   ]);
-  const possedes = lignes.filter((l) => l.cle.startsWith(ACHAT)).map((l) => l.cle.slice(ACHAT.length));
-  return { le: Date.now(), defis, faits: defis.filter((d) => d.fait).length, finie, progression: progressionDe(total?.xp ?? 0, total?.minax ?? 0), possedes, tenue: { compagnon: total?.compagnon ?? null, aura: total?.aura ?? null }, gains: lignes.map(enGain).filter((g) => g !== null) };
+  const achats = lignes.filter((l) => l.cle.startsWith(ACHAT)).map((l) => l.cle.slice(ACHAT.length));
+  return { le: Date.now(), defis, faits: defis.filter((d) => d.fait).length, finie, progression: progressionDe(total?.xp ?? 0, total?.minax ?? 0), ...garderobe(achats, { compagnon: total?.compagnon ?? null, aura: total?.aura ?? null }, figurine), gains: lignes.map(enGain).filter((g) => g !== null) };
 }
 
 /** Un gain à montrer ; rien pour un achat. */
@@ -103,7 +110,9 @@ function enGain(g: typeof gain.$inferSelect): GainDTO | null {
 export async function acheter(compteId: Id, objetId: string): Promise<void> {
   const o = objet(objetId);
   if (!o) throw new ErreurAcces("INTROUVABLE", "Cet objet n'existe pas.");
-  await avancer(compteId);
+  const { possedes } = await avancer(compteId);
+  // Offert avec la figurine : rien à payer.
+  if (possedes.includes(o.id)) return;
   await db().transaction(async (tx) => {
     const [p] = await tx.select().from(progression).where(eq(progression.compteId, compteId)).for("update");
     const cle = ACHAT + o.id;
@@ -120,7 +129,7 @@ export async function porter(compteId: Id, rayon: Rayon, objetId: string | null)
   if (objetId !== null) {
     if (objet(objetId)?.rayon !== rayon) throw new ErreurAcces("INTROUVABLE", "Cet objet n'existe pas.");
     const [aMoi] = await db().select({ cle: gain.cle }).from(gain).where(and(eq(gain.compteId, compteId), eq(gain.cle, ACHAT + objetId)));
-    if (!aMoi) throw new ErreurAcces("INTERDIT", "Cet objet n'est pas à toi.");
+    if (!aMoi && objetId !== compagnonOffert(await figurineDe(compteId))) throw new ErreurAcces("INTERDIT", "Cet objet n'est pas à toi.");
   }
   await db().update(progression).set({ [rayon]: objetId, changeLe: new Date() }).where(eq(progression.compteId, compteId));
 }

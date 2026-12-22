@@ -3,8 +3,8 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import type { Apparence } from "@/lib/atelier";
 import { surnomDe } from "@/lib/bande";
-import { essayer, TENUE_VIDE, type Objet, type Rayon, type Tenue as TenuePortee } from "@/lib/bazar";
-import { FIGURINE_BASE, figurineDeLaBande, imageBande, lirePerso } from "@/lib/figurines";
+import { compagnonOffert, essayer, TENUE_VIDE, type Objet, type Rayon, type Tenue as TenuePortee } from "@/lib/bazar";
+import { FIGURINE_BASE, figurineDeLaBande, lirePerso } from "@/lib/figurines";
 import { chemin, type Cadeau, type CommandeDTO, type ExploitDTO, type ProgressionDTO } from "@/lib/progression";
 import type { StatistiquesDTO } from "@/lib/statistiques";
 import type { MoiDTO } from "@/lib/types";
@@ -12,6 +12,7 @@ import { FigurinePerso } from "@/components/atelier/FigurinePerso";
 import { Retour, type Message } from "@/components/comptes/Retour";
 import { avancement, Jauge } from "@/components/progression/Niveau";
 import { poserCommande, useCommande } from "@/components/progression/magasin";
+import { Ami } from "@/components/progression/Scene";
 import { Ballon } from "@/components/progression/Vignette";
 import { jouerEffet } from "@/components/son/effets";
 import { Champ } from "@/components/ui/Champ";
@@ -120,6 +121,8 @@ export function Loge({
     setErreur(null);
     demarrer(async () => {
       prendreFigurine(f);
+      // Le compagnon offert suit sa figurine.
+      if (tenue.compagnon === compagnonOffert(figurine)) porterTenue({ ...tenue, compagnon: compagnonOffert(f) });
       const r = await choisirFigurine(f).catch(() => null);
       if (r?.ok) setSaut((n) => n + 1);
       else setErreur({ texte: r?.message ?? "Pas de réseau. Réessaie.", ok: false });
@@ -129,7 +132,7 @@ export function Loge({
     setErreur(null);
     setEssai(null);
     demarrer(async () => {
-      porterTenue({ ...tenue, [rayon]: id });
+      porterTenue({ ...tenue, [rayon]: id ?? (rayon === "compagnon" ? compagnonOffert(figurine) : null) });
       const r = await porterObjet(rayon, id).catch(() => null);
       if (r?.ok) {
         poserCommande(r.donnees);
@@ -159,8 +162,7 @@ export function Loge({
           {montre && <GrandChiffre montre={montre} />}
           {vus.aura && <i key={vus.aura} className="aura" data-aura={vus.aura} aria-hidden="true" />}
           {perso && figurine === perso.id ? <FigurinePerso id={perso.id} apparence={perso.apparence} saut={saut} /> : <Figurine3d id={figurineDeLaBande(figurine)} saut={saut} precharger={vue === "tenue" && place === "figurine"} />}
-          {/* eslint-disable-next-line @next/next/no-img-element -- image fixe servie par notre serveur */}
-          {vus.compagnon && <img key={vus.compagnon} className="scene-ami" src={imageBande(`/bande/entiere/${vus.compagnon}.webp`)} alt="" draggable={false} />}
+          <Ami figurine={figurine} id={vus.compagnon} />
           {tampon && (
             <span className="loge-tampon" role="img" aria-label="Tamponné : tu t'es fait avoir par un contrat">
               Eu

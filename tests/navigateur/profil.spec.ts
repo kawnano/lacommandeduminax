@@ -162,7 +162,7 @@ test("une porte à la fois : tenue, niveaux, exploits, souvenirs, et retour à l
   await expect(page.getByRole("button", { name: "Exploits" })).toHaveCount(0);
   await expect(tenue.getByRole("link", { name: "Créer la mienne" })).toHaveAttribute("href", "/profil/figurine");
   await tenue.getByRole("button", { name: "Compagnon" }).click();
-  await expect(rayon(page, "Les compagnons").getByRole("link", { name: /^Mini-ours, 75 Minax/ })).toHaveAttribute("href", "/bazar?objet=ours");
+  await expect(rayon(page, "Les compagnons").getByRole("link", { name: /^Le Fantôme, 75 Minax/ })).toHaveAttribute("href", "/bazar?objet=fantome");
   if (isMobile) {
     await tenue.getByRole("button", { name: "Figurine" }).click();
     const [bas, menu] = [(await tenue.getByRole("list").boundingBox())!, (await page.locator("nav.barre.fixe").boundingBox())!];
@@ -188,7 +188,7 @@ test("une porte à la fois : tenue, niveaux, exploits, souvenirs, et retour à l
 
 test("un compagnon acheté se porte et se retire depuis le profil", async ({ page, isMobile }) => {
   await creerCompte(page, "compagnon");
-  await page.goto("/bazar?objet=ours");
+  await page.goto("/bazar?objet=fantome");
   const fiche = isMobile ? page.getByRole("dialog") : page.getByRole("region", { name: "Ma figurine" });
   await fiche.getByRole("button", { name: /^Acheter/ }).click();
   await expect(fiche).toContainText("Sur ta figurine");
@@ -196,10 +196,10 @@ test("un compagnon acheté se porte et se retire depuis le profil", async ({ pag
   await expect(page.locator(".loge .scene-ami")).toBeVisible();
   const tenue = await ouvrirPorte(page, "Ma tenue");
   await tenue.getByRole("button", { name: "Compagnon" }).click();
-  const ours = rayon(page, "Les compagnons").getByRole("button", { name: "Mini-ours" });
-  await expect(ours).toHaveAttribute("aria-pressed", "true");
-  await ours.click();
-  await expect(ours).toHaveAttribute("aria-pressed", "false");
+  const fantome = rayon(page, "Les compagnons").getByRole("button", { name: "Le Fantôme" });
+  await expect(fantome).toHaveAttribute("aria-pressed", "true");
+  await fantome.click();
+  await expect(fantome).toHaveAttribute("aria-pressed", "false");
   await page.mouse.move(0, 0);
   await page.reload();
   await expect(page.locator(".loge .scene-socle")).toBeAttached();

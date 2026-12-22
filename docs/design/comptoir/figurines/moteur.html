@@ -40,6 +40,11 @@ void tennis(inout H h,vec3 q,vec3 c,int tige,int gomme,int lacet){
  U(h,pose(ti,.165-f.z+.25*f.x*f.x,.009),gomme);
  float la=1e3;for(int i=0;i<3;i++){float k=float(i);la=min(la,length(vec2(f.z-.055-.043*k,max(ti-.004,0.)))-.0135);}U(h,smax(la,abs(f.x)-.062+.01*f.z,.012),lacet);
  U(h,smax(pose(ti,abs(f.z+.055-.55*(f.y-.12))-.022,.007),.075-abs(f.x),.01),lacet);}
+// Compagnons (compagnons/) : des chibis deux têtes de haut, tête centrée en (0, 1.02, 0). Même regard que les figurines, en plus grand et plus bas.
+float boule(vec3 p){return ell(p-vec3(0,1.02,0),vec3(.54,.48,.48));}
+void frimousse(inout H h,vec3 p,float peau,int noir,int blanc,int joue){yeux(h,p,.2,.985,.415,1.4,noir,blanc);U(h,sourire(p,peau,vec2(0,.9),.075,.015,.02),noir);vec3 q=vec3(abs(p.x),p.yz);U(h,max(pose(peau,length((q.xy-vec2(.335,.87))/vec2(1.25,1.))-.052,.004),-p.z),joue);}
+// Jambes courtes et souliers ronds.
+void bottines(inout H h,vec3 q,float x,float r,int jambe,int soulier,int gomme){U(h,cap(q,vec3(x,.12,0),vec3(x-.01,.34,0),r),jambe);float s=ell(q-vec3(x+.01,.115,.05),vec3(.125,.115,.18));U(h,smax(s,.035-q.y,.02),soulier);U(h,smax(s-.012,abs(q.y-.025)-.024,.01),gomme);}
 // Cheveux bouclés, autour d'une tête centrée en (0, 1.36, 0)
 float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));if(b>.06)return b;float d=ell(c-vec3(0,.04,-.03),vec3(.485,.46,.46));d=smax(d,max(.08-.5*smoothstep(.15,-.2,c.z)-c.y,-.0),.04);d=smax(d,.22*smoothstep(.1,.3,c.z)-c.y,.04);
  for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
