@@ -1,13 +1,13 @@
 // Ours, l'ours
-// La fourrure : de longues mèches douces, qui tiennent sur le modèle léger du site (un grain fin y devenait des facettes).
-float pelage(vec3 p){return .008*sin(p.x*25.+3.*sin(p.y*8.)+2.*sin(p.z*9.))*sin(p.z*21.+2.*sin(p.y*9.+p.x*5.));}
-H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float fu=pelage(p);
+// Une peluche : volumes lisses et coutures (le PO, 22/12 : la fourrure faisait une texture bizarre).
+float couture(vec3 p){return .009*smoothstep(.016,.0,abs(p.x))*smoothstep(.02,-.06,p.z);}
+H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float fu=couture(p);
  // combinaison d'ours : fermeture éclair, empiècement du ventre bordé, poche, coussinets, petite queue
  float co=ell(p-vec3(0,.66,0),vec3(.5,.45,.43));co=smin(co,ell(q-vec3(.22,.14,.07),vec3(.19,.15,.26)),.1);float cn=co;co=smin(co,os(q,vec3(.4,.88,0),vec3(.6,.64,.14),vec3(.5,.58,.34),.15,.14,.12),.05);co=smax(co,-p.y+.004,.03);
  U(h,(co+fu)*.8,3);U(h,ell(q-vec3(.22,.12,.33),vec3(.075,.06,.02)),5);for(int i=0;i<3;i++)U(h,length(q-vec3(.15+.07*float(i),.215,.3))-.028,5);
  vec2 vt=(p.xy-vec2(0,.6))/vec2(.3,.29);float ve=(length(vt)-1.)*.28,av=.08-p.z;U(h,pose(cn,max(ve,av),.022)*.85,4);U(h,pose(cn,max(abs(ve)-.013,av),.036)*.85,14);
  U(h,pose(cn,max(max(abs(p.x)-.022,abs(p.y-.62)-.27),av),.03)*.85,14);float dz=max(abs(p.x)-.013,max(abs(p.y-.62)-.26,abs(fract(p.y*26.)-.5)/26.-.012));U(h,pose(cn,max(dz,av),.038)*.85,15);U(h,box(p-vec3(0,.73,.492),vec3(.02,.034,.012),.008),15);
- U(h,(length(p-vec3(0,.42,-.42))-.105+fu)*.85,4);
+ U(h,length(p-vec3(0,.42,-.42))-.105,4);
  U(h,(length(q-vec3(.5,.585,.33))-.128+fu)*.8,14);
  U(h,ell(p-vec3(-.45,.56,.43),vec3(.12,.11,.11)),1);
  // pot de miel : étiquette à l'alvéole, cuillère

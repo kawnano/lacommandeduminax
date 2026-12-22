@@ -16,6 +16,15 @@ Si la tête est mal cadrée dans son rond, changer `tete` dans `bande.json` : ga
 - Un compagnon (comme celui du randonneur) va dans le fichier de la personne qu'il accompagne, avec `"avec"` dans `bande.json`.
 - C'est le PO qui valide chaque personnage.
 
+## Les tenues
+Tout motif d'une tenue est une vraie pièce, avec son numéro de matière : col, ourlet, rayure, numéro, écusson, bouton. Un motif peint dans `mat` (`if(p.y>…)return rouge`) paraît net dans l'aperçu, mais il bave sur le modèle 3D du site, qui ne garde qu'une couleur par point (le PO, 22/12 : « certaines tenues sont horribles »). Pièces prêtes, dans `moteur.html` :
+
+- `pose(tissu, bord, épaisseur)` : une pièce posée sur un volume déjà sculpté, là où `bord` est négatif. Un biais : `U(h,pose(maillot,p.y-.55,.011),4);`
+- `tennis(h, q, pied, tige, gomme, lacet)` : une basket complète, avec trois matières.
+- `dix(p)` et `seg(p,a,b,r)` : un numéro, un trait.
+
+Une fourrure est faite de longues mèches douces (`pelage` dans `gorille.glsl`), jamais d'un grain fin : il devient des facettes. Ne pas toucher aux lignes du visage : `docs/design/expressions/nus.mjs` les retire en les cherchant par leur texte.
+
 ## Le logo
 Dans l'en-tête du site, la tête qui tourne est le vrai modèle 3D, dessiné en direct par le navigateur. `node cuire.mjs pirate` transforme la tête sculptée en modèle léger (`public/bande/pirate.tete`, 50 à 105 Ko). Sans nom, il refait toute la bande. Les autres têtes n'ont pas à être recalculées.
 

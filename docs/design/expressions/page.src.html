@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Expressions des figurines</title>
-<meta name="claude:search" content="Page à essayer : toutes les figurines 3D de La Commande du Minax jouent 41 expressions en direct (rire, colère, larmes, surprise, clin d'œil…). On choisit une figurine, on touche une expression, on la fait parler, on la tourne au doigt, ou on montre les 18 figurines ensemble. Style jouet, scène colorée selon l'émotion.">
+<title>Tenues et expressions des figurines</title>
+<meta name="claude:search" content="Page à essayer : toutes les figurines 3D de La Commande du Minax jouent 41 expressions en direct (rire, colère, larmes, surprise, clin d'œil…). On choisit une figurine, on touche une expression, on la fait parler, on la tourne au doigt, on la voit de près ou en pied, ou on montre les 18 figurines ensemble. Style jouet, scène colorée selon l'émotion.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*STYLE*/
@@ -56,10 +56,10 @@ h2{font:600 1.125rem/1.2 var(--police);margin:22px 0 10px}
 <body>
 <div class="gauche">
   <div class="x-scene" id="scene">
-    <div class="x-titre"><h1 id="nom">Le Nain</h1><p id="humeur">Neutre</p></div>
+    <div class="x-titre"><h1 id="nom">Le Gorille</h1><p id="humeur">Neutre</p></div>
     <div class="x-bulle" id="bulle" aria-live="polite"></div>
     <div class="x-vue"><canvas id="toile" aria-label="La figurine choisie. Glisser pour la tourner."></canvas><div class="x-foule" id="foule" hidden></div></div>
-    <div class="x-actions"><button class="bouton petit" id="parler">Faire parler</button><button class="bouton second petit" id="tous" aria-pressed="false">Toutes ensemble</button></div>
+    <div class="x-actions"><button class="bouton petit" id="parler">Faire parler</button><button class="bouton second petit" id="pied" aria-pressed="false">En pied</button><button class="bouton second petit" id="tous" aria-pressed="false">Toutes ensemble</button></div>
     <div id="panne" hidden>La 3D ne démarre pas sur cet appareil.</div>
   </div>
   <div class="x-tetes" id="tetes"></div>
@@ -100,6 +100,9 @@ window.fetch = (u, o) => typeof u === "string" && u.startsWith("corps:") ? Promi
 
 /** La caméra devant la tête d'une figurine : le visage, le haut du corps. */
 const cadrer = (cadre, id, zoom, bas) => { const p = M.VISAGES[id].place ?? [1, 0, 0, 0]; cadre.hauteur = ((1.36 * p[0] + p[2]) * .9 - 1.15) / .8 - bas; cadre.zoom = zoom / Math.max(.8, p[0]); };
+/** De près (0) ou en pied (1). */
+const enPied = (cadre, k) => { cadre.hauteur += (EN_PIED[0] - cadre.hauteur) * k; cadre.zoom += (EN_PIED[1] - cadre.zoom) * k; };
+const EN_PIED = [.02, 4.7];
 function atelier(toile) {
   const cadre = { hauteur: 0, zoom: 8 }, scene = M.creerScene(toile, cadre, M.creerVisage3d), prets = new Map();
   return scene && { cadre, scene, charger: (id) => { if (!prets.has(id)) prets.set(id, scene.charger("corps:" + id, undefined, M.VISAGES[id])); return prets.get(id); } };
@@ -107,7 +110,7 @@ function atelier(toile) {
 const $m = document.createElement("canvas"), grand = atelier($("toile")), mini = atelier($m);
 if (!grand || !mini) $("panne").hidden = false;
 
-let id = "nain", modele = null, humeur = "neutre", ensemble = false, partie = 0;
+let enBas = 0, recul = 0, id = "gorille", modele = null, humeur = "neutre", ensemble = false, partie = 0;
 let angle = -.25, vise = -.25, prise = null, qualite = Math.min(2, devicePixelRatio || 1), lent = 0, avant = 0;
 const jeu = M.creerJeu({ graine: 3, calme });
 const foule = IDS.map((f, i) => ({ id: f, jeu: M.creerJeu({ graine: i * 1.7 + 1, calme }), modele: null, toile: null }));
@@ -174,6 +177,8 @@ function basculer() {
   if (ensemble) foule.forEach(async (f) => { f.modele ??= await mini.charger(f.id); });
 }
 $("tous").onclick = basculer;
+function reculer(oui) { enBas = +oui; $("pied").setAttribute("aria-pressed", oui); $("pied").classList.toggle("ici", oui); }
+$("pied").onclick = () => reculer(!enBas);
 let taire = 0;
 $("parler").onclick = () => {
   const t = performance.now(), l = PHRASES[id] ?? ["À qui le tour ?", "On joue ou quoi ?", "Encore une, et j'arrête."];
@@ -206,7 +211,7 @@ function image(t) {
     foule.forEach((f, i) => {
       if (!f.modele || (i + tour) % (lent > 24 ? 3 : 2)) return;
       const c = f.toile, x = c.getContext("2d");
-      cadrer(mini.cadre, f.id, 11.5, -.1);
+      cadrer(mini.cadre, f.id, 11.5, -.1); enPied(mini.cadre, enBas);
       mini.scene.effacer(c.width);
       const T = f.jeu.traits(M.VISAGES[f.id], t), s = f.jeu.secousse(t);
       mini.scene.dessiner(f.modele, -.2 + s.tourne, 1 + s.ecrase, T);
@@ -217,12 +222,13 @@ function image(t) {
   if (!modele) return;
   angle += (vise - angle) * .2;
   const l = toile.clientWidth, h = toile.clientHeight;
-  cadrer(grand.cadre, id, 7.4, -.09);
+  recul = calme ? enBas : recul + (enBas - recul) * .16;
+  cadrer(grand.cadre, id, 7.4, -.09); enPied(grand.cadre, recul);
   grand.scene.effacer(Math.round(l * qualite), Math.round(h * qualite));
   const T = jeu.traits(M.VISAGES[id], t), s = jeu.secousse(t);
   grand.scene.dessiner(modele, angle + s.tourne + (calme ? 0 : Math.sin(t * .0009) * .05), 1 + s.ecrase, T);
 }
-if (grand && mini) { choisir("nain"); requestAnimationFrame(image); jouer("neutre"); if (!calme) setTimeout(() => { if (!partie && humeur === "neutre") jouer("sourire"); }, 1000); }
+if (grand && mini) { reculer(true); recul = 1; choisir("gorille"); requestAnimationFrame(image); jouer("neutre"); if (!calme) setTimeout(() => { if (!partie && humeur === "neutre") jouer("sourire"); }, 1000); }
 else jouer("neutre");
 }
 </script>

@@ -110,6 +110,15 @@ function deborder(F, P, L, tours) {
     for (const [i, s] of somme) { L.forEach((l, k) => { for (let q = 0; q < 4; q++) l[i * 4 + q] = s[k * 4 + q] / s[L.length * 4]; }); connu[i] = 1; }
   }
 }
+// Chaque point prend la moyenne de ses voisins et de lui-même.
+function lisser(F, v, tours) {
+  for (let t = 0; t < tours; t++) {
+    const somme = Float32Array.from(v), n = new Float32Array(v.length).fill(1);
+    for (let f = 0; f < F.length; f += 3) for (let a = 0; a < 3; a++) { const i = F[f + a], j = F[f + ((a + 1) % 3)]; somme[i] += v[j]; n[i]++; somme[j] += v[i]; n[j]++; }
+    v = somme.map((x, i) => x / n[i]);
+  }
+  return v;
+}
 // Range les triangles de proche en proche : des numéros voisins se compressent bien.
 function suite(tris) {
   const par = new Map(), fait = new Uint8Array(tris.length), age = new Map(), r = []; let top = 0;
@@ -132,13 +141,15 @@ async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes,
     const g = grille(id, src, bz, m, o, n, pas), s = surface(g, n, o, pas); if (!s.F.length) continue;
     // L'ombre sert à garder des points là où elle change : sous les sourcils, autour des lunettes.
     const ns = s.V.length / 3, ws = 1024, hs = Math.ceil(ns / ws), e = new Float32Array(ws * hs * 4); for (let i = 0; i < ns; i++) e.set([s.V[i * 3], s.V[i * 3 + 1], s.V[i * 3 + 2], m], i * 4);
-    const r0 = eclairer(id, src, bz, e, ws, hs, 160); deborder(s.F, r0.P, [r0.L[0]], 40);
-    const ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / 160 / 0.2821;
+    // C'est l'étape la plus longue : avec `finesse`, on calcule quatre fois moins de rayons et on lisse le grain entre voisins.
+    const essais = finesse ? 40 : 160, r0 = eclairer(id, src, bz, e, ws, hs, essais); deborder(s.F, r0.P, [r0.L[0]], 40);
+    let ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / essais / 0.2821;
+    if (finesse) ombre = lisser(s.F, ombre, 4);
     // La couleur aussi (avec `couleur`) : un col, des rayures ou un numéro de maillot ne sont faits que de couleur, sans relief à garder.
     const teinte = new Float32Array(ns * 3); if (couleur) for (let i = 0; i < ns; i++) for (let j = 0; j < 3; j++) teinte[i * 3 + j] = Math.sqrt(Math.max(0, r0.C[i * 4 + j]));
     // Avec `finesse`, une pièce petite (boucle, lacets) ou mince (numéro, rayures, biais) est moins simplifiée qu'une grande : sinon elle fond.
     let juste = tolerance;
-    if (finesse) { let dedans = 0; for (const v of g) if (v < 0) dedans++; juste *= Math.min(1, Math.max(0.2, Math.min(taille / finesse, (dedans * pas) / ns / 0.05))); }
+    if (finesse) { let dedans = 0; for (const v of g) if (v < 0) dedans++; juste *= Math.min(1, Math.max(0.3, Math.min(taille / finesse, (dedans * pas) / ns / 0.045))); }
     const { V, F } = simplifier(s, juste, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
     // Le modèle déborde un peu derrière : on le tranche net, sinon le bord de la face est dentelé.
     const point = (v) => { if (!neuf.has(v)) { neuf.set(v, pos.length / 3); pos.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); mats.push(m); } return neuf.get(v); };

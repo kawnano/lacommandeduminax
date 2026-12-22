@@ -12,10 +12,10 @@ H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
  // écusson, poche et carton jaune
  vec2 ec=p.xy-vec2(.155,.83);float bl=max(abs(ec.x)-.052,max(ec.y-.05,-ec.y-.062+.9*max(abs(ec.x)-.01,0.)));U(h,smax(pose(ma,bl,.026),-p.z,.01),15);U(h,smax(pose(ma,length(ec-vec2(0,.004))-.024,.036),-p.z,.01),4);
  // sifflet chromé, cordon rouge
- U(h,smax(length(vec2(length((p.xz-vec2(0,.02))*vec2(1.,.92))-.262,(p.y-.985)*.5-.23*(p.z-.2)))-.0085,-p.z-.05,.01),10);U(h,min(cap(q,vec3(.13,.95,.262),vec3(.0,.8,.325),.0095),length(p-vec3(0,.79,.33))-.016),10);
+ U(h,min(cap(q,vec3(.115,.985,.235),vec3(.0,.8,.325),.0095),length(p-vec3(0,.79,.33))-.016),10);
  vec3 si=p-vec3(0,.74,.345);U(h,smin(smax(length(si.yz-vec2(0,0))-.043,abs(si.x)-.03,.012),box(si-vec3(0,.026,.05),vec3(.024,.016,.045),.01),.015),8);U(h,box(si-vec3(0,.044,.03),vec3(.014,.006,.012),.003),4);
  // manches courtes à revers, avant-bras nus ; la montre ; le bras droit montre le carton
- float s1=os(p,vec3(-.26,.9,0),vec3(-.47,.7,.05),vec3(-.43,.53,.2),.118,.105,.09),s2=os(p,vec3(.26,.9,0),vec3(.5,.74,.12),vec3(.46,.86,.36),.118,.105,.09);
+ float s1=rc(p,vec3(-.26,.9,0),vec3(-.47,.7,.05),.118,.108),s2=rc(p,vec3(.26,.9,0),vec3(.5,.74,.12),.118,.108);
  float a1=dot(p-vec3(-.26,.9,0),vec3(-.714,-.68,.17)),a2=dot(p-vec3(.26,.9,0),vec3(.768,-.512,.384));
  U(h,smax(s1,a1-.2,.02),3);U(h,smax(s2,a2-.2,.02),3);U(h,pose(s1,abs(a1-.19)-.022,.014),4);U(h,pose(s2,abs(a2-.19)-.022,.014),4);
  U(h,pose(s1,min(abs(a1-.05)-.02,abs(a1-.125)-.02),.01),14);U(h,pose(s2,min(abs(a2-.05)-.02,abs(a2-.125)-.02),.01),14);

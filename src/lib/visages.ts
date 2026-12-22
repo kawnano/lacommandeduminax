@@ -218,7 +218,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
   },
   troll: {
     teint: 0.35,
-    devant: [[0.36, 0.24, 0.119], [0.55, 0.45, 0.25]],
+    devant: [[0.17, 0.07, 0.03], [0.42, 0.2, 0.075]],
     menton: 0.93,
     oeil: [0.15, 1.42, 0.39, 0.75],
     sourcil: [0.04, 1.53, 0.27, 1.5, 0.05, 0.03],

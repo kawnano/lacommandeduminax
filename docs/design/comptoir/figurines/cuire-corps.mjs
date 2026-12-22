@@ -22,7 +22,7 @@ const ECHELLE = 0.9, CENTRE = 1.15 / ECHELLE, COUPE = -1.5, K = 0.8 / ECHELLE;
 // À 0,04, la fourrure et les grandes surfaces montraient des facettes ; à 0,06, les petites pièces fines fondaient dans les grandes ; COULEUR garde les points là où seule la couleur change
 // (albums de la doublure). Les motifs des tenues, eux, sont de vraies pièces (`pose` dans moteur.html) ; FINESSE simplifie moins
 // celles qui mesurent moins de 1 ou qui sont minces (numéro, lacets, rayures).
-const TOLERANCE = 0.032, MAX_ARETE = 0.35, NETTETE = 2, COULEUR = 4, FINESSE = 1;
+const TOLERANCE = 0.035, MAX_ARETE = 0.35, NETTETE = 2, COULEUR = 4, FINESSE = 1;
 // Les matières vont jusqu'à 41 (le compagnon du randonneur numérote les siennes à partir de 30) : on les passe toutes.
 const MATIERES = 48, PASSES = 256;
 
