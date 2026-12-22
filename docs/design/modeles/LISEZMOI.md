@@ -17,7 +17,7 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 ## Décors
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
-| Immeubles de ville en jouet, de jour et de nuit (14 façades) | `docs/design/decor/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md`. Une ligne de réglages = un immeuble |
+| Rue de ville en vraie 3D : immeubles en jouet construits par le code, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
 
 ## Encore dans un seul jeu (à ranger ici quand un autre jeu en a besoin)
 - La lucarne : les objets des pouvoirs (tour, valise, colis, bras du troll, neige) et le stade de nuit, dessinés par le code dans `src/components/lucarne/scene.ts` et `decor.ts`.

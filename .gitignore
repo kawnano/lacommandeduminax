@@ -33,5 +33,3 @@ npm-debug.log*
 # Sessions préparées par les tests navigateur
 /tests/.etat
 
-# images intermédiaires du kit de décor (docs/design/decor/LISEZMOI.md)
-/docs/design/decor/travail/

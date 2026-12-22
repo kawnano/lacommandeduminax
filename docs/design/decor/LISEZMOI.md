@@ -1,35 +1,19 @@
-# Le kit de décor : des immeubles de ville
+# Le kit de décor : une rue de ville en vraie 3D
 
-Des immeubles en jouet, faits avec le moteur des figurines : même plastique lisse, mêmes bords arrondis, mêmes couleurs franches, à poser dans n'importe quel jeu ou écran. Première utilisation : la rue de La course du rat (le PO, 18/12 puis 22/12 : « des façades plus jolies, plus variées, des modèles réutilisables dans d'autres contextes »).
+Des immeubles en jouet, de la même matière que les figurines (plastique lisse, bords arrondis, couleurs franches), construits par le code et dessinés en direct en WebGL. Première utilisation : la rue de La course du rat.
 
-## Un immeuble = une ligne de réglages
-Chaque immeuble est une ligne de `immeubles.json`. Le modèle `facade.glsl` assemble les pièces :
+## Pourquoi en vraie 3D
+Le PO, 22/12, sur des façades calculées en images puis posées en perspective : « il n'y a pas assez de profondeur, on voit que c'est des images ». Les immeubles sont donc de vrais volumes : stores, balcons, corniches, toits et pignons dépassent, et la lumière tourne avec eux. Autres consignes du même jour : les trois couloirs restent au centre de tout, trottoirs étroits, peu d'arbres et de lampadaires, rien ne doit cacher la vue.
 
-| Réglage | Ce qu'il change |
+## Les fichiers
+| Fichier | Rôle |
 |---|---|
-| `L` | largeur, en unités du jeu (1 = un couloir de la course ; 4, 4,9 ou 5,8 dans la rue) |
-| `NE`, `NF` | étages au-dessus de la boutique, fenêtres par étage |
-| `STYLE` | 0 enduit, 1 pierre de taille, 2 brique, 3 bureaux (grandes baies) |
-| `TOIT` | 0 zinc et lucarnes, 1 tuiles, 2 toit-terrasse, 3 pignon sur rue avec œil-de-bœuf |
-| `ARC` | 0 fenêtres droites, 1 fenêtres en arc |
-| `VOLETS`, `BALCON`, `FLEURS` | volets ; balconnets ou balcon filant au 1er ; jardinières |
-| `BOUTIQUE` | 0 vitrine et porte, 1 vitrine sur toute la largeur, 2 porche |
-| `MUR`, `VOLET`, `BOIS`, `CADRE`, `PORTE` | couleurs de l'enduit, des volets, de la devanture, des encadrements et de la corniche, de la porte |
-| `enseigne`, `store` | texte du bandeau (écrit par le jeu), couleur des rayures du store (sans store si vide) |
+| `src/components/jeux/decor3d/maillage.ts` | Construire un maillage : boîtes aux bords arrondis, boules, prismes. Sans navigateur. |
+| `src/components/jeux/decor3d/immeubles.ts` | Un immeuble au hasard : largeur, étages, couleurs, toit (zinc et lucarnes, tuiles, terrasse, pignon sur rue), volets, balcons, fleurs, chaînages de pierre, boutique, étalage, store rayé, enseigne. Couleurs et enseignes en tête du fichier. |
+| `src/components/jeux/decor3d/rue.ts` | La rue en WebGL 2 : ciel, sol au-delà des façades, immeubles, jour et nuit (fenêtres et vitrines allumées, enseignes qui brillent), brume au loin. Les immeubles du fond sont dessinés sans arrondis (dix fois moins de triangles). |
 
-Le bandeau de l'enseigne reste vide dans l'image : chaque jeu y écrit son texte, de jour comme de nuit.
+## S'en servir dans un autre jeu
+Une toile WebGL derrière la toile du jeu : `creerRue3D(toile, { facade })`, puis à chaque image `dessiner(camera, dist, poses, ambiance)`. La caméra est celle d'une perspective simple (X = W / 2 + x F / D, Y = HZ + (camH - y) F / D, D = z + camD) ; `poses` dit quel immeuble est où, de chaque côté (`largeurs` donne la longueur de chaque variante). Le jeu dessine par-dessus, en 2D, ce qui est plus près que la ligne des façades. Exemple complet : `src/components/course-du-rat/moteur.ts`. Sans WebGL 2, la course retombe sur l'ancienne rue en aplats.
 
-## Fabriquer les images
-Depuis ce dossier, après `npm ci` (session cloud : `CHEMIN_CHROMIUM=/opt/pw-browsers/chromium`) :
-
-1. `node decor.mjs essai` puis `node rendre.mjs travail/liste.json` : un aperçu en quelques secondes par immeuble.
-2. `node decor.mjs fin` puis `node rendre.mjs travail/liste.json` : les vraies images, de face, jour et nuit (la nuit ne garde que les fenêtres et vitrines allumées). Une à deux minutes par immeuble sans carte graphique ; on peut couper la liste en quatre et lancer quatre calculs à la fois.
-3. `python3 planche.py` : range tout dans `public/jeux/course-du-rat/facades.webp` et `facades-nuit.webp`, et écrit `src/components/course-du-rat/facades.ts` (place, taille et enseigne de chaque façade). `travail/` n'est pas gardé dans le dépôt.
-
-Un nouvel immeuble : une ligne de plus dans `immeubles.json`, puis les trois étapes. Le jeu le prend tout seul.
-
-## Dans La course du rat
-Les façades longent la rue, en vraie perspective : `dessinerFacade` (`src/components/course-du-rat/moteur.ts`) pose l'image tranche par tranche, chacune à sa profondeur. Le store fait partie de l'image : rien ne dépasse du mur, pour que la vue reste dégagée (le PO, 22/12). Les lampadaires et les arbres s'effacent tout près de la caméra. La nuit (mode sombre), la façade passe dans l'ombre et les fenêtres allumées gardent leur lumière. Tant que les images ne sont pas arrivées, la rue se dessine en aplats comme avant.
-
-## Ailleurs
-Les mêmes images, posées de face côte à côte, font une rue entière en toile de fond (accueil d'un jeu, page d'attente). Les pièces du modèle (fenêtre, volets, balcon, lucarne, cheminée, devanture) se reprennent pour un décor différent : une façade de comptoir, un immeuble de bureaux pour le contrôleur, une tour.
+## Ajouter de la variété
+Une couleur, une enseigne ou une forme de toit de plus dans `immeubles.ts` : chaque nouvelle partie tire 28 variantes au hasard parmi toutes les combinaisons.

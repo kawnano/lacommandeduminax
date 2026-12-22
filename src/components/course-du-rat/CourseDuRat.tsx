@@ -17,13 +17,7 @@ import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type GesteCourse, type Moteur } from "./moteur";
 
-const IMAGES = {
-  rat: "/jeux/course-du-rat/rat.webp",
-  controleur: "/jeux/course-du-rat/controleur.webp",
-  teteControleur: "/jeux/course-du-rat/controleur-tete.webp",
-  facades: "/jeux/course-du-rat/facades.webp",
-  facadesNuit: "/jeux/course-du-rat/facades-nuit.webp",
-};
+const IMAGES = { rat: "/jeux/course-du-rat/rat.webp", controleur: "/jeux/course-du-rat/controleur.webp", teteControleur: "/jeux/course-du-rat/controleur-tete.webp" };
 const MEMOIRE = "course-du-rat";
 
 type Rang = { rang: number; nom: string; tete: string | null; magot: number; toi: boolean };
@@ -188,6 +182,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
 
   return (
     <div ref={scene} className="cr-scene" data-ecran={ecran}>
+      <canvas data-rue3d className="cr-toile" aria-hidden="true" />
       <canvas data-jeu className="cr-toile" aria-label="Le rat qui court dans la rue, le contrôleur des impôts à ses trousses" />
 
       {ecran === "menu" && (

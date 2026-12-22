@@ -6,7 +6,7 @@
  */
 import { actionAppuyee } from "@/components/jeux/touches";
 import { jouerEffet, type Effet } from "@/components/son/effets";
-import { FACADES, PX_FACADE, type Facade } from "./facades";
+import { creerRue3D, type Pose as PoseImmeuble } from "@/components/jeux/decor3d/rue";
 import { ECHELLE_PLANCHE, POSES_CONTROLEUR, POSES_RAT, type Poses } from "./poses";
 
 /* ---------- Réglages du jeu ---------- */
@@ -33,7 +33,7 @@ export type GesteCourse = "saut" | "glisse" | "cote";
 export type OptionsMoteur = {
   /** La scène : elle contient la toile `canvas[data-jeu]` et le haut de l'écran de jeu (`[data-r=…]`). */
   scene: HTMLElement;
-  images: { rat: string; controleur: string; teteControleur: string; facades: string; facadesNuit: string };
+  images: { rat: string; controleur: string; teteControleur: string };
   surEcran: (e: Ecran) => void;
   surFin: (f: FinDeCourse) => void;
   /** À la première course, chaque geste s'affiche juste avant de servir (`surIndice`), puis plus jamais. */
@@ -114,7 +114,7 @@ type Pt = { X: number; Y: number; s: number; k: number };
 type TypeObstacle = "factures" | "peage" | "guichet" | "fourgon";
 type TypeObjet = TypeObstacle | "billet" | "carte";
 type Objet = { type: TypeObjet; x: number; z: number; y?: number; pris?: boolean; touche?: boolean };
-type Immeuble = { cote: number; z0: number; z1: number; h: number; mur: number; bout: number; store: number; nom: string; allume: number; etages: number; facade: number };
+type Immeuble = { cote: number; z0: number; z1: number; h: number; mur: number; bout: number; store: number; nom: string; allume: number; etages: number; v: number };
 type Meuble = { z: number; d: "lampe" | "arbre"; x: number };
 
 const TYPES: Record<TypeObstacle, { haut?: number; bas?: number; mur?: boolean; long?: number; fin: string }> = {
@@ -126,11 +126,12 @@ const TYPES: Record<TypeObstacle, { haut?: number; bas?: number; mur?: boolean; 
 const GESTE: Record<TypeObstacle, GesteCourse> = { factures: "saut", peage: "glisse", guichet: "cote", fourgon: "cote" };
 const estObstacle = (o: Objet): o is Objet & { type: TypeObstacle } => o.type in TYPES;
 const longueur = (o: Objet) => (o.type in TYPES ? (TYPES[o.type as TypeObstacle].long ?? 0) : 0);
+const ENSEIGNES = ["BANQUE", "TABAC", "IMPÔTS", "MERCATO", "PRESSING", "CAFÉ", "BOULANGERIE", "CHANGE", "PHARMACIE", "IMPÔTS"];
 const CAM_H = 3.2,
   CAM_D = 5,
   PIEDS = 0.8,
   ROUTE = 1.6,
-  FACADE = 3.3;
+  FACADE = 2.5;
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
 const PX = 155.7; // pixels de rendu par unité de figurine
 
@@ -147,60 +148,6 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const img = { rat: new Image(), ctrl: new Image(), tete: o.images.teteControleur };
   img.rat.src = o.images.rat;
   img.ctrl.src = o.images.controleur;
-
-  /* ---------- Les façades du kit de décor (docs/design/decor/) ----------
-     Deux planches toutes prêtes, le jour et la nuit, avec les enseignes écrites sur les bandeaux. Tant
-     qu'elles ne sont pas chargées, la rue se dessine comme avant, en aplats. */
-  const imFacades = new Image(),
-    imNuit = new Image();
-  let planches: { jour: HTMLCanvasElement; nuit: HTMLCanvasElement } | null = null;
-  function planche(soir: boolean): HTMLCanvasElement {
-    const c = document.createElement("canvas");
-    c.width = imFacades.naturalWidth;
-    c.height = imFacades.naturalHeight;
-    const x = c.getContext("2d")!;
-    x.drawImage(imFacades, 0, 0);
-    if (soir) {
-      // La façade dans l'ombre, puis les fenêtres et les vitrines allumées, d'une lumière chaude.
-      x.globalCompositeOperation = "source-atop";
-      x.fillStyle = "rgba(14,20,34,.6)";
-      x.fillRect(0, 0, c.width, c.height);
-      const l = document.createElement("canvas");
-      l.width = c.width;
-      l.height = c.height;
-      const y = l.getContext("2d")!;
-      y.drawImage(imNuit, 0, 0);
-      y.globalCompositeOperation = "multiply";
-      y.fillStyle = "#ffc76e";
-      y.fillRect(0, 0, l.width, l.height);
-      x.globalCompositeOperation = "lighter";
-      x.drawImage(l, 0, 0);
-      x.globalCompositeOperation = "source-over";
-    }
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    for (const f of FACADES) {
-      const [rx, ry, , rh] = f.rect,
-        k = PX_FACADE;
-      const y0 = ry + rh - 1.88 * k,
-        hb = 0.26 * k,
-        w = (f.largeur - 0.5) * k;
-      const fs = Math.min(hb * 0.8, w / (f.enseigne.length * 0.68));
-      x.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
-      x.fillStyle = soir ? "#f6c56a" : "#f4efe2";
-      x.fillText(f.enseigne, rx + (f.largeur / 2) * k, y0 + hb / 2 + fs * 0.06);
-    }
-    return c;
-  }
-  function preparerFacades() {
-    if (!actif || !imFacades.complete || !imFacades.naturalWidth || !imNuit.complete || !imNuit.naturalWidth) return;
-    planches = { jour: planche(false), nuit: planche(true) };
-  }
-  imFacades.addEventListener("load", preparerFacades);
-  imNuit.addEventListener("load", preparerFacades);
-  imFacades.src = o.images.facades;
-  imNuit.src = o.images.facadesNuit;
-  void document.fonts?.load("400 16px Bungee").then(preparerFacades, () => {});
 
   /* ---------- Couleurs ---------- */
   let S = JOUR;
@@ -284,17 +231,31 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     graine = (graine * 16807) % 2147483647;
     return graine / 2147483647;
   };
+  /* Les immeubles en vraie 3D (src/components/jeux/decor3d/), sur une toile WebGL derrière le jeu. Sans WebGL 2,
+     la rue se dessine en aplats comme avant. */
+  const toile3d = scene.querySelector<HTMLCanvasElement>("canvas[data-rue3d]");
+  // ?rue3d : la 3D même sans carte graphique (captures). Sinon, si elle rame, on revient aux aplats.
+  const forcer3d = new URLSearchParams(location.search).has("rue3d");
+  let rue3d = toile3d ? creerRue3D(toile3d, { facade: FACADE, forcer: forcer3d }) : null;
+  if (toile3d && !rue3d) toile3d.hidden = true;
+  let mesure = { t: 0, n: 0 };
+  function sansRue3d() {
+    rue3d?.detruire();
+    rue3d = null;
+    if (toile3d) toile3d.hidden = true;
+  }
   const derniere = { g: -1, d: -1 };
   function immeuble(cote: number, z0: number): Immeuble {
-    // Une façade du kit, jamais deux fois de suite la même du même côté.
+    // une variante au hasard, jamais deux fois de suite la même du même côté
     const k = cote < 0 ? "g" : "d";
-    let facade = Math.floor(alea() * FACADES.length);
-    if (facade === derniere[k]) facade = (facade + 1 + Math.floor(alea() * (FACADES.length - 1))) % FACADES.length;
-    derniere[k] = facade;
-    const f = FACADES[facade];
-    const h = 3.8 + Math.floor(alea() * 3) * 1.05;
-    rue.n++;
-    return { cote, z0, z1: z0 + f.largeur, h, mur: Math.floor(alea() * 6), bout: Math.floor(alea() * 5), store: alea() < 0.5 ? 0 : 1, nom: f.enseigne, allume: Math.floor(alea() * 997), etages: Math.round((h - 2) / 1.05), facade };
+    const nv = rue3d?.largeurs.length ?? 1;
+    let v = Math.floor(alea() * nv);
+    if (v === derniere[k] && nv > 1) v = (v + 1 + Math.floor(alea() * (nv - 1))) % nv;
+    derniere[k] = v;
+    const long = rue3d ? rue3d.largeurs[v] : 4 + Math.floor(alea() * 3) * 0.9,
+      h = 3.8 + Math.floor(alea() * 3) * 1.05;
+    const i = rue.n++;
+    return { v, cote, z0, z1: z0 + long, h, mur: Math.floor(alea() * 6), bout: Math.floor(alea() * 5), store: alea() < 0.5 ? 0 : 1, nom: ENSEIGNES[i % ENSEIGNES.length], allume: Math.floor(alea() * 997), etages: Math.round((h - 2) / 1.05) };
   }
   function genererRue(dist: number) {
     for (const [cote, k] of [
@@ -311,82 +272,6 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     }
   }
   function dessinerImmeuble(b: Immeuble, dist: number) {
-    if (planches) dessinerFacade(b, FACADES[b.facade], dist, nuit ? planches.nuit : planches.jour);
-    else dessinerAplats(b, dist);
-  }
-
-  /* La façade est un mur vertical parallèle à la rue : chaque tranche verticale de l'image se pose à sa
-     profondeur, à la bonne hauteur. Les tranches sont régulières à l'écran, donc justes en perspective. */
-  function dessinerFacade(b: Immeuble, f: Facade, dist: number, src: HTMLCanvasElement) {
-    const x = b.cote * FACADE,
-      z0 = b.z0 - dist,
-      z1 = b.z1 - dist;
-    if (z0 > R.loin + 10 || z1 < PRES) return;
-    const mur = nuit ? rgb(mixe(hex(f.mur), [14, 20, 34], 0.6)) : f.mur;
-    // pignon côté caméra (visible quand l'immeuble d'avant est plus bas)
-    if (z0 > 1) quad([P(x, 0, z0), P(x + b.cote * 3, 0, z0), P(x + b.cote * 3, f.corniche, z0), P(x, f.corniche, z0)], teinte(mur, z0, 0.14));
-    // le mur commence au bord de l'écran : rien n'est dessiné hors de la vue
-    const za = Math.max(z0, PRES),
-      i0 = Math.min(1 / (za + CAM_D), (W / 2 + 8) / (Math.abs(x) * F)),
-      i1 = 1 / (z1 + CAM_D);
-    const n = i1 >= i0 ? 0 : Math.min(140, Math.max(1, Math.ceil((Math.abs(x) * F * (i0 - i1)) / 2.5)));
-    const [rx, ry, rw, rh] = f.rect;
-    // Chaque tranche penche avec le mur : le toit et le pied restent des lignes droites.
-    const base = ctx.getTransform();
-    for (let i = 0; i < n; i++) {
-      const zA = 1 / (i0 + ((i1 - i0) * i) / n) - CAM_D,
-        zB = 1 / (i0 + ((i1 - i0) * (i + 1)) / n) - CAM_D;
-      // À gauche, l'image se lit en s'éloignant ; à droite, en revenant.
-      const uA = b.cote < 0 ? (zA - z0) / f.largeur : (z1 - zA) / f.largeur,
-        uB = b.cote < 0 ? (zB - z0) / f.largeur : (z1 - zB) / f.largeur;
-      const XA = CX + (x * F) / (zA + CAM_D),
-        XB = CX + (x * F) / (zB + CAM_D);
-      const zm = (zA + zB) / 2,
-        sm = F / (zm + CAM_D);
-      const u0 = Math.min(uA, uB),
-        XL = Math.min(XA, XB),
-        XM = (XA + XB) / 2;
-      ctx.globalAlpha = 1 - brume(zm) * 0.9;
-      // En deux moitiés, chacune penchée comme son milieu : Y = HZ + (CAM_H - y) * F / D, et 1 / D varie comme X.
-      const dI = (1 / (zB + CAM_D) - 1 / (zA + CAM_D)) / (XB - XA || 1);
-      for (let k = 0; k < 2; k++) {
-        const yHaut = f.haut * (1 - k / 2),
-          pente = (CAM_H - yHaut + f.haut / 4) * F * dI;
-        ctx.setTransform(base.a, base.a * pente, 0, base.d, base.e, base.f);
-        ctx.drawImage(src, rx + u0 * rw, ry + (k * rh) / 2, Math.max(0.5, Math.abs(uB - uA) * rw), rh / 2, XL, HZ + (CAM_H - yHaut) * sm - pente * XM, Math.abs(XB - XA) + 0.6, (f.haut / 2) * sm + 0.6);
-      }
-    }
-    ctx.setTransform(base);
-    ctx.globalAlpha = 1;
-    // Le store et l'enseigne font partie de l'image : rien ne dépasse du mur, la vue reste dégagée.
-  }
-
-  function enseigneDrapeau(b: Immeuble, x: number, z0: number) {
-    const ze = z0 + 0.35;
-    if (ze > PRES && ze < 40) {
-      const a = P(x, 2.65, ze),
-        c = P(x - b.cote * 0.95, 2.15, ze);
-      const x0 = Math.min(a.X, c.X),
-        y0 = a.Y,
-        w = Math.abs(c.X - a.X),
-        hh = c.Y - a.Y;
-      ctx.globalAlpha = 1 - brume(ze);
-      ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : nuit ? "#2c3437" : "#22292c";
-      ctx.fillRect(x0, y0, w, hh);
-      ctx.fillStyle = b.nom === "IMPÔTS" ? "#ffffff" : nuit ? "#f3d27f" : "#f6f8f8";
-      const fs = Math.min(hh * 0.5, w / (b.nom.length * 0.62));
-      if (fs > 3) {
-        ctx.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(b.nom, x0 + w / 2, y0 + hh / 2 + fs * 0.05);
-      }
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  /* La rue en aplats, le temps que les façades arrivent. */
-  function dessinerAplats(b: Immeuble, dist: number) {
     const x = b.cote * FACADE,
       z0 = b.z0 - dist,
       z1 = b.z1 - dist,
@@ -431,7 +316,28 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         if (e === 0) murRect(x - b.cote * 0.14, y - 0.04, y + 0.25, za - 0.04, zb + 0.04, nuit ? "rgba(10,12,14,.55)" : "rgba(40,46,50,.5)");
       }
     }
-    enseigneDrapeau(b, x, z0);
+    // enseigne en drapeau, face à la rue
+    const ze = z0 + 0.35;
+    if (ze > PRES && ze < 40) {
+      const a = P(x, 2.65, ze),
+        c = P(x - b.cote * 0.95, 2.15, ze);
+      const x0 = Math.min(a.X, c.X),
+        y0 = a.Y,
+        w = Math.abs(c.X - a.X),
+        hh = c.Y - a.Y;
+      ctx.globalAlpha = 1 - brume(ze);
+      ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : nuit ? "#2c3437" : "#22292c";
+      ctx.fillRect(x0, y0, w, hh);
+      ctx.fillStyle = b.nom === "IMPÔTS" ? "#ffffff" : nuit ? "#f3d27f" : "#f6f8f8";
+      const fs = Math.min(hh * 0.5, w / (b.nom.length * 0.62));
+      if (fs > 3) {
+        ctx.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.nom, x0 + w / 2, y0 + hh / 2 + fs * 0.05);
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
   /* ---------- Le décor au sol : route, trottoirs ---------- */
@@ -440,11 +346,13 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     g.addColorStop(0, nuit ? "#0e1214" : "#cfd8dd");
     g.addColorStop(1, fond);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    if (rue3d) ctx.clearRect(-50, -50, W + 100, H + 100);
+    else ctx.fillRect(0, 0, W, H);
     const zl = R.loin + 60;
     // trottoirs
     for (const c of [-1, 1]) {
-      quad([P(c * ROUTE, 0.12, PRES), P(c * (FACADE + 2), 0.12, PRES), P(c * (FACADE + 2), 0.12, zl), P(c * ROUTE, 0.12, zl)], teinte(S.trottoir, 20));
+      const bord = rue3d ? FACADE : FACADE + 2; // en 3D, le sol au-delà des façades est dessiné avec les immeubles
+      quad([P(c * ROUTE, 0.12, PRES), P(c * bord, 0.12, PRES), P(c * bord, 0.12, zl), P(c * ROUTE, 0.12, zl)], teinte(S.trottoir, 20));
       for (let i = 0; i < 46; i++) {
         const z = i * 1.6 - (dist % 1.6);
         if (z < PRES || z > R.loin) continue;
@@ -491,14 +399,15 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const l: Meuble[] = [];
     for (let i = 0; i < 12; i++) {
       const z = i * 9 - (dist % 9);
-      // un arbre sur deux de chaque côté, en quinconce : les façades restent visibles
+      // peu de mobilier, en quinconce : les trois couloirs restent au centre de tout
       const n = Math.floor((dist + z) / 9);
-      l.push({ z, d: "lampe", x: -2.05 }, { z, d: "lampe", x: 2.05 }, { z: z + 4.5, d: "arbre", x: n % 2 ? 2.4 : -2.4 });
+      l.push({ z, d: "lampe", x: n % 2 ? 1.85 : -1.85 });
+      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.05 : 2.05 });
     }
     return l.filter((m) => m.z > PRES + 0.3 && m.z < R.loin);
   }
   // Tout près de la caméra, le mobilier s'efface au lieu de barrer le bord de l'écran.
-  const proche = (z: number) => Math.min(1, Math.max(0, (z - PRES - 1.2) / 2.5));
+  const proche = (z: number) => Math.min(1, Math.max(0, (z - PRES - 2) / 3));
   function dLampadaire(m: Meuble) {
     const b = P(m.x, 0.12, m.z),
       t = P(m.x, 3.1, m.z);
@@ -517,12 +426,12 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     ctx.stroke();
     const r = 0.17 * bras.s;
     if (nuit) {
-      const g = ctx.createRadialGradient(bras.X, bras.Y + r, 0, bras.X, bras.Y + r, 2.2 * bras.s);
-      g.addColorStop(0, "rgba(255,214,140,.38)");
+      const g = ctx.createRadialGradient(bras.X, bras.Y + r, 0, bras.X, bras.Y + r, 1.5 * bras.s);
+      g.addColorStop(0, "rgba(255,214,140,.3)");
       g.addColorStop(1, "rgba(255,214,140,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(bras.X, bras.Y + r, 2.2 * bras.s, 0, Math.PI * 2);
+      ctx.arc(bras.X, bras.Y + r, 1.5 * bras.s, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = S.lampe;
@@ -1083,16 +992,36 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function rendu(dt: number) {
     tAff += dt;
     ctx.save();
+    let dx = 0,
+      dy = 0;
     if (secousse > 0) {
       secousse -= dt;
       const a = secousse * 22;
-      ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a);
+      dx = (Math.random() - 0.5) * a;
+      dy = (Math.random() - 0.5) * a;
+      ctx.translate(dx, dy);
+    }
+    if (rue3d?.perdue()) sansRue3d();
+    if (rue3d && !forcer3d) {
+      mesure.t += dt;
+      mesure.n++;
+      if (mesure.t > 3) {
+        if (mesure.t / mesure.n > 1 / 22) sansRue3d();
+        mesure = { t: 0, n: 0 };
+      }
+    }
+    if (rue3d) {
+      const poses: PoseImmeuble[] = [];
+      for (const k of ["g", "d"] as const) for (const b of rue[k]) if (b.z1 - dist > PRES - 1 && b.z0 - dist < R.loin + 12) poses.push({ cote: b.cote, z0: b.z0, v: b.v });
+      const c = (r: RGB) => [r[0] / 255, r[1] / 255, r[2] / 255] as const;
+      rue3d.dessiner({ W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D }, dist, poses, { nuit, fond: c(brumeRGB), ciel: c(hex(nuit ? "#0e1214" : "#cfd8dd")), sol: c(hex(S.trottoir)), decalage: [dx, dy] });
     }
     sol(dist);
-    for (const k of ["g", "d"] as const) {
-      const l = rue[k];
-      for (let i = l.length - 1; i >= 0; i--) dessinerImmeuble(l[i], dist);
-    }
+    if (!rue3d)
+      for (const k of ["g", "d"] as const) {
+        const l = rue[k];
+        for (let i = l.length - 1; i >= 0; i--) dessinerImmeuble(l[i], dist);
+      }
     const liste: Element[] = objets.map((ob) => ({ z: ob.z, ob }));
     for (const m of mobilier(dist)) liste.push({ z: m.z, m });
     liste.push({ z: 0.001, rat: true }, { z: ctrl.z, ctrl: true });
