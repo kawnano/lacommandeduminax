@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-back, dev-front)
-statut: import construit (22/12), à charger en préproduction puis en production
+statut: import et page « Statistiques » construits (22/12), fichier à charger en préproduction puis en production
 dépend de: PR 170 (figurines rapides, envoi sur Discord), fusionnée
 branche: claude/project-thread-ntrpay
 ---
@@ -16,5 +16,5 @@ Le dépôt est public : ni les images, ni les titres, ni les classements n'y son
 - [x] La page Admin importe le fichier, sans doublon si on le renvoie.
 - [x] Réservées aux comptes : un visiteur ne les voit ni dans la liste, ni par leur adresse, ni par leur image.
 - [ ] Fichier importé et vérifié en préproduction.
-- [ ] Maquette de la page « Statistiques » validée par le PO, puis construite.
+- [x] Maquette de la page « Statistiques » validée par le PO (« c'est excellent », 22/12), puis construite.
 - [ ] Fichier importé en production, par le PO, depuis sa page Admin.
