@@ -257,6 +257,11 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
 .cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -14%}}
+/* Plus ou moins : la salle de sport, le Gorille et sa barre chargée. */
+.carte-jeu[data-jeu=plus]{--fond-affiche:#1b2c2e;--encre:#eef6f4;--titre:#ffd23f;--voile:rgb(20 34 36 / .95);--taille-nom:12cqi;background-image:linear-gradient(#7fd0c4 0 66%,#5fb8ab 66% 67.5%,transparent 67.5%)}
+.cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
+.cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
+@keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
 /* Inviter, en dernier dans le carrousel : sur le comptoir. */
 .carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 
@@ -268,19 +273,19 @@ a.carte-jeu:active{transform:scale(.97)}
 .rejoindre-partie label{flex:1;min-width:0}
 .rejoindre-partie input{width:100%;height:2.75rem;border:0;outline:0;background:none;color:var(--texte);font:inherit;font-size:1.0625rem;letter-spacing:.08em}
 .rejoindre-partie input::placeholder{color:var(--texte-doux);letter-spacing:0;opacity:1}
-.rejoindre-partie button{flex:none;height:var(--cible);padding:0 var(--e4);border:0;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font:inherit;font-weight:var(--fort);cursor:pointer;transition:opacity var(--vite)}
-.rejoindre-partie button:disabled{opacity:.45;cursor:default}
-.jeux-classements{flex:none;display:inline-grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:50%;background:color-mix(in srgb,currentColor 8%,transparent);color:var(--texte);font-weight:var(--fort)}
+.rejoindre-partie button{flex:none;height:var(--cible);padding:0 var(--e4);border:0;border-radius:14px;background:var(--texte);color:var(--fond);box-shadow:inset 0 2px color-mix(in srgb,var(--fond) 25%,transparent),inset 0 -3px color-mix(in srgb,var(--texte) 60%,#000);font:inherit;font-weight:var(--fort);cursor:pointer;transition:opacity var(--vite)}
+.rejoindre-partie button:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default}.rejoindre-partie button:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.jeux-classements{flex:none;display:inline-grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:50%;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte);transition:transform var(--vite),background var(--vite),box-shadow var(--vite);font-weight:var(--fort)}
 .jeux-classements .ic{width:24px;height:24px}
 .jeux-classements span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (hover:hover){.jeux-classements:hover{background:color-mix(in srgb,currentColor 14%,transparent)}}
+.jeux-classements:active{transform:translateY(3px);box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}
+@media (hover:hover){.jeux-classements:hover{background:var(--carte-survol)}}
 .grille-jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e4) var(--e3)}
 
 /* Les classements : un tableau par jeu, les trois premiers en avant, ma ligne en jaune. */
 .classements{display:grid;gap:var(--e5)}
 .classements-tete{display:flex;align-items:center;gap:var(--e3)}
 .classements-tete h1{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre)}
-.classements-tete .rond{background:color-mix(in srgb,currentColor 8%,transparent)}
 .classements-grille{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 .classement{display:grid;gap:var(--e3);align-content:start;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
 .classement-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
@@ -369,7 +374,7 @@ a.carte-jeu:active{transform:scale(.97)}
   .grille-jeux{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e5)}
   .jeux-barre{gap:var(--e3)}
   .rejoindre-partie{flex:0 1 26rem}
-  .jeux-classements{width:auto;gap:var(--e2);grid-auto-flow:column;padding:0 var(--e5) 0 var(--e4);border-radius:var(--r-bouton);margin-left:auto}
+  .jeux-classements{width:auto;gap:var(--e2);grid-auto-flow:column;padding:0 var(--e5) 3px var(--e4);border-radius:var(--r-relief);margin-left:auto}
   .jeux-classements span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .classements-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Ordinateur : la rangée des jeux finit l'écran (son propre retrait garde l'ombre des cartes) ; la marge du bas de page ferait défiler pour rien. */
@@ -423,6 +428,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }

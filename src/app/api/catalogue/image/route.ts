@@ -1,5 +1,5 @@
 import { ErreurAcces } from "@/server/acces";
-import { imageAServir } from "@/server/catalogue/images";
+import { reponseImage } from "@/server/catalogue/reponse";
 import { membreConnecte } from "@/server/fichiers/acces";
 
 /**
@@ -13,17 +13,5 @@ export async function GET(requete: Request): Promise<Response> {
     if (e instanceof ErreurAcces) return new Response(null, { status: e.code === "NON_CONNECTE" ? 401 : 403 });
     throw e;
   }
-  const image = await imageAServir(new URL(requete.url).searchParams.get("u"));
-  if (!image) return new Response(null, { status: 404, headers: { "Cache-Control": "private, max-age=600" } });
-  return new Response(image.octets as BodyInit, {
-    headers: {
-      "Content-Type": image.mime,
-      "Content-Length": String(image.octets.byteLength),
-      // Gardée par le navigateur de la personne seulement ; Deezer : une journée, jamais sur notre disque.
-      "Cache-Control": image.garder ? "private, max-age=2592000, immutable" : "private, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      "Cross-Origin-Resource-Policy": "same-origin",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    },
-  });
+  return reponseImage(new URL(requete.url).searchParams.get("u"));
 }

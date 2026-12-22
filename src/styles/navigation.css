@@ -58,7 +58,8 @@
   /* La carte du compte : le profil sur sa ligne, puis les outils. */
   .carte-compte{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--e2) var(--e1);min-height:7.75rem;margin-top:var(--e3);padding:10px;border-radius:22px;background:var(--or);color:var(--or-texte)}
   .carte-compte>.bouton-inviter{grid-column:2;grid-row:2}.carte-compte>.bouton-reglages{grid-column:3;grid-row:2}
-  .carte-compte .rond:hover,.carte-compte .rond[aria-expanded=true]{background:var(--or-ici)}
+  .carte-compte .rond{background:transparent;color:inherit;box-shadow:none}
+  .carte-compte .rond:hover,.carte-compte .rond[aria-expanded=true]{background:var(--or-ici);box-shadow:inset 0 -3px var(--or-bord)}
   .carte-compte .signe-muet{box-shadow:0 0 0 2px var(--or)}
   .carte-compte>.lien-profil{grid-column:1/-1;grid-row:1;display:flex;justify-content:flex-start;gap:var(--e3);width:100%;height:auto;min-width:0;padding:6px;border-radius:16px;text-align:left}
   .carte-compte>.lien-profil:hover,.carte-compte>.lien-profil[aria-current]{background:color-mix(in srgb,var(--or-ici) 50%,var(--or-clair))}

@@ -4,9 +4,9 @@
  * quand le tableau change (`surTableau`) et quand le match est fini (`surFin`).
  */
 import { creerIA, creerMatch, ENTREE_VIDE, IDS_DE_BASE, PAS, pas, TERRAIN as T, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
-import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
 import { sansHabit } from "@/lib/figurines";
+import { adresseCorps } from "@/components/jeux/figurines3d";
 import { creerScene, type ModeScene, type Toiles } from "./scene";
 import { jouerSon } from "./sons";
 
@@ -80,7 +80,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let indicesVus = new Set<GesteIndice>();
 
   const habit = habitDeSaison();
-  const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && `/bande/corps/${id}${habit}.corps?v=${corps.version}`, `/bande/corps/${id}.corps?v=${corps.version}`].filter(Boolean) as string[];
+  const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && adresseCorps(id, habit), adresseCorps(id)].filter(Boolean) as string[];
 
   function mesurer() {
     const panneau = o.racine.querySelector(".lu-bas");
