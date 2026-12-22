@@ -29,7 +29,7 @@
     P("Sieste", "Grasse matinée", "Dormir, Lit, Dimanche, Couette, Repos, Réveil, Flemme, Oreiller, Volets, Bonheur", "Après-midi, Canapé, Vingt minutes, Espagne, Digestion, Hamac, Courte, Crèche", "Matin, Midi, Week-end, Soirée, Brunch, Se lever, Pyjama, Longue"),
   ];
   // Ce que dit quelqu'un qui n'a pas de mot, ou plus d'idée.
-  const VAGUES = liste("Classique, Souvenir, Partout, Pratique, Ça dépend, Célèbre, Utile, Ensemble, Plaisir, Sérieux, Habitude, Bruit, Connu, Souvent, Simple");
+  const VAGUES = liste("Classique, Souvenir, Partout, Pratique, Ça dépend, Célèbre, Utile, Ensemble, Plaisir, Sérieux, Habitude, Bruit, Connu, Souvent, Simple, Quotidien, Rare, Cher, Populaire, Ancien, Moderne, Dehors, Maison, Week-end, Enfance, Détente, Passion, Tradition, Mode, Couleur, Grand, Petit, Rapide, Lent, Magique, Naturel, Public, Privé, Matin, Soir");
   const M = { PAIRES, VAGUES };
   globalThis.Mots = M;
 })();

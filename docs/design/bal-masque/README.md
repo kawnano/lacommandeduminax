@@ -11,19 +11,19 @@ Version classique, demandée par le PO le 22/12 (`docs/decisions/validees/2026-1
 - **Le carton** : les invités ont tous le même mot. Un seul intrus, à tout nombre de joueurs.
 - **Le mot de l'intrus** (réglage) : « Proche », il a un mot voisin et ne sait pas qu'il est l'intrus ; « Rien », il n'a pas de mot et le sait ; « Parfois rien » (par défaut), une partie sur trois sans mot. Sans mot, il ne parle jamais en premier.
 - **Deux tours d'indices** : chacun son tour s'avance et dit un mot. Refusé : son propre mot, un mot déjà dit, une phrase.
-- **Un seul vote** : tout le monde vote en même temps, la salle s'éteint, le projecteur cherche, un masque tombe. À égalité, on revote entre les ex æquo ; encore à égalité, l'intrus s'en sort.
+- **Le vote** : tout le monde vote en même temps, quelqu'un ou « Encore un tour ». Seul en tête, quelqu'un perd son masque. Si « Encore un tour » est en tête, ou en cas d'égalité, on refait un tour d'indices puis un vote. Quatre tours au plus ; égalité au dernier vote, l'intrus s'en sort.
 - **Fin** : l'intrus démasqué, les invités gagnent. Sinon, c'est lui.
 
 Retirés à sa demande : la valse où l'on chuchotait un mot, le carton blanc en plus de l'intrus, les éliminations tour après tour, la dernière chance de l'intrus.
 
 ## Équilibre
-`node simuler.mjs` : 4 000 parties entre ordinateurs par taille de groupe. L'intrus avec un mot proche est démasqué environ 6 fois sur 10 à quatre, 1 sur 2 à sept, 4 sur 10 à neuf ; sans mot, entre 6 et 7 fois sur 10. L'ordinateur ne remplace pas de vrais amis : ces chiffres servent à vérifier que chaque camp peut gagner.
+`node simuler.mjs` : 3 000 parties entre ordinateurs par taille de groupe. L'intrus avec un mot proche est démasqué environ 2 fois sur 3 à quatre, 1 sur 2 à sept, 1 sur 3 à neuf ; sans mot, entre 6 et 8 fois sur 10. Un tour en plus dans un quart à la moitié des parties. L'ordinateur ne remplace pas de vrais amis : ces chiffres servent à vérifier que chaque camp peut gagner.
 
 ## Les mots
 `maquette/mots.js` : 22 paires, avec les indices de l'ordinateur. Chaque paire sert dans les deux sens.
 
 ## Choix de Claude, à confirmer par le PO
-La salle de bal, le sens de « 2 rounds » (deux tours d'indices puis un vote), « Parfois rien » par défaut, le deuxième vote en cas d'égalité, les indices écrits dans l'appli plutôt que dits à l'oral.
+La salle de bal, « Parfois rien » par défaut, quatre tours au plus, les indices écrits dans l'appli plutôt que dits à l'oral.
 
 ## Pour le site, après le feu vert
 - La partie passe par les salons (`src/server/salons/`) : `regles.js` n'utilise pas le navigateur et peut tourner sur le serveur, qui n'envoie à chacun que son mot. Minuteurs réglables, comme La balance.

@@ -60,20 +60,22 @@
   function annoncer(titre, texte = "") { const a = $("annonce"); jeu.classList.toggle("annonce", !!titre); a.innerHTML = titre ? `<div class="titre">${net(titre)}</div>${texte ? `<p>${net(texte)}</p>` : ""}` : ""; a.classList.remove("entre"); if (titre) { void a.offsetWidth; a.classList.add("entre"); } }
 
   // --- Le carnet de bal : qui a dit quoi --------------------------------------------------------------
-  let m = null, choisi = null, choisir = null, voix = null, parmi = null;
+  let m = null, choisi = null, choisir = null, voix = null;
   const moi = () => R.de(m, reglages.moi);
   function carnet(parle) {
     $("carnet").className = choisir ? "vote" : "";
     $("carnet").innerHTML = m.gens.map((g) => {
       const dits = g.indices.map((i) => net(i));
-      const role = g.tombe ? `<em class="${g.role}">${g.role === "intrus" ? "Intrus" : "Invité"}</em> ` : "", hors = parmi && !parmi.includes(g.id);
+      const role = g.tombe ? `<em class="${g.role}">${g.role === "intrus" ? "Intrus" : "Invité"}</em> ` : "";
       const v = voix ? Object.keys(voix).filter((q) => voix[q] === g.id).map((q) => `<img src="${window.MODELES[q].portrait}" alt="${NOMS[q]}">`).join("") : "";
-      return `<button type="button" data-id="${g.id}" class="qui${g.id === m.joueur ? " toi" : ""}${hors ? " hors" : ""}${parle === g.id ? " parle" : ""}${choisi === g.id ? " choisi" : ""}" ${choisir && !hors && g.id !== m.joueur ? "" : 'tabindex="-1"'}>${image(g.id)}<div><b>${g.id === m.joueur ? "Toi" : court(g.id)}</b><span>${role}${dits.join(", ") || (role ? "" : "&nbsp;")}</span></div><div class="voix">${v}</div></button>`;
+      return `<button type="button" data-id="${g.id}" class="qui${g.id === m.joueur ? " toi" : ""}${parle === g.id ? " parle" : ""}${choisi === g.id ? " choisi" : ""}" ${choisir && g.id !== m.joueur ? "" : 'tabindex="-1"'}>${image(g.id)}<div><b>${g.id === m.joueur ? "Toi" : court(g.id)}</b><span>${role}${dits.join(", ") || (role ? "" : "&nbsp;")}</span></div><div class="voix">${v}</div></button>`;
     }).join("");
+    const la = $("carnet").querySelector(".parle, .choisi"); if (la) la.scrollIntoView({ block: "nearest" });
   }
   $("carnet").addEventListener("click", (e) => { const q = e.target.closest(".qui"); if (q) designer(q.dataset.id); });
-  function designer(id) { if (!choisir || !id || id === m.joueur || (parmi && !parmi.includes(id))) return; choisi = id; Son.effet("choix"); choisir(); }
-  function etape(nom) { for (const s of $("etapes").querySelectorAll("span")) s.className = s.dataset.e === String(nom) ? "ici" : ""; }
+  function designer(id) { if (!choisir || !id || id === m.joueur) return; choisi = id; Son.effet("choix"); choisir(); }
+  /** Les deux derniers tours et le vote : la ligne garde la même largeur quand on ajoute des tours. */
+  function etape(nom) { const t = Math.max(2, m.tour); $("etapes").innerHTML = "<b>Indices</b>" + [t - 1, t, "vote"].map((e) => `<span${e === nom ? ' class="ici"' : ""}>${e === "vote" ? "Vote" : "Tour " + e}</span>`).join(""); }
   const dire = (html) => { $("action").innerHTML = html ? `<p>${html}</p>` : ""; };
 
   /** Demande un mot au joueur ; `verifier` rend la raison d'un refus, ou null. */
@@ -96,12 +98,12 @@
   async function partie(options = {}) {
     const autres = R.melanger(R.IDS.filter((i) => i !== reglages.moi), Math.random).slice(0, reglages.n - 1);
     m = R.creer({ ids: [reglages.moi, ...autres], joueur: reglages.moi, sans: reglages.sans, ...options });
-    choisi = choisir = voix = parmi = null; sc.nuit(0); sc.projo({ k: 0 });
+    choisi = choisir = voix = null; sc.nuit(0); sc.projo({ k: 0 });
     ecran("partie"); sc.installer(m.gens.map((g) => g.id)); enCercle(ordreScene(), true); voir("tous"); etape(1); carnet(); dire("");
     $("mot").hidden = true; $("mot").classList.remove("cache"); $("mot").querySelector("b").textContent = moi().mot || "Rien";
     await carton(); $("mot").hidden = false;
-    for (;;) { await indices(); if (m.tour === R.TOURS) break; R.tourSuivant(m); }
-    await vote();
+    let raison = "";
+    for (;;) { await indices(raison); if (m.tour >= R.TOURS) { raison = await vote(); if (m.fin) break; } R.tourSuivant(m); }
     await fin();
   }
   /** Le joueur au milieu du cercle, au fond : il est toujours face à nous. */
@@ -119,9 +121,9 @@
     $("carton").hidden = true;
   }
 
-  async function indices() {
+  async function indices(raison) {
     etape(m.tour); enCercle(ordreScene());
-    if (m.tour > 1) { annoncer("Tour " + m.tour); await attendre(1.2); annoncer(""); }
+    if (m.tour > 1) { annoncer("Tour " + m.tour, raison && raison + (m.tour === R.MAX ? " C'est le dernier." : "")); await attendre(raison ? 2 : 1.2); annoncer(""); }
     for (const [k, id] of m.passage.entries()) {
       const g = R.de(m, id), a = sc.S.gens[id], ici = { ...a.but }, toi = id === m.joueur;
       sc.placer(id, ici.x * 0.45, Math.min(1.1, ici.z + 1.7), 0); voir("un", { id }); carnet(id);
@@ -144,32 +146,37 @@
     }
   }
 
-  /** Tout le monde vote. Rend ceux qui ont le plus de voix. */
-  async function tourDeVote(f) {
-    choisi = null; voir("tous");
+  /** On vote quelqu'un ou un tour de plus. Rend pourquoi on continue ; la partie est finie sinon (m.fin). */
+  async function vote() {
+    etape("vote"); choisi = null; voir("tous"); const f = { fini: false }; void discuter(f).catch(() => {});
     await new Promise((ok, non) => {
       const h = fil; attentes.push({ s: 1e9, f: h, ok: () => {}, non });
       choisir = () => {
-        carnet(); $("action").innerHTML = `<p>Qui est l'intrus ?</p><button class="b action" type="button" ${choisi ? "" : "disabled"}>${choisi ? "Démasquer " + bas(choisi) : "Choisis quelqu'un"}</button>`;
-        if (choisi) { const q = sc.S.gens[choisi]; sc.projo({ x: q.x, z: q.z, r: 0.95, k: 0.5 }); $("action").querySelector("button").onclick = () => ok(); }
+        carnet(); $("action").innerHTML = `<div class="choix"><p>Qui est l'intrus ?</p>${m.tour < R.MAX ? '<button type="button" id="encore">Encore un tour</button>' : ""}</div><button class="b action" id="demasquer" type="button" ${choisi ? "" : "disabled"}>${choisi ? "Démasquer " + bas(choisi) : "Choisis quelqu'un"}</button>`;
+        if (choisi) { const q = sc.S.gens[choisi]; sc.projo({ x: q.x, z: q.z, r: 0.95, k: 0.5 }); $("demasquer").onclick = () => ok(); }
+        if ($("encore")) $("encore").onclick = () => { choisi = R.ENCORE; Son.effet("choix"); ok(); };
       };
       choisir();
     });
     f.fini = true; taire();
-    const votes = { [m.joueur]: choisi }; for (const g of m.gens) if (g.id !== m.joueur) votes[g.id] = R.vote(m, g.id, parmi);
+    const votes = { [m.joueur]: choisi }; for (const g of m.gens) if (g.id !== m.joueur) votes[g.id] = R.vote(m, g.id);
     choisir = null; choisi = null; voix = {}; dire("Les votes tombent"); sc.projo({ k: 0 });
-    let k = 0; for (const q of R.melanger(Object.keys(votes), Math.random)) { voix[q] = votes[q]; const a = sc.S.gens[q], b = sc.S.gens[votes[q]]; a.regVers = Math.max(-0.7, Math.min(0.7, Math.atan2(b.x - a.x, b.z - a.z + 2.2) - a.lac)); Son.effet("jeton", { k: k++ }); carnet(); await attendre(0.24); }
-    await attendre(0.9); return R.depouiller(votes).tete;
-  }
-
-  async function vote() {
-    etape("vote"); const f = { fini: false }; void discuter(f).catch(() => {});
-    let tete = await tourDeVote(f);
-    if (tete.length > 1) { annoncer("Égalité", "On revote entre eux"); Son.effet("noir"); dire(""); await attendre(1.7); annoncer(""); voix = null; for (const a in sc.S.gens) sc.S.gens[a].regVers = 0; parmi = tete; tete = await tourDeVote(f); parmi = null; }
-    if (tete.length > 1) { annoncer("Égalité", "L'intrus s'en sort"); Son.effet("noir"); dire(""); await attendre(2); R.demasquer(m, null); voix = null; annoncer(""); return; }
+    let k = 0; const veulent = [];
+    for (const q of R.melanger(Object.keys(votes), Math.random)) {
+      Son.effet("jeton", { k: k++ });
+      if (votes[q] === R.ENCORE) { veulent.push(q); $("action").innerHTML = `<div class="choix"><p>Encore un tour</p><div class="voix">${veulent.map((x) => image(x)).join("")}</div></div>`; }
+      else { voix[q] = votes[q]; const a = sc.S.gens[q], b = sc.S.gens[votes[q]]; a.regVers = Math.max(-0.7, Math.min(0.7, Math.atan2(b.x - a.x, b.z - a.z + 2.2) - a.lac)); carnet(); }
+      await attendre(0.24);
+    }
+    await attendre(1.1); const { egal, encore, cible } = R.depouiller(m, votes);
+    if (!cible) {
+      voix = null; for (const a in sc.S.gens) sc.S.gens[a].regVers = 0;
+      if (encore) { dire(""); return egal ? "Égalité." : "Vous hésitez encore."; }
+      annoncer("Égalité", "L'intrus s'en sort"); Son.effet("noir"); dire(""); await attendre(2); R.demasquer(m, null); annoncer(""); return "";
+    }
 
     // Le noir, le projecteur qui cherche, et le masque qui tombe.
-    const cible = tete[0], passe = R.melanger(m.gens.map((g) => g.id).filter((i) => i !== cible), Math.random).slice(0, 4);
+    const passe = R.melanger(m.gens.map((g) => g.id).filter((i) => i !== cible), Math.random).slice(0, 4);
     dire(""); Son.silence(true); Son.effet("noir"); sc.nuit(1);
     Son.effet("roulement", { duree: 0.5 + passe.length * 0.42 + 0.8 });
     const p0 = sc.S.gens[passe[0]]; Object.assign(sc.S.projo, { x: p0.x, z: p0.z }); await attendre(0.45);
@@ -181,7 +188,7 @@
     await attendre(0.75);
     Son.effet(role === "invite" ? "invite" : "intrus"); voix = null; carnet();
     annoncer(role === "intrus" ? "L'intrus" : "Un invité", cible === m.joueur ? "C'était toi" : NOMS[cible]);
-    await attendre(2.3); annoncer(""); sc.ramasser(cible);
+    await attendre(2.3); annoncer(""); sc.ramasser(cible); return "";
   }
 
   async function fin() {

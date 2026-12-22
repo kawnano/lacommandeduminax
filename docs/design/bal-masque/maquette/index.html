@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Le bal masqué</title>
-<meta name="claude:search" content="Maquette jouable d'un jeu de mots et de bluff dans une salle de bal en 3D : chaque figurine masquée reçoit un mot secret, un intrus a un mot proche, ou rien. Deux tours d'indices, un vote, un masque tombe. On joue contre l'ordinateur, au téléphone ou au clavier. Genre Undercover, l'intrus, l'imposteur, déduction sociale.">
+<meta name="claude:search" content="Maquette jouable d'un jeu de mots et de bluff dans une salle de bal en 3D : chaque figurine masquée reçoit un mot secret, un intrus a un mot proche, ou rien. Deux tours d'indices, ou plus si on hésite, un vote, un masque tombe. On joue contre l'ordinateur, au téléphone ou au clavier. Genre Undercover, l'intrus, l'imposteur, déduction sociale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Rozha+One&display=swap">
 <style>
@@ -77,27 +77,29 @@ h1 span{display:block}
 #annonce.entre{animation:entre .3s cubic-bezier(.2,1.6,.4,1)}
 @keyframes entre{from{transform:scale(1.35);opacity:0}}
 
-#feuillet{position:absolute;left:0;right:0;bottom:0;background:var(--papier);color:var(--encre);border-radius:24px 24px 0 0;padding:12px var(--gd) var(--bs);box-shadow:inset 0 3px var(--or),0 -18px 40px -18px rgb(0 0 0/.75);display:grid;gap:10px}
+#feuillet{position:absolute;left:0;right:0;bottom:0;background:var(--papier);color:var(--encre);border-radius:24px 24px 0 0;padding:12px var(--gd) var(--bs);box-shadow:inset 0 3px var(--or),0 -18px 40px -18px rgb(0 0 0/.75);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;max-height:66%}
 #etapes{display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px;color:#8a7f69}
 #etapes b{margin-right:auto;font:400 20px/1 "Rozha One",Georgia,serif;color:var(--encre)}
 #etapes span{padding:5px 11px;border-radius:12px}
 #etapes .ici{background:var(--encre);color:var(--papier)}
-#carnet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px}
-.qui{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:4px 7px 4px 5px;border-radius:14px;text-align:left;background:#efe1c3;transition:background .2s,opacity .3s}
+#carnet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px;grid-auto-rows:max-content;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto}
+.qui{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:4px 7px 4px 5px;border-radius:14px;text-align:left;background:#efe1c3;transition:background .2s,opacity .3s}
 .qui .tete{width:38px;height:38px;background:#d9c8a2}
 .qui b{display:block;font-size:13px;font-weight:700;line-height:1.25;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qui span{display:block;font-size:15px;font-weight:800;line-height:1.18}
 .qui.parle{background:#f6d88c}
 .qui.toi b{color:var(--rose)}
-#carnet.vote .qui:not(.hors):not(.toi){box-shadow:inset 0 0 0 2px #d9c295}
+#carnet.vote .qui:not(.toi){box-shadow:inset 0 0 0 2px #d9c295}
 #carnet .qui.choisi{background:#f7c9d8;box-shadow:inset 0 0 0 3px var(--rose)!important}
-.qui.hors{opacity:.5;background:none}
 .qui em{font-style:normal;font-weight:800;font-size:13px;padding:1px 8px;border-radius:8px;background:var(--rose);color:#fff;display:inline-block}
 .qui em.invite{background:var(--vert2)}
-.voix{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:46px;gap:0}
+.voix{display:flex;justify-content:flex-end}.qui .voix{position:absolute;right:5px;top:5px}
 .voix img{width:20px;height:20px;border-radius:50%;margin:-2px 0 0 -5px;background:var(--vert);box-shadow:0 0 0 1.5px var(--papier);animation:entre .2s}
 #action{display:grid;align-content:center;min-height:98px;gap:8px}
 #action>p{margin:0;text-align:center;font-weight:700;font-size:17px}
+.choix{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.choix p{margin:0;font-weight:800;font-size:16px}
+#encore{min-height:44px;padding:0 16px;border-radius:14px;background:#e6d6b2;font-weight:800;font-size:15px}
+.choix .voix .tete{width:28px;height:28px}
 #action form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 #action label{grid-column:1/-1;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
 #action label.non span{color:#b3241a}
@@ -156,9 +158,9 @@ h1 span{display:block}
   h1{font-size:clamp(60px,7vw,112px)}#legende{grid-column:2;grid-row:3;margin:0}
   #e-fin h2{text-align:left;padding-top:20px;font-size:clamp(44px,5vw,72px)}
   #s-nom{text-align:left}
-  #feuillet{left:max(2vw,18px);right:auto;top:auto;bottom:max(2vh,18px);width:clamp(340px,31vw,430px);border-radius:24px;padding:18px 16px 16px;gap:12px}
+  #feuillet{left:max(2vw,18px);right:auto;top:auto;bottom:max(2vh,18px);width:clamp(340px,31vw,430px);border-radius:24px;padding:18px 16px 16px;gap:12px;max-height:calc(100% - max(2vh,18px) - 92px)}
   #carnet{grid-template-columns:minmax(0,1fr)}
-  .qui{min-height:46px}.qui>div:not(.voix){display:grid;grid-template-columns:6.9rem minmax(0,1fr);align-items:center;gap:8px}.qui b{font-size:14px}.voix{max-width:none;flex-wrap:nowrap}.voix img{width:26px;height:26px}
+  .qui{min-height:46px}.qui>div:not(.voix){display:grid;grid-template-columns:6.9rem minmax(0,1fr);align-items:center;gap:8px}.qui b{font-size:14px}.qui .voix{position:static}.voix img{width:26px;height:26px}
   #mot{left:max(2vw,18px)}
   #annonce{left:clamp(360px,33vw,460px)}
 }
@@ -168,7 +170,7 @@ h1 span{display:block}
   #e-accueil>*,#e-salon>*,#e-fin>*{grid-column:1}.bas{gap:6px;justify-self:start}h1{font-size:46px;margin:0}#legende{grid-column:2;grid-row:3;margin:0}
   .b.action{min-height:48px}.duo .b{min-height:48px}.ligne{min-height:40px}#e-salon h2{line-height:1;font-size:22px}#s-nom{font-size:20px}.phrase{font-size:15px;margin-top:8px}
   #e-fin h2{padding:0;font-size:32px;text-align:left}#f-mots .tete{width:24px;height:24px}
-  #feuillet{left:10px;right:auto;bottom:8px;top:auto;width:330px;border-radius:18px;padding:8px;gap:5px}#carnet{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  #feuillet{left:10px;right:auto;bottom:8px;top:auto;width:330px;border-radius:18px;padding:8px;gap:5px;max-height:calc(100% - 16px)}#carnet{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
   .qui{min-height:34px;padding:2px 5px}.qui .tete{width:24px;height:24px}.qui>div:not(.voix){display:block}.qui b{font-size:13px;line-height:1.1}.qui span{font-size:13px;line-height:1.1}#action{min-height:80px;gap:4px}#champ,#action .b.action{height:44px;min-height:44px}
   #mot{left:352px}#annonce{left:340px}.voix img{width:18px;height:18px}#annonce .titre{font-size:44px}
   #carton{grid-auto-flow:column;align-items:center}#c-carte{width:210px}.mot .titre{font-size:34px;margin:6px 0 12px}.face{padding:18px}#c-ok{min-width:0}
@@ -186,7 +188,7 @@ h1 span{display:block}
     <div id="bulle" class="vide" aria-live="polite"></div>
     <div id="annonce" aria-live="polite"></div>
     <div id="feuillet">
-      <div id="etapes"><b>Indices</b><span data-e="1">Tour 1</span><span data-e="2">Tour 2</span><span data-e="vote">Vote</span></div>
+      <div id="etapes"></div>
       <div id="carnet"></div>
       <div id="action"></div>
     </div>
@@ -245,7 +247,7 @@ h1 span{display:block}
     <ul class="regles">
       <li><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h4"/></svg><div><b>Un mot secret chacun</b>L'intrus a un mot proche et ne le sait pas. Parfois, il n'a rien.</div></li>
       <li><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><div><b>Deux tours d'indices</b>Un mot chacun. Assez clair pour les invités, pas trop pour l'intrus.</div></li>
-      <li><svg viewBox="0 0 24 24"><path d="M12 8C9 5 6 6 3 5c0 6 2 10 6 10 2 0 2-3 3-3s1 3 3 3c4 0 6-4 6-10-3 1-6 0-9 3z"/></svg><div><b>Un seul vote</b>L'intrus démasqué, les invités gagnent. Sinon, c'est lui.</div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 8C9 5 6 6 3 5c0 6 2 10 6 10 2 0 2-3 3-3s1 3 3 3c4 0 6-4 6-10-3 1-6 0-9 3z"/></svg><div><b>Le vote</b>Démasquez l'intrus pour gagner. Vous hésitez ? Votez encore un tour.</div></li>
     </ul>
     <button class="b action" id="ai-ok" type="button">Compris</button>
   </div></div>

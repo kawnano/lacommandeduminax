@@ -1,7 +1,7 @@
 // Les règles du Bal masqué, sans navigateur ni minuterie : elles peuvent tourner telles quelles sur le serveur des salons.
 // Une partie : des invités qui ont tous le même mot, un intrus qui a un mot proche sans le savoir,
 // ou pas de mot du tout, et là il le sait.
-// Deux tours d'indices, puis un seul vote : l'intrus démasqué, les invités gagnent ; sinon, c'est lui.
+// Deux tours d'indices, puis un vote : quelqu'un, ou « encore un tour ». L'intrus démasqué, les invités gagnent ; sinon, c'est lui.
 "use strict";
 (function () {
   const Mots = globalThis.Mots;
@@ -12,7 +12,8 @@
   const reduire = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/^(le|la|les|l|un|une|des|du|de) /, "").replace(/s\b/g, "");
   const melanger = (t, h) => { const r = t.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
-  const TOURS = 2, FLOU = 1.9; // FLOU : combien l'ordinateur se trompe en votant
+  // Un vote après deux tours ; on peut en ajouter jusqu'à quatre en tout, pour que la partie finisse.
+  const TOURS = 2, MAX = 4, ENCORE = "encore", FLOU = 1.9; // FLOU : combien l'ordinateur se trompe en votant
   /** L'intrus reçoit un mot proche, parfois rien (une partie sur trois), ou toujours rien. */
   const VIDE = { proche: 0, parfois: 1 / 3, rien: 1 };
   /** ids : les joueurs ; joueur : celui qui tient l'écran ; sans : le réglage ci-dessus ; intrus et paire : pour les essais. */
@@ -65,11 +66,10 @@
     for (const i of o.indices) { const q = sorte(m, i); s += q === "vague" ? 1.1 : q === "?" ? 0.5 : q === "deux" || !c ? 0.15 : q === c ? -1.1 : 2.4; }
     return s;
   }
-  /** parmi : au deuxième vote, seulement les ex æquo. */
-  function vote(m, id, parmi) {
-    const g = de(m, id); let qui = null, max = -1e9;
-    for (const o of m.gens) if (o !== g && (!parmi || parmi.includes(o.id))) { const s = soupcon(m, g, o) + (m.hasard() + m.hasard() - 1) * FLOU; if (s > max) { max = s; qui = o.id; } }
-    return qui;
+  /** Celui qu'il soupçonne le plus ; s'il hésite entre deux, il redemande parfois un tour. */
+  function vote(m, id) {
+    const g = de(m, id), l = m.gens.filter((o) => o !== g).map((o) => ({ id: o.id, s: soupcon(m, g, o) + (m.hasard() + m.hasard() - 1) * FLOU })).sort((a, b) => b.s - a.s);
+    return m.tour < MAX && l[0].s - l[1].s < 0.6 && m.hasard() < 0.6 ? ENCORE : l[0].id;
   }
   /** L'indice qui fait tiquer quelqu'un, pour la discussion. */
   function remarque(m) {
@@ -83,12 +83,13 @@
 
   // --- Le vote et la fin ------------------------------------------------------------------------------
 
-  /** votes : { qui: cible }. Rend le décompte et ceux qui ont le plus de voix ; à plusieurs, on revote entre eux. */
-  function depouiller(votes) {
+  /** votes : { qui: cible ou ENCORE }. Un masque tombe si quelqu'un est seul en tête ; sinon on rejoue un tour, tant qu'il en reste. */
+  function depouiller(m, votes) {
     const n = {}; for (const q in votes) n[votes[q]] = (n[votes[q]] || 0) + 1;
-    const max = Math.max(...Object.values(n)); return { n, tete: Object.keys(n).filter((k) => n[k] === max) };
+    const max = Math.max(...Object.values(n)), tete = Object.keys(n).filter((k) => n[k] === max), voulu = tete.includes(ENCORE), egal = tete.length > 1 && !voulu;
+    return { n, egal, encore: m.tour < MAX && (voulu || egal), cible: voulu || egal ? null : tete[0] };
   }
-  /** id : celui dont le masque tombe, ou null si le deuxième vote est encore à égalité (l'intrus s'en sort). */
+  /** id : celui dont le masque tombe, ou null si le dernier vote est à égalité (l'intrus s'en sort). */
   function demasquer(m, id) {
     const g = id && de(m, id), eu = !!g && g.role === "intrus"; if (g) g.tombe = true;
     m.fin = { gagne: eu ? "invites" : "intrus", qui: m.gens.filter((x) => (x.role === "intrus") !== eu).map((x) => x.id) };
@@ -96,6 +97,6 @@
   }
   function tourSuivant(m) { m.tour++; ordonner(m); }
 
-  const R = { IDS, TOURS, VIDE, simple, melanger, creer, de, refus, dire, sorte, idee, vote, remarque, depouiller, demasquer, tourSuivant };
+  const R = { IDS, TOURS, MAX, ENCORE, VIDE, simple, melanger, creer, de, refus, dire, sorte, idee, vote, remarque, depouiller, demasquer, tourSuivant };
   globalThis.Regles = R;
 })();
