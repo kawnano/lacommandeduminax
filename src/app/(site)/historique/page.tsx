@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Les éditions" };
 export default function PageHistorique() {
   return (
     <>
-      <h1 className="titre">Les éditions</h1>
+      <h1 className="titre-page">Les éditions</h1>
       <Suspense fallback={<Chargement />}>
         <Liste />
       </Suspense>

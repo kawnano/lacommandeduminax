@@ -15,7 +15,7 @@ export type Ecran = "accueil" | "jeu" | "pause" | "fin";
 /** Le record de quelqu'un : une guirlande dans la ville, et son nom au bord de l'écran. */
 export type Record9 = { cle: string; hauteur: number };
 /** Ce que la première partie explique, au moment où ça sert. */
-export type Conseil = "saut" | "mur" | "fragile" | "savate" | "perdue";
+export type Conseil = "saut" | "elan" | "mur" | "fragile" | "savate" | "perdue";
 /** Ce que la démo de l'accueil est en train de montrer. */
 export type Legende = "saut" | "mur" | "store" | "fumee" | "sardine" | "allume";
 
@@ -38,7 +38,10 @@ const PHRASES = [
 ];
 const LEGENDES: readonly string[] = ["saut", "mur", "store", "fumee", "sardine", "allume"] satisfies Legende[];
 /** Combien de temps un conseil reste, en secondes de jeu. */
-const DUREE_CONSEIL = { saut: 6, mur: 4, fragile: 3, savate: 3.2, perdue: 4 } satisfies Record<Conseil, number>;
+const DUREE_CONSEIL = { saut: 6, elan: 5, mur: 4, fragile: 3, savate: 3.2, perdue: 4 } satisfies Record<Conseil, number>;
+
+/** Tous les combien de mètres on fête la montée. */
+const PALIER = 25;
 
 type Bulle = { el: HTMLElement; ou: () => [number, number, number]; t: number; d: number };
 type Pouce = "g" | "d" | "saut";
@@ -68,6 +71,8 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
   let bulles: Bulle[] = [];
   let records: Record9[] = [];
   const passes = new Set<string>();
+  /** L'élan a déjà été au maximum pendant cette montée. */
+  let plein = false;
   let conseilT = 0;
   let legendeT = 0;
   let legende: string | null = null;
@@ -162,6 +167,8 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     deverrouiller();
     partie = new Partie(Math.floor(Math.random() * 1e9));
     passes.clear();
+    plein = false;
+    haut.parentElement!.removeAttribute("data-palier");
     aller("jeu");
     nettoyer();
     installer();
@@ -184,7 +191,16 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
   /* ---------- Le haut de l'écran ---------- */
   let ecrit: { h?: number; v?: number; s?: number } = {};
   function ecrire() {
-    if (ecrit.h !== partie.haut) haut.textContent = String((ecrit.h = partie.haut));
+    if (ecrit.h !== partie.haut) {
+      // Tous les 25 m, les mètres bondissent.
+      if (Math.floor(partie.haut / PALIER) > Math.floor((ecrit.h ?? 0) / PALIER)) {
+        jouerSon("palier");
+        haut.parentElement!.removeAttribute("data-palier");
+        void haut.offsetWidth;
+        haut.parentElement!.dataset.palier = "";
+      }
+      haut.textContent = String((ecrit.h = partie.haut));
+    }
     if (ecrit.v !== partie.vies) {
       ecrit.v = partie.vies;
       [...vies.children].forEach((e, i) => e.toggleAttribute("data-perdue", i >= partie.vies));
@@ -196,9 +212,9 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
       nSardines.textContent = String(partie.sardines);
     }
   }
-  function dire(texte: string, ou: Bulle["ou"], d = 1.6) {
+  function dire(texte: string, ou: Bulle["ou"], d = 1.6, nom = "nv-bulle") {
     const el = document.createElement("div");
-    el.className = "nv-bulle";
+    el.className = nom;
     el.textContent = texte;
     bullesEl.append(el);
     bulles.push({ el, ou, t: 0, d });
@@ -261,8 +277,19 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
       }
       return;
     }
-    jouerSon(e.type, e.type === "sardine" ? e.n : e.type === "pose" ? e.force : 0);
+    jouerSon(e.type, e.type === "sardine" || e.type === "elan" ? e.n : e.type === "pose" ? e.force : 0);
     switch (e.type) {
+      case "pose":
+        if (partie.haut >= 6) conseiller("elan");
+        return;
+      case "elan":
+        if (e.n < 2) return;
+        if (e.n === R.elanMax && !plein) {
+          plein = true;
+          return dire("Habiboo !", () => [partie.c.x, partie.c.y + 2.5, 0], 1.2);
+        }
+        if (e.n < R.elanMax) dire(`×${e.n}`, () => [e.x, e.y + 2.3, 0], 0.4, "nv-elan");
+        return;
       case "griffe":
         return conseiller("mur");
       case "craque":
@@ -335,15 +362,17 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     // La finesse de l'image baisse toute seule si l'appareil peine ; les 20 premières images (tout se prépare) ne comptent pas.
     if ((ecran === "jeu" || ecran === "accueil") && brut < 0.5 && ++mesurees > 20) {
       moyenne += (brut * 1000 - moyenne) * 0.05;
-      if (moyenne > 24 && (!ralenti || qualite > 0.5)) {
-        ralenti = true;
-        qualite = Math.max(0.5, qualite - 0.35);
+      // Un écran très fin passe d'abord à une finesse normale : la fluidité compte plus que les détails.
+      if ((moyenne > 19.5 && qualite > 1) || (moyenne > 24 && (!ralenti || qualite > 0.5))) {
+        ralenti ||= moyenne > 24;
+        qualite = Math.max(qualite > 1 ? 1 : 0.5, qualite - 0.35);
         moyenne = 14;
         mesurees = 0;
         mesurer();
       } else if (moyenne > 70 && !immobile) figer();
     }
-    image(Math.min(0.05, brut));
+    // Même si l'appareil peine, le jeu garde sa vitesse.
+    image(Math.min(0.1, brut));
   }
 
   /* ---------- Le clavier et les pouces ---------- */

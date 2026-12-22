@@ -92,6 +92,8 @@ test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour"
   await expect(fiche).toContainText("Il te restera 25 Minax");
   await fiche.getByRole("button", { name: /^Acheter/ }).click();
   await expect(fiche).toContainText("Sur ta figurine");
+  // L'achat se fête : les confettis, puis plus rien dès qu'on regarde un autre objet.
+  await expect(fiche.locator(".confetti").first()).toBeAttached();
 
   await page.reload();
   await expect(page.getByRole("status", { name: "Tu as 25 Minax" })).toBeVisible();

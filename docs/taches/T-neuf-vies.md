@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front, dev-back)
-statut: construit, en préproduction à la fusion de la PR 117 ; retours du PO attendus
+statut: en préproduction (PR 117) ; retours du PO attendus
 dépend de: rien
 branche: claude/project-thread-b3rq79
 ---
