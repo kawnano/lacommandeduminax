@@ -136,6 +136,8 @@ export async function lancerEtape(page: Page, bouton: string, suivant?: string) 
     await expect(confirmer).toBeVisible({ timeout: 1000 });
   }).toPass();
   await confirmer.click();
+  // La feuille se ferme quand le serveur a changé d'étape : sans cette attente, la page ouverte juste après peut montrer l'étape d'avant.
+  await expect(confirmer).toBeHidden();
   if (suivant) await expect(page.getByRole("button", { name: suivant })).toBeVisible();
 }
 
