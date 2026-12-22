@@ -10,13 +10,13 @@
   18 fichiers qui ouvrent des appareils. Vérifié : un 2e test ne voit plus l'appareil du 1er.
 - Suite Safari complète, avant : 5 morceaux sur 6 avec ces échecs. Après : plus aucun échec pour `navigation` ni pour le
   bouton inutile.
-- Tierlist : l'appui qui suit un glissement est étouffé jusqu'au prochain appui, sans la limite d'une seconde
-  (`src/components/tierlist/glisser.ts`). Clavier (detail 0) jamais étouffé.
+- Tierlist (`tierlist.spec.ts`, « changer d'avis ») : le 2e glissement, sur la propre ligne, pouvait faire moins de 8 px
+  (un appui, qui pose la carte en main : voulu). Le test fait d'abord un vrai glissement. Site inchangé.
 - `boutons.spec.ts` : 5 s par page (demande du chantier de la PR 138).
 
 ## Fichiers
 `tests/navigateur/aide.ts`, les 18 fichiers `*.spec.ts` qui importent maintenant `test` depuis `./aide`,
-`tests/navigateur/boutons.spec.ts`, `src/components/tierlist/glisser.ts`, `docs/taches/T-tests-instables-3d.md`.
+`tests/navigateur/boutons.spec.ts`, `tests/navigateur/tierlist.spec.ts`, `docs/taches/T-tests-instables-3d.md`.
 
 ## À savoir pour reprendre
 - Tout nouveau fichier de test qui ouvre un autre appareil importe `test` depuis `./aide`, pas depuis `@playwright/test`.

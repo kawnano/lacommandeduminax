@@ -121,8 +121,12 @@ test("changer d'avis en plein classement : reprendre une carte posée, la glisse
     await roi.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
     const carte = (await roi.boundingBox())!;
     const ligne = (await page.locator(`.tl-rang[data-n="${n}"]`).boundingBox())!;
-    await page.mouse.move(carte.x + carte.width / 2, carte.y + carte.height / 2);
+    const [x, y] = [carte.x + carte.width / 2, carte.y + carte.height / 2];
+    await page.mouse.move(x, y);
     await page.mouse.down();
+    // D'abord un vrai glissement (plus que les 8 px qui font un appui) : sur sa propre ligne, la carte peut être déjà tout
+    // près du point d'arrivée, et un simple appui poserait alors la carte en main sur la ligne (voulu, mais pas testé ici).
+    await page.mouse.move(x, y - 40, { steps: 4 });
     await page.mouse.move(ligne.x + ligne.width * 0.7, ligne.y + ligne.height / 2, { steps: 8 });
     await page.mouse.up();
   };

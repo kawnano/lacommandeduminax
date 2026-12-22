@@ -50,7 +50,7 @@ après les questions (`navigation.spec.ts`), le nom affiché et la figurine (`pr
   plus. Leurs jeux et leurs salons tournaient pendant tous les tests suivants du même navigateur. Le Safari des tests,
   un seul navigateur par morceau, finissait saturé. → `test` de `aide.ts` ferme à la fin de chaque test les appareils
   ouverts pendant celui-ci. Les 18 fichiers qui en ouvrent l'utilisent.
-- **Tierlist, Safari** (`tierlist.spec.ts`, « changer d'avis ») : sur une machine lente, l'appui qui suit un glissement
-  arrivait encore plus d'une seconde après le lâcher et posait la carte en cours. → il est étouffé jusqu'au prochain
-  appui, sans limite de temps ; Entrée et Espace au clavier passent toujours (`glisser.ts`).
+- **Tierlist, Safari** (`tierlist.spec.ts`, « changer d'avis ») : le 2e glissement, sur la propre ligne de la carte,
+  pouvait faire moins de 8 px selon la place de la carte : c'était alors un appui, qui pose la carte en main sur la ligne
+  (voulu). Le test fait maintenant un vrai glissement avant de lâcher. Site inchangé.
 - `boutons.spec.ts` : le temps laissé suit le nombre de pages (5 s par page), à la demande du chantier de la PR 138.

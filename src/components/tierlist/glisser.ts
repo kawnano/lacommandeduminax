@@ -73,21 +73,19 @@ export function useGlisser(surDepot?: (id: string, ligne: number, depart: DOMRec
         finir();
         if (!arrivee) return;
         // L'appui qui suit un glissement ne compte pas : il poserait la carte en cours sur la ligne. Safari l'envoie parfois
-        // bien après le lâcher (plus d'une seconde sur un téléphone occupé à poser la carte) : il est attendu jusqu'au prochain
-        // appui, sans limite de temps. Seul un clic du doigt ou de la souris est étouffé : Entrée ou Espace au clavier
-        // (detail 0) passent toujours.
-        const etouffer = (c: MouseEvent) => {
-          if (c.detail === 0) return;
+        // bien après le lâcher : il est attendu jusqu'au prochain appui (une seconde au plus).
+        const etouffer = (c: Event) => {
           c.preventDefault();
           c.stopPropagation();
-          laisser();
         };
         const laisser = () => {
           removeEventListener("click", etouffer, { capture: true });
           removeEventListener("pointerdown", laisser, { capture: true });
+          clearTimeout(delai);
         };
-        addEventListener("click", etouffer, { capture: true });
+        addEventListener("click", etouffer, { capture: true, once: true });
         addEventListener("pointerdown", laisser, { capture: true, once: true });
+        const delai = setTimeout(laisser, 1000);
         if (ligne !== null) surDepot(id, ligne, arrivee);
       },
       options,
