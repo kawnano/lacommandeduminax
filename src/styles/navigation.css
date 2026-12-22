@@ -70,7 +70,7 @@
   .bienvenue{grid-column:1/-1;grid-row:1;display:grid;justify-items:center;gap:10px}
   .bienvenue-tetes{display:flex}.bienvenue-tetes img{width:44px;height:44px;border-radius:50%;background:var(--or-clair);box-shadow:0 0 0 3px var(--or)}.bienvenue-tetes img+img{margin-left:-7px}
   .bienvenue .bouton{width:100%;min-height:46px;padding-inline:var(--e2);font-size:.9375rem;white-space:nowrap}
-  .carte-compte>.bouton.second{grid-column:1;grid-row:2;justify-self:start;min-height:var(--cible);padding-inline:var(--e3);box-shadow:none;color:var(--or-texte);font-size:var(--t-petit)}
+  .carte-compte>.bouton.second{grid-column:1;grid-row:2;min-height:var(--cible);padding-inline:0;white-space:nowrap;box-shadow:none;color:var(--or-texte);font-size:var(--t-mini);margin-right:-6px}
   .carte-compte>.bouton.second:hover{background:var(--or-ici)}
   /* Replier : un petit bouton posé sur le bord de la colonne. Repliée, il reste les illustrations ; le nom vient au survol et au clavier. */
   .bouton-menu{position:fixed;z-index:1;top:22px;left:calc(var(--colonne) - 38px);display:grid;place-items:center;width:var(--cible);height:var(--cible)}
