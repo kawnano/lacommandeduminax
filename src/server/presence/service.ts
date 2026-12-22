@@ -11,6 +11,7 @@ import "../salons/moteur";
 import "../salons/file/moteur";
 import "../salons/etage/moteur";
 import "../salons/lucarne/moteur";
+import "../salons/poids-lourd/moteur";
 import { enLigne, signaler } from "./memoire";
 
 const RIEN: Presence = { enLigne: [], parties: [], defis: [] };
