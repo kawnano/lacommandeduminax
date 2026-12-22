@@ -22,9 +22,15 @@ Une seule famille : la pilule aux lettres fortes (PO, 18/12/2026 : « aucun bout
 | `.bouton` | l'action de l'écran, rouge, une seule | rouge plus sombre, s'enfonce |
 | `.bouton.second` | une autre action à côté, contour | se remplit de `--creux` |
 | `.bouton.texte` | discret : Passer, Annuler, Tout voir, Télécharger. Une teinte légère de la couleur du texte, qui suit donc toutes les sections (jaune, ardoise, contrat, sombre) | la teinte fonce |
+| `.bouton.sombre` | une action secondaire pleine, en noir sur le comptoir (Jouer, Choisir ma figurine) | s'éclaircit |
 | `.rond` | une icône seule (fermer, retour, son) | se remplit de `--creux` |
+| Fermer une feuille | toujours le même `.rond` plein (`--creux`), en haut à droite | fonce |
 | `.petit` (avec `.bouton`) | 44 px de haut au lieu de 52, lettres de 14 | |
 | `.lien` | un lien au milieu d'une phrase (sources du catalogue) : petite pilule teintée | la teinte fonce |
+
+Icônes : dans un même groupe, une seule sorte. Le haut du site et la carte du compte sont illustrés en relief (`public/menu/`, la roue des réglages, Inviter) ; les jeux en plein écran gardent les icônes au trait dans des ronds.
+
+Un jeu garde sa matière (le jaune de La lucarne, le laiton de Dernier étage) mais pas sa propre forme de bouton : pilule, rond, ligne ou case.
 
 Choisir : `.pastille` (contour, pleine quand choisie), segments sur un rail `--creux` (le choisi plein), `button.oeuvre` (cadre épais et coche). Survol : `--creux`. Désactivé : `--creux` et texte doux.
 

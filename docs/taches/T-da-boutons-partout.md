@@ -2,8 +2,8 @@
 responsable: claude (designer, dev-front)
 statut: en relecture
 dépend de: T-da-design-system
-branche: claude/project-thread-sab17o
-pr: 53
+branche: claude/boutons-da-179792114531376
+pr: 53, 107
 ---
 # Une vraie DA pour tous les boutons, sélections et suggestions
 
@@ -19,3 +19,6 @@ Fini quand :
 - sélections (pastilles, segments, œuvres choisies) et suggestions de recherche suivent les mêmes règles ;
 - captures avant/après à 390 px et sur ordinateur, clair et sombre ;
 - lint, types, tests unitaires et navigateur passent.
+
+## Deuxième passage (22/12)
+Demande du PO : réglages en jeu, invitation, tous les boutons. PR #107 : Inviter illustré, Fermer commun, La lucarne, Retour de l'atelier.
