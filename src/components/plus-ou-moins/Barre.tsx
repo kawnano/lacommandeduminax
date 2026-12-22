@@ -21,6 +21,10 @@ const POSES = ["tient", "force", "lache"] as const;
 
 export function Barre({ pose, presse, disques, kilos }: Pick<Vue, "pose" | "presse" | "disques" | "kilos">) {
   const porteur = useRef<HTMLDivElement>(null);
+  // Les autres poses ne se chargent qu'après la première : ensemble, elles la retardaient d'une seconde sur un téléphone lent.
+  const [pretes, setPretes] = useState<readonly string[]>([]);
+  const prete = (p: string) => setPretes((l) => (l.includes(p) ? l : [...l, p]));
+  const montree = pretes.includes(pose) ? pose : "tient";
   const [taille, setTaille] = useState<{ h: number; l: number } | null>(null);
   useEffect(() => {
     const el = porteur.current;
@@ -34,8 +38,22 @@ export function Barre({ pose, presse, disques, kilos }: Pick<Vue, "pose" | "pres
     <div ref={porteur} className="pm-porteur" data-pose={pose} data-presse={presse || undefined}>
       {/* Il encaisse chaque disque ; pair ou impair, pour que le même mouvement reparte. */}
       <div className="pm-souffle" data-charge={disques.length > 0 && pose !== "lache" ? disques.length % 2 : undefined}>
-        {POSES.map((p) => (
-          <img key={p} data-p={p} src={`/jeux/plus-ou-moins/gorille-${p}.webp`} alt={p === pose ? "Le Gorille et sa barre" : ""} width={714} height={840} draggable={false} />
+        {POSES.filter((p) => p === "tient" || pretes.length > 0).map((p) => (
+          <img
+            key={p}
+            // Arrivée avant que la page ne réponde, une image ne dit plus qu'elle est chargée.
+            ref={(el) => {
+              if (el?.complete) prete(p);
+            }}
+            onLoad={() => prete(p)}
+            data-vue={p === montree || undefined}
+            src={`/jeux/plus-ou-moins/gorille-${p}.webp`}
+            alt={p === montree ? "Le Gorille et sa barre" : ""}
+            fetchPriority={p === "tient" ? "high" : "low"}
+            width={714}
+            height={840}
+            draggable={false}
+          />
         ))}
       </div>
       {taille && taille.h > 0 && <Tige {...taille} auSol={pose === "lache"} disques={disques} kilos={kilos} />}

@@ -41,7 +41,7 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pm-porteur{position:absolute;left:50%;bottom:0;height:min(100cqh,72cqw);aspect-ratio:.85;translate:-50% 0;transform-origin:50% 95%}
 .pm-souffle{position:absolute;inset:0;transform-origin:50% 95%}
 .pm-souffle img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
-.pm-porteur[data-pose=tient] [data-p=tient],.pm-porteur[data-pose=force] [data-p=force],.pm-porteur[data-pose=lache] [data-p=lache]{visibility:visible}
+.pm-souffle img[data-vue]{visibility:visible}
 .pm-souffle[data-charge="0"]{animation:pm-charge-0 .5s var(--courbe)}
 .pm-souffle[data-charge="1"]{animation:pm-charge-1 .5s var(--courbe)}
 @keyframes pm-charge-0{25%{transform:scale(1.05,.9)}60%{transform:scale(.98,1.03)}}
