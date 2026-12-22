@@ -107,10 +107,13 @@ etape "5/8 Utilisateur de déploiement"
 usermod -aG docker deploiement
 passwd -l deploiement > /dev/null
 install -d -o root -g root -m 755 /home/deploiement/.ssh
+# La clé de la Tour de contrôle (lecture seule, deploy/tableau/preparer-tableau.sh) est gardée si elle existe.
+tableau="$(grep -F 'command="/usr/local/bin/minax-tableau"' /home/deploiement/.ssh/authorized_keys 2> /dev/null || true)"
 {
   echo "# Chaque clé ne peut lancer que minax-deployer, pour son seul environnement."
   echo "restrict,command=\"/usr/local/bin/minax-deployer preprod\" $(cat "$CLES/minax-preprod.pub")"
   echo "restrict,command=\"/usr/local/bin/minax-deployer production\" $(cat "$CLES/minax-production.pub")"
+  [ -z "$tableau" ] || echo "$tableau"
 } > /home/deploiement/.ssh/authorized_keys
 chown root:root /home/deploiement/.ssh/authorized_keys
 chmod 644 /home/deploiement/.ssh/authorized_keys
