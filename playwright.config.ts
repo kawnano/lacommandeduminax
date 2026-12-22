@@ -71,6 +71,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !enCI,
     timeout: 180_000,
+    stdout: "pipe", // DIAGNOSTIC TEMPORAIRE
     env: { PORT: String(PORT), HOSTNAME: "127.0.0.1" },
   },
 });

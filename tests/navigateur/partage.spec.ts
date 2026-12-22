@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { adresseAuHasard, creerCompte } from "./aide";
+import { diagnostiquer, installerDiag } from "./diag-tmp"; // DIAGNOSTIC TEMPORAIRE
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+test.beforeEach(async ({ page }) => installerDiag(page)); // DIAGNOSTIC TEMPORAIRE
+test.afterEach(async ({ page }, info) => diagnostiquer(page, info)); // DIAGNOSTIC TEMPORAIRE
 
 /** Les balises de l'aperçu d'un lien, comme les lisent Discord, WhatsApp ou iMessage (sans JavaScript). */
 async function apercu(request: import("@playwright/test").APIRequestContext, chemin: string) {

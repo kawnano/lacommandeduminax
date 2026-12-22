@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { adresseAuHasard, creerCompte, ouvrirPorte } from "./aide";
+import { diagnostiquer, installerDiag } from "./diag-tmp"; // DIAGNOSTIC TEMPORAIRE
 
 // Next garde les pages quittées dans le document, cachées (`display: none`). Une règle de style
 // « s'il y a un questionnaire / un récap / les awards sur la page » restait donc vraie sur la page suivante :
@@ -7,6 +8,8 @@ import { adresseAuHasard, creerCompte, ouvrirPorte } from "./aide";
 // Chaque page doit avoir exactement le même aspect qu'on y arrive directement ou après les questions et le récap.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+test.beforeEach(async ({ page }) => installerDiag(page)); // DIAGNOSTIC TEMPORAIRE
+test.afterEach(async ({ page }, info) => diagnostiquer(page, info)); // DIAGNOSTIC TEMPORAIRE
 
 type Aspect = { fond: string; hautEnTete: number; menuDuBas: boolean; margeBas: string };
 
