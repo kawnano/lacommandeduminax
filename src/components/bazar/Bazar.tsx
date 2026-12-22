@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { essayer, OBJETS, objet, RAYONS, type Objet, type Rayon } from "@/lib/bazar";
+import { compagnonOffert, essayer, OBJETS, objet, RAYONS, type Objet, type Rayon } from "@/lib/bazar";
 import { BONUS_COMMANDE, prochain, type CommandeDTO } from "@/lib/progression";
 import type { Resultat } from "@/lib/types";
 import { avancement, Jauge } from "@/components/progression/Niveau";
@@ -39,6 +39,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
   const [achats, setAchats] = useState(0);
   const feuille = useRef<HTMLDialogElement>(null);
   const { minax } = c.progression;
+  const offert = compagnonOffert(figurine);
 
   function voir(o: Objet) {
     setErreur(null);
@@ -75,7 +76,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
   const rayons = rayon ? [rayon] : (Object.keys(RAYONS) as Rayon[]);
 
   const fiche = choisi && (
-    <Fiche objet={choisi} c={c} enCours={enCours} erreur={erreur} acheter={() => agir(() => acheterObjet(choisi.id), true)} porter={(id) => agir(() => porterObjet(choisi.rayon, id), false)} />
+    <Fiche objet={choisi} offert={choisi.id === offert} c={c} enCours={enCours} erreur={erreur} acheter={() => agir(() => acheterObjet(choisi.id), true)} porter={(id) => agir(() => porterObjet(choisi.rayon, id), false)} />
   );
 
   return (
@@ -141,7 +142,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
                       )}
                       <b>{o.nom}</b>
                       {aMoi ? (
-                        <small>À toi</small>
+                        <small>{o.id === offert ? "Offerte" : "À toi"}</small>
                       ) : (
                         <span className="minax" data-cher={o.prix > minax || undefined}>
                           <Piece />
@@ -181,7 +182,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
 }
 
 /** Ce que l'on peut faire de l'objet choisi : un seul bouton, toujours au même endroit. */
-function Fiche({ objet: o, c, enCours, erreur, acheter, porter }: { objet: Objet; c: CommandeDTO; enCours: boolean; erreur: string | null; acheter: () => void; porter: (id: string | null) => void }) {
+function Fiche({ objet: o, offert, c, enCours, erreur, acheter, porter }: { objet: Objet; /** Venu avec la figurine : ni prix, ni « Retirer ». */ offert: boolean; c: CommandeDTO; enCours: boolean; erreur: string | null; acheter: () => void; porter: (id: string | null) => void }) {
   const manque = o.prix - c.progression.minax;
   const aMoi = c.possedes.includes(o.id);
   const porte = c.tenue[o.rayon] === o.id;
@@ -190,8 +191,8 @@ function Fiche({ objet: o, c, enCours, erreur, acheter, porter }: { objet: Objet
     <>
       <span className="bazar-sur">{o.rayon === "aura" ? "Aura" : "Compagnon"}</span>
       <h2>{o.nom}</h2>
-      <p role={erreur ? "alert" : undefined}>{erreur ?? (porte ? "Sur ta figurine" : aMoi ? "À toi" : manque > 0 ? `Il te manque ${manque} Minax` : `Il te restera ${-manque} Minax`)}</p>
-      {porte ? (
+      <p role={erreur ? "alert" : undefined}>{erreur ?? (offert ? "Offerte avec Le Randonneur" : porte ? "Sur ta figurine" : aMoi ? "À toi" : manque > 0 ? `Il te manque ${manque} Minax` : `Il te restera ${-manque} Minax`)}</p>
+      {porte && offert ? null : porte ? (
         <button type="button" className="bouton sombre large" aria-busy={enCours} onClick={() => porter(null)}>
           Retirer
         </button>

@@ -25,6 +25,12 @@ Tout motif d'une tenue est une vraie pièce, avec son numéro de matière : col,
 
 Une fourrure est faite de longues mèches douces (`pelage` dans `gorille.glsl`), jamais d'un grain fin : il devient des facettes. Ne pas toucher aux lignes du visage : `docs/design/expressions/nus.mjs` les retire en les cherchant par leur texte.
 
+## Les compagnons du Bazar
+De petits personnages à part, un fichier chacun dans `compagnons/`. Ils ne sont pas dans `bande.json` et personne ne peut les choisir comme figurine (le PO, 22/12). Leur silhouette commune est dans `moteur.html` : `boule` (la tête), `frimousse` (yeux, sourire, joues), `bottines`.
+
+- `node compagnons.mjs pirate` calcule les deux images du site (`public/bande/compagnons/`), en 1 à 6 minutes sans carte graphique.
+- Un nouveau : son fichier, son calcul, puis une ligne dans `src/lib/bazar.ts` avec son nom, son prix et la couleur de son fond.
+
 ## Le logo
 Dans l'en-tête du site, la tête qui tourne est le vrai modèle 3D, dessiné en direct par le navigateur. `node cuire.mjs pirate` transforme la tête sculptée en modèle léger (`public/bande/pirate.tete`, 50 à 105 Ko). Sans nom, il refait toute la bande. Les autres têtes n'ont pas à être recalculées.
 
