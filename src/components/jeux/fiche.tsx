@@ -229,7 +229,7 @@ export function Halteres() {
 }
 
 /** Les quatre leçons des Neuf vies, dans les couleurs de la ville : les murs, le store, la brume, la sardine. */
-export function Toits({ nom }: { nom: "murs" | "store" | "brume" | "sardine" }) {
+export function Toits({ nom }: { nom: "murs" | "elan" | "brume" | "sardine" }) {
   const dessins: Record<typeof nom, ReactNode> = {
     murs: (
       <>
@@ -238,11 +238,12 @@ export function Toits({ nom }: { nom: "murs" | "store" | "brume" | "sardine" }) 
         <path className="jf-toits-trait" d="m25 7-7 6 7 7" />
       </>
     ),
-    store: (
+    elan: (
       <>
-        <path d="M10 34h44v9l-5.5 5-5.5-5-5.5 5-5.5-5-5.5 5-5.5-5-5.5 5-5.5-5z" fill="#fff4df" />
-        <path d="M10 34h7.3v12L15.5 48 10 43zM24.7 34H32v9l-5.5 5-1.8-1.7zM39.3 34h7.4v12.3L43 43l-3.7 3.4z" fill="#e5383f" />
-        <path className="jf-toits-trait" d="M32 27V9m-8 8 8-8 8 8" />
+        <path d="M2 55h15v5H2zM22 46h15v5H22zM44 35h17v5H44z" fill="#fff1cf" />
+        <path d="M9 52C12 38 24 34 29 43" fill="none" stroke="#8fd0ff" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 6" />
+        <path d="M30 42C32 20 46 12 52 24" fill="none" stroke="#ffc65e" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 7" />
+        <path d="m52 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffc65e" />
       </>
     ),
     brume: (

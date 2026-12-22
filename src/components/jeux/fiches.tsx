@@ -146,7 +146,7 @@ export const FICHES: Record<IdJeu, Fiche> = {
     },
     etapes: [
       { image: <Toits nom="murs" />, texte: "Il s'accroche aux murs. Saute\u00a0: il part en face" },
-      { image: <Toits nom="store" />, texte: "Les stores te renvoient très haut" },
+      { image: <Toits nom="elan" />, texte: "Ressaute dès qu'il touche\u00a0: il prend de l'élan" },
       { image: <Toits nom="brume" />, texte: "La brume te touche\u00a0: une vie de moins" },
       { image: <Toits nom="sardine" />, texte: "10 sardines\u00a0: une vie de plus" },
     ],

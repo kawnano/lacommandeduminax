@@ -127,7 +127,7 @@ test("à distance : l'un crée le salon, l'autre rejoint par le lien, l'ordinate
   await expect(autre).toHaveURL(new RegExp(`/jeux/poids-lourd/${code}$`));
   await autre.getByPlaceholder("Ton pseudo").fill("Invité");
   await autre.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(autre.getByText("Hôte lance le combat")).toBeVisible();
+  await expect(autre.getByText("En attente de Hôte")).toBeVisible();
   await expect(autre.locator(".pl-places")).toContainText("+7");
   // Chacun sa figurine : celle de l'autre n'est plus à prendre.
   await autre.getByRole("button", { name: "Ma figurine" }).click();
