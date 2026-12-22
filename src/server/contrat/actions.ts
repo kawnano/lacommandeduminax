@@ -39,6 +39,15 @@ export async function accepterContrat(id: string): Promise<Resultat<null>> {
   });
 }
 
+export async function rendreContrat(id: string): Promise<Resultat<null>> {
+  const e = verifier(schemaId, id);
+  if (!e.ok) return e;
+  return agir("rendre", 10, async (moi) => {
+    await service.rendre(moi, e.donnees);
+    return null;
+  });
+}
+
 export async function envoyerPreuve(id: string, texte: string, fichierId: string | null): Promise<Resultat<null>> {
   const e = verifier(z.object({ id: schemaId, preuve: service.schemaPreuve }), { id, preuve: { texte, fichierId } });
   if (!e.ok) return { ...e, message: "Vérifie ta preuve." };

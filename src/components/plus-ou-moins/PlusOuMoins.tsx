@@ -29,7 +29,7 @@ function rangs(c: ClassementPlus, monRecord: number): LignePlus[] {
 }
 
 export function PlusOuMoins({ classementInitial, demos }: { classementInitial: ClassementPlus; demos: Record<IdSujet, TourDemo[]> }) {
-  const [meneur] = useState<Meneur>(() => creerMeneur(demos));
+  const [meneur] = useState<Meneur>(() => creerMeneur(demos, (classementInitial.lignes.find((l) => l.toi) ?? classementInitial.moi)?.kilos ?? 0));
   const vue = useSyncExternalStore(meneur.abonner, meneur.vue, meneur.vue);
   const { phase, tour, fin } = vue;
   const classement = fin?.classement ?? classementInitial;
@@ -347,6 +347,7 @@ function Resultat({ fin, lignes, connecte, attente, message, rejouer, changer }:
         </p>
         <p className="pm-total">
           <b>{fin.kilos}</b> kg
+          {fin.kilos === REGLES.barreVide && <small>la barre vide</small>}
         </p>
       </div>
       <p className="pm-faute">
