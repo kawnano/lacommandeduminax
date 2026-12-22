@@ -263,6 +263,7 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
 @keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
 /* Les neuf vies : la vieille ville du jeu, la nuit, et le Chat qui saute devant. */
+@font-face{font-family:Limelight;src:url(/polices/limelight.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Berkshire Swash";src:url(/polices/berkshire-swash.woff2) format("woff2");font-display:swap}
 .carte-jeu[data-jeu=neuf]{--fond-affiche:#1a1c55;--encre:#f6f1ff;--titre:#fff3cf;--voile:rgb(17 20 62 / .97);--taille-nom:15cqi}
 .carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Berkshire Swash",Georgia,serif;text-shadow:0 .4cqi 0 #a03a52}
@@ -292,7 +293,6 @@ a.carte-jeu:active{transform:scale(.97)}
 /* Les classements : un tableau par jeu, les trois premiers en avant, ma ligne en jaune. */
 .classements{display:grid;gap:var(--e5)}
 .classements-tete{display:flex;align-items:center;gap:var(--e3)}
-.classements-tete h1{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre)}
 .classements-grille{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 .classement{display:grid;gap:var(--e3);align-content:start;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
 .classement-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
@@ -348,7 +348,7 @@ a.carte-jeu:active{transform:scale(.97)}
   .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;display:flex;justify-content:space-between;gap:2px;align-self:end}
   .accueil .affiche[data-perso] .temps li{gap:3px}
   .accueil .affiche[data-perso] .temps i{width:1rem;height:1rem;font-size:.625rem}
-  .accueil .affiche[data-perso] .temps b{font-size:clamp(.6rem,3.35cqi,.8rem)}
+  .accueil .affiche[data-perso] .temps b{font-size:clamp(.75rem,3.75cqi,.8125rem)}
   .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,1fr);align-items:center}
   .accueil .affiche-actions .affiche-quand{grid-column:1/-1;justify-self:start;text-align:left;text-wrap:pretty}
   .accueil .affiche-actions .avance{grid-column:2;grid-row:2;gap:6px;font-size:.75rem}
@@ -361,12 +361,15 @@ a.carte-jeu:active{transform:scale(.97)}
   :is(.accueil,.editions) .affiche-actions .bouton.large{min-height:var(--cible)}
   :is(.accueil,.editions) .affiche-quand{font-size:var(--t-mini);line-height:1.25}
   :is(.accueil,.editions) .temps::before{display:none}
+  .editions .temps{grid-template-columns:repeat(3,auto);justify-content:space-between}
   :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
   .accueil .phrase{position:absolute;right:98%;top:0;max-width:min(33vw,10rem);min-height:0}
+  @container (width < 308px){
+    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
+  }
   @container (width < 285px){
     .accueil .affiche-annee{font-size:1rem}
-    .accueil .affiche[data-perso] .temps{grid-column:1/-1;grid-row:4}
     .accueil .affiche-actions .avance progress{display:none}
   }
   .accueil .phrase>span::after{right:0;rotate:-35deg}
@@ -412,6 +415,10 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 @media (min-width:64rem){
   .grille-jeux{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
+}
+@media (min-width:68.75rem){
   /* L'accueil sur ordinateur (le PO, 21/12 : « plus d'accent sur The Jungles ») : l'affiche des Jungles en grand à gauche, le titre
      et la figurine en vedette ; à droite, les jeux qui tournent, un seul au milieu. */
   .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,.92fr) minmax(0,1fr);column-gap:3%;align-items:center}
@@ -430,8 +437,6 @@ a.carte-jeu:active{transform:scale(.97)}
     .affiche-entree .bouton.large{min-width:0;flex:1;padding-inline:var(--e3)}
     .affiche-entree .bouton.texte{padding-inline:var(--e2)}
   }
-  .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
-  .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
 }
 
 @media (prefers-reduced-motion:reduce){

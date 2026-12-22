@@ -270,7 +270,7 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
               Grimper
             </button>
             <button type="button" className="nv-abattre" aria-haspopup="dialog" onClick={() => setVueClassement(true)}>
-              {aBattre && <img src={aBattre.tete} alt="" width={34} height={34} />}
+              {aBattre ? <img src={aBattre.tete} alt="" width={34} height={34} /> : <Icone nom="trophee" />}
               <span>
                 {aBattre ? (
                   <>

@@ -63,7 +63,7 @@ export function Creer() {
           <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
             <Icone nom="gauche" />
           </Link>
-          <h1 className="titre">Nouvelle tierlist</h1>
+          <h1 className="titre-page">Nouvelle tierlist</h1>
         </div>
         <div className="tl-modeles" role="radiogroup" aria-label="Modèle">
           <button type="button" role="radio" className="tl-modele" aria-checked={modele === "jungle"} onClick={() => choisirModele("jungle")}>

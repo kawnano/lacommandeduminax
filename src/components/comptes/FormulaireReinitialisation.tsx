@@ -41,7 +41,7 @@ export function FormulaireReinitialisation() {
   if (!jeton) {
     return (
       <div className="vide">
-        <p className="doux">Ce lien est incomplet. Demande un nouveau lien à l’admin.</p>
+        <p className="doux">Ce lien est incomplet. Demande un nouveau lien à l&apos;admin.</p>
         <LienEntree vers="/connexion" className="bouton">
           Retour à la connexion
         </LienEntree>
