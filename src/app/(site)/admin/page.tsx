@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Comptes } from "@/components/admin/Comptes";
+import { ImportTierlists } from "@/components/admin/ImportTierlists";
 import { Moderation } from "@/components/admin/Moderation";
 import { Participation } from "@/components/admin/Participation";
 import { EtapeSuivante, Phases } from "@/components/admin/Phases";
@@ -55,6 +56,7 @@ async function Contenu() {
       ) : (
         <Erreur erreur={listeComptes.erreur} message={listeComptes.message} />
       )}
+      {m.adminSite && <ImportTierlists />}
     </>
   );
 }

@@ -28,7 +28,7 @@ const brut = (t: string) => t.replace(/[\\`*_~|<>#[\]()@:-]/g, "\\$&");
 export async function envoyerSurDiscord(id: string, code: string, moi: CompteConnecte): Promise<void> {
   const adresse = webhook();
   if (!adresse) throw new ErreurAcces("INTERDIT", "Aucun salon Discord n'est branché.");
-  const t = await lire(id);
+  const t = await lire(id, true);
   const places = decoder(t.cartes, code, t.lignes.length);
   if (!Object.keys(places).length) throw new ErreurAcces("INVALIDE", "Classe d'abord au moins une carte.");
   const image = await (await imageTierlist(t, places, moi.nomAffiche)).arrayBuffer();

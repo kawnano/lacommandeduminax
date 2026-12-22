@@ -177,6 +177,54 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     expect(seule(personne("base", "x".repeat(21)))).toBe(false);
   });
 
+  it("importe d'anciennes tierlists : réservées aux comptes, sans doublon, sans casser les classements", async () => {
+    const { importer, schemaImport } = await import("@/server/tierlist/import");
+    const t = {
+      origine: `test:${s}`,
+      titre: `Ancienne ${s}`,
+      faitLe: "2024-12-14T04:02:00+01:00",
+      auteur: { nom: `Ancien${s}`, figurine: "ours" },
+      reservee: true,
+      lignes: ["S", "A", "F"],
+      cartes: [{ figurine: "parrain", ligne: 0 }, { figurine: "ours", ligne: 2 }, { titre: "Tacos", ligne: 1 }],
+    };
+    const lireFichier = (x: unknown) => schemaImport.parse({ tierlists: [x] });
+    expect(await importer(lireFichier(t))).toEqual({ creees: 1, misesAJour: 0 });
+
+    const liste = (await service.lister(ana.id)).find((x) => x.titre === t.titre)!;
+    ids.push(liste.id);
+    expect(liste).toMatchObject({ creeLe: "2024-12-14T03:02:00.000Z", nbClassements: 1, auteur: { nom: t.auteur.nom, figurine: "ours" } });
+    // Sans compte : ni dans la liste, ni par son adresse.
+    expect((await service.lister(null)).some((x) => x.id === liste.id)).toBe(false);
+    await expect(service.page(liste.id, null, null)).rejects.toMatchObject({ code: "INTROUVABLE" });
+    await expect(service.lire(liste.id)).rejects.toMatchObject({ code: "INTROUVABLE" });
+
+    // Le classement de l'époque se compare à celui des comptes.
+    const [parrain, ours, tacos] = (await service.page(liste.id, ana, null)).tierlist.cartes;
+    await service.classer(liste.id, ana.id, { [parrain.id]: 1, [ours.id]: 0 }, false);
+    const pourBen = await service.page(liste.id, ben, null);
+    expect(pourBen.autres.map((a) => [a.personne.nom, a.places])).toEqual([
+      [t.auteur.nom, { [parrain.id]: 0, [ours.id]: 2, [tacos.id]: 1 }],
+      [`ana${s}`, { [parrain.id]: 1, [ours.id]: 0 }],
+    ]);
+    expect(pourBen.peutModifier).toBe(false);
+
+    // Réimporter corrigé : même tierlist, mêmes cartes, le classement d'Ana reste.
+    expect(await importer(lireFichier({ ...t, titre: `Corrigée ${s}`, cartes: [{ figurine: "parrain", ligne: 1 }, { figurine: "ours", ligne: 2 }, { titre: "Grec", ligne: 1 }] }))).toEqual({ creees: 0, misesAJour: 1 });
+    const apres = await service.page(liste.id, ana, null);
+    expect(apres.tierlist).toMatchObject({ titre: `Corrigée ${s}`, nbClassements: 2 });
+    expect(apres.tierlist.cartes.map((c) => c.titre)).toEqual(["Le Parrain", "L'Ours", "Grec"]);
+    expect(apres.monClassement?.places).toEqual({ [parrain.id]: 1, [ours.id]: 0 });
+    expect(apres.autres[0].places[parrain.id]).toBe(1);
+
+    // Un fichier faux est refusé en entier.
+    const refuse = (x: object) => schemaImport.safeParse({ tierlists: [{ ...t, ...x }] }).success;
+    expect(refuse({ cartes: [{ figurine: "parrain", ligne: 3 }] })).toBe(false);
+    expect(refuse({ cartes: [{ figurine: "inconnue", ligne: 0 }] })).toBe(false);
+    expect(refuse({ cartes: [{ titre: "Tacos", ligne: 0 }, { titre: "tacos", ligne: 1 }] })).toBe(false);
+    expect(schemaImport.safeParse({ tierlists: [t, t] }).success).toBe(false);
+  });
+
   it("change ses cartes : l'auteur, ou l'appareil qui l'a créée sans compte, jamais les autres", async () => {
     const changement = (ajouter: unknown[], retirer: string[]) => service.schemaChangement.parse({ ajouter, retirer });
     // Sans compte : la clé rendue à la création suffit, une autre clé non.

@@ -13,7 +13,7 @@ export type Plaque = { volume: Volume; image: Image; x: number; y: number; l: nu
 export type Viser = (px: number, py: number, z?: number) => [number, number, number];
 
 /** Les couleurs des lignes (src/styles/tierlist.css), plus franches : la lumière de la scène pâlit les couleurs claires. */
-export const LIGNES = ["#fab93a", "#f0897a", "#83cf8b", "#74b0ee", "#98a5a3"];
+export const LIGNES = ["#fab93a", "#f0897a", "#83cf8b", "#74b0ee", "#98a5a3", "#c9a2ea"];
 export const ENCRE = "#26302f";
 const ARDOISE = "#243034";
 const BOIS = "#6d573e";
