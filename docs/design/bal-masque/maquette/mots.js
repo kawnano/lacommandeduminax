@@ -31,5 +31,5 @@
   // Ce que dit quelqu'un qui n'a pas de mot, ou plus d'idée.
   const VAGUES = liste("Classique, Souvenir, Partout, Pratique, Ça dépend, Célèbre, Utile, Ensemble, Plaisir, Sérieux, Habitude, Bruit, Connu, Souvent, Simple");
   const M = { PAIRES, VAGUES };
-  if (typeof module !== "undefined") module.exports = M; else window.Mots = M;
+  globalThis.Mots = M;
 })();

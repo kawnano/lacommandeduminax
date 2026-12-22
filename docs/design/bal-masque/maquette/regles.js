@@ -3,7 +3,7 @@
 // et, à partir de cinq, quelqu'un dont le carton est blanc (lui le sait). Chaque tour : un indice chacun, une valse, un vote, un masque tombe.
 "use strict";
 (function () {
-  const Mots = typeof module !== "undefined" ? require("./mots.js") : window.Mots;
+  const Mots = globalThis.Mots;
   const IDS = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"];
 
   const connus = new Map();
@@ -149,5 +149,5 @@
   }
 
   const R = { IDS, nbIntrus, simple, melanger, creer, de, vivants, refus, dire, chuchoter, sorte, idee, vote, remarque, valse, oreille, depouiller, demasquer, deviner, devineIA, issue, tourSuivant };
-  if (typeof module !== "undefined") module.exports = R; else window.Regles = R;
+  globalThis.Regles = R;
 })();

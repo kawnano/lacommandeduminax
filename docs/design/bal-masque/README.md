@@ -15,7 +15,7 @@ Demandé par le PO le 22/12 : « j'imagine un jeu d'undercover, tu peux me propo
 - **Fin** : les invités gagnent quand tous les intrus sont démasqués ; les intrus gagnent quand ils sont aussi nombreux que les invités. Démasqué, on voit le rôle de tout le monde et la partie accélère.
 
 ## Équilibre
-`node simuler.js` : 1 000 parties entre ordinateurs par taille de groupe. À sept, les invités gagnent environ 6 fois sur 10, un démasqué vole la victoire 1 fois sur 4, les intrus tiennent jusqu'au bout 1 fois sur 10, en 3 tours. À huit ou neuf, avec deux intrus, c'est à peu près un tiers chacun, en 4 tours. L'ordinateur ne remplace pas de vrais amis : ces chiffres servent à vérifier que chaque camp peut gagner.
+`node simuler.mjs` : 1 000 parties entre ordinateurs par taille de groupe. À sept, les invités gagnent environ 6 fois sur 10, un démasqué vole la victoire 1 fois sur 4, les intrus tiennent jusqu'au bout 1 fois sur 10, en 3 tours. À huit ou neuf, avec deux intrus, c'est à peu près un tiers chacun, en 4 tours. L'ordinateur ne remplace pas de vrais amis : ces chiffres servent à vérifier que chaque camp peut gagner.
 
 ## Les mots
 `maquette/mots.js` : 22 paires, avec les indices de l'ordinateur. Chaque paire sert dans les deux sens.

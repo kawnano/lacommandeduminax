@@ -1,5 +1,7 @@
-// Fait jouer l'ordinateur contre lui-même pour régler l'équilibre : node docs/design/bal-masque/simuler.js
-const R = require("./maquette/regles.js"), Mots = require("./maquette/mots.js");
+// Fait jouer l'ordinateur contre lui-même pour régler l'équilibre : node docs/design/bal-masque/simuler.mjs
+import "./maquette/mots.js";
+import "./maquette/regles.js";
+const { Regles: R, Mots } = globalThis;
 for (const p of Mots.PAIRES) { // chaque carton : pas de doublon, pas d'indice qui contient le mot
   const t = [...p.deux, ...p.a, ...p.b].map(R.simple);
   t.forEach((x, i) => { if (t.indexOf(x) !== i) console.log("doublon", p.mots, x); for (const w of p.mots) if (R.simple(w).split(" ").includes(x)) console.log("contient le mot", p.mots, x); });
