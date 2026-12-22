@@ -30,7 +30,8 @@ export type Squelette = {
 };
 /** Ce que le jeu demande : la foulée (phase, amplitude), le saut groupé, la glissade, la chute, le regard en arrière. */
 export type Mouvement = { phi: number; foulee: number; groupe: number; glisse: number; chute: number; regard: number; brasLeve?: number };
-type Angles = { bob: number; th: [number, number]; ka: [number, number]; ps: [number, number] };
+/** torse : le buste qui tourne avec la foulée (la tête reste face à la route) ; penche : le buste penché en avant. */
+type Angles = { bob: number; th: [number, number]; ka: [number, number]; ps: [number, number]; torse?: number; penche?: number };
 
 export const RAT: Squelette = {
   hanche: [0.14, 0.58, 0],
@@ -44,16 +45,21 @@ export const RAT: Squelette = {
   cou: 1.06,
   queue: [0, 0.6, -0.26],
   angles: ({ phi, foulee, groupe: G, glisse: Gl }) => {
+    // une vraie foulée de coureur, lisible de dos : le talon remonte haut derrière, le buste penché tourne avec les épaules,
+    // les bras pliés balancent en opposition, le corps rebondit à chaque appui
     const A = foulee * (1 - G) * (1 - Gl);
-    const s = Math.sin(phi);
-    let kaR = (0.3 + 1.1 * Math.max(0, Math.cos(phi))) * A + G * 1.9 + Gl * 0.1,
-      kaL = (0.3 + 1.1 * Math.max(0, -Math.cos(phi))) * A + G * 1.6 + Gl * 0.7;
+    const s = Math.sin(phi),
+      c = Math.cos(phi);
+    let kaR = (0.35 + 1.75 * Math.max(0, c) ** 0.8) * A + G * 1.9 + Gl * 0.1,
+      kaL = (0.35 + 1.75 * Math.max(0, -c) ** 0.8) * A + G * 1.6 + Gl * 0.7;
     if (A < 0.01 && G < 0.01 && Gl < 0.01) kaR = kaL = 0.3;
     return {
-      bob: -0.035 * Math.cos(2 * phi) * A + 0.04 * G,
-      th: [0.75 * A * s + G * 1.1 - Gl * 0.12, -0.75 * A * s + G * 0.7 - Gl * 0.25],
+      bob: (0.055 * Math.abs(s) - 0.03) * A + 0.04 * G,
+      th: [0.85 * A * s + G * 1.1 - Gl * 0.12, -0.85 * A * s + G * 0.7 - Gl * 0.25],
       ka: [kaR, kaL],
-      ps: [0.5 - 0.8 * A * s + G * 2 + Gl * 2.3, 0.5 + 0.8 * A * s + G * 1.6 + Gl * 2.5],
+      ps: [0.6 - 1.05 * A * s + G * 2 + Gl * 2.3, 0.6 + 1.05 * A * s + G * 1.6 + Gl * 2.5],
+      torse: 0.16 * A * s,
+      penche: 0.13 * A + 0.06 * G,
     };
   },
 };
@@ -77,6 +83,8 @@ export const CONTROLEUR: Squelette = {
       kaL = (0.3 + Math.max(0, -Math.cos(phi))) * A + G * 1.3 + Gl * 0.6;
     if (A < 0.01 && G < 0.01 && Gl < 0.01) kaR = kaL = 0.25;
     return {
+      torse: 0.1 * A * s,
+      penche: 0.08 * A,
       bob: -0.03 * Math.cos(2 * phi) * A + 0.03 * G,
       th: [0.7 * A * s + G * 0.9 - Gl * 0.12, -0.7 * A * s + G * 0.6 - Gl * 0.25],
       ka: [kaR, kaL],
@@ -201,8 +209,13 @@ function os(sq: Squelette, m: Mouvement, sortie: Float32Array) {
     piv: V3 = [0, 0.3, 0];
   const ensemble = mul(dep([0, 0, -0.45 * m.glisse]), mul(autourX(piv, L), dep([0, -0.08 * m.glisse, 0])));
   const B: M4[] = new Array(NB_OS);
-  B[CORPS] = dep(haut);
-  B[TETE] = mul(dep(haut), autourY([0, 0, 0], m.regard));
+  // tout le corps penche en avant depuis les pieds et tourne avec la foulée (un seul bloc : le short ne se déchire pas
+  // entre le buste et les cuisses) ; la tête compense pour rester face à la route
+  const tourne = g.torse ?? 0;
+  const allure = mul(autourX([0, 0, 0], -(g.penche ?? 0)), autourY([0, 0, 0], tourne));
+  const buste = dep(haut);
+  B[CORPS] = buste;
+  B[TETE] = mul(buste, mul(autourX([0, sq.cou, 0], (g.penche ?? 0) * 0.6), autourY([0, 0, 0], m.regard - tourne * 0.8)));
   for (const k of [0, 1]) {
     const s = k ? -1 : 1;
     const a0 = cote(sq.hanche, s),
@@ -212,17 +225,17 @@ function os(sq: Squelette, m: Mouvement, sortie: Float32Array) {
       b = plus(a, fw([0, -sq.cuisse, 0], -g.th[k]));
     B[TIBIA[k]] = mul(dep(moins(b, b0)), autourX(b0, -(g.th[k] - g.ka[k]) - sq.genouRepos));
     const S = cote(sq.epaule, s);
-    B[BRAS[k]] = mul(dep(haut), autourX(S, -(g.ps[k] - sq.brasRepos[k])));
+    B[BRAS[k]] = mul(buste, autourX(S, -(g.ps[k] - sq.brasRepos[k])));
   }
-  if (sq.queue) B[QUEUE] = mul(dep(haut), autourY(sq.queue, 0.55 * Math.sin(m.phi) * m.foulee * (1 - m.groupe) * (1 - m.glisse)));
+  if (sq.queue) B[QUEUE] = mul(buste, autourY(sq.queue, 0.3 * Math.sin(m.phi) * m.foulee * (1 - m.groupe) * (1 - m.glisse) - tourne));
   else {
     // l'objet suit la main droite sans tourner, avec un petit balancement
     const S = sq.epaule,
       M0 = plus(plus(S, fw(sq.coude, -sq.brasRepos[0])), fw(sq.main, -sq.brasRepos[0]));
-    const M1 = plus(plus(plus(S, fw(sq.coude, -g.ps[0])), fw(sq.main, -g.ps[0])), haut);
-    B[OBJET] = mul(dep(moins(M1, M0)), autourX(plus(M0, [0, -0.07, 0]), 0.15 * Math.sin(m.phi) * m.foulee));
+    const M1 = plus(plus(S, fw(sq.coude, -g.ps[0])), fw(sq.main, -g.ps[0]));
+    B[OBJET] = mul(buste, mul(dep(moins(M1, M0)), autourX(plus(M0, [0, -0.07, 0]), 0.15 * Math.sin(m.phi) * m.foulee)));
   }
-  for (let i = 0; i < NB_OS; i++) sortie.set(mul(ensemble, B[i] ?? B[CORPS]), i * 16);
+  for (let i = 0; i < NB_OS; i++) sortie.set(mul(ensemble, mul(allure, B[i] ?? B[CORPS])), i * 16);
 }
 
 /* ---------- Le dessin ---------- */
