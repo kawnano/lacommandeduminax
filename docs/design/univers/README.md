@@ -1,6 +1,6 @@
-# Un univers pour le Nain et la Tierlist (maquettes du 22/12/2026)
+# Un univers pour le Nain et la Tierlist (22/12/2026)
 
-Demande du PO : « la cérémonie c'est un chantier pour après pour le reste je veux bien que tu travaille dessus de manière parralèliser pour que je puisse voir ». Ici : Le nain et les 5 questions, et la Tierlist. **Maquettes seulement : rien sur le site avant son accord.** Les règles des deux jeux ne changent pas.
+**Construits sur le site le 22/12**, après l'accord du PO sur la quatrième maquette (`docs/decisions/validees/2026-12-22-univers-construits.md`). Les règles des deux jeux ne changent pas. Les maquettes restent ici pour mémoire ; ce qui suit les décrit, et la fin dit ce que le site a de plus.
 
 | Jeu | Univers | Maquette jouable |
 |---|---|---|
@@ -26,17 +26,31 @@ Demande du PO : « la cérémonie c'est un chantier pour après pour le reste je
 - « Partager » : l'image du tableau, avec le sujet en titre.
 - Deux sujets dans la maquette, un avec les membres et un avec des mots. Les classements des autres sont inventés.
 
-## À confirmer par le PO
-1. Les deux maquettes, quatrième version.
-2. Le Contrôleur comme hôte de la Tierlist (aujourd'hui, l'hôte change selon la tierlist).
+## Sur le site
+| | Tierlist | La mine du Nain |
+|---|---|---|
+| Écrans | `src/components/tierlist/` | `src/components/nain/` |
+| Scène en volume | `salle/` (`useSalle.ts` lit la page, `scene.ts`, `decor.ts`) | `mine/` (`useMine.ts`, `scene.ts`, `galerie.ts`, `roche.ts`) |
+| Sons | `sons.ts` | `sons.ts` |
+| Feuille | `src/styles/tierlist-jeu.css` | `src/styles/nain.css` |
 
-## Comment c'est fait
+- Le moteur commun est `src/components/jeux/de-face/`. La page dessine tout à plat ; quand la scène est prête (`data-troisd`), elle prend le relais aux mêmes places. Sans carte graphique, le jeu se joue à plat. `?tierlist3d` et `?nain3d` forcent la 3D (captures).
+- Têtes entières : des modèles de tête seule, plus de coupure au cou.
+- Grand écran : la Tierlist montre la salle de classe (parquet, pupitre, pendule à l'heure, fenêtre, le Contrôleur debout) ; la mine s'élargit et montre ses filons.
+- Tierlist : « Modifier les cartes » reste en haut à chaque étape, pour ajouter des éléments. Le Contrôleur est l'hôte de toutes les tierlists.
+- La mine : du salon à la fin, chaque joueur a sa couleur (nom et manche de la pioche). Bruitages : bois, pierre et marimba, courts, de 5 à 14 dB sous les effets qu'ils remplacent, sans bruit continu pour la mèche.
+
+## À confirmer par le PO
+1. Les nouveaux bruitages de la mine.
+2. Le Contrôleur comme hôte de la Tierlist.
+
+## Comment les maquettes sont faites
 - `commun/` : `moteur.js` (3D sans bibliothèque, repris des Neuf vies ; la caméra décalée fait tomber les vrais boutons de la page pile sur les objets 3D), `ui.js` (horloge, sons fabriqués, feuilles), `ui.css`, `visages.mjs`.
 - `mine/`, `classe/` : la page, la scène (`scene.js`) et la partie (`jeu.js`).
 - Assembler : `node docs/design/univers/construire.mjs [dossier]`, puis ouvrir `<dossier>/mine/index.html` et `<dossier>/classe/index.html`. Avec `?test`, le temps n'avance que par `__mine.avance(ms)` ou `__classe.avance(ms)`.
-- Les visages viennent de la PR 124 (expressions, pas encore fusionnée), sans aucune expression à langue tirée.
+- Les visages viennent de la PR 124 (expressions), sans aucune expression à langue tirée.
 - Polices : Grenze Gotisch (`mine/polices/`) et Bungee (`classe/polices/`), licence SIL Open Font 1.1, servies par nous.
 
-## Vérifié
+## Vérifié sur les maquettes
 390 × 664, 390 × 844, 360 × 600, 1280 × 720 et 1440 × 900 : rien ne déborde, on ne fait jamais défiler. Tierlist : taper, glisser, reprendre une carte, annuler, passer, corriger après la fin, comparer, aveugle, clavier. Mouvements réduits : essayé sur les deux.
-**Pas vérifié** : la fluidité et le son sur un vrai téléphone (pas de carte graphique ni de haut-parleur dans le cloud). La Tierlist dessine environ 340 000 triangles, 620 000 quand on compare (les neuf têtes deux fois) ; l'image s'allège seule si l'appareil peine, et il faudra des têtes allégées à la construction.
+**Pas vérifié**, sur le site non plus : la fluidité et le son sur un vrai téléphone (pas de carte graphique ni de haut-parleur dans le cloud). La Tierlist dessine environ 340 000 triangles, 620 000 quand on compare (les neuf têtes deux fois) dans la maquette ; l'image s'allège seule si l'appareil peine.
