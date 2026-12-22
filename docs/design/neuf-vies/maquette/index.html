@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Les neuf vies · maquette jouable</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de plateforme vertical en 3D. Une figurine et ses chats grimpent sur les balcons, les tuiles et les cordes à linge d'une vieille ville la nuit, pendant que la brume monte. Neuf vies, un parcours différent à chaque partie, au doigt ou au clavier. Genre platformer sans fin, escalade, arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{--nuit:#151a48;--nuit2:#242b6b;--lune:#fff3cf;--or:#ffc65e;--rouge:#e5383f;--brume:#c3cbf6;--titre:"Berkshire Swash",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nuit);color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#toile{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+.pret #toile{opacity:1}
+#panne{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}#panne[hidden]{display:none}
+
+.ecran{position:absolute;inset:0;z-index:6;display:none;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.ecran.actif{display:grid}
+.bouton{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:26px;background:#fff;color:var(--nuit);font-weight:900;font-size:17px;box-shadow:0 4px 0 rgba(10,12,46,.55);transition:transform .08s,box-shadow .08s}
+.bouton:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(10,12,46,.55)}
+.bouton.principal{background:var(--or);min-height:66px;border-radius:33px;font-size:22px;padding-inline:52px}
+.bouton.doux{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.rond{width:48px;height:48px;border-radius:50%;background:rgba(21,26,72,.72);font-weight:900;font-size:22px;display:grid;place-items:center}
+.rond svg{width:20px;height:20px;fill:currentColor}
+
+/* Accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgba(17,20,62,.86) 0,rgba(17,20,62,.5) 22%,rgba(17,20,62,0) 38%,rgba(17,20,62,0) 62%,rgba(17,20,62,.82) 100%)}
+#e-accueil header{text-align:center;padding-top:34px}
+h1{font:400 clamp(54px,15.500vw,92px)/.92 var(--titre);color:var(--lune);text-shadow:0 4px 0 #a03a52,0 10px 30px rgba(10,12,46,.7);text-wrap:balance}
+#e-accueil header p{margin:14px auto 0;max-width:21em;font-size:17px;text-shadow:0 1px 6px rgba(10,12,46,.9)}
+#a-aide{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px}
+#legende{align-self:end;justify-self:center;margin-bottom:18px;padding:8px 18px;border-radius:20px;background:#fff;color:var(--nuit);font-weight:900;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#legende.vu{opacity:1;transform:none}
+.bas{display:grid;gap:12px;justify-items:center}
+#abattre{display:flex;align-items:center;gap:10px;font-size:15px}#abattre img{border-radius:50%;background:var(--nuit2)}
+#record{font-size:15px;color:var(--brume)}#record:empty{display:none}
+
+/* En jeu */
+#hud{position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,20,62,.62) 0,rgba(17,20,62,0) 118px);z-index:3;pointer-events:none;opacity:0}
+.en-jeu #hud{opacity:1}
+.compteur{position:absolute;top:max(10px,env(safe-area-inset-top));left:16px;font:400 46px/1 var(--titre);color:var(--lune);text-shadow:0 3px 0 rgba(21,26,72,.85),0 0 18px rgba(21,26,72,.8)}
+.compteur small{font-size:24px}
+#vies{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:15px;display:flex;gap:3px}
+#vies svg{width:19px;height:19px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(21,26,72,.9));transition:transform .4s,opacity .4s}
+#vies circle{fill:var(--nuit)}#vies .perdue{opacity:.28;transform:scale(.8)}
+#sardines{position:absolute;top:max(12px,env(safe-area-inset-top));right:72px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--nuit) 0 57%,transparent 58%),conic-gradient(#8fd0ff calc(var(--v,0)*360deg),rgba(21,26,72,.72) 0)}
+#sardines svg{width:27px;height:18px}
+#n-sardines{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;border-radius:10px;background:#8fd0ff;color:var(--nuit);font-size:13px;line-height:20px;text-align:center;font-weight:900}
+#b-pause{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;pointer-events:auto}
+#h-reperes li{position:absolute;top:0;right:0;display:flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:20px 0 0 20px;background:rgba(21,26,72,.84);font-size:13px;line-height:1.1}
+#h-reperes .gauche{right:auto;left:0;border-radius:0 20px 20px 0}
+#h-reperes img{border-radius:50%;background:var(--nuit2)}#h-reperes b{display:block;color:var(--or);font-weight:900}
+#h-reperes .passe{background:var(--or);color:var(--nuit)}#h-reperes .passe b{color:#8d2b30}
+.bulle{position:absolute;top:0;left:0;max-width:220px;width:max-content;padding:7px 14px;border-radius:18px;background:#fff;color:var(--nuit);font-weight:900;font-size:15px;transition:opacity .2s}
+.bulle::after{content:"";position:absolute;left:50%;bottom:-6px;width:13px;height:13px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.bulle.parti{opacity:0}
+#quartier{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(34px,10vw,60px)/1 var(--titre);color:var(--lune);text-shadow:0 3px 0 #a03a52,0 8px 26px rgba(10,12,46,.8);opacity:0}
+#quartier b{font-weight:400}#quartier.vu{animation:passe 2.6s both}
+@keyframes passe{0%{opacity:0;transform:translateY(18px)}14%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
+#indice{position:absolute;left:16px;right:16px;bottom:168px;margin:auto;width:fit-content;max-width:330px;padding:10px 18px;border-radius:20px;background:var(--lune);color:var(--nuit);font-weight:900;text-align:center;text-wrap:balance}
+.clavier #indice,.large #indice{bottom:34px}#indice[hidden]{display:none}
+
+/* Sous les pouces */
+#commandes{position:absolute;inset:auto 0 0;height:46%;z-index:4;display:none;touch-action:none}
+.en-jeu #commandes{display:block}
+.pouce{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;background:rgba(21,26,72,.42);border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;pointer-events:none}
+.pouce svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#b-g{left:16px}#b-d{left:102px}#b-s{right:18px;width:92px;height:92px;background:rgba(255,198,94,.34);border-color:var(--or)}
+.pouce.appuye{background:rgba(255,255,255,.4)}#b-s.appuye{background:rgba(255,198,94,.75)}
+@media (pointer:fine){.en-jeu #commandes{display:none}}.clavier #commandes{display:none!important}
+
+/* Pause, aide, fin */
+.voile{background:rgba(17,20,62,.74);place-items:center;overflow:auto}
+.pile{display:grid;gap:12px;width:min(100%,340px);text-align:center}
+h2{font:400 44px/1 var(--titre);color:var(--lune)}
+#e-aide{z-index:8;background:rgba(17,20,62,.93)}
+#e-aide .pile{width:min(100%,430px)}
+.regles{display:grid;gap:14px;text-align:left;margin:8px 0}
+.regles li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.regles svg{width:64px;height:64px;border-radius:18px;background:var(--nuit2)}
+.regles b{display:block;font-size:17px;font-weight:900}.regles span{font-size:15px;color:var(--brume)}
+.touches{font-size:15px;color:var(--brume)}.touches kbd{display:inline-block;min-width:30px;padding:3px 9px;border-radius:8px;background:#fff;color:var(--nuit);font:900 14px/1.4 Nunito,sans-serif}
+@media (pointer:coarse){.touches.k{display:none}}@media (pointer:fine){.touches.t{display:none}}
+#e-fin{background:linear-gradient(180deg,rgba(17,20,62,.9),rgba(17,20,62,.7) 60%,rgba(80,88,170,.6))}
+#f-haut-l{font:400 clamp(92px,28vw,132px)/.9 var(--titre);color:var(--lune);text-shadow:0 5px 0 #a03a52}
+#f-haut-l small{font-size:.42em}
+#f-record{color:var(--or);font-weight:900;font-size:18px}
+#f-liste{display:grid;gap:2px;text-align:left;margin:4px 0}
+#f-liste li{display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 12px;border-radius:22px}
+#f-liste i{font-style:normal;color:var(--brume)}#f-liste img{border-radius:50%;background:var(--nuit2)}#f-liste .moi{background:var(--or);color:var(--nuit)}#f-liste .moi i{color:var(--nuit)}
+.note{font-size:13px;color:var(--brume)}
+
+/* Ordinateur : le titre à gauche, la vitrine garde le milieu */
+.large #e-accueil{grid-template-columns:minmax(300px,27vw) 1fr;grid-template-rows:1fr auto auto 1fr;background:linear-gradient(90deg,rgba(17,20,62,.93) 0,rgba(17,20,62,.8) 24%,rgba(17,20,62,0) 42%);padding-left:max(4vw,24px)}
+.large #e-accueil header{grid-area:2/1;text-align:left;padding:0}.large #e-accueil header p{margin-left:0}.large h1{font-size:clamp(56px,6.600vw,104px)}
+.large .bas{grid-area:3/1;justify-items:start;margin-top:26px}.large #legende{grid-area:4/2;margin-right:18vw}
+.large .compteur{font-size:62px;left:28px}.large #vies{left:28px;top:84px}.large #vies svg{width:24px;height:24px}
+.large #h-reperes li{right:calc(50% - 45vh);border-radius:20px}.large #h-reperes .gauche{right:auto;left:calc(50% - 45vh)}
+@media (max-height:560px){.pile{gap:8px}h2{font-size:32px}#f-haut-l{font-size:70px}#f-liste{display:none}.regles{grid-template-columns:1fr 1fr}.pouce{bottom:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#quartier.vu{animation-timing-function:steps(1)}}
+</style>
+</head>
+<body>
+<main id="jeu">
+  <canvas id="toile" aria-label="Le jeu : une vieille ville la nuit, vue de face"></canvas>
+  <div id="panne" hidden><p>Ce navigateur ne peut pas afficher la 3D. Essaie avec une version plus récente de Safari ou de Chrome.</p></div>
+
+  <div id="hud">
+    <div class="compteur"><span id="haut">0</span> <small>m</small></div>
+    <div id="vies" role="img" aria-label="9 vies"></div>
+    <div id="sardines"><svg viewBox="0 0 27 18" aria-hidden="true"><path d="M19 9c-3.500 5.500-10 6-14 2.500L1 15V3l4 3.500C9 3 15.500 3.500 19 9Z" transform="translate(27 0) scale(-1 1) translate(4 0)" fill="#bfe6ff"/><circle cx="8.500" cy="8" r="1.300" fill="#151a48"/></svg><span id="n-sardines">0</span></div>
+    <ul id="h-reperes"></ul><div id="bulles"></div><div id="quartier" aria-live="polite"></div><div id="indice" hidden></div>
+    <button class="rond" id="b-pause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.500" height="14" rx="1.500"/><rect x="11.500" y="3" width="4.500" height="14" rx="1.500"/></svg></button>
+  </div>
+  <div id="commandes" aria-hidden="true">
+    <div class="pouce" id="b-g"><svg viewBox="0 0 30 30"><path d="M19 6 10 15l9 9"/></svg></div><div class="pouce" id="b-d"><svg viewBox="0 0 30 30"><path d="m11 6 9 9-9 9"/></svg></div><div class="pouce" id="b-s"><svg viewBox="0 0 30 30"><path d="m6 19 9-9 9 9"/></svg></div>
+  </div>
+
+  <section class="ecran" id="e-accueil">
+    <header><h1>Les neuf vies</h1><p>Grimpe le plus haut possible. La brume monte derrière toi.</p></header>
+    <div id="legende" aria-hidden="true"></div>
+    <div class="bas"><button class="bouton principal" id="jouer">Grimper</button><div id="abattre"></div><div id="record"></div></div>
+    <button class="rond" id="a-aide" aria-label="Comment jouer">?</button>
+  </section>
+  <section class="ecran voile" id="e-pause"><div class="pile"><h2>Pause</h2><button class="bouton principal" id="reprendre">Reprendre</button><button class="bouton doux" id="p-aide">Comment jouer</button><button class="bouton doux" id="p-son">Couper le son</button><button class="bouton doux" id="p-quitter">Quitter</button></div></section>
+  <section class="ecran voile" id="e-fin"><div class="pile"><div id="f-haut-l"><span id="f-haut">0</span> <small>m</small></div><p id="f-record"></p><p id="f-suite"></p><ol id="f-liste"></ol><button class="bouton principal" id="rejouer">Regrimper</button><button class="bouton doux" id="f-accueil">Quitter</button><p class="note">Les scores des autres sont des exemples.</p></div></section>
+  <section class="ecran voile" id="e-aide"><div class="pile"><h2>Comment jouer</h2>
+    <ul class="regles">
+      <li><svg viewBox="0 0 64 64"><path d="M0 0h13v64H0zM51 0h13v64H51z" fill="#cf7f78"/><path d="M19 50C36 46 44 40 45 33M45 27C40 18 30 13 20 13" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><path d="m25 7-7 6 7 7" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Saute de mur en mur</b><span>Pousse contre un mur pour t'agripper, puis saute en face.</span></div></li>
+      <li><svg viewBox="0 0 64 64"><path d="M10 34h44v9l-5.500 5-5.500-5-5.500 5-5.500-5-5.500 5-5.500-5-5.500 5-5.500-5z" fill="#fff4df"/><path d="M10 34h7.300v12L15.500 48 10 43zM24.700 34H32v9l-5.500 5-1.800-1.700zM39.300 34h7.400v12.300L43 43l-3.700 3.400z" fill="#e5383f"/><path d="M32 27V9m-8 8 8-8 8 8" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Sers-toi de tout</b><span>Les stores te renvoient très haut, la fumée te porte.</span></div></li>
+      <li><svg viewBox="0 0 64 64"><path d="M0 44c8-6 14-6 21 0s15 5 22 0 14-5 21 0v20H0z" fill="#c3cbf6"/><path d="M22 14l5 3a14 14 0 0 1 10 0l5-3c1 4 1 7 .600 9 .500 7-4.600 12-10.600 12S20.900 30 21.400 23c-.400-2-.400-5 .600-9Z" fill="#fff"/><circle cx="28" cy="24" r="1.800" fill="#151a48"/><circle cx="36" cy="24" r="1.800" fill="#151a48"/></svg><div><b>Tu as neuf vies</b><span>Si la brume te touche, un chat te remonte. Dix sardines rendent une vie.</span></div></li>
+    </ul>
+    <p class="touches k"><kbd>←</kbd> <kbd>→</kbd> courir, <kbd>Espace</kbd> sauter. Garde appuyé pour sauter plus haut.</p><p class="touches t">Garde le bouton appuyé pour sauter plus haut.</p>
+    <button class="bouton principal" id="aide-ok">Compris</button></div></section>
+</main>
+<script src="modeles.js"></script><script src="moteur3d.js"></script><script src="briques.js"></script><script src="parcours.js"></script><script src="jeu.js"></script><script src="ville.js"></script><script src="scene.js"></script><script src="son.js"></script><script src="ui.js"></script>
+</body>
+</html>
