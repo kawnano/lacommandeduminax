@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
+import { ReglagesCompte } from "@/components/comptes/ReglagesCompte";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
 import { teteFigurine } from "@/lib/tierlist";
@@ -80,7 +81,9 @@ async function Compte() {
     <>
       <Solde initiale={commande} />
       <BoutonInviter />
-      <BoutonReglages illustre />
+      <BoutonReglages illustre>
+        <ReglagesCompte moi={m} admin={m.adminSite || m.role !== "membre"} />
+      </BoutonReglages>
       <Link href="/profil" className="rond lien-profil" aria-label={`Mon profil (${m.nomAffiche})${commande ? `, niveau ${commande.progression.niveau}` : ""}`}>
         <Avatar membre={m} grande tampon={tampon} />
         <Niveau initiale={commande} />

@@ -31,8 +31,13 @@
 
 /* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
 .haut:has(.bienvenue) [data-compte]{display:none}
-@media (max-width:68.74rem){.barre.fixe>a{font-size:.75rem}.solde-menu{display:none}}
-@media (min-width:36rem) and (max-width:68.74rem){.solde-menu{display:inline-flex}}
+/* Au téléphone, le haut porte Inviter, les Minax et le portrait ; dans le profil, les Réglages prennent la place du portrait. */
+@media (max-width:68.74rem){
+  .barre.fixe>a{font-size:.75rem}
+  .haut:has(.solde-menu) .bouton-reglages{display:none}
+  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{display:grid}
+  body:has(.loge:not([style*="display: none"] *)) .haut :is(.bouton-inviter,.lien-profil){display:none}
+}
 @media (min-width:68.75rem){
   .carte-compte>.solde-menu{grid-column:1;grid-row:2;justify-self:start}
   :root[data-menu=replie] .carte-compte>.solde-menu{justify-self:center;gap:4px;padding:0 8px 0 4px;font-size:.8125rem}:root[data-menu=replie] .solde-menu .piece{font-size:.6875rem}
@@ -121,6 +126,8 @@
 @keyframes scene-rayons{to{rotate:1turn}}
 .scene{--h:min(94cqh,118cqw)}
 .scene-figurine{position:absolute;left:50%;bottom:4%;height:var(--h);width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 6px rgb(106 66 21 / .25));transform-origin:50% 94%}
+/* Le Nain est dessiné plus petit que les autres dans son image. */
+.scene-figurine[src*="/nain."]{height:calc(var(--h)*1.3);bottom:2%}
 .scene-figurine[data-portrait]{height:calc(var(--h)*.84);bottom:8%}
 .scene-socle{position:absolute;left:50%;bottom:3%;width:min(66%,calc(var(--h)*.72));height:calc(var(--h)*.12);translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
 .scene-ami{position:absolute;right:max(1cqw,calc(50% - var(--h)*.56));bottom:2%;height:calc(var(--h)*.42);width:auto;filter:drop-shadow(0 5px 4px rgb(81 54 0 / .25));animation:scene-arrive .4s cubic-bezier(.3,1.5,.5,1)}

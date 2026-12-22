@@ -41,6 +41,8 @@ Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal 
 - Rien à faire défiler, ni sur ordinateur ni au téléphone. Au téléphone, le portrait du haut disparaît sur cette page : on est déjà chez soi.
 - Les figurines d'aujourd'hui restent gratuites, comme sur le site.
 
+**Tel que construit (22/12)** : trois emplacements (Figurine, Compagnon, Aura), les lunettes et les poses viendront avec leurs images. Le crayon change le nom ; le titre suit le niveau, on ne le choisit pas encore. Les exploits se comptent sur tout l'historique : 100 buts à La lucarne, 10 contrats remplis, le 15e étage. Ils ne donnent rien au Bazar. À Noël, le sapin est au pied de la figurine.
+
 ## Les règles, telles que construites (22/12)
 - Trois défis par jour, les mêmes pour tous, changés à minuit (heure de Paris) : un facile (20 XP), un pour varier (30 XP), un plus corsé (50 XP). Tous se font seul. Une partie de moins de 20 secondes ne compte pas.
 - Seule la commande du jour donne de l'XP : 100 par jour au plus, donc rejouer cent fois ne fait pas passer devant les autres.

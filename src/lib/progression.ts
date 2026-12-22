@@ -133,6 +133,23 @@ export function etatDesDefis(jour: string, journee: Journee): DefiDTO[] {
   });
 }
 
+// ——— Exploits ———
+
+/** Des records de longue haleine : ils ne donnent rien au Bazar et ne s'achètent pas. */
+const EXPLOITS = [
+  { id: "buts", nom: "Ballon d’or", jeu: "La lucarne", but: 100, unite: "buts" },
+  { id: "contrats", nom: "Le grand patron", jeu: "Le contrat", but: 10, unite: "contrats" },
+  { id: "etage", nom: "Tout en haut", jeu: "Dernier étage", but: 15, unite: "étages" },
+] as const;
+export type ExploitDTO = (typeof EXPLOITS)[number] & { n: number };
+export const etatDesExploits = (n: Record<ExploitDTO["id"], number>): ExploitDTO[] => EXPLOITS.map((e) => ({ ...e, n: Math.min(e.but, Math.max(0, n[e.id])) }));
+
+/** Les niveaux à montrer : celui où l'on est, les trois suivants, puis le prochain titre (ou le niveau d'après). */
+export function chemin(niveau: number): Cadeau[] {
+  const titre = TITRES.find(([n]) => n > niveau + 3)?.[0];
+  return [niveau, niveau + 1, niveau + 2, niveau + 3, titre ?? niveau + 4].map((n) => (n === 1 ? { niveau: 1, minax: MINAX_BIENVENUE, titre: null } : cadeauDe(n)));
+}
+
 // ——— Sans compte ———
 
 /** Ce qu'un visiteur peut mettre de côté avant de créer son compte : deux journées pleines, sur le dernier mois. */

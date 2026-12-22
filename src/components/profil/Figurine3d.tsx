@@ -9,12 +9,7 @@ import {
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
-import Link from "next/link";
-import type { Apparence } from "@/lib/atelier";
-import { A_CHOISIR, FIGURINE_BASE, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
-import { FigurinePerso } from "@/components/atelier/FigurinePerso";
-import { surnomDe } from "@/lib/bande";
-import { Icone } from "@/components/ui/Icone";
+import { A_CHOISIR, portraitFigurine } from "@/lib/figurines";
 
 /** Toutes les figurines qu'on peut prendre : la base d'abord, puis les membres et les spéciales. Plusieurs comptes peuvent avoir la même. */
 const TOUTES = A_CHOISIR;
@@ -25,214 +20,7 @@ const REPOS = 0.18; // rad : de trois quarts, à peine
 const BALANCE = 0.08; // rad : elle respire
 const PERIODE = 9400; // ms pour un aller-retour
 const PAR_PIXEL = 0.013; // rad de rotation par pixel glissé
-
-/**
- * Le haut du profil (maquette validée par le PO le 18/12, docs/design/profil/) : la figurine entière en 3D, posée sur le comptoir.
- * Elle tourne au doigt et saute quand on la touche. « Changer de figurine » se fait ici même : flèches, glisser ou une tête de la rangée,
- * puis « Prendre ». Le nom du compte en grand, le pseudo de connexion dessous.
- */
-export function Vitrine({
-  figurine,
-  perso,
-  nom,
-  identifiant,
-  tampon,
-  noms,
-  enCours,
-  onPrendre,
-  onModifierNom,
-}: {
-  figurine: string;
-  /** La figurine faite dans l'atelier par ce compte, s'il en a fait une (portée ou non). */
-  perso: { id: string; apparence: Apparence } | null;
-  nom: string;
-  identifiant: string;
-  tampon: boolean;
-  /** Rôle → surnom affiché. */
-  noms: Record<string, string>;
-  enCours: boolean;
-  onPrendre: (figurine: string) => void;
-  onModifierNom: () => void;
-}) {
-  const [enChoix, setEnChoix] = useState(false);
-  const [vue, setVue] = useState(figurine);
-  const [saut, setSaut] = useState(0);
-  const rangee = useRef<HTMLUListElement>(null);
-  const montree = enChoix ? vue : figurine;
-  // La sienne d'abord (l'atelier, 18/12), puis la base et la bande.
-  const toutes = perso ? [perso.id, ...TOUTES] : TOUTES;
-  const surnom = (f: string) =>
-    lirePerso(f) ? nom : f === FIGURINE_BASE ? "Figurine neutre" : (noms[f] ?? surnomDe(f));
-  const persoMontree = perso && montree === perso.id ? perso : null;
-
-  function voir(f: string) {
-    setVue(f);
-  }
-  function avancer(pas: number) {
-    const i = toutes.indexOf(vue);
-    voir(toutes[(i + pas + toutes.length) % toutes.length]);
-  }
-  function ouvrirChoix() {
-    setVue(figurine);
-    setEnChoix(true);
-  }
-  function fermerChoix() {
-    setEnChoix(false);
-  }
-  function prendre() {
-    setEnChoix(false);
-    if (vue === figurine) return;
-    onPrendre(vue);
-    setSaut((n) => n + 1);
-  }
-
-  // La tête choisie reste au milieu de la rangée.
-  useEffect(() => {
-    if (!enChoix) return;
-    const b = rangee.current?.querySelector<HTMLElement>("[aria-pressed=true]");
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    b?.scrollIntoView({
-      block: "nearest",
-      inline: "center",
-      behavior: calme ? "auto" : "smooth",
-    });
-  }, [enChoix, vue]);
-
-  return (
-    <section
-      className={`pf-vitrine${enChoix ? " en-choix" : ""}`}
-      aria-label="Ma figurine"
-    >
-      <div className="pf-plateau" aria-hidden="true" />
-      {persoMontree ? (
-        <FigurinePerso id={persoMontree.id} apparence={persoMontree.apparence} saut={saut} />
-      ) : (
-        <Figurine3d
-          id={figurineDeLaBande(montree)}
-          saut={saut}
-          precharger={enChoix}
-          onGlisser={enChoix ? avancer : undefined}
-        />
-      )}
-      <Link href="/profil/figurine" className="pf-atelier">
-        <span className="pf-modele" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- portrait local de l’atelier */}
-          <img src={portraitFigurine(perso?.id ?? FIGURINE_BASE, 128)} width={40} height={40} alt="" />
-          <Icone nom="pinceau" />
-        </span>
-        {perso ? "Modifier ma figurine" : "Créer ma figurine"}
-        <Icone nom="droite" />
-      </Link>
-      {enChoix && (
-        <>
-          <button
-            type="button"
-            className="pf-fleche g"
-            aria-label="Figurine précédente"
-            onClick={() => avancer(-1)}
-          >
-            <Icone nom="gauche" />
-          </button>
-          <button
-            type="button"
-            className="pf-fleche d"
-            aria-label="Figurine suivante"
-            onClick={() => avancer(1)}
-          >
-            <Icone nom="droite" />
-          </button>
-        </>
-      )}
-      <span className="pf-plaque">{surnom(montree)}</span>
-      {tampon && (
-        <span
-          className="pf-tampon"
-          role="img"
-          aria-label="Tamponné : tu t'es fait avoir par un contrat"
-        >
-          Eu
-        </span>
-      )}
-
-      {enChoix ? (
-        <>
-          <ul ref={rangee} className="pf-tetes" aria-label="Les figurines">
-            {toutes.map((f) => (
-              <li key={f}>
-                <button
-                  type="button"
-                  aria-pressed={vue === f}
-                  aria-label={surnom(f)}
-                  onClick={() => voir(f)}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- petits portraits fixes servis par notre serveur */}
-                  <img
-                    src={portraitFigurine(f, 128)}
-                    alt=""
-                    width={64}
-                    height={64}
-                    draggable={false}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="pf-compteur" aria-live="polite">
-            {toutes.indexOf(vue) + 1} sur {toutes.length}
-          </p>
-          <div className="pf-actions">
-            <button
-              type="button"
-              className="bouton second"
-              onClick={fermerChoix}
-            >
-              Annuler
-            </button>
-            <button
-              type="button"
-              className="bouton"
-              onClick={prendre}
-              disabled={enCours}
-            >
-              <Icone nom="coche" />
-              {vue === figurine ? "Garder" : "Prendre"}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="pf-identite">
-            <h1 className="pf-nom">
-              <span className="cache">Mon profil : </span>
-              {nom}
-            </h1>
-            <p className="pf-pseudo">@{identifiant}</p>
-          </div>
-          <div className="pf-actions">
-            <button
-              type="button"
-              className="bouton second"
-              onClick={ouvrirChoix}
-              disabled={enCours}
-              aria-busy={enCours}
-            >
-              <Icone nom="figurine" />
-              Changer de figurine
-            </button>
-            <button
-              type="button"
-              className="rond pf-crayon"
-              aria-label="Modifier mon nom"
-              onClick={onModifierNom}
-            >
-              <Icone nom="crayon" />
-            </button>
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
+const LARGEUR_MAX = 900; // px : au-delà, l'image n'est pas plus nette et coûte plus cher à dessiner
 
 const adresseCorps = (id: string, habit: string) =>
   `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
@@ -281,20 +69,18 @@ function ordreDePrechargement(id: string) {
 
 /**
  * Le modèle 3D d'une figurine entière, dessiné en direct par le moteur du logo (src/components/site/tetes3d.ts).
- * Glisser : elle tourne (ou passe à la suivante quand `onGlisser` est donné). Toucher : elle saute en faisant un tour.
+ * Glisser : elle tourne. Toucher : elle saute en faisant un tour.
  * Sans 3D sur l'appareil : le portrait. Mouvements réduits : immobile, sauf au doigt.
  */
-function Figurine3d({
+export function Figurine3d({
   id,
   saut,
   precharger,
-  onGlisser,
 }: {
   id: string;
   saut: number;
   /** Le choix est ouvert : on télécharge les autres figurines en avance, pour que chacune arrive sans attendre. */
   precharger: boolean;
-  onGlisser?: (pas: number) => void;
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
@@ -455,7 +241,7 @@ function Figurine3d({
       if (!scene || !m || !visible) return;
       const r = c!.getBoundingClientRect();
       if (r.width < 40) return;
-      const largeur = Math.round(r.width * Math.min(devicePixelRatio || 1, 2));
+      const largeur = Math.min(LARGEUR_MAX, Math.round(r.width * Math.min(devicePixelRatio || 1, 2)));
       const hauteur = Math.round((largeur * 4) / 3);
       const e = etat.current;
       debut ||= t;
@@ -507,7 +293,7 @@ function Figurine3d({
   }
   function bouger(e: EvenementPointeur<HTMLDivElement>) {
     const d = depart.current;
-    if (!d || onGlisser) return;
+    if (!d) return;
     etat.current.angle = d.angle + (e.clientX - d.x) * PAR_PIXEL;
     etat.current.vitesse = (e.clientX - d.dernier) * PAR_PIXEL;
     d.dernier = e.clientX;
@@ -521,16 +307,12 @@ function Figurine3d({
     const dx = e.clientX - d.x;
     if (Math.hypot(dx, e.clientY - d.y) < 8 && performance.now() - d.t < 450)
       sauter();
-    else if (onGlisser && Math.abs(dx) > 40) onGlisser(dx < 0 ? 1 : -1);
   }
   function touche(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      if (onGlisser) onGlisser(e.key === "ArrowLeft" ? -1 : 1);
-      else {
-        etat.current.vitesse = e.key === "ArrowLeft" ? -0.12 : 0.12;
-        etat.current.geste = performance.now();
-      }
+      etat.current.vitesse = e.key === "ArrowLeft" ? -0.12 : 0.12;
+      etat.current.geste = performance.now();
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       sauter();
@@ -541,13 +323,10 @@ function Figurine3d({
     <div
       ref={boite}
       className={`pf-figurine${prete || sans3d ? " prete" : ""}`}
+      data-figurine={id}
       role="img"
       tabIndex={0}
-      aria-label={
-        onGlisser
-          ? "La figurine montrée. Glisse pour voir la suivante."
-          : "Ta figurine. Glisse pour la faire tourner, touche-la pour la faire sauter."
-      }
+      aria-label="Ta figurine. Glisse pour la faire tourner, touche-la pour la faire sauter."
       onPointerDown={appuyer}
       onPointerMove={bouger}
       onPointerUp={lacher}

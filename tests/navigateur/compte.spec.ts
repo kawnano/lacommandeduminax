@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { connecteEnTantQue } from "./aide";
+import { connecteEnTantQue, ouvrirReglages } from "./aide";
 
 // Chaque test se présente avec sa propre adresse (comme un appareil différent derrière Caddy) :
 // la limite de 5 inscriptions par heure et par adresse reste active, mais les tests ne se gênent pas.
@@ -24,9 +24,9 @@ test("inscription avec un mot de passe, profil, puis déconnexion", async ({ pag
 
   await page.getByRole("link", { name: /Mon profil/ }).click();
   await expect(page.getByRole("heading", { name: "Mon profil" })).toBeVisible();
-  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
-
-  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  const reglages = await ouvrirReglages(page);
+  await expect(reglages.getByText(`@${pseudo}`)).toBeVisible();
+  await reglages.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Créer mon compte" })).toBeVisible();
 });
 
