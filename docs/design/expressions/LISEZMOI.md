@@ -16,6 +16,7 @@ La première version dessinait le visage par-dessus la figurine. Le PO l'a refus
 | `src/lib/expressions.ts` | Les expressions et ce qui les fait vivre (`creerJeu`). Sans navigateur : le serveur peut envoyer un nom d'expression. |
 | `src/lib/visages.ts` | La place des yeux, des sourcils et de la bouche de chaque figurine, et ses particularités. |
 | `src/components/figurines/visage3d.ts` | Le modelage : reçoit un modèle et une expression, rend les points. Des nombres seulement, donc utilisable par n'importe quel moteur. |
+| `docs/design/expressions/nus-tetes.mjs` | Les têtes seules (`public/bande/visages/tetes/`), sans le corps ni la coupure au cou : Tierlist. |
 | `docs/design/expressions/nus.mjs` | Le calcul des modèles sans visage (1 à 5 minutes par figurine, 20 à 30 pour le Nain et le Randonneur). |
 
 ## S'en servir

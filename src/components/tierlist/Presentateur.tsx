@@ -1,57 +1,62 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
-import { HAUT_TETE, imageAnimateur } from "@/components/jungles/Animateur";
-import { FIGURINES } from "@/lib/figurines";
+/* eslint-disable @next/next/no-img-element -- portrait déjà à la bonne taille, servi par notre serveur */
+import { useEffect, useState } from "react";
+import { portrait } from "./portrait";
 
 /**
- * La petite figurine de la Tierlist, en entier (même principe que l'écran de question des Jungles) : un hôte de la bande
- * se tient à côté de la carte, plus petit qu'elle (« de la déco, un petit bonus », le PO, 17/12).
- * Il commente dans sa bulle la carte qu'on vient de poser.
+ * Le Contrôleur, prof d'un jour : debout au bout du cadre (dans la salle sur un grand écran), il commente ce qu'on pose sur l'ardoise.
+ * En volume, c'est la scène qui le dessine à cette place ; à plat, sa tête dépasse du cadre. Sa bulle est la même.
  */
 
-/** Le dernier classement fait : la figurine le commente. */
-export type Pose = { n: number; ligne: string; rang: number; nbLignes: number };
+/** Ce qu'il dit : un numéro qui change à chaque phrase, et la phrase. */
+export type Parole = { n: number; texte: string };
+/** Une carte vient d'être posée sur la ligne `rang` (sur `nb`). */
+type Pose = { ligne: string; rang: number; nb: number };
+export type Moment = keyof typeof PHRASES | Pose;
 
-const HAUT = ["Respect.", "Mérité.", "Logique."];
-const MILIEU = ["Ça se défend.", "Validé.", "Bien vu."];
-const BAS = ["Sévère.", "Aïe.", "Il va s'en souvenir."];
+const PHRASES = {
+  debut: ["Au tableau.", "Qui passe au tableau ?"],
+  aveugle: ["Contrôle surprise."],
+  passe: ["C'est noté.", "Hors programme."],
+  efface: ["On efface."],
+  fin: ["Posez vos craies."],
+};
+const AVIS = [
+  ["Respect.", "Mérité.", "Félicitations du jury."],
+  ["Bien vu.", "Tableau d'honneur."],
+  ["Ça se défend.", "Dans la moyenne."],
+  ["Peut mieux faire.", "Des efforts à fournir."],
+  ["Sévère.", "Aïe.", "Convocation des parents."],
+];
+const auHasard = (l: readonly string[]) => l[Math.floor(Math.random() * l.length)];
 
-/** L'hôte d'une tierlist sans membre à l'écran : toujours le même pour une même tierlist. */
-export function hoteDe(cle: string): string {
-  let h = 0;
-  for (let i = 0; i < cle.length; i++) h = (h * 31 + cle.charCodeAt(i)) | 0;
-  return FIGURINES[Math.abs(h) % FIGURINES.length];
+export function mot(m: Moment): string {
+  if (typeof m === "string") return auHasard(PHRASES[m]);
+  const avis = auHasard(AVIS[m.nb <= 1 ? 0 : Math.round((m.rang / (m.nb - 1)) * 4)]);
+  return `${m.ligne} ? ${avis}`;
 }
 
-function commentaire(p: Pose): string {
-  const liste = p.rang === 0 ? HAUT : p.rang === p.nbLignes - 1 ? BAS : MILIEU;
-  // Court, pour ne pas couvrir la carte : « S ? Respect. »
-  return `${p.ligne} ? ${liste[p.n % liste.length]}`;
-}
+/** Il se tait au bout de tant de ms. */
+const DIT_MS = 2400;
 
-type Props = { membre: string; derniere: Pose | null };
-
-export function Presentateur({ membre, derniere }: Props) {
-  // La bulle répond à la dernière carte posée, puis s'efface au bout de 2,4 s.
-  const [effacee, setEffacee] = useState(0);
-  const n = derniere?.n ?? 0;
+export function Presentateur({ parole }: { parole: Parole | null }) {
+  const [tu, setTu] = useState(0);
+  const n = parole?.n ?? 0;
   useEffect(() => {
     if (!n) return;
-    const fin = setTimeout(() => setEffacee(n), 2400);
+    const fin = setTimeout(() => setTu(n), DIT_MS);
     return () => clearTimeout(fin);
   }, [n]);
-  const bulle = derniere && effacee !== n ? commentaire(derniere) : null;
 
   return (
-    <span className="animateur tl-presentateur" style={{ "--tete": HAUT_TETE[membre] ?? 0.2 } as CSSProperties} aria-hidden="true">
-      {bulle && (
-        <span key={n} className="animateur-bulle reagit">
-          {bulle}
+    <span className="tl-presentateur" aria-hidden="true">
+      {parole && tu !== n && (
+        <span key={n} className="tl-bulle">
+          {parole.texte}
         </span>
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element -- image déjà réduite, servie par notre serveur */}
-      <img key={membre} src={imageAnimateur(membre, "s")} alt="" width={330} height={440} decoding="async" />
+      <img {...portrait("controleur")} sizes="96px" alt="" width={96} height={96} decoding="async" data-sans-habit="" />
     </span>
   );
 }

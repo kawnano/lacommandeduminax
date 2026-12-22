@@ -4,7 +4,7 @@ import { useEffect, useRef, type PointerEvent as PointeurReact } from "react";
 const SEUIL = 8;
 
 /**
- * Faire glisser une carte posée jusqu'à une autre ligne de l'ardoise, au doigt ou à la souris.
+ * Faire glisser une carte (en main ou posée) jusqu'à une ligne de l'ardoise, au doigt ou à la souris.
  * Au doigt, seulement là où la feuille de style a coupé le défilement (touch-action: none, l'écran de jeu) :
  * ailleurs, le doigt fait défiler la page, et on déplace en touchant la carte puis la ligne.
  */
@@ -14,7 +14,7 @@ export function useGlisser(surDepot?: (id: string, ligne: number, depart: DOMRec
 
   return function attraper(e: PointeurReact<HTMLElement>, id: string) {
     const carte = e.currentTarget;
-    const ardoise = carte.closest<HTMLElement>(".tl-ardoise");
+    const ardoise = carte.closest(".tl-plein")?.querySelector<HTMLElement>(".tl-ardoise");
     if (!surDepot || !ardoise || e.button !== 0 || !e.isPrimary) return;
     if (e.pointerType === "touch" && getComputedStyle(carte).touchAction !== "none") return;
     arreter.current?.();
@@ -52,6 +52,8 @@ export function useGlisser(surDepot?: (id: string, ligne: number, depart: DOMRec
           // Une copie suit le doigt ; la carte reste à sa place, estompée, jusqu'au dépôt.
           copie = carte.cloneNode(true) as HTMLElement;
           copie.removeAttribute("data-carte");
+          copie.removeAttribute("data-main");
+          copie.dataset.copie = id;
           copie.setAttribute("aria-hidden", "true");
           copie.classList.add("tl-copie");
           Object.assign(copie.style, { left: `${depart.left}px`, top: `${depart.top}px`, width: `${depart.width}px`, height: `${depart.height}px` });

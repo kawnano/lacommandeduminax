@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { CarteDTO, Places } from "@/lib/tierlist";
 import { useGlisser } from "./glisser";
 import { Visuel } from "./Visuel";
@@ -9,8 +9,6 @@ type Proprietes = {
   lignes: string[];
   cartes: CarteDTO[];
   places: Places;
-  titre?: string;
-  pied?: ReactNode;
   /** Toucher une ligne : y poser la carte en cours (ou celle choisie). */
   surLigne?: (n: number) => void;
   /** Toucher une carte posée : la choisir pour la déplacer. */
@@ -18,17 +16,48 @@ type Proprietes = {
   choisie?: string | null;
   /** Faire glisser une carte posée jusqu'à une autre ligne ; `depart` : là où elle a été lâchée. */
   surDepot?: (id: string, ligne: number, depart: DOMRect) => void;
-  /** Une petite pastille sur certaines cartes (ta ligne, quand tu regardes celle d'un ami). */
-  pastilles?: Record<string, string>;
+  /** Une petite pastille sur certaines cartes : la ligne où tu l'as mise, quand tu regardes le classement d'un ami. */
+  pastilles?: Places;
 };
 
+/** Entre deux cartes, et la plus grande taille d'une carte (téléphone, ordinateur). */
+const ECART = 6;
+const PLUS_GRANDE = [82, 118];
+
+/** Le côté des `n` cartes d'une ligne pour qu'elles y tiennent toutes, sur autant de rangées qu'il faut, le plus grand possible. */
+export function coteDesCartes(n: number, l: number, h: number, max: number): number {
+  let mieux = 0;
+  for (let rangees = 1; rangees <= n; rangees++) {
+    const parRangee = Math.ceil(n / rangees);
+    mieux = Math.max(mieux, Math.min((h - ECART * (rangees + 1)) / rangees, (l - ECART * (parRangee - 1)) / parRangee));
+  }
+  return Math.max(16, Math.floor(Math.min(mieux, max)));
+}
+
 /** L'ardoise : une ligne par rang, les cartes posées dessus. */
-export function Ardoise({ lignes, cartes, places, titre, pied, surLigne, surCarte, choisie, surDepot, pastilles }: Proprietes) {
+export function Ardoise({ lignes, cartes, places, surLigne, surCarte, choisie, surDepot, pastilles }: Proprietes) {
   const attraper = useGlisser(surDepot);
+  const ardoise = useRef<HTMLElement>(null);
+  // Tout tient sans défiler : chaque ligne donne à ses cartes la plus grande taille possible.
+  useLayoutEffect(() => {
+    const e = ardoise.current;
+    if (!e) return;
+    const ajuster = () => {
+      for (const l of e.querySelectorAll<HTMLElement>(".tl-cartes")) {
+        const n = l.childElementCount;
+        const { paddingLeft, paddingRight } = getComputedStyle(l);
+        const place = l.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        if (n) l.style.setProperty("--cote", `${coteDesCartes(n, place, l.clientHeight, PLUS_GRANDE[innerWidth < 760 ? 0 : 1])}px`);
+      }
+    };
+    ajuster();
+    const o = new ResizeObserver(ajuster);
+    o.observe(e);
+    return () => o.disconnect();
+  }, [places, cartes]);
   return (
-    <section className="tl-ardoise" aria-label={titre ?? "Tierlist"} data-son={surLigne ? "aucun" : undefined}>
-      {titre && <h2>{titre}</h2>}
-      <div>
+    <section className="tl-ardoise" aria-label="Tierlist" data-son={surLigne ? "aucun" : undefined} ref={ardoise}>
+      <div className="tl-rangs">
         {lignes.map((l, n) => {
           const posees = cartes.filter((c) => places[c.id] === n);
           const contenu = (
@@ -55,7 +84,11 @@ export function Ardoise({ lignes, cartes, places, titre, pied, surLigne, surCart
                   const interieur = (
                     <>
                       <Visuel carte={c} />
-                      {pastille && <i className="tl-pastille">{pastille}</i>}
+                      {pastille !== undefined && (
+                        <i className="tl-pastille" data-n={pastille}>
+                          {lignes[pastille].slice(0, 1)}
+                        </i>
+                      )}
                     </>
                   );
                   return surCarte ? (
@@ -99,7 +132,6 @@ export function Ardoise({ lignes, cartes, places, titre, pied, surLigne, surCart
           );
         })}
       </div>
-      {pied && <p className="tl-pied">{pied}</p>}
     </section>
   );
 }
