@@ -1,12 +1,14 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { MAX_SECONDES_PAR_ENVOI, type Zone } from "@/lib/activite";
+import { jourParis } from "@/lib/jour";
 import { partie, partieJoueur, tempsPasse } from "../../../db/schema";
 import { db } from "../db";
 import { modeSimulation } from "../mode";
+import { noterProgres } from "../progression/service";
 
 /**
- * Historique des parties et du temps passé (db/schema/activite.ts), gardé pour plus tard (XP, missions, récaps).
+ * Historique des parties et du temps passé (db/schema/activite.ts), gardé pour la progression (src/server/progression/) et les récaps.
  * Règle : ne jamais ralentir ni casser un jeu ou une page.
  * - une partie finie = une seule écriture (la partie et ses joueurs ensemble), lancée sans être attendue ;
  * - le temps passé est additionné en mémoire et écrit d'un coup chaque minute (une seule requête pour tout le monde).
@@ -67,10 +69,13 @@ export async function enregistrerPartie(p: PartieFinie): Promise<string> {
   });
 }
 
-/** Note une partie finie sans faire attendre le jeu. Rien en mode simulation (pas de base). */
+/** Note une partie finie sans faire attendre le jeu, puis compte les défis du jour de ses joueurs. Rien en mode simulation (pas de base). */
 export function noterPartie(p: PartieFinie): void {
   if (modeSimulation()) return;
-  enregistrerPartie(p).catch((e) => console.error("[activite] partie non enregistrée", e));
+  enregistrerPartie(p).then(
+    () => noterProgres(p.joueurs.map((j) => j.compteId), p.fin),
+    (e) => console.error("[activite] partie non enregistrée", e),
+  );
 }
 
 // ——— Temps passé ———
@@ -86,10 +91,6 @@ function etat(): Etat {
   g[CLE] ??= { enAttente: new Map(), minuterie: null };
   return g[CLE];
 }
-
-const formatJour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
-/** Le jour à Paris, AAAA-MM-JJ. */
-export const jourParis = (d: Date) => formatJour.format(d);
 
 /** Ajoute du temps passé (en secondes, par partie du site) ; écrit en base à la prochaine minute. */
 export function ajouterTemps(compteId: string, zones: Partial<Record<Zone, number>>, maintenant = new Date()): number {

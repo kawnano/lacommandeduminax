@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-back, dev-front, testeur)
-statut: en cours (maquette validée, étape 1 faite)
+statut: en cours (maquette validée, étapes 1 et 2 faites)
 dépend de: docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md
 branche: claude/project-thread-gynorr
 ---
@@ -10,7 +10,7 @@ Maquette et raisons : `docs/design/navigation/progression.md`. Jusqu'à la prép
 
 ## Étapes, une PR chacune
 1. **Menu illustré et accueil** : colonne à gauche (dès 1100 px), menu en bas et solde en haut au téléphone, accueil en deux colonnes. Le Bazar n'entre dans le menu qu'avec sa page. **Fait le 22/12** (`src/styles/navigation.css`, `src/components/site/`).
-2. **La commande du jour** : trois défis par jour, XP, niveaux et Minax, comptés par le serveur à partir des parties (`src/server/activite/`), une seule fois. Le ticket sur l'accueil, le gain.
+2. **La commande du jour** : trois défis par jour, XP, niveaux et Minax, comptés par le serveur à partir des parties (`src/server/activite/`), une seule fois. Le ticket sur l'accueil, le gain. **Fait le 22/12** (`src/lib/progression.ts`, `src/server/progression/`, `src/components/progression/`, migration 0022).
 3. **Bazar** : objets, achat, porter. Compagnons et auras d'abord (ils vont avec toutes les figurines), lunettes et poses calculées figurine par figurine ensuite.
 4. **Sans compte** : gains notés sur l'appareil, repris une fois à l'inscription, avec un plafond.
 5. **Profil** : la « loge » de la maquette (2e version). Connexion, admin et déconnexion dans les Réglages : à voir avec le fil « Ouvrir les réglages pendant un jeu », propriétaire de cette feuille.

@@ -1,9 +1,9 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 1 h 10 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 1 h 50 (heure de Paris).*
 
 ## En bref
-**22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Ensuite : la commande du jour (défis, XP, Minax), le Bazar, la reprise des gains d'un visiteur, le nouveau profil. Jusqu'à la préproduction seulement.
+**22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Étape 2 faite : la commande du jour (trois défis, XP, niveaux et Minax comptés par le serveur, tables `progression` et `gain`). Ensuite : le Bazar, la reprise des gains d'un visiteur, le nouveau profil. Jusqu'à la préproduction seulement.
 
 **21/12 : reprendre sur Codex.** La limite de Claude approche ; le PO continue avec Codex (`docs/decisions/validees/2026-12-21-relais-codex.md`). Voir la section « Reprendre sur Codex » plus bas.
 

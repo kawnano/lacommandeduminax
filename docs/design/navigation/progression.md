@@ -41,6 +41,13 @@ Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal 
 - Rien à faire défiler, ni sur ordinateur ni au téléphone. Au téléphone, le portrait du haut disparaît sur cette page : on est déjà chez soi.
 - Les figurines d'aujourd'hui restent gratuites, comme sur le site.
 
+## Les règles, telles que construites (22/12)
+- Trois défis par jour, les mêmes pour tous, changés à minuit (heure de Paris) : un facile (20 XP), un pour varier (30 XP), un plus corsé (50 XP). Tous se font seul. Une partie de moins de 20 secondes ne compte pas.
+- Seule la commande du jour donne de l'XP : 100 par jour au plus, donc rejouer cent fois ne fait pas passer devant les autres.
+- Commande complète : 25 Minax. Chaque niveau donne des Minax ou un titre (5, 10 et 15). On arrive avec 100 Minax, de quoi s'offrir un premier objet.
+- Un défi fait s'annonce en un mot, en sortant du jeu ; la grande feuille est gardée pour la commande complète et les niveaux.
+- Réglages dans `src/lib/progression.ts` : les changer ne demande aucune migration.
+
 ## Mode sombre
 Le jaune devient un projecteur sur une scène sombre, comme sur le site : la figurine et les illustrations gardent toutes leurs couleurs. Les fonds pastel baissent, le rouge reste l'action, le bouton noir devient clair. Les couleurs sont des réglages en tête de `maquette/app.css` (clair et sombre) ; textes à 4,5 de contraste au moins.
 

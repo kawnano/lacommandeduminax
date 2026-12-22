@@ -7,6 +7,7 @@ import type { Id, Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces, exigerSession } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
+import { noterProgres } from "@/server/progression/service";
 import { verifier } from "@/server/schemas";
 import { compteOuVisiteur } from "./lecture";
 import * as service from "./service";
@@ -45,6 +46,7 @@ export async function classerTierlist(id: string, places: Places, aveugle: boole
     const moi = await exigerSession();
     if (!consommer(`tierlist:classer:${moi.id}`, 120, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Doucement. Réessaie dans un moment.");
     await service.classer(e.donnees.id, moi.id, e.donnees.places, e.donnees.aveugle);
+    noterProgres([moi.id]);
     return null;
   });
   if (r.ok) refresh();

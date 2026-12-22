@@ -6,6 +6,9 @@ import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
 import { teteFigurine } from "@/lib/tierlist";
 import { Avatar } from "@/components/ui/Avatar";
+import { Niveau, NiveauTexte } from "@/components/progression/Niveau";
+import { Recompenses } from "@/components/progression/Recompenses";
+import { commandeDuJour } from "@/server/progression/lecture";
 import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { Defis } from "./Defis";
@@ -48,7 +51,7 @@ export function EnTete() {
 
 async function Compte() {
   const m = await moi();
-  const tampon = m ? await monTampon(m.compteId) : false;
+  const [tampon, commande] = m ? await Promise.all([monTampon(m.compteId), commandeDuJour(m.compteId)]) : [false, null];
   if (!m) {
     return (
       <>
@@ -75,14 +78,16 @@ async function Compte() {
     <>
       <BoutonInviter />
       <BoutonReglages illustre />
-      <Link href="/profil" className="rond lien-profil" aria-label={`Mon profil (${m.nomAffiche})`}>
+      <Link href="/profil" className="rond lien-profil" aria-label={`Mon profil (${m.nomAffiche})${commande ? `, niveau ${commande.progression.niveau}` : ""}`}>
         <Avatar membre={m} grande tampon={tampon} />
+        <Niveau initiale={commande} />
         <span className="lien-profil-nom" aria-hidden="true">
           <b>{m.nomAffiche}</b>
-          <small>Mon profil</small>
+          <NiveauTexte initiale={commande} />
         </span>
       </Link>
       <Defis />
+      {commande && <Recompenses initiale={commande} figurine={m.figurine} />}
     </>
   );
 }
