@@ -19,10 +19,31 @@
 .tl-choisies button img.tl-tete{object-fit:contain;border-radius:0}
 .tl-choisies button .tl-pastille{background:var(--texte);color:var(--fond)}
 /* Quelqu'un d'autre : sa figurine, son nom, et il s'ajoute. */
-.tl-quelquun{display:grid;gap:var(--e3)}
+.tl-quelquun{container-type:inline-size;display:grid;gap:var(--e3)}
 .tl-figurines{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr));gap:var(--e2)}
 .tl-figurines button{position:relative;aspect-ratio:1;border-radius:50%}
 .tl-figurines button img{width:100%;height:100%}
 .tl-figurines button[aria-checked=true]::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 3px var(--texte)}
+.tl-figurines .tl-creer{display:grid;place-items:center}
+.tl-figurines .tl-creer::after{content:"";position:absolute;inset:10%;z-index:-1;border-radius:50%;border:2px dashed var(--texte-doux)}
+.tl-figurines .tl-creer[aria-checked=true]::after{border-color:transparent;background:var(--creux)}
+.tl-figurines button{isolation:isolate}
+/* Créer sa figurine : la tête, puis peau, cheveux, couleur et le petit plus, sur un seul écran. */
+.tl-rapide{display:grid;gap:var(--e3);padding:var(--e3);border-radius:var(--r-relief);background:var(--creux)}
+.tl-rapide-tete{position:relative;justify-self:center;width:8rem}
+.tl-rapide-tete img{width:100%;height:auto;aspect-ratio:1}
+.tl-rapide-tete .rond{position:absolute;left:100%;bottom:0}
+.tl-rapide-choix{display:grid;gap:var(--e3);min-width:0}
+.tl-plus{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:var(--e1)}
+.tl-plus .pastille{padding-inline:clamp(.4rem,3cqi,1rem);font-size:clamp(.8125rem,4cqi,1rem)}
+.tl-pots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,2.75rem);justify-content:space-between}
+.tl-pots button{display:grid;place-items:center;height:2.75rem;padding:0}
+.tl-pots button::before{content:"";width:min(2rem,86%);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 6px rgb(0 0 0/.2),inset 0 0 0 1px rgb(0 0 0/.14)}
+.tl-pots button[aria-checked=true]::before{outline:3px solid var(--texte);outline-offset:2px}
+.tl-coupes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e1) var(--e2)}
+.tl-coupes button{position:relative;aspect-ratio:1;border-radius:50%}
+.tl-coupes button img{width:100%;height:100%}
+.tl-coupes button[aria-checked=true]::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 3px var(--texte)}
+@container (min-width:34rem){.tl-rapide{grid-template-columns:10rem minmax(0,1fr);gap:var(--e4);align-items:center;padding:var(--e4)}.tl-rapide-tete{width:100%}.tl-rapide-tete .rond{left:auto;right:0;bottom:-1rem}.tl-coupes button{width:min(100%,5rem);justify-self:center}.tl-plus{justify-content:start;gap:var(--e2)}.tl-plus .pastille{padding-inline:.875rem;font-size:.9375rem}}
 .tl-quelquun .saisie .rond:not(:disabled){background:var(--action);color:var(--sur-action)}
 @media (min-width:60rem){.tl-creation .tl-resultats,.tl-feuille .tl-resultats{grid-template-columns:repeat(4,minmax(0,1fr))}.tl-creation .tl-resultats.tl-membres,.tl-feuille .tl-resultats.tl-membres{grid-template-columns:repeat(5,minmax(0,1fr))}}

@@ -168,6 +168,10 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     const apres = await service.modifierCartes(id, service.schemaChangement.parse({ ajouter: [personne("ours", "Tonton")], retirer: [] }), null, cle);
     expect(apres.filter((c) => c.figurine === "ours").map((c) => c.titre)).toEqual(["L'Ours", "Tonton"]);
     const seule = (c: unknown) => service.schemaChangement.safeParse({ ajouter: [c], retirer: [] }).success;
+    // Une figurine faite pour elle : son id est gardé tel quel, un id hors des listes est refusé.
+    const avecFaite = await service.modifierCartes(id, service.schemaChangement.parse({ ajouter: [personne("rapide.76423", "Mamie")], retirer: [] }), null, cle);
+    expect(avecFaite.find((c) => c.titre === "Mamie")?.figurine).toBe("rapide.76423");
+    expect(seule(personne("rapide.99999", "Mamie"))).toBe(false);
     expect(seule(personne("inconnue", "Tonton"))).toBe(false);
     expect(seule(personne("base", "   "))).toBe(false);
     expect(seule(personne("base", "x".repeat(21)))).toBe(false);

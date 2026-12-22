@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { FIGURINES_BANDE, FIGURINES_PERSONNE, LONGUEUR_NOM, SOURCES_CREATION, type CarteDTO, type CarteEntree, type SourceCreation } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
 import { sansArticle } from "@/lib/bande";
+import { idRapide, RAPIDE_DEPART, type Rapide } from "@/lib/figurine-rapide";
 import { FIGURINE_BASE } from "@/lib/figurines";
+import { FigurineRapide, Tete } from "./FigurineRapide";
 import { useNomFigurine } from "./noms";
 import { Visuel } from "./Visuel";
 import "@/styles/tierlist-choix.css";
@@ -155,11 +157,15 @@ export function Choix({
   );
 }
 
-/** Quelqu'un qui n'est pas membre : on lui choisit une figurine, on écrit son nom, et sa carte s'ajoute. */
+/** Quelqu'un qui n'est pas membre : une figurine du site, ou une faite pour lui en quelques touches ; on écrit son nom, et sa carte s'ajoute. */
 function Personne({ estChoisie, basculer, pleine }: { estChoisie: (cle: string) => boolean; basculer: (c: Choisie) => void; pleine: boolean }) {
   const nomDe = useNomFigurine();
-  const [figurine, setFigurine] = useState(FIGURINES_PERSONNE[0]);
+  const [toute, setToute] = useState(FIGURINES_PERSONNE[0]);
+  /** Celle qu'on crée ; elle reste là quand on en essaie une autre. */
+  const [faite, setFaite] = useState<Rapide>(RAPIDE_DEPART);
+  const [cree, setCree] = useState(false);
   const [nom, setNom] = useState("");
+  const figurine = cree ? idRapide(faite) : toute;
   const propre = nom.replace(/\s+/g, " ").trim().slice(0, LONGUEUR_NOM);
   const cle = clePersonne(figurine, propre);
   const deja = !!propre && estChoisie(cle);
@@ -179,12 +185,16 @@ function Personne({ estChoisie, basculer, pleine }: { estChoisie: (cle: string) 
       }}
     >
       <div className="tl-figurines" role="radiogroup" aria-label="Sa figurine">
+        <button type="button" role="radio" aria-checked={cree} aria-label="Créer sa figurine" className="tl-creer" onClick={() => setCree(true)}>
+          <Icone nom="plus" />
+        </button>
         {FIGURINES_PERSONNE.map((f) => (
-          <button key={f} type="button" role="radio" aria-checked={f === figurine} aria-label={f === FIGURINE_BASE ? "Neutre" : nomDe(f)} onClick={() => setFigurine(f)}>
-            <Visuel carte={{ genre: "personne", titre: "", figurine: f, image: null, teinte: 0 }} affiche="4rem" />
+          <button key={f} type="button" role="radio" aria-checked={!cree && f === toute} aria-label={f === FIGURINE_BASE ? "Neutre" : nomDe(f)} onClick={() => (setToute(f), setCree(false))}>
+            <Tete figurine={f} />
           </button>
         ))}
       </div>
+      {cree && <FigurineRapide r={faite} changer={setFaite} />}
       <div className="saisie">
         <input aria-label="Son nom" placeholder="Son nom" maxLength={LONGUEUR_NOM} value={nom} onChange={(e) => setNom(e.target.value)} enterKeyHint="done" autoComplete="off" />
         <button type="submit" className="rond" aria-label="Ajouter" disabled={!propre || deja || pleine}>

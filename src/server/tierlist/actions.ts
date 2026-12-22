@@ -10,6 +10,7 @@ import { adresseIp } from "@/server/auth/requete";
 import { noterProgres } from "@/server/progression/service";
 import { verifier } from "@/server/schemas";
 import { compteOuVisiteur } from "./lecture";
+import { envoyerSurDiscord } from "./discord";
 import * as service from "./service";
 
 /** Créer une tierlist : avec ou sans compte (décision du 17/12). Limité contre les abus. */
@@ -51,6 +52,18 @@ export async function classerTierlist(id: string, places: Places, aveugle: boole
   });
   if (r.ok) refresh();
   return r;
+}
+
+/** Envoyer l'image de son classement dans le salon Discord : un compte seulement, le site est ouvert à tous. */
+export async function partagerSurDiscord(id: string, code: string): Promise<Resultat<null>> {
+  const e = verifier(z.object({ id: z.string().max(40), code: z.string().max(60) }), { id, code });
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    const moi = await exigerSession();
+    if (!consommer(`tierlist:discord:${moi.id}`, 10, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup d'envois d'un coup. Réessaie dans une heure.");
+    await envoyerSurDiscord(e.donnees.id, e.donnees.code, moi);
+    return null;
+  });
 }
 
 /** Retirer une tierlist : son auteur ou l'admin. */

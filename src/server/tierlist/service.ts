@@ -4,13 +4,13 @@ import { and, asc, count, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { z } from "zod";
 import {
   FIGURINES_BANDE,
-  FIGURINES_PERSONNE,
   JEUX_DE_LIGNES,
   LONGUEUR_NOM,
   LONGUEUR_TITRE,
   MAX_CARTES,
   MIN_CARTES,
   TEINTES_MOTS,
+  estFigurinePersonne,
   familleDe,
   type CarteDTO,
   type ClassementDTO,
@@ -55,7 +55,7 @@ const schemaCarte = z.discriminatedUnion("genre", [
   z.object({ genre: z.literal("bande"), figurine: z.string().refine((f) => FIGURINES_BANDE.includes(f)) }),
   z.object({ genre: z.literal("oeuvre"), cle: z.string().min(3).max(300).refine(estCleCatalogue) }),
   z.object({ genre: z.literal("mot"), titre: schemaTitre.pipe(z.string().max(40)) }),
-  z.object({ genre: z.literal("personne"), figurine: z.string().refine((f) => FIGURINES_PERSONNE.includes(f)), titre: schemaTitre.pipe(z.string().max(LONGUEUR_NOM)) }),
+  z.object({ genre: z.literal("personne"), figurine: z.string().refine(estFigurinePersonne), titre: schemaTitre.pipe(z.string().max(LONGUEUR_NOM)) }),
 ]);
 
 export const schemaTierlist = z.object({
@@ -77,7 +77,7 @@ type LigneCarte = typeof carteTierlist.$inferSelect & { image: string | null; ty
 
 function carteDTO(c: LigneCarte): CarteDTO {
   const figurine = c.genre === "bande" ? figurineActuelle(prenomsBande(), c.figurine) : null;
-  const choisie = c.genre === "personne" ? (FIGURINES_PERSONNE.includes(c.figurine ?? "") ? c.figurine : FIGURINE_BASE) : figurine;
+  const choisie = c.genre === "personne" ? (estFigurinePersonne(c.figurine) ? c.figurine : FIGURINE_BASE) : figurine;
   return {
     id: c.id,
     genre: c.genre,
@@ -281,7 +281,7 @@ export async function lire(id: string): Promise<TierlistDTO & { auteurId: Id | n
 }
 
 /** La page d'une tierlist. Sans compte : la tierlist seule. Avec un compte : son classement et ceux des autres. */
-export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null): Promise<PageTierlistDTO> {
+export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null): Promise<Omit<PageTierlistDTO, "discord">> {
   const { auteurId, ...t } = await lire(id);
   const sansAuteur = !auteurId;
   if (!moi) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [] };

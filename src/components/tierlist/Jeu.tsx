@@ -386,13 +386,13 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             <MessageErreur texte={erreur} />
             <div className="tl-actions">
               {!page.moi || seul ? (
-                <Partage id={t.id} code={code} titre={t.titre} principal />
+                <Partage id={t.id} code={code} titre={t.titre} principal discord={page.discord} />
               ) : (
                 <>
-                  <button type="button" className="bouton tl-seul" onClick={() => setEtape("bande")} aria-busy={enCours}>
+                  <button type="button" className={page.discord ? "bouton second tl-seul" : "bouton tl-seul"} onClick={() => setEtape("bande")} aria-busy={enCours}>
                     Comparer
                   </button>
-                  <Partage id={t.id} code={code} titre={t.titre} />
+                  <Partage id={t.id} code={code} titre={t.titre} discord={page.discord} />
                 </>
               )}
               <button type="button" className="bouton second" onClick={commencer}>
