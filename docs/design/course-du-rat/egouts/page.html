@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>La course du rat · maquette hauteur</title>
+<title>La course du rat · maquette égouts</title>
 <style>
 @font-face{font-family:Bungee;src:url(bungee.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Geologica;src:url(geologica-400.woff2) format("woff2");font-weight:400}
@@ -16,8 +16,8 @@ canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;outline:no
 .pts{font-family:Bungee,sans-serif;font-size:28px;line-height:1;text-shadow:0 2px 0 #fff8}
 .puce{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#fffc;font-weight:600;font-size:14px}
 .billet{width:20px;height:12px;border-radius:2px;background:#8cc49a;box-shadow:inset 0 0 0 3px #bfe3c6}
-.ressorts{margin-left:auto;width:72px;height:10px;border-radius:99px;background:#fff9;overflow:hidden}
-.ressorts::after{content:"";display:block;height:100%;width:calc(var(--reste,1)*100%);background:#f2c230;border-radius:inherit}
+.sous .pts{color:#f7f4ec;text-shadow:0 2px 0 #0006}
+#iris{position:fixed;inset:0;pointer-events:none;opacity:0}
 .voile{position:fixed;inset:0;display:grid;place-items:end center;padding:24px 18px max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,#e4e8eaee 70%)}
 .carte{width:min(420px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
 h1{margin:0;font-family:Bungee,sans-serif;font-weight:400;font-size:30px;line-height:1}
@@ -37,16 +37,16 @@ button:active{translate:0 3px;box-shadow:0 1px 0 #9e2416}
 <div class="hud" aria-live="off">
   <div class="pts" id="pts">0 €</div>
   <div class="puce"><span class="billet" aria-hidden="true"></span><span id="billets">0</span></div>
-  <div class="ressorts" id="ressorts" hidden aria-label="Ressorts"></div>
 </div>
+<div id="iris" aria-hidden="true"></div>
 <div class="voile" id="menu">
   <div class="carte">
     <span class="etiquette">Maquette</span>
     <h1>La course du rat</h1>
     <ul class="regles">
-      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M2 31 L20 13 H44 V31 Z" fill="#7fc4b0"/><path d="M2 31 L20 13 V31 Z" fill="#c99a5b"/><circle cx="27" cy="31" r="3" fill="#1d2733"/><circle cx="40" cy="31" r="3" fill="#1d2733"/></svg>Monte par la rampe</li>
-      <li><svg viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="16" width="16" height="15" rx="2" fill="#f2c230"/><rect x="29" y="16" width="16" height="15" rx="2" fill="#f6c3bb"/><path d="M12 13 Q23 -2 34 13" fill="none" stroke="#d63a2a" stroke-width="2.5" stroke-dasharray="3 3"/></svg>Saute de toit en toit</li>
-      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M15 30 h16 M15 25 h16 M15 20 h16 M15 15 h16" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="23" cy="9" rx="9" ry="3.5" fill="#d63a2a"/></svg>Ressorts : saute plus haut</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><ellipse cx="23" cy="22" rx="17" ry="7" fill="#59636a"/><ellipse cx="23" cy="22" rx="12" ry="4.6" fill="#14181b"/><path d="M17 5 l6 6 l6 -6" fill="none" stroke="#f2c230" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plonge par une plaque ouverte</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M3 33 V16 A20 14 0 0 1 43 16 V33 Z" fill="#c9744f"/><path d="M9 33 V18 A14 9 0 0 1 37 18 V33 Z" fill="#2a2622"/><rect x="15" y="22" width="16" height="9" rx="1.5" fill="#8cc49a"/><text x="23" y="29.5" font-size="7" text-anchor="middle" font-family="Bungee" fill="#1d2733">x2</text></svg>En bas, les billets comptent double</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><rect x="10" y="1" width="26" height="33" fill="#ffe7b0"/><path d="M16 2 V34 M30 2 V34 M16 8 H30 M16 15 H30 M16 22 H30 M16 29 H30" stroke="#8a4f33" stroke-width="2.4"/></svg>Au bout, l'échelle te remonte</li>
     </ul>
     <button id="courir">Courir</button>
     <p class="aide">Glisse le doigt ou utilise les flèches</p>

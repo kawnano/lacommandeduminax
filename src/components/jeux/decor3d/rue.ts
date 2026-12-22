@@ -22,7 +22,7 @@ export type Modele = { vao: WebGLVertexArrayObject; nb: number };
 export type Objet3D = { m: Modele; x: number; y: number; z: number; a?: number; e?: number };
 /** Une ombre douce au sol, sous un objet ou une figurine. */
 export type Ombre = { x: number; z: number; r: number; a: number; y?: number };
-export type Scene = { immeubles: readonly Pose[]; objets: readonly Objet3D[]; ombres: readonly Ombre[]; lampes: readonly (readonly [number, number, number])[] };
+export type Scene = { immeubles: readonly Pose[]; objets: readonly Objet3D[]; ombres: readonly Ombre[]; lampes: readonly (readonly [number, number, number])[]; /** Sans la chaussée ni le sol (un jeu qui dessine son propre lieu, sous terre par exemple). */ sansRue?: boolean };
 type ModelesPrets = { [K in keyof Modeles]: Modeles[K] extends Maillage[] ? Modele[] : Modele };
 export type Rue3D = {
   gl: WebGL2RenderingContext;
@@ -275,12 +275,12 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: 
     // la rue, par morceaux qui se répètent, et le sol au-delà des façades
     const reste = dist % LONGUEUR_ROUTE;
     g.uniform3f(u.mul, 1, 1, 1);
-    for (let z = -reste - LONGUEUR_ROUTE; z < BRUME.fin + 4; z += LONGUEUR_ROUTE) {
+    if (!sc.sansRue) for (let z = -reste - LONGUEUR_ROUTE; z < BRUME.fin + 4; z += LONGUEUR_ROUTE) {
       placer(0, 0, z, 0, 1);
       tracer(pretes.route);
     }
     g.uniform3fv(u.mul, a.sol);
-    for (const cote of [-1, 1])
+    if (!sc.sansRue) for (const cote of [-1, 1])
       for (let z = -reste - LONGUEUR_ROUTE; z < BRUME.fin + 4; z += LONGUEUR_ROUTE) {
         placer(cote * (o.facade + 30), 0, z, 0, 1);
         tracer(sol);
