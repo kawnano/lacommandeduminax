@@ -1,9 +1,11 @@
 /**
  * Maquette jouable : La course du rat descend dans les égouts (proposition au PO, 22/12).
- * Le PO : « est-ce que ce serait pas mieux de descendre plutôt que monter ? ». Une plaque ouverte dans la rue :
- * on passe dessus, on plonge. En bas, le monde du rat : un tunnel voûté en briques, des rigoles d'eau, des lampes,
- * ses propres obstacles (canard en plastique à sauter, tuyau bas à glisser, grille à éviter) et des billets qui valent
- * double. Au bout, l'échelle : on remonte dans la rue.
+ * Le PO : « est-ce que ce serait pas mieux de descendre plutôt que monter ? ». Une plaque ouverte dans la rue, rare :
+ * on passe dessus, on plonge. En bas, le monde louche du rat : un tunnel voûté en briques, des rigoles d'eau, des lampes,
+ * et ses obstacles (bonneteau à sauter, écran de crypto à glisser dessous, vendeur à l'imperméable et machine à sous
+ * à éviter), des billets qui valent double. Au bout, l'échelle : on remonte dans la rue.
+ * Retouche du PO (18h39) : « des trucs shady », « beaucoup moins d'égouts », « quelques bus en haut pour la hauteur » :
+ * de temps en temps, une rampe monte sur une file de bus garés.
  * Tout le reste vient du jeu : la rue 3D, ses obstacles, les billets, le rat articulé.
  * Construite par construire.mjs (un seul fichier JS, à côté de rat.corps).
  */
@@ -30,7 +32,11 @@ const R = {
   iris: 0.42, // durée de la fermeture (puis de l'ouverture) du rond noir
 };
 const TAILLE = 0.7,
-  TUNNEL = 12;
+  TUNNEL = 12,
+  TOIT = 1.8, // le toit des bus, où l'on court
+  BUS = 7,
+  RAMPE = 4,
+  ENTRE_PLAQUES = 380; // au moins ça de rue entre deux plaques ouvertes (environ 25 s)
 
 /* ---------- Les modèles des égouts ---------- */
 const C = {
@@ -46,8 +52,21 @@ const C = {
   eau: hex("#5fc2b4"),
   rouille: hex("#8a4f33"),
   lampe: hex("#ffd98a"),
+  creme2: hex("#e9d9b4"),
+  verre: hex("#3a6184"),
+  gris: hex("#8d98a0"),
+  vert: hex("#2f9e6e"),
+  or: hex("#e8b23a"),
+  kraft: hex("#c99a5b"),
+  peau: hex("#d9a57a"),
 };
 const rond = (r: number, n = 16, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((i / n) * Math.PI * 2), cy + r * Math.sin((i / n) * Math.PI * 2)] as const);
+const lacet = (a: number) =>
+  [
+    [Math.cos(a), 0, -Math.sin(a)],
+    [0, 1, 0],
+    [Math.sin(a), 0, Math.cos(a)],
+  ] as const;
 const roulis = (a: number) =>
   [
     [Math.cos(a), Math.sin(a), 0],
@@ -118,36 +137,156 @@ function sortie(): Maillage {
   }
   return m;
 }
-/** Le canard en plastique géant, à sauter. */
-function canard(): Maillage {
+/** Le bonneteau, à sauter : un carton retourné, un tapis vert, trois gobelets, la bille, les billets misés. */
+function bonneteau(): Maillage {
   const m = new Maillage();
-  m.boule([0, 0.3, 0.35], 0.32, C.jaune, { g: 0.8 }, 3);
-  m.boule([0, 0.32, 0.62], 0.2, C.jaune, { g: 0.8 }, 3);
-  m.boule([0, 0.66, 0.24], 0.2, C.jaune, { g: 0.8 }, 3);
-  m.boite([0, 0.63, 0.04], [0.1, 0.04, 0.08], C.orange, 0.04, { g: 0.6 });
-  for (const x of [-0.09, 0.09]) m.boule([x, 0.73, 0.08], 0.035, C.noir, { g: 0.9 });
-  return m;
-}
-/** Le tuyau bas qui traverse le couloir, à glisser dessous ; une vanne rouge au milieu. */
-function tuyau(): Maillage {
-  const m = new Maillage();
-  const vert = hex("#5aa9a0");
-  m.prisme(rond(0.17, 16, 0.08, 1.2), -0.65, 0.65, vert, vert, { g: 0.6 }, "x");
-  for (const x of [-0.58, 0.58]) {
-    m.boite([x, 0.6, 0.08], [0.05, 0.6, 0.05], C.rouille, 0.02);
-    m.prisme(rond(0.21, 16, 0.08, 1.2), x - 0.04, x + 0.04, C.rouille, C.rouille, { g: 0.4 }, "x");
+  m.boite([0, 0.24, 0.32], [0.44, 0.24, 0.3], C.kraft, 0.03);
+  m.boite([0, 0.24, 0.015], [0.44, 0.03, 0.006], melange(C.kraft, C.creme, 0.5), 0.005);
+  m.boite([0, 0.495, 0.32], [0.46, 0.012, 0.32], hex("#2f8a5a"), 0.008);
+  for (const [x, z] of [
+    [-0.25, 0.36],
+    [0, 0.3],
+    [0.25, 0.36],
+  ] as const) {
+    m.prisme(rond(0.095, 14, x, z), 0.505, 0.62, C.rouge, C.rouge, { g: 0.7 }, "y");
+    m.prisme(rond(0.08, 14, x, z), 0.62, 0.67, melange(C.rouge, C.blanc, 0.15), C.rouge, { g: 0.7 }, "y");
   }
-  m.prisme(rond(0.2, 16, 0, 1.2), -0.15, -0.1, C.rouge, C.rouge, { g: 0.6 }, "z");
+  m.boule([0.12, 0.54, 0.16], 0.035, C.blanc, { g: 0.8 });
+  // les billets misés, en éventail, et une pile de jetons
+  for (let i = 0; i < 3; i++) m.boite([-0.27 + i * 0.03, 0.51 + i * 0.004, 0.12], [0.11, 0.004, 0.05], hex("#7cc48e"), 0.003, { axes: lacet(-0.3 + i * 0.25) });
+  for (let i = 0; i < 4; i++) m.prisme(rond(0.045, 12, 0.32, 0.14), 0.507 + i * 0.022, 0.525 + i * 0.022, i % 2 ? C.jaune : C.noir, i % 2 ? C.jaune : C.noir, { g: 0.6 }, "y");
   return m;
 }
-/** La grille rouillée, à éviter. */
-function grille(): Maillage {
+/** L'écran de crypto qui pend au travers du couloir, à glisser dessous : la courbe monte, monte, puis s'effondre. */
+function crypto(): Maillage {
   const m = new Maillage();
-  m.boite([0, 0.04, 0.1], [0.6, 0.04, 0.12], C.rouille, 0.02);
-  m.boite([0, 1.78, 0.1], [0.6, 0.05, 0.08], C.rouille, 0.02);
-  for (const s of [-1, 1]) m.boite([s * 0.6, 0.9, 0.1], [0.05, 0.9, 0.06], C.rouille, 0.02);
-  for (let i = 0; i < 7; i++) m.boite([-0.45 + i * 0.15, 0.9, 0.1], [0.025, 0.86, 0.025], melange(C.rouille, C.noir, 0.2), 0.012);
-  m.boite([0, 0.9, 0.1], [0.58, 0.03, 0.03], C.rouille, 0.012);
+  for (const x of [-0.6, 0.6]) m.boite([x, 0.88, 0.1], [0.035, 0.88, 0.035], C.gris, 0.02);
+  m.boite([0, 1.32, 0.1], [0.62, 0.3, 0.05], C.noir, 0.04);
+  m.boite([0, 1.32, 0.045], [0.56, 0.25, 0.004], hex("#0d1a24"), 0.01, { lum: 1.6 });
+  // les bougies vertes qui montent, la rouge qui tombe
+  const haut = [0.08, 0.12, 0.1, 0.18, 0.24, 0.32];
+  haut.forEach((h, i) => m.boite([-0.46 + i * 0.13, 1.12 + h / 2 + i * 0.035, 0.038], [0.04, h / 2, 0.006], hex("#3fd17a"), 0.01, { g: 0.9, lum: 2 }));
+  m.boite([0.36, 1.3, 0.038], [0.05, 0.2, 0.006], hex("#ff4a3a"), 0.01, { g: 0.9, lum: 2 });
+  // la pièce dorée, au-dessus
+  m.prisme(rond(0.17, 24, 0, 1.82), 0.06, 0.12, C.or, hex("#ffd45c"), { g: 0.9, lum: 1.45 }, "z");
+  m.prisme(rond(0.1, 6, 0, 1.82), 0.05, 0.06, melange(C.or, C.rouille, 0.3), melange(C.or, C.rouille, 0.3), { g: 0.8 }, "z");
+  return m;
+}
+/** Le vendeur à l'imperméable, à éviter : chapeau, lunettes noires, col relevé, l'imperméable ouvert plein de montres en or. */
+function vendeur(): Maillage {
+  const m = new Maillage();
+  const beige = hex("#c8a878"),
+    doublure = hex("#8c2f3a");
+  for (const x of [-0.11, 0.11]) m.boite([x, 0.28, 0.3], [0.08, 0.28, 0.08], C.noir, 0.04);
+  for (const x of [-0.11, 0.11]) m.boite([x, 0.05, 0.26], [0.09, 0.05, 0.12], hex("#3b2a22"), 0.04);
+  m.boite([0, 1.0, 0.32], [0.17, 0.42, 0.12], hex("#5b3f7a"), 0.08); // le pull en velours
+  m.boite([0, 1.0, 0.42], [0.2, 0.44, 0.06], beige, 0.06); // le dos de l'imperméable
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 6) * Math.PI;
+    m.boule([Math.cos(a) * 0.1, 1.32 - Math.sin(a) * 0.14, 0.195], 0.018, C.or, { g: 0.9, lum: 1.4 });
+  }
+  // les deux pans ouverts, doublure et montres face au joueur
+  const ang = 0.55;
+  for (const s of [-1, 1]) {
+    const ax = lacet(-s * ang);
+    const cx = s * (0.15 + 0.2 * Math.cos(ang)),
+      cz = 0.24 + 0.2 * Math.sin(ang);
+    m.boite([cx, 0.92, cz], [0.2, 0.5, 0.025], beige, 0.03, { axes: ax });
+    const devant = (u: number, v: number, e: number) => [cx + ax[0][0] * u + ax[2][0] * e, 0.92 + v, cz + ax[0][2] * u + ax[2][2] * e] as const;
+    m.boite(devant(0, 0, -0.026), [0.18, 0.47, 0.003], doublure, 0.01, { axes: ax });
+    for (let r = 0; r < 3; r++)
+      for (let k = 0; k < 2; k++) {
+        const p = devant(-0.06 + k * 0.12, 0.25 - r * 0.22, -0.034);
+        m.boite([p[0], p[1] + 0.06, p[2]], [0.012, 0.05, 0.004], C.or, 0.004, { axes: ax });
+        m.boite(p, [0.045, 0.045, 0.008], C.or, 0.02, { axes: ax, g: 0.9, lum: 1.4 });
+        m.boite(devant(-0.06 + k * 0.12, 0.25 - r * 0.22, -0.043), [0.03, 0.03, 0.003], C.blanc, 0.012, { axes: ax });
+      }
+  }
+  // la tête : col relevé, lunettes noires, chapeau
+  for (const s of [-1, 1]) m.boite([s * 0.13, 1.5, 0.3], [0.05, 0.1, 0.1], beige, 0.03);
+  m.boule([0, 1.6, 0.3], 0.17, C.peau, { g: 0.5 }, 3);
+  m.boite([0, 1.63, 0.15], [0.15, 0.035, 0.02], C.noir, 0.02, { g: 0.9 });
+  m.prisme(rond(0.3, 24, 0, 0.3), 1.72, 1.745, hex("#3a3a40"), hex("#3a3a40"), { g: 0.4 }, "y");
+  m.prisme(rond(0.17, 20, 0, 0.3), 1.745, 1.9, hex("#3a3a40"), hex("#45454c"), { g: 0.4 }, "y");
+  m.prisme(rond(0.175, 20, 0, 0.3), 1.745, 1.79, C.rouge, C.rouge, { g: 0.4 }, "y");
+  return m;
+}
+/** La machine à sous des paris clandestins, à éviter : trois fenêtres, la manette, le gyrophare. */
+function machine(): Maillage {
+  const m = new Maillage();
+  m.boite([0, 0.78, 0.35], [0.42, 0.78, 0.3], C.rouge, 0.08);
+  m.boite([0, 0.12, 0.04], [0.44, 0.12, 0.04], melange(C.rouge, C.noir, 0.3), 0.04);
+  m.boite([0, 1.04, 0.04], [0.36, 0.2, 0.012], C.or, 0.03);
+  const fenetres: ((x: number) => void)[] = [
+    (x) => {
+      for (const d of [-0.04, 0.04]) m.boule([x + d, 0.99, 0.015], 0.035, C.rouge, { g: 0.9 });
+      m.boite([x, 1.07, 0.02], [0.012, 0.05, 0.004], C.vert, 0.004);
+    },
+    (x) => m.boite([x, 1.04, 0.018], [0.07, 0.035, 0.008], C.or, 0.01, { g: 0.9 }),
+    (x) => {
+      for (const d of [-0.04, 0.04]) m.boule([x + d, 0.99, 0.015], 0.035, C.rouge, { g: 0.9 });
+      m.boite([x, 1.07, 0.02], [0.012, 0.05, 0.004], C.vert, 0.004);
+    },
+  ];
+  fenetres.forEach((f, i) => {
+    const x = -0.22 + i * 0.22;
+    m.boite([x, 1.04, 0.03], [0.095, 0.15, 0.004], C.blanc, 0.02, { lum: 0.6 });
+    f(x);
+  });
+  m.boite([0, 0.62, 0.04], [0.3, 0.06, 0.012], melange(C.rouge, C.noir, 0.4), 0.02);
+  m.boite([0, 0.62, 0.025], [0.08, 0.012, 0.004], C.noir, 0.004);
+  m.boite([0, 1.42, 0.04], [0.4, 0.07, 0.014], C.jaune, 0.03, { lum: 0.7 });
+  m.boule([0, 1.62, 0.35], 0.14, hex("#ffb23a"), { g: 0.9, lum: 2 }, 3);
+  // la manette sur le côté
+  m.boite([0.48, 0.95, 0.35], [0.05, 0.08, 0.06], C.gris, 0.03);
+  m.boite([0.52, 1.2, 0.35], [0.018, 0.25, 0.018], C.gris, 0.01);
+  m.boule([0.52, 1.47, 0.35], 0.065, C.rouge, { g: 0.9 });
+  return m;
+}
+function roue(m: Maillage, x: number, y: number, z: number, r: number) {
+  m.prisme(rond(r, 16, z, y), x - 0.07, x + 0.07, C.noir, C.noir, { g: 0.2 }, "x");
+  const s = Math.sign(x);
+  m.prisme(rond(r * 0.45, 10, z, y), x + s * 0.07 - 0.005, x + s * 0.07 + s * 0.012, C.gris, hex("#d9dee2"), { g: 0.6 }, "x");
+}
+/** Le bus garé, vu de l'arrière ; toit plat à 1,8 où l'on court. */
+function bus(corps: ReturnType<typeof hex>, bande: ReturnType<typeof hex>): Maillage {
+  const m = new Maillage();
+  const L = BUS;
+  m.boite([0, 1.02, L / 2], [0.56, 0.7, L / 2], corps, 0.12);
+  m.boite([0, TOIT - 0.04, L / 2], [0.53, 0.05, L / 2 - 0.08], melange(corps, C.blanc, 0.55), 0.05);
+  for (const z of [2, 4.8]) m.boite([0, TOIT + 0.03, z], [0.22, 0.03, 0.3], melange(corps, C.noir, 0.15), 0.02);
+  for (const s of [-1, 1]) {
+    m.boite([s * 0.565, 0.72, L / 2], [0.01, 0.07, L / 2 - 0.15], bande, 0.01);
+    for (let i = 0; i < 6; i++) m.boite([s * 0.565, 1.28, 0.55 + i * 1.08], [0.012, 0.22, 0.42], C.verre, 0.04, { g: 0.9, lum: 0.5 });
+  }
+  m.boite([0, 1.33, -0.005], [0.42, 0.2, 0.012], C.verre, 0.05, { g: 0.9, lum: 0.5 });
+  m.boite([0, 0.72, -0.005], [0.5, 0.07, 0.012], bande, 0.02);
+  for (const x of [-0.44, 0.44]) m.boite([x, 0.95, -0.005], [0.06, 0.1, 0.014], C.rouge, 0.03, { g: 0.8, lum: 0.7 });
+  m.boite([0, 0.36, -0.03], [0.58, 0.07, 0.05], C.noir, 0.03);
+  for (let i = 0; i < 4; i++) m.boite([0, 0.52 + i * 0.045, -0.01], [0.26, 0.012, 0.012], melange(corps, C.noir, 0.4), 0.004);
+  for (const z of [1.1, 5.6]) for (const x of [-0.5, 0.5]) roue(m, x, 0.3, z, 0.28);
+  return m;
+}
+/** La rampe : une planche de chantier sur des caisses, rayée jaune et noir, de 0 à 1,8 sur 4 (repère : z de -4 à 0). */
+function rampe(): Maillage {
+  const m = new Maillage();
+  const a = Math.atan2(TOIT, RAMPE),
+    l = Math.hypot(TOIT, RAMPE);
+  const axes = [
+    [1, 0, 0],
+    [0, Math.cos(a), -Math.sin(a)],
+    [0, Math.sin(a), Math.cos(a)],
+  ] as const;
+  m.boite([0, TOIT / 2 - 0.05, -RAMPE / 2], [0.52, 0.05, l / 2], C.kraft, 0.03, { axes });
+  for (let i = 0; i < 7; i++) {
+    const t = (i + 0.5) / 7;
+    m.boite([0, t * TOIT + 0.005, -RAMPE + t * RAMPE], [0.5, 0.012, 0.09], i % 2 ? C.noir : C.jaune, 0.008, { axes });
+  }
+  for (const [z, h] of [
+    [-1, 1.2],
+    [-2.3, 0.7],
+  ] as const)
+    m.boite([0, h / 2, z], [0.42, h / 2, 0.4], hex("#b98a4c"), 0.03);
   return m;
 }
 /** La plaque d'égout ouverte dans la rue : le trou qui luit, le couvercle poussé de côté, des flèches qui y mènent. */
@@ -175,9 +314,13 @@ function plaqueOuverte(): Maillage {
   return m;
 }
 /* ---------- Le monde ---------- */
-type Sorte = "factures" | "peage" | "guichet" | "billet" | "trou" | "canard" | "tuyau" | "grille" | "sortie";
+type Sorte = "factures" | "peage" | "guichet" | "billet" | "trou" | "bonneteau" | "crypto" | "vendeur" | "machine" | "sortie" | "bus" | "rampe";
 type Chose = { s: Sorte; l: number; z: number; y?: number; v?: number; pris?: boolean; touche?: boolean };
-const LONG: Partial<Record<Sorte, number>> = { guichet: 0.9, factures: 0.6, peage: 0.15, canard: 0.7, tuyau: 0.2, grille: 0.2 };
+const LONG: Partial<Record<Sorte, number>> = { guichet: 0.9, factures: 0.6, peage: 0.15, bonneteau: 0.62, crypto: 0.2, vendeur: 0.5, machine: 0.65, bus: BUS };
+/** Ce qui se saute, ce qui se glisse dessous, ce qui s'évite. */
+const SAUTER = new Set<Sorte>(["factures", "bonneteau"]),
+  GLISSER = new Set<Sorte>(["peage", "crypto"]),
+  EVITER = new Set<Sorte>(["guichet", "vendeur", "machine"]);
 
 const toile = document.querySelector<HTMLCanvasElement>("canvas")!;
 const rue3d = creerRue3D(toile, { facade: FACADE, voie: VOIE, route: ROUTE, forcer: true });
@@ -190,10 +333,13 @@ const M = rue3d.modeles;
 const P = {
   tunnel: rue3d.poser(tunnel()),
   sortie: rue3d.poser(sortie()),
-  canard: rue3d.poser(canard()),
-  tuyau: rue3d.poser(tuyau()),
-  grille: rue3d.poser(grille()),
+  bonneteau: rue3d.poser(bonneteau()),
+  crypto: rue3d.poser(crypto()),
+  vendeur: rue3d.poser(vendeur()),
+  machine: rue3d.poser(machine()),
   trou: rue3d.poser(plaqueOuverte()),
+  bus: [bus(hex("#7fc4b0"), C.creme), bus(hex("#f2c230"), C.rouge), bus(hex("#f6c3bb"), hex("#22396b"))].map(rue3d.poser),
+  rampe: rue3d.poser(rampe()),
 };
 const figs = creerFigurinesArticulees(rue3d.gl)!;
 let ratM: Articulee | null = null;
@@ -234,33 +380,78 @@ let dist = 0,
   billets = 0,
   prochain = 0,
   finEgout = 0,
-  sansTrou = 0,
+  dernierTrou = 0,
+  sansBus = 0,
+  camY = 0,
+  camCible = 0,
   secousse = 0,
   tAff = 0;
 let choses: Chose[] = [];
-const rat = { couloir: 0, x: 0, y: 0, vy: 0, glisse: 0, pas: 0, tombe: 0, penche: 0, plonge: 0 };
+const rat = { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, pas: 0, tombe: 0, penche: 0, plonge: 0 };
 const rue = { g: [] as { z0: number; v: number }[], d: [] as { z0: number; v: number }[], zg: -8, zd: -6.7 };
 
+/* ---------- Ce qui porte le rat : sol, rampe ou toit de bus ---------- */
+/** La hauteur du dessus de ce qui est sous le couloir l, à la distance z du rat (0 = le sol). */
+function appuiSous(l: number, z: number) {
+  let h = 0;
+  for (const c of choses) {
+    if (c.l !== l) continue;
+    const z0 = c.z - dist;
+    if (c.s === "bus" && z >= z0 - 0.05 && z <= z0 + BUS) h = Math.max(h, TOIT);
+    else if (c.s === "rampe" && z >= z0 && z <= z0 + RAMPE) h = Math.max(h, (TOIT * (z - z0)) / RAMPE);
+  }
+  return h;
+}
+/** Un bus dans le couloir l à hauteur du rat : on ne peut pas y passer de côté. */
+function busA(l: number, y: number) {
+  return choses.some((c) => c.s === "bus" && c.l === l && c.z - dist < 0.3 && c.z - dist + BUS > -0.3 && y < TOIT - 0.3);
+}
+
 /* ---------- Ce qui arrive ---------- */
+function rangee(s: number, sortes: readonly Sorte[], libre: number, proba: number) {
+  for (const l of [-1, 0, 1].filter((c) => c !== libre)) if (alea() < proba) choses.push({ s: pioche(sortes), l, z: s, v: Math.floor(alea() * 4) });
+}
 function motifRue(s: number) {
   const couloirs = [-1, 0, 1];
-  const libre = pioche(couloirs);
-  for (const l of couloirs.filter((c) => c !== libre)) if (alea() < 0.75) choses.push({ s: pioche(["factures", "peage", "guichet", "factures"] as const), l, z: s, v: Math.floor(alea() * 4) });
-  // de temps en temps, dans le couloir libre, une plaque ouverte au bout des billets
-  if (++sansTrou >= 3 && alea() < 0.6 && s > 40) {
-    sansTrou = 0;
+  // rarement, une plaque ouverte au bout d'une file de billets
+  if (s - dernierTrou > ENTRE_PLAQUES) {
+    dernierTrou = s;
+    const libre = pioche(couloirs);
+    rangee(s, ["factures", "peage", "guichet"], libre, 0.75);
     for (let k = 0; k < 3; k++) choses.push({ s: "billet", l: libre, z: s - 6 + k * 1.6, y: 0.45 });
     choses.push({ s: "trou", l: libre, z: s + 1 });
     return s + vit * 1.2;
   }
+  // de temps en temps, une rampe et une file de bus garés : on court sur les toits
+  if (++sansBus >= 4 && alea() < 0.45 && s > 50 && s - dernierTrou > 40 && dernierTrou + ENTRE_PLAQUES - s > 40) {
+    sansBus = 0;
+    const L = pioche(couloirs);
+    const nb = alea() < 0.5 ? 2 : 3;
+    choses.push({ s: "rampe", l: L, z: s });
+    let z = s + RAMPE;
+    for (let i = 0; i < nb; i++) {
+      choses.push({ s: "bus", l: L, z, v: Math.floor(alea() * 3) });
+      for (let k = 0; k < 4; k++) choses.push({ s: "billet", l: L, z: z + 1 + k * 1.6, y: TOIT + 0.5 });
+      z += BUS + (i < nb - 1 ? 3 : 0);
+    }
+    // à côté : un bus seul (sans rampe) ou des obstacles au sol, toujours un passage en bas
+    const passe = pioche(couloirs.filter((c) => c !== L));
+    for (const l of couloirs.filter((c) => c !== L && c !== passe)) {
+      if (alea() < 0.5) choses.push({ s: "bus", l, z: s + 5 + alea() * 6, v: Math.floor(alea() * 3) });
+      else choses.push({ s: pioche(["factures", "peage", "guichet"] as const), l, z: s + 6 + alea() * 8, v: Math.floor(alea() * 4) });
+    }
+    for (let k = 0; k < 4; k++) choses.push({ s: "billet", l: passe, z: s + 8 + k * 1.6, y: 0.45 });
+    return z + 10;
+  }
+  const libre = pioche(couloirs);
+  rangee(s, ["factures", "peage", "guichet", "factures"], libre, 0.75);
   for (let k = 0; k < 4; k++) choses.push({ s: "billet", l: libre, z: s - 2 + k * 1.6, y: 0.45 });
   return s + vit * 0.95;
 }
 function motifEgout(s: number) {
   if (s > finEgout - 14) return finEgout + 999;
-  const couloirs = [-1, 0, 1];
-  const libre = pioche(couloirs);
-  for (const l of couloirs.filter((c) => c !== libre)) if (alea() < 0.7) choses.push({ s: pioche(["canard", "tuyau", "grille", "canard"] as const), l, z: s });
+  const libre = pioche([-1, 0, 1]);
+  rangee(s, ["bonneteau", "crypto", "vendeur", "machine", "bonneteau", "crypto"], libre, 0.7);
   // sous terre, plus de billets : le magot du rat
   for (let k = 0; k < 6; k++) choses.push({ s: "billet", l: libre, z: s - 3 + k * 1.4, y: 0.45 });
   return s + vit * 0.9;
@@ -271,11 +462,13 @@ function nouvellePartie() {
   t = 0;
   pts = 0;
   billets = 0;
-  sansTrou = 1;
+  dernierTrou = 150 - ENTRE_PLAQUES; // la première plaque vers 150 m
+  sansBus = 2;
+  camY = camCible = 0;
   choses = [];
   monde = "rue";
   passage = null;
-  Object.assign(rat, { couloir: 0, x: 0, y: 0, vy: 0, glisse: 0, tombe: 0, penche: 0, plonge: 0 });
+  Object.assign(rat, { couloir: 0, x: 0, y: 0, vy: 0, appui: 0, glisse: 0, tombe: 0, penche: 0, plonge: 0 });
   vit = R.vitesseDepart;
   prochain = 24;
   if (new URLSearchParams(location.search).has("trou")) choses.push({ s: "trou", l: 0, z: 9 });
@@ -288,13 +481,15 @@ function changerDeMonde(vers: "rue" | "egout") {
   rat.vy = vers === "egout" ? -2 : 7;
   rat.plonge = 0;
   rat.glisse = 0;
+  rat.appui = 0;
+  camY = camCible = 0;
   if (vers === "egout") {
     finEgout = dist + R.egout;
     prochain = dist + 18;
     choses.push({ s: "sortie", l: 0, z: finEgout });
   } else {
     prochain = dist + 22;
-    sansTrou = 0; // pas de plaque juste à la sortie
+    dernierTrou = dist; // pas d'autre plaque avant un bon moment
     // la rue a continué sans nous : on la reconstruit devant
     rue.zg = rue.zd = dist - 8;
     rue.g = [];
@@ -308,15 +503,21 @@ function geste(g: "gauche" | "droite" | "haut" | "bas") {
   if (g === "gauche" || g === "droite") {
     const n = rat.couloir + (g === "gauche" ? -1 : 1);
     if (n < -1 || n > 1) return;
+    if (busA(n, rat.y)) {
+      // contre le flanc d'un bus : on rebondit dans son couloir
+      secousse = 0.15;
+      rat.penche = g === "gauche" ? -1 : 1;
+      return;
+    }
     rat.couloir = n;
     rat.penche = g === "gauche" ? -1 : 1;
   } else if (g === "haut") {
-    if (rat.y <= 0.02) {
+    if (rat.y <= rat.appui + 0.02) {
       rat.vy = R.saut;
       rat.glisse = 0;
     }
   } else {
-    if (rat.y > 0.02) rat.vy = Math.min(rat.vy, -18);
+    if (rat.y > rat.appui + 0.02) rat.vy = Math.min(rat.vy, -18);
     rat.glisse = R.glisse;
   }
 }
@@ -339,22 +540,29 @@ toile.addEventListener("pointermove", (e) => {
 });
 addEventListener("pointerup", () => (doigt = null));
 
-/* ---------- Le pilote (?auto, pour filmer) : prend les plaques ouvertes, évite le reste ---------- */
+/* ---------- Le pilote (?auto, pour filmer) : prend les plaques ouvertes et les rampes, évite le reste ---------- */
 const pilote = new URLSearchParams(location.search).has("auto");
 function piloter() {
   const devant = (l: number, a: number, b: number) => choses.filter((c) => c.l === l && c.z - dist > a && c.z - dist < b && !c.pris);
-  const mur = (l: number) => devant(l, -0.6, 8).some((c) => c.s === "guichet" || c.s === "grille" || ((c.s === "factures" || c.s === "canard" || c.s === "peage" || c.s === "tuyau") && c.z - dist < 2.5));
+  const surRampe = (l: number, c: Chose) => choses.some((r) => r.s === "rampe" && r.l === l && Math.abs(r.z + RAMPE - c.z) < 0.01);
+  const mur = (l: number) =>
+    busA(l, rat.y) ||
+    devant(l, -0.6, 8).some((c) => EVITER.has(c.s) || (c.s === "bus" && rat.y < TOIT - 0.4 && !surRampe(l, c)) || ((SAUTER.has(c.s) || GLISSER.has(c.s)) && c.z - dist < 2.5));
+  const sol = rat.y <= rat.appui + 0.02;
+  // au bout d'un toit, au-dessus d'un trou entre deux bus : sauter
+  if (rat.y > TOIT - 0.1 && sol && appuiSous(rat.couloir, 1.2) < TOIT - 0.1 && appuiSous(rat.couloir, 3.5) > TOIT - 0.1) return geste("haut");
   for (const c of devant(Math.round(rat.x), -0.3, 3)) {
-    if ((c.s === "factures" || c.s === "canard") && rat.y <= 0.02 && c.z - dist < 2.9) return geste("haut");
-    if ((c.s === "peage" || c.s === "tuyau") && rat.glisse <= 0 && c.z - dist < 2.4) return geste("bas");
+    if (SAUTER.has(c.s) && sol && c.z - dist < 2.9) return geste("haut");
+    if (GLISSER.has(c.s) && rat.glisse <= 0 && c.z - dist < 2.4) return geste("bas");
   }
   if (Math.abs(rat.x - rat.couloir) > 0.1) return;
-  const trou = choses.find((c) => c.s === "trou" && c.z - dist > 1 && c.z - dist < 22);
-  if (trou && trou.l !== rat.couloir) {
-    const n = rat.couloir + Math.sign(trou.l - rat.couloir);
+  const but = choses.find((c) => (c.s === "trou" || c.s === "rampe") && c.z - dist > 1 && c.z - dist < 22 && rat.y < 0.2);
+  if (but && but.l !== rat.couloir) {
+    const n = rat.couloir + Math.sign(but.l - rat.couloir);
     if (!mur(n)) return geste(n < rat.couloir ? "gauche" : "droite");
   }
-  if (devant(rat.couloir, -0.6, 8).some((c) => c.s === "guichet" || c.s === "grille")) for (const n of [rat.couloir - 1, rat.couloir + 1]) if (n >= -1 && n <= 1 && !mur(n)) return geste(n < rat.couloir ? "gauche" : "droite");
+  if (devant(rat.couloir, -0.6, 8).some((c) => EVITER.has(c.s) || (c.s === "bus" && rat.y < TOIT - 0.4 && !surRampe(rat.couloir, c))))
+    for (const n of [rat.couloir - 1, rat.couloir + 1]) if (n >= -1 && n <= 1 && !mur(n)) return geste(n < rat.couloir ? "gauche" : "droite");
 }
 
 /* ---------- La partie ---------- */
@@ -368,7 +576,7 @@ function perdre(raison: string) {
     ecran("fin").hidden = false;
   }, 900);
 }
-const RAISONS: Partial<Record<Sorte, string>> = { guichet: "Contre le guichet", factures: "Dans les factures", peage: "Bloqué au péage", canard: "Sur le canard", tuyau: "Contre le tuyau", grille: "Contre la grille" };
+const RAISONS: Partial<Record<Sorte, string>> = { guichet: "Contre le guichet", factures: "Dans les factures", peage: "Bloqué au péage", bonneteau: "Pris au bonneteau", crypto: "Ruiné par la crypto", vendeur: "Contre le vendeur", machine: "Contre la machine à sous", bus: "Contre le bus" };
 function maj(dt: number) {
   if (monde === "rue")
     for (const [k, zk] of [
@@ -389,13 +597,14 @@ function maj(dt: number) {
   }
   if (etat === "fin") {
     rat.tombe += dt;
-    rat.y = Math.max(0, rat.y + rat.vy * dt);
+    rat.y = Math.max(rat.appui, rat.y + rat.vy * dt);
     rat.vy -= R.gravite * dt;
     return;
   }
   t += dt;
   vit = R.vitesseDepart + (R.vitesseMax - R.vitesseDepart) * Math.min(1, t / R.rampe);
   const d = vit * dt;
+  const avant = dist;
   dist += d;
   pts += d;
   rat.pas += dt * (8 + vit * 0.55);
@@ -413,15 +622,30 @@ function maj(dt: number) {
   rat.x += (rat.couloir - rat.x) * Math.min(1, dt * 14);
   rat.penche *= Math.max(0, 1 - dt * 8);
   if (rat.glisse > 0) rat.glisse -= dt;
-  if (rat.plonge > 0) rat.y = -rat.plonge * 1.4;
-  else {
-    rat.vy -= R.gravite * dt;
-    rat.y += rat.vy * dt;
-    if (rat.y <= 0) {
-      rat.y = 0;
-      rat.vy = 0;
+  // le front d'un bus qui arrive : trop bas, c'est le choc
+  for (const c of choses) {
+    if (c.s !== "bus" || c.touche || passage) continue;
+    if (c.z - avant > 0.25 && c.z - dist <= 0.25 && Math.abs(c.l - rat.x) < 0.5 && rat.y < TOIT - 0.45) {
+      c.touche = true;
+      if (pilote) continue;
+      perdre(RAISONS.bus!);
+      return;
     }
   }
+  if (rat.plonge > 0) rat.y = -rat.plonge * 1.4;
+  else {
+    // ce qui porte le rat : le sol, une rampe, un toit
+    const sous = monde === "rue" ? appuiSous(Math.round(rat.x), 0) : 0;
+    rat.vy -= R.gravite * dt;
+    rat.y += rat.vy * dt;
+    if (rat.y <= sous) {
+      rat.y = sous;
+      rat.vy = 0;
+      camCible = sous;
+    }
+    rat.appui = sous;
+  }
+  camY += (camCible - camY) * Math.min(1, dt * 3);
 
   if (passage) return hud();
   // la sortie : le mur du fond arrive, on monte à l'échelle
@@ -452,9 +676,8 @@ function maj(dt: number) {
       }
       continue;
     }
-    if (dx > 0.5 || c.touche) continue;
-    const bas = c.s === "peage" || c.s === "tuyau";
-    const heurte = c.s === "guichet" || c.s === "grille" ? rat.y < 1.8 : c.s === "factures" ? rat.y < 0.55 : c.s === "canard" ? rat.y < 0.6 : bas && rat.y + hRat > 0.98 && rat.y < 1.6;
+    if (dx > 0.5 || c.touche || c.s === "bus" || c.s === "rampe") continue;
+    const heurte = EVITER.has(c.s) ? rat.y < 1.8 : c.s === "factures" ? rat.y < 0.55 : c.s === "bonneteau" ? rat.y < 0.62 : GLISSER.has(c.s) && rat.y + hRat > 0.98 && rat.y < 1.6;
     if (heurte) {
       c.touche = true;
       if (pilote) continue; // le pilote filme : il ne perd jamais
@@ -494,7 +717,7 @@ function rendu(dt: number) {
   tAff += dt;
   const sous = monde === "egout";
   document.body.classList.toggle("sous", sous);
-  const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D };
+  const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H + camY * 0.85, camD: CAM_D };
   objets.length = ombres.length = lampes.length = 0;
   if (sous) {
     // le tunnel, par morceaux de 12 qui se répètent, jusqu'au mur du fond
@@ -505,9 +728,11 @@ function rendu(dt: number) {
         [-2.2, 3],
         [2.2, 9],
       ])
-        if (z + lz > -3 && lampes.length < 8) lampes.push([lx, 1.86, z + lz]);
+        if (z + lz > -3 && lampes.length < 7) lampes.push([lx, 1.86, z + lz]);
     }
   }
+  // une lumière juste devant le rat : ce qui arrive sort de l'ombre
+  if (sous) lampes.push([0, 2.3, 3.5]);
   for (const c of choses) {
     const z = c.z - dist;
     if (z > 64 || z + (LONG[c.s] ?? 0) < -CAM_D) continue;
@@ -517,8 +742,14 @@ function rendu(dt: number) {
       objets.push({ m: M.billet, x, y: (c.y ?? 0) + Math.sin(tAff * 5 + c.z) * 0.05, z, a: tAff * 3.5 + c.z * 0.3, e: 1.3 });
     } else if (c.s === "sortie") objets.push({ m: P.sortie, x: 0, y: 0, z });
     else if (c.s === "trou") objets.push({ m: P.trou, x, y: 0, z });
-    else if (c.s === "canard" || c.s === "tuyau" || c.s === "grille") {
-      objets.push({ m: P[c.s], x, y: 0, z, a: c.s === "canard" ? Math.sin(tAff * 2 + c.z) * 0.2 : 0 });
+    else if (c.s === "bus") {
+      objets.push({ m: P.bus[c.v ?? 0], x, y: 0, z });
+      for (const zz of [1, 3.5, 6]) ombres.push({ x, z: z + zz, r: 0.8, a: 0.24 });
+    } else if (c.s === "rampe") {
+      objets.push({ m: P.rampe, x, y: 0, z: z + RAMPE });
+      ombres.push({ x, z: z + RAMPE * 0.6, r: 0.6, a: 0.18 });
+    } else if (c.s === "bonneteau" || c.s === "crypto" || c.s === "vendeur" || c.s === "machine") {
+      objets.push({ m: P[c.s], x, y: 0, z, a: c.s === "vendeur" ? Math.sin(tAff * 1.5 + c.z) * 0.12 : 0 });
       ombres.push({ x, z: z + 0.3, r: 0.55, a: 0.3 });
     } else {
       const l = M[c.s];
@@ -526,7 +757,7 @@ function rendu(dt: number) {
       ombres.push({ x, z: z + 0.3, r: 0.62, a: 0.24 });
     }
   }
-  if (rat.plonge <= 0) ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.42 * Math.max(0.4, 1 - rat.y / 2.2), a: 0.32 });
+  if (rat.plonge <= 0) ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.42 * Math.max(0.4, 1 - (rat.y - rat.appui) / 2.2), a: 0.32, y: rat.appui });
   const immeubles = sous ? [] : [...rue.g.map((b) => ({ cote: -1, z0: b.z0, v: b.v })), ...rue.d.map((b) => ({ cote: 1, z0: b.z0, v: b.v }))];
   let dx = 0,
     dy = 0;
@@ -544,7 +775,7 @@ function rendu(dt: number) {
     const m: Mouvement = {
       phi: rat.pas * (Math.PI / 4),
       foulee: rat.tombe > 0 ? Math.max(0, 1 - rat.tombe * 3) : 1,
-      groupe: Math.min(1, Math.max(rat.plonge, rat.y / 0.45)),
+      groupe: Math.min(1, Math.max(rat.plonge, (rat.y - rat.appui) / 0.45)),
       glisse,
       chute: rat.tombe > 0 ? Math.min(1.25, rat.tombe * 3.2) : 0.1,
       regard: 0,
