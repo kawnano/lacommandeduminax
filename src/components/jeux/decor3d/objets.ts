@@ -13,7 +13,8 @@ import type { Hasard } from "./immeubles";
 
 export type Texte = (nom: string, rapport: number) => readonly [number, number, number, number];
 /** Les mots écrits sur les objets (ajoutés à la texture des enseignes), avec le rapport largeur / hauteur de leur bandeau. */
-export const ETIQUETTES: Readonly<Record<string, number>> = { "À PAYER": 0.82 / 0.15, URGENT: 0.48 / 0.14, PÉAGE: 0.68 / 0.26, CONTRÔLE: 1.06 / 0.4, IMPÔTS: 1.04 / 0.18, FERMÉ: 0.26 / 0.14, PRESSE: 0.8 / 0.16, BANQUE: 0.64 / 0.16, FISC: 0.88 / 0.24, HUISSIER: 0.88 / 0.24, TRÉSOR: 0.88 / 0.24, "10": 0.4 / 0.2, SORTIE: 0.4 / 0.16 };
+// Peu de mots : quatre obstacles seulement portent le leur, les autres se lisent à leur forme (le PO, 22/12 : « pas trop en mettre »).
+export const ETIQUETTES: Readonly<Record<string, number>> = { "À PAYER": 0.82 / 0.15, CONTRÔLE: 1.06 / 0.4, IMPÔTS: 1.04 / 0.18, FISC: 0.88 / 0.24, "10": 0.4 / 0.2, "€": 1 };
 
 const C = {
   blanc: hex("#f7f4ec"),
@@ -95,7 +96,8 @@ function factures(h: Hasard, texte: Texte, v: number): Maillage {
     m.boite([0, 0.43, 0.64], [0.4, 0.012, 0.12], melange(kraft, C.noir, 0.08), 0.008, { axes: tangage(0.9) });
     const chemises = [C.jaune, C.marine, C.rouge, C.vert, C.orange];
     for (let i = 0; i < 5; i++) m.boite([-0.3 + i * 0.15, 0.44 + h() * 0.05, 0.31 + (h() - 0.5) * 0.2], [0.05, 0.06, 0.24], chemises[i], 0.01, { axes: roulis((h() - 0.5) * 0.3) });
-    m.boite([0, 0.24, -0.003], [0.24, 0.07, 0.01], C.blanc, 0.008, { uv: texte("URGENT", 0.48 / 0.14), encre: 4 });
+    // l'étiquette rouge, sans mot
+    m.boite([0, 0.24, -0.003], [0.2, 0.06, 0.01], C.rouge, 0.008);
   } else if (v === 2) {
     // la barrière basse de chantier, rayée, sur deux tréteaux
     for (const x of [-0.4, 0.4]) {
@@ -125,7 +127,9 @@ function peage(h: Hasard, texte: Texte, v: number): Maillage {
       m.boule([x, 1.63, 0.06], 0.06, C.rouge, { g: 0.8, lum: 1 });
     }
     rayures(m, -0.6, 0.6, 1.0, 1.14, 0.03, 0.06, 8, C.rouge, C.blanc, 0.03);
-    m.boite([0, 1.33, 0.06], [0.34, 0.13, 0.025], C.marine, 0.03, { uv: texte("PÉAGE", 0.68 / 0.26), encre: 1 });
+    // le feu du péage, rouge, au milieu
+    m.boite([0, 1.33, 0.06], [0.12, 0.13, 0.05], C.noir, 0.04);
+    m.boule([0, 1.33, 0.0], 0.07, C.rouge, { g: 0.8, lum: 1 });
   } else if (v === 1) {
     // la banderole « CONTRÔLE » tendue entre deux mâts
     const toile = h() < 0.5 ? C.marine : hex("#a8322a");
@@ -145,7 +149,6 @@ function peage(h: Hasard, texte: Texte, v: number): Maillage {
     rayures(m, -0.62, 0.62, 1.0, 1.2, 0.02, 0.12, 10, C.jaune, C.noir, 0.04);
     m.boite([0, 1.24, 0.08], [0.1, 0.04, 0.06], C.noir, 0.02);
     m.boule([0, 1.33, 0.08], 0.07, C.orange, { g: 0.8, lum: 1 });
-    m.boite([0, 1.44, 0.08], [0.2, 0.08, 0.02], C.blanc, 0.02, { uv: texte("SORTIE", 0.4 / 0.16), encre: 4 });
   }
   return m;
 }
@@ -161,7 +164,8 @@ function guichet(h: Hasard, texte: Texte, v: number): Maillage {
     m.boite([0, 1.06, 0.02], [0.34, 0.26, 0.02], C.verre, 0.03, { g: 0.9 });
     for (let i = 1; i < 5; i++) m.boite([-0.34 + i * 0.136, 1.06, -0.005], [0.012, 0.26, 0.012], C.noir, 0.006);
     m.boite([0, 0.76, -0.04], [0.42, 0.03, 0.08], melange(corps, C.noir, 0.25), 0.02);
-    m.boite([0.08, 1.02, -0.025], [0.13, 0.07, 0.008], C.blanc, 0.01, { uv: texte("FERMÉ", 0.26 / 0.14), encre: 4 });
+    // le rideau tiré derrière la vitre
+    m.boite([0, 1.0, 0.035], [0.32, 0.2, 0.008], melange(corps, C.noir, 0.35), 0.006);
     m.boite([0, 0.38, -0.002], [0.3, 0.26, 0.02], melange(corps, C.noir, 0.12), 0.03);
   } else if (v === 1) {
     // le kiosque à journaux, toit en dôme, revues en vitrine
@@ -181,15 +185,17 @@ function guichet(h: Hasard, texte: Texte, v: number): Maillage {
       { g: 0.5 },
     );
     m.boule([0, 1.78, 0.45], 0.08, C.jaune, { g: 0.8 });
-    m.boite([0, 1.36, -0.002], [0.4, 0.08, 0.015], C.creme, 0.02, { uv: texte("PRESSE", 0.8 / 0.16), encre: 2 });
+    m.boite([0, 1.36, -0.002], [0.4, 0.06, 0.015], C.creme, 0.02);
     const revues = [C.rouge, C.jaune, hex("#7b5cff"), C.blanc, hex("#3b6fb6"), C.orange, ROSE, C.vert];
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) m.boite([-0.3 + i * 0.2, 0.55 + r * 0.24, -0.01], [0.075, 0.1, 0.012], revues[(r * 4 + i + Math.floor(h() * 8)) % revues.length], 0.01, { axes: roulis((h() - 0.5) * 0.12) });
   } else {
     // le distributeur de billets de la banque
     const corps = h() < 0.5 ? hex("#7f97b8") : hex("#a7b4be");
-    m.boite([0, 0.86, 0.4], [0.4, 0.86, 0.38], corps, 0.06);
-    m.boite([0, 1.66, 0.35], [0.46, 0.06, 0.46], C.marine, 0.04);
-    m.boite([0, 1.5, -0.002], [0.32, 0.08, 0.015], C.marine, 0.02, { uv: texte("BANQUE", 0.64 / 0.16), encre: 1 });
+    m.boite([0, 0.82, 0.4], [0.4, 0.82, 0.38], corps, 0.06);
+    m.boite([0, 1.7, 0.38], [0.46, 0.07, 0.44], C.marine, 0.05);
+    // le sigle : une pièce d'or frappée de l'euro
+    m.prisme(cercle(0.15, 20, 0, 1.42), -0.03, 0.0, C.jaune, C.jaune, { g: 0.7 });
+    m.boite([0, 1.42, -0.031], [0.105, 0.105, 0.004], C.jaune, 0.004, { uv: texte("€", 1), encre: 2 });
     m.boite([0, 1.12, 0.005], [0.22, 0.15, 0.015], hex("#2c4e63"), 0.02, { g: 0.9, lum: 0.35 });
     for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) m.boite([-0.08 + i * 0.08, 0.86 - r * 0.06, -0.01], [0.03, 0.022, 0.012], r === 2 && i === 2 ? C.vert : C.blanc, 0.01);
     m.boite([0, 0.62, -0.01], [0.16, 0.015, 0.015], C.noir, 0.008);
@@ -205,8 +211,8 @@ function fourgon(h: Hasard, texte: Texte, v: number): Maillage {
     v === 0
       ? [hex(h() < 0.5 ? "#3d464c" : "#4a4f63"), C.jaune, "FISC", 2, hex("#3b7bff")]
       : v === 1
-        ? [C.blanc, C.marine, "HUISSIER", 1, C.orange]
-        : [hex("#2f7a55"), C.jaune, "TRÉSOR", 2, C.orange];
+        ? [C.blanc, C.marine, "", 1, C.orange]
+        : [hex("#2f7a55"), C.jaune, "€", 2, C.orange];
   // caisse arrière (face au joueur), cabine au fond, plus basse
   m.boite([0, 0.86, 0.95], [0.5, 0.6, 0.87], corps, 0.1);
   m.boite([0, 0.7, 2.18], [0.48, 0.42, 0.42], corps, 0.12);
@@ -215,7 +221,10 @@ function fourgon(h: Hasard, texte: Texte, v: number): Maillage {
   // portes arrière, vitres, bandeau, feux, plaque
   m.boite([0, 0.95, 0.07], [0.006, 0.5, 0.01], melange(corps, C.noir, 0.35), 0.003);
   for (const x of [-0.24, 0.24]) m.boite([x, 1.22, 0.07], [0.16, 0.13, 0.012], C.verre, 0.03, { g: 0.9 });
-  m.boite([0, 0.8, 0.065], [0.44, 0.12, 0.012], bande, 0.02, { uv: texte(mot, 0.88 / 0.24), encre });
+  // un mot (FISC), un sigle (€) ou rien : la bande seule
+  if (mot === "€") m.boite([0, 0.8, 0.065], [0.12, 0.12, 0.012], bande, 0.02, { uv: texte(mot, 1), encre });
+  else m.boite([0, 0.8, 0.065], [0.44, 0.12, 0.012], bande, 0.02, mot ? { uv: texte(mot, 0.88 / 0.24), encre } : {});
+  if (mot === "€") m.boite([0, 0.8, 0.068], [0.44, 0.04, 0.008], bande, 0.01);
   for (const x of [-0.42, 0.42]) m.boite([x, 0.55, 0.07], [0.05, 0.09, 0.015], C.rouge, 0.02, { g: 0.8, lum: 0.6 });
   m.boite([0, 0.36, 0.0], [0.5, 0.06, 0.05], C.noir, 0.03);
   m.boite([0, 0.5, 0.06], [0.12, 0.04, 0.012], C.blanc, 0.01);
@@ -231,7 +240,9 @@ function fourgon(h: Hasard, texte: Texte, v: number): Maillage {
 function billet(texte: Texte): Maillage {
   const m = new Maillage();
   m.boite([0, 0, 0], [0.25, 0.135, 0.012], hex("#8cc49a"), 0.012, { g: 0.4 });
+  // le « 10 » des deux côtés : le billet tourne sur lui-même
   m.boite([0, 0, -0.004], [0.2, 0.1, 0.01], hex("#bfe3c6"), 0.01, { uv: texte("10", 0.4 / 0.2), encre: 2 });
+  m.boite([0, 0, 0.004], [0.2, 0.1, 0.01], hex("#bfe3c6"), 0.01, { uv: texte("10", 0.4 / 0.2), encre: 2, axes: lacet(Math.PI) });
   return m;
 }
 function carte(texte: Texte): Maillage {
@@ -272,6 +283,7 @@ function lampadaire(couleur: Couleur): Maillage {
   m.boite([-0.42, 2.82, 0], [0.09, 0.05, 0.09], hex("#fff3cf"), 0.04, { g: 0.6, lum: 1 });
   return m;
 }
+/** L'arbre d'alignement, au bord du trottoir : feuillage haut et penché vers -x (la route quand il est à droite), pour ne jamais entrer dans les stores ni les balcons. */
 function arbre(h: Hasard): Maillage {
   const m = new Maillage();
   m.boite([0, 0.02, 0], [0.34, 0.02, 0.34], hex("#5b646a"), 0.02);
@@ -280,11 +292,11 @@ function arbre(h: Hasard): Maillage {
   const fleuri = h() < 0.25;
   const verts = fleuri ? [hex("#f3b3c2"), hex("#f7c9d4"), hex("#eda0b4")] : [hex("#5d9a56"), hex("#6fb064"), hex("#4e8a4d")];
   for (const [x, y, z, r, c] of [
-    [0, 2.15, 0, 0.55, 0],
-    [-0.35, 1.85, 0.05, 0.42, 1],
-    [0.36, 1.9, -0.05, 0.44, 2],
-    [0.05, 1.8, -0.32, 0.4, 1],
-    [-0.05, 1.82, 0.34, 0.4, 2],
+    [-0.12, 2.3, 0, 0.44, 0],
+    [-0.42, 2.02, 0.05, 0.32, 1],
+    [0.1, 2.05, -0.05, 0.3, 2],
+    [-0.12, 1.98, -0.3, 0.3, 1],
+    [-0.14, 2.0, 0.3, 0.3, 2],
   ] as const)
     m.boule([x, y, z], r, verts[c], { g: 0.25 }, 3);
   return m;

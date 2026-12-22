@@ -6,6 +6,7 @@ import type { EditionDTO, PaquetDTO } from "@/lib/types";
 import { EventailCartes } from "@/components/cartes/EventailCartes";
 import { NomJungles } from "@/components/cartes/NomJungles";
 import { Icone } from "@/components/ui/Icone";
+import { aSonEnseigne, imageSoir } from "./decors";
 
 /**
  * L'écran de fin, après « Terminer » (maquette des récaps en cartes validée le 18/12) : trois de mes cartes en éventail,
@@ -28,8 +29,16 @@ export function FinNominations({ edition, aFaire = 0, onAFaire }: { edition: Edi
   const incomplet = edition.phase === "vote" && aFaire > 0 && Boolean(onAFaire);
   const reste = `${aFaire} question${aFaire > 1 ? "s" : ""} sans réponse`;
   return (
-    <section className="fin-cartes" aria-labelledby="fin-titre">
-      <NomJungles nom={edition.nom} annee={edition.annee} numero={edition.numero} forme="grand" />
+    <section className="fin-cartes gs-fin" aria-labelledby="fin-titre">
+      <div className="gs-fin-scene">
+        {/* eslint-disable-next-line @next/next/no-img-element -- la scène de l'affiche, déjà réduite */}
+        <img src={imageSoir("scene-couche")} alt="" width={880} height={757} decoding="async" draggable={false} />
+        {aSonEnseigne(edition.nom) && (
+          // eslint-disable-next-line @next/next/no-img-element -- le titre en ampoules, déjà réduit
+          <img className="enseigne" src={imageSoir("enseigne")} alt={`${edition.nom} ${edition.annee}`} width={900} height={260} draggable={false} />
+        )}
+      </div>
+      {!aSonEnseigne(edition.nom) && <NomJungles nom={edition.nom} annee={edition.annee} numero={edition.numero} forme="grand" />}
       <h1 id="fin-titre">{incomplet ? reste : edition.phase === "vote" ? "Ton vote est enregistré." : "Tes nominations sont envoyées."}</h1>
       {incomplet && (
         <button type="button" className="bouton" onClick={onAFaire}>

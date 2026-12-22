@@ -74,9 +74,14 @@ export async function ouvrirReglages(page: Page) {
   return feuille;
 }
 
-/** Un nouvel appareil (sans session), avec sa propre adresse. */
-export async function nouvelAppareil(browser: Browser): Promise<{ contexte: BrowserContext; page: Page }> {
+/**
+ * Un nouvel appareil (sans session), avec sa propre adresse. `aPlat` : le jeu y est déjà noté trop lent en 3D et se joue à plat
+ * (src/components/jeux/plein-jour/toile.ts). Safari ne dit pas qu'il n'a pas de carte graphique : sans cela, il jouerait en 3D
+ * un test écrit pour la partie à plat. La 3D a ses propres tests (`?balance3d`, `?file3d`).
+ */
+export async function nouvelAppareil(browser: Browser, { aPlat }: { aPlat?: "balance" | "file" } = {}): Promise<{ contexte: BrowserContext; page: Page }> {
   const contexte = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  if (aPlat) await contexte.addInitScript((jeu) => sessionStorage.setItem(`${jeu}:a-plat`, "1"), aPlat);
   return { contexte, page: await contexte.newPage() };
 }
 
@@ -194,6 +199,26 @@ export const estActionServeur = (r: { method(): string; headers(): Record<string
 /** Attend la fin des animations en cours (glissement d'un écran à l'autre) avant de mesurer. */
 export async function animationsFinies(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+}
+
+/**
+ * De combien l'écran d'un jeu dépasse en hauteur, maintenant et à la première image de chaque animation d'arrivée :
+ * une annonce agrandie dépasse un instant, que seul un navigateur lent laisse voir (Safari, 22/12/2026).
+ */
+export async function debordementDuJeu(page: Page, ecran = ".bl-plein"): Promise<number> {
+  return page.locator(ecran).filter({ visible: true }).evaluate((e) => {
+    const mesure = () => e.scrollHeight - e.clientHeight;
+    let debord = mesure();
+    for (const a of document.getAnimations()) {
+      const cible = (a.effect as KeyframeEffect | null)?.target;
+      if (!cible || !e.contains(cible) || a.effect?.getTiming().iterations === Infinity) continue;
+      const instant = a.currentTime;
+      a.currentTime = 0;
+      debord = Math.max(debord, mesure());
+      a.currentTime = instant;
+    }
+    return debord;
+  });
 }
 
 /**

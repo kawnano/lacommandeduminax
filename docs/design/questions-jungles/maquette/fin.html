@@ -1,0 +1,19 @@
+<sc-if value="{{ enFin }}" hint-placeholder-val="{{ false }}">
+<section class="fin" aria-labelledby="titre-fin">
+<div class="tete"><div><h1 class="titre" id="titre-fin">{{ finTitre }}</h1><p class="sous">{{ finSous }}</p></div><div class="hote"><img src="{{ hote }}" alt=""></div></div>
+<div class="rangs">
+<sc-for list="{{ rangs }}" as="r" hint-placeholder-count="9">
+<div class="rang"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ r.i }}"></path></svg><b>{{ r.nom }}</b>
+<div class="minis">
+<sc-for list="{{ r.cases }}" as="c" hint-placeholder-count="4">
+<button type="button" class="mini" aria-label="{{ c.dit }}" onClick="{{ c.ouvrir }}">
+<sc-if value="{{ c.plein }}" hint-placeholder-val="{{ true }}"><div class="visuel" style="--teinte: {{ c.h }}"><span style="font-size: {{ c.taille }}cqi">{{ c.texte }}</span></div></sc-if>
+<sc-if value="{{ c.vide }}" hint-placeholder-val="{{ false }}"><div class="fond"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.i }}"></path></svg></div></sc-if>
+</button>
+</sc-for>
+</div></div>
+</sc-for>
+</div>
+<div class="boutons deux"><button type="button" class="bouton" onClick="{{ recommencer }}">Recommencer</button><sc-if value="{{ resteAFaire }}" hint-placeholder-val="{{ true }}"><button type="button" class="bouton rouge" onClick="{{ completer }}">Compléter</button></sc-if></div>
+</section>
+</sc-if>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tenues et expressions des figurines</title>
+<meta name="claude:search" content="Page à essayer : toutes les figurines 3D de La Commande du Minax jouent 41 expressions en direct (rire, colère, larmes, surprise, clin d'œil…). On choisit une figurine, on touche une expression, on la fait parler, on la tourne au doigt, on la voit de près ou en pied, ou on montre les 18 figurines ensemble. Style jouet, scène colorée selon l'émotion.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*STYLE*/
+@font-face{font-family:Bungee;src:url(/*BUNGEE*/) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--texte);font:400 16px/1.45 var(--police)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--or-trait);outline-offset:2px}
+h1,h2{margin:0;text-wrap:balance}
+.x-scene{position:relative;background:var(--teinte,#f1d68c);transition:background .5s;color:#1d1708;overflow:hidden}
+.x-scene::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgb(255 255 255 / .62),transparent 62%)}
+.x-scene canvas{position:relative;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.x-vue{position:relative;box-sizing:border-box;height:clamp(330px,50svh,560px);padding-top:44px}
+.x-titre{position:absolute;left:var(--marge);right:var(--marge);top:14px;display:flex;align-items:baseline;gap:12px;z-index:2;pointer-events:none}
+.x-titre h1{font:400 clamp(1.25rem,5.4vw,2rem)/1 Bungee,var(--police)}
+.x-titre p{margin:0;font-weight:600}
+.x-bulle{position:absolute;z-index:2;right:var(--marge);bottom:72px;max-width:46%;padding:10px 14px;border-radius:4px 18px 18px 18px;background:#fff;color:#16191b;font-weight:600;box-shadow:0 8px 18px -8px rgb(29 23 8 / .45);opacity:0;transform:scale(.8);transform-origin:0 0;transition:.18s;pointer-events:none}
+.x-bulle.la{opacity:1;transform:none}
+.x-actions{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;padding:0 12px}
+.x-tetes{display:flex;gap:6px;overflow-x:auto;padding:12px var(--marge) 10px;scrollbar-width:none;background:var(--surface)}
+.x-tetes button{flex:none;width:64px;padding:0;text-align:center;font-size:13px;line-height:1.15}
+.x-tetes img{display:block;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;background:var(--creux);object-fit:cover}
+.x-tetes [aria-pressed=true]{font-weight:600}
+.x-tetes [aria-pressed=true] img{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
+.x-choix{padding:8px var(--marge) 48px}
+h2{font:600 1.125rem/1.2 var(--police);margin:22px 0 10px}
+.x-moments{display:flex;flex-wrap:wrap;gap:8px}
+.x-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.x-grille button{padding:0 2px 8px;border-radius:16px;background:var(--carte);box-shadow:var(--ombre-carte);font-size:14px;line-height:1.2;overflow:hidden}
+.x-grille canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px;background:color-mix(in srgb,var(--teinte) 55%,var(--carte))}
+.x-grille [aria-pressed=true]{box-shadow:0 0 0 3px var(--or-trait);font-weight:600}
+.x-foule{position:relative;display:grid;grid-template-columns:repeat(6,1fr);box-sizing:border-box;height:100%;padding:0 8px 66px;gap:0 5px;align-items:center}
+.x-foule[hidden]{display:none}
+.x-foule canvas{width:100%;height:auto;aspect-ratio:1;touch-action:auto;cursor:pointer;border-radius:50%;background:rgb(255 255 255 / .5)}
+#panne{position:absolute;inset:auto 16px 40%;text-align:center;font-weight:600;z-index:3}
+@media (min-width:900px){
+  body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);height:100vh;overflow:hidden}
+  .gauche{display:grid;grid-template-rows:1fr auto;height:100vh}
+  .x-scene,.x-vue{height:100%}.x-vue{padding-top:56px}.x-vue{min-height:0}
+  .x-choix{overflow-y:auto;height:100vh;padding-top:4px}
+  .x-tetes{flex-wrap:wrap;justify-content:center;overflow:visible}
+  .x-foule{grid-template-columns:repeat(6,1fr);padding:16px 24px 84px}
+}
+@media (max-width:899px){.gauche{position:sticky;top:0;z-index:5;box-shadow:0 10px 24px -16px rgb(25 36 49 / .6)}}
+@media (max-width:899px) and (max-height:760px){.x-vue{height:300px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gauche">
+  <div class="x-scene" id="scene">
+    <div class="x-titre"><h1 id="nom">Le Gorille</h1><p id="humeur">Neutre</p></div>
+    <div class="x-bulle" id="bulle" aria-live="polite"></div>
+    <div class="x-vue"><canvas id="toile" aria-label="La figurine choisie. Glisser pour la tourner."></canvas><div class="x-foule" id="foule" hidden></div></div>
+    <div class="x-actions"><button class="bouton petit" id="parler">Faire parler</button><button class="bouton second petit" id="pied" aria-pressed="false">En pied</button><button class="bouton second petit" id="tous" aria-pressed="false">Toutes ensemble</button></div>
+    <div id="panne" hidden>La 3D ne démarre pas sur cet appareil.</div>
+  </div>
+  <div class="x-tetes" id="tetes"></div>
+</div>
+<main class="x-choix">
+  <h2>Dans un jeu</h2>
+  <div class="x-moments" id="moments"></div>
+  <div id="familles"></div>
+</main>
+<script>/*MOTEUR*/</script>
+<script>
+{
+const CORPS = /*DONNEES*/;
+const M = Moteur, $ = (id) => document.getElementById(id);
+const IDS = Object.keys(CORPS);
+const NOMS = { ...M.SURNOMS, rat: "Le Rat", controleur: "Le Contrôleur", arbitre: "L'Arbitre", livreur: "La Livreuse", troll: "Le Troll", "pere-noel": "Le Père Noël", dore: "La Dorée", base: "Neutre" };
+const COURTS = { coureur: "Mercato", gobelin: "Gobelin", randonneur: "Rando", controleur: "Contrôle", "pere-noel": "Noël", base: "Neutre" };
+const TEINTES = { Joie: "#f1d68c", Tendresse: "#f0b9bd", Surprise: "#a9d8e6", Tristesse: "#9fb7d9", "Colère": "#ea9076", Doute: "#c9c0df", Fatigue: "#aebcc4", Jeu: "#a8d3ae" };
+const PHRASES = { gobelin: ["Est-ce que t'as une tour ?"], chat: ["Habiboo"], fee: ["Je réfléchis. Encore. Toujours."], rat: ["Attrape-moi si tu peux !"], controleur: ["Titre de transport."], arbitre: ["Carton !"], livreur: ["Un colis pour toi."], troll: ["On ne passe pas."], "pere-noel": ["Tu as été sage ?"] };
+// Un moment de jeu : des expressions à la suite, [nom, durée en ms].
+const MOMENTS = {
+  "Gagner": [["concentre", 900], ["surpris", 600], ["victoire", 1500], ["fourire", 1700]],
+  "Perdre": [["concentre", 900], ["choque", 900], ["decu", 900], ["larmes", 2000]],
+  "Attendre son tour": [["pensif", 1100], ["blase", 1200], ["baille", 1300], ["dort", 2200]],
+  "Se faire piéger": [["sourire", 800], ["suspicieux", 1100], ["choque", 900], ["rage", 1700]],
+  "Préparer un coup": [["pensif", 900], ["malicieux", 1300], ["siffle", 1200], ["clin", 1200]],
+};
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const attente = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const sombre = matchMedia("(prefers-color-scheme: dark)");
+const apparence = () => { const t = document.documentElement.dataset.theme; document.documentElement.classList.toggle("sombre", t ? t === "dark" : sombre.matches); };
+apparence(); sombre.addEventListener("change", apparence); new MutationObserver(apparence).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+// Les modèles sont dans la page : le moteur croit les télécharger.
+const vraiFetch = window.fetch;
+window.fetch = (u, o) => typeof u === "string" && u.startsWith("corps:") ? Promise.resolve(new Response(Uint8Array.from(atob(CORPS[u.slice(6)].corps), (c) => c.charCodeAt(0)))) : vraiFetch(u, o);
+
+/** La caméra devant la tête d'une figurine : le visage, le haut du corps. */
+const cadrer = (cadre, id, zoom, bas) => { const p = M.VISAGES[id].place ?? [1, 0, 0, 0]; cadre.hauteur = ((1.36 * p[0] + p[2]) * .9 - 1.15) / .8 - bas; cadre.zoom = zoom / Math.max(.8, p[0]); };
+/** De près (0) ou en pied (1). */
+const enPied = (cadre, k) => { cadre.hauteur += (EN_PIED[0] - cadre.hauteur) * k; cadre.zoom += (EN_PIED[1] - cadre.zoom) * k; };
+const EN_PIED = [.02, 4.7];
+function atelier(toile) {
+  const cadre = { hauteur: 0, zoom: 8 }, scene = M.creerScene(toile, cadre, M.creerVisage3d), prets = new Map();
+  return scene && { cadre, scene, charger: (id) => { if (!prets.has(id)) prets.set(id, scene.charger("corps:" + id, undefined, M.VISAGES[id])); return prets.get(id); } };
+}
+const $m = document.createElement("canvas"), grand = atelier($("toile")), mini = atelier($m);
+if (!grand || !mini) $("panne").hidden = false;
+
+let enBas = 0, recul = 0, id = "gorille", modele = null, humeur = "neutre", ensemble = false, partie = 0;
+let angle = -.25, vise = -.25, prise = null, qualite = Math.min(2, devicePixelRatio || 1), lent = 0, avant = 0;
+const jeu = M.creerJeu({ graine: 3, calme });
+const foule = IDS.map((f, i) => ({ id: f, jeu: M.creerJeu({ graine: i * 1.7 + 1, calme }), modele: null, toile: null }));
+
+function jouer(nom, t = performance.now()) {
+  humeur = nom;
+  const e = M.EXPRESSIONS[nom];
+  jeu.jouer(nom, t);
+  foule.forEach((f, i) => setTimeout(() => f.jeu.jouer(nom, performance.now()), calme ? 0 : i * 28));
+  $("humeur").textContent = e.nom;
+  document.documentElement.style.setProperty("--teinte", TEINTES[e.famille]);
+  document.querySelectorAll("[data-e]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.e === nom));
+}
+async function moment(suite) {
+  const n = ++partie;
+  for (const [nom, ms] of suite) { if (n !== partie) return; jouer(nom); await attente(ms); }
+  if (n === partie) jouer("neutre");
+}
+async function choisir(f) {
+  id = f;
+  $("nom").textContent = ensemble ? "Toutes ensemble" : NOMS[f];
+  document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === f));
+  if (!grand) return;
+  const m = await grand.charger(f);
+  if (id !== f) return;
+  modele = m;
+  vignettes(f);
+}
+/** Le clavier d'expressions : le visage de la figurine choisie, sur chaque bouton. */
+async function vignettes(f) {
+  const m = await mini.charger(f);
+  for (const b of document.querySelectorAll("[data-e]")) {
+    if (id !== f) return;
+    const c = b.firstElementChild, x = c.getContext("2d");
+    cadrer(mini.cadre, f, 11.5, -.1);
+    mini.scene.effacer(c.width);
+    mini.scene.dessiner(m, -.22, 1, M.traits(M.VISAGES[f], M.etatDe(M.EXPRESSIONS[b.dataset.e].r), .35));
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage($m, 0, 0);
+    await new Promise(requestAnimationFrame);
+  }
+}
+
+$("tetes").innerHTML = IDS.map((f) => `<button data-f="${f}"><img src="${CORPS[f].tete}" alt="" width="60" height="60">${COURTS[f] ?? NOMS[f].replace(/^(Le |La |L')/, "")}</button>`).join("");
+$("moments").innerHTML = Object.keys(MOMENTS).map((m) => `<button class="bouton second petit" data-m="${m}">${m}</button>`).join("");
+$("familles").innerHTML = Object.keys(TEINTES).map((f) => `<h2>${f}</h2><div class="x-grille" style="--teinte:${TEINTES[f]}">${M.NOMS_EXPRESSIONS.filter((n) => M.EXPRESSIONS[n].famille === f).map((n) => `<button data-e="${n}"><canvas width="200" height="200"></canvas>${M.EXPRESSIONS[n].nom}</button>`).join("")}</div>`).join("");
+$("foule").innerHTML = IDS.map((f) => `<canvas width="200" height="200" data-g="${f}" role="button" aria-label="${NOMS[f]}"></canvas>`).join("");
+foule.forEach((f, i) => { f.toile = $("foule").children[i]; });
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-f],[data-e],[data-m],[data-g]");
+  if (!b) return;
+  const { f, e: x, m, g } = b.dataset;
+  if (x) { partie++; jouer(x); }
+  else if (m) moment(MOMENTS[m]);
+  else { if (ensemble) basculer(); choisir(f ?? g); }
+});
+function basculer() {
+  ensemble = !ensemble;
+  $("foule").hidden = !ensemble; $("toile").hidden = ensemble; $("toile").style.display = ensemble ? "none" : "";
+  $("tous").setAttribute("aria-pressed", ensemble); $("tous").classList.toggle("ici", ensemble);
+  $("nom").textContent = ensemble ? "Toutes ensemble" : NOMS[id];
+  $("bulle").classList.remove("la");
+  if (ensemble) foule.forEach(async (f) => { f.modele ??= await mini.charger(f.id); });
+}
+$("tous").onclick = basculer;
+function reculer(oui) { enBas = +oui; $("pied").setAttribute("aria-pressed", oui); $("pied").classList.toggle("ici", oui); }
+$("pied").onclick = () => reculer(!enBas);
+let taire = 0;
+$("parler").onclick = () => {
+  const t = performance.now(), l = PHRASES[id] ?? ["À qui le tour ?", "On joue ou quoi ?", "Encore une, et j'arrête."];
+  const p = l[Math.floor(Math.random() * l.length)], ms = 500 + p.length * 62;
+  if (ensemble) { foule.forEach((f) => f.jeu.parler(1200 + Math.random() * 900, t)); return; }
+  jeu.parler(ms, t);
+  $("bulle").textContent = p; $("bulle").classList.add("la");
+  clearTimeout(taire); taire = setTimeout(() => $("bulle").classList.remove("la"), ms + 900);
+};
+const scene = $("scene"), toile = $("toile");
+toile.addEventListener("pointerdown", (e) => { prise = { x: e.clientX, a: vise }; toile.setPointerCapture(e.pointerId); });
+toile.addEventListener("pointerup", () => { prise = null; });
+toile.addEventListener("pointercancel", () => { prise = null; });
+toile.addEventListener("pointermove", (e) => { if (prise) vise = prise.a + (e.clientX - prise.x) * .012; });
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || prise) return;
+  const r = scene.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (r.top + r.height * .45 - e.clientY) / (r.height / 2);
+  jeu.regarder(x, y); foule.forEach((f) => f.jeu.regarder(x, y));
+});
+
+let tour = 0;
+function image(t) {
+  requestAnimationFrame(image);
+  if (document.hidden) return;
+  // Un appareil lent : on dessine moins de points, l'image reste fluide.
+  if (avant && t - avant < 200) { lent = lent * .95 + (t - avant) * .05; if (lent > 30 && qualite > .8) { qualite *= .85; lent = 18; } }
+  avant = t;
+  if (ensemble) {
+    tour++;
+    foule.forEach((f, i) => {
+      if (!f.modele || (i + tour) % (lent > 24 ? 3 : 2)) return;
+      const c = f.toile, x = c.getContext("2d");
+      cadrer(mini.cadre, f.id, 11.5, -.1); enPied(mini.cadre, enBas);
+      mini.scene.effacer(c.width);
+      const T = f.jeu.traits(M.VISAGES[f.id], t), s = f.jeu.secousse(t);
+      mini.scene.dessiner(f.modele, -.2 + s.tourne, 1 + s.ecrase, T);
+      x.clearRect(0, 0, c.width, c.height); x.drawImage($m, 0, 0);
+    });
+    return;
+  }
+  if (!modele) return;
+  angle += (vise - angle) * .2;
+  const l = toile.clientWidth, h = toile.clientHeight;
+  recul = calme ? enBas : recul + (enBas - recul) * .16;
+  cadrer(grand.cadre, id, 7.4, -.09); enPied(grand.cadre, recul);
+  grand.scene.effacer(Math.round(l * qualite), Math.round(h * qualite));
+  const T = jeu.traits(M.VISAGES[id], t), s = jeu.secousse(t);
+  grand.scene.dessiner(modele, angle + s.tourne + (calme ? 0 : Math.sin(t * .0009) * .05), 1 + s.ecrase, T);
+}
+if (grand && mini) { reculer(true); recul = 1; choisir("gorille"); requestAnimationFrame(image); jouer("neutre"); if (!calme) setTimeout(() => { if (!partie && humeur === "neutre") jouer("sourire"); }, 1000); }
+else jouer("neutre");
+}
+</script>
+</body>
+</html>

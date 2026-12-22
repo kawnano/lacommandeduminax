@@ -6,7 +6,7 @@
 import { creerIA, creerMatch, ENTREE_VIDE, IDS_DE_BASE, PAS, pas, TERRAIN as T, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { habitDeSaison } from "@/components/site/periode";
 import { sansHabit } from "@/lib/figurines";
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { creerScene, type Marque, type ModeScene, type Toiles } from "./scene";
 import { jouerSon } from "./sons";
 
@@ -81,7 +81,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let indicesVus = new Set<GesteIndice>();
 
   const habit = habitDeSaison();
-  const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && adresseCorps(id, habit), adresseCorps(id)].filter(Boolean) as string[];
+  const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && adresseVisage(id, habit), adresseVisage(id)].filter(Boolean) as string[];
 
   function mesurer() {
     const panneau = o.racine.querySelector(".lu-bas");
@@ -96,7 +96,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const neuves = ids.filter((i) => !demandees.has(i) && !sc.aLeModele(i));
     if (!neuves.length) return;
     neuves.forEach((i) => demandees.add(i));
-    void sc.charger(neuves, adresses, arret.signal).catch(() => neuves.forEach((i) => demandees.delete(i)));
+    void sc.charger(neuves, adresses, arret.signal, calme.matches).catch(() => neuves.forEach((i) => demandees.delete(i)));
   }
   function demo() {
     // Le premier match de démonstration se joue avec les deux figurines chargées en premier.
@@ -279,7 +279,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   // Les deux figurines du premier écran d'abord (la page est prête), puis les autres un peu plus tard, sans se presser :
   // la page s'affiche vite même en 4G lente. Une figurine qu'on choisit ou qu'on affronte se charge tout de suite.
   ordreDemo = premiers;
-  void sc.charger(premiers, adresses, arret.signal).then(
+  void sc.charger(premiers, adresses, arret.signal, calme.matches).then(
     () => {
       if (arret.signal.aborted) return;
       pret = true;

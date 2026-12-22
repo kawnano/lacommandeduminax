@@ -26,9 +26,18 @@ float os(vec3 p,vec3 a,vec3 b,vec3 c,float r1,float r2,float r3){return smin(rc(
 void yeux(inout H h,vec3 p,float x,float y,float z,float k,int noir,int blanc){vec3 q=vec3(abs(p.x),p.yz);U(h,ell(q-vec3(x,y,z),vec3(.052,.07,.038)*k),noir);U(h,length(p-vec3(x+.02*k,y+.03*k,z+.033*k))-.013*k,blanc);U(h,length(p-vec3(-x+.02*k,y+.03*k,z+.037*k))-.013*k,blanc);}
 float sourire(vec3 p,float peau,vec2 c,float r,float e,float coupe){vec2 s=p.xy-c;float d=max(abs(length(s*vec2(.92,1.))-r)-e,s.y+coupe);d=smax(d,abs(peau)-.012,.012);return max(d,.1-p.z)*.8;}
 float anneau(vec3 p,float r,float e){return length(vec2(length(p.xy)-r,p.z))-e;}
-float basket(vec3 q,vec3 c){return smax(ell(q-c,vec3(.165,.13,.27)),-q.y+.004,.03);}
-float semelle(vec3 q,vec3 c){return max(ell(q-c,vec3(.175,.14,.28)),abs(q.y-.035)-.032);}
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+// Une pièce posée sur une surface : col, ourlet, revers (moteur.html des figurines).
+float pose(float d,float bord,float e){return smax(d-e,bord,.008);}
+// Une basket : semelle épaisse, bout renforcé, col rembourré, lacets. La même que celle des figurines.
+void tennis(inout H h,vec3 q,vec3 c,int tige,int gomme,int lacet){
+ vec3 f=q-c;float lo=length(f-vec3(0,.14,0));if(lo>.5){U(h,lo-.36,tige);return;}
+ float pi=(length(f.xz/vec2(.172,.283))-1.)*.172;
+ U(h,smax(pi,abs(f.y-.043)-.041,.03),gomme);
+ float ti=smax(ell(f-vec3(0,.11,0),vec3(.157,.145,.265)),.05-f.y,.02);ti=smin(ti,cap(f,vec3(0,.15,-.08),vec3(-.01,.22,-.08),.112),.07);ti=smax(ti,f.y-.262,.03);
+ U(h,ti,tige);U(h,length(vec2(length(f.xz-vec2(-.01,-.08))-.1,f.y-.255))-.03,tige);
+ U(h,pose(ti,.165-f.z+.25*f.x*f.x,.009),gomme);
+ float la=1e3;for(int i=0;i<3;i++){float k=float(i);la=min(la,length(vec2(f.z-.055-.043*k,max(ti-.004,0.)))-.0135);}U(h,smax(la,abs(f.x)-.062+.01*f.z,.012),lacet);}
 float rb2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));if(b>.06)return b;float d=ell(c-vec3(0,.04,-.03),vec3(.485,.46,.46));d=smax(d,max(.08-.5*smoothstep(.15,-.2,c.z)-c.y,-.0),.04);d=smax(d,.22*smoothstep(.1,.3,c.z)-c.y,.04);
  for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
@@ -39,16 +48,21 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  // courbes : épaules plus étroites, taille marquée, hanches plus larges
  bool cb=uCorps==1;float ep=cb?.87:1.,ha=cb?1.12:1.;
  // jambes et chaussures ; la robe et la jupe laissent voir les jambes, le short les mollets
- vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);
+ tennis(h,q,vec3(.16*c+.02,0,.08),5,25,25);
  bool robe=uHs==2,jupe=robe||uBas==1;
  if(jupe||uBas==2)U(h,cap(q,vec3(.15*c,.2,0),vec3(.14*c,jupe?.46:.4,0),.082),1);
  if(jupe){float j=smax(rc(p,vec3(0,.62,0),vec3(0,robe?.3:.36,0),.25*c*ha,(robe?.38:.35)*c*ha),max(p.y-.66,(robe?.3:.36)-p.y),.02);j+=.004*sin(atan(p.x,p.z)*14.);U(h,j*.9,robe?3:4);}
- else U(h,smin(uBas==2?cap(q,vec3(.16*c,.36,0),vec3(.14*c,.5,0),.125):cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c*ha,.14,.23*c)),.07),4);
+ else{float bo=uBas==2?.37:.22,ja=cap(q,vec3(.165*c,bo+.03,0),vec3(.14*c,.5,0),uBas==2?.132:.122),pa=smax(smin(ja,ell(p-vec3(0,.52,0),vec3(.285*c*ha,.14,.235*c)),.07),bo-p.y,.02);U(h,pa,4);U(h,pose(ja,abs(p.y-bo-.03)-.028,.015),24);}
  // corps, bras et mains
  float tr=smax(rc(p,vec3(0,.62,0),vec3(0,.88,0),.29*c*(cb?.94:1.),.24*c*ep),.48-p.y,.04);
  if(cb)tr=smin(tr,ell(q-vec3(.095*c,.8,.15*c),vec3(.1,.09,.09)*c),.07);
- U(h,tr,3);U(h,length(vec2(length(p.xz)-.2*c*ep,p.y-1.03))-.045,3);
- U(h,os(q,vec3(.26*c*ep,.9,0),vec3(.3*c*ep+.17,.7,.05),vec3(.3*c*ep+.13,.52,.2),.1*c*ep,.09*c*ep,.075*c*ep),3);U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
+ U(h,length(vec2(length(p.xz)-.2*c*ep,p.y-1.03))-(uHs==1?.045:.038),uHs==1?3:23);
+ // les manches : longues et serrées au poignet pour le sweat ; courtes, à ourlet, pour le tee-shirt et la robe
+ vec3 ea=vec3(.26*c*ep,.9,0),eb=vec3(.3*c*ep+.17,.7,.05),ec=vec3(.3*c*ep+.13,.52,.2);
+ if(uHs==1){float mn=os(q,ea,eb,ec,.105*c*ep,.095*c*ep,.082*c*ep),mp=dot(q-ec,normalize(ec-eb));U(h,smin(tr,mn,.04),3);U(h,pose(mn,abs(mp+.025)-.024,.012),23);}
+ else{float mn=os(q,ea,eb,ec,.112*c*ep,.108*c*ep,.09*c*ep),ms=dot(q-ea,normalize(eb-ea));U(h,smin(tr,smax(mn,ms-.19,.02),.05),3);U(h,pose(mn,abs(ms-.18)-.017,.01),23);U(h,os(q,ea,eb,ec,.085*c*ep,.08*c*ep,.07*c*ep),1);}
+ if(!robe)U(h,pose(tr,p.y-.51,.011),23);
+U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
  // le sweat à capuche : la capuche roulée dans le dos, les cordons, la poche
  if(uHs==1){U(h,ell(p-vec3(0,1.03,-.17*c-.05),vec3(.27*c,.14,.15)),3);U(h,cap(q,vec3(.07,1.,.2*c+.05),vec3(.08,.82,.26*c+.02),.014),16);
   U(h,max(max(tr-.014,abs(p.y-.66)-.07),max(abs(p.x)-.16*c,-p.z)),3);}
@@ -93,7 +107,7 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  h.d*=uT;return h;}
 
 vec3 mat(int m,vec3 p,out float g){g=.5;
- if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==5)return cChau;if(m==6)return vec3(.68,.05,.035);
+ if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==23){g=.25;return cHaut*.72;}if(m==24){g=.2;return cBas*.72;}if(m==25){g=.4;return vec3(.8,.79,.76);}if(m==5)return cChau;
  if(m==13){if(uLev==1){g=.6;return vec3(.7,.16,.28);}if(uLev==2){g=.6;return vec3(.5,.02,.03);}if(uLev==3){g=.6;return vec3(.2,.025,.07);}return cPeau*vec3(.2,.1,.1);}if(m==22){g=1.3;return vec3(.86,.83,.78);}if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
  if(m==20){g=.3;return cCoiffe;}if(m==21){g=.3;return cCoiffe*.78;}if(m==14){g=1.;return vec3(.012,.014,.02);}
  g=1.;if(m==12)return vec3(.95);return vec3(.008);}

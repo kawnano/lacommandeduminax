@@ -4,7 +4,7 @@
  */
 import { estAnimable, PROPORTIONS, PROPORTIONS_BASE } from "@/lib/figurines-animees";
 import { FIGURINE_BASE } from "@/lib/figurines";
-import { adresseCorps } from "../figurines3d";
+import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu";
 import type { ModeleFigurine, PoseFigurine } from "./figurines";
 import type { PleinJour } from "./moteur";
 
@@ -17,7 +17,7 @@ export function creerTroupe(moteur: PleinJour, hauteur: number, arret: AbortSign
     const id = modele3d(figurine);
     if (modeles.has(id)) return;
     modeles.set(id, null);
-    moteur.charger(adresseCorps(id), arret).then(
+    moteur.charger(adresseVisage(id), arret, preparerVisage(id)).then(
       (m) => modeles.set(id, m),
       () => {}, // Sa place reste vide : la partie continue.
     );
