@@ -12,8 +12,8 @@ import { creerVisage3dDoucement, type Maillage } from "./visage3d";
 /** L'adresse du modèle sans traits d'une figurine, avec sa tenue (par exemple "-noel"). */
 export const adresseVisage = (id: string, habit = "") => `/bande/visages/${id}${habit}.corps?v=${corps.version}`;
 
-/** L'humeur du moment, à l'heure `t` (ms). `qui` : deux joueurs avec la même figurine ont chacun la leur. `parle` : la bouche bouge. */
-export type Humeur = { nom: NomExpression; t: number; qui?: number; parle?: boolean };
+/** L'humeur du moment, à l'heure `t` (ms). `qui` : deux joueurs avec la même figurine ont chacun la leur (sans lui, ceux de même humeur partagent leur visage). `parle` : la bouche bouge. */
+export type Humeur = { nom: NomExpression; t: number; qui?: number | string; parle?: boolean };
 export type VisageJeu = {
   /** Le modèle à envoyer à la carte graphique, visage compris. */
   maillage: Maillage;
@@ -27,23 +27,26 @@ export type Preparateur = (m: Maillage) => Promise<VisageJeu | null>;
 /** Au plus une trentaine de visages par seconde, et pas plus d'un sixième du temps pour tous les visages de l'écran. */
 const PAS = 33;
 const PART = 6;
+/** Une figurine montrée plusieurs fois avec des humeurs différentes : pas plus de tant de ms par image pour changer de visage. */
+const DOUBLES = 8;
 /** Quand chaque visage a été montré pour la dernière fois : ceux de l'écran se partagent le temps. */
 const vus = new Map<object, number>();
 
 export const preparerVisage =
-  (id: string, calme = false): Preparateur =>
+  (id: string, calme = matchMedia("(prefers-reduced-motion: reduce)").matches): Preparateur =>
   async (m) => {
     const visage = VISAGES[id as keyof typeof VISAGES];
     if (!visage) return null;
     const pret = await creerVisage3dDoucement(m, visage);
     pret.modeler(traits(visage, etatDe({})));
-    const jeux = new Map<number, Jeu>();
+    const jeux = new Map<number | string, Jeu>();
     const graine = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 17;
     const cle = {};
     let gl: WebGL2RenderingContext | null = null;
     let tampons: readonly (WebGLBuffer | null)[] = [];
     let dernier = -Infinity;
-    let dernierQui = -1;
+    let dernierQui: number | string | null = null;
+    let refaits = 0;
     let cout = 0;
 
     return {
@@ -52,15 +55,17 @@ export const preparerVisage =
         gl = g;
         tampons = t;
       },
-      vivre({ nom, t, qui = 0, parle }) {
+      vivre({ nom, t, qui = nom, parle }) {
         if (!gl) return;
         let jeu = jeux.get(qui);
-        if (!jeu) jeux.set(qui, (jeu = creerJeu({ graine: graine + qui, calme })));
+        if (!jeu) jeux.set(qui, (jeu = creerJeu({ graine: graine + jeux.size, calme })));
         if (jeu.nom !== nom) jeu.jouer(nom, t, { passage: 180 });
         if (parle) jeu.parler(160, t);
         vus.set(cle, t);
         for (const [k, quand] of vus) if (Math.abs(t - quand) > 300) vus.delete(k);
         if (qui === dernierQui && t >= dernier && t - dernier < Math.max(PAS, cout * PART * vus.size)) return;
+        refaits = t === dernier ? refaits + 1 : 0;
+        if (refaits * cout > DOUBLES) return;
         dernier = t;
         dernierQui = qui;
         const debut = performance.now();

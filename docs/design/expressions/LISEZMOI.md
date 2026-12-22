@@ -39,7 +39,7 @@ scene.dessiner(nain, angle + tourne, 1 + ecrase, traits);
 Deux joueurs qui donnent la même `graine` et le même temps voient les mêmes clignements.
 
 ### Dans un jeu
-Les trois moteurs de jeu (`figurines3d.ts`, `figurines-perspective.ts`, `ville3d/moteur.ts`) savent le faire, avec `src/components/figurines/visage-jeu.ts` :
+Les quatre moteurs de jeu (`figurines3d.ts`, `figurines-perspective.ts`, `ville3d/moteur.ts`, `plein-jour/figurines.ts`) savent le faire, avec `src/components/figurines/visage-jeu.ts` :
 ```ts
 const nain = await rendu.charger(adresseVisage("nain", habit), signal, preparerVisage("nain", calme));
 rendu.dessiner({ modele: nain, ..., humeur: { nom: "rire", t } });   // t en millisecondes ; `parle: true` pendant une réplique

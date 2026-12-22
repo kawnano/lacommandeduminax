@@ -5,6 +5,7 @@
  */
 import { logiciel } from "../carte-graphique";
 import { Maille, type P3 } from "../ville3d/briques";
+import type { Preparateur } from "@/components/figurines/visage-jeu";
 import { creerFigurines, type ModeleFigurine, type PoseFigurine } from "./figurines";
 import { croix, IDENTITE, mul, norme, scalaire, type Matrice } from "./matrices";
 import type { Panneau } from "./panneaux";
@@ -88,7 +89,7 @@ export type Scene = {
 export type PleinJour = {
   mailler: (m: Maille) => Envoi;
   panneau: (l: number, h: number) => Panneau;
-  charger: (adresse: string, signal?: AbortSignal) => Promise<ModeleFigurine>;
+  charger: (adresse: string, signal?: AbortSignal, visage?: Preparateur) => Promise<ModeleFigurine>;
   taille: (l: number, h: number, finesse: number) => void;
   rendre: (s: Scene) => void;
   /** Un point de la scène, en pixels de l'écran, d'après la dernière image. */

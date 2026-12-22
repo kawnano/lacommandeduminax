@@ -14,7 +14,7 @@ Fichiers : `src/lib/expressions.ts`, `src/lib/visages.ts`, `src/components/figur
 1. Le moteur, les 18 figurines, les 41 expressions, la page à essayer : fait. Refusé par le PO le 22/12 (« ça se voit que ce n'est pas la figurine modélisée », surtout le sourire).
 2. Le visage modelé dans la figurine, depuis les sculptures : fait. Le PO, 22/12 : « les expressions sont bien bien meilleures et semblent plus naturelles », sauf la langue, refaite depuis.
 3. Brancher l'accueil (la figurine parle vraiment) et le profil : fait (`src/components/figurines/vivante.ts`).
-4. Brancher les jeux : fait pour La lucarne, Le poids lourd, Le bal masqué, Les neuf vies et le bouton inutile (`src/components/figurines/visage-jeu.ts`). La course du rat reste sans : on y voit les figurines de dos.
+4. Brancher les jeux : fait pour La lucarne, Le poids lourd, Le bal masqué, Les neuf vies, La file, La balance et le bouton inutile (`src/components/figurines/visage-jeu.ts`). La course du rat reste sans : on y voit les figurines de dos.
 5. Les figurines créées dans l'atelier (`src/components/atelier/moteur.ts`).
 
 Fini quand : toute figurine 3D du site, celles de l'atelier comprises, réagit avec son visage ; fluide sur un téléphone ; rien ne bouge en mouvements réduits.
