@@ -171,7 +171,7 @@
 /* Six votes ou plus : quatre par rang, la réponse garde sa place. */
 .de-pions:has(:nth-child(6)){max-width:7.75rem}
 .de-pions .mq-tete{width:26px;margin-inline:.5px}
-.de-pions .mq-sigle{margin-top:-6px;padding:2px 3px 1px;font-size:.625rem;letter-spacing:0}
+.de-pions .mq-sigle{margin-top:-2px;padding:2px 3px 1px;font-size:.625rem;letter-spacing:0}
 .de-pions img{border-radius:50%;background:var(--ivoire-creux);box-shadow:0 0 0 2px var(--ivoire);animation:de-pop .3s var(--courbe)}
 .de-choix :is(button,.de-d-choix)[data-juste] .de-pions img{box-shadow:0 0 0 2px var(--juste)}
 
