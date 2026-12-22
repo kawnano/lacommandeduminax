@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nomsPartie, occupants, ranger, suivre, type Fiche } from "@/components/jeux/parties";
 import { jeuSeulDe, type PartieEnCours } from "@/lib/presence";
 
-const partie = (code: string, plus: Partial<PartieEnCours> = {}): PartieEnCours => ({ code, jeu: "etage", etat: "salon", ou: "On attend", places: 8, joueurs: [{ nom: "A", figurine: "ours" }], peutRejoindre: true, ...plus });
+const partie = (code: string, plus: Partial<PartieEnCours> = {}): PartieEnCours => ({ code, jeu: "etage", etat: "salon", ou: "On attend", places: 8, joueurs: [{ id: null, nom: "A", figurine: "ours" }], peutRejoindre: true, ...plus });
 const fiche = (code: string, fin: string | null = null): Fiche => ({ ...partie(code), fin });
 
 describe("les affiches des parties en cours", () => {
@@ -25,7 +25,7 @@ describe("les affiches des parties en cours", () => {
   });
 
   it("les têtes de ceux qu'on ne peut pas rejoindre, sur l'affiche du jeu", () => {
-    const duel = partie("A", { jeu: "lucarne", places: 2, peutRejoindre: false, joueurs: [{ nom: "A", figurine: "ours" }, { nom: "B", figurine: "chat" }] });
+    const duel = partie("A", { jeu: "lucarne", places: 2, peutRejoindre: false, joueurs: [{ id: null, nom: "A", figurine: "ours" }, { id: null, nom: "B", figurine: "chat" }] });
     const seul = (id: string) => ({ id, nom: id, figurine: "nain", jeu: "course" as const });
     expect(occupants("lucarne", { parties: [duel], enLigne: [] })).toEqual({ figurines: ["ours", "chat"], noms: ["A", "B"], mot: "En duel" });
     expect(occupants("course", { parties: [], enLigne: [seul("a")] })?.mot).toBe("Y joue");
@@ -34,7 +34,7 @@ describe("les affiches des parties en cours", () => {
   });
 
   it("les noms", () => {
-    const j = (...n: string[]) => ({ places: 8, joueurs: n.map((nom) => ({ nom, figurine: "ours" })) });
+    const j = (...n: string[]) => ({ places: 8, joueurs: n.map((nom) => ({ id: null, nom, figurine: "ours" })) });
     expect(nomsPartie(j("A"))).toBe("A");
     expect(nomsPartie(j("A", "B", "C"))).toBe("A, B et C");
     expect(nomsPartie(j("A", "B", "C", "D"))).toBe("A et 3 autres");

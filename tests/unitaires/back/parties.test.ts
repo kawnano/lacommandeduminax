@@ -30,7 +30,7 @@ describe("les parties en cours", () => {
       const code = ouvrir(m);
       expect(partiesPour(moi), "personne n'est encore entré").toEqual([]);
       m.rejoindre(code, "a", qui("A", "ca"));
-      expect(partiesPour(moi)).toEqual([expect.objectContaining({ code, jeu, etat: "salon", ou: "On attend", joueurs: [{ nom: "A", figurine: "nain" }], peutRejoindre: true })]);
+      expect(partiesPour(moi)).toEqual([expect.objectContaining({ code, jeu, etat: "salon", ou: "On attend", joueurs: [{ id: "ca", nom: "A", figurine: "nain" }], peutRejoindre: true })]);
     });
 
   it("La balance et La file, lancées : on entre encore, et on sait où ils en sont", () => {

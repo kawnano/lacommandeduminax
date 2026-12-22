@@ -53,7 +53,7 @@ export function partiesPour(moi: { compteId: string | null; jeton: string | null
         etat: enCours ? "enCours" : "salon",
         ou: (enCours && ou) || "On attend",
         places: source.places,
-        joueurs: autres.map(({ nom, figurine }) => ({ nom, figurine })),
+        joueurs: autres.map(({ compteId, nom, figurine }) => ({ id: compteId, nom, figurine })),
         peutRejoindre: maPlace || (accepte && tous.length < source.places),
       });
     }

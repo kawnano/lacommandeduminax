@@ -21,8 +21,8 @@ export type PartieEnCours = {
   /** Où ils en sont : « On attend », « Manche 3 », « Étage 6 ». */
   ou: string;
   places: number;
-  /** Ceux qui sont là maintenant, sans celui qui regarde. */
-  joueurs: { nom: string; figurine: string }[];
+  /** Ceux qui sont là maintenant, sans celui qui regarde ; `id` : le compte (le même que dans `enLigne`), rien pour un joueur sans compte. */
+  joueurs: { id: string | null; nom: string; figurine: string }[];
   peutRejoindre: boolean;
 };
 

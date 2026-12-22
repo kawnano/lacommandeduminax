@@ -1,6 +1,6 @@
 # Parties en cours
 
-*Proposition du 22/12/2026 (designer). Rien n'est construit : le PO doit d'abord valider la maquette.*
+*Validé par le PO le 22/12/2026 (« Oui, visibles par défaut », `docs/decisions/validees/2026-12-22-parties-en-cours.md`), construit le même jour (PR 122).*
 
 Maquette jouable (téléphone 390 x 664, ordinateur 1280 x 720) : canvas Claude `98a4871a-89de-472f-81d1-149cb4b6d99f` (https://claude.ai/artifact/KrEwB1bpS32t35GHbtgKmQ).
 
@@ -34,18 +34,19 @@ Maquette jouable (téléphone 390 x 664, ordinateur 1280 x 720) : canvas Claude 
 - Si elle se ferme ou se remplit : l'affiche part quand elle n'est plus au milieu ; au milieu, « Rejoindre » devient « Complet » ou « Terminée ».
 - Aucune ligne de plus sur l'accueil : il tient toujours sans défiler. Mêmes affiches en tête de la grille Jeux.
 
-## Qui voit quoi (proposé, à confirmer par le PO)
+## Qui voit quoi (validé)
 - Les membres connectés seulement. Le site est ouvert : un visiteur ne voit pas qui joue.
 - Réglage du salon « Sur l'accueil : Visible / Cachée », sur Visible par défaut. Cachée : on entre avec le code ou le lien, comme aujourd'hui.
-- Qui a coupé « Visible en ligne » (docs du fil « Qui est en ligne ») n'a pas sa tête sur l'affiche ; une partie où tout le monde est caché n'est pas annoncée.
+- À brancher par « Qui est en ligne » : qui a coupé « Visible en ligne » n'a pas sa tête sur l'affiche ; une partie où tout le monde est caché n'est pas annoncée.
 
-## Pour construire
-Source commune avec « Qui est en ligne », convenue entre les deux fils : `GET /api/presence` (déjà appelée toutes les 20 s, en mémoire, rien en base), un seul lecteur côté page, réponse :
+## Dans le code
+Une seule source, `GET /api/presence`, en mémoire (rien en base), partagée avec « Qui est en ligne » (types : `src/lib/presence.ts`) :
 
-`{ enLigne: [{ id, nom, figurine, jeu }], parties: [{ code, jeu, etat: "salon" | "enCours", places, joueurs: [{ nom, figurine }], peutRejoindre }], defis }`
+`{ enLigne: [{ id, nom, figurine, jeu }], parties: [{ code, jeu, etat, ou, places, joueurs: [{ id, nom, figurine }], peutRejoindre }], defis }`
 
-- `parties` : chaque moteur de `src/server/salons/` déclare ses salons comme il déclare déjà ses codes (`declarerCodes`, `codes.ts`). Pas de nouveau salon, pas de nouvelle mécanique. `peutRejoindre` est calculé par le serveur. Il manque à cette réponse où en est la partie (« Étage 6 ») : ajouter un champ `ou`.
-- `enLigne[].jeu` donne les jeux seuls. Le signal doit partir de la mise en page racine : les jeux plein écran n'ont pas d'en-tête.
-- Page : `Carrousel.tsx` garde sa mécanique ; il faut lui passer une liste qui change sans que l'affiche du milieu saute. Affiche dans `CarteJeu.tsx`, styles dans `accueil.css`.
+- Serveur : `src/server/presence/` (qui est là), `src/server/salons/parties.ts` (chaque moteur déclare ses salons avec `declarerParties`, comme ses codes). Un nouveau jeu en salon fait pareil, et son affiche se dessine dans `CartePartie.tsx`.
+- Page : un seul lecteur pour tous (`src/components/site/presence.ts`, toutes les 20 s) ; règles d'affichage dans `src/components/jeux/parties.ts`, affiche `CartePartie.tsx`, styles `src/styles/parties.css`.
+- Les jeux plein écran n'ont pas d'en-tête : leur mise en page (`src/app/(plein-ecran)/layout.tsx`) garde le membre en ligne.
+- Le réglage du salon : `SurAccueil` (`src/components/jeux/salon.tsx`), `/api/salons/[code]/accueil`, réservé à l'hôte.
 - Délai au pire : 20 s entre l'ouverture d'un salon et l'affiche chez les autres.
 - Sources de la maquette : `/mnt/project-files/parties-en-cours/` (`build.py`, `src/`) ; captures : `/mnt/project-files/captures/parties-en-cours/`.
