@@ -17,8 +17,8 @@ type LigneTemps = { zone: string; secondes: number; debut: string };
 /** L'exemple de la maquette, pour travailler l'écran sans base. */
 function exemple(): StatistiquesDTO {
   return assembler(
-    [["course", 42, 0], ["lucarne", 21, 13], ["plus", 17, 0], ["neuf", 15, 0], ["etage", 14, 8], ["balance", 9, 3], ["nain", 8, 5], ["contrat", 6, 4]].map(([jeu, parties, victoires]) => ({ jeu: String(jeu), parties: Number(parties), victoires: Number(victoires), debut: "2026-12-18T12:00:00Z" })),
-    [["course", 3240, 22], ["plus", 285, 21], ["neuf", 87, 22], ["lucarne", 1340, 21], ["etage", 11, 20], ["nain", 5, 19]].map(([jeu, valeur, jour]) => ({ jeu: String(jeu), valeur: Number(valeur), le: `2026-12-${jour}T08:00:00Z` })),
+    [["course", 42, 0], ["lucarne", 21, 13], ["plus", 17, 0], ["neuf", 15, 0], ["tour", 3, 0], ["etage", 14, 8], ["balance", 9, 3], ["nain", 8, 5], ["contrat", 6, 4]].map(([jeu, parties, victoires]) => ({ jeu: String(jeu), parties: Number(parties), victoires: Number(victoires), debut: "2026-12-18T12:00:00Z" })),
+    [["course", 3240, 22], ["plus", 285, 21], ["neuf", 87, 22], ["tour", 4, 22], ["lucarne", 1340, 21], ["etage", 11, 20], ["nain", 5, 19]].map(([jeu, valeur, jour]) => ({ jeu: String(jeu), valeur: Number(valeur), le: `2026-12-${jour}T08:00:00Z` })),
     [["jeux", 11], ["jungles", 4], ["tierlist", 2], ["accueil", 1], ["contrat", 1]].map(([zone, h]) => ({ zone: String(zone), secondes: Number(h) * 3600, debut: "2026-12-18" })),
   );
 }
@@ -62,6 +62,7 @@ async function lireRecords(id: Id): Promise<LigneRecord[]> {
       union all select 'lucarne', points, fait_le from score_lucarne where compte_id = ${id}
       union all select 'plus', kilos, fait_le from score_plus where compte_id = ${id}
       union all select 'neuf', hauteur, fait_le from score_neuf_vies where compte_id = ${id}
+      union all select 'tour', couronnes, maj_le from tour_gobelin where compte_id = ${id}
       union all (
         select distinct on (jeu) jeu, valeur, fin_le from (
           select p.jeu, p.fin_le,

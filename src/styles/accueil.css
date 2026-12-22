@@ -244,6 +244,11 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-toits{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
 .cj-grimpeur{left:57%;translate:-50% 0;bottom:23%;height:52%;width:auto;rotate:6deg;filter:drop-shadow(0 12px 12px rgb(10 12 46 / .6));animation:cj-bondit 1.5s cubic-bezier(.3,0,.3,1) infinite alternate}
 @keyframes cj-bondit{to{translate:-50% -7%;rotate:-3deg}}
+/* La tour du Roi gobelin : l'entrée de la mine, le filon qui brille, le Roi sur son trésor (image rendue par le moteur 3D du jeu). */
+@font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=tour]{--fond-affiche:#22170d;--encre:#fbefd5;--titre:#ffe9a8;--voile:rgb(34 23 13 / .97);--taille-nom:12cqi}
+.carte-jeu[data-jeu=tour] .carte-jeu-nom{font-family:Bungee,var(--police);text-shadow:0 .4cqi 0 #7a4c08}
+.cj-mine{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
 /* Le bal masqué : la salle du jeu, les masques sous le lustre. */
 @font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
 .carte-jeu[data-jeu=bal]{--fond-affiche:#0a231e;--encre:#f8edd6;--titre:#f8edd6;--voile:rgb(10 35 30 / .97);--taille-nom:14.5cqi}

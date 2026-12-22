@@ -18,6 +18,7 @@ const JOUE: Record<JeuSalon | JeuSeul, string> = {
   course: "Joue à La course du rat",
   plus: "Joue à Plus ou moins",
   neuf: "Grimpe aux Neuf vies",
+  tour: "Bâtit la tour du Roi gobelin",
 };
 export const joueA = (jeu: JeuSalon | JeuSeul | null): string | null => jeu && JOUE[jeu];
 

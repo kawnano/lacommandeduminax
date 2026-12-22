@@ -84,7 +84,7 @@ describe.skipIf(!avecBase)("statistiques : base", async () => {
 
     const r = (await statistiques(moi))!;
     const n = Object.fromEntries(r.parties.map((p) => [p.jeu, p.n]));
-    expect(n).toEqual({ nain: 2, lucarne: 1, poids: 0, bal: 0, etage: 2, file: 1, course: 1, balance: 0, plus: 0, neuf: 0, contrat: 0 });
+    expect(n).toEqual({ nain: 2, lucarne: 1, poids: 0, bal: 0, etage: 2, file: 1, course: 1, balance: 0, plus: 0, neuf: 0, tour: 0, contrat: 0 });
     const v = Object.fromEntries(r.victoires.map((p) => [p.jeu, [p.n, p.joue]]));
     expect(v).toEqual({ nain: [1, true], lucarne: [1, true], poids: [0, false], bal: [0, false], etage: [1, true], file: [0, true], balance: [0, false], contrat: [0, false] });
     expect(r.gagnables).toBe(6);
@@ -102,7 +102,7 @@ describe.skipIf(!avecBase)("statistiques : base", async () => {
     await db().insert(schema.scorePlus).values({ compteId: moi, kilos: 285, bonnes: 9, sujet: "films", faitLe: new Date("2026-12-21T10:00:00Z") });
     await db().insert(schema.scoreLucarne).values({ compteId: moi, points: 1340, tour: 4, figurine: "nain", faitLe: new Date("2026-12-20T10:00:00Z") });
     await db().insert(schema.scoreNeufVies).values({ compteId: moi, hauteur: 87, sardines: 31, duree: 70, faitLe: new Date("2026-12-18T10:00:00Z") });
-    expect((await statistiques(moi))!.records.map((r) => [r.jeu, r.valeur])).toEqual([["plus", 285], ["lucarne", 1340], ["course", 3240], ["neuf", 87], ["etage", null], ["nain", null]]);
+    expect((await statistiques(moi))!.records.map((r) => [r.jeu, r.valeur])).toEqual([["plus", 285], ["lucarne", 1340], ["course", 3240], ["neuf", 87], ["tour", null], ["etage", null], ["nain", null]]);
   });
 
   it("un contrat compte une fois jugé, pour celui qui l'avait", async () => {

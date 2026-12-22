@@ -7,7 +7,7 @@ import type { DefiRecu } from "./nain";
 /** Les jeux en direct, joués dans un salon (src/server/salons/) : les mêmes noms que leurs affiches (src/components/jeux/cartes.ts). */
 export type JeuSalon = "balance" | "file" | "etage" | "nain" | "lucarne" | "poids" | "bal";
 /** Les jeux qu'on lance seul, dans leur page. */
-export const JEUX_SEULS = ["course", "lucarne", "plus", "neuf", "poids", "bal"] as const;
+export const JEUX_SEULS = ["course", "lucarne", "plus", "neuf", "tour", "poids", "bal"] as const;
 export type JeuSeul = (typeof JEUX_SEULS)[number];
 
 /** Un compte vu sur le site il y a moins d'une minute ; `jeu` : le jeu ouvert seul, s'il y en a un. */
@@ -28,7 +28,7 @@ export type PartieEnCours = {
 
 export type Presence = { enLigne: MembreEnLigne[]; parties: PartieEnCours[]; defis: DefiRecu[] };
 
-const PAGES_SEULS: Record<string, JeuSeul> = { "/jeux/course-du-rat": "course", "/jeux/lucarne": "lucarne", "/jeux/plus-ou-moins": "plus", "/jeux/neuf-vies": "neuf", "/jeux/poids-lourd": "poids", "/jeux/bal-masque": "bal" };
+const PAGES_SEULS: Record<string, JeuSeul> = { "/jeux/course-du-rat": "course", "/jeux/lucarne": "lucarne", "/jeux/plus-ou-moins": "plus", "/jeux/neuf-vies": "neuf", "/jeux/tour-gobelin": "tour", "/jeux/poids-lourd": "poids", "/jeux/bal-masque": "bal" };
 /** Le jeu seul ouvert à cette adresse ; un duel de La lucarne (/jeux/lucarne/CODE) un combat du Poids lourd ou un bal entre amis est un salon, pas un jeu seul. */
 export const jeuSeulDe = (chemin: string): JeuSeul | null => PAGES_SEULS[chemin] ?? null;
 

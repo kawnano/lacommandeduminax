@@ -168,6 +168,8 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
       );
     case "bal":
       return <img className="cj-salle" src="/jeux/bal-masque/affiche.webp" alt="" width={480} height={640} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />;
+    case "tour":
+      return <img className="cj-mine" src="/jeux/tour-gobelin/affiche.webp" alt="" width={480} height={640} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />;
     case "neuf":
       return (
         <>

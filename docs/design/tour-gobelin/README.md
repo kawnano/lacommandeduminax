@@ -5,6 +5,21 @@ Jeu idle solo. « Est-ce que tu as une tour ? » : la tour du Roi gobelin monte 
 - Conception complète : document « La tour du Roi gobelin · conception » (Claude Docs, https://claude.ai/artifact/EZJvR9esvbp7Tn8jb6yoXQ). Validée par le PO le 18/12 (`docs/decisions/validees/2026-12-18-tour-gobelin-conception.md`).
 - Maquette jouable de l'étape 1, en 3D : `maquette/index.html` (servir le dossier, par exemple `python3 -m http.server`), artifact `0e9f1617-48e1-4f5f-8087-1dd276057c1f`. Tout y va beaucoup plus vite que dans le vrai jeu. `?test` dans l'adresse expose `window.__tour` ; `?test&jouer` saute l'écran de départ.
 
+## Sur le site (22/12) : `/jeux/tour-gobelin`
+Le PO (22/12, 22h16) : « je veux qu'on puisse dans le futur aller plus loin, faire plus de choses, pouvoir ajouter plus de choses et construire à l'infini, mais pour l'instant je kiffe, on peut faire ». Le jeu de la maquette v5, tour neuve et décrets compris, est construit sur le site ; décision `docs/decisions/validees/2026-12-22-tour-gobelin.md`, tâche `docs/taches/T-tour-gobelin.md`.
+
+Où est quoi :
+- `src/lib/tour-gobelin/regles.ts` : toutes les règles, sans navigateur ni serveur. **Tout le contenu est en listes** : `METIERS`, `AMELIORATIONS` (quatre par métier, plus celles du toucher), `DECRETS` (avec leur rang dans l'arbre), `R` (réglages). Ajouter un métier, une amélioration ou un décret, c'est ajouter une ligne. Un métier a un champ `tour` : le nombre de tours neuves à bâtir avant qu'il apparaisse (dresseur de chauves-souris après 1, banquier après 2, nécromancien après 4), pour que chaque tour neuve apporte du nouveau.
+- L'état d'une partie (`Etat`) est lu par `lireEtat`, qui reprend toute valeur manquante : une couche ajoutée plus tard (exploits, gobelins nommés, expéditions…) arrive avec sa liste et son champ, et les anciennes parties restent valables.
+- `src/components/tour-gobelin/` : `moteur3d.ts` (le moteur de la maquette, généré depuis `maquette/moteur.js`), `scene.ts` (la mine), `partie.ts` (la partie en cours et ses signaux), `TourGobelin.tsx` (l'écran), `sons.ts`. Styles : `src/styles/tour-gobelin.css` (classes `tg-`).
+- Sauvegarde : toujours sur l'appareil ; avec un compte, aussi en base (table `tour_gobelin`, migration 0031), toutes les 30 s et en quittant. À l'ouverture, la partie la plus avancée gagne (appareil ou compte). Une partie jouée sans compte est reprise par le premier compte qui se connecte sur l'appareil.
+- Classement : le plus de couronnes, puis le plus d'or gagné depuis le début. Dans le jeu (bouton trophée) et dans Jeux > Classements.
+- Chaque tour neuve compte comme une partie dans l'historique (statistiques : parties ; record : couronnes).
+- Sans 3D (vieil appareil), un bouton « Piocher » remplace la mine : la partie tourne quand même.
+- `?test` expose `window.__tour` (la partie et la scène) aux tests.
+
+Choix de Claude, à confirmer par le PO : les trois métiers des tours suivantes et leurs chiffres ; pas de défi du jour pour l'instant.
+
 ## v5 : retour aux bases (22/12)
 Le PO (22/12) : « ce qui fait le charme de Cookie Clicker c'est la simplicité d'affichage puis la complexité grandissante avec la progression » ; « on a oublié le fun et la simplicité de base » ; repartir du début avec une boucle simple et satisfaisante et une progression qui se complexifie petit à petit.
 
