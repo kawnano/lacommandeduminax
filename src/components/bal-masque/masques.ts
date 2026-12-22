@@ -166,13 +166,25 @@ function relief({ points, indices }: Releve, modele: Modele, v: Visage): (x: num
 
 const OR = hex("#f0bf4a");
 
-/** La forme du masque, dans le repère du fichier .corps. */
-export function sculpterMasque(id: IdBal, modele: Modele, releve: Releve): Forme {
+/** Le relief d'un visage, relevé une fois : on peut y coudre un masque d'une autre couleur. */
+export type Moule = (x: number, y: number) => number;
+export const mouler = (id: IdBal, modele: Modele, releve: Releve): Moule => relief(releve, modele, VISAGES[id]);
+
+const foncer = (c: string) => hex(c).map((x) => x * 0.5);
+/** Celui de l'ordinateur, quand les autres masques disent qui joue : gris, il ne ressemble à aucun joueur. */
+const GRIS = { haut: "#6b6472", plumes: ["#a49cab", "#7d7685"] };
+
+/**
+ * La forme du masque, dans le repère du fichier .corps. `couleur` : celle du joueur ; null : l'ordinateur en salon ; sans rien,
+ * les couleurs de la figurine.
+ */
+export function coudreMasque(id: IdBal, z: Moule, couleur?: string | null): Forme {
   const F = atelier();
   const v = VISAGES[id];
+  const tissu = couleur === undefined ? v : couleur ? { haut: couleur, plumes: ["#ffffff", couleur] } : GRIS;
+  const plumes = v.plumes.map((c, i) => (tissu === v ? c : tissu.plumes[i % 2]));
   const { s = 1, y: ty = 0, z: tz = 0, large: l = 1 } = v;
   const [ex, ey] = v.oeil;
-  const z = relief(releve, modele, v);
   const demi = FORMES[v.forme].map(([x, y]): P2 => [x * l, y * l]);
   const contour = lisser([...demi, ...demi.slice(1, -1).reverse().map(([x, y]): P2 => [-x, y])], 6);
   const trou = (cote: number) =>
@@ -187,8 +199,8 @@ export function sculpterMasque(id: IdBal, modele: Modele, releve: Releve): Forme
   const M: Mat = new Float32Array([k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, (ey * s + ty - CY) / K, tz / K, 1]);
 
   // La toile du masque : une grille coupée net au bord, plus sombre en bas et sur les bords.
-  const haut = hex(v.haut);
-  const bas = hex(v.bas);
+  const haut = hex(tissu.haut);
+  const bas = tissu === v ? hex(v.bas) : foncer(tissu.haut);
   const normale = (x: number, y: number) => {
     const h = 0.012;
     return [-(z(x + h, y) - z(x - h, y)) / (2 * h), -(z(x, y + h) - z(x, y - h)) / (2 * h), 1];
@@ -229,16 +241,16 @@ export function sculpterMasque(id: IdBal, modele: Modele, releve: Releve): Forme
   F.tube(M, suivre(contour), 0.0125, OR, 6, 1);
   for (const t of trous) F.tube(M, suivre(t), 0.0095, OR, 6, 1);
   const py = demi[0][1] - 0.028;
-  F.boule(mul(M, translation(0, py, z(0, py) + 0.012)), 0.026, 0.032, 0.018, hex(v.plumes[0] ?? "#e2547f"), 10, 8, 0.8);
+  F.boule(mul(M, translation(0, py, z(0, py) + 0.012)), 0.026, 0.032, 0.018, hex(plumes[0] ?? "#e2547f"), 10, 8, 0.8);
 
   // Les plumes : une tige qui part de la tempe, une palme de chaque côté.
-  v.plumes.forEach((couleur, i) => {
+  plumes.forEach((plume, i) => {
     const x0 = v.cote * (0.3 - i * 0.045) * l;
     const y0 = 0.15 * l;
     const z0 = z(x0, y0) + 0.012;
     const L = 0.54 - i * 0.07;
     const a0 = 0.35 - i * 0.42;
-    const cl = hex(couleur);
+    const cl = hex(plume);
     const tige = Array.from({ length: 15 }, (_, q): number[] => {
       const u = q / 14;
       const an = a0 + u * u * 1.15;

@@ -6,12 +6,14 @@ import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { IDS, type IdBal, type MotIntrus } from "@/lib/bal-masque/regles";
 import { SURNOMS } from "@/lib/bande";
+import { teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
 import { demarrerMoteur, type MoteurBal } from "./moteur";
 
-/** Le portrait d'une figurine, comme partout sur le site. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
-export function Tete({ id, nom, toi }: { id: IdBal; nom?: string; toi?: boolean }) {
-  return <img className="bm-tete" data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
+/** Le portrait d'une figurine, comme partout sur le site ; `couleur` : celle du joueur, à distance. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
+export function Tete({ id, nom, toi, couleur }: { id: IdBal; nom?: string; toi?: boolean; couleur?: number | null }) {
+  const marque = typeof couleur === "number";
+  return <img className={`bm-tete${marque ? " mq-portrait" : ""}`} style={marque ? teinte(couleur) : undefined} data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
 }
 
 const suivreToucher = (rappel: () => void) => {
@@ -28,6 +30,7 @@ export function useScene() {
   const racine = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const bulle = useRef<HTMLDivElement>(null);
+  const noms = useRef<HTMLDivElement>(null);
   const moteur = useRef<MoteurBal | null>(null);
   const toucherRef = useRef<((id: IdBal) => void) | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
@@ -39,6 +42,7 @@ export function useScene() {
       toile: toile.current!,
       racine: racine.current!,
       bulle: bulle.current!,
+      noms: noms.current!,
       surPret: () => setEtat("pret"),
       surEchec: () => setEtat("echec"),
       surLegende: setLegende,
@@ -70,6 +74,7 @@ export function useScene() {
         }}
       />
       <div className="bm-voile" />
+      <div ref={noms} className="bm-noms" aria-hidden="true" />
       <div ref={bulle} className="bm-bulle" data-vide="" aria-live="polite" />
     </>
   );

@@ -2,7 +2,7 @@
 responsable: claude (dev-front, dev-back)
 statut: construit, en préproduction ; retours du PO attendus
 dépend de: demande du PO le 22/12, `docs/decisions/validees/2026-12-22-bal-masque-classique.md`
-branche: claude/project-thread-66y1qh (PR 127)
+branche: claude/project-thread-66y1qh (PR 127, puis la couleur des joueurs)
 ---
 # Le bal masqué
 
@@ -14,4 +14,5 @@ Jeu à mot secret façon Undercover, dans une salle de bal en 3D. Règles, écra
 - [x] Tests : règles, salon, navigateur.
 - [ ] La musique, si le PO la garde.
 - [ ] Fluidité et son sur un vrai téléphone.
-- [ ] Reprendre le repère commun des joueurs (fil « Reconnaître chaque joueur en partie », PR 140) une fois validé.
+- [x] Le repère commun des joueurs : masque, cercle au sol et nom à la couleur de chacun, votes en petites têtes.
+- [ ] Refaire l'affiche quand les nouvelles tenues des figurines sont en ligne (PR 124) : elle montre les anciennes. Script : `docs/design/bal-masque/affiche/`.

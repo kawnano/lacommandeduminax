@@ -28,6 +28,7 @@ La salle de bal, « Parfois rien » par défaut, quatre tours au plus, les indic
 ## Sur le site
 - **Seul** : sa figurine, le nombre de joueurs, le mot de l'intrus. Pas de minuteur ; « Une idée ? » propose un indice. La partie se joue dans un salon privé, avec le même moteur qu'à distance.
 - **Avec des amis** : un salon par lien ou par code, chacun sa figurine. L'hôte règle le nombre de joueurs, le mot de l'intrus et le temps (30, 60 ou 90 secondes). Celui qui arrive en cours de partie regarde, puis joue la suivante. Si quelqu'un part ou ne répond pas à temps, l'ordinateur répond pour lui.
+- **La couleur et le nom de chaque joueur** (règle commune, `docs/design/reconnaitre-les-joueurs/`) : en salon, le masque et le cercle au sol prennent la couleur du joueur, son nom est au-dessus de sa tête (trois lettres au téléphone à partir de quatre joueurs), les votes et la fin montrent de petites têtes avec leurs trois lettres. L'ordinateur a un masque gris, sans nom. Seul contre lui, chacun garde son masque à lui.
 - Sans compte. La partie apparaît dans les parties en cours, les amis en ligne et les statistiques.
 
 | Quoi | Où |
