@@ -9,7 +9,7 @@ const fichiers = (srcSet: string) => srcSet.split(", ").map((x) => x.split(" ")[
 describe("images nettes sur les écrans Retina", () => {
   it.each(A_CHOISIR)("en pied : %s a une grande image", async (id) => {
     const [simple, double] = fichiers(enPied(id).srcSet);
-    expect(await largeur(double)).toBeGreaterThanOrEqual((await largeur(simple)) * 1.5);
+    expect(await largeur(double)).toBe((await largeur(simple)) * 2);
   });
   it.each(FIGURINES)("tête : %s a une grande image", async (id) => {
     const [simple, double] = fichiers(teteNette(id).srcSet);
