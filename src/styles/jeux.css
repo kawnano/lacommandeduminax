@@ -215,9 +215,9 @@
 .jf-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
 .jf-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 /* « La fiche du jeu », sous la phrase de l'accueil : une petite pastille, pas un bouton rouge. */
-.j-voir-fiche{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:2.25rem;margin-top:4px;padding:0 14px 0 5px;border:0;border-radius:999px;background:color-mix(in srgb,var(--texte) 10%,transparent);color:var(--texte);font:inherit;font-size:var(--t-petit);font-weight:var(--fort);cursor:pointer;transition:background var(--vite)}
+.j-voir-fiche{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:2.25rem;margin-top:4px;padding:0 14px 0 5px;border:0;border-radius:14px;background:color-mix(in srgb,var(--texte) 10%,transparent);box-shadow:inset 0 -3px color-mix(in srgb,var(--texte) 10%,transparent);color:var(--texte);font:inherit;font-size:var(--t-petit);font-weight:var(--fort);cursor:pointer;transition:background var(--vite)}
 /* La zone de toucher fait 44 px de haut sans grossir la pastille. */
 .j-voir-fiche::before{content:"";position:absolute;inset:-4px 0}
 .j-voir-fiche span{display:grid;place-items:center;width:1.625rem;height:1.625rem;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .875rem/1 var(--j-titre,Bungee),var(--police);font-weight:var(--j-titre-graisse,400)}
-.j-voir-fiche:active{background:color-mix(in srgb,var(--texte) 18%,transparent)}
+.j-voir-fiche:active{background:color-mix(in srgb,var(--texte) 18%,transparent);box-shadow:none;transform:translateY(2px)}
 @media (hover:hover){.j-voir-fiche:hover{background:color-mix(in srgb,var(--texte) 16%,transparent)}}

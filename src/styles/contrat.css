@@ -9,7 +9,7 @@
 
 /* Le bureau : une salle sombre, une lampe au-dessus. Sans contrat, c'est l'affiche : le parrain en grand, dans la lumière. */
 .ct-bureau{
-  --fond:#1f2427;--surface:#2e3538;--creux:#3a4246;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;
+  --fond:#1f2427;--surface:#2e3538;--creux:#3a4246;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;--carte:#2e3538;--carte-survol:#3a4246;--carte-filet:#ffffff14;--bord-carte:#111517;--ombre-carte:0 12px 30px -14px rgb(0 0 0 / .65);
   position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--e3);isolation:isolate;overflow:hidden;
   min-height:min(calc(100svh - 10.5rem),46rem);padding:var(--e5) var(--e4) var(--e4);
   border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
@@ -86,7 +86,7 @@
 .ct-affaire-mission{font-weight:var(--fort);font-size:var(--t-sous-titre);line-height:1.3}
 .ct-deux{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2)}
 .ct-deux .bouton{padding:0 var(--e3)}
-.ct-affaire .bouton.second{box-shadow:inset 0 0 0 var(--filet) #2a2214;color:#2a2214}
+.ct-affaire .bouton.second{background:#fffdf6;color:#2a2214;box-shadow:inset 0 2px #fff,inset 0 -4px #d9cfb4,0 12px 28px -14px rgb(42 34 20 / .5)}
 .ct-affaire .bouton.texte{color:#6f6146;justify-self:center}
 .ct-vote{display:grid;justify-items:start;gap:var(--e1);min-height:5rem;padding:var(--e3);border-radius:var(--r-champ);background:rgb(42 34 20/.08);text-align:left;font-weight:var(--fort);transition:background var(--vite)}
 .ct-vote b{font-family:Bungee,var(--police);font-weight:400;font-size:1.75rem;line-height:1}
@@ -172,7 +172,7 @@
 
 /* L'accueil du jeu, sans contrat (docs/design/accueil-jeux/) : la salle sombre du parrain, la lampe au-dessus. */
 .ct-accueil{
-  --fond:#1f2427;--surface:#2e3538;--creux:#3a4246;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;
+  --fond:#1f2427;--surface:#2e3538;--creux:#3a4246;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;--carte:#2e3538;--carte-survol:#3a4246;--carte-filet:#ffffff14;--bord-carte:#111517;--ombre-carte:0 12px 30px -14px rgb(0 0 0 / .65);
   background-image:radial-gradient(ellipse 70% 42% at 50% -4%,rgb(255 226 160/.2),rgb(255 226 160/.04) 55%,transparent 75%),radial-gradient(ellipse at 50% 120%,rgb(0 0 0/.45),transparent 60%)
 }
 .ct-accueil :focus-visible{outline-color:var(--texte)}

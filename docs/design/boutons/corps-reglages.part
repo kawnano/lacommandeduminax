@@ -1,0 +1,34 @@
+<div style="width: 940px; box-sizing: border-box; padding: 36px 40px 48px; display: flex; gap: 80px; background: #ffffff; font-family: Geologica, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 15px; font-weight: 600; color: #525c61">Réglages, de jour</span>
+<div class="clair" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 44px; background: var(--fond); color: var(--texte); font-family: Geologica, system-ui, sans-serif; box-shadow: 0 0 0 8px #16191b, 0 30px 60px -20px rgb(0 0 0/.5)">
+<div style="position: absolute; inset: 0; background: rgb(10 14 16/.5)"></div>
+<div role="dialog" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 20px; padding: 14px 18px 34px; border-radius: 30px 30px 0 0; background: var(--fond); box-shadow: inset 0 2px var(--filet), 0 -20px 50px -20px rgb(0 0 0/.5)">
+<span style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: var(--creux)"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><strong style="font-size: 26px; letter-spacing: -0.03em">Réglages</strong><button class="b rond" aria-label="Fermer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600; color: var(--doux)">Apparence</span><div class="seg"><button class="b ici">Clair</button><button class="b">Sombre</button><button class="b">Auto</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600; color: var(--doux)">Musique</span><div class="seg"><button class="b ici">Oui</button><button class="b">Non</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600; color: var(--doux)">Effets</span><div class="seg"><button class="b">Oui</button><button class="b ici">Non</button></div></div>
+<button class="b carte tuile" style="width: 100%; min-height: 76px"><img class="j" src="/_blob/a1545f3460918fcc97caf3120077a653" alt="" style="width: 58px; height: 58px"><span style="display: flex; flex-direction: column; gap: 3px">Changer les touches<small style="font-size: 14px; font-weight: 400; color: var(--doux)">La course du rat</small></span></button>
+<button class="b discret" style="align-self: flex-start">Se déconnecter</button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 15px; font-weight: 600; color: #525c61">Inviter, de nuit</span>
+<div class="sombre" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 44px; background: var(--fond); color: var(--texte); font-family: Geologica, system-ui, sans-serif; box-shadow: 0 0 0 8px #16191b, 0 30px 60px -20px rgb(0 0 0/.5)">
+<div style="position: absolute; inset: 0; background: rgb(10 14 16/.5)"></div>
+<div role="dialog" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 20px; padding: 14px 18px 34px; border-radius: 30px 30px 0 0; background: var(--fond); box-shadow: inset 0 2px var(--filet), 0 -20px 50px -20px rgb(0 0 0/.5)">
+<span style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: var(--creux)"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><strong style="font-size: 26px; letter-spacing: -0.03em">Inviter</strong><button class="b rond" aria-label="Fermer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 22px; background: var(--carte); box-shadow: inset 0 2px var(--filet), var(--ombre)">
+<img src="/_blob/755e383f4943f50831fa1a368e037cd6" alt="" style="width: 84px; height: 84px; filter: drop-shadow(0 6px 4px rgb(0 0 0/.25)); transform: rotate(-6deg)">
+<span style="font-size: 16px; line-height: 1.4; color: var(--doux)">Envoie le lien à ceux que tu veux. Ils arrivent directement ici.</span>
+</div>
+<div style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; background: var(--creux); font-size: 15px; color: var(--doux); overflow: hidden; white-space: nowrap">lacommandeduminax.com</div>
+<button class="b action" style="width: 100%; min-height: 62px; font-size: 18px">Copier le lien</button>
+<button class="b carte" style="width: 100%">Partager avec une appli</button>
+</div>
+</div>
+</div>
+</div>
