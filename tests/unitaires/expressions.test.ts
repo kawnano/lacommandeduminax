@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CADRAGE_CORPS, creerVisage3d } from "@/components/figurines/visage3d";
+import phrases from "@/components/accueil/phrases.json";
+import { CADRAGE_CORPS, creerVisage3d, creerVisage3dDoucement } from "@/components/figurines/visage3d";
 import { deballer } from "@/components/site/tetes3d";
 import { creerJeu, etatDe, EXPRESSIONS, NOMS_EXPRESSIONS, TAILLE_TRAITS, traits } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
@@ -91,4 +92,18 @@ describe("les expressions", () => {
     expect(Array.from(jeu.traits(VISAGES.nain, 5432))).toEqual(a);
     expect(jeu.secousse(5432)).toEqual({ ecrase: 0, tourne: 0 });
   });
+});
+
+it("chaque phrase de l'accueil est dite avec une expression qui existe, par une figurine qui a un visage", () => {
+  for (const r of phrases) {
+    expect(EXPRESSIONS, r.phrase).toHaveProperty(r.expression);
+    expect(VISAGES, r.phrase).toHaveProperty(r.membre);
+  }
+});
+
+it("préparer un visage par petits morceaux donne exactement le même visage", async () => {
+  const lu = () => deballer(new Response(readFileSync("public/bande/visages/base.corps")));
+  const [a, b] = [creerVisage3d(await lu(), VISAGES.base), await creerVisage3dDoucement(await lu(), VISAGES.base)];
+  expect(Buffer.compare(Buffer.from(a.points.buffer), Buffer.from(b.points.buffer))).toBe(0);
+  expect(b.indices.length).toBe(a.indices.length);
 });

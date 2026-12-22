@@ -49,7 +49,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // La figurine entière en 3D. À Noël (les tests tournent à la vraie date), elle porte son bonnet : chat-noel.corps.
-  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
+  const modele = page.waitForResponse((r) => /\/bande\/visages\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
   await page.reload();
   await modele;
   await expect(page.getByRole("heading", { level: 1 })).toContainText(pseudo);

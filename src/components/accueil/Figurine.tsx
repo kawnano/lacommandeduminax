@@ -6,10 +6,11 @@ import corps from "./corps.json";
 import phrases from "./phrases.json";
 import { habitDeSaison } from "@/components/site/periode";
 import { rythme3d } from "@/components/site/rythme3d";
+import type { Jeu, NomExpression } from "@/lib/expressions";
 import { imageBande } from "@/lib/figurines";
 
-/** Une phrase culte et le membre qui la dit. La liste est dans `phrases.json` : un membre (id de la bande) et sa phrase. */
-type Replique = { membre: string; phrase: string };
+/** Une phrase culte, le membre qui la dit (id de la bande) et la tête qu'il fait en la disant. La liste est dans `phrases.json`. */
+type Replique = { membre: string; phrase: string; expression: NomExpression };
 const REPLIQUES = phrases as Replique[];
 
 /** Cadrage d'une figurine entière, debout, dans une toile en portrait (3 de large pour 4 de haut). */
@@ -17,11 +18,13 @@ const CADRE = { hauteur: 0.02, zoom: 4.85 };
 const FACE = 0.3; // rad : de trois quarts, tournée vers le texte de l'affiche
 const BALANCE = 0.09; // rad : elle bouge à peine, comme si elle respirait (le PO, 17/12 : « bougent trop »)
 const PERIODE = 9000; // ms pour un aller-retour
+const PAR_LETTRE = 75; // ms : la bouche bouge le temps de dire la phrase
+const TIENT = 3200; // ms : puis son visage revient au repos
 
 /**
  * Sur le côté de l'affiche, un membre de la bande en vrai modèle 3D, dessiné en direct, qui lâche sa phrase.
  * Un toucher passe à la réplique suivante. Le modèle ne se charge qu'une fois la page affichée.
- * Elle bouge à peine. Sans 3D sur l'appareil : la photo de la figurine. Mouvements réduits : immobile.
+ * Elle bouge à peine, mais son visage vit : elle cligne des yeux, suit le pointeur du regard et dit vraiment sa phrase. Sans 3D sur l'appareil : la photo de la figurine. Mouvements réduits : immobile.
  */
 export function Figurine() {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -59,6 +62,7 @@ export function Figurine() {
     const arret = new AbortController();
     let scene: Scene | null = scene3d.current?.toile === c ? scene3d.current.scene : null;
     let modele: Tete | null = null;
+    let visage: { jeu: Jeu; traits: (t: number) => Float32Array } | null = null;
     let boucle = 0;
     let debut = 0;
 
@@ -75,7 +79,7 @@ export function Figurine() {
       derniere = t;
       const angle = calme.matches ? FACE : FACE + BALANCE * Math.sin(((t - debut) / PERIODE) * 2 * Math.PI);
       scene.effacer(largeur, hauteur);
-      scene.dessiner(modele, -angle, 1);
+      scene.dessiner(modele, -angle + (visage?.jeu.secousse(t).tourne ?? 0), 1, visage?.traits(t));
       return true;
     }
     // Sur un appareil qui peine, la respiration se redessine moins souvent (rythme3d.ts).
@@ -94,6 +98,12 @@ export function Figurine() {
       if (calme.matches) dessiner(derniere || performance.now());
     });
     taille.observe(c);
+    // Ses yeux suivent le pointeur.
+    function regarder(e: PointerEvent) {
+      const b = c!.getBoundingClientRect();
+      visage?.jeu.regarder((e.clientX - b.left - b.width / 2) / 260, (b.top + b.height * 0.35 - e.clientY) / 260);
+    }
+    if (!calme.matches) window.addEventListener("pointermove", regarder, { passive: true });
 
     // Un raté passager (le navigateur reprend la 3D d'une page cachée, un modèle qui n'arrive pas) : on repart sur une toile neuve,
     // deux fois au plus. La photo de secours ne sert qu'aux appareils vraiment sans 3D.
@@ -111,7 +121,7 @@ export function Figurine() {
     c.addEventListener("webglcontextlost", perdue);
 
     setPrete(false);
-    void import("@/components/site/tetes3d").then(async ({ creerScene }) => {
+    void import("@/components/figurines/vivante").then(async ({ creerScene, creerJeu, VISAGES }) => {
       if (arret.signal.aborted) return;
       if (scene?.perdue()) return rate();
       if (!scene) {
@@ -120,12 +130,12 @@ export function Figurine() {
         scene3d.current = { toile: c, scene, modeles: new Map() };
       }
       const modeles = scene3d.current!.modeles;
+      const sien = VISAGES[replique.membre];
       try {
-        const adresse = (habit: string) => `/bande/corps/${replique.membre}${habit}.corps?v=${corps.version}`;
+        const charger = (habit: string) => scene!.charger(`/bande/visages/${replique.membre}${habit}.corps?v=${corps.version}`, arret.signal, sien);
         // Sans version de saison (une figurine pas encore habillée), celle de tous les jours.
-        const s = scene;
         const habit = habitDeSaison();
-        const m: Tete = modeles.get(replique.membre) ?? (await s.charger(adresse(habit), arret.signal).catch((e: unknown) => (habit && !arret.signal.aborted ? s.charger(adresse(""), arret.signal) : Promise.reject(e))));
+        const m: Tete = modeles.get(replique.membre) ?? (await charger(habit).catch((e: unknown) => (habit && !arret.signal.aborted ? charger("") : Promise.reject(e))));
         modele = m;
         modeles.set(replique.membre, m);
       } catch {
@@ -134,6 +144,11 @@ export function Figurine() {
       await new Promise((ok) => setTimeout(ok, 0)); // le premier dessin, dans un temps à part
       if (arret.signal.aborted) return;
       essais.current = 0;
+      const jeu = creerJeu({ graine: replique.membre.length, calme: calme.matches });
+      visage = { jeu, traits: (t) => jeu.traits(sien, t) };
+      const t = performance.now();
+      jeu.jouer(replique.expression, t, { duree: calme.matches ? 0 : TIENT });
+      jeu.parler(replique.phrase.length * PAR_LETTRE, t);
       setPrete(true);
       lancer();
     }, rate);
@@ -143,6 +158,7 @@ export function Figurine() {
       cancelAnimationFrame(boucle);
       calme.removeEventListener("change", lancer);
       taille.disconnect();
+      window.removeEventListener("pointermove", regarder);
       clearTimeout(relance);
       c.removeEventListener("webglcontextlost", perdue);
     };

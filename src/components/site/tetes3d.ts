@@ -3,7 +3,7 @@
  * Les modèles (`public/bande/<id>.tete`) viennent de docs/design/comptoir/figurines/cuire.mjs : chaque point porte
  * sa couleur et la lumière qu'il reçoit dans chaque direction (ombres comprises), donc l'éclairage reste juste quand la tête tourne.
  */
-import type { Cadrage, creerVisage3d, VisagePret } from "@/components/figurines/visage3d";
+import type { Cadrage, creerVisage3d, creerVisage3dDoucement, VisagePret } from "@/components/figurines/visage3d";
 import type { Visage } from "@/lib/visages";
 
 const SOMMET = `#version 300 es
@@ -152,7 +152,7 @@ const CADRE_TETE: Cadre = { hauteur: 0.35, zoom: 8.5 };
  * `visages` : le module du visage qui bouge (`creerVisage3d` de src/components/figurines/visage3d.ts), donné par l'écran qui en a besoin ;
  * le logo ne le télécharge pas. On charge alors un modèle avec son visage, et on le dessine avec les traits d'une expression.
  */
-export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, visages?: typeof creerVisage3d) {
+export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, visages?: typeof creerVisage3dDoucement | typeof creerVisage3d) {
   const gl = toile.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   if (!gl || typeof DecompressionStream === "undefined") return null;
   const prog = gl.createProgram();
@@ -177,7 +177,8 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, 
     const reponse = await fetch(adresse, { signal });
     if (!reponse.ok) throw new Error(`Modèle introuvable : ${adresse}`);
     const lu = await deballer(reponse);
-    const pret = visage && visages ? visages(lu, visage, cadrage) : null;
+    const pret = visage && visages ? await visages(lu, visage, cadrage) : null;
+    if (signal?.aborted) throw new Error("Chargement abandonné");
     const m = pret ?? lu;
     const vao = gl!.createVertexArray();
     gl!.bindVertexArray(vao);

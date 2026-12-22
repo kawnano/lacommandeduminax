@@ -66,7 +66,25 @@ const ENVERS = new Set<Piece>(["levre", "dentsHaut", "paupiere0", "paupiere1", "
 const proche = (a: readonly number[], b: readonly number[], e: number) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < e;
 
 /** Prépare une figurine : range ses points, relève sa peau, ajoute les pièces du visage. */
-export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): VisagePret {
+export function creerVisage3d(m: Maillage, v: Visage, cadrage?: Cadrage): VisagePret {
+  const etapes = preparer(m, v, cadrage);
+  for (;;) {
+    const e = etapes.next();
+    if (e.done) return e.value;
+  }
+}
+
+/** La même chose, par petits morceaux : sur un téléphone, la page garde la main entre deux étapes. */
+export async function creerVisage3dDoucement(m: Maillage, v: Visage, cadrage?: Cadrage): Promise<VisagePret> {
+  const etapes = preparer(m, v, cadrage);
+  for (;;) {
+    const e = etapes.next();
+    if (e.done) return e.value;
+    await new Promise((suite) => setTimeout(suite, 0));
+  }
+}
+
+function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Generator<undefined, VisagePret> {
   const [pe, px, py, pz] = v.place ?? [1, 0, 0, 0];
   const pas = m.echelle / 2047;
   const lire = (i: number): V3 => [
@@ -86,8 +104,9 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   for (let i = 0; i < m.n; i++) {
     P.push(lire(i));
     N.push(oct(m.reste[i * 12] / 127, m.reste[i * 12 + 1] / 127));
-    C.push([0, 1, 2, 3].map((k) => m.couleurs[i * 4 + k] / 255));
-    S.push([...m.reste.subarray(i * 12 + 2, i * 12 + 11)].map((x) => x / 127));
+    const c = i * 4, r = i * 12 + 2, t = m.reste;
+    C.push([m.couleurs[c] / 255, m.couleurs[c + 1] / 255, m.couleurs[c + 2] / 255, m.couleurs[c + 3] / 255]);
+    S.push([t[r] / 127, t[r + 1] / 127, t[r + 2] / 127, t[r + 3] / 127, t[r + 4] / 127, t[r + 5] / 127, t[r + 6] / 127, t[r + 7] / 127, t[r + 8] / 127]);
   }
   let T = [...m.indices];
   const parent = P.map((_, i) => i);
@@ -103,17 +122,18 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   const morceaux = new Map<number, Morceau>();
   P.forEach((p, i) => {
     const c = chef(i);
-    const o = morceaux.get(c) ?? { n: 0, bas: 9, haut: -9, large: 0, devant: -9, couleur: [0, 0, 0] };
+    let o = morceaux.get(c);
+    if (!o) morceaux.set(c, (o = { n: 0, bas: 9, haut: -9, large: 0, devant: -9, couleur: [0, 0, 0] }));
     o.n++;
     o.bas = min(o.bas, p[1]);
     o.haut = max(o.haut, p[1]);
     o.large = max(o.large, abs(p[0]));
     o.devant = max(o.devant, p[2]);
     for (let k = 0; k < 3; k++) o.couleur[k] += C[i][k] ** 2;
-    morceaux.set(c, o);
   });
   for (const o of morceaux.values()) o.couleur = o.couleur.map((x) => x / o.n);
 
+  yield;
   const [bcx, bcy] = v.bouche;
   // La peau : le morceau le plus en avant entre les yeux et la bouche, à côté du nez. La barbe : ce qui la couvre autour de la bouche.
   const menton = v.menton ?? 1.045;
@@ -140,13 +160,16 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   };
   const etats = new Map([...morceaux.keys()].map((c) => [c, { molle: molle(c), fendue: fendue(c) }]));
 
+  /** Pour chaque point : sa pièce bouge avec le visage, sa pièce peut s'ouvrir. */
+  const estMolle = P.map((_, i) => etats.get(chef(i))!.molle), estFendue = P.map((_, i) => etats.get(chef(i))!.fendue);
+
   const zoneLisse = (p: V3) => abs(p[0]) < 0.46 && p[1] > menton - 0.05 && p[1] < v.sourcil[1] + 0.12 && p[2] > 0.1;
   // --- 2. Autour de la bouche, la peau est redécoupée plus fin : le bord de la bouche y est net.
   let maille = 0.022;
   let zoneFine = (p: V3) => abs(p[0]) < 0.44 && p[1] < v.sourcil[1] + 0.1 && p[1] > bcy - 0.3 && p[2] > 0.12;
   const milieux = new Map<number, number>();
   const couper = (a: number, b: number) => {
-    if (!zoneFine(P[a]) || !zoneFine(P[b]) || !etats.get(chef(a))!.fendue || hypot(P[a][0] - P[b][0], P[a][1] - P[b][1], P[a][2] - P[b][2]) < maille) return -1;
+    if (!estFendue[a] || !zoneFine(P[a]) || !zoneFine(P[b]) || (P[a][0] - P[b][0]) ** 2 + (P[a][1] - P[b][1]) ** 2 + (P[a][2] - P[b][2]) ** 2 < maille * maille) return -1;
     const cle = min(a, b) * 65536 + max(a, b);
     let i = milieux.get(cle);
     if (i === undefined) {
@@ -163,6 +186,8 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       C.push(C[a].map((x, k) => (x + C[b][k]) / 2));
       S.push(S[a].map((x, k) => (x + S[b][k]) / 2));
       parent.push(chef(a));
+      estMolle.push(estMolle[a]);
+      estFendue.push(estFendue[a]);
     }
     return i;
   };
@@ -185,52 +210,60 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       }
     }
     T = suite;
+    yield;
   }
 
   // Le grain du calcul de la lumière se lisse d'un point à ses voisins : la peau est unie.
-  const voisins: number[][] = P.map(() => []);
-  for (let f = 0; f < T.length; f += 3) if (etats.get(chef(T[f]))!.molle) for (let k = 0; k < 3; k++) voisins[T[f + k]].push(T[f + ((k + 1) % 3)]);
-  for (let tour = 0; tour < 4; tour++) {
-    const avantLissage = S.slice();
-    voisins.forEach((l, i) => { if (l.length && zoneLisse(P[i])) S[i] = S[i].map((x, k) => x * 0.4 + (l.reduce((s, j) => s + avantLissage[j][k], 0) / l.length) * 0.6); });
-  }
-
+  const lisse = P.map((p, i) => estMolle[i] && zoneLisse(p));
+  const voisins: (number[] | null)[] = lisse.map((l) => (l ? [] : null));
+  for (let f = 0; f < T.length; f += 3) for (let k = 0; k < 3; k++) voisins[T[f + k]]?.push(T[f + ((k + 1) % 3)]);
+  /** La moyenne d'un point et de ses voisins, plusieurs fois de suite. */
+  const lisser = (V: number[][], tours: number, meler: (soi: number[], moyenne: Float64Array) => number[]) => {
+    const moyenne = new Float64Array(V[0].length);
+    for (let tour = 0; tour < tours; tour++) {
+      const avantLissage = V.slice();
+      for (let i = 0; i < V.length; i++) {
+        const l = voisins[i];
+        if (!l?.length) continue;
+        moyenne.fill(0);
+        for (const j of l) { const w = avantLissage[j]; for (let k = 0; k < moyenne.length; k++) moyenne[k] += w[k]; }
+        for (let k = 0; k < moyenne.length; k++) moyenne[k] /= l.length;
+        V[i] = meler(V[i], moyenne);
+      }
+    }
+  };
+  lisser(S, 4, (s, q) => { const r = s.slice(); for (let k = 0; k < 9; k++) r[k] = s[k] * 0.4 + q[k] * 0.6; return r; });
   // Les cassures de la sculpture (l'arête du nez) s'adoucissent un peu : leurs reflets étaient hachés.
-  for (let tour = 0; tour < 3; tour++) {
-    const avantLissage = N.slice();
-    voisins.forEach((l, i) => {
-      if (!l.length || !zoneLisse(P[i])) return;
-      const n = [0, 1, 2].map((k) => N[i][k] + l.reduce((s, j) => s + avantLissage[j][k], 0) / l.length), t = hypot(...n) || 1;
-      N[i] = n.map((x) => x / t) as V3;
-    });
-  }
+  lisser(N, 3, (n, q) => { const x = n[0] + q[0], y = n[1] + q[1], z = n[2] + q[2], t = hypot(x, y, z) || 1; return [x / t, y / t, z / t]; });
 
+  yield;
   // --- 3. Le relevé de la peau, vu de face : hauteur, ombre et couleur en chaque point.
   const G = CARTE.n;
   const Z = new Float32Array(G * G).fill(-9), O = new Float32Array(G * G), K = new Float32Array(G * G * 3), NU = new Float32Array(G * G);
   const gx = (x: number) => ((x + CARTE.x) / (2 * CARTE.x)) * (G - 1);
   const gy = (y: number) => ((y - CARTE.bas) / (CARTE.haut - CARTE.bas)) * (G - 1);
   for (let f = 0; f < T.length; f += 3) {
-    const t = [T[f], T[f + 1], T[f + 2]];
-    if (!etats.get(chef(t[0]))!.fendue) continue;
-    const [a, b, c] = t.map((i) => [gx(P[i][0]), gy(P[i][1])]);
-    const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-    if (d <= 1e-9 || t.some((i) => P[i][2] < 0)) continue;
-    for (let y = max(0, Math.ceil(min(a[1], b[1], c[1]))); y <= min(G - 1, max(a[1], b[1], c[1])); y++)
-      for (let x = max(0, Math.ceil(min(a[0], b[0], c[0]))); x <= min(G - 1, max(a[0], b[0], c[0])); x++) {
-        const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d;
-        const w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d;
+    const i0 = T[f], i1 = T[f + 1], i2 = T[f + 2], p0 = P[i0], p1 = P[i1], p2 = P[i2];
+    if (!estFendue[i0] || p0[2] < 0 || p1[2] < 0 || p2[2] < 0) continue;
+    const ax = gx(p0[0]), ay = gy(p0[1]), bx = gx(p1[0]), by = gy(p1[1]), cx = gx(p2[0]), cy = gy(p2[1]);
+    const d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+    if (d <= 1e-9) continue;
+    const nue = chef(i0) === peau ? 1 : 0, c0 = C[i0], c1 = C[i1], c2 = C[i2];
+    const y1 = min(G - 1, max(ay, by, cy)), x0 = max(0, Math.ceil(min(ax, bx, cx))), x1 = min(G - 1, max(ax, bx, cx));
+    for (let y = max(0, Math.ceil(min(ay, by, cy))); y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const u = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / d;
+        const w = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / d;
         if (u < -1e-4 || w < -1e-4 || u + w > 1.0001) continue;
-        const p = [1 - u - w, u, w];
-        const z = t.reduce((s, i, k) => s + P[i][2] * p[k], 0);
-        const i = y * G + x;
+        const r = 1 - u - w, z = p0[2] * r + p1[2] * u + p2[2] * w, i = y * G + x;
         if (z <= Z[i]) continue;
         Z[i] = z;
-        NU[i] = chef(t[0]) === peau ? 1 : 0;
-        O[i] = borne((t.reduce((s, j, k) => s + S[j][0] * p[k], 0) * m.portee * 127) / 63 / 0.282095, 0, 1);
-        for (let k = 0; k < 3; k++) K[i * 3 + k] = t.reduce((s, j, q) => s + C[j][k] ** 2 * p[q], 0);
+        NU[i] = nue;
+        O[i] = borne(((S[i0][0] * r + S[i1][0] * u + S[i2][0] * w) * m.portee * 127) / 63 / 0.282095, 0, 1);
+        for (let k = 0; k < 3; k++) K[i * 3 + k] = c0[k] ** 2 * r + c1[k] ** 2 * u + c2[k] ** 2 * w;
       }
   }
+  yield;
   // Là où il n'y a pas de peau (bord de la tête), le relevé se prolonge.
   for (let tour = 0; tour < G; tour++) {
     const vides: [number, number][] = [];
@@ -262,6 +295,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     return (A[q] * (1 - a) + A[q + pasA] * a) * (1 - b) + (A[q + G * pasA] * (1 - a) + A[q + G * pasA + pasA] * a) * b;
   };
 
+  yield;
   // Sa pente, en largeur et en hauteur.
   const PX = new Float32Array(G * G), PY = new Float32Array(G * G);
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
@@ -274,10 +308,10 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   for (let y = bcy + 0.02; y < v.oeil[1]; y += 0.004) if (relever(Z, bcx, y) - (relever(Z, bcx - 0.13, y) + relever(Z, bcx + 0.13, y)) / 2 > 0.055) { nez = y; break; }
   if (v.moustache) nez = min(nez, v.moustache);
 
+  yield;
   // --- 4. On range tout : d'abord ce qui bouge, puis les pièces du visage, puis le reste de la figurine.
   const bouge = P.map((p, i) => {
-    const e = etats.get(chef(i))!;
-    return e.molle && abs(p[0]) < ZONE.x && p[1] > ZONE.bas && p[1] < ZONE.haut && p[2] > ZONE.z;
+    return estMolle[i] && abs(p[0]) < ZONE.x && p[1] > ZONE.bas && p[1] < ZONE.haut && p[2] > ZONE.z;
   });
   const ordre: number[] = [];
   const place = new Int32Array(P.length);
@@ -323,6 +357,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     for (let k = 0; k < 4; k++) couleurs[j * 4 + k] = Math.round(C[i][k] * 255);
   });
 
+  yield;
   /** La lumière reçue par une surface tournée vers `n`, plus ou moins à l'abri : comme la cuisson, sans rien autour. */
   const eclairer = (i: number, n: V3, ombre: number) => {
     const [x, y, z] = n, a = (ombre / portee) * 127, b = 0.6667 * 0.488603 * a, c = 0.25 * a;
