@@ -84,9 +84,9 @@ describe.skipIf(!avecBase)("statistiques : base", async () => {
 
     const r = (await statistiques(moi))!;
     const n = Object.fromEntries(r.parties.map((p) => [p.jeu, p.n]));
-    expect(n).toEqual({ nain: 2, lucarne: 1, etage: 2, file: 1, course: 1, balance: 0, plus: 0, contrat: 0 });
+    expect(n).toEqual({ nain: 2, lucarne: 1, poids: 0, etage: 2, file: 1, course: 1, balance: 0, plus: 0, contrat: 0 });
     const v = Object.fromEntries(r.victoires.map((p) => [p.jeu, [p.n, p.joue]]));
-    expect(v).toEqual({ nain: [1, true], lucarne: [1, true], etage: [1, true], file: [0, true], balance: [0, false], contrat: [0, false] });
+    expect(v).toEqual({ nain: [1, true], lucarne: [1, true], poids: [0, false], etage: [1, true], file: [0, true], balance: [0, false], contrat: [0, false] });
     expect(r.gagnables).toBe(6);
     expect(r.depuis.parties).toBe("2026-12-19");
     // Le record garde la première fois qu'il a été atteint, et chacun a ses propres bonnes réponses.

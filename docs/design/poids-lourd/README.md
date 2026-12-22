@@ -1,12 +1,12 @@
-# Le poids lourd · mêlée sur un ring de catch (maquette)
+# Le poids lourd · mêlée sur un ring de catch 
 
-Tous sur le ring, le dernier debout gagne la ceinture. Demandé par le PO le 22/12 (« tous sur un ring et le dernier qui reste gagne »). Maquette jouable seulement : rien n'est sur le site avant son feu vert. Son univers est le ring de catch et son public (« chaque jeu a son propre univers », le PO, 22/12).
+Tous sur le ring, le dernier debout gagne la ceinture. Demandé par le PO le 22/12 (« tous sur un ring et le dernier qui reste gagne »). Maquette validée (« c'est excellent j'aime beaucoup », 22/12), puis construit sur le site. Son univers est le ring de catch et son public (« chaque jeu a son propre univers », le PO, 22/12).
 
 - Maquette en ligne (privée) : https://claude.ai/artifact/9XmGKwMJ3aSpJpYmu9ZNzv
 - En local : `python3 construire-modeles.py` (produit `maquette/modeles.js`), puis `python3 -m http.server` dans `maquette/` et ouvrir `index.html`. `?test` arrête la boucle et expose `window.__pl` ; `essai.html` dessine une image précise d'un combat.
 
 ## Le combat
-- De 4 à 9 figurines, un combat dure entre 1 min 30 et 2 min (« entre 1min30 et 2 minutes », le PO, 22/12), en quatre rounds. Les autres sont joués par l'ordinateur dans la maquette.
+- De 4 à 9 figurines, un combat dure entre 1 min 30 et 2 min (« entre 1min30 et 2 minutes », le PO, 22/12), en quatre rounds. Les places vides sont jouées par l'ordinateur.
 - **Charger** : maintenir, relâcher. Plus on maintient, plus le choc est fort et long.
 - **Saisir** : tout près, on soulève l'adversaire, on le porte vers le bord et on le jette. Il passe par-dessus les cordes si une a déjà cassé de ce côté. Celui qui est porté se débat en tapant vite.
 - **Les cordes** : trois par côté. Elles renvoient ; un corps projeté fort en casse une. À zéro, le côté est ouvert.
@@ -22,8 +22,11 @@ Tous sur le ring, le dernier debout gagne la ceinture. Demandé par le PO le 22/
 ## Choix de Claude, à confirmer par le PO
 Le poids gagné en sortant quelqu'un, le lancer depuis le public, les trois objets, aucun pouvoir propre à chaque figurine (La lucarne en a déjà).
 
-## Pour le site, après le feu vert
-- Le combat à distance passe par les salons (`src/server/salons/`), comme le duel de La lucarne : `regles.js` n'utilise pas le navigateur et peut tourner sur le serveur.
-- `figurines.js` est la figurine animée commune avec une caméra en perspective, une bascule du corps et une ombre portée : à ajouter au modèle commun (`docs/design/modeles/LISEZMOI.md`, PR 106) avec le fil qui en est propriétaire. Les objets (chaise, banane, poulet, ceinture), le ring et le public sont dans `scene.js` et peuvent servir ailleurs.
-- Musique `poids-lourd` (rock de gala, `son.js`) : à passer par la planche d'écoute du PO avant le site.
-- À vérifier sur un vrai téléphone : la fluidité à neuf figurines (la maquette dessine moins fin si l'appareil est lent).
+## Sur le site
+- Page `/jeux/poids-lourd` : seul contre 3, 5 ou 8 adversaires, sans compte ; `/jeux/poids-lourd/CODE` : à distance, à 9 au plus, l'ordinateur prend les places vides et celles de ceux qui partent.
+- Les règles (`src/lib/poids-lourd/regles.ts`) sont celles de la maquette et servent aux deux : le téléphone en solo, le serveur en salon (60 pas par seconde, 30 images envoyées, `melee.ts`). Le rythme se règle là, dans `RYTHME` et `CHUTES`.
+- `src/server/salons/poids-lourd/` : le salon. `src/components/poids-lourd/` : scène 3D, sons, moteur, écrans. `src/styles/poids-lourd.css`.
+- La figurine animée en perspective est commune : `src/components/jeux/figurines-perspective.ts` (`docs/design/modeles/LISEZMOI.md`).
+- Pas de classement : le vainqueur porte la ceinture, le salon compte celles de chacun. Le jeu compte dans les parties en cours, les amis en ligne et les statistiques.
+- Musique `poids-lourd` (rock de gala, `maquette/son.js`) : pas sur le site tant que le PO ne l'a pas choisie ; effets seulement.
+- Encore à vérifier sur un vrai téléphone : la fluidité à neuf (la scène se dessine moins fin si l'appareil est lent).
