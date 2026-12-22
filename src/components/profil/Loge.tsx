@@ -6,18 +6,19 @@ import { surnomDe } from "@/lib/bande";
 import { essayer, TENUE_VIDE, type Objet, type Rayon, type Tenue as TenuePortee } from "@/lib/bazar";
 import { FIGURINE_BASE, figurineDeLaBande, imageBande, lirePerso } from "@/lib/figurines";
 import { chemin, type Cadeau, type CommandeDTO, type ExploitDTO, type ProgressionDTO } from "@/lib/progression";
-import { teteFigurine } from "@/lib/tierlist";
+import type { StatistiquesDTO } from "@/lib/statistiques";
 import type { MoiDTO } from "@/lib/types";
 import { FigurinePerso } from "@/components/atelier/FigurinePerso";
 import { Retour, type Message } from "@/components/comptes/Retour";
 import { avancement, Jauge } from "@/components/progression/Niveau";
 import { poserCommande, useCommande } from "@/components/progression/magasin";
-import { Ballon, Cadran } from "@/components/progression/Vignette";
+import { Ballon } from "@/components/progression/Vignette";
 import { jouerEffet } from "@/components/son/effets";
 import { Champ } from "@/components/ui/Champ";
 import { Icone } from "@/components/ui/Icone";
 import { choisirFigurine, modifierProfil } from "@/server/actions/comptes";
 import { porterObjet } from "@/server/progression/actions";
+import { Exploits, GrandChiffre, montrer, tailleChiffre, type Sujet } from "./Exploits";
 import { Figurine3d } from "./Figurine3d";
 import { Tenue, type Place } from "./Tenue";
 
@@ -58,6 +59,7 @@ export function Loge({
   tampon,
   commande,
   exploits,
+  statistiques,
   souvenirs,
 }: {
   moi: MoiDTO;
@@ -69,11 +71,15 @@ export function Loge({
   tampon: boolean;
   commande: CommandeDTO | null;
   exploits: ExploitDTO[];
+  /** Parties, victoires, records et temps ; null quand la base ne répond pas. */
+  statistiques: StatistiquesDTO | null;
   souvenirs: ReactNode;
 }) {
   const c = useCommande(commande);
   const [vue, setVue] = useState<Vue | null>(null);
   const [place, setPlace] = useState<Place>("figurine");
+  const [sujet, setSujet] = useState<Sujet>("medailles");
+  const [jeu, setJeu] = useState<string | null>(null);
   const [essai, setEssai] = useState<Objet | null>(null);
   const [saut, setSaut] = useState(0);
   const [enCours, demarrer] = useTransition();
@@ -92,6 +98,8 @@ export function Loge({
   function ouvrir(v: Vue | null) {
     venuDe.current = vue;
     setPlace("figurine");
+    setSujet("medailles");
+    setJeu(null);
     setEssai(null);
     setErreur(null);
     setVue(v);
@@ -102,6 +110,12 @@ export function Loge({
     else if (venuDe.current) portes.current?.querySelector<HTMLElement>(`[data-vue=${venuDe.current}]`)?.focus({ preventScroll: true });
   }, [vue]);
 
+  /** Un autre chiffre sous la figurine : elle saute dessus. */
+  function regarder(s: Sujet, j: string | null = null) {
+    setSujet(s);
+    setJeu(j);
+    if (s !== "medailles") setSaut((n) => n + 1);
+  }
   function prendre(f: string) {
     setErreur(null);
     demarrer(async () => {
@@ -135,12 +149,14 @@ export function Loge({
   // La taille du nom suit son mot le plus long ; un nom à rallonge rétrécit aussi, pour tenir en trois lignes.
   const plusLong = Math.max(...moi.nomAffiche.split(/\s+/).map((m) => m.length), Math.ceil(moi.nomAffiche.length / 2.2));
   const p = c?.progression;
+  const montre = vue === "exploits" ? montrer(statistiques, sujet, jeu) : null;
 
   return (
-    <section className="loge" data-ouverte={vue ?? undefined} aria-label="Mon profil">
+    <section className="loge" data-ouverte={vue ?? undefined} data-chiffre={montre ? "" : undefined} aria-label="Mon profil">
       <div className="loge-estrade">
-        <div className="scene">
+        <div className="scene" style={montre ? ({ "--n": tailleChiffre(montre.chiffre).toFixed(2) } as CSSProperties) : undefined}>
           <i className="scene-socle" aria-hidden="true" />
+          {montre && <GrandChiffre montre={montre} />}
           {vus.aura && <i key={vus.aura} className="aura" data-aura={vus.aura} aria-hidden="true" />}
           {perso && figurine === perso.id ? <FigurinePerso id={perso.id} apparence={perso.apparence} saut={saut} /> : <Figurine3d id={figurineDeLaBande(figurine)} saut={saut} precharger={vue === "tenue" && place === "figurine"} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- image fixe servie par notre serveur */}
@@ -190,6 +206,7 @@ export function Loge({
               <Icone nom="gauche" />
             </button>
             <h1>{VUES[vue]}</h1>
+            {montre && <span>{montre.note}</span>}
             {vue === "tenue" && <span aria-live="polite">{essai?.nom ?? (place === "figurine" ? surnom(figurine) : "")}</span>}
           </header>
           {vue === "tenue" && (
@@ -208,7 +225,7 @@ export function Loge({
             />
           )}
           {vue === "niveaux" && p && <Niveaux p={p} />}
-          {vue === "exploits" && <Exploits liste={exploits} />}
+          {vue === "exploits" && <Exploits liste={exploits} figurine={figurine} sujet={sujet} montre={montre} avecChiffres={statistiques !== null} changer={(s) => (s !== sujet || jeu) && regarder(s)} choisir={(j) => regarder(sujet, j)} />}
           {vue === "souvenirs" && souvenirs}
           {erreur && <Retour message={erreur} />}
         </div>
@@ -266,32 +283,5 @@ function Niveaux({ p }: { p: ProgressionDTO }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-const DESSINS: Record<ExploitDTO["id"], ReactNode> = {
-  buts: <Ballon or />,
-  // eslint-disable-next-line @next/next/no-img-element -- petite tête fixe servie par notre serveur
-  contrats: <img src={teteFigurine("parrain")} alt="" width={96} height={96} />,
-  etage: <Cadran />,
-};
-function Exploits({ liste }: { liste: ExploitDTO[] }) {
-  return (
-    <ul className="loge-exploits">
-      {liste.map((e) => (
-        <li key={e.id} data-exploit={e.id} data-fait={e.n >= e.but || undefined}>
-          <span className="loge-medaille" style={{ "--part": `${(e.n / e.but) * 100}%` } as CSSProperties} aria-hidden="true">
-            <span>{DESSINS[e.id]}</span>
-          </span>
-          <span>
-            <b>{e.nom}</b>
-            <small>
-              {e.n} / {e.but} {e.unite}
-            </small>
-            <small className="loge-jeu">{e.jeu}</small>
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

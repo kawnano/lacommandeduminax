@@ -1,6 +1,6 @@
 # Statistiques personnelles : la figurine monte sur ton chiffre
 
-*Proposition du 22/12/2026 (designer), à valider par le PO. Rien n'est construit.*
+*Proposée le 22/12/2026 (designer), validée le même jour par le PO (« j'aime beaucoup ») et construite : `docs/taches/T-statistiques.md`.*
 
 Maquette cliquable : https://claude.ai/artifact/5ak742gum8A2Ezjysg9h3J. Sources : `maquette/` (`python3 docs/design/statistiques/maquette/construire.py <dossier>`, puis ouvrir `index.html`). Les nombres sont des exemples.
 
@@ -30,16 +30,18 @@ Vérifié dans le code au commit 224d9b5.
 
 Temps passé : `temps_passe`, par partie du site et par jour. La Tierlist n'a pas de parties : elle compte seulement dans le temps.
 
-## Règles proposées
+## Règles
 - Une partie de moins de 20 secondes ne compte pas (comme pour les défis).
 - Une égalité n'est pas une victoire. Le nain et La balance notent aujourd'hui les deux premiers ex æquo comme gagnants : à écarter dans la lecture.
 - Un contrat compte comme une partie une fois jugé (rempli ou raté).
+- Le temps des récaps, de la cérémonie et de l'historique compte dans The Jungles.
 
-## Pour construire
-1. Une lecture serveur `src/server/progression/` à côté de `exploits.ts`, demandée seulement quand on ouvre la porte. Essai sur une base locale (40 000 parties, dont environ 8 100 du compte lu) : 53 ms pour les parties, victoires et records, 1 ms pour le temps. Aucune migration.
-2. `src/lib/activite.ts` : `bazar` manque dans `ZONES`, son temps tombe dans « autre ». À ajouter.
-3. `src/components/profil/Loge.tsx` et `src/styles/profil.css` : la rangée, le chiffre en relief (classes `st-` de `maquette/app.css`).
-4. Bungee n'a pas le signe euro dans notre fichier de police : la maquette le dessine avec Geologica épaissie.
+## Où c'est dans le code
+- `src/server/progression/statistiques.ts` : la lecture (parties, victoires, records, temps), à chaque ouverture du profil. Essai sur une base locale (40 000 parties, dont environ 8 100 du compte lu) : 53 ms pour les parties et les victoires, 1 ms pour le temps. Aucune migration. Si la base ne répond pas, la porte montre les médailles seules.
+- `src/lib/statistiques.ts` : la forme des données et les textes des nombres. **Un nouveau jeu** : l'ajouter à `JEUX_COMPTES` (et à `JEUX_GAGNABLES` ou `JEUX_A_RECORD`), puis son dessin dans `JEUX` de `src/components/profil/Exploits.tsx`. Un test échoue si un jeu de l'historique manque.
+- `src/components/profil/Exploits.tsx` et `Emblemes.tsx`, `src/styles/profil.css` (« Mes statistiques »).
+- `src/lib/activite.ts` : le Bazar a maintenant son temps à part ; avant, il tombait dans « Le reste ».
+- Bungee n'a pas le signe euro dans notre fichier de police : il est écrit en Geologica épaissie.
 
 ## À savoir
 L'historique commence le 18/12 en préproduction. La version en production (984ffc71) ne l'a pas encore : là, les compteurs partiront de zéro à la prochaine mise en production. Seul le record de La course du rat y est déjà gardé.
