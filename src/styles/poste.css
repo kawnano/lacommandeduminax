@@ -42,7 +42,7 @@
 .bp-marques b[data-genre=prime] i{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
 
 /* ---------- La partie au poste ---------- */
-.bp .bl-partie{grid-template-columns:minmax(0,1fr)}
+@media (max-width:63.99rem){.bp .bl-partie{grid-template-columns:minmax(0,1fr)}}
 .bp-libre{flex:1;position:relative;min-height:0;touch-action:none}
 .bp-libre[data-glisse]{cursor:grab}
 .bp-libre[data-glisse]:active{cursor:grabbing}
