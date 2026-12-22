@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * La balance (docs/briefs/la-balance.md) : un salon en direct entre deux appareils, sans compte.

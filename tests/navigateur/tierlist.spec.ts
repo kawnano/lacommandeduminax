@@ -117,8 +117,13 @@ test("changer d'avis en plein classement : reprendre une carte posée, la glisse
   // La glisser jusqu'à une autre ligne ; la carte en cours n'est pas posée au passage.
   const glisser = async (n: number) => {
     const roi = page.getByRole("button", { name: "Le Roi gobelin, déplacer" });
-    // Une carte qui vient d'être posée vole encore vers sa ligne : on l'attrape une fois arrivée.
-    await roi.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+    // Une carte qui vient d'être posée vole encore vers sa ligne : on l'attrape une fois arrivée. Le vol ne part qu'à l'image
+    // suivante : sans attendre deux images, on visait sa place d'arrivée pendant qu'elle était encore ailleurs, et l'appui
+    // tombait sur la ligne, qui y posait la carte en main (Safari des tests, 22/12).
+    await roi.evaluate(async (e) => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      await Promise.all(e.getAnimations().map((a) => a.finished));
+    });
     const carte = (await roi.boundingBox())!;
     const ligne = (await page.locator(`.tl-rang[data-n="${n}"]`).boundingBox())!;
     await page.mouse.move(carte.x + carte.width / 2, carte.y + carte.height / 2);
