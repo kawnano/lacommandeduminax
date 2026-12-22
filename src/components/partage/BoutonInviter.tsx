@@ -1,8 +1,9 @@
+import { AmisEnLigne } from "@/components/site/AmisEnLigne";
 import { adresseSite, codeQr } from "./qr";
 import { Inviter } from "./Inviter";
 
 /**
- * Le bouton Inviter du haut du site, à côté de Réglages (le PO, 18/12 : « les deux »). Illustré en relief comme la roue des réglages
+ * Le bouton Inviter du haut du site pour un visiteur, à côté de Réglages (le PO, 18/12 : « les deux »). Illustré en relief comme la roue des réglages
  * à côté de lui (le PO, 22/12 : tous les boutons dans la DA) : la tête de la figurine de base et une pastille rouge « + ».
  */
 export function BoutonInviter() {
@@ -13,4 +14,10 @@ export function BoutonInviter() {
       <img src="/menu/inviter.webp" alt="" width={160} height={160} decoding="async" draggable={false} className="jouet" />
     </Inviter>
   );
+}
+
+/** Pour un membre, le même bouton montre d'abord qui est en ligne ; Inviter est au bas de sa liste (le PO, 22/12). */
+export function BoutonEnLigne({ visible }: { visible: boolean }) {
+  const adresse = adresseSite();
+  return <AmisEnLigne adresse={adresse} qr={codeQr(adresse)} visible={visible} />;
 }

@@ -16,6 +16,8 @@ export type Options = {
   axes?: readonly [Vec3, Vec3, Vec3];
   /** La face avant (vers -z) prend cette zone de la texture des enseignes : u0, v0, u1, v1. */
   uv?: readonly [number, number, number, number];
+  /** La couleur des lettres de cette zone : 1 crème (enseignes), 2 encre sombre, 3 blanc, 4 rouge, 5 or. */
+  encre?: number;
 };
 
 /** Sommets : 12 nombres chacun (position 3, normale 3, couleur 3, brillance, lum, tex), plus u, v. */
@@ -79,7 +81,7 @@ export class Maillage {
           const l: Vec3 = ld > 1e-6 ? [q[0] + d[0] * rr, q[1] + d[1] * rr, q[2] + d[2] * rr] : p;
           if (avant) {
             const [u0, v0, u1, v1] = o.uv!;
-            this.sommet(vers(l), tourne(d), couleur, o, u0 + ((a + hu) / (2 * hu)) * (u1 - u0), v1 + ((b + hv) / (2 * hv)) * (v0 - v1), 1);
+            this.sommet(vers(l), tourne(d), couleur, o, u0 + ((a + hu) / (2 * hu)) * (u1 - u0), v1 + ((b + hv) / (2 * hv)) * (v0 - v1), o.encre ?? 1);
           } else this.sommet(vers(l), tourne(d), couleur, o);
         }
       const nu = tu.length;
@@ -118,9 +120,10 @@ export class Maillage {
   /**
    * Un prisme : un polygone du plan (a, y) poussé le long de l'axe z, de z0 à z1. Les deux bouts prennent `bouts`,
    * les côtés prennent `cotes` (un toit, un pignon). Le polygone tourne dans le sens inverse des aiguilles d'une montre.
+   * Axe "x" : le polygone est dans le plan (z, y) ; axe "y" : il est à plat, dans le plan (x, z), poussé vers le haut.
    */
-  prisme(pts: readonly (readonly [number, number])[], z0: number, z1: number, cotes: Couleur, bouts: Couleur, o: Options = {}, axe: "x" | "z" = "z") {
-    const P = (a: number, y: number, z: number): Vec3 => (axe === "z" ? [a, y, z] : [z, y, a]);
+  prisme(pts: readonly (readonly [number, number])[], z0: number, z1: number, cotes: Couleur, bouts: Couleur, o: Options = {}, axe: "x" | "y" | "z" = "z") {
+    const P = (a: number, y: number, z: number): Vec3 => (axe === "z" ? [a, y, z] : axe === "x" ? [z, y, a] : [a, z, y]);
     const N = P;
     const sens = axe === "z" ? 1 : -1;
     for (let k = 0; k < pts.length; k++) {

@@ -161,7 +161,7 @@ function noterEchecIp(cle: string): boolean {
 export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
   const base = db();
   const [[ligne], cles, role] = await Promise.all([
-    base.select({ motDePasseHash: compte.motDePasseHash, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
+    base.select({ motDePasseHash: compte.motDePasseHash, visibleEnLigne: compte.visibleEnLigne, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
     base.select({ id: passkey.id, nom: passkey.nom, creeLe: passkey.creeLe }).from(passkey).where(eq(passkey.compteId, c.id)).orderBy(asc(passkey.creeLe)),
     roleCommunaute(c.id),
   ]);
@@ -174,6 +174,7 @@ export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
     role: role ?? "membre",
     adminSite: c.adminSite,
     aMotDePasse: Boolean(ligne?.motDePasseHash),
+    visibleEnLigne: ligne?.visibleEnLigne ?? true,
     passkeys: cles.map((p) => ({ id: p.id, nom: p.nom, creeLe: p.creeLe.toISOString() })),
   };
 }
