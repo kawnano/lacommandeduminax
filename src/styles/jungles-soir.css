@@ -270,6 +270,8 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 
 /* La carte d'une édition finie : le rideau est retombé, la coupe reste sous le projecteur. */
 .gs-finie{--texte:#fff6e0;--fond:#0c1238;position:relative;isolation:isolate;overflow:hidden;background:#0c1238;color:#fff6e0}
+/* L'image de fond sort de la grille : le titre et l'année gardent leurs lignes. */
+.gs-finie>picture{position:absolute;z-index:-1;inset:0}
 .gs-finie .gs-fond{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;max-width:none}
 .gs-finie::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgb(12 14 44 / .25),transparent 40%,rgb(12 14 44 / .75))}
 .gs-finie .affiche-nom{color:#ffd76a;text-shadow:0 .05em 0 #8a4a06,0 .16em .3em rgb(0 0 0 / .5)}
