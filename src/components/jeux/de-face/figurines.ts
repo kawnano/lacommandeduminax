@@ -2,10 +2,10 @@
  * Les figurines du site dans un décor vu de face (moteur.ts) : en entier, elles marchent et se tournent ; ou la tête seule
  * (public/bande/visages/tetes/, faite par docs/design/expressions/nus-tetes.mjs), avec le même visage qui vit.
  */
-import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
+import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
 import type { P3 } from "../ville3d/briques";
-import { deballer, lumiere, tourner } from "../figurines3d";
+import { lumiere, tourner } from "../figurines3d";
 import type { Matrice } from "../plein-jour/matrices";
 import { compiler, type Programme } from "../plein-jour/programme";
 import { VIDE } from "./moteur";
@@ -92,12 +92,7 @@ export function creerFigurines(gl: WebGL2RenderingContext, reflet: P3) {
   const R = new Float32Array(27);
 
   async function charger(adresse: string, { arret, visage: preparer }: { arret?: AbortSignal; visage?: Preparateur } = {}): Promise<ModeleDeFace> {
-    const r = await fetch(adresse, { signal: arret });
-    if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const lu = await deballer(await r.arrayBuffer());
-    const visage = (await preparer?.(lu)) ?? undefined;
-    arret?.throwIfAborted();
-    const m = visage?.maillage ?? lu;
+    const { m, visage } = await ouvrirModele(gl, adresse, preparer, arret);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;

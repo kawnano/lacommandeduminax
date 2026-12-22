@@ -226,7 +226,8 @@ export function creerDeFace(toile: HTMLCanvasElement, { forcer = false, soleil =
   let hauteur = 1;
   function dessiner(s: SceneDeFace) {
     const { camera, ambiance: A } = s;
-    VP = decalee(camera);
+    const vue = decalee(camera);
+    VP = vue;
     // 1. Les ombres
     const c: P3 = [camera.x, camera.y, -1];
     const LVP = mul(ortho(camera.demiL * 1.25 + 2, camera.demiH * 1.15 + 3, 1, 70), regarder([c[0] + S[0] * 34, c[1] + S[1] * 34, c[2] + S[2] * 34], c));
@@ -259,7 +260,7 @@ export function creerDeFace(toile: HTMLCanvasElement, { forcer = false, soleil =
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, carteOmbre);
       gl.uniform1i(u.ombre, 0);
-      gl.uniformMatrix4fv(u.VP, false, VP);
+      gl.uniformMatrix4fv(u.VP, false, vue);
       gl.uniformMatrix4fv(u.LVP, false, LVP);
       gl.uniform3fv(u.oeil, camera.oeil);
       gl.uniform3fv(u.soleil, S);
@@ -297,7 +298,7 @@ export function creerDeFace(toile: HTMLCanvasElement, { forcer = false, soleil =
     }
     gl.disable(gl.BLEND);
     // 4. Les figurines, puis ce qui vole
-    troupe.dessiner(VP, camera.oeil, s.figurines);
+    troupe.dessiner(vue, camera.oeil, s.figurines);
     const nb = Math.min(s.ronds.length, MAX_POUSSIERES);
     if (nb) {
       gl.enable(gl.BLEND);
@@ -307,7 +308,7 @@ export function creerDeFace(toile: HTMLCanvasElement, { forcer = false, soleil =
         ronds.set([r.x, r.y, r.z, r.r, r.c[0], r.c[1], r.c[2], 1, r.a ?? 0, r.dur ?? 0], i * 10);
       }
       gl.useProgram(P.rond.p);
-      gl.uniformMatrix4fv(P.rond.u.VP, false, VP);
+      gl.uniformMatrix4fv(P.rond.u.VP, false, vue);
       gl.bindVertexArray(vRonds);
       gl.bindBuffer(gl.ARRAY_BUFFER, tRonds);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, ronds, 0, nb * 10);

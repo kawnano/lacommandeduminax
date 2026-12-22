@@ -1,108 +1,165 @@
-/* Tierlist : le jeu (classer, ta tierlist, comparer, changer les cartes). Chargé par Jeu.tsx seulement. */
+/* Tierlist : le jeu (choisir, classer, ta tierlist, comparer), un seul écran autour de l'ardoise. Chargé par Jeu.tsx seulement.
+   Tout est dessiné ici à plat ; quand la scène en volume est prête (data-troisd, src/components/tierlist/salle/), elle dessine l'ardoise,
+   les plaques, les cartes et le Contrôleur aux mêmes places, et la page ne garde que ses textes et ses boutons. */
 
-/* La carte à placer */
-.tl-jeu{display:grid;gap:var(--e4)}
-.tl-haut-jeu{display:grid;grid-template-columns:var(--cible) minmax(0,1fr) auto;align-items:center;gap:var(--e2)}
-.tl-actions-jeu{display:flex;gap:var(--e1)}
+.tl-plein{--cadre:13px;--rang:54px;position:fixed;inset:0;z-index:40;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px);background:var(--fond);overflow:hidden;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.tl-toile{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.tl-plein[data-troisd]>.tl-toile{opacity:1}
+.tl-jeu{position:relative;z-index:1;display:grid;grid-template:44px clamp(124px,21dvh,190px) clamp(58px,10.5dvh,92px) minmax(0,1fr)/minmax(0,1fr);height:100%;max-width:40rem;margin:0 auto}
+
+/* Le haut : quitter, l'avancée, les réglages */
+.tl-haut-jeu{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--e2)}
 .tl-haut-jeu .avance{justify-content:center}
-.tl-carte{display:grid;justify-items:center;gap:var(--e2);text-align:center}
-.tl-carte .tl-visuel{width:9.5rem;height:9.5rem;display:grid;place-items:center}
+.tl-actions-jeu{display:flex;gap:6px}
+
+/* À côté de l'ardoise : la carte en main, ou ce qu'on lit */
+.tl-cote{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0;text-align:center}
+.tl-titre{font-family:var(--police-titre,var(--police));font-size:clamp(1.5rem,7vw,2rem);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.08;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tl-cote>*{flex:none}
+.tl-cote .doux{line-height:1.25}
+.tl-entete-fini{display:flex;align-items:baseline;justify-content:center;gap:var(--e2)}
+.tl-entete-fini .tl-titre{flex:none;font-size:1.375rem}
+.tl-entete-fini .doux{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-etape=classer] .tl-cote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:var(--e3);padding-top:var(--e2);text-align:left}
+.tl-carte{display:contents}
+.tl-carte .tl-visuel{--c:min(100%,clamp(100px,19dvh,172px));grid-column:1;grid-row:1/span 4;place-self:center;width:var(--c);aspect-ratio:1;display:grid;place-items:center;touch-action:none;cursor:grab}
 .tl-carte .tl-visuel img{width:100%;height:100%;object-fit:cover;border-radius:var(--r-image);box-shadow:var(--ombre-objet)}
 .tl-carte .tl-visuel.est-tete img{border-radius:0;box-shadow:none;filter:drop-shadow(0 8px 10px rgb(26 38 44/.22))}
 .tl-carte .tl-visuel .tl-mot{border-radius:var(--r-image);box-shadow:var(--ombre-objet);padding:var(--e3)}
-.tl-carte b{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.1;overflow-wrap:anywhere}
-.tl-carte .doux{font-size:var(--t-petit);margin-top:-4px}
+.tl-carte b{grid-column:2;grid-row:1;align-self:end;font-size:clamp(1.25rem,5.6vw,1.625rem);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.08;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tl-carte .doux{grid-column:2;grid-row:2;font-size:var(--t-petit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-passer{grid-column:2;grid-row:3;justify-self:start;min-height:var(--cible)}
+[data-etape=classer] .tl-cote{grid-template-rows:minmax(0,1fr) auto auto minmax(0,.5fr);row-gap:6px}
 .tl-entree{animation:tl-entre var(--pose) var(--courbe)}
 @keyframes tl-entre{from{opacity:0;transform:translateY(14px) scale(.94)}}
-.tl-file{display:flex;gap:6px;align-items:center;justify-content:center;min-height:30px;overflow:hidden}
-.tl-file img,.tl-file .tl-mot{width:28px;height:28px;flex:none;object-fit:cover;border-radius:4px;opacity:.55}
-.tl-file .tl-cadenas{display:inline-flex;align-items:center;gap:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
+.tl-actions{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.tl-actions .bouton{flex:1 1 auto;min-height:var(--cible);padding-inline:var(--e3);font-size:.9375rem;white-space:nowrap}
+.tl-actions .bouton.tl-seul{flex-basis:100%}
+.tl-dit{position:absolute;left:50%;top:0;translate:-50% 0;z-index:3;padding:10px 16px;border-radius:var(--r-relief);background:var(--texte);color:var(--fond);font-size:var(--t-petit);font-weight:var(--fort);max-width:100%;overflow-wrap:anywhere}
+.tl-dit:empty{display:none}
+
+/* Le haut du cadre : les cartes à venir, les amis, le Contrôleur */
+.tl-perchoir{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e2);padding:0 14px}
+.tl-file{display:flex;align-items:flex-end;gap:2px;min-width:0;overflow:hidden}
+.tl-file>[data-attend]{flex:none;display:block;width:34px;height:34px}
+.tl-file>[data-attend]:nth-child(n+8){display:none}
+.tl-file img,.tl-file .tl-mot{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.tl-file .tl-cadenas{display:inline-flex;align-items:center;gap:var(--e2);padding-bottom:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
 .tl-file .tl-cadenas .ic{width:18px;height:18px}
-
-/* Avant de jouer */
-.tl-apercu{display:flex;flex-wrap:wrap;gap:6px}
-.tl-apercu img,.tl-apercu .tl-mot{width:52px;height:52px;object-fit:cover;border-radius:5px}
-.tl-apercu img.tl-tete{border-radius:0}
-.tl-modes{display:grid;gap:var(--e2)}
-.tl-mode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e3);min-height:4rem;padding:var(--e3) var(--e4);border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);text-align:left}
-.tl-mode[aria-checked=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}.tl-mode[aria-checked=true] small{color:var(--or-texte-doux)}
-.tl-mode b{display:block}.tl-mode small{font-size:var(--t-petit);color:var(--texte-doux)}
-.tl-mode i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 var(--filet) var(--trait)}
-.tl-mode[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--or-texte)}
-
-/* Comparer */
-.tl-personnes{display:flex;gap:var(--e2);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 6px;scrollbar-width:none}
+.tl-presentateur{position:relative;display:block;width:44px;height:clamp(54px,10dvh,88px)}
+.tl-presentateur img{position:absolute;bottom:-4px;left:50%;translate:-50% 0;width:56px;height:56px;max-width:none}
+.tl-bulle{position:absolute;right:calc(100% + 14px);top:8%;z-index:2;width:max-content;max-width:62vw;padding:7px 13px;border-radius:16px;background:var(--carte);color:var(--texte);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;box-shadow:0 6px 16px -6px rgb(20 30 36/.5);transform-origin:100% 50%;animation:tl-surgit .32s cubic-bezier(.2,1.5,.4,1)}
+.tl-bulle::after{content:"";position:absolute;right:-5px;top:50%;width:14px;height:14px;margin-top:-7px;background:inherit;transform:rotate(45deg);border-radius:3px;z-index:-1}
+@keyframes tl-surgit{from{scale:.6;opacity:0}}
+.tl-personnes{grid-column:1/-1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;margin-bottom:-12px;z-index:2}
 .tl-personnes::-webkit-scrollbar{display:none}
-.tl-personne{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:2px;min-width:4rem;max-width:6rem;padding:6px 4px;border-radius:var(--r-champ);font-size:var(--t-petit);color:var(--texte-doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tl-personne img,.tl-personne .tl-moy{width:44px;height:44px;object-fit:contain}
-.tl-v .tl-moy{width:44px;height:44px}
+.tl-personne{flex:none;display:grid;justify-items:center;width:58px;font-size:var(--t-mini);line-height:1.1}
+.tl-personne :is(img,.tl-moy){width:40px;height:40px;object-fit:contain;margin-bottom:-2px}
+.tl-personne>span:last-child{max-width:100%;padding:3px 6px;border-radius:7px;background:#f3f1e7;color:#26302f;font-weight:var(--fort);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 4px rgb(0 0 0/.35)}
+.tl-personne[aria-pressed=true]>span:last-child{background:#f5d67a}
 .tl-moy{display:grid;place-items:center;border-radius:50%;background:#243034;color:#f3f1e7;font-weight:var(--fort);font-size:var(--t-petit)}
-.tl-personne[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord);font-weight:var(--fort)}
-.tl-verdicts{display:grid;gap:var(--e3)}
-.tl-verdict{display:grid;grid-template-columns:52px minmax(0,1fr);gap:var(--e4);align-items:center;padding:var(--e3) var(--e4);border-radius:var(--r-champ);background:var(--surface);text-align:left;width:100%}
-.tl-verdict .tl-v{width:52px;height:52px;display:grid;place-items:center}
-.tl-verdict .tl-v img{width:100%;height:100%;object-fit:cover;border-radius:5px}
-.tl-verdict .tl-v img.tl-tete{border-radius:0}
-.tl-verdict small{display:block;font-size:var(--t-petit);color:var(--texte-doux)}
-.tl-verdict b{display:block;font-weight:var(--fort);line-height:1.25;overflow-wrap:anywhere}
-.tl-ecarts .ligne>img{width:44px;height:44px;border-radius:5px;object-fit:cover}
-.tl-ecarts .ligne>img.tl-tete{border-radius:0}
-.tl-ecarts .ligne>.tl-mot{width:44px;height:44px;flex:none}
-.tl-ecarts .tl-notes{font-variant-numeric:tabular-nums;font-weight:var(--fort);white-space:nowrap}
 
-/* Classer : plein écran, tout tient sans défiler (le PO, 17/12). L'ardoise prend la hauteur qui reste. */
-.tl-plein{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + var(--e3)) var(--marge) calc(env(safe-area-inset-bottom) + var(--e2));background:var(--fond);overflow-y:auto;overscroll-behavior:contain}
-.tl-plein .tl-jeu{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--e3);width:100%;max-width:30rem;height:100%;min-height:30rem}
-.tl-plein .tl-carte{flex:none;gap:var(--e1)}
-.tl-plein .tl-carte b{font-size:var(--t-sous-titre)}
-.tl-plein .tl-file{flex:none;min-height:28px}
-.tl-plein .tl-ardoise{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:var(--e2)}
-.tl-plein .tl-ardoise>div{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
-.tl-plein .tl-rang{flex:1 1 0;min-height:2.75rem}
-.tl-plein .tl-vignette{width:40px;height:40px}
-/* Changer d'avis en plein jeu : toucher une carte posée la reprend en main, ou on la fait glisser jusqu'à une autre ligne. */
-.tl-plein button.tl-vignette{touch-action:none;-webkit-touch-callout:none;user-select:none}
-.tl-plein button.tl-vignette::after{content:"";position:absolute;inset:-2px -3px}
+/* Le pupitre : seulement dans la salle des grands écrans. */
+.tl-pupitre{display:none}
+
+/* L'ardoise */
+.tl-plein .tl-ardoise{min-height:0;padding:calc(var(--cadre) + 2px) calc(var(--cadre) + 1px);border-radius:3px;box-shadow:var(--ombre-objet),inset 0 0 0 calc(var(--cadre) - 2px) #6d573e,inset 0 0 0 var(--cadre) #3e3224}
+.tl-rangs{display:grid;grid-auto-rows:minmax(0,1fr);height:100%}
+.tl-plein .tl-rang{grid-template-columns:var(--rang) minmax(0,1fr);min-height:0}
+.tl-plein .tl-lettre{display:grid;place-items:center;align-self:stretch;min-height:0;margin:5px 4px;border-radius:7px;color:#26302f}
+.tl-plein .tl-rang[data-n] .tl-lettre{color:#26302f}
+.tl-rang[data-n="0"] .tl-lettre,.tl-pastille[data-n="0"]{background:#f5d67a}.tl-rang[data-n="1"] .tl-lettre,.tl-pastille[data-n="1"]{background:#f2b9a6}.tl-rang[data-n="2"] .tl-lettre,.tl-pastille[data-n="2"]{background:#bfe0c2}.tl-rang[data-n="3"] .tl-lettre,.tl-pastille[data-n="3"]{background:#b8d1ea}.tl-rang[data-n="4"] .tl-lettre,.tl-pastille[data-n="4"]{background:#a9b2af}
+.tl-plein .tl-cartes{height:100%;min-height:0;padding:0 0 0 6px;align-content:center;gap:6px;overflow:hidden}
+.tl-plein .tl-vignette{width:var(--cote,46px);height:var(--cote,46px)}
+/* Changer d'avis : toucher une carte posée la reprend en main, ou on la fait glisser jusqu'à une autre ligne. */
+.tl-plein button.tl-vignette{touch-action:none;-webkit-touch-callout:none}
+.tl-plein button.tl-vignette::after{content:"";position:absolute;inset:-3px}
 /* La carte reprise laisse sa place en pointillés ; sa ligne reste touchable pour l'y remettre. */
-.tl-plein button.tl-vignette[aria-pressed=true]{outline:2px dashed var(--craie-douce);outline-offset:0}
-.tl-plein button.tl-vignette[aria-pressed=true]>*,button.tl-vignette[data-glisse]>*{opacity:.25}
+[data-etape=classer] button.tl-vignette[aria-pressed=true]{outline:2px dashed var(--craie-douce);outline-offset:0}
+[data-etape=classer] button.tl-vignette[aria-pressed=true]>*,button.tl-vignette[data-glisse]>*{opacity:.25}
 .tl-rang[data-survol]{background:rgb(243 241 231/.16)}
-.tl-vignette.tl-copie{position:fixed;z-index:70;margin:0;pointer-events:none;scale:1.25;filter:drop-shadow(0 10px 12px rgb(0 0 0/.45))}
-.tl-rappel{flex:none;display:grid;place-items:center;min-height:28px;margin:0;font-size:var(--t-petit);font-weight:var(--fort);text-align:center;animation:tl-entre var(--pose) var(--courbe)}
-.tl-passer{flex:none;align-self:center;min-height:var(--cible)}
+.tl-copie{position:fixed!important;z-index:70;margin:0;pointer-events:none;scale:1.15;filter:drop-shadow(0 10px 12px rgb(0 0 0/.45))}
+.tl-copie:is(.tl-visuel){scale:.72}
+.tl-copie :is(img,.tl-mot){width:100%;height:100%;object-fit:cover}
+.tl-rappel{position:absolute;left:50%;bottom:-6px;translate:-50% 0;z-index:3;width:max-content;max-width:calc(100% - 24px);padding:9px 16px;border-radius:var(--r-relief);background:#f3f1e7;color:#26302f;font-size:var(--t-petit);font-weight:var(--fort);text-align:center;box-shadow:0 8px 18px -8px rgb(0 0 0/.6);pointer-events:none;animation:tl-surgit var(--pose) var(--courbe)}
 
-/* La petite figurine (même principe que les Jungles, mais en bonus) : debout contre le coin bas droit de la carte,
-   bien plus petite qu'elle. --carte : la taille de la carte. */
-.tl-scene{--carte:clamp(5.5rem,19dvh,10rem);position:relative;display:grid;justify-items:center;flex:none}
-.tl-plein .tl-scene .tl-carte .tl-visuel{width:var(--carte);height:var(--carte)}
-.tl-presentateur{--h:calc(var(--carte)*.62);position:absolute;top:calc(var(--carte) - var(--h) + .25rem);left:calc(50% + var(--carte)/2 - var(--h)*.18);display:block;height:var(--h);width:calc(var(--h)*.75)}
-.tl-presentateur .animateur-bulle{left:auto;right:-15%;--queue:70%;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);white-space:nowrap;font-size:var(--t-petit)}
+/* Choisir : le menu est posé sur l'ardoise nue. */
+.tl-plein .tl-menu{display:flex;flex-direction:column;justify-content:center;gap:var(--e4);padding:calc(var(--cadre) + 14px)}
+.tl-modes{display:grid;gap:10px}
+.tl-mode{min-height:4.25rem;padding:var(--e3) var(--e4);border-radius:var(--r-relief);background:#f3f1e7;color:#16191b;text-align:left;box-shadow:inset 0 -3px #c9c6b8,0 8px 14px -8px rgb(0 0 0/.7)}
+.tl-mode[aria-checked=true]{background:#f5d67a;box-shadow:inset 0 -3px #c79838,0 8px 14px -8px rgb(0 0 0/.7)}
+.tl-mode b{display:block;font-size:var(--t-sous-titre)}.tl-mode small{display:block;font-size:var(--t-petit);line-height:1.25;color:#4b5052}
+.tl-mode[aria-checked=true] small{color:#56431b}
 
-/* Ordinateur : la carte à gauche, l'ardoise à droite sur toute la hauteur. */
+/* Comparer : au téléphone, les verdicts défilent de côté. */
+.tl-qui{display:flex;gap:6px;justify-content:center}
+.tl-qui .bouton{min-height:var(--cible);padding-inline:var(--e4);font-size:.9375rem}
+.tl-qui [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+[data-etape=bande] .tl-cote{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) auto;gap:2px var(--e2);align-content:center;text-align:left;padding-top:4px}
+[data-etape=bande] .tl-cote>*{grid-column:1}
+[data-etape=bande] .tl-cote>.tl-titre{font-size:1.375rem;-webkit-line-clamp:1}
+[data-etape=bande] .tl-cote>.tl-qui{grid-column:2;grid-row:1/span 2;align-self:center}
+[data-etape=bande] .tl-cote>.tl-verdicts{grid-column:1/-1;align-self:center}
+.tl-verdicts{display:flex;gap:var(--e2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-14px;padding:2px 14px}
+.tl-verdicts::-webkit-scrollbar{display:none}
+.tl-verdict{flex:0 0 min(86%,20rem);scroll-snap-align:center;display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--e3);align-items:center;min-height:60px;padding:6px var(--e3);border-radius:var(--r-champ);background:var(--carte);box-shadow:inset 0 -3px var(--bord-carte);text-align:left}
+.tl-verdict:only-child{flex-basis:100%}
+.tl-verdict .tl-v{width:40px;height:40px;display:grid;place-items:center}
+.tl-verdict .tl-v :is(img,.tl-moy){width:100%;height:100%;object-fit:cover;border-radius:5px}
+.tl-verdict .tl-v .tl-moy{border-radius:50%}
+.tl-verdict .tl-v img.tl-tete{border-radius:0}
+.tl-verdict small{display:block;font-size:var(--t-mini);color:var(--texte-doux)}
+.tl-verdict b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-petit);font-weight:var(--fort);line-height:1.2;overflow-wrap:anywhere}
+.tl-verdict.tl-sans{display:flex}
+
+/* En volume : la scène dessine ces choses, la page garde leur place. */
+[data-troisd] .tl-ardoise{background:none;box-shadow:none}
+[data-troisd] .tl-rang{border-color:#0000;background:none!important}
+[data-troisd] .tl-lettre{background:none!important;color:#0000!important}
+[data-troisd] :is(.tl-vignette,.tl-visuel,.tl-file>[data-attend],.tl-copie)>*,[data-troisd] :is(.tl-presentateur>img,.tl-personne :is(img,.tl-moy)){opacity:0!important}
+[data-troisd] .tl-entree{animation:none}
+[data-troisd] .tl-copie{filter:none}
+
+/* Ordinateur : la carte à gauche, l'ardoise à droite. */
 @media (min-width:60rem){
-  .tl-plein{padding:var(--e6) var(--marge)}
-  /* La scène prend la hauteur qui reste et se pose en bas : « Passer » reste toujours au même endroit, sous la figurine. */
-  .tl-plein .tl-jeu{display:grid;max-width:64rem;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"haut ardoise" "titre ardoise" "carte ardoise" "file ardoise" "passer ardoise";column-gap:var(--e7);row-gap:var(--e4)}
-  .tl-plein .tl-scene{--carte:clamp(9rem,34dvh,17rem);grid-area:carte;align-self:center}
-  .tl-presentateur{--h:calc(var(--carte)*.55)}
-  .tl-presentateur .animateur-bulle{font-size:.9375rem}
-  .tl-plein .tl-haut-jeu{grid-area:haut}
-  .tl-plein .tl-titre-jeu{grid-area:titre;font-size:var(--t-texte)}
-  .tl-plein .tl-carte{gap:var(--e3)}
-  .tl-plein .tl-carte b{font-size:var(--t-section)}
-  .tl-plein :is(.tl-file,.tl-rappel){grid-area:file}
-  .tl-plein .tl-passer{grid-area:passer}
-  .tl-plein .tl-ardoise{grid-area:ardoise;padding:var(--e5) var(--e5) var(--e5) var(--e4)}
-  .tl-plein .tl-rang{grid-template-columns:4.5rem minmax(0,1fr)}
-  .tl-plein .tl-lettre{font-size:2.5rem}
-  .tl-plein .tl-vignette{width:56px;height:56px}
-}
-
-@media (min-width:60rem){
-  /* Ta tierlist et la comparaison : l'ardoise à gauche, le reste à droite. */
-  .tl-deux{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:var(--e7);align-items:start}
-  .tl-deux>*{grid-column:2}
-  .tl-deux>.tl-ardoise{grid-column:1;grid-row:1/-1}
+  .tl-plein{--cadre:18px;--rang:92px;padding:18px 26px 36px}
+  .tl-jeu{grid-template:clamp(92px,15.5dvh,130px) minmax(0,1fr)/minmax(250px,1fr) minmax(0,2.1fr);column-gap:44px;max-width:none;width:min(100% - 100px,1240px)}
+  .tl-haut-jeu{position:absolute;z-index:2;top:0;left:-50px;right:-50px}
+  .tl-haut-jeu .avance{position:absolute;left:50px;width:min(26%,300px)}
+  .tl-actions-jeu{grid-column:3;gap:var(--e2)}
+  .tl-cote,[data-etape] .tl-cote{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e3);padding:60px 0 20px;text-align:center}
+  .tl-titre,.tl-entete-fini .tl-titre,[data-etape=bande] .tl-cote>.tl-titre{font-size:clamp(1.75rem,2.7vw,2.5rem);-webkit-line-clamp:4}
+  .tl-entete-fini{display:block}
+  .tl-entete-fini .doux{white-space:normal}
+  .tl-carte{display:flex;flex-direction:column;align-items:center;gap:var(--e2);width:100%}
+  .tl-carte .tl-visuel{--c:min(100%,34dvh,17rem);margin-bottom:var(--e4)}
+  .tl-carte b{align-self:center;font-size:clamp(1.625rem,4.4dvh,2.25rem)}
+  .tl-passer{min-height:var(--h-bouton);min-width:9rem;align-self:center}
+  .tl-actions{flex-direction:column;width:min(100%,19rem);margin-top:var(--e3)}
+  .tl-actions .bouton{width:100%;min-height:var(--h-bouton);font-size:var(--t-texte)}
+  .tl-actions .tl-seul{white-space:normal;flex-basis:auto!important}
+  .tl-dit{top:auto;bottom:0}
+  .tl-perchoir,.tl-plein .tl-ardoise{grid-column:2}
+  .tl-perchoir{padding:0 24px}
+  .tl-plein .tl-ardoise{padding:calc(var(--cadre) + 4px)}
+  .tl-plein .tl-lettre{font-size:2.5rem;margin:7px 8px;border-radius:9px}
+  .tl-plein .tl-lettre.mot{font-size:var(--t-petit)}
+  .tl-plein .tl-cartes{padding-left:12px;gap:6px}
+  .tl-file{gap:4px}
+  .tl-file>[data-attend]{width:54px;height:54px}
+  .tl-file>[data-attend]:nth-child(n+8){display:block}
+  .tl-presentateur{width:80px;height:clamp(88px,15dvh,124px);margin:0 104px 0 24px}
+  .tl-presentateur img{width:96px;height:96px}
+  .tl-bulle{font-size:var(--t-texte);top:14%}
+  .tl-personne{width:80px}
+  .tl-personne :is(img,.tl-moy){width:58px;height:58px}
+  .tl-plein .tl-menu{align-items:center;gap:18px}
+  .tl-menu .tl-modes{grid-template-columns:1fr 1fr;gap:14px}
+  .tl-menu>*{width:min(100%,38rem)}
+  .tl-mode{min-height:clamp(5rem,13dvh,7rem)}
+  .tl-verdicts,[data-etape=bande] .tl-cote>.tl-verdicts{flex-direction:column;align-self:stretch;overflow:visible;margin:var(--e3) 0 0;padding:0}
+  .tl-verdict{flex:none;width:100%;min-height:68px}
+  .tl-verdict b{-webkit-line-clamp:3}
 }
 
 /* Changer les cartes : une feuille par-dessus le jeu. */
@@ -114,14 +171,25 @@
 .tl-feuille-bas{position:sticky;bottom:0;display:grid;gap:var(--e2);padding:var(--e3) 0 calc(var(--e3) + env(safe-area-inset-bottom));background:var(--fond)}
 @keyframes tl-monte{from{opacity:0;transform:translateY(24px)}}
 
-@media (prefers-reduced-motion:reduce){.tl-entree,.tl-feuille,.tl-rappel{animation:none}}
+@media (prefers-reduced-motion:reduce){.tl-entree,.tl-feuille,.tl-rappel,.tl-bulle{animation:none}}
 
-/* Grand écran (docs/design/grands-ecrans/) : l'ardoise s'élargit pour montrer plus de cartes par ligne, la carte à classer suit. */
+/* Grand écran (docs/design/grands-ecrans/) : la salle se voit. L'ardoise garde sa taille de lecture, le Contrôleur descend sur le sol à côté, la carte est sur un pupitre. */
 @media (min-width:100rem) and (min-height:50rem){
-  .tl-plein .tl-jeu{max-width:92rem;max-height:62rem;align-self:center;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);column-gap:4rem}
-  .tl-plein .tl-scene{--carte:clamp(17rem,34dvh,22rem)}
-  .tl-plein .tl-titre-jeu{font-size:var(--t-section)}
-  .tl-plein .tl-rang{grid-template-columns:6rem minmax(0,1fr)}
-  .tl-plein .tl-lettre{font-size:3.25rem}
-  .tl-plein .tl-vignette{width:5rem;height:5rem}
+  .tl-plein{--salle:1;padding:22px 32px 17dvh}
+  .tl-jeu{--dessus:2.5rem;grid-template:clamp(84px,9dvh,120px) minmax(0,58rem)/22rem minmax(0,74rem) 17rem;place-content:center;column-gap:3.5rem;width:100%}
+  .tl-haut-jeu{left:0;right:0}
+  .tl-haut-jeu .avance{left:60px;width:260px}
+  .tl-perchoir{grid-row:1}
+  .tl-plein .tl-ardoise{grid-row:2}
+  .tl-cote,[data-etape] .tl-cote{grid-column:1;padding:60px 0 calc(var(--dessus) + 6rem)}
+  .tl-pupitre{display:block;grid-column:1;grid-row:1/-1;align-self:end;height:0;margin:0 -.75rem var(--dessus)}
+  [data-etape=classer] .tl-cote{position:relative;justify-content:flex-end;padding:60px 0 var(--dessus)}
+  .tl-carte .tl-visuel{--c:min(100%,24dvh,16rem);order:3;margin:var(--e3) 0 0}
+  .tl-passer{position:absolute;bottom:-1.75rem}
+  .tl-perchoir{position:static}
+  .tl-presentateur{position:absolute;right:max(0px,calc(50% - 60rem));bottom:-9dvh;margin:0;width:17rem;height:min(37dvh,25rem)}
+  .tl-presentateur img{width:180px;height:180px;bottom:auto;top:20%}
+  .tl-bulle{right:auto;left:50%;translate:-50% 0;top:auto;bottom:calc(100% + 10px);font-size:var(--t-sous-titre);transform-origin:50% 100%}
+  .tl-bulle::after{right:50%;top:auto;bottom:-6px;margin-right:-7px}
+  .tl-file>[data-attend]{width:64px;height:64px}
 }
