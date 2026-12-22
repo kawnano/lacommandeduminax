@@ -1,14 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
-import { diagnostiquer, installerDiag } from "./diag-tmp"; // DIAGNOSTIC TEMPORAIRE
 
 // Le profil, une loge (docs/design/navigation/progression.md) : la figurine entière en 3D, choisie par chacun (jamais une photo envoyée), le nom,
 // et une porte à la fois : la tenue, les niveaux, les exploits, les souvenirs. Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
-test.beforeEach(async ({ page }) => installerDiag(page)); // DIAGNOSTIC TEMPORAIRE
-test.afterEach(async ({ page }, info) => diagnostiquer(page, info)); // DIAGNOSTIC TEMPORAIRE
 
 // La connexion se ferme d'elle-même : un même processus peut reprendre ce fichier pour un autre test après la fin du premier.
 const sql = postgres(process.env.DATABASE_URL!, { max: 1, idle_timeout: 2, onnotice: () => {} });
