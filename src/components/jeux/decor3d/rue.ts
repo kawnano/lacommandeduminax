@@ -30,6 +30,8 @@ export type Rue3D = {
   largeurs: readonly number[];
   modeles: ModelesPrets;
   dessiner: (cam: Camera, dist: number, scene: Scene, a: Ambiance) => void;
+  /** Pose un maillage de plus sur la carte graphique (un objet propre à un jeu), à dessiner comme les autres. */
+  poser: (m: Maillage) => Modele;
   perdue: () => boolean;
   /** Arrête l'atelier en arrière-plan (la page se ferme). */
   liberer: () => void;
@@ -317,6 +319,7 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: 
     largeurs,
     modeles: pretes,
     dessiner,
+    poser,
     perdue: () => gl.isContextLost(),
     liberer: () => atelier?.terminate(),
     detruire: () => {
