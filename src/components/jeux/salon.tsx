@@ -12,7 +12,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
-import { FIGURINE_BASE, FIGURINES, portraitFigurine, SPECIALES } from "@/lib/figurines";
+import { FIGURINE_BASE, FIGURINES, portraitNet, SPECIALES } from "@/lib/figurines";
 
 /** Le pseudo et la figurine d'un visiteur sans compte, gardés sur l'appareil pour tous les jeux. */
 const MEMOIRE = "balance:visiteur";
@@ -94,7 +94,7 @@ export function EcranQui({ jeu, coin, demo, entrer }: { jeu: string; coin: React
           <div className="j-figurines" role="radiogroup" aria-label="Ta figurine">
             {[...FIGURINES, ...SPECIALES, FIGURINE_BASE].map((f) => (
               <button key={f} type="button" role="radio" aria-checked={figurine === f} aria-label={f} onClick={() => setFigurine(f)}>
-                <img src={portraitFigurine(f, 128)} alt="" />
+                <img {...portraitNet(f, 128)} alt="" />
               </button>
             ))}
           </div>
@@ -143,12 +143,12 @@ export function Places({ joueurs, max, moi }: { joueurs: JoueurSalon[]; max: num
         <li key={j.id} data-hors={j.enLigne === false ? "" : undefined} data-hote={j.hote ? "" : undefined} data-moi={j.id === moi ? "" : undefined}>
           {j.couleur === undefined ? (
             <>
-              <img src={portraitFigurine(j.figurine, 128)} alt="" />
+              <img {...portraitNet(j.figurine, 128)} alt="" />
               <span>{j.nom}</span>
             </>
           ) : (
             <>
-              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+              <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
               <Nom couleur={j.couleur}>{j.nom}</Nom>
             </>
           )}

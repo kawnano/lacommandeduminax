@@ -8,18 +8,18 @@ import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES as FICHES_JEUX } from "@/components/jeux/fiches";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
 import { habitDeSaison } from "@/components/site/periode";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { FICHES, IDS, OBJETS, vitesseMax, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import { demarrerMoteur, type Annonce, type Bouton, type Conseil, type Moteur, type Sens, type Tableau } from "./moteur";
 import { COULEURS } from "./scene";
 
-/** Le portrait d'une figurine, habit de saison compris. */
-export const portrait = (id: IdLutteur) => portraitFigurine(id, 128, habitDeSaison());
+/** Le portrait d'une figurine, habit de saison compris, à étaler sur un `<img>` : net sur les écrans fins. */
+export const net = (id: IdLutteur) => portraitNet(id, 128, habitDeSaison());
 
 /** `couleur` : en salon, celle du joueur ; l'ordinateur n'en a pas. */
 export function Tete({ id, nom, couleur }: { id: IdLutteur; nom?: string; couleur?: number | null }) {
   const marque = typeof couleur === "number";
-  return <img className={`pl-tete${marque ? " mq-portrait" : ""}`} src={portrait(id)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} style={marque ? teinte(couleur) : undefined} />;
+  return <img className={`pl-tete${marque ? " mq-portrait" : ""}`} {...net(id)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} style={marque ? teinte(couleur) : undefined} />;
 }
 
 /** Les joueurs d'un combat à distance, dans l'ordre du ring ; null : l'ordinateur. */

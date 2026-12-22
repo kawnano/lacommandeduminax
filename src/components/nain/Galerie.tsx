@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
 import type { ReactNode } from "react";
 import { Nom, teinte } from "@/components/jeux/marque";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { InviteVue, JoueurNainVue, VueNain } from "@/lib/nain";
 import { nombre } from "./commun";
 import { Nain, type Humeur } from "./Nain";
@@ -40,7 +40,7 @@ function Place({ qui, joueur: j, nom, repondu, revele, scores }: { qui: "toi" | 
   return (
     <li className="nn-mineur" data-qui={qui} data-hors={j.enLigne ? undefined : ""}>
       <Tete>
-        <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+        <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
       </Tete>
       <span className="nn-plaque">
         <Nom className="nn-mineur-nom" couleur={j.couleur}>
@@ -74,7 +74,7 @@ function Place({ qui, joueur: j, nom, repondu, revele, scores }: { qui: "toi" | 
 function PlaceLibre({ invite }: { invite: InviteVue | null }) {
   return (
     <li className="nn-mineur" data-qui="adv" data-libre="">
-      <Tete>{invite ? <img src={portraitFigurine(invite.figurine, 128)} alt="" width={128} height={128} /> : <span className="nn-vide" aria-hidden="true" />}</Tete>
+      <Tete>{invite ? <img {...portraitNet(invite.figurine, 128)} alt="" width={128} height={128} /> : <span className="nn-vide" aria-hidden="true" />}</Tete>
       <span className="nn-plaque">
         <span className="nn-mineur-nom">{invite ? invite.nom : "Place libre"}</span>
       </span>

@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MessageErreur } from "@/components/ui/Erreur";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { MembreEnLigne } from "@/lib/presence";
 import type { Resultat } from "@/lib/types";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
@@ -78,7 +78,7 @@ function Entree({ enLigne }: { enLigne: MembreEnLigne[] }) {
               {enLigne.slice(0, 8).map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={cible?.id === m.id} onClick={() => setChoisi(m)} data-son="toucher">
                   <span className="nn-membre-tete">
-                    <img src={portraitFigurine(m.figurine, 128)} alt="" width={128} height={128} />
+                    <img {...portraitNet(m.figurine, 128)} alt="" width={128} height={128} />
                   </span>
                   <span className="nn-membre-nom">{m.nom}</span>
                 </button>

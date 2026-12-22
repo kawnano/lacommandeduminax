@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
 import { useEffect, useId, useRef, useState } from "react";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { DESCENDRE, GAINS, NB_ETAGES, etageSur, gainA, nombreEtage, type Joker, type JoueurEtageVue, type VueEtage } from "@/lib/etage";
 import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
 import { actionAppuyee } from "@/components/jeux/touches";
@@ -275,7 +275,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
               aria-label={`${nom(j, vue.moi)}${j.id === vue.capitaine ? ", capitaine" : ""}${j.aVote ? ", a voté" : ""}${j.id === vue.confiance ? ", vote double" : ""}`}
             >
               <span className="de-t">
-                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+                <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
                 <span className="de-a-vote">
                   <svg className="ic" viewBox="0 0 24 24">
                     <path d="M5 12l5 5 9-10" />
@@ -439,7 +439,7 @@ function FeuilleJoker({
         <div className="de-j-choix" role="radiogroup" aria-label="Le joueur de confiance">
           {vue.joueurs.map((j) => (
             <button key={j.id} type="button" role="radio" aria-checked={cible === j.id} onClick={() => setCible(j.id)}>
-              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+              <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
               <Nom couleur={j.couleur}>{nom(j, vue.moi)}</Nom>
             </button>
           ))}
