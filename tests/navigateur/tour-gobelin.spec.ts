@@ -4,7 +4,14 @@ import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal
 /**
  * La tour du Roi gobelin (docs/design/tour-gobelin/README.md) : un jeu idle solo en plein écran, sans compte ou avec.
  * `?test` donne la partie au test (window.__tour) : on avance l'or d'un coup au lieu d'attendre des heures.
+ * Sans carte graphique, le processeur met plusieurs secondes par personnage en 3D : les tests ne les dessinent pas
+ * (la mine, les boutons et les règles, eux, sont les vrais).
  */
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    WebGL2RenderingContext.prototype.drawArrays = () => {};
+  });
+});
 type Fenetre = { __tour: { partie: { e: Record<string, unknown> & { or: number; total: number; vie: number; b: number[]; tours: number; couronnes: number }; acheter: (k: number) => boolean } } };
 const pret = (page: Page) => expect(page.locator(".tg-jeu[data-pret]")).toBeVisible({ timeout: 60_000 });
 const etat = (page: Page) => page.evaluate(() => (window as unknown as Fenetre).__tour.partie.e);
