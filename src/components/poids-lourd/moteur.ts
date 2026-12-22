@@ -4,6 +4,7 @@
  * le tableau change, quand quelqu'un sort, et quand le combat est fini.
  */
 import { adresseVisage } from "@/components/figurines/visage-jeu";
+import { creerFinesse } from "@/components/jeux/finesse";
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
 import { habitDeSaison } from "@/components/site/periode";
 import { INTRO, RECHARGE } from "@/lib/poids-lourd/melee";
@@ -463,10 +464,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       }
   }
 
-  /** La finesse du dessin (points par point d'écran), du plus net au plus léger. */
-  const FINESSES = [2, 1.5, 1, 0.75, 0.5];
-  let moyenne = 16;
-  let mesures = 0;
+  const finesse = creerFinesse();
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
     if (sc.logiciel) {
@@ -478,10 +476,10 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const ecoule = Math.min(1, (ms - (derniere || ms)) / 1000);
     derniere = ms;
     if (!pret || sc.perdue()) return;
-    if (enPause || (mode !== "combat" && !anime && (sc.logiciel || (moyenne > 60 && !plusLeger())))) return fixe();
+    if (enPause || (mode !== "combat" && !anime && (sc.logiciel || finesse.traine(60)))) return fixe();
     fixee = "";
     pas(ecoule);
-    if (!sc.logiciel) mesurer(ecoule * 1000);
+    if (!sc.logiciel && finesse.mesurer(ecoule * 1000)) sc.S.net = finesse.valeur();
   }
   /** `?ring3d` garde les menus animés, même sans carte graphique (captures). */
   const anime = new URLSearchParams(location.search).has("ring3d");
@@ -499,18 +497,6 @@ export function demarrerMoteur(o: Options): Moteur | null {
     if (mode === "menu") while (melee.t < 5 && !melee.fini) avancer(melee, PAS);
     melee.evts = [];
     dessiner(melee, 0, 0);
-  }
-  const plusLeger = () => FINESSES.find((f) => f < Math.min(sc.S.net, window.devicePixelRatio || 1));
-  /** Un appareil lent dessine moins fin plutôt que de saccader : tout de suite s'il est très lent, après un moment sinon. */
-  function mesurer(duree: number) {
-    // Revenir sur l'onglet laisse un grand trou : il ne dit rien de l'appareil.
-    if (duree >= 1000) return;
-    moyenne += (duree - moyenne) * (duree > 60 ? 0.2 : 0.03);
-    const suivante = plusLeger();
-    if (!suivante || ++mesures < (moyenne > 60 ? 8 : 90) || moyenne < 23) return;
-    sc.S.net = suivante;
-    mesures = 0;
-    moyenne = 16;
   }
 
   // --- Sorti du ring : on vise le tapis et on lance ---

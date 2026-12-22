@@ -12,5 +12,5 @@ Règles, écrans et fichiers : `docs/design/poids-lourd/README.md`.
 - [x] Seul contre l'ordinateur, sans compte ; à distance à 9 au plus.
 - [x] Affiche, fiche, touches, parties en cours, amis en ligne, statistiques.
 - [x] Tests : règles, salon, navigateur.
-- [ ] La musique, si le PO la garde : porter la partition de `docs/design/poids-lourd/maquette/son.js` dans `src/components/son/musique.ts`, puis la brancher dans `ambiances.ts`.
+- [x] La musique (demandée par le PO le 22/12) : porter la partition de `docs/design/poids-lourd/maquette/son.js` dans `src/components/son/musique.ts`, puis la brancher dans `ambiances.ts`.
 - [ ] Fluidité à neuf sur un vrai téléphone.

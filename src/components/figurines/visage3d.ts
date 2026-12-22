@@ -87,50 +87,46 @@ export async function creerVisage3dDoucement(m: Maillage, v: Visage, cadrage?: C
 function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Generator<undefined, VisagePret> {
   const [pe, px, py, pz] = v.place ?? [1, 0, 0, 0];
   const pas = m.echelle / 2047;
-  const lire = (i: number): V3 => [
-    (m.points[i * 4] * pas * cadrage.k - px) / pe,
-    (m.points[i * 4 + 1] * pas * cadrage.k + cadrage.centre - py) / pe,
-    (m.points[i * 4 + 2] * pas * cadrage.k - pz) / pe,
-  ];
-  const oct = (x: number, y: number): V3 => {
+  // --- 1. Les points, en nombres simples ; et les morceaux dont la figurine est faite.
+  const xs = new Float64Array(m.n), ys = new Float64Array(m.n), zs = new Float64Array(m.n);
+  const parent = new Int32Array(m.n);
+  for (let i = 0; i < m.n; i++) {
+    xs[i] = (m.points[i * 4] * pas * cadrage.k - px) / pe;
+    ys[i] = (m.points[i * 4 + 1] * pas * cadrage.k + cadrage.centre - py) / pe;
+    zs[i] = (m.points[i * 4 + 2] * pas * cadrage.k - pz) / pe;
+    parent[i] = i;
+  }
+  /** La normale d'un point, rangée dans `U`. */
+  const U: V3 = [0, 0, 0];
+  const normale = (i: number) => {
+    let x = m.reste[i * 12] / 127, y = m.reste[i * 12 + 1] / 127;
     const z = 1 - abs(x) - abs(y);
     if (z < 0) [x, y] = [(1 - abs(y)) * (x < 0 ? -1 : 1), (1 - abs(x)) * (y < 0 ? -1 : 1)];
-    const l = hypot(x, y, z);
-    return [x / l, y / l, z / l];
+    const l = sqrt(x * x + y * y + z * z);
+    U[0] = x / l; U[1] = y / l; U[2] = z / l;
+    return U;
   };
-
-  // --- 1. Les points, en nombres simples ; et les morceaux dont la figurine est faite.
-  const P: V3[] = [], N: V3[] = [], C: number[][] = [], S: number[][] = [];
-  for (let i = 0; i < m.n; i++) {
-    P.push(lire(i));
-    N.push(oct(m.reste[i * 12] / 127, m.reste[i * 12 + 1] / 127));
-    const c = i * 4, r = i * 12 + 2, t = m.reste;
-    C.push([m.couleurs[c] / 255, m.couleurs[c + 1] / 255, m.couleurs[c + 2] / 255, m.couleurs[c + 3] / 255]);
-    S.push([t[r] / 127, t[r + 1] / 127, t[r + 2] / 127, t[r + 3] / 127, t[r + 4] / 127, t[r + 5] / 127, t[r + 6] / 127, t[r + 7] / 127, t[r + 8] / 127]);
-  }
-  let T = [...m.indices];
-  const parent = P.map((_, i) => i);
   const chef = (i: number) => {
     while (parent[i] !== i) i = parent[i] = parent[parent[i]];
     return i;
   };
-  for (let f = 0; f < T.length; f += 3) {
-    parent[chef(T[f])] = chef(T[f + 1]);
-    parent[chef(T[f + 1])] = chef(T[f + 2]);
+  for (let f = 0; f < m.indices.length; f += 3) {
+    parent[chef(m.indices[f])] = chef(m.indices[f + 1]);
+    parent[chef(m.indices[f + 1])] = chef(m.indices[f + 2]);
   }
   type Morceau = { n: number; bas: number; haut: number; large: number; devant: number; couleur: number[] };
   const morceaux = new Map<number, Morceau>();
-  P.forEach((p, i) => {
+  for (let i = 0; i < m.n; i++) {
     const c = chef(i);
     let o = morceaux.get(c);
     if (!o) morceaux.set(c, (o = { n: 0, bas: 9, haut: -9, large: 0, devant: -9, couleur: [0, 0, 0] }));
     o.n++;
-    o.bas = min(o.bas, p[1]);
-    o.haut = max(o.haut, p[1]);
-    o.large = max(o.large, abs(p[0]));
-    o.devant = max(o.devant, p[2]);
-    for (let k = 0; k < 3; k++) o.couleur[k] += C[i][k] ** 2;
-  });
+    o.bas = min(o.bas, ys[i]);
+    o.haut = max(o.haut, ys[i]);
+    o.large = max(o.large, abs(xs[i]));
+    o.devant = max(o.devant, zs[i]);
+    for (let k = 0; k < 3; k++) o.couleur[k] += (m.couleurs[i * 4 + k] / 255) ** 2;
+  }
   for (const o of morceaux.values()) o.couleur = o.couleur.map((x) => x / o.n);
 
   yield;
@@ -139,12 +135,11 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
   const menton = v.menton ?? 1.045;
   const sousPoint = (x: number, y: number) => {
     let mieux = -1, z = -9;
-    P.forEach((p, i) => {
-      if (hypot(p[0] - x, p[1] - y) < 0.045 && p[2] > z && N[i][2] > 0.2 && !(v.devant ?? []).some((d) => proche(morceaux.get(chef(i))!.couleur, d, 0.06))) {
+    for (let i = 0; i < m.n; i++)
+      if (zs[i] > z && (xs[i] - x) ** 2 + (ys[i] - y) ** 2 < 0.045 ** 2 && normale(i)[2] > 0.2 && !(v.devant ?? []).some((d) => proche(morceaux.get(chef(i))!.couleur, d, 0.06))) {
         mieux = chef(i);
-        z = p[2];
+        z = zs[i];
       }
-    });
     return mieux;
   };
   const peau = sousPoint(v.oeil[0] * 0.98, v.oeil[1]);
@@ -160,32 +155,58 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
   };
   const etats = new Map([...morceaux.keys()].map((c) => [c, { molle: molle(c), fendue: fendue(c) }]));
 
-  /** Pour chaque point : sa pièce bouge avec le visage, sa pièce peut s'ouvrir. */
-  const estMolle = P.map((_, i) => etats.get(chef(i))!.molle), estFendue = P.map((_, i) => etats.get(chef(i))!.fendue);
+  // La suite ne regarde que les pièces qui bougent avec le visage : le reste de la figurine est recopié tel quel à la fin.
+  /** Points et normales (3 nombres), couleurs (4), lumière (9), les uns à la suite des autres ; et pour chacun, sa pièce. */
+  const P: number[] = [], N: number[] = [], C: number[] = [], S: number[] = [], piece: number[] = [];
+  /** Sa pièce bouge avec le visage, sa pièce peut s'ouvrir. */
+  const estMolle: boolean[] = [], estFendue: boolean[] = [];
+  const ici = new Int32Array(m.n).fill(-1), fixes: number[] = [];
+  for (let i = 0; i < m.n; i++) {
+    const c = chef(i), e = etats.get(c)!;
+    if (!e.molle && !e.fendue) { ici[i] = -1 - fixes.length; fixes.push(i); continue; }
+    ici[i] = piece.length;
+    piece.push(c);
+    estMolle.push(e.molle);
+    estFendue.push(e.fendue);
+    P.push(xs[i], ys[i], zs[i]);
+    normale(i);
+    N.push(U[0], U[1], U[2]);
+    for (let k = 0; k < 4; k++) C.push(m.couleurs[i * 4 + k] / 255);
+    for (let k = 2; k < 11; k++) S.push(m.reste[i * 12 + k] / 127);
+  }
+  let T: number[] = [];
+  const fixesT: number[] = [];
+  for (let f = 0; f < m.indices.length; f++) {
+    const i = ici[m.indices[f]];
+    if (i < 0) fixesT.push(-1 - i);
+    else T.push(i);
+  }
 
-  const zoneLisse = (p: V3) => abs(p[0]) < 0.46 && p[1] > menton - 0.05 && p[1] < v.sourcil[1] + 0.12 && p[2] > 0.1;
+  yield;
+  const zoneLisse = (i: number) => abs(P[i * 3]) < 0.46 && P[i * 3 + 1] > menton - 0.05 && P[i * 3 + 1] < v.sourcil[1] + 0.12 && P[i * 3 + 2] > 0.1;
   // --- 2. Autour de la bouche, la peau est redécoupée plus fin : le bord de la bouche y est net.
   let maille = 0.022;
-  let zoneFine = (p: V3) => abs(p[0]) < 0.44 && p[1] < v.sourcil[1] + 0.1 && p[1] > bcy - 0.3 && p[2] > 0.12;
+  let zoneFine = (i: number) => abs(P[i * 3]) < 0.44 && P[i * 3 + 1] < v.sourcil[1] + 0.1 && P[i * 3 + 1] > bcy - 0.3 && P[i * 3 + 2] > 0.12;
   const milieux = new Map<number, number>();
   const couper = (a: number, b: number) => {
-    if (!estFendue[a] || !zoneFine(P[a]) || !zoneFine(P[b]) || (P[a][0] - P[b][0]) ** 2 + (P[a][1] - P[b][1]) ** 2 + (P[a][2] - P[b][2]) ** 2 < maille * maille) return -1;
+    if (!estFendue[a] || !zoneFine(a) || !zoneFine(b)) return -1;
+    const a3 = a * 3, b3 = b * 3, ax = P[a3], ay = P[a3 + 1], az = P[a3 + 2], bx = P[b3], by = P[b3 + 1], bz = P[b3 + 2];
+    if ((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2 < maille * maille) return -1;
     const cle = min(a, b) * 65536 + max(a, b);
     let i = milieux.get(cle);
     if (i === undefined) {
-      i = P.length;
+      i = piece.length;
       milieux.set(cle, i);
-      const q = [0, 1, 2].map((k) => (P[a][k] + P[b][k]) / 2) as V3;
+      const qx = (ax + bx) / 2, qy = (ay + by) / 2, qz = (az + bz) / 2;
+      const nax = N[a3], nay = N[a3 + 1], naz = N[a3 + 2], nbx = N[b3], nby = N[b3 + 1], nbz = N[b3 + 2];
       // Le milieu suit la courbe de la peau, pas la corde.
-      const vers = (j: number) => N[j][0] * (P[j][0] - q[0]) + N[j][1] * (P[j][1] - q[1]) + N[j][2] * (P[j][2] - q[2]);
-      const da = vers(a), db = vers(b);
-      P.push(q.map((x, k) => x + (N[a][k] * da + N[b][k] * db) * 0.5) as V3);
-      const n = [0, 1, 2].map((k) => N[a][k] + N[b][k]);
-      const l = hypot(...n) || 1;
-      N.push(n.map((x) => x / l) as V3);
-      C.push(C[a].map((x, k) => (x + C[b][k]) / 2));
-      S.push(S[a].map((x, k) => (x + S[b][k]) / 2));
-      parent.push(chef(a));
+      const da = nax * (ax - qx) + nay * (ay - qy) + naz * (az - qz), db = nbx * (bx - qx) + nby * (by - qy) + nbz * (bz - qz);
+      P.push(qx + (nax * da + nbx * db) * 0.5, qy + (nay * da + nby * db) * 0.5, qz + (naz * da + nbz * db) * 0.5);
+      const nx = nax + nbx, ny = nay + nby, nz = naz + nbz, l = sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      N.push(nx / l, ny / l, nz / l);
+      for (let k = 0; k < 4; k++) C.push((C[a * 4 + k] + C[b * 4 + k]) / 2);
+      for (let k = 0; k < 9; k++) S.push((S[a * 9 + k] + S[b * 9 + k]) / 2);
+      piece.push(piece[a]);
       estMolle.push(estMolle[a]);
       estFendue.push(estFendue[a]);
     }
@@ -195,9 +216,9 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
     const suite: number[] = [];
     milieux.clear();
     if (tour) maille = 0.013;
-    if (tour) zoneFine = (p: V3) => abs(p[0] - bcx) < 0.27 && p[1] < bcy + 0.13 && p[1] > bcy - 0.27 && p[2] > 0.12;
+    if (tour) zoneFine = (i: number) => abs(P[i * 3] - bcx) < 0.27 && P[i * 3 + 1] < bcy + 0.13 && P[i * 3 + 1] > bcy - 0.27 && P[i * 3 + 2] > 0.12;
     for (let f = 0; f < T.length; f += 3) {
-      const [a, b, c] = [T[f], T[f + 1], T[f + 2]];
+      const a = T[f], b = T[f + 1], c = T[f + 2];
       const ab = couper(a, b), bc = couper(b, c), ca = couper(c, a);
       const nb = +(ab >= 0) + +(bc >= 0) + +(ca >= 0);
       if (!nb) suite.push(a, b, c);
@@ -212,29 +233,42 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
     T = suite;
     yield;
   }
+  const nb = piece.length;
 
   // Le grain du calcul de la lumière se lisse d'un point à ses voisins : la peau est unie.
-  const lisse = P.map((p, i) => estMolle[i] && zoneLisse(p));
-  const voisins: (number[] | null)[] = lisse.map((l) => (l ? [] : null));
-  for (let f = 0; f < T.length; f += 3) for (let k = 0; k < 3; k++) voisins[T[f + k]]?.push(T[f + ((k + 1) % 3)]);
-  /** La moyenne d'un point et de ses voisins, plusieurs fois de suite. */
-  const lisser = (V: number[][], tours: number, meler: (soi: number[], moyenne: Float64Array) => number[]) => {
-    const moyenne = new Float64Array(V[0].length);
+  // Les voisins de chaque point à lisser, rangés à la suite : ceux du point `i` vont de `debut[i]` à `debut[i + 1]`.
+  const debut = new Int32Array(nb + 1), lisses: number[] = [];
+  const lisse = new Uint8Array(nb);
+  for (let i = 0; i < nb; i++) if (estMolle[i] && zoneLisse(i)) lisse[i] = 1;
+  for (let f = 0; f < T.length; f++) if (lisse[T[f]]) debut[T[f] + 1]++;
+  for (let i = 0; i < nb; i++) {
+    if (debut[i + 1]) lisses.push(i);
+    debut[i + 1] += debut[i];
+  }
+  const voisins = new Int32Array(debut[nb]), rang = debut.slice();
+  for (let f = 0; f < T.length; f += 3) for (let k = 0; k < 3; k++) if (lisse[T[f + k]]) voisins[rang[T[f + k]]++] = T[f + ((k + 1) % 3)];
+  /** La moyenne d'un point (`n` nombres) et de ses voisins, plusieurs fois de suite. */
+  const lisser = (V: number[], n: number, tours: number, meler: (o: number, moyenne: Float64Array) => void) => {
+    const moyenne = new Float64Array(n);
     for (let tour = 0; tour < tours; tour++) {
-      const avantLissage = V.slice();
-      for (let i = 0; i < V.length; i++) {
-        const l = voisins[i];
-        if (!l?.length) continue;
-        moyenne.fill(0);
-        for (const j of l) { const w = avantLissage[j]; for (let k = 0; k < moyenne.length; k++) moyenne[k] += w[k]; }
-        for (let k = 0; k < moyenne.length; k++) moyenne[k] /= l.length;
-        V[i] = meler(V[i], moyenne);
+      const avantLissage = Float64Array.from(V);
+      for (const i of lisses) {
+        const de = debut[i], a = debut[i + 1];
+        for (let k = 0; k < n; k++) {
+          let q = 0;
+          for (let j = de; j < a; j++) q += avantLissage[voisins[j] * n + k];
+          moyenne[k] = q / (a - de);
+        }
+        meler(i * n, moyenne);
       }
     }
   };
-  lisser(S, 4, (s, q) => { const r = s.slice(); for (let k = 0; k < 9; k++) r[k] = s[k] * 0.4 + q[k] * 0.6; return r; });
+  lisser(S, 9, 4, (o, q) => { for (let k = 0; k < 9; k++) S[o + k] = S[o + k] * 0.4 + q[k] * 0.6; });
   // Les cassures de la sculpture (l'arête du nez) s'adoucissent un peu : leurs reflets étaient hachés.
-  lisser(N, 3, (n, q) => { const x = n[0] + q[0], y = n[1] + q[1], z = n[2] + q[2], t = hypot(x, y, z) || 1; return [x / t, y / t, z / t]; });
+  lisser(N, 3, 3, (o, q) => {
+    const x = N[o] + q[0], y = N[o + 1] + q[1], z = N[o + 2] + q[2], t = sqrt(x * x + y * y + z * z) || 1;
+    N[o] = x / t; N[o + 1] = y / t; N[o + 2] = z / t;
+  });
 
   yield;
   // --- 3. Le relevé de la peau, vu de face : hauteur, ombre et couleur en chaque point.
@@ -243,31 +277,37 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
   const gx = (x: number) => ((x + CARTE.x) / (2 * CARTE.x)) * (G - 1);
   const gy = (y: number) => ((y - CARTE.bas) / (CARTE.haut - CARTE.bas)) * (G - 1);
   for (let f = 0; f < T.length; f += 3) {
-    const i0 = T[f], i1 = T[f + 1], i2 = T[f + 2], p0 = P[i0], p1 = P[i1], p2 = P[i2];
-    if (!estFendue[i0] || p0[2] < 0 || p1[2] < 0 || p2[2] < 0) continue;
-    const ax = gx(p0[0]), ay = gy(p0[1]), bx = gx(p1[0]), by = gy(p1[1]), cx = gx(p2[0]), cy = gy(p2[1]);
+    const i0 = T[f], i1 = T[f + 1], i2 = T[f + 2], z0 = P[i0 * 3 + 2], z1 = P[i1 * 3 + 2], z2 = P[i2 * 3 + 2];
+    if (!estFendue[i0] || z0 < 0 || z1 < 0 || z2 < 0) continue;
+    const ax = gx(P[i0 * 3]), ay = gy(P[i0 * 3 + 1]), bx = gx(P[i1 * 3]), by = gy(P[i1 * 3 + 1]), cx = gx(P[i2 * 3]), cy = gy(P[i2 * 3 + 1]);
     const d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
     if (d <= 1e-9) continue;
-    const nue = chef(i0) === peau ? 1 : 0, c0 = C[i0], c1 = C[i1], c2 = C[i2];
+    const nue = piece[i0] === peau ? 1 : 0;
     const y1 = min(G - 1, max(ay, by, cy)), x0 = max(0, Math.ceil(min(ax, bx, cx))), x1 = min(G - 1, max(ax, bx, cx));
     for (let y = max(0, Math.ceil(min(ay, by, cy))); y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const u = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / d;
         const w = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / d;
         if (u < -1e-4 || w < -1e-4 || u + w > 1.0001) continue;
-        const r = 1 - u - w, z = p0[2] * r + p1[2] * u + p2[2] * w, i = y * G + x;
+        const r = 1 - u - w, z = z0 * r + z1 * u + z2 * w, i = y * G + x;
         if (z <= Z[i]) continue;
         Z[i] = z;
         NU[i] = nue;
-        O[i] = borne(((S[i0][0] * r + S[i1][0] * u + S[i2][0] * w) * m.portee * 127) / 63 / 0.282095, 0, 1);
-        for (let k = 0; k < 3; k++) K[i * 3 + k] = c0[k] ** 2 * r + c1[k] ** 2 * u + c2[k] ** 2 * w;
+        O[i] = borne(((S[i0 * 9] * r + S[i1 * 9] * u + S[i2 * 9] * w) * m.portee * 127) / 63 / 0.282095, 0, 1);
+        for (let k = 0; k < 3; k++) K[i * 3 + k] = C[i0 * 4 + k] ** 2 * r + C[i1 * 4 + k] ** 2 * u + C[i2 * 4 + k] ** 2 * w;
       }
   }
   yield;
   // Là où il n'y a pas de peau (bord de la tête), le relevé se prolonge.
-  for (let tour = 0; tour < G; tour++) {
-    const vides: [number, number][] = [];
-    for (let i = 0; i < G * G; i++) if (Z[i] < -8) for (const j of [i - 1, i + 1, i - G, i + G]) if (j >= 0 && j < G * G && abs((j % G) - (i % G)) < 2 && Z[j] > -8) { vides.push([i, j]); break; }
+  let bord: number[] = [];
+  for (let i = 0; i < G * G; i++) if (Z[i] < -8) bord.push(i);
+  while (bord.length) {
+    const vides: [number, number][] = [], apres: number[] = [];
+    for (const i of bord) {
+      const x = i % G, j = x > 0 && Z[i - 1] > -8 ? i - 1 : x < G - 1 && Z[i + 1] > -8 ? i + 1 : i >= G && Z[i - G] > -8 ? i - G : i < G * G - G && Z[i + G] > -8 ? i + G : -1;
+      if (j < 0) apres.push(i);
+      else vides.push([i, j]);
+    }
     if (!vides.length) break;
     for (const [i, j] of vides) {
       Z[i] = Z[j] - 0.012;
@@ -275,6 +315,7 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
       NU[i] = NU[j];
       for (let k = 0; k < 3; k++) K[i * 3 + k] = K[j * 3 + k];
     }
+    bord = apres;
   }
   // Une barbe est faite de mèches : la bouche s'y pose sur une surface lissée.
   const barbe = [...etats].some(([c, e]) => e.fendue && c !== peau);
@@ -310,12 +351,10 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
 
   yield;
   // --- 4. On range tout : d'abord ce qui bouge, puis les pièces du visage, puis le reste de la figurine.
-  const bouge = P.map((p, i) => {
-    return estMolle[i] && abs(p[0]) < ZONE.x && p[1] > ZONE.bas && p[1] < ZONE.haut && p[2] > ZONE.z;
-  });
-  const ordre: number[] = [];
-  const place = new Int32Array(P.length);
-  bouge.forEach((b, i) => { if (b) { place[i] = ordre.length; ordre.push(i); } });
+  const ordre: number[] = [], immobiles: number[] = [];
+  for (let i = 0; i < nb; i++) (estMolle[i] && abs(P[i * 3]) < ZONE.x && P[i * 3 + 1] > ZONE.bas && P[i * 3 + 1] < ZONE.haut && P[i * 3 + 2] > ZONE.z ? ordre : immobiles).push(i);
+  const place = new Int32Array(nb);
+  ordre.forEach((i, j) => (place[i] = j));
   const nPeau = ordre.length;
   const debuts = {} as Record<Piece, number>;
   let total = nPeau;
@@ -324,16 +363,22 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
     total += a * b;
   }
   const mobiles = total;
-  bouge.forEach((b, i) => { if (!b) place[i] = total++; });
+  for (const i of immobiles) place[i] = total++;
+  const suite = total;
+  total += fixes.length;
   const points = new Int16Array(total * 4), reste = new Int8Array(total * 12).fill(127), couleurs = new Uint8Array(total * 4);
-  const triangles = T.map((i) => place[i]);
+  const nPieces = Object.values(PIECES).reduce((n, [a, b]) => n + (a - 1) * (b - 1) * 6, 0);
+  const triangles = new Uint16Array(T.length + nPieces + fixesT.length);
+  let nT = 0;
+  for (let f = 0; f < T.length; f++) triangles[nT++] = place[T[f]];
   for (const [nom, [a, b]] of Object.entries(PIECES) as [Piece, readonly [number, number]][])
     for (let j = 0; j < b - 1; j++)
       for (let i = 0; i < a - 1; i++) {
         const q = debuts[nom] + j * a + i;
-        if (ENVERS.has(nom)) triangles.push(q, q + a, q + 1, q + 1, q + a, q + a + 1);
-        else triangles.push(q, q + 1, q + a, q + 1, q + a + 1, q + a);
+        triangles.set(ENVERS.has(nom) ? [q, q + a, q + 1, q + 1, q + a, q + a + 1] : [q, q + 1, q + a, q + 1, q + a + 1, q + a], nT);
+        nT += 6;
       }
+  for (let f = 0; f < fixesT.length; f++) triangles[nT++] = suite + fixesT[f];
   const portee = (m.portee * 127) / 63; // comme `charger` dans tetes3d.ts
   const deTete = pe / cadrage.k / (pas / FINESSE);
   const dx = px / pe, dy = (py - cadrage.centre) / pe, dz = pz / pe;
@@ -349,12 +394,19 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
     points[i * 4 + 1] = Math.round((y + dy) * deTete);
     points[i * 4 + 2] = Math.round((z + dz) * deTete);
   };
-  P.forEach((p, i) => {
+  for (let i = 0; i < nb; i++) {
     const j = place[i];
-    poser(j, ...p);
-    octets(j, N[i]);
-    for (let k = 0; k < 9; k++) reste[j * 12 + 2 + k] = Math.round(borne(S[i][k], -1, 1) * 127);
-    for (let k = 0; k < 4; k++) couleurs[j * 4 + k] = Math.round(C[i][k] * 255);
+    poser(j, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    U[0] = N[i * 3]; U[1] = N[i * 3 + 1]; U[2] = N[i * 3 + 2];
+    octets(j, U);
+    for (let k = 0; k < 9; k++) reste[j * 12 + 2 + k] = Math.round(borne(S[i * 9 + k], -1, 1) * 127);
+    for (let k = 0; k < 4; k++) couleurs[j * 4 + k] = Math.round(C[i * 4 + k] * 255);
+  }
+  fixes.forEach((i, n) => {
+    const j = suite + n;
+    for (let k = 0; k < 3; k++) points[j * 4 + k] = m.points[i * 4 + k] * FINESSE;
+    for (let k = 0; k < 11; k++) reste[j * 12 + k] = m.reste[i * 12 + k];
+    for (let k = 0; k < 4; k++) couleurs[j * 4 + k] = m.couleurs[i * 4 + k];
   });
 
   yield;
@@ -837,8 +889,12 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
   }
 
   // --- 6. La peau.
-  const base = ordre.map((i) => ({ ...etats.get(chef(i))!, peau: chef(i) === peau }));
-  const plat = (A: number[][], n: number) => Float32Array.from(ordre.flatMap((i) => A[i].slice(0, n)));
+  const base = ordre.map((i) => ({ fendue: estFendue[i], peau: piece[i] === peau }));
+  const plat = (A: number[], n: number) => {
+    const q = new Float32Array(nPeau * n), large = A.length / nb;
+    for (let i = 0; i < nPeau; i++) for (let k = 0; k < n; k++) q[i * n + k] = A[ordre[i] * large + k];
+    return q;
+  };
   const Pp = plat(P, 3), Np = plat(N, 3), Sp = plat(S, 9), Cp = plat(C, 3).map((x) => x * x);
   /** Distance au bord de la bouche, négative dedans. */
   const auBord = (x: number, y: number) => {
@@ -947,5 +1003,5 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
     return pliee ? 0 : debuts.oeil0;
   }
 
-  return { n: total, echelle: (m.echelle / FINESSE), portee: m.portee, indices: new Uint16Array(triangles), points, reste, couleurs, mobiles, modeler };
+  return { n: total, echelle: (m.echelle / FINESSE), portee: m.portee, indices: triangles, points, reste, couleurs, mobiles, modeler };
 }

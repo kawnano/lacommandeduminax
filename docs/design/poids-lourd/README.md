@@ -28,5 +28,5 @@ Le poids gagné en sortant quelqu'un, le lancer depuis le public, les trois obje
 - `src/server/salons/poids-lourd/` : le salon. `src/components/poids-lourd/` : scène 3D, sons, moteur, écrans. `src/styles/poids-lourd.css`.
 - La figurine animée en perspective est commune : `src/components/jeux/figurines-perspective.ts` (`docs/design/modeles/LISEZMOI.md`).
 - Pas de classement : le vainqueur porte la ceinture, le salon compte celles de chacun. Le jeu compte dans les parties en cours, les amis en ligne et les statistiques.
-- Musique `poids-lourd` (rock de gala, `maquette/son.js`) : pas sur le site tant que le PO ne l'a pas choisie ; effets seulement.
-- Encore à vérifier sur un vrai téléphone : la fluidité à neuf (la scène se dessine moins fin si l'appareil est lent ; sans carte graphique, menus et pause sur une image fixe, combat allégé ; `?ring3d` garde les menus animés).
+- Musique `poids-lourd` (rock de gala, `maquette/son.js`) : sur le site depuis le 22/12, à la demande du PO, un peu plus basse que dans la maquette (`niveau` dans `src/components/son/musique.ts`).
+- Encore à vérifier sur un vrai téléphone : la fluidité à neuf (la scène se dessine moins fin seulement si ça la rend plus fluide, jamais pixelisée : `src/components/jeux/finesse.ts` ; sans carte graphique, menus et pause sur une image fixe, combat allégé ; `?ring3d` garde les menus animés).

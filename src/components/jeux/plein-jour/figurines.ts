@@ -3,9 +3,9 @@
  * ceux de ../figurines3d.ts, avec en plus une caméra libre, une bascule du corps, un support qui bouge (`parent` : un wagon, une poutre)
  * et l'ombre portée du soleil. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
-import type { Humeur, Preparateur, VisageJeu } from "@/components/figurines/visage-jeu";
+import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
-import { deballer, lumiere, tourner } from "../figurines3d";
+import { lumiere, tourner } from "../figurines3d";
 import { IDENTITE, type Matrice } from "./matrices";
 import { compiler } from "./programme";
 
@@ -98,12 +98,7 @@ export function creerFigurines(gl: WebGL2RenderingContext) {
   const R = new Float32Array(27);
 
   async function charger(adresse: string, signal?: AbortSignal, preparer?: Preparateur): Promise<ModeleFigurine> {
-    const r = await fetch(adresse, { signal });
-    if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const lu = await deballer(await r.arrayBuffer());
-    const visage = (await preparer?.(lu)) ?? undefined;
-    signal?.throwIfAborted();
-    const m = visage?.maillage ?? lu;
+    const { m, visage } = await ouvrirModele(gl, adresse, preparer, signal);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
     let haut = -1e9;
