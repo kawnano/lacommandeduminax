@@ -38,8 +38,6 @@ export type Visage = {
   teint?: number;
   /** La hauteur d'une moustache qui reste devant : la bouche joue dessous. */
   moustache?: number;
-  /** De combien la bouche passe devant le modèle : moins quand une moustache ou une bandoulière doit rester devant. */
-  avant?: number;
   /** Des paupières lourdes au repos : part couverte, pente. */
   paupiere?: readonly [number, number];
   poils: Couleur;
@@ -154,7 +152,6 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
   },
   durag: {
     moustache: 1.222,
-    avant: 0.007,
     menton: 1.09,
     oeil: [0.18, 1.415, 0.41, 0.95],
     sourcil: [0.1, 1.55, 0.27, 1.555, 0.024, 0.015],
@@ -220,7 +217,6 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     moustache: 1.155,
   },
   troll: {
-    avant: 0.006,
     teint: 0.35,
     devant: [[0.36, 0.24, 0.119], [0.55, 0.45, 0.25]],
     menton: 0.93,
