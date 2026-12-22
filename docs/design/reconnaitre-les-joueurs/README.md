@@ -44,13 +44,13 @@ Texte des étiquettes : `#16191b`, contraste d'au moins 5,9 sur les douze.
 - **Le nain et les 5 questions** : pseudo en étiquette à côté du score, petite tête et trois lettres sur les réponses.
 - **La lucarne** : cercle au sol et pseudo au-dessus des deux joueurs, qui n'ont aucun nom pendant le match aujourd'hui.
 - **Le poids lourd** : en salon, cercle et pseudo à la couleur du joueur sur le ring, petite tête et trois lettres en haut, dans le fil des sorties et dans l'ordre d'arrivée ; l'ordinateur n'a ni couleur ni nom. Deux joueurs peuvent prendre la même figurine (accord du PO) : un lutteur se reconnaît à son numéro `k`, plus à sa figurine. Contre l'ordinateur, rien ne change.
-- **Le bal masqué** (maquette, PR 127) : le masque prend la couleur du joueur, les votes sont de petites têtes avec leurs trois lettres.
+- **Le bal masqué** : en salon, le masque et le cercle au sol prennent la couleur du joueur, son nom est au-dessus de sa tête, les votes sont de petites têtes avec leurs trois lettres. L'ordinateur a un masque gris.
 
 ## Vérifié
 Neuf joueurs avec des doublons dans chaque jeu à plusieurs (deux dans les duels, huit dans Dernier étage), à 390 px et à 1280 px ; douze joueurs dans La balance en sombre et dans La file en clair ; les étiquettes restent lisibles et rien ne déborde. Pas essayé sur un vrai téléphone.
 
 ## Brancher un jeu
-Fait : le salon commun, Dernier étage, La lucarne (duel), Le poids lourd (salon), Le nain. La balance, La file et Le bal masqué sont branchés par leurs propres chantiers.
+Fait : le salon commun, Dernier étage, La lucarne (duel), Le poids lourd (salon), Le nain, Le bal masqué (salon). La balance et La file sont branchées par leurs propres chantiers.
 
 1. **Serveur** (`src/server/salons/<jeu>/moteur.ts`) : `couleur: number` dans `Joueur`, donnée à l'arrivée par `couleurLibre(couleurs prises, figurine)` de `src/lib/joueurs.ts`, et envoyée dans la vue. Elle ne bouge plus, même si quelqu'un part.
 2. **Salon** : rien à faire, `Places` montre la couleur et l'étiquette dès que les joueurs ont une `couleur`.

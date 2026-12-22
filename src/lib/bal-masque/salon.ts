@@ -22,13 +22,15 @@ export type PhaseBal = "attente" | "carton" | "indices" | "suite" | "vote" | "vo
 /** Ce que durent les moments joués tout seuls (ms) ; l'écran cale ses animations dessus. */
 export const DUREES = { mot: 1700, tour: 1500, raison: 2400, voix: 250, apresVotes: 1300, masque: 6900, sauve: 2600 } as const;
 
-export type JoueurBalVue = { id: string; nom: string; figurine: string; perso: IdBal; enLigne: boolean; hote: boolean; victoires: number };
+export type JoueurBalVue = { id: string; nom: string; figurine: string; perso: IdBal; /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */ couleur: number; enLigne: boolean; hote: boolean; victoires: number };
 
 export type InviteVue = {
   id: IdBal;
   /** Celui qui joue cette figurine ; null : l'ordinateur. */
   joueur: string | null;
   nom: string | null;
+  /** La couleur du joueur ; null : l'ordinateur, ou une partie seul. */
+  couleur: number | null;
   indices: string[];
   /** Pendant le carton : prêt ; pendant le vote : a voté. */
   pret: boolean;

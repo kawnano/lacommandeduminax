@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FeuilleAide } from "@/components/jeux/aide";
+import { teinte, Tete as TeteMarquee } from "@/components/jeux/marque";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
 import { ENCORE, MAX_TOURS, TOURS, type IdBal, type Voix } from "@/lib/bal-masque/regles";
@@ -63,6 +64,13 @@ export function Partie({ recu, agir, scene, quitter }: { recu: Recu; agir: Agir;
       <MenuPartie seul={vue.seul} quitter={quitter} />
     </>
   );
+}
+
+/** Une petite tête : celle d'un joueur sur sa couleur, avec ses trois lettres ; celle de l'ordinateur sans rien. */
+function Figure({ p, id }: { p: PartieBalVue; id: IdBal }) {
+  const joueurs = p.gens.flatMap((g) => (g.couleur === null ? [] : [{ id: g.id, nom: g.nom ?? "", figurine: g.id, couleur: g.couleur }]));
+  if (joueurs.some((j) => j.id === id)) return <TeteMarquee joueurs={joueurs} id={id} moi={p.moi ?? undefined} />;
+  return <Tete id={id} nom={id === p.moi ? "Toi" : nomDe(p, id)} toi={id === p.moi} />;
 }
 
 /** Mon mot reste sous les yeux ; un appui le cache aux voisins. */
@@ -140,17 +148,19 @@ function Carnet({ p, phase, choisi, comptes, tombe, designer }: { p: PartieBalVu
         const voix = comptes.filter((v) => v.pour === g.id);
         const contenu = (
           <>
-            <Tete id={g.id} nom="" />
+            <Tete id={g.id} nom="" couleur={g.couleur} />
             <span className="bm-dits">
-              <b>{toi ? "Toi" : nomCourt(p, g.id)}</b>
+              <b className={g.couleur === null ? undefined : "mq-nom"} style={g.couleur === null ? undefined : teinte(g.couleur)}>
+                {toi ? "Toi" : nomCourt(p, g.id)}
+              </b>
               <span>
                 {role && <em data-role={role}>{role === "intrus" ? "Intrus" : "Invité"}</em>} {g.indices.join(", ") || (role ? "" : "\u00a0")}
               </span>
             </span>
             {voix.length > 0 && (
-              <span className="bm-voix" aria-label={`${voix.length} voix`}>
+              <span className="bm-voix" data-foule={voix.length > 3 || undefined} aria-label={`${voix.length} voix`}>
                 {voix.map((v) => (
-                  <Tete key={v.de} id={v.de} nom="" />
+                  <Figure key={v.de} p={p} id={v.de} />
                 ))}
               </span>
             )}
@@ -190,7 +200,7 @@ function Action({ vue, p, moi, choisi, comptes, agir }: { vue: VueBal; p: Partie
         <p>Encore un tour</p>
         <span className="bm-voix">
           {encore.map((v) => (
-            <Tete key={v.de} id={v.de} nom={nomDe(p, v.de)} />
+            <Figure key={v.de} p={p} id={v.de} />
           ))}
         </span>
       </div>
@@ -437,7 +447,7 @@ export function Fin({ p, children }: { p: PartieBalVue; children: ReactNode }) {
       <b style={{ "--lettres": Math.max(8, ...mot.split(" ").map((x) => x.length)) } as CSSProperties}>{mot}</b>
       <p>
         {gens.map((g) => (
-          <Tete key={g.id} id={g.id} nom={g.id === p.moi ? "Toi" : nomDe(p, g.id)} toi={g.id === p.moi} />
+          <Figure key={g.id} p={p} id={g.id} />
         ))}
       </p>
     </div>

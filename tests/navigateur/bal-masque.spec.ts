@@ -167,6 +167,11 @@ test("à distance : l'un crée le salon, l'autre rejoint par le lien, chacun a s
   for (const p of [page, autre]) await expect(p.locator(".bm-carnet li")).toHaveCount(4);
   await expect(page.locator(".bm-carnet [data-toi]")).toHaveAttribute("data-id", "ours");
   await expect(autre.locator(".bm-carnet [data-id=ours]")).toContainText("Hôte");
+  // Chaque joueur a son nom au-dessus de la tête, à sa couleur ; l'ordinateur n'en a pas.
+  await expect(autre.locator(".bm-noms [data-nom]")).toHaveCount(2);
+  await expect(autre.locator(".bm-noms [data-nom=ours]")).toHaveText("Hôte");
+  await expect(autre.locator(".bm-noms [data-nom=chat]")).toHaveText("Toi");
+  await expect(autre.locator(".bm-carnet .mq-nom")).toHaveCount(2);
   await expect(autre.getByRole("timer")).toBeVisible({ timeout: 30_000 });
   await sansDefiler(page, "partie à distance");
 
