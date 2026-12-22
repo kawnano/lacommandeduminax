@@ -2,10 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { portraitFigurine } from "@/lib/figurines";
-import type { MembreEnLigne, Presence } from "@/lib/nain";
+import type { MembreEnLigne } from "@/lib/presence";
 import type { Resultat } from "@/lib/types";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
 import { GestesQuiz } from "@/components/jeux/aide";
@@ -14,37 +14,27 @@ import { FICHES } from "@/components/jeux/fiches";
 import { TitreNain } from "./commun";
 import { DemoNain } from "./DemoNain";
 import { Jouet } from "@/components/site/Jouet";
+import { usePresence } from "@/components/site/presence";
 
 /**
  * L'accueil du nain (docs/design/accueil-jeux/) : un duel se joue tout seul en fond ; défier quelqu'un qui est en ligne
  * maintenant (action principale), ou ouvrir un salon et envoyer le lien. Sans compte : on ouvre un salon, c'est tout.
  */
 export function EntreeNain({ connecte }: { connecte: boolean }) {
+  return connecte ? <EntreeMembre /> : <Entree enLigne={PERSONNE} />;
+}
+
+const PERSONNE: MembreEnLigne[] = [];
+/** Connecté : on voit arriver plus vite ceux qu'on peut défier. */
+function EntreeMembre() {
+  return <Entree enLigne={usePresence(10_000)?.enLigne ?? PERSONNE} />;
+}
+
+function Entree({ enLigne }: { enLigne: MembreEnLigne[] }) {
   const router = useRouter();
-  const [enLigne, setEnLigne] = useState<MembreEnLigne[]>([]);
   const [choisi, setChoisi] = useState<MembreEnLigne | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!connecte) return;
-    let vivant = true;
-    const lire = async () => {
-      if (document.hidden) return;
-      try {
-        const p = (await (await fetch("/api/presence", { cache: "no-store" })).json()) as Presence;
-        if (vivant) setEnLigne(p.enLigne);
-      } catch {
-        /* réseau coupé : on garde la liste */
-      }
-    };
-    void lire();
-    const i = setInterval(lire, 10_000);
-    return () => {
-      vivant = false;
-      clearInterval(i);
-    };
-  }, [connecte]);
 
   const cible = choisi && enLigne.some((m) => m.id === choisi.id) ? choisi : null;
 

@@ -6,6 +6,7 @@ import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
 import { noterDuelGagne } from "../../lucarne/service";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 
 /**
@@ -174,6 +175,7 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("lucarne", existe);
+declarerParties("lucarne", MAX_JOUEURS_LUCARNE, () => etat().salons, (s) => ({ enCours: s.phase === "match", accepte: s.phase !== "match" }));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);
