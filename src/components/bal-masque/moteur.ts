@@ -126,7 +126,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const large = (l >= 820 && l / h >= 1.1) || (h <= 480 && l >= 560);
     const page = o.racine.querySelector("[data-bas]")?.getBoundingClientRect();
     if (large) {
-      if (mode === "partie") return { large, gauche: page ? Math.min(0.5, page.right / l) : 0.34, haut: 0.06, bas: 0.03 };
+      if (mode === "partie") return { large, gauche: page ? Math.min(0.5, page.right / l) : 0.34, haut: h <= 480 ? 0.24 : 0.06, bas: 0.03 };
       return { large, gauche: mode === "accueil" ? 0.32 : 0.34, haut: 0.02, bas: 0.02 };
     }
     const bas = page ? Math.max(0, 1 - page.top / h) : 0.4;
@@ -140,7 +140,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const g = vue.id ? sc.place(vue.id) : null;
     if (g && vue.nom === "un") return cadre(z.large ? 4.6 : 3, 3.1, { x: g.x * 0.85, y: 0.95, z: g.z, lacet: g.x * -0.05 + Math.sin(T * 0.3) * 0.03, pente: 0.14 });
     if (g && vue.nom === "revele") return cadre(z.large ? 4.8 : 3.1, z.large ? 3.7 : 3.8, { x: g.x * 0.9, y: z.large ? 1.2 : 1.3, z: g.z, lacet: Math.sin(T * 0.3) * 0.04, pente: 0.17 });
-    if (vue.nom === "choix") return cadre(2.6, 2.9, { x: 0, y: 1, z: 0, lacet: 0, pente: 0.1 });
+    if (vue.nom === "choix") return cadre(z.large ? 2.6 : 1.9, z.large ? 2.9 : 2.7, { x: 0, y: 1, z: 0, lacet: 0, pente: 0.1 });
     if (vue.nom === "accueil") return cadre(z.large ? 8.6 : 5.3, z.large ? 5.6 : 5.4, { x: 0, y: z.large ? 1.5 : 1.35, z: -0.3, lacet: Math.sin(T * 0.13) * 0.2, pente: 0.2 });
     return cadre(z.large ? 8.7 : 5.5, z.large ? 4.2 : 3.6, { x: 0, y: 0.8, z: -0.35, lacet: Math.sin(T * 0.2) * 0.04, pente: z.large ? 0.27 : 0.42 });
   }
@@ -168,7 +168,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const W = o.racine.clientWidth;
     const gauche = z.large ? W * z.gauche + 8 : 10;
     const x = Math.max(gauche, Math.min(W - l - 10, t.x - l / 2));
-    const y = Math.max(z.large ? 64 : 74, t.y - h - 14);
+    const y = Math.max(o.racine.clientHeight <= 480 ? 10 : z.large ? 64 : 74, t.y - h - 14);
     o.bulle.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     o.bulle.style.setProperty("--dx", `${Math.max(24 - l / 2, Math.min(l / 2 - 24, t.x - x - l / 2)).toFixed(1)}px`);
   }
@@ -325,7 +325,8 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     voir("fin");
     const moi = p.moi;
     if (!d_un_coup && moi) jouerSon(gagnants.includes(moi) ? "gagne" : "perdu");
-    if (d_un_coup) sc.masquer(fin.intrus, false);
+    // Sur une image fixe, la chute ne se verrait pas : le masque est déjà par terre.
+    if (d_un_coup || (!enMouvement() && lent())) sc.masquer(fin.intrus, false);
     if (!calme.matches) sc.confettis(110);
     await attendre(0.8);
     sc.tomber(fin.intrus);
@@ -348,9 +349,13 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   /** `?bal3d` garde les menus animés, même sans carte graphique (captures). */
   const anime = new URLSearchParams(location.search).has("bal3d");
   let fixee = "";
+  const enMouvement = () => mode === "partie" || anime;
+  const lent = () => sc.logiciel || (moyenne > 60 && !allegement());
   /** Sans carte graphique, les menus sont une seule image, refaite quand quelque chose change : les boutons répondent tout de suite. */
   function fixe() {
-    const suite = [mode, etapes, o.racine.clientWidth, o.racine.clientHeight, sc.S.finesse, sc.chargees()].join();
+    // La hauteur des réglages compte aussi : c'est elle qui dit où cadrer la figurine.
+    const reglages = Math.round(o.racine.querySelector("[data-bas]")?.getBoundingClientRect().top ?? 0);
+    const suite = [mode, etapes, o.racine.clientWidth, o.racine.clientHeight, reglages, sc.S.finesse, sc.chargees()].join();
     if (suite === fixee) return;
     fixee = suite;
     sc.arranger();
@@ -358,7 +363,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   }
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
-    const vif = mode === "partie" || anime;
+    const vif = enMouvement();
     if (sc.logiciel) {
       sc.S.reflet = !vif;
       sc.S.finesse = vif ? 0.5 : 1;
@@ -367,7 +372,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const ecoule = Math.min(1, (ms - (avant || ms)) / 1000);
     avant = ms;
     if (!pret || sc.perdue()) return;
-    if (!vif && (sc.logiciel || (moyenne > 60 && !allegement()))) return fixe();
+    if (!vif && lent()) return fixe();
     fixee = "";
     pas(ecoule);
     if (!sc.logiciel) mesurer(ecoule * 1000);

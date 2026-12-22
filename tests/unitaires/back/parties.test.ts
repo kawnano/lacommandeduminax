@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_JOUEURS } from "@/lib/balance";
 import * as balance from "@/server/salons/moteur";
+import * as bal from "@/server/salons/bal-masque/moteur";
 import * as etage from "@/server/salons/etage/moteur";
 import * as file from "@/server/salons/file/moteur";
 import * as lucarne from "@/server/salons/lucarne/moteur";
@@ -12,7 +13,7 @@ import { montrerSurAccueil, partiesPour, visibleSurAccueil } from "@/server/salo
 const qui = (nom: string, compteId: string | null = null) => ({ nom, figurine: "nain", compteId, admin: false });
 const moi = { compteId: "compte-moi", jeton: "jeton-moi" };
 const ouvrir = (m: (typeof JEUX)[keyof typeof JEUX]) => (m === balance ? balance.creerSalon(0) : (m as typeof file).creerSalon());
-const JEUX = { balance, etage, file, lucarne, nain, poids };
+const JEUX = { balance, etage, file, lucarne, nain, poids, bal };
 
 describe("les parties en cours", () => {
   beforeEach(() => {
