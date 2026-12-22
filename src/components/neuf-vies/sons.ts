@@ -35,7 +35,7 @@ const GAMME = [74, 76, 77, 79, 81, 82, 85, 86, 89, 93];
 const ELAN = [69, 74, 78, 81, 86];
 export type SonNeufVies = Evenement["type"] | "depasse" | "palier";
 
-/** `n` : la sardine attrapée (1 à 10), le cran d'élan (1 à 5), ou la force d'une réception (0 à 1). */
+/** `n` : la sardine attrapée (1 à 20), le cran d'élan (1 à 5), ou la force d'une réception (0 à 1). */
 const EFFETS: Record<SonNeufVies, (v: Voies, t: number, n: number) => void> = {
   saut: (v, t) => note(v, 250, t, 0.11, 0.08, { vers: 430 }),
   mur: (v, t) => {

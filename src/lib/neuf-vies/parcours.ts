@@ -50,7 +50,8 @@ export const R = {
   brumeMax: 3.4,
   brumeEcart: 12,
   recul: 9,
-  sardines: 10,
+  // Les sardines à attraper sans tomber pour regagner une vie
+  sardines: 20,
   vies: 3,
 };
 export const QUARTIERS = [

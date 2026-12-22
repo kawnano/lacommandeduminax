@@ -16,7 +16,7 @@ export type Ecran = "accueil" | "jeu" | "pause" | "fin";
 /** Le record de quelqu'un : une guirlande dans la ville, et son nom au bord de l'écran. */
 export type Record9 = { cle: string; hauteur: number };
 /** Ce que la première partie explique, au moment où ça sert. */
-export type Conseil = "saut" | "elan" | "mur" | "fragile" | "savate" | "perdue";
+export type Conseil = "saut" | "elan" | "mur" | "fragile" | "savate" | "vies";
 /** Ce que la démo de l'accueil est en train de montrer. */
 export type Legende = "saut" | "mur" | "store" | "fumee" | "sardine" | "allume";
 
@@ -39,7 +39,7 @@ const PHRASES = [
 ];
 const LEGENDES: readonly string[] = ["saut", "mur", "store", "fumee", "sardine", "allume"] satisfies Legende[];
 /** Combien de temps un conseil reste, en secondes de jeu. */
-const DUREE_CONSEIL = { saut: 6, elan: 5, mur: 4, fragile: 3, savate: 3.2, perdue: 4 } satisfies Record<Conseil, number>;
+const DUREE_CONSEIL = { saut: 6, elan: 5, mur: 4, fragile: 3, savate: 3.2, vies: 4 } satisfies Record<Conseil, number>;
 
 /** Tous les combien de mètres on fête la montée. */
 const PALIER = 25;
@@ -210,7 +210,7 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     }
     if (ecrit.s !== partie.sardines) {
       ecrit.s = partie.sardines;
-      jauge.style.setProperty("--v", String(partie.sardines / 10));
+      jauge.style.setProperty("--v", String(partie.sardines / R.sardines));
       nSardines.textContent = String(partie.sardines);
     }
   }
@@ -303,7 +303,7 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
         return dire(l[Math.floor(Math.random() * l.length)], () => [x, y + 2.5, -1], 1.7);
       }
       case "perdue":
-        if (e.vies === R.vies - 1) conseiller("perdue");
+        if (e.vies === R.vies - 1) conseiller("vies");
         navigator.vibrate?.(60);
         return;
       case "vie":
