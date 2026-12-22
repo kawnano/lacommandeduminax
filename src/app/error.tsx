@@ -12,7 +12,7 @@ export default function PageEnPanne({ error, retry }: { error: unknown; retry: (
   return (
     <main className="page etroit introuvable">
       {/* eslint-disable-next-line @next/next/no-img-element -- image de notre serveur */}
-      <img {...enPied("gorille")} alt="" width={480} height={640} />
+      <img {...enPied("gorille")} alt="" width={480} height={640} loading="lazy" />
       <h1 className="titre-question">Quelque chose a cassé.</h1>
       <p className="doux">Ce n&apos;est pas toi. Réessaie.</p>
       <button type="button" className="bouton" onClick={retry}>

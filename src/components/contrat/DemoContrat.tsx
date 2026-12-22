@@ -13,7 +13,7 @@ const TEMPS = ["Une cible, une mission", "Fais-le en douce", "Contrat rempli"];
 export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
   return (
     <CadreDemo largeur={340} hauteur={480} duree={9000} className="ct-d">
-      <img className="ct-d-parrain" {...portraitNet("parrain", 256, habit)} alt="" width={256} height={256} />
+      <img className="ct-d-parrain" {...portraitNet("parrain", 256, habit)} alt="" width={256} height={256} fetchPriority="high" />
       <div className="ct-d-an ct-d-env">
         <span>M</span>
       </div>
