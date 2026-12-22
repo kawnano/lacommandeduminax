@@ -10,16 +10,16 @@ const VERT = "#23443f";
 const SOMBRE = "#1d2b2a";
 const PAPIER = "#fdf6e3";
 
-/** Le mur en deux couleurs, le bureau et ses tiroirs, la tasse, les dossiers, le classeur. */
+/** Le mur en deux couleurs, le bureau et ses tiroirs, la tasse, les dossiers. */
 export function salle() {
   const m = new Maille();
   m.peindre("#84ae9f", { brille: 0.04 }).boite(0, 11, -4.4, 60, 9.6, 0.3, 0, "");
   m.peindre("#2d6158", { brille: 0.08 }).boite(0, -4.6, -4.36, 60, 6, 0.32, 0, "");
   m.peindre(VERT, { brille: 0.2 }).boite(0, 1.5, -4.05, 60, 0.13, 0.08, 0.03, "");
   m.peindre("#8a5a3a", { brille: 0.1 }).boite(0, -9.4, 4, 60, 0.4, 12, 0, "");
-  m.peindre("#b8713d", { brille: 0.25 }).boite(-2, -1.2, 0.6, 20, 0.24, 2.9, 0.1, "");
-  m.peindre("#8f4f29", { brille: 0.15 }).boite(-2, -4, 0.2, 19.4, 2.7, 2.2, 0.08, "");
-  for (let x = -19.3; x < 16; x += 3.87) {
+  m.peindre("#b8713d", { brille: 0.25 }).boite(0, -1.2, 0.6, 34, 0.24, 2.9, 0.1, "");
+  m.peindre("#8f4f29", { brille: 0.15 }).boite(0, -4, 0.2, 33.4, 2.7, 2.2, 0.08, "");
+  for (let x = -30.95; x < 32; x += 3.87) {
     m.peindre("#a5612f", { brille: 0.2 }).boite(x, -2.9, 2.42, 1.6, 1.1, 0.08, 0.05, "");
     m.peindre("#e6b84a", { brille: 0.8 }).boite(x, -2.6, 2.56, 0.4, 0.08, 0.07, 0.04, "");
   }
@@ -27,6 +27,12 @@ export function salle() {
   m.tube([[7.72, -0.2, 1.1], [8.1, -0.3, 1.1], [8.05, -0.75, 1.1], [7.7, -0.75, 1.1]], 0.08, 6);
   m.peindre("#4a2a18", { brille: 0.5 }).tour(7.2, -0.3, 1.1, [[0.45, 0], [0, 0.01]], 20);
   ["#e8c27a", "#d9a857", "#e8c27a", "#f0d79c"].forEach((c, i) => m.poser(9.7, -0.86 + i * 0.17, 0.2, { ry: 0.2 - i * 0.13 }, () => m.peindre(c, { brille: 0.05 }).boite(0, 0, 0, 1.4, 0.07, 1, 0.02, "")));
+  return m;
+}
+
+/** Le classeur, au fond à gauche. */
+export function classeur() {
+  const m = new Maille();
   m.peindre("#6d8791", { brille: 0.35 }).boite(-17, 3.4, -2.4, 2, 4.4, 1.6, 0.1, "");
   for (const y of [5.9, 3.1, 0.6]) {
     m.peindre("#5b7480", { brille: 0.35 }).boite(-17, y, -0.76, 1.7, 1.2, 0.08, 0.05, "");

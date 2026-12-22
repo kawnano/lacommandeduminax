@@ -183,17 +183,17 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-polaroid img{position:static;display:block;width:100%;height:auto;aspect-ratio:1;background:#d9cba6}
 .cj-polaroid b{position:absolute;left:50%;bottom:-3cqi;translate:-50% 0;rotate:-10deg;padding:.4cqi 2cqi;border:.7cqi solid #a41e15;border-radius:1.4cqi;background:rgb(251 248 240 / .85);color:#a41e15;font:400 4.6cqi/1.2 Bungee,var(--police);text-transform:uppercase}
 .cj-parrain{right:-10%;bottom:22%;height:66%;width:auto;filter:drop-shadow(0 16px 18px rgb(0 0 0 / .55))}
-/* La balance, sur le comptoir. */
-.carte-jeu[data-jeu=balance]{--fond-affiche:#f2efe6;--encre:#16191b;--voile:rgb(168 125 71 / .95)}
-.cj-comptoir{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#c9a26a,#a87d47);box-shadow:inset 0 2cqi 0 #e0bf8a}
+/* La balance au poste de police : la toise au mur, le détecteur sur le bureau. */
+.carte-jeu[data-jeu=balance]{--fond-affiche:#d3e4d5;--encre:#1d2b3f;--voile:rgb(222 160 100 / .96);background-image:repeating-linear-gradient(180deg,transparent 0 8.4cqi,rgb(45 97 88 / .55) 8.4cqi 9.4cqi)}
+.cj-bureau{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#d79a5e 0 3cqi,#8f4f29 3cqi 4.6cqi,#c27e45 4.6cqi);box-shadow:0 -11cqi 0 #3a8272,0 -12.4cqi 0 #23443f}
 .cj-cadran{position:absolute;left:10%;top:19%;width:80%;overflow:visible}
-.cj-cadran-pied{fill:#78858d}
-.cj-cadran-face{fill:#fff;stroke:#16191b;stroke-width:5;stroke-linejoin:round}
-.cj-cadran-zone{fill:#e2c36c}
-.cj-cadran-traits{stroke:#16191b;stroke-width:3;stroke-linecap:round}
-.cj-cadran-aiguille{stroke:#16191b;stroke-width:5;stroke-linecap:round}
+.cj-cadran-pied{fill:#27406b}
+.cj-cadran-face{fill:#fdf6e3;stroke:#27406b;stroke-width:6;stroke-linejoin:round}
+.cj-cadran-zone{fill:#1f9d55}
+.cj-cadran-traits{stroke:#1c2f50;stroke-width:3;stroke-linecap:round}
+.cj-cadran-aiguille{stroke:#e2342b;stroke-width:5;stroke-linecap:round}
 .cj-aiguille-balance{transform-origin:50% 80%;animation:cj-hesite 5s var(--courbe) .6s infinite}
-.cj-cadran-pivot{fill:#16191b}
+.cj-cadran-pivot{fill:#1c2f50}
 @keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:6deg}62%{rotate:-12deg}}
 .cj-bout{top:48%;width:19%;height:auto;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .3))}
 .cj-bout-g{left:4%;rotate:-8deg}.cj-bout-d{right:4%;rotate:8deg}

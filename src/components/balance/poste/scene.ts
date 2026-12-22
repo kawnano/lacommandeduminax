@@ -57,6 +57,8 @@ const PLACE = {
   large: { x: -8.3, y: BUREAU, z: -0.9, taille: 0.9, p: 1, pz: 2.3, lampe: 6.9, zLampe: -1.7 },
 };
 const HAUTEUR = 5.6;
+/** Une tête plus loin que ça de sa position (en unités du cadran) n'a plus de tige. */
+const TIGE_MAX = 14;
 
 export type Tete = { id: string; figurine: string; position: number };
 type TetePosee = Tete & { place: number; vue: number; entree: number; saute: number; vif: boolean };
@@ -79,6 +81,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
   const vent = calme ? 0 : 1;
   const maille = {
     salle: r.mailler(V.salle()),
+    classeur: r.mailler(V.classeur()),
     toise: r.mailler(V.toise()),
     boitier: r.mailler(V.boitier()),
     aiguille: r.mailler(V.aiguille()),
@@ -120,6 +123,8 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     /** Le gyrophare : 1, puis il s'éteint tout seul. */
     alerte: 0,
     podium: [] as string[],
+    /** À gauche, le classeur et le gyrophare ; sans eux, le mur est uni derrière un titre. */
+    meubles: true,
     t: 0,
   };
   const vu = { zones: 0, indice: 0, aiguille: 50, elan: 0 };
@@ -397,9 +402,12 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
       const saut = t.saute ? Math.abs(Math.sin(t.saute * 9)) * 0.18 : 0;
       const estMoi = t.id === S.moi;
       const T = suite(translation(x, y + saut, 0.3 + (estMoi ? 0.12 : 0)), echelle(t.entree * (1.6 - 0.6 * t.entree)));
-      // Une tête écartée reste reliée à sa vraie position.
-      const penche = Math.atan2(y - b, x - a) - Math.PI / 2;
-      o.push({ maille: maille.tige, M: suite(translation(a, b, 0.2), tourZ(penche), echelle(1, Math.hypot(x - a, y - b) * t.entree, 1)) }, { maille: estMoi ? maille.jetonMoi : maille.jeton, M: T });
+      o.push({ maille: estMoi ? maille.jetonMoi : maille.jeton, M: T });
+      // Une tête écartée reste reliée à sa vraie position, sauf si sa tige devait traverser le cadran.
+      if (Math.abs(t.place - t.position) < TIGE_MAX) {
+        const penche = Math.atan2(y - b, x - a) - Math.PI / 2;
+        o.push({ maille: maille.tige, M: suite(translation(a, b, 0.2), tourZ(penche), echelle(1, Math.hypot(x - a, y - b) * t.entree, 1)) });
+      }
       p.push({ p: portrait(t.figurine), M: suite(T, translation(0, 0, 0.115), echelle(JETON * 1.75, JETON * 1.75, 1)), lueur: 0.7 });
     }
   }
@@ -444,7 +452,8 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     const x = podium ? 0 : q.x;
     const clignote = S.alerte > 0.02 && !calme && Math.sin(S.t * 16) > 0;
     const G = translation(-13, BUREAU, 0.9);
-    o.push({ maille: maille.salle }, { maille: maille.toise, M: translation(x, 0, 0) }, { maille: maille.gyrophare, M: G }, { maille: maille.verres[+clignote], M: G });
+    o.push({ maille: maille.salle }, { maille: maille.toise, M: translation(x, 0, 0) });
+    if (S.meubles) o.push({ maille: maille.classeur }, { maille: maille.gyrophare, M: G }, { maille: maille.verres[+clignote], M: G });
     for (const s of [-1, 1]) p.push({ p: chiffres, M: suite(translation(x + s * 5.25, 9.23, -4.02), echelle(1, 15, 1)) });
     p.push({ p: tableau, M: suite(translation(podium ? 13 : 10.6, 6.4, -4), echelle(8, 5.6, 1)) });
     const balancement = Math.sin(S.t * 0.8) * vent;

@@ -679,14 +679,13 @@ function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon
               viser(e);
             }}
             onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && viser(e)}
-          >
-            {m.numero === 1 && !tourne && !pose && <span className="bp-geste">Tourne l&apos;aiguille</span>}
-          </div>
+          />
         ) : (
           <div className="bl-zone">
             <Cadran cible={null} tetes={tetes} aiguille={pos} onBouger={pose ? undefined : bouger} libelle="Le cadran : fais glisser ta tête" />
           </div>
         )}
+        {lien && m.numero === 1 && !tourne && !pose && <span className="bp-geste">Tourne l&apos;aiguille</span>}
         <Bouts vue={vue} />
         <label className="bl-glissiere">
           <span className="cache">Ta tête sur le cadran</span>
