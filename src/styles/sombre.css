@@ -21,8 +21,6 @@
 /* Les cartes de jeux sombres (le contrat, l'ardoise de la Tierlist) gardent un bord sur le fond de nuit. */
 [data-theme=sombre] .carte-jeu[data-jeu=contrat]{box-shadow:var(--ombre-objet),inset 0 0 0 1px rgb(255 255 255 / .1)}
 
-/* Les bulles des figurines : un filet pour qu'elles se détachent du fond de nuit. */
-[data-theme=sombre] .phrase>span{box-shadow:0 8px 18px -8px var(--ombre-douce),inset 0 0 0 1.5px var(--trait)}
 
 /* Au téléphone, le rebord du comptoir sous la question (« ta commande ») : bois de nuit au lieu du jaune. */
 @media (max-width:63.99rem){

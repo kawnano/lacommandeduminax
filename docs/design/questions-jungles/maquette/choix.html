@@ -1,0 +1,41 @@
+<sc-if value="{{ vueMur }}" hint-placeholder-val="{{ true }}">
+<div class="mur arrive {{ forme }}" key="{{ cle }}" style="--cols: {{ cols }}; --w: {{ w }}px">
+<sc-for list="{{ tuiles }}" as="t" hint-placeholder-count="8">
+<button type="button" class="tuile" style="--r: {{ t.r }}deg; --y: {{ t.y }}px" aria-pressed="{{ t.choisie }}" aria-label="{{ t.dit }}" onClick="{{ t.choisir }}">
+<div class="visuel" style="--teinte: {{ t.h }}"><span style="font-size: {{ t.taille }}cqi">{{ t.titre }}</span></div>
+<span class="detail">{{ t.detail }}</span>
+<sc-if value="{{ t.fois }}" hint-placeholder-val="{{ false }}"><span class="fois">{{ t.fois }}</span></sc-if>
+<sc-if value="{{ t.numero }}" hint-placeholder-val="{{ false }}"><span class="numero">{{ t.numero }}</span></sc-if>
+</button>
+</sc-for>
+<button type="button" class="tuile autre" style="--r: {{ autreR }}deg; --y: {{ autreY }}px" onClick="{{ ouvrirRecherche }}"><div class="visuel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4.500a6 6 0 1 0 .01 0ZM15 15l5 5"></path></svg><span>Autre</span></div></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ vueRecherche }}" hint-placeholder-val="{{ false }}">
+<div class="recherche">
+<form class="saisie" onSubmit="{{ ajouter }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4.500a6 6 0 1 0 .01 0ZM15 15l5 5"></path></svg><label class="cache" for="champ-recherche">Chercher ou écrire un titre</label><input id="champ-recherche" ref="{{ champ }}" value="{{ texte }}" onChange="{{ taper }}" placeholder="Chercher ou écrire" autocomplete="off"><button type="button" class="ok" aria-label="Fermer la recherche" onClick="{{ fermerRecherche }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></form>
+<div class="resultats"><div class="mur {{ forme }}" style="--cols: {{ colsR }}; --w: {{ wR }}px">
+<sc-for list="{{ resultats }}" as="t" hint-placeholder-count="6">
+<button type="button" class="tuile" aria-pressed="{{ t.choisie }}" aria-label="{{ t.dit }}" onClick="{{ t.choisir }}"><div class="visuel" style="--teinte: {{ t.h }}"><span style="font-size: {{ t.taille }}cqi">{{ t.titre }}</span></div><span class="detail">{{ t.detail }}</span></button>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vueNotes }}" hint-placeholder-val="{{ false }}">
+<div class="notes arrive"><sc-for list="{{ options }}" as="o" hint-placeholder-count="10"><button type="button" class="pastille" aria-pressed="{{ o.choisie }}" onClick="{{ o.choisir }}">{{ o.titre }}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ vueChoix }}" hint-placeholder-val="{{ false }}">
+<div class="gros arrive"><sc-for list="{{ options }}" as="o" hint-placeholder-count="4"><button type="button" class="pastille" aria-pressed="{{ o.choisie }}" onClick="{{ o.choisir }}">{{ o.titre }}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ vueHumeurs }}" hint-placeholder-val="{{ false }}">
+<div class="humeurs arrive"><sc-for list="{{ options }}" as="o" hint-placeholder-count="10"><button type="button" class="pastille" aria-pressed="{{ o.choisie }}" onClick="{{ o.choisir }}">{{ o.titre }}</button></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ vueTexte }}" hint-placeholder-val="{{ false }}">
+<form class="ecrire arrive" key="{{ cle }}" onSubmit="{{ validerTexte }}">
+<div class="saisie"><label class="cache" for="champ-texte">{{ titre }}</label><input id="champ-texte" value="{{ texte }}" onChange="{{ taper }}" placeholder="{{ invite }}" maxlength="140" autocomplete="off"><button type="submit" class="ok" aria-label="Valider" disabled="{{ sansTexte }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7"></path></svg></button></div>
+<sc-if value="{{ avecPhoto }}" hint-placeholder-val="{{ false }}"><label class="photo"><sc-if value="{{ photo }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="Ta photo"></sc-if><sc-if value="{{ sansPhoto }}" hint-placeholder-val="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.500-2.500h5L16 7h4v12H4ZM12 9.500a3.200 3.200 0 1 0 .01 0Z"></path></svg>Photo ou vidéo</sc-if><input type="file" accept="image/*" aria-label="Ajouter une photo" onChange="{{ choisirPhoto }}"></label></sc-if>
+</form>
+</sc-if>

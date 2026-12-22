@@ -14,6 +14,7 @@ import { Podium } from "./champs/Podium";
 import { Piste } from "./Piste";
 import { Recap } from "./Recap";
 import { Animateur } from "./Animateur";
+import { decorDuTheme } from "./decors";
 
 type Element = { question: QuestionDTO; theme: string; numeroTheme: number };
 
@@ -251,7 +252,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
   // L'assiette ne sert qu'aux questions où l'on choisit des affiches ou des membres.
   const assietteDans = sousCloche ? cibleAssiette : undefined;
   return (
-    <div className={`questionnaire${sousCloche ? " avec-mur" : ""}`} onTouchStart={debutGlisse} onTouchEnd={finGlisse}>
+    <div className={`questionnaire${sousCloche ? " avec-mur" : ""}`} data-decor={decorDuTheme(theme, rangTheme).id} onTouchStart={debutGlisse} onTouchEnd={finGlisse}>
       {/* L'avancement : la piste des thèmes, puis le thème en cours et ses questions, centrés ensemble. */}
       <div ref={haut} tabIndex={-1} className="avancement">
         <Piste
@@ -289,7 +290,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
       <section key={position} className={`question-corps pile glisse ${sens}`} aria-labelledby={`q-${question.id}`}>
         <div className="pile-serree">
           <div className="tete-question">
-            <h1 id={`q-${question.id}`} className="titre-question">
+            <h1 id={`q-${question.id}`} className={`titre-question${question.titre.length > 26 ? " long" : ""}`}>
               {question.titre}
             </h1>
             <Animateur {...animateur} variante="titre" />

@@ -12,7 +12,7 @@
 /* ----- Téléphone et tablette ----- */
 @media (max-width:68.74rem){
   body:has(>.haut:not([style*="display: none"])){--bas-menu:calc(5.75rem + env(safe-area-inset-bottom))}
-  .menu,.bouton-menu,.bienvenue,.lien-profil-nom,.edition-roi,.carte-edition>.jouet{display:none}
+  .menu,.bouton-menu,.bienvenue,.lien-profil-nom{display:none}
   .carte-compte{display:contents}
   .haut{position:sticky;top:0;gap:var(--e1);min-height:4rem;padding-block:var(--e2);background:var(--fond)}
   /* La tête qui tourne suffit : le nom du site reste écrit pour les lecteurs d'écran (le PO, 22/12). */
@@ -101,8 +101,6 @@
   /* Accueil : The Jungles sur toute la hauteur, les jeux à droite. */
   .page:has(:is(.accueil,.editions,.jeux,.classements):not([style*="display: none"]):not([style*="display: none"] *)){max-width:86rem;padding-inline:1.625rem 2.125rem}
   .accueil:has(.rangee-jeux){margin-bottom:0;height:calc(100dvh - 3rem);min-height:38.5rem;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:1.5rem;align-items:stretch}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{min-height:0;padding:2.25rem 1.625rem 2rem 2.25rem;grid-template-columns:minmax(0,1fr) 54%}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{max-width:clamp(11rem,calc((100dvh - 24rem)*.8),100%)}
   .rangee-jeux{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:1.25rem;min-height:0}
   .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(60cqi,calc((100dvh - 12rem)*.6));--pas:.5}
   .accueil .avance span{white-space:nowrap}.accueil .avance progress{width:0;min-width:0}
@@ -111,9 +109,7 @@
   .editions-grille{min-height:min(calc(100dvh - 3rem),52rem)}
   /* Un visiteur n'a que l'édition en cours : la carte reste basse, le roi y tient toute la place. */
   .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,1fr);min-height:27rem}
-  .editions-grille:not(:has(.carte-edition)) .edition-roi{right:24%;height:88%}
-  .edition-roi{position:absolute;right:3%;bottom:-1%;height:min(56%,22.5rem);width:auto;filter:drop-shadow(0 12px 8px rgb(106 66 21 / .25));pointer-events:none}
-  .carte-edition{grid-template-rows:auto auto minmax(0,1fr) auto}.carte-edition>.jouet{width:min(78%,11.875rem);height:auto;max-height:100%;margin:auto}
+  .carte-edition{grid-template-rows:auto auto minmax(0,1fr) auto}
   .editions .affiche{align-content:start;column-gap:1.75rem;padding:2.375rem 2.5rem}
   .editions .affiche .affiche-nom{font-size:clamp(2.2rem,calc(6.4vw - 2.4rem),4.2rem)}
   .jeux .grille-jeux{gap:1.125rem}

@@ -4,8 +4,8 @@ import { LienEntree } from "@/components/comptes/LienEntree";
 import { consigneDatee } from "@/components/libelles";
 import { Icone } from "@/components/ui/Icone";
 import { Progression } from "@/components/ui/Progression";
-import { Figurine } from "./Figurine";
 import { NomEdition } from "./NomEdition";
+import { SceneAffiche } from "./SceneAffiche";
 
 /** Les trois temps que voient les amis. Les nominations sont le passage entre « Proposer » et « Voter ». */
 const TEMPS = [
@@ -47,7 +47,8 @@ function actionMembre(e: EditionDTO, admin: boolean): { texte: string; lien: str
 
 /**
  * L'affiche des awards : le titre en grand, les trois temps, et l'action du moment. Visiteur : créer son compte.
- * En jaune, posée sur le comptoir comme un objet. Sur l'accueil (avec la figurine), et en tête de la page The Jungles (avec son étiquette).
+ * Un soir de grande cérémonie : la scène, les neuf figurines et le titre en ampoules (docs/design/jungles-habillage/README.md).
+ * Sur l'accueil, une figurine parle ; en tête de la page The Jungles, l'affiche porte son étiquette.
  */
 export function Affiche({
   edition,
@@ -61,7 +62,7 @@ export function Affiche({
   perso: EditionDTO | null;
   connecte: boolean;
   admin?: boolean;
-  /** Le membre de la bande en 3D qui lâche sa phrase : sur l'accueil seulement. */
+  /** Une figurine de la scène lâche sa phrase : sur l'accueil seulement. */
   figurine?: boolean;
   /** L'étiquette « En cours » ou « Terminée », sur la page The Jungles où les éditions sont côte à côte. */
   etiquette?: boolean;
@@ -77,13 +78,12 @@ export function Affiche({
   const avance = perso && (phase === "propositions" || phase === "vote") && perso.progression.total > 0 ? perso.progression : null;
 
   return (
-    <section className="affiche" data-perso={figurine || undefined} aria-labelledby="affiche-titre">
+    <section className="affiche gs-affiche" aria-labelledby="affiche-titre">
+      <SceneAffiche parle={figurine} />
       <div className="affiche-texte">
         {etiquette && <span className="etiquette-edition">{phase === "publiee" ? "Terminée" : phase === "preparation" ? "Bientôt" : "En cours"}</span>}
-        <NomEdition nom={nom} annee={annee} numero={numero} id="affiche-titre" />
+        <NomEdition nom={nom} annee={annee} numero={numero} id="affiche-titre" enseigne />
       </div>
-
-      {figurine && <Figurine />}
 
       <ol className="temps" aria-label="Les étapes">
         {TEMPS.map((t, i) => (
