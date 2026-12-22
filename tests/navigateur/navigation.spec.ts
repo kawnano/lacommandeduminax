@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { adresseAuHasard, creerCompte, ouvrirPorte } from "./aide";
+import { diagnostiquer } from "./diag-temp"; // DIAGNOSTIC TEMPORAIRE
+
+diagnostiquer(test); // DIAGNOSTIC TEMPORAIRE
 
 // Next garde les pages quittées dans le document, cachées (`display: none`). Une règle de style
 // « s'il y a un questionnaire / un récap / les awards sur la page » restait donc vraie sur la page suivante :

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { adresseAuHasard, creerCompte, ouvrirReglages } from "./aide";
+import { diagnostiquer } from "./diag-temp"; // DIAGNOSTIC TEMPORAIRE
+
+diagnostiquer(test); // DIAGNOSTIC TEMPORAIRE
 
 // Le site s'habille selon la période (Noël, Nouvel An) : décor, têtes à bonnet, musique.
 // Les tests tournent à la vraie date : on choisit la période par l'adresse (?periode=…), gardée le temps de l'onglet.
