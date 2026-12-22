@@ -3,7 +3,7 @@ responsable: claude (dev-front)
 statut: en cours (moteur et page à essayer prêts, avis du PO attendu)
 dépend de: rien
 branche: claude/project-thread-ylq3o3
-pr: à venir
+pr: 124
 ---
 # Des expressions pour toutes les figurines
 
