@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La course du rat · maquette hauteur</title>
+<style>
+@font-face{font-family:Bungee;src:url(bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Geologica;src:url(geologica-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(geologica-600.woff2) format("woff2");font-weight:600}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#1d2733;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;outline:none}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.pts{font-family:Bungee,sans-serif;font-size:28px;line-height:1;text-shadow:0 2px 0 #fff8}
+.puce{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#fffc;font-weight:600;font-size:14px}
+.billet{width:20px;height:12px;border-radius:2px;background:#8cc49a;box-shadow:inset 0 0 0 3px #bfe3c6}
+.ressorts{margin-left:auto;width:72px;height:10px;border-radius:99px;background:#fff9;overflow:hidden}
+.ressorts::after{content:"";display:block;height:100%;width:calc(var(--reste,1)*100%);background:#f2c230;border-radius:inherit}
+.voile{position:fixed;inset:0;display:grid;place-items:end center;padding:24px 18px max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,#e4e8eaee 70%)}
+.carte{width:min(420px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
+h1{margin:0;font-family:Bungee,sans-serif;font-weight:400;font-size:30px;line-height:1}
+.etiquette{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:#1d2733;color:#f7f4ec}
+.regles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.25}
+.regles li{display:grid;gap:6px;justify-items:center;padding:10px 6px;border-radius:14px;background:#fffd}
+.regles svg{width:46px;height:34px}
+button{font:inherit;font-weight:600;font-size:18px;border:0;border-radius:99px;padding:14px 40px;background:#d63a2a;color:#fff;box-shadow:0 4px 0 #9e2416;cursor:pointer}
+button:active{translate:0 3px;box-shadow:0 1px 0 #9e2416}
+.score{font-family:Bungee,sans-serif;font-size:40px;line-height:1}
+.aide{font-size:13px;opacity:.75;margin:0}
+@media (prefers-reduced-motion:reduce){button:active{translate:none}}
+</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="La course"></canvas>
+<div class="hud" aria-live="off">
+  <div class="pts" id="pts">0 €</div>
+  <div class="puce"><span class="billet" aria-hidden="true"></span><span id="billets">0</span></div>
+  <div class="ressorts" id="ressorts" hidden aria-label="Ressorts"></div>
+</div>
+<div class="voile" id="menu">
+  <div class="carte">
+    <span class="etiquette">Maquette</span>
+    <h1>La course du rat</h1>
+    <ul class="regles">
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M2 31 L20 13 H44 V31 Z" fill="#7fc4b0"/><path d="M2 31 L20 13 V31 Z" fill="#c99a5b"/><circle cx="27" cy="31" r="3" fill="#1d2733"/><circle cx="40" cy="31" r="3" fill="#1d2733"/></svg>Monte par la rampe</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="16" width="16" height="15" rx="2" fill="#f2c230"/><rect x="29" y="16" width="16" height="15" rx="2" fill="#f6c3bb"/><path d="M12 13 Q23 -2 34 13" fill="none" stroke="#d63a2a" stroke-width="2.5" stroke-dasharray="3 3"/></svg>Saute de toit en toit</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M15 30 h16 M15 25 h16 M15 20 h16 M15 15 h16" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="23" cy="9" rx="9" ry="3.5" fill="#d63a2a"/></svg>Ressorts : saute plus haut</li>
+    </ul>
+    <button id="courir">Courir</button>
+    <p class="aide">Glisse le doigt ou utilise les flèches</p>
+  </div>
+</div>
+<div class="voile" id="fin" hidden>
+  <div class="carte">
+    <span class="etiquette" id="raison"></span>
+    <div class="score" id="score-fin"></div>
+    <button id="rejouer">Rejouer</button>
+  </div>
+</div>
+<div class="voile" id="sans-3d" hidden><div class="carte"><p>Cette maquette a besoin de la 3D (WebGL 2).</p></div></div>
+<script src="maquette.js"></script>
+</body>
+</html>
