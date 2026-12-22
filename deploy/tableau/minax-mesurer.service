@@ -1,0 +1,7 @@
+[Unit]
+Description=Mesures du serveur pour la Tour de contrôle de La Commande du Minax
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/minax-mesurer
+Nice=10

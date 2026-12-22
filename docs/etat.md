@@ -57,7 +57,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
 - Production : pas encore lancée, dossier prêt (`docs/livraison/2026-12-16-premiere-production.md`, pas-à-pas `deploy/MISE-EN-PRODUCTION.md`). Elle part uniquement du Mac du PO, par le PO. Juste après, fusionner une PR pour remettre la préproduction en route (#31).
-- Mise en production d'un clic (18/12) : app « Mise en production » (sonnette dans le Dock du Mac du PO), installée par `deploy/mac/installer-bouton.sh` ; même script et même clé que dans Terminal (`deploy/mac/`, `deploy/MISE-EN-PRODUCTION.md`).
+- Tour de contrôle (22/12) : app du Mac du PO (sonnette dans le Dock) avec les versions en ligne et en préproduction (« Version N », N = rang dans main), ce qui partira, la mise en ligne et le retour en arrière, les stats d'usage, l'état du serveur (mesures toutes les 5 minutes) et l'historique. Installée par `deploy/mac/installer-tour.sh` ; serveur : `deploy/tableau/` (clé `minax-tableau` en lecture seule). Même script et même clé de production que dans Terminal.
 
 ## Reprendre sur Codex
 1. Lire `AGENTS.md` (section « Relais »), ce fichier, puis la tâche du chantier dans `docs/taches/` (la plus récente : `T-accueil-carrousel-fiches.md`, qui explique le carrousel et les fiches fichier par fichier).
