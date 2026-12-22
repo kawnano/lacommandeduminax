@@ -39,9 +39,7 @@
 .de .bouton.texte{color:var(--laiton-clair)}
 .de .bouton.second{color:var(--laiton-clair)}
 .de .bouton:disabled{background:rgb(20 3 7 / .45);color:var(--texte-doux);box-shadow:inset 0 0 0 1.5px rgb(214 173 87 / .35)}
-.de .bl-rond{background:none;color:var(--laiton-clair);box-shadow:inset 0 0 0 2px rgb(214 173 87 / .45)}
-.de .bl-rond:active{background:rgb(214 173 87 / .16)}
-@media (hover:hover){.de .bl-rond:hover{background:rgb(214 173 87 / .12)}}
+.de .bl-rond{color:var(--laiton-clair)}
 .de .bl-statut{background:rgb(20 3 7 / .45);color:var(--texte-doux);box-shadow:inset 0 0 0 1.5px rgb(214 173 87 / .35)}
 .de .bl-segments button[aria-checked=true]{background:var(--laiton);color:var(--encre)}
 .de .bl-segments button:disabled{color:rgb(217 191 166 / .6)}

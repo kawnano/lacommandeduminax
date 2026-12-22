@@ -12,9 +12,9 @@
 /* Le haut : toujours la même ligne */
 .bl-haut{grid-area:haut;display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:var(--cible)}
 .bl-coin{display:flex;flex:none;gap:var(--e1)}
-.bl-rond{display:grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--surface);color:var(--texte)}
+.bl-rond{display:grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);transition:transform var(--vite)}
 .bl-rond .ic{width:20px;height:20px}
-.bl-rond:active{background:var(--creux)}
+.bl-rond:active{transform:translateY(2px);box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}@media (hover:hover){.bl-rond:hover{background:var(--carte-survol)}}
 
 /* La bande des joueurs : têtes et scores */
 .bl-bande ol{display:flex;flex:1;justify-content:flex-end;gap:clamp(2px,1vw,10px);min-width:0}

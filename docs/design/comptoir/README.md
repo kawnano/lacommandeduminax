@@ -36,7 +36,7 @@ Un `.jouet` dans un bouton déborde un peu (comme dans le menu). Dans un champ (
 
 Une section aux couleurs à elle (le bureau du contrat, la cabine de Dernier étage, le papier) redéfinit `--carte`, `--carte-survol`, `--carte-filet`, `--bord-carte` et `--ombre-carte` sur son conteneur : les boutons suivent.
 
-Un jeu garde sa matière (le jaune de La lucarne, le laiton de Dernier étage) mais pas sa propre forme de bouton.
+Un jeu garde sa matière (le jaune et le verre de La lucarne, le laiton et le velours de Dernier étage) mais ses boutons sont en relief comme les autres. L'action qui ouvre une partie porte la manette 3D.
 
 Maquette : `docs/design/boutons/` (planche et téléphones).
 

@@ -16,12 +16,15 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-voile{background:linear-gradient(180deg,rgb(11 16 48/.82) 0%,rgb(11 16 48/.2) 34%,rgb(11 16 48/.25) 55%,rgb(11 16 48/.92) 100%)}
 .lu-centre{place-items:center;background:rgb(11 16 48/.55)}
 .lu-carte{background:var(--lu-panneau);border-radius:22px;padding:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.lu-bouton{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 20px;border-radius:var(--r-bouton);background:var(--lu-blanc);color:var(--lu-nuit);font-weight:var(--fort);font-size:1.0625rem;box-shadow:0 4px 0 rgb(0 0 0/.35);transition:transform .08s,box-shadow .08s}
-.lu-bouton:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(0 0 0/.35)}
-.lu-principal{background:var(--lu-jaune);font-size:1.25rem;min-height:60px}
-.lu-discret{background:rgb(255 255 255/.12);color:var(--lu-blanc);box-shadow:none}
+.lu-bouton{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 20px;border-radius:var(--r-relief);background:var(--lu-blanc);color:var(--lu-nuit);font-weight:var(--fort);font-size:1.0625rem;box-shadow:inset 0 2px #fff,inset 0 -4px #c4c0e4,0 12px 24px -12px rgb(0 0 0/.7);transition:transform .08s,box-shadow .08s}
+.lu-bouton:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 2px #fff,inset 0 -1px #c4c0e4}
+.lu-principal{background:var(--lu-jaune);font-size:1.25rem;min-height:60px;box-shadow:inset 0 2px rgb(255 255 255/.55),inset 0 -4px #c99a10,0 12px 28px -12px rgb(255 210 63/.55)}
+.lu-principal:not(:disabled):active{box-shadow:inset 0 2px rgb(255 255 255/.55),inset 0 -1px #c99a10}
+.lu-discret{background:rgb(255 255 255/.12);color:var(--lu-blanc);box-shadow:inset 0 2px rgb(255 255 255/.1),inset 0 -3px rgb(0 0 0/.3)}
+.lu-discret:not(:disabled):active{box-shadow:inset 0 -1px rgb(0 0 0/.3)}
 .lu-bouton:disabled{opacity:.45;cursor:default}
-.lu-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.14);color:var(--lu-blanc);position:relative}
+.lu-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.14);color:var(--lu-blanc);position:relative;box-shadow:inset 0 2px rgb(255 255 255/.12),inset 0 -3px rgb(0 0 0/.3);transition:transform var(--vite)}
+.lu-rond:active{transform:translateY(2px);box-shadow:inset 0 -1px rgb(0 0 0/.3)}
 .lu-rond .ic{width:22px;height:22px}
 .lu-petit{font-size:.8125rem;color:var(--lu-doux);margin:0}
 .lu-petit a{color:var(--lu-jaune);font-weight:700}
@@ -49,9 +52,9 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-moi .lu-portrait{width:56px;height:56px}
 .lu-moi b{display:block;font-size:1.125rem}.lu-moi span{font-size:.875rem;color:var(--lu-doux)}
 /* « Changer » : une pilule discrète, comme le bouton discret du site (zone de toucher de 44 px par le ::before). */
-.lu-changer{position:relative;margin-left:auto;font-size:.875rem;font-weight:var(--fort);color:var(--lu-jaune);padding:0 var(--e4);min-height:36px;display:grid;place-items:center;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 14%,transparent);transition:background var(--vite)}
+.lu-changer{position:relative;margin-left:auto;font-size:.875rem;font-weight:var(--fort);color:var(--lu-jaune);padding:0 var(--e4);min-height:36px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:inset 0 -3px color-mix(in srgb,currentColor 16%,transparent);transition:background var(--vite)}
 .lu-changer::before{content:"";position:absolute;inset:-4px 0}
-.lu-changer:active{background:color-mix(in srgb,currentColor 24%,transparent)}
+.lu-changer:active{background:color-mix(in srgb,currentColor 24%,transparent);box-shadow:none;transform:translateY(2px)}
 @media (hover:hover){.lu-changer:hover{background:color-mix(in srgb,currentColor 20%,transparent)}}
 .lu-rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lu-rang .lu-bouton{font-size:.875rem;padding:10px 6px;min-height:48px}
