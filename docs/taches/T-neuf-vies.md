@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: maquette jouable à valider par le PO
+statut: maquette jouable, premiers retours du PO repris, à rejouer
 dépend de: demande du PO le 22/12 (« oui les neuf vies mais je veux voir à quoi tu penses »)
 branche: claude/project-thread-b3rq79
 ---

@@ -11,8 +11,9 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 ## Les règles
 - Un seul score : les mètres. Un parcours sans fin, différent à chaque partie.
 - La brume monte, de plus en plus vite. Elle est la seule chose qui prend une vie.
-- Neuf vies : à chaque chute, un petit chat fantôme remonte le Chat là où il était, jamais plus haut. Dix sardines rendent une vie.
-- Courir, sauter (appui long = plus haut), s'agripper à un mur et sauter en face. Deux sauts de suite sur le même mur : non.
+- Trois vies (le Chat en a déjà perdu six, d'où le nom) : à chaque chute, un petit chat fantôme remonte le Chat là où il était, jamais plus haut. Dix sardines rendent une vie perdue ; s'il a ses trois vies, la jauge attend, pleine.
+- Courir, sauter (appui long = plus haut). Contre un mur il s'accroche tout seul ; un appui sur saut l'envoie en face, sans toucher aux flèches. Deux sauts de suite sur le même mur : non. Presque en haut, il se hisse.
+- On pardonne : un pied jusqu'à 32 cm trop bas ou 30 cm à côté d'une prise se pose quand même.
 - Prises : balcon, tuiles, planche suspendue, corde à linge (rebond léger), store (rebond très haut), planche fragile (tombe), panier qui se balance, cheminée (la fumée porte).
 - Les voisins : une fenêtre s'allume, une figurine lance une savate. Touché, le Chat est sonné et peut tomber.
 - Les records des amis sont des guirlandes accrochées à leur hauteur. Scores d'exemple dans la maquette.
@@ -23,6 +24,12 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 - Rien ne passe devant le Chat : en sautant il passe devant les balcons, puis se pose dessus ; les rambardes sont derrière lui.
 - Sur ordinateur, les tours de chaque côté du couloir sont dans l'ombre.
 
+- Ce qui est plein se voit : pierre blonde, console dessous et griffoirs de corde sur les murs où l'on grimpe. Les maisons du fond n'ont plus de corniche claire, qu'on prenait pour un sol.
+- Les tuiles sont presque à plat : on se pose exactement là où on les voit.
+
+## Retours du PO
+22/12, premier essai : « c'est super », mais « 9 vies c'est beaucoup trop », « des fois je saute sur des murs invisibles », « l'impression de traverser le sol surtout sur les sortes de tuiles », « le système de saut d'un mur à l'autre est super dur ». Les quatre points sont repris ci-dessus.
+
 ## Les fichiers
 | Fichier | Rôle |
 |---|---|
@@ -32,7 +39,8 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 | `scene.js`, `ui.js`, `son.js` | Caméra et animation, écrans et commandes, musique « À pas de chat » |
 
 ## Vérifié, et pas vérifié
-- 80 parcours montés pendant deux minutes par le pilote, sans blocage. Avec un pilote maladroit, la hauteur médiane va de 31 à 76 m.
+- 80 parcours montés pendant deux minutes par le pilote, sans blocage. Un pilote maladroit tient environ une minute à une minute et demie avec trois vies.
+- 60 passages entre deux murs, en appuyant seulement sur saut (flèche lâchée) : 60 réussis, à trois rythmes différents.
 - Clavier, doigts et rendu à 390 px et 1280 px vérifiés en navigateur simulé. Pas encore essayé sur un vrai téléphone : fluidité à confirmer (l'image s'allège toute seule si l'appareil peine).
 
 ## Choix à confirmer par le PO

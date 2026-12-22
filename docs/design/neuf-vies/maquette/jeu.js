@@ -7,9 +7,9 @@
 
   class Partie {
     constructor(graine, { demo = false } = {}) {
-      this.p = new Parcours(graine); this.demo = demo; this.t = 0; this.vies = 9; this.sardines = 0; this.haut = 0; this.fini = false; this.evts = []; this.brume = -7; this.rang = 0;
+      this.p = new Parcours(graine); this.demo = demo; this.t = 0; this.vies = R.vies; this.sardines = 0; this.haut = 0; this.fini = false; this.evts = []; this.brume = -7; this.rang = 0;
       this.tirs = []; this.q = 0; this.perdues = 0; this.totalSardines = 0;
-      this.c = { x: -1.5, y: 0, vx: 0, vy: 0, sol: null, mur: 0, dernierMur: 0, air: 0, appui: 9, tenu: false, verrou: 0, sens: 1, sonne: 0, porte: null, pas: 0, reception: 9, invul: 0, pli: 0 };
+      this.c = { x: -1.5, y: 0, vx: 0, vy: 0, sol: null, mur: 0, dernierMur: 0, murT: 0, cote: 0, loin: 0, prise: 0, bond: 0, quitte: null, quitteT: 0, decX: 0, decY: 0, air: 0, appui: 9, tenu: false, sens: 1, sonne: 0, porte: null, pas: 0, reception: 9, invul: 0, pli: 0 };
       this.surPlat = this.p.plats[0]; this.c.sol = this.surPlat; this.sur = this.surPlat;
     }
     dire(type, o = {}) { this.evts.push({ type, ...o }); }
@@ -23,21 +23,26 @@
       if (this.demo) cmd = this.piloter();
       if (cmd.saut && !c.tenu) c.appui = 0; else c.appui += dt;
       const relache = c.tenu && !cmd.saut; c.tenu = cmd.saut;
-      c.sonne = Math.max(0, c.sonne - dt); c.invul = Math.max(0, c.invul - dt); c.verrou = Math.max(0, c.verrou - dt); c.reception += dt;
+      c.sonne = Math.max(0, c.sonne - dt); c.invul = Math.max(0, c.invul - dt); c.bond = Math.max(0, c.bond - dt); c.murT = Math.max(0, c.murT - dt); c.quitteT = Math.max(0, c.quitteT - dt); c.reception += dt;
+      c.decX *= Math.exp(-16 * dt); c.decY *= Math.exp(-16 * dt);
       const dx = c.sonne > 0 ? 0 : cmd.x;
 
       // Courir
-      const cible = dx * R.course, a = c.sol ? (dx ? R.accel : R.frein) : c.verrou > 0 ? 6 : dx ? R.accelAir : 16;
-      c.vx = vers(c.vx, cible, a * dt); if (dx && c.verrou <= 0) c.sens = Math.sign(dx);
+      const cible = dx * R.course, a = c.sol ? (dx ? R.accel : R.frein) : dx ? R.accelAir : 16;
+      // Accroché, il tient tout seul, même si on appuie déjà de l'autre côté ; il ne lâche que si on insiste.
+      if (c.mur) { c.loin = dx === -c.mur ? c.loin + dt : 0; if (c.loin > (c.mur === c.dernierMur ? 0.05 : R.insiste)) this.lacher(); }
+      if (c.mur) c.vx = c.mur; else if (c.bond > 0) c.vx = c.sens * R.murX; else { c.vx = vers(c.vx, cible, a * dt); if (dx) c.sens = Math.sign(dx); }
       if (c.sol) { c.air = 0; c.dernierMur = 0; c.pas += Math.abs(c.vx) * dt; } else c.air += dt;
 
       // Sauter : du sol (avec un peu d'indulgence), ou d'un mur
-      if (c.appui < R.avance && c.sonne <= 0) {
+      const parMur = c.mur || (c.murT > 0 ? c.cote : 0);
+      if (c.appui < (parMur ? R.murAvance : R.avance) && c.sonne <= 0) {
         if (c.sol || (c.air < R.coyote && c.vy <= 0)) {
           c.vy = c.sol && c.sol.genre === "corde" ? R.corde : R.saut; if (c.sol) { c.vx += (c.sol.vx || 0) * 0.6; c.sol.sag = c.sol.genre === "corde" ? 0.6 : c.sol.sag; }
           c.sol = null; c.air = 1; c.appui = 9; c.mur = 0; this.dire("saut", { x: c.x, y: c.y });
-        } else if (c.mur && c.mur !== c.dernierMur) {
-          c.vy = R.murY; c.vx = -c.mur * R.murX; c.sens = -c.mur; c.verrou = R.verrou; c.dernierMur = c.mur; c.appui = 9; this.dire("mur", { x: c.x + c.mur * 0.3, y: c.y + 0.7 }); c.mur = 0;
+        } else if (parMur && parMur !== c.dernierMur) {
+          // Un seul bouton : il part en face quelle que soit la flèche tenue, et l'appui court monte autant que le long.
+          c.vy = R.murY; c.vx = -parMur * R.murX; c.sens = -parMur; c.bond = R.bond; c.lance = true; c.dernierMur = parMur; c.appui = 9; this.dire("mur", { x: c.x + parMur * 0.3, y: c.y + 0.7 }); c.mur = 0; c.murT = 0;
         }
       }
       if (relache && c.vy > 4 && !c.lance) c.vy *= R.coupe;
@@ -50,30 +55,35 @@
         for (const f of P.plats) if (f.genre === "cheminee" && Math.abs(c.x - f.fx) < 0.85 && c.y > f.y - 0.1 && c.y < f.y + f.fh) { c.vy = vers(c.vy, 9.5, 95 * dt); c.fumee = 0.1; c.lance = true; c.dernierMur = 0; this.sur = f; this.rang = Math.max(this.rang, f.rang); }
       }
       c.fumee = Math.max(0, (c.fumee || 0) - dt);
-      const y0 = c.y, vyAvant = c.vy; c.x += c.vx * dt; c.y += c.vy * dt;
+      const x0 = c.x, y0 = c.y, vyAvant = c.vy; c.x += c.vx * dt; c.y += c.vy * dt;
 
       // Les murs : les côtés du couloir et les maisons en surplomb
       let mur = 0; const dl = R.L / 2;
       if (c.x > R.DEMI - dl) { c.x = R.DEMI - dl; mur = 1; } if (c.x < -R.DEMI + dl) { c.x = -R.DEMI + dl; mur = -1; }
       for (const b of P.blocs) if (c.y + R.H > b.y0 && c.y < b.y1 - 0.05 && c.x + dl > b.x0 && c.x - dl < b.x1) {
-        const g = c.x + dl - b.x0, d = b.x1 - c.x + dl, bas = c.y + R.H - b.y0, h = b.y1 - c.y;
-        if (h < 0.7 && c.vy <= 0 && y0 >= b.y1 - 0.4) continue;
-        if (bas < Math.min(g, d) && c.vy > 0) { c.y = b.y0 - R.H; c.vy = 0; } else if (g < d) { c.x = b.x0 - dl; mur = 1; } else { c.x = b.x1 + dl; mur = -1; }
+        if (y0 >= b.y1 - R.rattrape) continue; // au-dessus : c'est le toit qui reçoit
+        const g = c.x + dl - b.x0, d = b.x1 - c.x + dl, cote = x0 + dl <= b.x0 + 0.02 ? 1 : x0 - dl >= b.x1 - 0.02 ? -1 : 0;
+        if (!cote) { // la tête cogne dessous ; un coin seulement, et il glisse à côté
+          if (g < 0.35) c.x = b.x0 - dl; else if (d < 0.35) c.x = b.x1 + dl; else { c.y = Math.min(c.y, b.y0 - R.H); c.vy = Math.min(c.vy, 0); }
+        } else if (b.y1 - c.y < 0.8 && c.vy < 7) { const x = cote > 0 ? b.x0 + 0.1 : b.x1 - 0.1; this.caler(x, b.y1); c.vy = Math.min(c.vy, 0); c.vx = cote * 2; c.bond = 0; break; } // presque en haut : il se hisse
+        else { c.x = cote > 0 ? b.x0 - dl : b.x1 + dl; mur = cote; }
       }
       if (mur && Math.sign(c.vx) === mur) c.vx = 0;
-      const agrippe = mur && !c.sol && c.vy < 3 && c.sonne <= 0 && (dx === mur || c.mur === mur) && dx !== -mur;
-      if (agrippe) { if (!c.mur) this.dire("griffe", { x: c.x + mur * 0.3, y: c.y + 0.8 }); c.mur = mur; c.sens = mur; c.vy = Math.max(c.vy, mur === c.dernierMur ? -7 : -R.griffe); } else if (!mur || dx === -mur || c.sol) c.mur = 0;
-      else c.mur = mur;
+      if (mur && !c.sol && c.sonne <= 0) {
+        if (c.mur !== mur) { c.mur = mur; c.loin = 0; c.prise = 0; c.bond = 0; }
+        if (c.vy < 3) { if (!c.prise) this.dire("griffe", { x: c.x + mur * 0.3, y: c.y + 0.8 }); c.prise += dt; c.sens = mur; c.vy = Math.max(c.vy, mur === c.dernierMur ? -7 : c.prise < R.tient ? -0.3 : -R.griffe); }
+      } else if (c.mur) this.lacher();
 
       // Se poser : on traverse par dessous, on se pose par dessus
       if (c.sol) {
         const s = c.sol; c.x += (s.vx || 0) * dt; c.y = s.y + (s.dy || 0);
-        if (Math.abs(c.x - s.x) > s.w / 2 + 0.2 || s.tombe > 0.55) c.sol = null; else c.vy = 0;
+        if (Math.abs(c.x - s.x) > s.w / 2 + 0.2 || s.tombe > 0.55) { c.sol = null; c.quitte = s; c.quitteT = 0.3; } else c.vy = 0;
       }
       if (!c.sol && c.vy <= 0) for (const s of P.plats) {
         const sy = s.y + (s.dy || 0);
-        if (s.tombe > 0.55 || y0 < sy - 0.02 || c.y > sy || Math.abs(c.x - s.x) > s.w / 2 + 0.2) continue;
-        c.y = sy; c.mur = 0; this.sur = s; if (s.rang != null) this.rang = Math.max(this.rang, s.rang);
+        if (s.tombe > 0.55 || y0 < sy - R.rattrape || c.y > sy || Math.abs(c.x - s.x) > s.w / 2 + R.bord || (c.quitteT > 0 && c.quitte === s)) continue;
+        this.caler(borne(c.x, s.x - s.w / 2 - 0.05, s.x + s.w / 2 + 0.05), sy); c.mur = 0; c.bond = 0; if (Math.abs(c.x - s.x) > s.w / 2 - 0.25 && c.vx * (c.x - s.x) > 0) c.vx = 0; // au bord, il ne glisse pas dans le vide
+        this.sur = s; if (s.rang != null) this.rang = Math.max(this.rang, s.rang);
         if (s.genre === "store") { c.vy = R.store; c.lance = true; c.dernierMur = 0; s.sag = 1; c.reception = 0; this.dire("store", { x: c.x, y: sy }); break; }
         c.sol = s; c.vy = 0; c.reception = 0; c.choc = Math.min(1, -vyAvant / R.chuteMax); s.sag = Math.max(s.sag, c.choc);
         if (s.genre === "fragile" && !s.tombe) { s.tombe = 0.0001; this.dire("craque", { x: s.x, y: sy }); }
@@ -83,13 +93,16 @@
       // Les sardines
       for (const s of P.sardines) if (!s.prise && Math.abs(s.x - c.x) < 0.75 && Math.abs(s.y - c.y - 0.8) < 1.05) {
         s.prise = 0.0001; this.sardines++; this.totalSardines++; this.dire("sardine", { x: s.x, y: s.y, n: this.sardines });
-        if (this.sardines >= R.sardines) { this.sardines = 0; if (this.vies < 9) { this.vies++; this.dire("vie", { x: c.x, y: c.y + 1.6 }); } }
+        if (this.sardines >= R.sardines) { this.sardines = R.sardines; if (this.vies < R.vies) { this.sardines = 0; this.vies++; this.dire("vie", { x: c.x, y: c.y + 1.6 }); } } // toutes ses vies : la jauge attend, pleine
       }
       if (c.sol) { const h = Math.floor(c.y); if (h > this.haut) this.haut = h; }
       const q = quartier(c.sol ? c.y : this.haut); if (q > this.q) { this.q = q; this.dire("quartier", { q }); }
       if (c.y < this.brume - 0.7) this.perdre();
       if (this.t % 2 < dt) P.oublier(Math.min(this.brume, c.y) - 26);
     }
+    lacher() { const c = this.c; c.cote = c.mur; c.murT = R.murCoyote; c.mur = 0; c.prise = 0; }
+    /** Le remettre à sa place d'un coup pour les règles, en douceur à l'écran. */
+    caler(x, y) { const c = this.c; c.decX = borne(c.decX + c.x - x, -0.8, 0.8); c.decY = borne(c.decY + c.y - y, -0.9, 0); c.x = x; c.y = y; }
     brumer(dt) {
       if (this.demo) { this.brume = Math.max(this.brume, this.haut - 10.5); return; }
       if (this.t < 3 && this.haut < 2) return;
@@ -122,7 +135,7 @@
       for (const k of this.tirs) {
         k.t += dt; k.vy -= 18 * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.z = Math.min(0, k.z + k.vz * dt);
         if (!k.touche && k.z > -0.35 && c.invul <= 0 && !c.porte && Math.abs(k.x - c.x) < 0.62 && k.y > c.y - 0.2 && k.y < c.y + 1.7) {
-          k.touche = true; c.vx = (Math.sign(k.vx) || 1) * 6.5; c.vy = 7; c.sol = null; c.air = 1; c.sonne = 0.42; c.invul = 1; k.vx *= -0.3; k.vy = 6; this.dire("touche", { x: c.x, y: c.y + 0.9 });
+          k.touche = true; c.vx = (Math.sign(k.vx) || 1) * 6.5; c.vy = 7; c.sol = null; c.air = 1; c.mur = 0; c.bond = 0; c.sonne = 0.42; c.invul = 1; k.vx *= -0.3; k.vy = 6; this.dire("touche", { x: c.x, y: c.y + 0.9 });
         }
       }
       this.tirs = this.tirs.filter((k) => k.t < 3 && k.y > this.brume - 3);
@@ -134,7 +147,7 @@
       // Jamais plus haut que là où il est déjà monté : perdre une vie ne fait pas gagner de mètres. C'est la brume qui recule.
       const sures = this.p.plats.filter((s) => s.rang != null && s.rang <= this.rang && ["balcon", "tuile", "planche", "terrasse", "toit", "cheminee"].includes(s.genre) && s.y < this.haut + 1), s = sures.sort((a, b) => a.y - b.y).pop() || this.p.plats[0];
       c.porte = { t: 0, x0: c.x, y0: this.brume - 0.9, x1: s.x, y1: s.y, s, d: 1.25 }; c.sol = null; c.mur = 0; c.vx = c.vy = 0; c.sonne = 0; c.dernierMur = 0;
-      this.brume = Math.min(this.brume, s.y - 6.5);
+      this.brume = Math.min(this.brume, s.y - R.recul);
     }
     porter(dt) {
       const c = this.c, q = c.porte; q.t += dt; const u = Math.min(1, q.t / q.d), e = u * u * (3 - 2 * u);
@@ -155,7 +168,7 @@
         cmd.x = aller(ecart); if (presque && B.attente > 0.13) { cmd.saut = !c.tenu; if (cmd.saut) B.attente = 0; }
         return cmd;
       }
-      if (puits) { const m = c.mur; if (m && m !== c.dernierMur) { cmd.saut = !c.tenu && c.vy < 5; cmd.x = m; } else cmd.x = c.dernierMur ? -c.dernierMur : but.puits; if (c.vy > 0) cmd.saut = cmd.saut || c.verrou > 0 || (c.tenu && !m); if (c.y > but.y - 0.5) cmd.x = -but.puits; return cmd; }
+      if (puits) { const m = c.mur; if (m && m !== c.dernierMur) { cmd.saut = !c.tenu && c.vy < 5; cmd.x = m; } else cmd.x = c.dernierMur ? -c.dernierMur : but.puits; if (c.vy > 0) cmd.saut = cmd.saut || c.bond > 0 || (c.tenu && !m); if (c.y > but.y - 0.5) cmd.x = -but.puits; return cmd; }
       if (s.genre === "cheminee" && but.y > s.y + 3 && c.y < but.y + 0.25 && c.y > s.y - 0.5) { cmd.x = aller(s.fx - c.x); cmd.saut = c.tenu; return cmd; }
       cmd.x = aller(ecart - c.vx * 0.03); cmd.saut = c.vy > 0 && c.tenu; return cmd;
     }

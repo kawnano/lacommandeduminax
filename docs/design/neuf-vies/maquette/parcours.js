@@ -6,11 +6,11 @@
     DEMI: 5, L: 0.62, H: 1.5, // le couloir et le corps du Chat
     course: 7.2, accel: 62, accelAir: 44, frein: 70,
     g: 36, gChute: 46, saut: 15.4, coupe: 0.45, chuteMax: 21,
-    griffe: 2.3, murX: 8.2, murY: 14.2, verrou: 0.15, // les murs : glisser, puis sauter de l'autre côté
+    griffe: 1.6, tient: 0.7, insiste: 0.5, murX: 8.6, murY: 14.2, bond: 0.26, murCoyote: 0.18, murAvance: 0.22, // les murs : tenir, glisser, puis bondir en face tout seul
     store: 21.5, corde: 16.6, // le store renvoie très haut, la corde à linge un peu
-    coyote: 0.1, avance: 0.13,
-    brume0: 0.45, brumeMax: 2.5, brumeEcart: 13.5,
-    sardines: 10,
+    coyote: 0.1, avance: 0.13, rattrape: 0.32, bord: 0.3, // on pardonne un pied un peu trop bas ou un peu à côté
+    brume0: 0.35, brumeMax: 2.5, brumeEcart: 13.5, recul: 10,
+    sardines: 10, vies: 3,
   };
   const QUARTIERS = [
     { y: 0, nom: "La ville basse" }, { y: 60, nom: "Les tuiles" }, { y: 130, nom: "Les clochers" }, { y: 210, nom: "Au-dessus des nuages" },
@@ -85,7 +85,7 @@
         }
         case "puits": {
           const c = this.x > 0 ? 1 : -1, y = this.y + this.dy(), xb = c * (R.DEMI - 1.25); this.prolongerMaisons(y + 22);
-          this.ajouter("balcon", xb, y, 2.5); const h = this.r(5.2, 7), bl = { x0: c > 0 ? -1.4 : 2.5 - R.DEMI, x1: c > 0 ? R.DEMI - 2.5 : 1.4, y0: y + 2.7, y1: y + 2.7 + h, graine: Math.floor(this.h() * 1e6), q: quartier(y) };
+          this.ajouter("balcon", xb, y, 2.5); const h = this.r(5.2, 7), bl = { x0: c > 0 ? -1.4 : 2.5 - R.DEMI, x1: c > 0 ? R.DEMI - 2.5 : 1.4, y0: y + 2.7, y1: y + 2.7 + h, graine: Math.floor(this.h() * 1e6), q: quartier(y), c };
           this.blocs.push(bl); for (let i = 0; i < 3; i++) this.sardines.push({ x: xb, y: y + 3.4 + i * 1.7 });
           this.ajouter("toit", (bl.x0 + bl.x1) / 2, bl.y1, bl.x1 - bl.x0, { puits: c });
           this.x = (bl.x0 + bl.x1) / 2; this.y = bl.y1; this.w = bl.x1 - bl.x0; this.sens = -c; break;

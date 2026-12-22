@@ -43,16 +43,16 @@
       }
       for (const [x, l, fin] of [[-3.2, 4.4, 58], [2.6, 3.8, 34], [-9.5, 4.2, 82], [8.8, 4.6, 47], [-15.5, 5, 30], [15, 4.4, 66]]) fonds.push({ x: x + h() * 1.5, l, fin: fin + h() * 12, z: -8.5 - h() * 2, y: -20, h: alea(Math.floor(h() * 1e9)), pile: [] });
     }
-    const loger = (b, z, o) => { const feux = [], lampes = [], m = V.maison(b, z, { feux, lampes, ...o }); return { y0: b.y0, y1: b.y1, maille: m3.mailler(m), feux, lampes }; };
+    const loger = (b, z, o) => { const feux = [], lampes = [], m = o.plein ? V.donjon(b, z, { feux }) : V.maison(b, z, { feux, lampes, ...o }); return { y0: b.y0, y1: b.y1, maille: m3.mailler(m), feux, lampes }; };
 
     /** Bâtir ce qui arrive en vue, un morceau par image, et oublier ce qui est passé. */
     function batir(tout) {
       const haut = cam.y + cam.demiH + 9, bas = Math.min(cam.y - cam.demiH - 6, partie.brume - 14); let droit = tout ? 1e3 : 1;
       for (const m of partie.p.maisons) if (droit && !maisons.has(m) && m.y0 < haut) {
         const eviter = [...partie.p.savates.filter((s) => s.y > m.y0 - 3 && s.y < m.y1 + 1), ...partie.p.relais.map((r) => ({ x: ouPorte(r.y), y: r.y + 0.6 }))];
-        maisons.set(m, loger({ ...m, plat: true }, -1.6, { eviter })); droit--;
+        maisons.set(m, loger({ ...m, plat: true }, -1.6, { eviter, sage: true, s: 0.64 })); droit--;
       }
-      for (const b of partie.p.blocs) if (droit && !maisons.has(b)) { maisons.set(b, loger({ ...b, plat: true }, 0.75, { s: 0.8, lantern: false })); droit--; }
+      for (const b of partie.p.blocs) if (droit && !maisons.has(b)) { maisons.set(b, loger(b, 0.75, { plein: true })); droit--; }
       const pile = (s, x0, x1, o, force) => { while (droit && s.y < haut + 3 && s.y < s.fin) { const hh = 8 + s.h() * 5, b = { x0, x1, y0: s.y, y1: s.y + hh, q: quartier(s.y), graine: Math.floor(s.h() * 1e9), plat: s.y + hh < s.fin }; s.pile.push(loger(b, s.z, { ...o, s: force })); s.y += hh; droit--; } while (s.pile.length && s.pile[0].y1 < bas - 4) s.pile.shift().maille.liberer(); };
       for (const s of cotes) if (s.x < cam.demiL * 1.35 + 1) pile(s, s.c > 0 ? s.x : -s.x - s.l, s.c > 0 ? s.x + s.l : -s.x, {}, 0.62);
       for (const s of fonds) if (Math.abs(s.x) < cam.demiL * 1.5 + 4) pile(s, s.x - s.l / 2, s.x + s.l / 2, { brut: true, lantern: false }, 0.72);
@@ -84,7 +84,7 @@
       else if (vit > 0.12) { angle = c.sens * 1.08; const p = c.pas * 2.35; jA = Math.sin(p) * 0.95 * Math.min(1, vit * 1.3); jB = -jA; ecrase = Math.abs(Math.cos(p)) * 0.05 - 0.02; penche = -c.sens * 0.13 * vit; regard = 0; vite = 40; }
       if (c.sol && c.reception < 0.3) ecrase -= (0.12 + 0.2 * (c.choc || 0)) * Math.cos((c.reception / 0.3) * Math.PI * 0.5) * (1 - c.reception / 0.3);
       // En montant, il passe devant les balcons, puis se pose dessus : rien ne le cache jamais.
-      const zv = c.porte ? 1.2 : c.mur && !c.sol ? 0.25 : !c.sol && c.vy > -2 ? 1.3 : c.sol && c.sol.genre === "tuile" ? 0 : 0.25; a.z += (zv - a.z) * k(zv > a.z ? 26 : 13);
+      const zv = c.porte ? 1.2 : c.mur && !c.sol ? 0.95 : !c.sol && c.vy > -2 ? 1.3 : 0.25; a.z += (zv - a.z) * k(zv > a.z ? 26 : 13);
       a.angle += (angle - a.angle) * k(c.sonne > 0 ? 60 : 15); a.jA += (jA - a.jA) * k(vite); a.jB += (jB - a.jB) * k(vite); a.ecrase += (ecrase - a.ecrase) * k(30); a.penche += (penche - a.penche) * k(14); a.regard += (regard - a.regard) * k(6);
     }
 
@@ -136,7 +136,7 @@
       let ch = [1, 1, 1.08]; for (const l of lampes) { const d = Math.hypot(l.x - c.x, l.y - c.y - 1, l.z), f = Math.max(0, 1 - d / l.r); if (f > 0) ch = ch.map((v, i) => v + l.c[i] * f * f * 0.2); }
       if (modeles.chat && !partie.fini) {
         const blink = c.invul > 0 && !c.porte && c.sonne <= 0 ? 0.28 * (0.5 + 0.5 * Math.sin(temps * 22)) : 0;
-        figurines.push({ modele: modeles.chat, reglage: REGLAGES.chat, x: c.x, y: c.y, z: anim.z, angle: anim.angle, jA: anim.jA, jB: anim.jB, ecrase: anim.ecrase, penche: anim.penche, regard: anim.regard, taille: 0.68, teinte: ch, flash: blink });
+        figurines.push({ modele: modeles.chat, reglage: REGLAGES.chat, x: c.x + c.decX, y: c.y + c.decY, z: anim.z, angle: anim.angle, jA: anim.jA, jB: anim.jB, ecrase: anim.ecrase, penche: anim.penche, regard: anim.regard, taille: 0.68, teinte: ch, flash: blink });
       }
       if (c.porte) { const y = c.y - 0.28; objets.push({ maille: petit("fantome", (m) => V.chat(m, "vole", "#dfe9ff", "#ffffff", { braise: 0.42 })), M: placer(c.x, y, anim.z + 0.1, Math.sin(temps * 6) * 0.1, c.sens > 0 ? 0 : Math.PI, 1.35), sansOmbre: true }); ronds.push({ x: c.x, y: y + 0.3, z: 0.2, r: 2, c: [0.2, 0.25, 0.4], a: 0 }); if (!calme) souffler(1, c.x - c.sens * 0.5, y, { v: 0.6, r: 0.1, c: [0.9, 0.95, 1], a: 0, d: 0.7 }); }
 

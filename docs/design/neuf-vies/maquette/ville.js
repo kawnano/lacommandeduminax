@@ -21,13 +21,13 @@
   const arcade = (x, y, l, h, seg = 8) => { const r = l / 2, p = [[x - r, y], [x + r, y]]; for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI; p.push([x + Math.cos(a) * r, y + h - r + Math.sin(a) * r]); } return p; };
 
   /** Un pan de tuiles rondes : du faîte (y0, z0) au bord (y1, z1), qui descend vers nous. */
-  function tuiles(m, x, l, y0, z0, y1, z1, couleur, h) {
+  function tuiles(m, x, l, y0, z0, y1, z1, couleur, h, brille = 0.4) {
     const pas = 0.3, nb = Math.max(2, Math.round(l / pas)), e = l / nb, long = Math.hypot(y1 - y0, z1 - z0), rangs = Math.max(2, Math.round(long / 0.42)), dy = (y1 - y0) / long, dz = (z1 - z0) / long;
     m.peindre(nuance(couleur, 0.55), { brille: 0.1 });
     m.nappe((u, v) => [x - l / 2 + u * l, y0 + (y1 - y0) * v - 0.05, z0 + (z1 - z0) * v], 1, 1);
     for (let r = 0; r < rangs; r++) for (let i = 0; i < nb; i++) {
       const cx = x - l / 2 + (i + 0.5) * e, s0 = (r / rangs) * long, s1 = ((r + 1.12) / rangs) * long, ray = e * 0.5;
-      m.peindre(nuance(couleur, 0.86 + h() * 0.3), { brille: 0.4 });
+      m.peindre(nuance(couleur, 0.86 + h() * 0.3), { brille });
       const b = m.n, seg = 5;
       for (let k = 0; k < 2; k++) for (let j = 0; j <= seg; j++) {
         const o = (j / seg) * Math.PI, c = Math.cos(o), s = Math.sin(o), q = k ? Math.min(s1, long + 0.05) : s0, rr = ray * (k ? 1.04 : 0.86), lev = k ? 0.05 : 0.0;
@@ -76,14 +76,16 @@
   }
 
   /** Une maison entière. feux : ce qui éclaire (fenêtres, lanternes). s : force de la couleur (le fond reste sage). */
-  function maison(b, z, { brut = false, feux = [], lampes = [], s = 0.74, lantern = true, eviter = [] } = {}) {
+  function maison(b, z, { brut = false, feux = [], lampes = [], s = 0.74, lantern = true, eviter = [], sage = false } = {}) {
     const m = new Maille(), r = alea(b.graine), pal = PALETTES[Math.min(3, b.q)], L = b.x1 - b.x0, H = b.y1 - b.y0, x = (b.x0 + b.x1) / 2;
-    const mur = nuance(pal.murs[Math.floor(r() * pal.murs.length)], s), cadre = melange(mur, PIERRE, 0.55), volet = nuance(pal.volets[Math.floor(r() * pal.volets.length)], s + 0.05);
+    const mur = nuance(pal.murs[Math.floor(r() * pal.murs.length)], s), cadre = sage ? melange(mur, PIERRE, 0.16) : melange(mur, PIERRE, 0.55), volet = nuance(pal.volets[Math.floor(r() * pal.volets.length)], s + 0.05);
     const p = brut ? 1.2 : 2.5;
     m.peindre(mur, { brille: 0.12 }); m.boite(x, (b.y0 + b.y1) / 2, z - p, L / 2, H / 2, p, 0.14);
     // Le bas dans l'ombre, la corniche, les bandeaux de pierre entre les étages, les pierres d'angle
     m.peindre(nuance(mur, 0.62), { brille: 0.1 }); m.boite(x, b.y0 + 0.22, z + 0.01, L / 2 - 0.02, 0.22, 0.05, 0.04);
-    m.peindre(cadre, { brille: 0.25 }); m.boite(x, b.y1 - 0.12, z - 0.4, L / 2 + 0.12, 0.12, 0.62, 0.06); m.peindre(nuance(cadre, 0.8)); m.boite(x, b.y1 - 0.34, z - 0.5, L / 2 + 0.05, 0.1, 0.6, 0.05);
+    // Derrière le parcours (sage), rien de clair ni d'avancé : seul ce qui porte le Chat ressemble à une prise.
+    if (sage) { m.peindre(nuance(mur, 0.7), { brille: 0.1 }); m.boite(x, b.y1 - 0.1, z - 0.55, L / 2 + 0.03, 0.1, 0.6, 0.05); }
+    else { m.peindre(cadre, { brille: 0.25 }); m.boite(x, b.y1 - 0.12, z - 0.4, L / 2 + 0.12, 0.12, 0.62, 0.06); m.peindre(nuance(cadre, 0.8)); m.boite(x, b.y1 - 0.34, z - 0.5, L / 2 + 0.05, 0.1, 0.6, 0.05); }
     const angle = (c) => { for (let k = 0; k * 0.62 < H - 1; k++) { m.peindre(nuance(cadre, 0.86 + r() * 0.16), { brille: 0.2 }); const l = k % 2 ? 0.2 : 0.3; m.boite(c < 0 ? b.x0 + l : b.x1 - l, b.y0 + 0.8 + k * 0.62, z + 0.01, l, 0.24, 0.05, 0.04); } };
     if (r() < 0.5) { angle(-1); angle(1); }
     // Des briques qui affleurent, là où l'enduit est tombé
@@ -108,6 +110,24 @@
     return m;
   }
 
+  /** Un griffoir : un poteau de corde le long d'un mur. Il dit « ici, on s'accroche ». */
+  function griffoir(m, x, y0, y1, z) {
+    const p = [], n = Math.ceil((y1 - y0) / 0.075); for (let i = 0; i <= n; i++) p.push([i % 2 ? 0.2 : 0.165, (i / n) * (y1 - y0)]);
+    m.peindre("#f0b860", { brille: 0.15 }); m.tour(x, y0, z, p, 9);
+    m.peindre("#e5383f", { brille: 0.5 }); for (const y of [y0 - 0.1, y1]) m.tour(x, y, z, [[0, 0], [0.25, 0.01], [0.25, 0.12], [0, 0.13]], 12);
+  }
+  /** Un bâtiment plein, dans le parcours : pierre claire comme les prises, console dessous, griffoirs des deux côtés du passage. */
+  function donjon(b, z, { feux = [] } = {}) {
+    const m = new Maille(), r = alea(b.graine), L = b.x1 - b.x0, H = b.y1 - b.y0, x = (b.x0 + b.x1) / 2, mur = "#d99c56", p = 1.3;
+    m.peindre(mur, { brille: 0.2 }); m.boite(x, (b.y0 + b.y1) / 2, z - p, L / 2, H / 2, p, 0.1);
+    for (let k = 0, y = b.y0 + 0.5; y < b.y1 - 0.75; k++, y += 0.62) for (let i = 0; i < 4; i++) { if (r() < 0.45) continue; const l = L / 4, cx = b.x0 + (i + (k % 2 ? 0.5 : 0.75)) * l; if (cx > b.x1 - 0.5) continue; m.peindre(nuance(mur, 0.78 + r() * 0.4), { brille: 0.2 }); m.boite(cx, y, z, l * 0.36, 0.2, 0.035, 0.05); }
+    m.peindre("#c08a50", { brille: 0.25 }); m.boite(x, b.y0 + 0.1, z - p + 0.06, L / 2 + 0.05, 0.13, p, 0.05);
+    m.peindre("#9a6436", { brille: 0.25 }); for (let i = 0; i < 4; i++) m.boite(x + (i / 3 - 0.5) * (L - 0.6), b.y0 - 0.12, z - 1.0, 0.13, 0.13, 0.9, 0.05);
+    const fy = b.y0 + H * 0.5; fenetre(m, x, fy, z, 0.85, 1.3, { cadre: "#fff1cf", arc: true, lit: true, volet: null, fleurs: null }, r); feux.push({ x, y: fy + 0.65, z: z + 0.4, r: 1.9, c: [0.24, 0.14, 0.045], a: 0 });
+    griffoir(m, b.c > 0 ? b.x1 + 0.02 : b.x0 - 0.02, b.y0 + 0.35, b.y1 - 0.75, 0); griffoir(m, b.c * 5.02, b.y0 - 0.9, b.y1 + 0.4, 0);
+    return m;
+  }
+
   // --- Les prises : leur dessus est en y = 0, le mur du fond en z = -1,6 ----------------------------
   const corbeaux = (m, w, c, y = -0.6) => { const n = Math.max(2, Math.round(w / 1.3)); for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * (w - 0.7); m.peindre(c, { brille: 0.3 }); m.boite(x, y + 0.12, -1.0, 0.12, 0.17, 0.62, 0.08); m.boite(x, y - 0.12, -1.25, 0.11, 0.2, 0.36, 0.09); } };
   const PRISES = {
@@ -119,10 +139,9 @@
       if (v % 4 < 2) pot(m, -w / 2 + 0.32, 0, -0.85, r, 1.1); if (v % 4 === 2) { pot(m, w / 2 - 0.35, 0, -0.85, r, 1.25); pot(m, w / 2 - 0.85, 0, -0.95, r, 0.8); }
     },
     tuile(m, w, r) {
-      m.peindre("#f3dcae", { brille: 0.4 }); m.boite(0, -0.07, -0.85, w / 2 - 0.05, 0.07, 0.75, 0.05);
-      m.peindre("#f08a55", { brille: 0.45 }); const n = Math.round(w / 0.42); for (let i = 0; i < n; i++) m.boite(-w / 2 + (i + 0.5) * (w / n), -0.09, 0.02, w / n / 2 + 0.01, 0.1, 0.17, 0.09, "");
-      tuiles(m, 0, w, -0.1, 0.1, -0.62, 0.98, "#e4683c", r);
-      m.peindre(BOIS, { brille: 0.3 }); m.boite(0, -0.68, 0.86, w / 2, 0.05, 0.06, 0.03); m.boite(0, -0.4, -0.5, w / 2 - 0.15, 0.06, 1.0, 0.04);
+      // Presque à plat : ce qu'on voit est exactement là où l'on se pose
+      tuiles(m, 0, w, -0.16, -1.5, -0.24, 0.9, "#f0641e", r, 0.05);
+      m.peindre(BOIS, { brille: 0.3 }); m.boite(0, -0.36, 0.72, w / 2 - 0.02, 0.07, 0.08, 0.03); m.boite(0, -0.36, -0.4, w / 2 - 0.1, 0.05, 1.1, 0.04);
       for (const c of [-1, 1]) m.poser(c * (w / 2 - 0.35), -0.75, -0.75, { rx: -0.75 }, () => m.boite(0, 0, 0, 0.07, 0.07, 0.85, 0.03));
     },
     planche(m, w, r) {
@@ -226,5 +245,5 @@
     m.peindre("#fff3d2"); m.tube(pts, 0.02, 4); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; m.peindre(c[i % 4], { brille: 0.2, souple: 0.5, braise: 0.12 }); m.nappe((a, b) => [(u - 0.5) * w + (a - 0.5) * 0.34 * (1 - b), y(u) - b * 0.42, 0.01], 2, 3); }
   }
 
-  window.Ville = { maison, PRISES, chat, sardine, savate, pigeon, fenetreVoisin, porte, souche, fanions, lanterne, PALETTES };
+  window.Ville = { maison, donjon, PRISES, chat, sardine, savate, pigeon, fenetreVoisin, porte, souche, fanions, lanterne, PALETTES };
 })();

@@ -1,14 +1,14 @@
 // Les écrans, les commandes et la boucle de la maquette.
 "use strict";
 (function () {
-  const $ = (id) => document.getElementById(id), { Partie } = window.Jeu9, { QUARTIERS } = window.Parcours9, son = window.Son9;
+  const $ = (id) => document.getElementById(id), { Partie } = window.Jeu9, { R, QUARTIERS } = window.Parcours9, son = window.Son9;
   const jeu = $("jeu"), toile = $("toile"), test = new URLSearchParams(location.search).has("test");
   const lire = (k, d) => { try { return JSON.parse(localStorage.getItem("neuf-vies:" + k)) ?? d; } catch { return d; } }, ecrire = (k, v) => { try { localStorage.setItem("neuf-vies:" + k, JSON.stringify(v)); } catch { /* rien */ } };
   // Scores d'exemple : sur le site, ce seront ceux des comptes.
   const AMIS = [{ id: "gorille", nom: "Le Gorille", y: 34 }, { id: "nain", nom: "Le Nain", y: 71 }, { id: "randonneur", nom: "Le Randonneur", y: 104 }, { id: "gobelin", nom: "Le Roi gobelin", y: 146 }, { id: "durag", nom: "Le Dealer", y: 198 }];
   const PHRASES = { ours: ["Y en a qui dorment !", "Chut !"], parrain: ["Tu sais qui je suis ?", "Encore toi ?"], nain: ["Oh, ça va le bruit ?", "File d'ici !"], gobelin: ["Est-ce que tu as une tour ?", "Pas sur mon toit !"] };
   const TETE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.2 8.6 6a11 11 0 0 1 6.8 0L20 3.2c.8 2.6 1 5 .6 7.2.6 6-3.4 10-8.6 10s-9.200-4-8.600-10C3 8.200 3.200 5.800 4 3.200Z"/><circle cx="8.600" cy="12" r="1.350"/><circle cx="15.400" cy="12" r="1.350"/></svg>';
-  $("vies").innerHTML = TETE.repeat(9);
+  $("vies").innerHTML = TETE.repeat(R.vies);
 
   const scene = window.Scene9.creer(toile);
   if (!scene) { $("panne").hidden = false; return; }
@@ -49,7 +49,7 @@
     mettre("s", partie.sardines, (v) => { $("sardines").style.setProperty("--v", v / 10); $("n-sardines").textContent = v; });
   }
   const bulle = (texte, ou, duree = 1.6) => { const el = document.createElement("div"); el.className = "bulle"; el.textContent = texte; $("bulles").append(el); bulles.push({ el, ou, t: 0, d: duree }); };
-  const INDICES = { saut: { doigt: "Les flèches pour courir, le gros bouton pour sauter", clavier: "Flèches pour courir, Espace pour sauter" }, mur: { doigt: "Accroché ! Saute pour rebondir en face", clavier: "Accroché ! Espace pour rebondir en face" }, fragile: { doigt: "Ça craque : ne reste pas là", clavier: "Ça craque : ne reste pas là" }, savate: { doigt: "La lumière s'allume : une savate arrive", clavier: "La lumière s'allume : une savate arrive" }, perdue: { doigt: "Un chat t'a remonté. Il t'en reste huit", clavier: "Un chat t'a remonté. Il t'en reste huit" } };
+  const INDICES = { saut: { doigt: "Les flèches pour courir, le gros bouton pour sauter", clavier: "Flèches pour courir, Espace pour sauter" }, mur: { doigt: "Accroché ! Appuie sur saut : il part en face tout seul", clavier: "Accroché ! Espace : il part en face tout seul" }, fragile: { doigt: "Ça craque : ne reste pas là", clavier: "Ça craque : ne reste pas là" }, savate: { doigt: "La lumière s'allume : une savate arrive", clavier: "La lumière s'allume : une savate arrive" }, perdue: { doigt: "Un chat t'a remonté. Il te reste deux vies", clavier: "Un chat t'a remonté. Il te reste deux vies" } };
   let finIndice = 0;
   function indice(k, d = 3.2) { if (vus.has(k) || mode !== "jeu") return; vus.add(k); ecrire("vus", [...vus]); $("indice").textContent = INDICES[k][matchMedia("(pointer:fine)").matches ? "clavier" : "doigt"]; $("indice").hidden = false; finIndice = performance.now() + d * 1000; }
   const LEGENDES = { saut: "Saute", mur: "Agrippe-toi", store: "Rebondis", fumee: "Vole avec la fumée", sardine: "10 sardines, une vie", allume: "Esquive la savate" };
@@ -60,7 +60,7 @@
       son.effet(e.type, e);
       if (e.type === "griffe") indice("mur"); if (e.type === "craque") indice("fragile");
       if (e.type === "allume") { indice("savate"); const p = PHRASES[["ours", "parrain", "nain", "gobelin"][e.s.qui]]; const s = e.s; bulle(p[Math.floor(Math.random() * p.length)], () => [s.x, s.y + 2.5, -1], 1.7); }
-      if (e.type === "perdue") { if (e.vies === 8) indice("perdue"); if (navigator.vibrate) navigator.vibrate(60); }
+      if (e.type === "perdue") { if (e.vies === R.vies - 1) indice("perdue"); if (navigator.vibrate) navigator.vibrate(60); }
       if (e.type === "vie") bulle("Une vie de plus", () => [partie.c.x, partie.c.y + 2.6, 0], 1.5);
       if (e.type === "quartier") { $("quartier").innerHTML = `<b>${QUARTIERS[e.q].nom}</b>`; $("quartier").classList.remove("vu"); void $("quartier").offsetWidth; $("quartier").classList.add("vu"); }
       if (e.type === "fin") finir();

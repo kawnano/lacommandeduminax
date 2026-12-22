@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Les neuf vies · maquette jouable</title>
-<meta name="claude:search" content="Maquette jouable d'un jeu de plateforme vertical en 3D. Une figurine et ses chats grimpent sur les balcons, les tuiles et les cordes à linge d'une vieille ville la nuit, pendant que la brume monte. Neuf vies, un parcours différent à chaque partie, au doigt ou au clavier. Genre platformer sans fin, escalade, arcade.">
+<meta name="claude:search" content="Maquette jouable d'un jeu de plateforme vertical en 3D. Une figurine et ses chats grimpent sur les balcons, les tuiles et les cordes à linge d'une vieille ville la nuit, pendant que la brume monte. Trois vies, un parcours différent à chaque partie, au doigt ou au clavier. Genre platformer sans fin, escalade, arcade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -45,8 +45,8 @@ h1{font:400 clamp(54px,15.500vw,92px)/.92 var(--titre);color:var(--lune);text-sh
 .en-jeu #hud{opacity:1}
 .compteur{position:absolute;top:max(10px,env(safe-area-inset-top));left:16px;font:400 46px/1 var(--titre);color:var(--lune);text-shadow:0 3px 0 rgba(21,26,72,.85),0 0 18px rgba(21,26,72,.8)}
 .compteur small{font-size:24px}
-#vies{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:15px;display:flex;gap:3px}
-#vies svg{width:19px;height:19px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(21,26,72,.9));transition:transform .4s,opacity .4s}
+#vies{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:15px;display:flex;gap:5px}
+#vies svg{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(21,26,72,.9));transition:transform .4s,opacity .4s}
 #vies circle{fill:var(--nuit)}#vies .perdue{opacity:.28;transform:scale(.8)}
 #sardines{position:absolute;top:max(12px,env(safe-area-inset-top));right:72px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--nuit) 0 57%,transparent 58%),conic-gradient(#8fd0ff calc(var(--v,0)*360deg),rgba(21,26,72,.72) 0)}
 #sardines svg{width:27px;height:18px}
@@ -99,7 +99,7 @@ h2{font:400 44px/1 var(--titre);color:var(--lune)}
 .large #e-accueil{grid-template-columns:minmax(300px,27vw) 1fr;grid-template-rows:1fr auto auto 1fr;background:linear-gradient(90deg,rgba(17,20,62,.93) 0,rgba(17,20,62,.8) 24%,rgba(17,20,62,0) 42%);padding-left:max(4vw,24px)}
 .large #e-accueil header{grid-area:2/1;text-align:left;padding:0}.large #e-accueil header p{margin-left:0}.large h1{font-size:clamp(56px,6.600vw,104px)}
 .large .bas{grid-area:3/1;justify-items:start;margin-top:26px}.large #legende{grid-area:4/2;margin-right:18vw}
-.large .compteur{font-size:62px;left:28px}.large #vies{left:28px;top:84px}.large #vies svg{width:24px;height:24px}
+.large .compteur{font-size:62px;left:28px}.large #vies{left:28px;top:84px}.large #vies svg{width:30px;height:30px}
 .large #h-reperes li{right:calc(50% - 45vh);border-radius:20px}.large #h-reperes .gauche{right:auto;left:calc(50% - 45vh)}
 @media (max-height:560px){.pile{gap:8px}h2{font-size:32px}#f-haut-l{font-size:70px}#f-liste{display:none}.regles{grid-template-columns:1fr 1fr}.pouce{bottom:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#quartier.vu{animation-timing-function:steps(1)}}
@@ -112,7 +112,7 @@ h2{font:400 44px/1 var(--titre);color:var(--lune)}
 
   <div id="hud">
     <div class="compteur"><span id="haut">0</span> <small>m</small></div>
-    <div id="vies" role="img" aria-label="9 vies"></div>
+    <div id="vies" role="img" aria-label="3 vies"></div>
     <div id="sardines"><svg viewBox="0 0 27 18" aria-hidden="true"><path d="M19 9c-3.500 5.500-10 6-14 2.500L1 15V3l4 3.500C9 3 15.500 3.500 19 9Z" transform="translate(27 0) scale(-1 1) translate(4 0)" fill="#bfe6ff"/><circle cx="8.500" cy="8" r="1.300" fill="#151a48"/></svg><span id="n-sardines">0</span></div>
     <ul id="h-reperes"></ul><div id="bulles"></div><div id="quartier" aria-live="polite"></div><div id="indice" hidden></div>
     <button class="rond" id="b-pause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.500" height="14" rx="1.500"/><rect x="11.500" y="3" width="4.500" height="14" rx="1.500"/></svg></button>
@@ -122,7 +122,7 @@ h2{font:400 44px/1 var(--titre);color:var(--lune)}
   </div>
 
   <section class="ecran" id="e-accueil">
-    <header><h1>Les neuf vies</h1><p>Grimpe le plus haut possible. La brume monte derrière toi.</p></header>
+    <header><h1>Les neuf vies</h1><p>Grimpe le plus haut possible. Six vies déjà perdues, il en reste trois.</p></header>
     <div id="legende" aria-hidden="true"></div>
     <div class="bas"><button class="bouton principal" id="jouer">Grimper</button><div id="abattre"></div><div id="record"></div></div>
     <button class="rond" id="a-aide" aria-label="Comment jouer">?</button>
@@ -131,9 +131,9 @@ h2{font:400 44px/1 var(--titre);color:var(--lune)}
   <section class="ecran voile" id="e-fin"><div class="pile"><div id="f-haut-l"><span id="f-haut">0</span> <small>m</small></div><p id="f-record"></p><p id="f-suite"></p><ol id="f-liste"></ol><button class="bouton principal" id="rejouer">Regrimper</button><button class="bouton doux" id="f-accueil">Quitter</button><p class="note">Les scores des autres sont des exemples.</p></div></section>
   <section class="ecran voile" id="e-aide"><div class="pile"><h2>Comment jouer</h2>
     <ul class="regles">
-      <li><svg viewBox="0 0 64 64"><path d="M0 0h13v64H0zM51 0h13v64H51z" fill="#cf7f78"/><path d="M19 50C36 46 44 40 45 33M45 27C40 18 30 13 20 13" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><path d="m25 7-7 6 7 7" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Saute de mur en mur</b><span>Pousse contre un mur pour t'agripper, puis saute en face.</span></div></li>
+      <li><svg viewBox="0 0 64 64"><path d="M0 0h13v64H0zM51 0h13v64H51z" fill="#cf7f78"/><path d="M19 50C36 46 44 40 45 33M45 27C40 18 30 13 20 13" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><path d="m25 7-7 6 7 7" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Saute de mur en mur</b><span>Il s'accroche tout seul. À chaque appui sur saut, il part en face.</span></div></li>
       <li><svg viewBox="0 0 64 64"><path d="M10 34h44v9l-5.500 5-5.500-5-5.500 5-5.500-5-5.500 5-5.500-5-5.500 5-5.500-5z" fill="#fff4df"/><path d="M10 34h7.300v12L15.500 48 10 43zM24.700 34H32v9l-5.500 5-1.800-1.700zM39.300 34h7.400v12.300L43 43l-3.700 3.400z" fill="#e5383f"/><path d="M32 27V9m-8 8 8-8 8 8" fill="none" stroke="#ffc65e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Sers-toi de tout</b><span>Les stores te renvoient très haut, la fumée te porte.</span></div></li>
-      <li><svg viewBox="0 0 64 64"><path d="M0 44c8-6 14-6 21 0s15 5 22 0 14-5 21 0v20H0z" fill="#c3cbf6"/><path d="M22 14l5 3a14 14 0 0 1 10 0l5-3c1 4 1 7 .600 9 .500 7-4.600 12-10.600 12S20.900 30 21.400 23c-.400-2-.400-5 .600-9Z" fill="#fff"/><circle cx="28" cy="24" r="1.800" fill="#151a48"/><circle cx="36" cy="24" r="1.800" fill="#151a48"/></svg><div><b>Tu as neuf vies</b><span>Si la brume te touche, un chat te remonte. Dix sardines rendent une vie.</span></div></li>
+      <li><svg viewBox="0 0 64 64"><path d="M0 44c8-6 14-6 21 0s15 5 22 0 14-5 21 0v20H0z" fill="#c3cbf6"/><path d="M22 14l5 3a14 14 0 0 1 10 0l5-3c1 4 1 7 .600 9 .500 7-4.600 12-10.600 12S20.900 30 21.400 23c-.400-2-.400-5 .600-9Z" fill="#fff"/><circle cx="28" cy="24" r="1.800" fill="#151a48"/><circle cx="36" cy="24" r="1.800" fill="#151a48"/></svg><div><b>Il reste trois vies</b><span>Si la brume te touche, un chat te remonte. Dix sardines rendent une vie.</span></div></li>
     </ul>
     <p class="touches k"><kbd>←</kbd> <kbd>→</kbd> courir, <kbd>Espace</kbd> sauter. Garde appuyé pour sauter plus haut.</p><p class="touches t">Garde le bouton appuyé pour sauter plus haut.</p>
     <button class="bouton principal" id="aide-ok">Compris</button></div></section>
