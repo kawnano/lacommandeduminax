@@ -90,6 +90,9 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .feuille{border:0;padding:var(--e5);background:var(--surface);color:var(--texte);width:100%;max-width:none;max-height:92svh;margin:auto 0 0;border-radius:var(--r-feuille) var(--r-feuille) 0 0;box-shadow:var(--ombre-feuille)}
 .feuille::backdrop{background:var(--voile)}.feuille .saisie{background:var(--fond)}
 .feuille header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--e5)}
+/* Fermer une feuille : partout le même rond plein, en haut à droite. */
+.feuille>header>.rond:last-child{background:var(--creux);color:var(--texte)}
+@media (hover:hover){.feuille>header>.rond:last-child:hover{background:color-mix(in srgb,var(--texte) 14%,var(--creux))}}
 @media (min-width:48rem){.feuille{margin:auto;width:var(--lecture);border-radius:var(--r-feuille)}}
 
 /* Haut du site et menu du téléphone */

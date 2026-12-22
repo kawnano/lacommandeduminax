@@ -1,0 +1,13 @@
+/* Le compte, en bas des Réglages (src/components/comptes/ReglagesCompte.tsx) : des lignes sur une seule carte, chacune avec son icône dans un rond. */
+.pf-lignes{border-radius:var(--r-feuille);background:var(--surface);overflow:hidden;list-style:none}
+.feuille .pf-lignes{background:var(--fond)}
+.pf-lignes b{font-weight:var(--fort)}.pf-lignes .pf-chevron{margin-left:auto}
+.pf-lignes>li+li{border-top:1px solid color-mix(in srgb,var(--trait) 45%,transparent)}
+.pf-lignes .ligne{min-height:4.25rem;padding:var(--e2) var(--e4);gap:var(--e3);transition:background var(--vite)}
+.pf-lignes .ligne:is(button,a):active{background:var(--creux)}
+.pf-lignes .ligne>.pf-pic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--creux)}
+.pf-pic .ic{width:21px;height:21px}
+.pf-lignes small{display:block;margin-top:1px;color:var(--texte-doux);font-size:var(--t-petit)}
+.pf-chevron{color:var(--texte-doux)}
+.pf-lignes .ligne:focus-visible{outline-offset:-3px;border-radius:inherit}
+@media (hover:hover){.pf-lignes .ligne:is(button,a):hover{background:color-mix(in srgb,var(--creux) 55%,transparent)}}

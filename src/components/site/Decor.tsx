@@ -15,7 +15,7 @@ const ATTACHES = [
   { x: 66, y: 16, penche: 4 },
   { x: 99, y: 13.5, penche: 9 },
 ];
-const MORCEAUX = 14; // 14 × 132 px : de quoi couvrir un grand écran
+const MORCEAUX = 14; // 14 × 92 px : de quoi couvrir une tablette (sur ordinateur, la colonne est étroite)
 
 /** La guirlande lumineuse en haut du site : un fil qui pend, des ampoules qui scintillent chacune à son rythme. */
 export function Guirlande() {

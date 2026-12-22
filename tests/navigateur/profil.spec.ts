@@ -1,14 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
 
-// Le profil (maquette validée par le PO le 18/12) : la figurine entière en 3D dans une vitrine, choisie par chacun
-// (jamais une photo envoyée), changée dans la vitrine même ; nom affiché, mot de passe. Chaque changement reste après un rechargement.
+// Le profil, une loge (docs/design/navigation/progression.md) : la figurine entière en 3D, choisie par chacun (jamais une photo envoyée), le nom,
+// et une porte à la fois : la tenue, les niveaux, les exploits, les souvenirs. Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
 /** Le portrait du compte, en haut du site. */
-const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/ }).locator("img");
-const vitrine = (page: Page) => page.getByRole("region", { name: "Ma figurine" });
+/** Le portrait du haut du site (caché au téléphone sur le profil, où la figurine est déjà en grand). */
+const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/, includeHidden: true }).locator("img");
+/** Le nom de la figurine portée, en haut de « Ma tenue ». */
+const portee = (page: Page, nom: string) => page.locator(".loge-tiroir header").getByText(nom, { exact: true });
+const rayon = (page: Page, nom = "Les figurines") => page.getByRole("list", { name: nom });
 
 // Pendant Noël (les tests tournent à la vraie date), les portraits portent le bonnet : <id>-noel-128.webp.
 test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
@@ -41,49 +44,34 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/chat(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
-  // La vitrine : la figurine entière en 3D, son surnom sur la plaque.
-  // À Noël (les tests tournent à la vraie date), la figurine porte son bonnet : chat-noel.corps.
+  // La figurine entière en 3D. À Noël (les tests tournent à la vraie date), elle porte son bonnet : chat-noel.corps.
   const modele = page.waitForResponse((r) => /\/bande\/corps\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
   await page.reload();
   await modele;
-  await expect(vitrine(page).getByText("Le Chat", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(pseudo);
-  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
 
-  // Changer dans la vitrine : on regarde, on annule, rien ne change.
-  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
-  const choixProfil = vitrine(page).getByRole("list", { name: "Les figurines" });
-  await expect(choixProfil.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
-  await expect(vitrine(page).getByText("4 sur 11")).toBeVisible();
-  await vitrine(page).getByRole("button", { name: "Figurine précédente" }).click();
-  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
-  await vitrine(page).getByRole("button", { name: "Annuler" }).click();
-  await expect(vitrine(page).getByText("Le Chat", { exact: true })).toBeVisible();
-
-  // Puis une autre, prise : elle reste après un rechargement.
-  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
-  await choixProfil.getByRole("button", { name: "Le Roi gobelin" }).click();
-  await vitrine(page).getByRole("button", { name: "Prendre" }).click();
-  await expect(choixProfil).toBeHidden();
-  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
+  // Ma tenue : toucher une figurine la prend tout de suite ; elle reste après un rechargement.
+  await ouvrirPorte(page, "Ma tenue");
+  await expect(portee(page, "Le Chat")).toBeVisible();
+  await expect(rayon(page).getByRole("button")).toHaveCount(11);
+  await expect(rayon(page).getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
+  await rayon(page).getByRole("button", { name: "Le Roi gobelin" }).click();
+  await expect(portee(page, "Le Roi gobelin")).toBeVisible();
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await page.reload();
-  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
+  await ouvrirPorte(page, "Ma tenue");
+  await expect(portee(page, "Le Roi gobelin")).toBeVisible();
 
-  // Un autre compte : la base par défaut, puis la même figurine que le premier.
+  // Un autre compte : la base par défaut, puis une figurine spéciale, puis la même figurine que le premier.
   const { contexte, page: autre } = await nouvelAppareil(browser);
   await creerCompte(autre, "pareil");
   await autre.goto("/profil");
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
-  // Une figurine spéciale se prend comme les autres.
-  await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
-  await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "L'IA" }).click();
-  await vitrine(autre).getByRole("button", { name: "Prendre" }).click();
+  await ouvrirPorte(autre, "Ma tenue");
+  await rayon(autre).getByRole("button", { name: "L'IA" }).click();
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/fee(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
-  await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
-  await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "Le Roi gobelin" }).click();
-  await vitrine(autre).getByRole("button", { name: "Prendre" }).click();
+  await rayon(autre).getByRole("button", { name: "Le Roi gobelin" }).click();
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await contexte.close();
 });
@@ -102,7 +90,6 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
   await expect(titre).toContainText(nom);
   await page.reload();
   await expect(titre).toContainText(nom);
-  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
   // Deux membres ne peuvent pas avoir le même nom affiché.
   await page.getByRole("button", { name: "Modifier mon nom" }).click();
   await feuilleNom.getByLabel("Le nom que voient les autres").fill(pseudoAdmin());
@@ -110,7 +97,10 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
   await expect(feuilleNom.getByText("Ce nom est déjà utilisé.")).toBeVisible();
   await feuilleNom.getByRole("button", { name: "Fermer" }).click();
 
-  await page.getByRole("button", { name: /^Connexion/ }).click();
+  const reglages = await ouvrirReglages(page);
+  // Le pseudo de connexion ne change pas avec le nom affiché.
+  await expect(reglages.getByText(`@${pseudo}`)).toBeVisible();
+  await reglages.getByRole("button", { name: /^Connexion/ }).click();
   await page.getByRole("dialog", { name: "Connexion" }).getByRole("button", { name: /^Mot de passe/ }).click();
   const feuilleMdp = page.getByRole("dialog", { name: "Changer le mot de passe" });
   // Un mauvais mot de passe actuel est refusé.
@@ -134,7 +124,7 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
 });
 
 // Retour du PO (18/12) : au premier passage sur chaque figurine, l'ancienne retombait puis la nouvelle la remplaçait d'un coup.
-test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvrir le choix précharge les autres", async ({ page }) => {
+test("une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvrir la tenue précharge les autres", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await creerCompte(page, "vitrine");
   // Les figurines suivantes restent « en téléchargement » tant que le test ne les lâche pas : sans carte graphique,
@@ -144,48 +134,70 @@ test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prê
   let porte = Promise.resolve();
   await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await porte; await r.continue(); });
   await page.goto("/profil");
-  const v = page.getByRole("region", { name: "Ma figurine" });
   await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
   porte = new Promise((f) => (lacher = f));
-  await v.getByRole("button", { name: "Changer de figurine" }).click();
-  await v.getByRole("button", { name: "Figurine suivante" }).click();
-  // Pendant le téléchargement : l'ancienne est effacée (pas de chute de l'ancienne).
+  await ouvrirPorte(page, "Ma tenue");
+  await rayon(page).getByRole("button", { name: "Le Nain" }).click();
+  // Pendant le téléchargement : l'ancienne est effacée (pas de chute de l'ancienne), et le choix est déjà montré.
   await expect(page.locator(".pf-anim.attend")).toHaveCount(1);
   await expect(page.locator(".pf-anim.arrive")).toHaveCount(0);
+  await expect(portee(page, "Le Nain")).toBeVisible();
   lacher();
   await expect(page.locator(".pf-anim.attend")).toHaveCount(0, { timeout: 15000 });
   // Préchargement : toutes les autres finissent demandées, chacune une seule fois
   // (11 figurines : la neutre, les 9 membres et L'IA, figurine spéciale du 21/12).
   await expect.poll(() => new Set(demandes).size, { timeout: 30000 }).toBe(11);
   expect(demandes).toHaveLength(11);
-  await page.waitForTimeout(2500);
-  await v.getByRole("button", { name: "Figurine suivante" }).click();
-  await expect(page.locator(".pf-anim.arrive")).toHaveCount(1);
-  expect(await page.locator(".pf-anim.attend").count()).toBe(0);
-  // Prendre : elle reste montrée pendant l'enregistrement, sans revenir un instant à l'ancienne.
-  const choisie = await v.locator(".pf-plaque").textContent();
-  await v.getByRole("button", { name: "Prendre" }).click();
-  for (let i = 0; i < 15; i++) { expect(await v.locator(".pf-plaque").textContent()).toBe(choisie); await page.waitForTimeout(50); }
 });
 
-test("profil : les deux liens de création restent lisibles pendant le choix", async ({ page }) => {
-  await creerCompte(page, "creation");
+test("une porte à la fois : tenue, niveaux, exploits, souvenirs, et retour à la même place", async ({ page, isMobile }) => {
+  await creerCompte(page, "portes");
   await page.goto("/profil");
-  const atelier = page.getByRole("link", { name: "Créer ma figurine" });
-  const tierlist = page.getByRole("link", { name: "Créer une tierlist" });
-  await expect(atelier).toHaveAttribute("href", "/profil/figurine");
-  await expect(tierlist).toHaveAttribute("href", "/tierlist/creer");
-  const avant = await atelier.boundingBox();
-  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
-  await expect(vitrine(page).getByRole("list", { name: "Les figurines" })).toBeVisible();
-  await expect(atelier).toBeVisible();
-  expect((await atelier.boundingBox())?.width).toBe(avant?.width);
-  for (const lien of [atelier, tierlist]) {
-    expect(await lien.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
+  const tenue = await ouvrirPorte(page, "Ma tenue");
+  // Rien d'autre que la tenue ; un compagnon que l'on n'a pas mène au Bazar.
+  await expect(page.getByRole("button", { name: "Exploits" })).toHaveCount(0);
+  await expect(tenue.getByRole("link", { name: "Créer la mienne" })).toHaveAttribute("href", "/profil/figurine");
+  await tenue.getByRole("button", { name: "Compagnon" }).click();
+  await expect(rayon(page, "Les compagnons").getByRole("link", { name: /^Mini-ours, 75 Minax/ })).toHaveAttribute("href", "/bazar?objet=ours");
+  if (isMobile) {
+    await tenue.getByRole("button", { name: "Figurine" }).click();
+    const [bas, menu] = [(await tenue.getByRole("list").boundingBox())!, (await page.locator("nav.barre.fixe").boundingBox())!];
+    expect(bas.y + bas.height, "les figurines passent sous le menu").toBeLessThanOrEqual(menu.y + 1);
   }
-  await tierlist.click();
+  await tenue.getByRole("button", { name: "Retour au profil" }).click();
+  await expect(page.getByRole("button", { name: "Ma tenue" })).toBeFocused();
+
+  await page.getByRole("button", { name: /^Niveau 1\./ }).click();
+  const niveaux = page.getByRole("region", { name: "Mes niveaux" });
+  await expect(niveaux.getByRole("listitem")).toHaveCount(5);
+  await expect(niveaux).toContainText("Plus que 100 XP");
+  await niveaux.getByRole("button", { name: "Retour au profil" }).click();
+
+  const exploits = await ouvrirPorte(page, "Exploits");
+  await expect(exploits.getByRole("listitem")).toHaveText([/Ballon d’or0 \/ 100 buts/, /Le grand patron0 \/ 10 contrats/, /Tout en haut0 \/ 15 étages/]);
+  await exploits.getByRole("button", { name: "Retour au profil" }).click();
+
+  const souvenirs = await ouvrirPorte(page, "Souvenirs");
+  await souvenirs.getByRole("link", { name: "Créer une Tierlist" }).click();
   await expect(page).toHaveURL(/\/tierlist\/creer$/);
+});
+
+test("un compagnon acheté se porte et se retire depuis le profil", async ({ page, isMobile }) => {
+  await creerCompte(page, "compagnon");
+  await page.goto("/bazar?objet=ours");
+  const fiche = isMobile ? page.getByRole("dialog") : page.getByRole("region", { name: "Ma figurine" });
+  await fiche.getByRole("button", { name: /^Acheter/ }).click();
+  await expect(fiche).toContainText("Sur ta figurine");
   await page.goto("/profil");
-  await atelier.click();
-  await expect(page).toHaveURL(/\/profil\/figurine$/);
+  await expect(page.locator(".loge .scene-ami")).toBeVisible();
+  const tenue = await ouvrirPorte(page, "Ma tenue");
+  await tenue.getByRole("button", { name: "Compagnon" }).click();
+  const ours = rayon(page, "Les compagnons").getByRole("button", { name: "Mini-ours" });
+  await expect(ours).toHaveAttribute("aria-pressed", "true");
+  await ours.click();
+  await expect(ours).toHaveAttribute("aria-pressed", "false");
+  await page.mouse.move(0, 0);
+  await page.reload();
+  await expect(page.locator(".loge .scene-socle")).toBeAttached();
+  await expect(page.locator(".loge .scene-ami")).toHaveCount(0);
 });

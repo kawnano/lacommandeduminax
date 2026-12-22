@@ -69,7 +69,7 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
 });
 
-test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page, isMobile }) => {
   for (const qui of ["visiteur", "membre"]) {
     if (qui === "membre") await creerCompte(page, "inviter");
     await page.goto("/jeux");
@@ -77,8 +77,12 @@ test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Ré
     const inviter = haut.getByRole("button", { name: "Inviter des amis" });
     const reglages = haut.getByRole("button", { name: "Réglages" });
     await expect(inviter, qui).toBeVisible();
-    const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
-    expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
+    // Au téléphone, avec un compte, les Réglages n'encombrent que le haut du profil.
+    if (isMobile && qui === "membre") await expect(reglages).toBeHidden();
+    else {
+      const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
+      expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), qui).toBe(true);
   }
   await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();

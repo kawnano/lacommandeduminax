@@ -40,6 +40,22 @@ export function connecteEnTantQue(page: Page, nom: string) {
   return page.getByRole("link", { name: `Mon profil (${nom})` });
 }
 
+/** Dans le profil, ouvre une des portes (« Ma tenue », « Exploits », « Souvenirs ») et rend ce qu'elle montre. */
+export async function ouvrirPorte(page: Page, nom: "Ma tenue" | "Exploits" | "Souvenirs") {
+  await page.getByRole("region", { name: "Mon profil" }).getByRole("button", { name: nom, exact: true }).click();
+  const tiroir = page.getByRole("region", { name: nom === "Ma tenue" ? nom : `Mes ${nom.toLowerCase()}` });
+  await expect(tiroir).toBeVisible();
+  return tiroir;
+}
+
+/** Les Réglages, en haut du site : au téléphone, avec un compte, ils sont dans le haut du profil. */
+export async function ouvrirReglages(page: Page) {
+  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
+  const feuille = page.getByRole("dialog", { name: "Réglages" });
+  await expect(feuille).toBeVisible();
+  return feuille;
+}
+
 /** Un nouvel appareil (sans session), avec sa propre adresse. */
 export async function nouvelAppareil(browser: Browser): Promise<{ contexte: BrowserContext; page: Page }> {
   const contexte = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });

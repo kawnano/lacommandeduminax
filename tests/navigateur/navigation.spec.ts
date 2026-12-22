@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirPorte } from "./aide";
 
 // Next garde les pages quittées dans le document, cachées (`display: none`). Une règle de style
 // « s'il y a un questionnaire / un récap / les awards sur la page » restait donc vraie sur la page suivante :
@@ -13,7 +13,7 @@ type Aspect = { fond: string; hautEnTete: number; menuDuBas: boolean; margeBas: 
 async function aspect(page: Page): Promise<Aspect> {
   await expect(page.locator("main").last()).toBeVisible();
   // Le haut du site arrive en différé (le compte) : on mesure une fois qu'il est en place.
-  await expect(page.getByRole("banner").getByRole("button", { name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: /ouvrir le Bazar/ })).toBeVisible();
   // Les transitions de couleur ont le temps de finir.
   await page.waitForTimeout(400);
   return page.evaluate(() => {
@@ -66,7 +66,7 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
 
   // Le récap en cartes, sans le haut du site, puis retour au profil.
   await page.goto("/profil");
-  await page.getByRole("link", { name: /Mon récap/ }).click();
+  await (await ouvrirPorte(page, "Souvenirs")).getByRole("link", { name: /Mon récap/ }).click();
   await expect(page.locator("[data-carte]").first()).toBeVisible();
   // Quitté après avoir changé de carte.
   await page.keyboard.press("ArrowRight");

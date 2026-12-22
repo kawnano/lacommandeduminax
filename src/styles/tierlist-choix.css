@@ -8,6 +8,8 @@
 .tl-membres .oeuvre[aria-pressed=true] .pochette.tl-tete{outline:0}
 .tl-membres .oeuvre[aria-pressed=true]::before{content:"";position:absolute;left:calc(50% - 40cqw - 6px);top:calc(10cqw - 6px);width:calc(80cqw + 12px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 3px var(--texte)}
 .tl-resultats .oeuvre b{font-size:var(--t-petit);line-height:1.2;overflow-wrap:anywhere}
+/* Le nom le plus long (« Randonneur ») tient toujours sur sa ligne. */
+.tl-resultats.tl-membres .oeuvre b{font-size:min(.875rem,15cqw)}
 .tl-resultats .oeuvre .coche{width:30px;height:30px;top:4px;right:4px}
 .tl-resultats .oeuvre .coche .ic{width:18px;height:18px}
 .tl-resultats.tl-membres{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3) var(--e2)}
