@@ -7,17 +7,18 @@ import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
 const entiere = (f: string) => imageBande(`/bande/entiere/${f}.webp`);
 
-/** Les affiches visibles dès l'arrivée chargent leurs figurines tout de suite (elles font le « plus grand élément » de la page) ; les autres attendent. */
-type Chargement = "eager" | "lazy";
+/** Les affiches visibles dès l'arrivée chargent leurs figurines tout de suite (elles font le « plus grand élément » de la page) ; les autres attendent.
+ * « vedette » : la toute première, demandée avant le reste (sur un réseau lent, elle attendait derrière le menu et le code). */
+type Chargement = "vedette" | "eager" | "lazy";
 
 /** Une figurine entière, posée dans le décor. */
 function Perso({ f, className, ch }: { f: string; className: string; ch: Chargement }) {
-  return <img className={className} src={entiere(f)} alt="" width={480} height={640} loading={ch} decoding="async" draggable={false} />;
+  return <img className={className} src={entiere(f)} alt="" width={480} height={640} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />;
 }
 
 /** Une tête de la bande. */
 function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargement }) {
-  return <img className={className} src={teteFigurine(f)} alt="" width={96} height={96} loading={ch} decoding="async" draggable={false} />;
+  return <img className={className} src={teteFigurine(f)} alt="" width={96} height={96} loading={ch === "lazy" ? "lazy" : "eager"} decoding="async" draggable={false} />;
 }
 
 /**
@@ -180,11 +181,11 @@ function IconeJoueurs({ seul }: { seul: boolean }) {
  * En haut, à combien on joue (et « En direct ») ; en bas, le nom, une ligne, et l'état quand quelque chose attend.
  * Toute l'affiche se touche. Pas de rouge : il reste à l'action principale de l'écran.
  */
-export function CarteJeu({ carte, taille, tot = false }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean }) {
+export function CarteJeu({ carte, taille, tot = false, vedette = false }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean; vedette?: boolean }) {
   return (
     <Link href={carte.href ?? "/jeux"} prefetch={false} className="carte-jeu" data-jeu={carte.id} data-taille={taille}>
       <span className="cj-decor" aria-hidden="true">
-        <Decor id={carte.id} ch={tot ? "eager" : "lazy"} />
+        <Decor id={carte.id} ch={vedette ? "vedette" : tot ? "eager" : "lazy"} />
       </span>
       <span className="cj-haut">
         <span className="cj-joueurs">
@@ -212,7 +213,7 @@ export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.R
     <section className="rangee-jeux" aria-label="Jeux">
       <Carrousel>
         {cartes.map((c, i) => (
-          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} />
+          <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} />
         ))}
         {avant}
         <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
