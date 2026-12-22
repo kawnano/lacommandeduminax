@@ -246,9 +246,16 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
               Prochain : <b data-r="cible-nom" /> <span data-r="cible-magot" />
             </span>
           </div>
-          <div className="cr-bonus" data-r="bonus">
+          <div className="cr-bonus" data-r="bonus" data-sorte="cote">
             <span>Cote x2</span>
             <i />
+          </div>
+          <div className="cr-bonus" data-r="aimant" data-sorte="aimant">
+            <span>Aimant</span>
+            <i />
+          </div>
+          <div className="cr-bonus" data-r="potdevin" data-sorte="potdevin">
+            <span>Pot-de-vin</span>
           </div>
         </div>
         <div className="cr-hud-d">
@@ -401,6 +408,8 @@ const commandes = (t: TableTouches): Commande[] => [
 const BONUS: ItemLegende[] = [
   { d: "billet", b: "+10 €", t: "billet" },
   { d: "carte", b: "x2", t: "cote en hausse" },
+  { d: "aimant", b: "Aimant", t: "attire les billets" },
+  { d: "potdevin", b: "Pot-de-vin", t: "achète un obstacle" },
   { d: "controleur", b: "2 faux pas", t: "il t'attrape" },
 ];
 function Legende({ items }: { items: ItemLegende[] }) {
