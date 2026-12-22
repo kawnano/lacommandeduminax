@@ -1,98 +1,14 @@
 /**
- * Les modèles de la maquette des égouts (course du rat) : le tunnel, le geyser de la remontée, les obstacles louches,
- * les bus, la plaque ouverte et les bonus. Matière jouet des figurines : boîtes arrondies, pièces tournées, couleurs franches.
- * Ce qui sera gardé rejoindra src/components/jeux/decor3d/ (modèles communs à tous les jeux).
+ * Les égouts du rat, en jouet (course du rat, 22/12) : le tunnel voûté en briques, le geyser de la remontée, la plaque
+ * ouverte et son couvercle, et les obstacles louches (bonneteau, écran de crypto et sa pièce, vendeur à l'imperméable,
+ * machine à sous). Chaque fonction rend un Maillage à envoyer avec `rue3d.poser`. La nuit, `lum` au-delà de 1 fait
+ * briller un objet dans sa propre couleur (écrans, ampoules, eau).
  */
-import { Maillage, hex, melange, type Couleur, type Vec3 } from "../../../../src/components/jeux/decor3d/maillage";
+import { Maillage, hex, melange, type Vec3 } from "./maillage";
+import { C, FACE, TRAVERS, baton, lacet, pan, rond, roulis, tangage } from "./formes";
 
-export { hex };
-
-export const TUNNEL = 12,
-  TOIT = 1.8, // le toit des bus, où l'on court
-  BUS = 7,
-  RAMPE = 4;
-
-export const C = {
-  blanc: hex("#f7f4ec"),
-  creme: hex("#efe4cc"),
-  rouge: hex("#d63a2a"),
-  jaune: hex("#f2c230"),
-  orange: hex("#ec8a2a"),
-  noir: hex("#1d2733"),
-  brique: hex("#c9744f"),
-  brique2: hex("#b8623f"),
-  pierre: hex("#a79c8a"),
-  eau: hex("#5fc2b4"),
-  rouille: hex("#8a4f33"),
-  lampe: hex("#ffd98a"),
-  verre: hex("#3a6184"),
-  gris: hex("#8d98a0"),
-  chrome: hex("#dfe4e8"),
-  vert: hex("#2f9e6e"),
-  or: hex("#e8b23a"),
-  kraft: hex("#c99a5b"),
-  peau: hex("#d9a57a"),
-};
-type Axes = readonly [Vec3, Vec3, Vec3];
-export const rond = (r: number, n = 16, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((i / n) * Math.PI * 2), cy + r * Math.sin((i / n) * Math.PI * 2)] as const);
-/** Tourné autour de la verticale. */
-const lacet = (a: number): Axes => [
-  [Math.cos(a), 0, -Math.sin(a)],
-  [0, 1, 0],
-  [Math.sin(a), 0, Math.cos(a)],
-];
-/** Penché sur le côté (autour de l'axe du couloir). */
-const roulis = (a: number): Axes => [
-  [Math.cos(a), Math.sin(a), 0],
-  [-Math.sin(a), Math.cos(a), 0],
-  [0, 0, 1],
-];
-/** Penché vers l'avant ou l'arrière. */
-const tangage = (a: number): Axes => [
-  [1, 0, 0],
-  [0, Math.cos(a), Math.sin(a)],
-  [0, -Math.sin(a), Math.cos(a)],
-];
-/** Pour une pièce tournée couchée face au joueur (son axe vers la caméra). */
-const FACE: Axes = [
-  [1, 0, 0],
-  [0, 0, -1],
-  [0, 1, 0],
-];
-/** Pour une pièce tournée couchée en travers du couloir (son axe selon x). */
-const TRAVERS: Axes = [
-  [0, 1, 0],
-  [1, 0, 0],
-  [0, 0, 1],
-];
-const norme = (v: Vec3): Vec3 => {
-  const l = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
-const croix = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-/** Un bâton arrondi de a à b (bras, pied de table, manette). */
-function baton(m: Maillage, a: Vec3, b: Vec3, r: number, couleur: Couleur, g = 0.4) {
-  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const l = Math.hypot(d[0], d[1], d[2]);
-  const y = norme(d);
-  const x = norme(Math.abs(y[2]) > 0.9 ? croix(y, [1, 0, 0]) : croix(y, [0, 0, 1]));
-  const z = croix(x, y);
-  m.boite([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [r, l / 2 + r * 0.6, r], couleur, r * 0.95, { axes: [x, y, z], g });
-}
-/** Un pan à la verticale entre deux points du sol (x, z), de y0 à y1 ; sa face avant regarde le joueur. */
-function pan(m: Maillage, p: readonly [number, number], q: readonly [number, number], y0: number, y1: number, e: number, couleur: Couleur) {
-  const [g, d] = p[0] <= q[0] ? [p, q] : [q, p];
-  const x = norme([d[0] - g[0], 0, d[1] - g[1]]);
-  const y: Vec3 = [0, 1, 0];
-  const z = croix(x, y);
-  const l = Math.hypot(d[0] - g[0], d[1] - g[1]);
-  m.boite([(g[0] + d[0]) / 2, (y0 + y1) / 2, (g[1] + d[1]) / 2], [l / 2, (y1 - y0) / 2, e], couleur, Math.min(0.03, e), { axes: [x, y, z] });
-  /** Un point posé sur la face avant du pan : u le long (de -l/2 à l/2), v en hauteur depuis le milieu. */
-  return {
-    axes: [x, y, z] as Axes,
-    sur: (u: number, v: number, avance: number): Vec3 => [(g[0] + d[0]) / 2 + x[0] * u - z[0] * (e + avance), (y0 + y1) / 2 + v, (g[1] + d[1]) / 2 + x[2] * u - z[2] * (e + avance)],
-  };
-}
+/** Longueur d'un morceau de tunnel (il se répète sans couture). */
+export const TUNNEL = 12;
 
 /** Un morceau de tunnel de 12 : sol de pierre, rigoles, murs et voûte en briques, arcs clairs, tuyaux, lampes. */
 export function tunnel(): Maillage {
@@ -227,6 +143,7 @@ export function crypto(): Maillage {
   for (let i = 0; i < 10; i++) m.boite([-0.45 + i * 0.1, 1.0, 0.078], [0.028, 0.01, 0.002], i % 3 ? vert : rouge, 0.003, { lum: 2 });
   return m;
 }
+
 /** La pièce de crypto qui tourne au-dessus de l'écran (dessinée à part pour tourner). */
 export function piece(): Maillage {
   const m = new Maillage();
@@ -349,118 +266,6 @@ export function machine(allumees: 0 | 1): Maillage {
   return m;
 }
 
-/** La plaque arrachée dans la rue, d'où le rat ressort : le trou, sans flèches. */
-export function bouche(): Maillage {
-  const m = new Maillage();
-  m.prisme(rond(0.52, 24), 0, 0.025, hex("#59636a"), hex("#6d777e"), { g: 0.4 }, "y");
-  m.prisme(rond(0.43, 24), 0.025, 0.03, hex("#101315"), hex("#101315"), {}, "y");
-  m.prisme(rond(0.3, 24), 0.03, 0.034, hex("#2f8a80"), hex("#3fa596"), { g: 0.8, lum: 0.6 }, "y");
-  return m;
-}
-/** Le couvercle, qui saute en l'air quand le rat ressort ; `a` : son basculement (on en prépare plusieurs pour le faire tourner). */
-export function couvercle(a = 0): Maillage {
-  const m = new Maillage();
-  const ax = tangage(a);
-  const t = (v: Vec3): Vec3 => [ax[0][0] * v[0] + ax[1][0] * v[1] + ax[2][0] * v[2], ax[0][1] * v[0] + ax[1][1] * v[1] + ax[2][1] * v[2], ax[0][2] * v[0] + ax[1][2] * v[1] + ax[2][2] * v[2]];
-  m.tour([[0, -0.025], [0.42, -0.025], [0.43, 0], [0.41, 0.025], [0, 0.025]], [0, 0, 0], hex("#69737a"), { g: 0.5, axes: ax }, 26);
-  for (const s of [-1, 1])
-    for (const z of [-0.2, -0.07, 0.07, 0.2]) m.boite(t([0, s * 0.03, z]), [Math.sqrt(0.36 ** 2 - z * z), 0.008, 0.025], hex("#4c555b"), 0.006, { axes: ax });
-  return m;
-}
-
-/* ---------- Les bonus : petits, dorés ou vifs, ils brillent (le halo et les étincelles sont dessinés par-dessus) ---------- */
-/** L'aimant : attire les billets. */
-export function aimant(): Maillage {
-  const m = new Maillage();
-  const n = 9,
-    R = 0.13;
-  for (let i = 0; i < n; i++) {
-    const a = Math.PI + (i / (n - 1)) * Math.PI,
-      am = a;
-    m.boite([Math.cos(am) * R, 0.05 + Math.sin(am) * R, 0], [0.05, 0.03, 0.05], C.rouge, 0.02, { axes: roulis(am + Math.PI / 2), g: 0.85, lum: 1.15 });
-  }
-  for (const s of [-1, 1]) {
-    m.boite([s * R, 0.13, 0], [0.05, 0.08, 0.05], C.rouge, 0.02, { g: 0.85, lum: 1.15 });
-    m.boite([s * R, 0.25, 0], [0.05, 0.04, 0.05], C.chrome, 0.02, { g: 0.95, lum: 1.3 });
-  }
-  return m;
-}
-/** La cote x2 : un ticket doré, « x2 » en relief. */
-export function cote(): Maillage {
-  const m = new Maillage();
-  m.boite([0, 0.12, 0], [0.15, 0.2, 0.02], C.or, 0.04, { g: 0.95, lum: 1.3 });
-  m.boite([0, 0.12, 0], [0.12, 0.17, 0.024], hex("#c2442e"), 0.03, { g: 0.7, lum: 1.15 });
-  const blanc = hex("#fff4d6");
-  for (const z of [-0.027, 0.027]) {
-    // x
-    for (const a of [0.75, -0.75]) m.boite([-0.05, 0.1, z], [0.012, 0.055, 0.005], blanc, 0.005, { axes: roulis(a), lum: 1.6 });
-    // 2, à sept segments
-    const seg = (x: number, y: number, w: number, h: number) => m.boite([x, y, z], [w, h, 0.005], blanc, 0.004, { lum: 1.6 });
-    seg(0.05, 0.19, 0.035, 0.011);
-    seg(0.085, 0.155, 0.011, 0.035);
-    seg(0.05, 0.12, 0.035, 0.011);
-    seg(0.015, 0.085, 0.011, 0.035);
-    seg(0.05, 0.05, 0.035, 0.011);
-  }
-  return m;
-}
-/** Le pot-de-vin : une enveloppe d'où dépassent des billets ; elle te sauve d'un choc. */
-export function potDeVin(): Maillage {
-  const m = new Maillage();
-  const kraft = hex("#e0b36a");
-  for (const [x, a] of [[-0.05, 0.15], [0.05, -0.12]] as const) m.boite([x, 0.24, 0], [0.11, 0.06, 0.008], hex("#7cc48e"), 0.006, { axes: roulis(a), lum: 1.2 });
-  m.boite([0, 0.12, 0], [0.19, 0.12, 0.025], kraft, 0.02, { g: 0.6, lum: 1.15 });
-  m.prisme([[-0.19, 0.24], [0, 0.11], [0.19, 0.24]], -0.03, -0.024, melange(kraft, C.noir, 0.15), melange(kraft, C.noir, 0.15), { lum: 1.1 });
-  m.tour([[0, 0], [0.04, 0], [0.04, 0.012], [0, 0.012]], [0, 0.12, -0.03], C.rouge, { g: 0.8, lum: 1.3, axes: FACE }, 14);
-  return m;
-}
-
-function roue(m: Maillage, x: number, y: number, z: number, r: number) {
-  m.prisme(rond(r, 16, z, y), x - 0.07, x + 0.07, C.noir, C.noir, { g: 0.2 }, "x");
-  const s = Math.sign(x);
-  m.prisme(rond(r * 0.45, 10, z, y), x + s * 0.07 - 0.005, x + s * 0.07 + s * 0.012, C.gris, hex("#d9dee2"), { g: 0.6 }, "x");
-}
-/** Le bus garé, vu de l'arrière ; toit plat à 1,8 où l'on court. */
-export function bus(corps: Couleur, bande: Couleur): Maillage {
-  const m = new Maillage();
-  const L = BUS;
-  m.boite([0, 1.02, L / 2], [0.56, 0.7, L / 2], corps, 0.12);
-  m.boite([0, TOIT - 0.04, L / 2], [0.53, 0.05, L / 2 - 0.08], melange(corps, C.blanc, 0.55), 0.05);
-  for (const z of [2, 4.8]) m.boite([0, TOIT + 0.03, z], [0.22, 0.03, 0.3], melange(corps, C.noir, 0.15), 0.02);
-  for (const s of [-1, 1]) {
-    m.boite([s * 0.565, 0.72, L / 2], [0.01, 0.07, L / 2 - 0.15], bande, 0.01);
-    for (let i = 0; i < 6; i++) m.boite([s * 0.565, 1.28, 0.55 + i * 1.08], [0.012, 0.22, 0.42], C.verre, 0.04, { g: 0.9, lum: 0.5 });
-  }
-  m.boite([0, 1.33, -0.005], [0.42, 0.2, 0.012], C.verre, 0.05, { g: 0.9, lum: 0.5 });
-  m.boite([0, 0.72, -0.005], [0.5, 0.07, 0.012], bande, 0.02);
-  for (const x of [-0.44, 0.44]) m.boite([x, 0.95, -0.005], [0.06, 0.1, 0.014], C.rouge, 0.03, { g: 0.8, lum: 0.7 });
-  m.boite([0, 0.36, -0.03], [0.58, 0.07, 0.05], C.noir, 0.03);
-  for (let i = 0; i < 4; i++) m.boite([0, 0.52 + i * 0.045, -0.01], [0.26, 0.012, 0.012], melange(corps, C.noir, 0.4), 0.004);
-  for (const z of [1.1, 5.6]) for (const x of [-0.5, 0.5]) roue(m, x, 0.3, z, 0.28);
-  return m;
-}
-/** La rampe : une planche de chantier sur des caisses, rayée jaune et noir, de 0 à 1,8 sur 4 (repère : z de -4 à 0). */
-export function rampe(): Maillage {
-  const m = new Maillage();
-  const a = Math.atan2(TOIT, RAMPE),
-    l = Math.hypot(TOIT, RAMPE);
-  const axes = [
-    [1, 0, 0],
-    [0, Math.cos(a), -Math.sin(a)],
-    [0, Math.sin(a), Math.cos(a)],
-  ] as const;
-  m.boite([0, TOIT / 2 - 0.05, -RAMPE / 2], [0.52, 0.05, l / 2], C.kraft, 0.03, { axes });
-  for (let i = 0; i < 7; i++) {
-    const t = (i + 0.5) / 7;
-    m.boite([0, t * TOIT + 0.005, -RAMPE + t * RAMPE], [0.5, 0.012, 0.09], i % 2 ? C.noir : C.jaune, 0.008, { axes });
-  }
-  for (const [z, h] of [
-    [-1, 1.2],
-    [-2.3, 0.7],
-  ] as const)
-    m.boite([0, h / 2, z], [0.42, h / 2, 0.4], hex("#b98a4c"), 0.03);
-  return m;
-}
 /** La plaque d'égout ouverte dans la rue : le trou qui luit, le couvercle poussé de côté, des flèches qui y mènent. */
 export function plaqueOuverte(): Maillage {
   const m = new Maillage();
@@ -485,3 +290,24 @@ export function plaqueOuverte(): Maillage {
   }
   return m;
 }
+
+/** La plaque arrachée dans la rue, d'où le rat ressort : le trou, sans flèches. */
+export function bouche(): Maillage {
+  const m = new Maillage();
+  m.prisme(rond(0.52, 24), 0, 0.025, hex("#59636a"), hex("#6d777e"), { g: 0.4 }, "y");
+  m.prisme(rond(0.43, 24), 0.025, 0.03, hex("#101315"), hex("#101315"), {}, "y");
+  m.prisme(rond(0.3, 24), 0.03, 0.034, hex("#2f8a80"), hex("#3fa596"), { g: 0.8, lum: 0.6 }, "y");
+  return m;
+}
+
+/** Le couvercle, qui saute en l'air quand le rat ressort ; `a` : son basculement (on en prépare plusieurs pour le faire tourner). */
+export function couvercle(a = 0): Maillage {
+  const m = new Maillage();
+  const ax = tangage(a);
+  const t = (v: Vec3): Vec3 => [ax[0][0] * v[0] + ax[1][0] * v[1] + ax[2][0] * v[2], ax[0][1] * v[0] + ax[1][1] * v[1] + ax[2][1] * v[2], ax[0][2] * v[0] + ax[1][2] * v[1] + ax[2][2] * v[2]];
+  m.tour([[0, -0.025], [0.42, -0.025], [0.43, 0], [0.41, 0.025], [0, 0.025]], [0, 0, 0], hex("#69737a"), { g: 0.5, axes: ax }, 26);
+  for (const s of [-1, 1])
+    for (const z of [-0.2, -0.07, 0.07, 0.2]) m.boite(t([0, s * 0.03, z]), [Math.sqrt(0.36 ** 2 - z * z), 0.008, 0.025], hex("#4c555b"), 0.006, { axes: ax });
+  return m;
+}
+

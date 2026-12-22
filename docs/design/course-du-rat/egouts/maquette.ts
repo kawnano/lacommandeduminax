@@ -12,9 +12,15 @@
  */
 import { creerRue3D, type Objet3D, type Ombre } from "../../../../src/components/jeux/decor3d/rue";
 import { creerFigurinesArticulees, RAT, type Articulee, type Mouvement } from "../../../../src/components/jeux/figurines-articulees";
-import * as Mo from "./modeles";
+import { hex } from "../../../../src/components/jeux/decor3d/maillage";
+import { C } from "../../../../src/components/jeux/decor3d/formes";
+import * as Eg from "../../../../src/components/jeux/decor3d/egouts";
+import * as Bu from "../../../../src/components/jeux/decor3d/bus";
+import * as Bo from "../../../../src/components/jeux/decor3d/bonus";
 
-const { TUNNEL, TOIT, BUS, RAMPE } = Mo;
+const { TUNNEL } = Eg,
+  { TOIT, BUS, RAMPE } = Bu;
+const Mo = { ...Eg, ...Bu, ...Bo, C, hex };
 
 /* ---------- Réglages ---------- */
 const VOIE = 1.3,

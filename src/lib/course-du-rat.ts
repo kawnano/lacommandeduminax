@@ -31,21 +31,22 @@ export const TAILLE_CLASSEMENT = 30;
 export const LIMITES_COURSE = {
   vitesseMax: 24,
   parBillet: 10,
-  /** Au plus six billets par rangée, une rangée toutes les 0,55 s au plus vite. */
-  billetsParSeconde: 12,
+  /** Au plus six billets par rangée, une rangée toutes les 0,55 s au plus vite ; un peu plus sur les toits des bus et avec l'aimant. */
+  billetsParSeconde: 16,
   dureeMax: 3600,
 } as const;
 
 /**
  * Un score que le jeu peut vraiment produire : le magot ne dépasse pas la course à pleine vitesse,
- * billets compris, avec le bonus x2 tout du long. Ce n'est pas un antitriche, juste un garde-fou.
+ * billets compris, avec le bonus x2 tout du long (et les billets des égouts, qui valent double).
+ * Ce n'est pas un antitriche, juste un garde-fou.
  */
 export function scorePlausible({ magot, billets, duree }: CourseFinie): boolean {
   const L = LIMITES_COURSE;
   if (![magot, billets, duree].every((n) => Number.isInteger(n) && n >= 0)) return false;
   if (duree > L.dureeMax) return false;
   if (billets > duree * L.billetsParSeconde + 6) return false;
-  return magot <= 2 * (L.vitesseMax * duree + L.parBillet * billets) + 1;
+  return magot <= 2 * L.vitesseMax * duree + 4 * L.parBillet * billets + 1;
 }
 
 /** Les euros comme dans le jeu : « 1 230 € ». */

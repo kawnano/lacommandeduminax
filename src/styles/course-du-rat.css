@@ -65,6 +65,11 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
 .cr-bonus.vu{display:flex}
 .cr-bonus i{display:block;width:44px;height:6px;border-radius:3px;background:var(--creux);overflow:hidden}
 .cr-bonus i::after{content:"";display:block;height:100%;width:var(--reste,100%);background:var(--action)}
+.cr-bonus::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--teinte,var(--action));box-shadow:0 0 8px var(--teinte,var(--action))}
+.cr-bonus[data-sorte="cote"]{--teinte:#f2b632}
+.cr-bonus[data-sorte="aimant"]{--teinte:#e8604c}
+.cr-bonus[data-sorte="potdevin"]{--teinte:#5fb878}
+.cr-bonus i::after{background:var(--teinte,var(--action))}
 .cr-hud-d{display:flex;gap:8px;align-items:center}
 .cr-billets{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#cfe3d3;color:#143c23;font:400 1.1rem var(--titre)}
 .cr-billets svg{width:22px;height:16px}
