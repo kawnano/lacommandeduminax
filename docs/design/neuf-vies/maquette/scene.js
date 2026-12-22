@@ -45,16 +45,18 @@
     }
     const loger = (b, z, o) => { const feux = [], lampes = [], m = o.plein ? V.donjon(b, z, { feux }) : V.maison(b, z, { feux, lampes, ...o }); return { y0: b.y0, y1: b.y1, maille: m3.mailler(m), feux, lampes }; };
 
-    /** Bâtir ce qui arrive en vue, un morceau par image, et oublier ce qui est passé. */
+    /** Bâtir ce qui arrive : tout ce qui va entrer dans l'image, tout de suite ; le reste en avance, un morceau par image. Ce qui est solide passe d'abord. */
     function batir(tout) {
-      const haut = cam.y + cam.demiH + 9, bas = Math.min(cam.y - cam.demiH - 6, partie.brume - 14); let droit = tout ? 1e3 : 1;
-      for (const m of partie.p.maisons) if (droit && !maisons.has(m) && m.y0 < haut) {
+      const haut = cam.y + cam.demiH + 12, vu = cam.y + cam.demiH * 1.25 + 2, bas = Math.min(cam.y - cam.demiH * 1.4 - 6, partie.brume - 14); let droit = tout ? 1e3 : 1;
+      const peut = (y0) => y0 < vu || (y0 < haut && droit > 0);
+      // Jamais ce qui est déjà passé sous l'image : le rebâtir à chaque image empêchait la suite d'apparaître.
+      for (const b of partie.p.blocs) if (!maisons.has(b) && b.y1 >= bas && peut(b.y0)) { maisons.set(b, loger(b, 0.75, { plein: true })); droit--; }
+      const pile = (s, x0, x1, o, force) => { while (s.y < s.fin && peut(s.y)) { const hh = 8 + s.h() * 5, b = { x0, x1, y0: s.y, y1: s.y + hh, q: quartier(s.y), graine: Math.floor(s.h() * 1e9), plat: s.y + hh < s.fin }; s.y += hh; if (b.y1 < bas) continue; s.pile.push(loger(b, s.z, { ...o, s: force })); droit--; } while (s.pile.length && s.pile[0].y1 < bas - 4) s.pile.shift().maille.liberer(); };
+      for (const s of cotes) if (s.x < cam.demiL * 1.35 + 1) pile(s, s.c > 0 ? s.x : -s.x - s.l, s.c > 0 ? s.x + s.l : -s.x, {}, 0.62);
+      for (const m of partie.p.maisons) if (!maisons.has(m) && m.y1 >= bas && peut(m.y0)) {
         const eviter = [...partie.p.savates.filter((s) => s.y > m.y0 - 3 && s.y < m.y1 + 1), ...partie.p.relais.map((r) => ({ x: ouPorte(r.y), y: r.y + 0.6 }))];
         maisons.set(m, loger({ ...m, plat: true }, -1.6, { eviter, sage: true, s: 0.64 })); droit--;
       }
-      for (const b of partie.p.blocs) if (droit && !maisons.has(b)) { maisons.set(b, loger(b, 0.75, { plein: true })); droit--; }
-      const pile = (s, x0, x1, o, force) => { while (droit && s.y < haut + 3 && s.y < s.fin) { const hh = 8 + s.h() * 5, b = { x0, x1, y0: s.y, y1: s.y + hh, q: quartier(s.y), graine: Math.floor(s.h() * 1e9), plat: s.y + hh < s.fin }; s.pile.push(loger(b, s.z, { ...o, s: force })); s.y += hh; droit--; } while (s.pile.length && s.pile[0].y1 < bas - 4) s.pile.shift().maille.liberer(); };
-      for (const s of cotes) if (s.x < cam.demiL * 1.35 + 1) pile(s, s.c > 0 ? s.x : -s.x - s.l, s.c > 0 ? s.x + s.l : -s.x, {}, 0.62);
       for (const s of fonds) if (Math.abs(s.x) < cam.demiL * 1.5 + 4) pile(s, s.x - s.l / 2, s.x + s.l / 2, { brut: true, lantern: false }, 0.72);
       for (const [k, m] of maisons) if (m.y1 < bas) { m.maille.liberer(); maisons.delete(k); }
     }
