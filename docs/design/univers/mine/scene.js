@@ -70,13 +70,32 @@
       const C = NIVEAUX[k], X = k * W, n = { k, C, X, libres: [], dalles: [] };
       const faire = (f) => { const m = new Maille(); f(m); const o = m3.mailler(m); n.libres.push(o); return o; };
       const g = monde(p.galerie, k), sol = g.y - g.h / 2, toit = g.y + g.h / 2, bas = cam.demiH * 1.3 + 1, demi = W / 2; Object.assign(n, { sol, toit, h: g.h, ecart: Math.min(cam.demiL * 0.62, 4.3), cadre: Math.min(cam.demiL * 0.93, 6.6) });
-      // La roche, en blanc : sa couleur vient de la galerie où l'on est, elle change en marchant.
+      // La roche, en blanc : sa couleur vient de la galerie où l'on est, elle change en marchant. Des veines à peine plus claires ou
+      // plus sombres la traversent, jamais assez pour gêner la lecture ; ses bords, au plafond et au sol, sont irréguliers.
+      const veine = (x, y) => { const w = y * 1.5 + x * 0.16 + bruit(x * 0.5, y * 0.5, 3) * 2.2; return 0.93 + 0.13 * bruit(x * 0.12, w, 7) + 0.05 * bruit(x * 3.1, y * 3.1, 1); };
+      const pan = (m, y0, y1, bordBas, bordHaut) => surface(m, Math.round(W / 0.3), Math.max(4, Math.round((y1 - y0) / 0.3)), (i, q) => { const nu = Math.round(W / 0.3), nv = Math.max(4, Math.round((y1 - y0) / 0.3)), x = X - demi + (i / nu) * W, u = q / nv; let y = mix(y0, y1, u); if (q === 0 && bordBas) y += (bruit(x * 1.3, 2, 5) - 0.35) * 0.2; if (q === nv && bordHaut) y += (bruit(x * 1.7, 9, 5) - 0.6) * 0.07; return [x, y, 0.25 - (q === 0 && bordBas) * 0.12 - (q === nv && bordHaut) * 0.1]; }, (i, q, v) => [nuance(BLANC, borne(veine(v[0], v[1]), 0, 1)), 1]);
       n.roche = faire((m) => {
-        m.peindre(BLANC, { brille: 0.04 }); m.boite(X, (sol - bas) / 2, -1.2, demi, (sol + bas) / 2, 1.45, 0, "x+x-"); m.boite(X, (toit + bas) / 2, -1.2, demi, (bas - toit) / 2, 1.45, 0, "x+x-");
+        m.peindre(BLANC, { brille: 0.04 }); m.boite(X, (sol - bas) / 2, -1.25, demi, (sol + bas) / 2, 1.35, 0, "x+x-"); m.boite(X, (toit + bas) / 2 + 0.05, -1.25, demi, (bas - toit) / 2, 1.35, 0, "x+x-"); pan(m, -bas, sol, false, true); pan(m, toit, bas, true, false);
       });
-      n.fond = faire((m) => { m.peindre(BLANC, { brille: 0.03 }); m.boite(X, g.y, -2.7, demi, g.h / 2 + 1, 0.2, 0, "x+x-"); });
+      // Au fond, la paroi taillée à la pioche, et une galerie qui s'enfonce derrière le Nain.
+      const relief = (x, y) => (bruit(x * 0.9, y * 0.9, 4) - 0.4) * 0.75 + (bruit(x * 2.4, y * 2.4, 8) - 0.5) * 0.35;
+      const oh = Math.min(g.h * 0.76, 3), ol = Math.min(cam.demiL * 0.3, 1.5), ZF = -2.6, FOND = -7.6; Object.assign(n, { ol, oh });
+      n.fond = faire((m) => {
+        m.peindre(BLANC, { brille: 0.05 });
+        const mur = (x0, x1, y0, y1) => { const nu = Math.max(3, Math.round((x1 - x0) / 0.3)), nv = Math.max(3, Math.round((y1 - y0) / 0.3)); surface(m, nu, nv, (i, q) => { const x = mix(x0, x1, i / nu), y = mix(y0, y1, q / nv); return [x, y, ZF + relief(x, y)]; }, (i, q, v) => [nuance(BLANC, borne(0.78 + 0.25 * bruit(v[0] * 1.4, v[1] * 1.4, 6), 0, 1)), 1]); };
+        mur(X - demi, X - ol, sol - 0.2, toit + 0.6); mur(X + ol, X + demi, sol - 0.2, toit + 0.6); mur(X - ol, X + ol, sol + oh, toit + 0.6);
+        // les parois du couloir, puis la pénombre
+        const face = (a, b, c, d, nn) => { const q = m.n; for (const [v, o] of [[a, 0.9], [b, 0.9], [c, 0.12], [d, 0.12]]) m.som(...v, ...nn, o); const U = [0, 1, 2].map((i) => b[i] - a[i]), V = [0, 1, 2].map((i) => d[i] - a[i]), dit = (U[1] * V[2] - U[2] * V[1]) * nn[0] + (U[2] * V[0] - U[0] * V[2]) * nn[1]; if (dit > 0) m.quad(q, q + 1, q + 2, q + 3); else m.quad(q, q + 3, q + 2, q + 1); }; m.peindre(nuance(BLANC, 0.9), { brille: 0.04 });
+        for (const s of [-1, 1]) face([X + s * ol, sol, ZF + 0.3], [X + s * ol, sol + oh, ZF + 0.3], [X + s * ol, sol + oh, FOND], [X + s * ol, sol, FOND], [-s, 0, 0]);
+        face([X - ol, sol + oh, ZF + 0.3], [X + ol, sol + oh, ZF + 0.3], [X + ol, sol + oh, FOND], [X - ol, sol + oh, FOND], [0, -1, 0]); face([X - ol, sol, ZF + 0.6], [X + ol, sol, ZF + 0.6], [X + ol, sol, FOND], [X - ol, sol, FOND], [0, 1, 0]);
+        m.peindre(nuance(BLANC, 0.62), { brille: 0 }); m.boite(X, sol + oh / 2, FOND - 0.1, ol, oh / 2, 0.1, 0, "");
+      });
       // Ce qui dit « mine » : un étai en bois de chaque côté, sa lanterne, un éclat de gemmes au sol.
-      n.bois = faire((m) => { for (const s of tel ? [-1, 1] : [-1.9, -1, 1, 1.9]) { const x = X + s * n.cadre; m.peindre(BOIS, { brille: 0.2 }); m.boite(x, g.y, -1.5, 0.17, g.h / 2 + 0.1, 0.17, 0.05, ""); m.poser(x - Math.sign(s) * 0.42, toit - 0.42, -1.5, { rz: Math.sign(s) * 0.8 }, () => m.boite(0, 0, 0, 0.42, 0.09, 0.1, 0.04, "")); } m.peindre(nuance(BOIS, 0.9), { brille: 0.2 }); m.boite(X, toit - 0.1, -1.5, tel ? n.cadre + 0.4 : W / 2, 0.17, 0.2, 0.06, ""); });
+      n.bois = faire((m) => { for (const s of tel ? [-1, 1] : [-1.9, -1, 1, 1.9]) { const x = X + borne(s * n.cadre, 0.3 - demi, demi - 0.3); m.peindre(BOIS, { brille: 0.2 }); m.boite(x, g.y, -1.5, 0.17, g.h / 2 + 0.1, 0.17, 0.05, ""); m.poser(x - Math.sign(s) * 0.42, toit - 0.42, -1.5, { rz: Math.sign(s) * 0.8 }, () => m.boite(0, 0, 0, 0.42, 0.09, 0.1, 0.04, "")); } m.peindre(nuance(BOIS, 0.9), { brille: 0.2 }); m.boite(X, toit - 0.1, -1.5, tel ? n.cadre + 0.4 : W / 2, 0.17, 0.2, 0.06, "");
+        for (const [z, e] of [[-2.35, 0.13], [-4.6, 0.12], [-6.8, 0.12]]) { m.peindre(nuance(BOIS, z < -3 ? 0.72 : 0.86), { brille: 0.12 }); for (const s of [-1, 1]) m.boite(X + s * (ol - e * 0.6), sol + oh / 2, z, e, oh / 2, 0.13, 0.04, ""); m.boite(X, sol + oh - e * 0.6, z, ol + 0.12, e, 0.15, 0.04, ""); } });
+      // Quelques gemmes prises dans la paroi : elles accrochent la lumière des lanternes.
+      n.filon = []; const hz = (q) => h3(k * 3.1 + q, 5, 2);
+      n.gemmes2 = faire((m) => { for (const s of tel ? [-1, 1] : [-1.7, -1, 1, 1.7]) for (let q = 0; q < 1; q++) { const x = X + s * mix(ol + 0.5, n.cadre - 0.45, 0.28 + hz(s * 5) * 0.28), y = sol + g.h * (0.7 + 0.16 * hz(q * 3 + s)), t = 0.13 + 0.06 * hz(q + s); m.poser(x, y, ZF + relief(x, y) + 0.03, { rx: 1.2, rz: hz(q) * 2 }, () => gemme(m, t, C.cristal, 0.15)); m.poser(x + 0.2, y - 0.13, ZF + relief(x + 0.2, y - 0.13) + 0.02, { rx: 1.1, rz: 1 }, () => gemme(m, t * 0.6, C.cristal, 0.15)); n.filon.push([x, y, ZF + relief(x, y) + 0.3, hz(q * 7 + s) * 6]); } });
       n.gemmes = faire((m) => { for (const s of [-1, 1]) for (const [x, y, r, a] of [[0, 0.16, 0.3, 0.1], [-0.36, 0.08, 0.2, 0.5], [0.34, 0.06, 0.17, -0.45]]) m.poser(X + s * n.ecart * 0.5 + x, sol + y, -2.1, { rz: a, rx: 0.2 }, () => gemme(m, r, C.cristal, 0)); });
       if (p.meche) { // la mèche : une corde droite, qui se consume de droite à gauche jusqu'au bâton
         const q = monde(p.meche, k), nb = 60; n.meche = { x0: q.x - q.l / 2 + 0.55, x1: q.x + q.l / 2, y: q.y, nb };
@@ -134,14 +153,16 @@
       const f = borne(cam.x / W, 0, 6), a0 = plans[de] && batir(de), N = batir(etat.niveau), u = etat.niveau === de ? 1 : borne((cam.x / W - de) / (etat.niveau - de), 0, 1), sol = mix(a0.sol, N.sol, u), ton = lin(melange(NIVEAUX[Math.floor(f)].roche, NIVEAUX[Math.ceil(f)].roche, f % 1));
       cam.oeil = [cam.x + etat.regardX * 0.8, sol + 2.1, 20];
       const amb = { fond: ton.map((v) => Math.sqrt(v * 0.7)), loin: ton.map((v) => v * 0.25), brume: [-20, -40], lumSoleil: [1.3, 1.24, 1.12], ciel: [0.7, 0.72, 0.78], sol: [0.5, 0.46, 0.44] };
-      const roche = ton.map((v) => v * 0.55), creux = ton.map((v) => v * 0.2);
+      const roche = ton.map((v) => v * 0.55), creux = ton.map((v) => v * 0.2), paroi = ton.map((v) => v * 0.42);
       for (const [k, n] of niveaux) if (Math.abs(k - etat.niveau) > 1 && k !== de) { jeter(n); niveaux.delete(k); }
       for (const k of [etat.niveau - 1, etat.niveau + 1]) if (plans[k]) batir(k);
 
       for (const n of niveaux.values()) {
         if (Math.abs(n.X - cam.x) > W / 2 + cam.demiL * 1.2) continue;
         const ici = n.k === etat.niveau, dy = sol - n.sol, D = dy ? placer(0, dy, 0) : undefined; // chaque galerie a sa hauteur : le sol reste de niveau en marchant
-        objets.push({ maille: n.roche, M: D, teinte: roche, sansOmbre: true }, { maille: n.fond, M: D, teinte: creux, sansOmbre: true }, { maille: n.bois, M: D, teinte: [0.8, 0.78, 0.76] }, { maille: n.gemmes, M: D, teinte: GEMME, sansOmbre: true });
+        objets.push({ maille: n.roche, M: D, teinte: roche, sansOmbre: true }, { maille: n.fond, M: D, teinte: paroi, sansOmbre: true }, { maille: n.bois, M: D, teinte: [0.8, 0.78, 0.76] }, { maille: n.gemmes, M: D, teinte: GEMME, sansOmbre: true }, { maille: n.gemmes2, M: D, teinte: [0.36, 0.36, 0.36], sansOmbre: true });
+        { const x = n.X, y = n.sol + dy + n.oh - 0.62, z = -5.6; objets.push({ maille: petit("lanterne", lanterne), M: placer(x, y, z, { rz: Math.sin(temps + n.k) * 0.05, e: 0.6 }), sansOmbre: true }); ronds.push({ x, y, z: z + 0.3, r: 1.1, c: [0.34, 0.2, 0.07], a: 0 }); lampes.push({ x, y, z: z + 0.4, r: 5, c: [3.2, 1.9, 0.8] }); }
+        if (!calme) for (const [x, y, z, a] of n.filon) { const e = Math.max(0, Math.sin(temps * 0.9 + a)) ** 12; if (e > 0.03) ronds.push({ x, y: y + dy, z, r: 0.3 * e, c: [0.7, 0.68, 0.6], a: 0 }); }
         for (const s of [-1, 1]) { const x = n.X + s * n.cadre * 0.74, y = n.toit + dy - 0.85, z = -1.3; objets.push({ maille: petit("lanterne", lanterne), M: placer(x, y, z, { rz: Math.sin(temps * 1.2 + n.k + s) * 0.05, e: 0.75 }), sansOmbre: true }); ronds.push({ x, y, z: z + 0.3, r: 1.5, c: [0.4, 0.24, 0.09], a: 0 }); lampes.push({ x, y, z: z + 0.6, r: 5, c: [2.2, 1.3, 0.55] }); }
         const vu = ici || !etat.marche; // on ne voit les dalles que de près
         if (n.meche && (vu || n.k === de)) {

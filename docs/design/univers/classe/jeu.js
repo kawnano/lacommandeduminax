@@ -30,12 +30,12 @@
   $(".rangs").innerHTML = LIGNES.map((l, i) => `<button type="button" data-rang="${i}" aria-label="Ligne ${l.nom}"></button>`).join("");
   $(".sujets").innerHTML = SUJETS.map((s, i) => `<button type="button" role="radio" aria-checked="${!i}" data-i="${i}">${s.titre.replace("|", " ")}</button>`).join("");
   const gauche = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rang"));
-  /** Le haut du cadre, où attendent les cartes et le Contrôleur ; à l'accueil, le tableau est descendu au ras de l'écran. */
-  const cadre = () => { const tel = innerWidth < 760, p = rect(".planche"), q = rect(".quai"), ici = S.ecran === "accueil", dx = ici ? q.left + q.width / 2 - p.left - p.width / 2 : 0, dy = ici ? q.top + q.height - (tel ? 34 : 46) - p.top : 0; return { tel, p, dx, dy, y: p.top + dy, x0: p.left + dx, x1: p.left + p.width + dx, maitre: { x: p.left + p.width - (tel ? 36 : 170), h: rect(".perchoir").height * 0.94 } }; };
-  function construire(vite) { const T = cadre(); scene.planifier({ planche: T.p, bord: T.tel ? 13 : 18, maitre: T.maitre, rangs: $$(".rangs button").map(rect), gauche: gauche() }); scene.decaler(T.dx, T.dy, vite); }
+  /** Le haut du cadre, où attendent les cartes et le Contrôleur. */
+  const cadre = () => { const tel = innerWidth < 760, p = rect(".planche"); return { tel, p, y: p.top, x0: p.left, x1: p.left + p.width, maitre: { x: p.left + p.width - (tel ? 36 : 170), h: rect(".perchoir").height * 0.96 } }; };
+  function construire() { const T = cadre(); scene.planifier({ planche: T.p, bord: T.tel ? 13 : 18, maitre: T.maitre, rangs: $$(".rangs button").map(rect), gauche: gauche() }); scene.rangs(S.ecran !== "accueil", true); }
   /** Les cartes qui attendent, posées sur le cadre : { id: { x, y, r } }. */
   function attendent(ids) {
-    const T = cadre(), m = S.sujet.membres, r = m ? (T.tel ? 16 : 26) : T.tel ? 12 : 18, l = m ? r : r * 2, x0 = T.x0 + (T.tel ? 14 : 24), x1 = T.maitre.x + T.dx - (T.tel ? 32 : 60), large = l * 2 + (m ? (T.tel ? 1 : 8) : 5); if (!m) ids = ids.slice(0, Math.floor((x1 - x0) / large)); // des mots qui se chevauchent ne se lisent plus
+    const T = cadre(), m = S.sujet.membres, r = m ? (T.tel ? 19 : 29) : T.tel ? 12 : 18, l = m ? r : r * 2, x0 = T.x0 + (T.tel ? 14 : 24), x1 = T.maitre.x - (T.tel ? 30 : 60), large = l * 2 + (m ? (T.tel ? 1 : 8) : 5); if (!m) ids = ids.slice(0, Math.floor((x1 - x0) / large)); // des mots qui se chevauchent ne se lisent plus
     const n = ids.length, pas = Math.min(large, n > 1 ? (x1 - x0 - l * 2) / (n - 1) : 0);
     return Object.fromEntries(ids.map((id, i) => [id, { x: x0 + l + i * pas, y: T.y - r * 0.95, r, attend: true }]));
   }
@@ -44,12 +44,12 @@
     const rs = $$(".rangs button").map(rect), out = {}, g = gauche(), tel = innerWidth < 760;
     rs.forEach((r, n) => {
       const ids = Object.keys(places).filter((id) => places[id] === n).sort((a, b) => (S.ordre[a] ?? 0) - (S.ordre[b] ?? 0)), nb = ids.length; if (!nb) return; const x0 = r.left + g + (S.sujet.membres ? (tel ? 9 : 16) : 5), w = r.width + r.left - x0 - 5;
-      if (S.sujet.membres) { const d = Math.min(r.height * 0.9, tel ? 64 : 92, (w / nb) * 1.14), pas = Math.min(d * 1.1, nb > 1 ? (w - d) / (nb - 1) : 0 || d); ids.forEach((id, i) => (out[id] = { x: x0 + d / 2 + i * pas, y: r.top + r.height / 2, r: d / 2 })); return; }
+      if (S.sujet.membres) { const d = Math.min(r.height * 0.84, tel ? 82 : 118, (w / nb) * 1.14), pas = Math.min(d * 1.06, nb > 1 ? (w - d) / (nb - 1) : 0 || d); ids.forEach((id, i) => (out[id] = { x: x0 + d / 2 + i * pas, y: r.top + r.height / 2, r: d / 2 })); return; }
       let mieux = null; for (const k of [1, 2]) { const col = Math.ceil(nb / k), hc = Math.min((r.height * 0.9) / k, (w / col - 5) / 2, tel ? 44 : 62); if (!mieux || hc > mieux.hc + 1) mieux = { k, col, hc }; } const { k, col, hc } = mieux; ids.forEach((id, i) => (out[id] = { x: x0 + hc + (i % col) * (hc * 2 + 6), y: r.top + r.height / 2 + (Math.floor(i / col) - (k - 1) / 2) * (hc + 3), r: hc / 2 }));
     });
     return out;
   }
-  const enMain = () => { const c = rect(".carte"), d = Math.min(c.width, c.height); return S.sujet.membres ? { x: c.left + c.width / 2, y: c.top + c.height / 2, r: Math.min(d * 0.43, 100), haut: true } : { x: c.left + c.width / 2, y: c.top + c.height / 2, r: Math.min(c.width * 0.24, c.height * 0.42, 66), haut: true }; };
+  const enMain = () => { const c = rect(".carte"), d = Math.min(c.width, c.height); return S.sujet.membres ? { x: c.left + c.width / 2, y: c.top + c.height / 2, r: Math.min(d * 0.47, 120), haut: true } : { x: c.left + c.width / 2, y: c.top + c.height / 2, r: Math.min(c.width * 0.24, c.height * 0.42, 66), haut: true }; };
   const carte = (id) => S.sujet.cartes.find((c) => c.id === id), actuelle = () => S.prise ?? S.file[0] ?? null;
 
   // --- Tout remettre à sa place ---
@@ -71,11 +71,11 @@
   }
   /** Les textes de la page : le nom de la carte, l'avancée, les boutons. */
   function ecrire() {
-    const id = actuelle(), jeu = S.ecran === "jeu", total = S.sujet.cartes.length, n = Math.min(total - S.file.length + 1, total), nom = $(".nom"); nom.textContent = jeu ? (id && S.sujet.membres ? carte(id).nom : "") : S.ecran === "comparer" ? verdict() : S.ecran === "fin" ? "Ta tierlist" : "";
+    const id = actuelle(), jeu = S.ecran === "jeu", total = S.sujet.cartes.length, n = Math.min(total - S.file.length + 1, total), nom = $(".nom"); nom.textContent = jeu ? (id && S.sujet.membres ? carte(id).nom : "") : S.ecran === "comparer" ? verdict() : S.ecran === "fin" ? S.sujet.titre.replace("|", " ") : "";
     $(".avance b").textContent = `${n} / ${total}`; $(".avance").setAttribute("aria-label", `Carte ${n} sur ${total}`); $(".avance i").style.setProperty("--fait", `${(100 * (total - S.file.length)) / total}%`);
     if (jeu && id) $("#annonce").textContent = `${carte(id).nom}, carte ${n} sur ${total}`; $("#passer").textContent = S.prise ? `Laisser en ${LIGNES[S.places[S.prise]].nom}` : S.sujet.membres ? "Passer" : "Je connais pas"; $("#annuler").disabled = !S.histo.length && !S.prise;
   }
-  function aller(e) { scene.surligner(-1); const avant = S.ecran; S.ecran = app.dataset.ecran = e; app.toggleAttribute("data-aveugle", S.aveugle); app.toggleAttribute("data-mots", !S.sujet.membres); if ((avant === "accueil") !== (e === "accueil") || e === "accueil") { const T = cadre(); scene.decaler(T.dx, T.dy); } }
+  function aller(e) { scene.surligner(-1); S.ecran = app.dataset.ecran = e; app.toggleAttribute("data-aveugle", S.aveugle); app.toggleAttribute("data-mots", !S.sujet.membres); scene.rangs(e !== "accueil"); }
 
   // --- Jouer ---
   function commencer() {
@@ -89,9 +89,9 @@
     scene.reagir(id, n);
     if (S.ecran === "jeu" && !S.file.length) finir(); else if (S.ecran === "jeu") gratte(3);
   }
-  scene.quandPose = clac;
+  scene.quandPose = clac; scene.quandLigne = (i) => son.note([1047, 784, 659, 523, 392][i], { d: i ? 0.25 : 0.9, g: 0.16, type: "triangle" });
   async function finir() {
-    $("#passer").disabled = true; await attendre(900); $("#passer").disabled = false; if (S.file.length || S.ecran !== "jeu") return; S.prise = null; aller("fin"); placer(); cloche(); gratte(4); dire(au(DIT.fin), 3000);
+    $("#passer").disabled = true; await attendre(900); $("#passer").disabled = false; if (S.file.length || S.ecran !== "jeu") return; S.prise = null; aller("fin"); placer(); scene.feter(); cloche(); dire(au(DIT.fin), 3000);
     if (S.sujet.membres) for (const m of MEMBRES) if (S.places[m] !== undefined) scene.humeur(m, ["victoire", "content", "neutre", "gene", "boude"][S.places[m]], 2.6); scene.humeur("maitre", "content", 2.6);
   }
   function prendre(id) { if (S.aveugle || S.places[id] === undefined) return; if (S.prise === id) return reposer(); S.prise = id; son.souffle({ d: 0.09, g: 0.25, f: 1800 }); placer({ vol: id }); if (S.ecran === "fin") app.dataset.ecran = S.ecran = "jeu"; placer({ vol: id }); }
@@ -155,7 +155,7 @@
   await Promise.all([document.fonts.load("400 30px Bungee", "Tierlist"), document.fonts.load("600 30px Geologica", "Pain")]); $("#charge i").style.setProperty("--fait", "30%"); await scene.inscrire(MEMBRES); $("#charge i").style.setProperty("--fait", "90%"); mode();
   let ennui = 3; const image = (dt) => { const e = scene.etat; e.regardX += ((e.vx || 0) - e.regardX) * (1 - Math.exp(-3 * dt)); const r = scene.rendre(dt); suivre(); ennui -= dt; if (ennui < 0) { ennui = 4 + Math.random() * 4; if (S.ecran === "accueil" && S.sujet.membres) scene.humeur(au(MEMBRES), au(["clin", "rire", "malicieux", "baille", "siffle"]), 1.6); } return r; };
   scene.sujet(S.sujet.cartes.map((c) => ({ id: c.id, mot: c.mot })));
-  const b = window.UI.boucle($("#toile"), (l, h) => { scene.taille(l, h); construire(true); placer(); }, image); accueil(); $("#charge").classList.add("fini"); dire(DIT.accueil[0], 3000);
+  const b = window.UI.boucle($("#toile"), (l, h) => { scene.taille(l, h); construire(); placer(); }, image); accueil(); $("#charge").classList.add("fini"); dire(DIT.accueil[0], 3000);
   // Pour les essais (?test) : dérouler sans attendre.
   window.__classe = { scene, S, image, b, poser: jouerRang, voir, photo, async avance(ms, pas = 33) { for (let t = 0; t < ms; t += pas) { window.UI.avancer(pas); await Promise.resolve(); await new Promise((ok) => setTimeout(ok, 0)); if (this.leger) this.leger(pas / 1000); } } };
 })();

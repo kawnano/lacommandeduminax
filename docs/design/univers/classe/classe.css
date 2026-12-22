@@ -11,24 +11,24 @@
 .tableau>section{grid-area:1/1;min-height:0;visibility:hidden;opacity:0;transition:opacity .2s}
 #app[data-ecran=accueil] .menu,#app:not([data-ecran=accueil]) .jeu{visibility:visible;opacity:1}
 
-/* Choisir */
-.menu{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 4px}
-.menu h1{font:var(--titre);font-size:clamp(44px,13.4vw,60px);line-height:1;text-align:center;margin-top:auto}
-.sous{text-align:center;font-weight:600;margin:-6px 0 8px}
-.sujets{display:grid;gap:10px;flex:none}
-.sujets button{min-height:clamp(54px,9dvh,72px);padding:4px 16px;border-radius:18px;font-weight:600;font-size:18px;background:var(--carte);box-shadow:inset 0 -3px var(--bord-carte);transition:.15s}
-.sujets button[aria-checked=true]{background:#243034;color:#f5d67a;box-shadow:inset 0 0 0 5px #6d573e,0 10px 20px -10px rgb(20 30 36/.6)}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:17px;background:#d3dadd;margin-top:4px;flex:none}
-.modes button{min-height:44px;border-radius:13px;font-weight:600;font-size:15px;color:var(--doux)}.modes button[aria-checked=true]{background:var(--carte);color:var(--clair);box-shadow:inset 0 -3px var(--bord-carte)}
-.mode-dit{text-align:center;font-size:14px;line-height:1.25;color:var(--doux);flex:none}
-.quai{flex:none;height:clamp(116px,20dvh,150px);margin-top:auto}
+/* Choisir : le même plan que le jeu, le menu est posé sur l'ardoise nue. */
+.menu,.jeu{display:grid;grid-template-rows:clamp(108px,20dvh,178px) clamp(62px,11dvh,92px) minmax(0,1fr);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.tete{align-self:center;text-align:center}
+.menu h1{font:var(--titre);font-size:clamp(44px,13.4vw,60px);line-height:1}
+.sous{font-weight:600;margin-top:6px}
+.choix{grid-row:3;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5dvh,14px);padding:20px 26px 24px}
+.sujets{display:grid;gap:10px;flex:0 1 auto}
+.sujets button{min-height:clamp(48px,9dvh,76px);padding:4px 16px;border-radius:16px;font-weight:600;font-size:18px;background:#f3f1e7;color:#16191b;box-shadow:inset 0 -3px #c9c6b8,0 8px 14px -8px rgb(0 0 0/.7);transition:.15s}
+.sujets button[aria-checked=true]{background:#f5d67a;box-shadow:inset 0 -3px #c79838,0 8px 14px -8px rgb(0 0 0/.7)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:17px;background:rgb(243 241 231/.13);flex:none}
+.modes button{min-height:44px;border-radius:13px;font-weight:600;font-size:15px;color:#f3f1e7}.modes button[aria-checked=true]{background:#f3f1e7;color:#16191b;box-shadow:inset 0 -3px #c9c6b8}
+.mode-dit{text-align:center;font-size:14px;line-height:1.25;color:#c5cdca;flex:none}
 
 /* Classer */
-.jeu{display:grid;grid-template-rows:clamp(100px,18dvh,150px) clamp(62px,11dvh,84px) minmax(0,1fr);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
-.zone{display:grid;grid-template-columns:124px 1fr;align-items:stretch;padding:12px 0 0;gap:10px}
+.zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch;padding:12px 0 0;gap:10px}
 #app[data-mots] .zone{grid-template-columns:1fr 1.15fr}#app[data-ecran=jeu][data-mots] .nom{display:none}
 .cote{display:flex;flex-direction:column;justify-content:center;gap:10px}
-.nom{font-weight:600;font-size:clamp(20px,6vw,24px);line-height:1.15;text-wrap:balance}
+.nom{font:var(--titre);font-size:clamp(20px,6vw,25px);line-height:1.08;text-wrap:balance}#app[data-ecran=comparer] .nom{font:600 clamp(20px,6vw,24px)/1.15 Geologica,sans-serif}
 .actions{display:none;gap:6px;flex-wrap:nowrap}.actions .bouton{padding-inline:12px;flex:1 1 auto;white-space:nowrap}
 #passer{flex:none;min-width:120px}
 #app[data-ecran=jeu] #en-jeu,#app[data-ecran=fin] #a-la-fin,#app[data-ecran=comparer] #en-comparant{display:flex}
@@ -46,20 +46,20 @@
 figure{margin:0 auto 14px;width:fit-content}figure img{display:block;max-width:100%;max-height:60dvh;border-radius:14px;box-shadow:0 0 0 1px #d3dadd}
 .bulle{background:#f6f8f8;color:#16191b;max-width:none;white-space:nowrap;padding:6px 13px;transform-origin:100% 50%;box-shadow:0 6px 16px -6px rgb(20 30 36/.5)}
 .bulle::after{left:auto;right:-5px;bottom:auto;top:50%;margin:-8px 0 0}
-@media (max-width:759px) and (max-height:640px){.menu{gap:8px}.mode-dit{display:none}.sujets button{min-height:50px}.sujets{gap:8px}.jeu{padding-bottom:16px}.quai{height:104px}}
+@media (max-width:759px) and (max-height:700px){.mode-dit{display:none}.menu,.jeu{padding-bottom:18px}}
 
 /* Ordinateur : la carte à gauche, l'ardoise à droite, comme sur le site. */
 @media (min-width:760px){
   :root{--rang:92px}
   #app{padding:18px 26px 0}.haut{height:44px;margin-bottom:-44px}
   .avance{position:absolute;left:0;right:0;margin:auto;width:min(26%,300px);translate:-31vw 0}
-  .menu{width:min(100%,600px);margin:0 auto;gap:14px}.menu h1{font-size:clamp(64px,12dvh,96px)}.sous{font-size:19px}.sujets{grid-template-columns:1fr 1fr;gap:14px}.sujets button{font-size:20px;min-height:clamp(64px,11dvh,88px)}.mode-dit{font-size:16px}
-  .quai{height:clamp(150px,25dvh,200px)}
-  .jeu{width:min(100% - 100px,1240px);margin:0 auto;grid-template-columns:minmax(230px,1fr) minmax(0,2.1fr);grid-template-rows:clamp(92px,15.5dvh,130px) minmax(0,1fr);column-gap:44px;padding-bottom:36px}
+  .menu,.jeu{width:min(100% - 100px,1240px);margin:0 auto;grid-template-columns:minmax(250px,1fr) minmax(0,2.1fr);grid-template-rows:clamp(92px,15.5dvh,130px) minmax(0,1fr);column-gap:44px;padding-bottom:36px}
+  .tete{grid-row:1/-1;text-align:left}.menu h1{font-size:clamp(48px,5.4vw,84px)}.sous{font-size:20px;margin-top:10px}
+  .choix{grid-row:2;grid-column:2;width:min(100%,620px);margin:0 auto;gap:18px}.sujets{grid-template-columns:1fr 1fr;gap:14px}.sujets button{font-size:20px;min-height:clamp(64px,13dvh,110px)}.modes button{min-height:50px;font-size:17px}.mode-dit{font-size:16px}
   .zone{grid-row:1/-1;grid-template-columns:1fr!important;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:60px 0 20px;text-align:center}
   #app:is([data-ecran=fin],[data-ecran=comparer]) .zone{grid-template-rows:1fr}
   .perchoir,.planche{grid-column:2}.planche{padding:22px 20px 26px}
-  .cote{align-items:center;justify-content:flex-start;gap:18px}.nom{font-size:clamp(28px,4.6dvh,38px)}.actions{flex-wrap:wrap;justify-content:center}.bouton.petit{min-height:50px;font-size:17px}
+  .cote{align-items:center;justify-content:flex-start;gap:18px}.nom{font-size:clamp(26px,4.4dvh,36px)!important}.actions{flex-wrap:wrap;justify-content:center}.bouton.petit{min-height:50px;font-size:17px}
   #app[data-ecran=fin] .cote,#app[data-ecran=comparer] .cote{justify-content:center}#a-la-fin{flex-direction:column;width:min(100%,260px)}#a-la-fin .bouton{width:100%}#en-comparant{width:min(100%,300px)}
   .bulle{font-size:17px}
 }
