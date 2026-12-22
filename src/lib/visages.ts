@@ -32,6 +32,12 @@ export type Visage = {
   ampleur?: number;
   /** Le bas du menton : une bouche grande ouverte ne descend pas plus bas. */
   menton?: number;
+  /** Un museau bosselé (x, y en bas à droite de la figurine, x, y en haut) : on le lisse pour que la bouche s'y ouvre. */
+  museau?: readonly [number, number, number, number];
+  /** Combien la peau change de couleur (colère, dégoût) : moins sur une peau verte. */
+  teint?: number;
+  /** De combien la bouche passe devant le modèle : moins quand une moustache ou une bandoulière doit rester devant. */
+  avant?: number;
   /** Des paupières lourdes au repos : part couverte, pente. */
   paupiere?: readonly [number, number];
   poils: Couleur;
@@ -140,6 +146,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     trait: [0.5, 0.16, 0.12],
   },
   durag: {
+    avant: 0.007,
     menton: 1.09,
     oeil: [0.18, 1.415, 0.41, 0.95],
     sourcil: [0.1, 1.55, 0.27, 1.555, 0.024, 0.015],
@@ -200,8 +207,12 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     poils: [0.05, 0.045, 0.05],
     trait: [0.2, 0.05, 0.05],
     devant: [[0.85, 0.42, 0.46]],
+    museau: [-0.2, 1.06, 0.2, 1.22],
   },
   troll: {
+    avant: 0.006,
+    teint: 0.35,
+    devant: [[0.36, 0.24, 0.119]],
     menton: 0.93,
     oeil: [0.15, 1.42, 0.39, 0.75],
     sourcil: [0.04, 1.53, 0.27, 1.5, 0.05, 0.03],

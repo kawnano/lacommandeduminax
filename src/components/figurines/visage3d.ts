@@ -22,7 +22,7 @@ const PIXEL = `#version 300 es
 precision highp float;precision highp sampler2D;
 in vec3 F;layout(location=0)out vec4 s;
 uniform vec4 oeil;uniform vec4 prof;uniform mat3 rot;uniform vec3 L[9];uniform vec4 X[14];uniform sampler2D H,T,S1,S2;uniform float bas;uniform vec4 lapin;
-uniform vec3 cPoils,cTrait,cBlanc,cPeau,teinte;uniform float gPeau,ecran,cils,lueur;
+uniform vec3 cPoils,cTrait,cBlanc,cPeau,teinte;uniform float gPeau,ecran,cils,lueur,avant;
 const vec2 Z0=vec2(${ZONE.x0},${ZONE.y0}),Z1=vec2(${ZONE.x1},${ZONE.y1});
 float ell(vec3 p,vec3 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
@@ -102,7 +102,7 @@ vec4 relief(vec3 p,float z,int m,vec3 e,vec3 cam){
    float k=X[7].z*clamp(X[8].x/.05,.45,1.),r=.0135*k;vec2 u=e.xy-vec2(.02,.03)*min(1.,k)-vec2(X[8].z,0);float f=smoothstep(r,r*.75,length(u));if(k>1.35)f=max(f,smoothstep(r*.6,r*.4,length(e.xy+vec2(.02,.03))));f*=smoothstep(.02,.034,ry);c=mix(c,vec3(1.6),f);g=mix(g,.3,f);}}
  else if(m==5){g=gPeau;float te=X[13].w;c=mix(peau,te>0.?vec3(.62,.05,.03):vec3(.2,.42,.1),abs(te)*.7)*.84;if(ecran>.5)return vec4(.078,.098,.15,1);}
  else if(m==6){c=cPoils;g=.35;}else if(m==7){c=vec3(.008);g=.6;}else if(m==8){c=vec3(.42,.72,.95);g=1.;V=1.;}else if(m==10){c=vec3(.85,.83,.8);g=.6;V=max(V,.75);}
- else{float f=X[8].w;g=.9;c=f<1.5?vec3(.78,.02,.05):f<2.5?vec3(.95,.62,.05):vec3(.01);if(f>2.5)g=.5;}
+ else{float f=X[8].w;g=.6;c=f<1.5?vec3(.78,.02,.05):f<2.5?vec3(.95,.62,.05):vec3(.01);if(f>2.5)g=.5;}
  if(ecran>.5&&m!=8)return vec4(m==9&&X[8].w<1.5?vec3(1.,.36,.52):m==9&&X[8].w<2.5?vec3(1.,.86,.35):m==4&&X[7].w>.3&&length((e.xy-vec2(X[8].z,0))/X[8].xy)<1.?vec3(.078,.098,.15):neon(),1);
  vec3 N=normalize(rot*n);float f=.04+.96*pow(clamp(1.-dot(cam,N),0.,1.),5.);vec3 col;
  if(g>1.)col=c*env(reflect(-cam,N),2.-g)*mix(.3,1.,V);else{f*=mix(.35,1.,g);col=(m==5?c*cu:c*recu(n)*V)*(1.-f)+f*env(reflect(-cam,N),(1.-g)*.55)*V;}
@@ -120,12 +120,12 @@ void main(){
  if(!gueule&&(!vu||m==0)&&entree>0.&&p.z<z-.004&&X[10].w>0.){float h1,h2;gueule=bord(p.xy,h1,h2)<.012;}
  if(gueule&&(!vu||m==0)){vu=true;m=1;}
  if(!vu||m==0&&p.z<z-.006)discard;
- vec3 cam=normalize(rot*-rd);vec4 r;float biais=.003;
+ vec3 cam=normalize(rot*-rd);vec4 r;float biais=.006;
  if(m>3)r=relief(p,z,m,e,cam);
  else{
   vec4 alb=texture(T,(p.xy-Z0)/(Z1-Z0));float Vc;vec3 cu=cuite(p.xy,Vc);float V=mix(.55,1.,Vc);vec3 peau=alb.rgb*alb.rgb;biais=.004;
   if(m==0){ // la peau : elle est déjà dessinée, on n'ajoute que l'ombre des traits, les joues et le teint
-   float pareil=smoothstep(.2,.1,distance(alb.rgb,cPeau));
+   float pareil=smoothstep(.3,.18,distance(alb.rgb,cPeau));
    vec2 j=(vec2(abs(p.x),p.y)-vec2(abs(X[3].x)+.075,X[3].y-.135))/vec2(.085,.055);float rj=X[12].y*.6*exp(-dot(j,j))*pareil;
    int mm;vec3 ee;float dd=traits(p,z,mm,ee);float om=.34*exp(-max(dd,0.)/.016)*step(ecran,.5),bo=1.;
    if(X[10].w>0.&&ecran<.5){float h1,h2;vec2 c=p.xy-X[9].xy;if(abs(c.x)<X[9].z+.08&&c.y<X[10].x+.15&&c.y>-X[10].x-.15){bo=bord(p.xy,h1,h2)>0.?contour(p.xy):0.;om=max(om,.3*exp(-max(bo,0.)/.007));}}
@@ -137,14 +137,14 @@ void main(){
    r=vec4(r.rgb*(1.-om),r.a+om*(1.-r.a));r=mix(r,vec4(ton(vec3(.7,.02,.02)*lum),1),vv);
    // sous les yeux et les sourcils d'origine, le modèle n'a pas de peau : on la remet
    float tr=smoothstep(.02,.95,texture(H,(p.xy-Z0)/(Z1-Z0)).g);if(tr>.01){vec2 h=vec2(.012,0);vec3 np=normalize(vec3(Z(p.xy-h)-Z(p.xy+h),Z(p.xy-h.yx)-Z(p.xy+h.yx),.024)),NN=normalize(rot*np);float ff=(.04+.96*pow(clamp(1.-dot(cam,NN),0.,1.),5.))*mix(.35,1.,min(gPeau,1.));
-    vec3 pc=gPeau>1.?peau*env(reflect(-cam,NN),2.-gPeau)*mix(.3,1.,Vc):peau*cu*(1.-ff)+ff*env(reflect(-cam,NN),(1.-gPeau)*.55)*Vc;r+=vec4(ton(pc),1)*tr*(1.-r.a);}
+    vec3 pc=gPeau>1.?peau*env(reflect(-cam,NN),2.-gPeau)*mix(.3,1.,Vc):peau*cu*(1.-ff)+ff*env(reflect(-cam,NN),(1.-gPeau)*.55)*Vc;r+=vec4(ton(pc),1)*tr*(1.-r.a);biais=mix(.004,.008,tr);}
    float bb=smoothstep(px,0.,bo)*step(0.,X[10].w)*.9;if(ecran<.5&&bb>0.){r=mix(r,vec4(ton(cTrait*lum*.6),1),bb);}
   }else{ // la bouche
    float g,ombre;vec3 n,c;vec2 h=vec2(.003,0);int q;float zx=Z(p.xy+h)+creux(p.xy+h,q)-Z(p.xy-h)-creux(p.xy-h,q),zy=Z(p.xy+h.yx)+creux(p.xy+h.yx,q)-Z(p.xy-h.yx)-creux(p.xy-h.yx,q);n=normalize(vec3(-zx,-zy,.006));
    if(m==1){n=normalize(vec3(n.xy*.5,1));c=mix(cTrait,vec3(.075,.012,.012),smoothstep(.008,.03,X[10].x));g=.3;}
    else if(m==2){c=vec3(.86,.84,.79);g=.8;c*=mix(.72,1.,smoothstep(.0,.07,abs(fract((p.x-X[9].x)*18.+.5)-.5)));}
    else{c=vec3(.72,.17,.17);g=.7;}
-   ombre=mix(1.,.3,smoothstep(0.,.085,z-p.z));if(gueule)p=ro+rd*min(entree,t);
+   ombre=mix(1.,.3,smoothstep(0.,.085,z-p.z));biais=avant;if(gueule)p=ro+rd*min(entree,t);
    vec3 N=normalize(rot*n);float f=(.04+.96*pow(clamp(1.-dot(cam,N),0.,1.),5.))*mix(.35,1.,g);if(m==1)f=min(f,.05);
    r=ecran>.5?vec4(m==3?vec3(1.,.42,.6):neon(),1):vec4(ton(c*recu(n)*V*ombre*(1.-f)+f*env(reflect(-cam,N),(1.-g)*.55)*V*ombre*ombre),1);
   }
@@ -229,7 +229,17 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
   if (v.lapin) boites.push([bx - v.lapin[0] - v.lapin[2], by + v.lapin[1] - v.lapin[3], bx + v.lapin[0] + v.lapin[2], by + v.lapin[1] + v.lapin[3]]);
   const dans = (q: Morceau) => q.b[5] > 0.2 && q.n < 400 && boites.some((b) => q.b[0] > b[0] - J && q.b[1] > b[1] - J && q.b[3] < b[2] + J && q.b[4] < b[3] + J);
   const proche = (q: Morceau, d: Couleur) => d.every((x, j) => Math.abs(Math.sqrt(x) * 255 - q.c[j] / q.n) < 7);
-  for (const q of morceaux.values()) q.role = dans(q) ? 1 : q.n < 130 || v.devant?.some((d) => proche(q, d)) ? 2 : 0;
+  /** Une bosse du museau (le Rat) : on garde sa couleur, pas sa forme. */
+  const bosse = (q: Morceau) => v.museau !== undefined && q.b[0] > v.museau[0] && q.b[1] > v.museau[1] && q.b[3] < v.museau[2] && q.b[4] < v.museau[3];
+  // Un petit morceau est une moustache, un verre de lunettes… sauf s'il a la couleur de la joue (un nez) ou si c'est l'écran de L'IA.
+  let joue = -1;
+  let ecart = 9;
+  for (let i = 0; i < m.n; i++) {
+    const d = Math.hypot(P[i * 3] - ex * 0.75, P[i * 3 + 1] - ey + 0.1, Math.min(0, P[i * 3 + 2] - 0.2));
+    if (d < ecart && morceaux.get(chef(i))!.n >= 130) [joue, ecart] = [i, d];
+  }
+  const petit = (q: Morceau) => q.n < (v.ecran ? 60 : 130) && !(joue >= 0 && [0, 1, 2].every((j) => Math.abs(q.c[j] / q.n - m.couleurs[joue * 4 + j]) < 28));
+  for (const q of morceaux.values()) q.role = dans(q) ? 1 : v.devant?.some((d) => proche(q, d)) ? 2 : bosse(q) ? 3 : petit(q) ? 2 : 0;
 
   // Sous les traits d'origine, le modèle n'a pas de peau, ou une peau froissée : on retire ce qui reste et on tend la peau d'un bord à l'autre.
   const cote = (ZONE.x1 - ZONE.x0) / (N - 1);
@@ -243,6 +253,12 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
     const x1 = Math.min(N - 2, Math.ceil((q.b[3] - ZONE.x0) / cote + 1.5));
     for (let y = y0; y <= y1; y++) trou.fill(1, y * N + x0, y * N + x1 + 1);
   }
+  // Entre l'œil et le sourcil, il reste parfois un ruban de peau : on le reprend aussi.
+  for (let k = N; k < N * (N - 6); k++) if (trou[k] && !trou[k + N]) for (let j = 2; j < 6; j++) if (trou[k + j * N]) for (let i = 1; i < j; i++) trou[k + i * N] = 1;
+  if (v.museau) {
+    const [x0, y0, x1, y1] = v.museau;
+    for (let y = Math.ceil((y0 - ZONE.y0) / cote2); y <= (y1 - ZONE.y0) / cote2; y++) trou.fill(2, y * N + Math.ceil((x0 - ZONE.x0) / cote), y * N + Math.floor((x1 - ZONE.x0) / cote) + 1);
+  }
   const DEDANS = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33], [0.75, 0.25, 0], [0.25, 0.75, 0], [0, 0.75, 0.25], [0, 0.25, 0.75], [0.75, 0, 0.25], [0.25, 0, 0.75]];
   /** Un triangle entièrement sous les traits d'origine, sur le devant. */
   const couvert = (t: number[]) =>
@@ -250,7 +266,7 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
     DEDANS.every((w) => {
       const [x, y] = [0, 1].map((j) => w[0] * P[t[0] * 3 + j] + w[1] * P[t[1] * 3 + j] + w[2] * P[t[2] * 3 + j]);
       const [u, k] = [Math.round((x - ZONE.x0) / cote), Math.round((y - ZONE.y0) / cote2)];
-      return u >= 0 && k >= 0 && u < N && k < N && trou[k * N + u] === 1;
+      return u >= 0 && k >= 0 && u < N && k < N && trou[k * N + u] > 0;
     });
 
   // La peau vue de face : pour chaque case, le point le plus en avant, sa couleur et l'ombre qu'il reçoit.
@@ -270,8 +286,11 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
       neuf.set(t, fond);
       continue;
     }
-    neuf.set(t, ou);
-    ou += 3;
+    if (role === 3) neuf.set(t, (fond -= 3));
+    else {
+      neuf.set(t, ou);
+      ou += 3;
+    }
     if (role === 2) continue;
     const [a, b, d] = t.map((i) => [(P[i * 3] - ZONE.x0) / cote, (P[i * 3 + 1] - ZONE.y0) / cote2, P[i * 3 + 2]]);
     if (Math.max(a[2], b[2], d[2]) < 0) continue;
@@ -296,6 +315,8 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
       }
   }
   const cases = [...trou.keys()].filter((k) => trou[k]);
+  // Le museau garde ses couleurs : seule sa forme est lissée.
+  const couleurs = cases.filter((k) => trou[k] === 2 && hauteur[k] > 0.15).map((k) => [k, teint.slice(k * 4, k * 4 + 3)] as const);
   for (const k of cases) hauteur[k] = -1;
   const bon = (k: number) => hauteur[k] >= 0.15;
   // D'abord de proche en proche, puis lissé : hauteur, couleur et ombre.
@@ -313,6 +334,7 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
   }
   const lisses = cases.filter((k) => bon(k) && [k - 1, k + 1, k - N, k + N].every(bon));
   for (let tour = 0; tour < 70; tour++) for (const k of lisses) for (let j = 0; j < V; j++) doux[k * V + j] = (doux[(k - 1) * V + j] + doux[(k + 1) * V + j] + doux[(k - N) * V + j] + doux[(k + N) * V + j]) / 4;
+  for (const [k, c] of couleurs) doux.set(c, k * V + 1);
   const relief = new Float32Array(N * N * 2);
   const lumiere1 = new Float32Array(N * N * 4);
   const lumiere2 = new Float32Array(N * N * 4);
@@ -326,7 +348,7 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
     teint[k * 4 + 3] = Math.max(0, Math.min(255, (doux[k * V + 12] + 0.5) * 255));
   }
   // La peau remise se fond dans celle du modèle sur quelques cases.
-  let flou = Float32Array.from(trou);
+  let flou = Float32Array.from(trou, (x) => (x ? 1 : 0));
   for (let tour = 0; tour < 4; tour++) {
     const f = flou.slice();
     for (let k = N; k < N * N - N; k++) f[k] = Math.max(flou[k], (flou[k - 1] + flou[k + 1] + flou[k - N] + flou[k + N]) / (tour ? 4 : 1.2));
@@ -336,10 +358,10 @@ export function lireVisage(m: Maillage, v: Visage, c: Cadrage) {
   // La couleur de la peau : celle de la joue, sous l'œil.
   const j = Math.round((ey - 0.1 - ZONE.y0) / cote2) * N + Math.round((ex * 0.75 - ZONE.x0) / cote);
   const peau: Couleur = [teint[j * 4] / 255, teint[j * 4 + 1] / 255, teint[j * 4 + 2] / 255];
-  return { indices: neuf, nb: ou, retires: [...morceaux.values()].filter((q) => q.role === 1).length, relief, teint, lumiere1, lumiere2, peau, k: s / c.k, x: tx / c.k, y: (ty - c.y) / c.k, z: (tz - c.z) / c.k };
+  return { indices: neuf, nb: ou, retires: [...morceaux.values()].filter((q) => q.role & 1).length, relief, teint, lumiere1, lumiere2, peau, k: s / c.k, x: tx / c.k, y: (ty - c.y) / c.k, z: (tz - c.z) / c.k };
 }
 
-const UNIFORMES = ["P", "oeil", "prof", "rot", "L", "X", "H", "T", "cPoils", "cTrait", "cBlanc", "cPeau", "teinte", "gPeau", "ecran", "cils", "lueur", "S1", "S2", "bas", "lapin"] as const;
+const UNIFORMES = ["P", "oeil", "prof", "rot", "L", "X", "H", "T", "cPoils", "cTrait", "cBlanc", "cPeau", "teinte", "gPeau", "ecran", "cils", "lueur", "S1", "S2", "bas", "lapin", "avant"] as const;
 
 /** Où est la caméra pour une figurine donnée, dans le repère de sa tête. */
 export type Vue = {
@@ -427,6 +449,7 @@ export function creerVisage3d(gl: WebGL2RenderingContext) {
     gl.uniform1f(U.ecran, v.visage.ecran ? 1 : 0);
     gl.uniform1f(U.cils, v.visage.cils ? 1 : 0);
     gl.uniform1f(U.lueur, vue.biais ?? 1);
+    gl.uniform1f(U.avant, v.visage.avant ?? 0.016);
     gl.uniform1f(U.bas, v.visage.menton ?? MENTON);
     gl.uniform4f(U.lapin, ...(v.visage.lapin ?? ([0, 0, 0, 0] as const)));
     for (const [i, t] of [v.teint, ...v.lumieres].entries()) {

@@ -104,7 +104,7 @@ export const EXPRESSIONS = {
   fourire: { nom: "Fou rire", famille: "Joie", r: { sourcilDedans: 0.05, sourcilDehors: 0.005, sourcilArc: 0.015, forme: "serre", naturelle: 0, courbe: 0.045, largeur: 1.45, bouche: 0.155, versLeBas: 0.95, coins: 0.4, dents: 0.9, langue: 1, joues: 0.8, larmes: 1, secousse: 1 } },
   fier: { nom: "Fier", famille: "Joie", r: { sourcilDedans: 0.03, sourcilDehors: 0.035, sourcilArc: 0.022, ouvert: 0, courbeOeil: -0.03, naturelle: 0, courbe: 0.055, largeur: 1.25, boucheY: 0.01 } },
   emerveille: { nom: "Émerveillé", famille: "Joie", r: { sourcilDedans: 0.05, sourcilDehors: 0.035, sourcilArc: 0.03, forme: "etoile", naturelle: 0, courbe: 0.03, largeur: 1.1, bouche: 0.1, versLeBas: 0.85, dents: 0.5, langue: 0.8, joues: 0.5 } },
-  victoire: { nom: "Victoire", famille: "Joie", r: { sourcilDedans: -0.012, sourcilDehors: 0.035, sourcilArc: 0.01, ouvert: 1.1, eclat: 1.3, naturelle: 0, courbe: 0.02, largeur: 1.45, bouche: 0.15, versLeBas: 0.8, coins: 0.36, dents: 0.8, dentsBas: 0.45, langue: 0.9, joues: 0.3, secousse: 0.35 } },
+  victoire: { nom: "Victoire", famille: "Joie", r: { sourcilDedans: 0.03, sourcilDehors: 0.035, sourcilArc: 0.01, ouvert: 1.1, eclat: 1.3, naturelle: 0, courbe: 0.02, largeur: 1.45, bouche: 0.15, versLeBas: 0.8, coins: 0.36, dents: 0.8, dentsBas: 0.45, langue: 0.9, joues: 0.3, secousse: 0.35 } },
 
   clin: { nom: "Clin d'œil", famille: "Tendresse", r: { sourcilDedans: [-0.012, 0.03], sourcilDehors: [-0.012, 0.03], sourcilArc: [0, 0.02], ouvert: [0, 1.05], courbeOeil: [0.045, 0], naturelle: 0, courbe: 0.055, largeur: 1.2, biais: 0.02, bouche: 0.03, versLeBas: 0.9, dents: 0.9, joues: 0.35 } },
   amoureux: { nom: "Amoureux", famille: "Tendresse", r: { sourcilDedans: 0.045, sourcilDehors: 0.015, sourcilArc: 0.02, forme: "coeur", naturelle: 0, courbe: 0.055, largeur: 1.1, bouche: 0.06, versLeBas: 0.95, dents: 0.5, langue: 0.8, joues: 0.9 } },
@@ -219,12 +219,12 @@ export function traits(v: Visage, e: Etat, temps = 0, sortie = new Float32Array(
   const joue = 1 - e.mn;
   const cache = v.boucheDiscrete ? borne(joue * 1.4, 0, 1) : 1;
   X[36] = cx + e.mx;
-  X[37] = cy + e.my + (joue * (creux > 0 ? 0.35 * creux : v.ecran ? creux : -0.025) - Math.min(0, e.mc) * 0.4);
+  X[37] = cy + e.my + (joue * (creux > 0 ? 0.35 * creux : v.ecran ? creux : -0.025) - Math.min(0, e.mc) * (v.lapin ? -0.4 : 0.4));
   X[38] = w * (1 + (ampleur - 1) * joue) * e.ml * cache;
   X[39] = creux * e.mn + e.mc;
   X[40] = e.ma + (v.dents ?? 0) * e.mn;
   // Une grande bouche s'arrête au menton : elle s'ouvre un peu moins, puis remonte.
-  X[41] = v.dents ? e.mn + e.mp * joue : e.mp;
+  X[41] = v.dents ? e.mn + e.mp * joue : v.lapin ? Math.max(0.85, e.mp) : e.mp; // avec des dents de lapin, la bouche ne s'ouvre que vers le bas
   const place = X[37] - (v.menton ?? MENTON) - ep;
   const descend = X[40] * X[41];
   if (joue > 0.01 && descend > place) {
@@ -245,7 +245,7 @@ export function traits(v: Visage, e: Etat, temps = 0, sortie = new Float32Array(
   X[52] = e.ve;
   X[53] = temps;
   X[54] = e.on;
-  X[55] = e.te;
+  X[55] = e.te * (v.teint ?? 1);
   return X;
 }
 
