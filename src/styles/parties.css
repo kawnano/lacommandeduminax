@@ -49,7 +49,7 @@
 .carte-partie[data-jeu=lucarne] .cj-ballon{top:44%;left:42%;width:16%}
 
 /* Le poids lourd : sur le ring, derrière eux les cordes du fond. */
-.carte-partie[data-jeu=poids] .cj-ring{top:30%;height:34%}
+.carte-partie[data-jeu=poids] .cj-ring{top:29%;height:22%}
 .carte-partie[data-jeu=poids] .cj-cordes{left:12%;right:12%;top:24%;height:11%}
 
 /* On ne peut pas entrer : leurs têtes en petit sur l'affiche normale du jeu, à la place de l'accroche. */
