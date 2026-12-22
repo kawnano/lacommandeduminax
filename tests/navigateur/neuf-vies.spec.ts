@@ -12,6 +12,11 @@ async function sansDessin(page: Page) {
     p.drawElements = p.drawArrays = p.drawArraysInstanced = () => {};
   });
   await page.clock.install();
+  // Vingt images par seconde au lieu de soixante : les règles avancent au même pas, et Safari sans carte graphique suit.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 50);
+    window.cancelAnimationFrame = (n) => window.clearTimeout(n);
+  });
 }
 const pret = (page: Page) => expect(page.locator(".nv-jeu[data-pret]")).toBeVisible({ timeout: 30_000 });
 const grimper = (page: Page) => page.getByRole("button", { name: "Grimper", exact: true }).click();
