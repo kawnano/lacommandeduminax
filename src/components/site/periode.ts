@@ -108,5 +108,10 @@ export function habitDeSaison(): "" | "-noel" {
   return periodeAffichee() === "noel" ? "-noel" : "";
 }
 
-/** Le même calcul, en script autonome pour le <head> : il tourne avant React. */
-export const SCRIPT_PERIODE = `(function(){try{var d=document.documentElement,c=${JSON.stringify(CALENDRIER)},k="minax:periode",o=localStorage.getItem("${CLE_DECOR}")!=="non",poser=function(x){d.dataset.saison=x;if(o)d.dataset.periode=x},q=new URLSearchParams(location.search).get("periode");if(q){if(q==="auto")sessionStorage.removeItem(k);else sessionStorage.setItem(k,q)}var f=sessionStorage.getItem(k);if(f){if(f!=="aucune")poser(f);return}var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",month:"numeric",day:"numeric"}).formatToParts(new Date()),m=0,j=0;for(var i=0;i<p.length;i++){if(p[i].type==="month")m=+p[i].value;if(p[i].type==="day")j=+p[i].value}var v=m*100+j;for(i=0;i<c.length;i++){var a=c[i].du[0]*100+c[i].du[1],b=c[i].au[0]*100+c[i].au[1];if(a<=b?v>=a&&v<=b:v>=a||v<=b){poser(c[i].periode);return}}}catch(e){}})()`;
+/**
+ * Le même calcul, en script autonome pour le <head> : il tourne avant React. L'heure de Paris y est comptée à la main
+ * (une heure de plus que l'heure universelle, deux de fin mars à fin octobre) : `Intl` chargeait tout son calendrier
+ * et bloquait chaque page 50 à 130 ms sur un téléphone moyen.
+ */
+export const scriptPeriode = (calendrier = CALENDRIER) => `(function(){try{var d=document.documentElement,c=${JSON.stringify(calendrier)},k="minax:periode",o=localStorage.getItem("${CLE_DECOR}")!=="non",poser=function(x){d.dataset.saison=x;if(o)d.dataset.periode=x},q=new URLSearchParams(location.search).get("periode");if(q){if(q==="auto")sessionStorage.removeItem(k);else sessionStorage.setItem(k,q)}var f=sessionStorage.getItem(k);if(f){if(f!=="aucune")poser(f);return}var t=Date.now(),y=new Date(t).getUTCFullYear(),h=function(m){var x=new Date(Date.UTC(y,m+1,0,1));return+x-x.getUTCDay()*864e5},p=new Date(t+(t>=h(2)&&t<h(9)?72e5:36e5)),v=(p.getUTCMonth()+1)*100+p.getUTCDate();for(var i=0;i<c.length;i++){var a=c[i].du[0]*100+c[i].du[1],b=c[i].au[0]*100+c[i].au[1];if(a<=b?v>=a&&v<=b:v>=a||v<=b){poser(c[i].periode);return}}}catch(e){}})()`;
+export const SCRIPT_PERIODE = scriptPeriode();
