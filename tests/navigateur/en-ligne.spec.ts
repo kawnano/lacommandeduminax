@@ -11,6 +11,8 @@ async function ouvrirListe(page: Page) {
 }
 
 test("deux membres se voient, l'un défie l'autre, puis se cache", async ({ browser, page }) => {
+  // Deux appareils, plusieurs allers-retours : Safari y passe plus de 30 s sur les machines de GitHub.
+  test.setTimeout(90_000);
   const ami = (await nouvelAppareil(browser)).page;
   await ami.setViewportSize(page.viewportSize()!);
   const nomAmi = await creerCompte(ami, "ami");
@@ -56,6 +58,7 @@ test("deux membres se voient, l'un défie l'autre, puis se cache", async ({ brow
 });
 
 test("la liste dit à quoi joue un ami, et fait entrer dans sa partie", async ({ browser, page }) => {
+  test.setTimeout(90_000);
   const ami = (await nouvelAppareil(browser)).page;
   await ami.setViewportSize(page.viewportSize()!);
   const nomAmi = await creerCompte(ami, "joueur");
