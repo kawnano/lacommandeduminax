@@ -45,4 +45,4 @@ Sans carte graphique, les menus sont une image fixe et la partie tourne plus len
 ## À venir
 - Des paires écrites par les membres, comme les cartes perso de La balance.
 - La musique (une valse, `maquette/son.js`) passe par l'écoute du PO avant le site.
-- À vérifier sur un vrai téléphone : la fluidité. Le jeu s'allège seul (finesse, puis reflets) si l'appareil peine.
+- À vérifier sur un vrai téléphone : la fluidité. Le jeu s'allège seul (finesse, puis reflets) si l'appareil peine et que ça sert vraiment : `src/components/jeux/finesse.ts`.
