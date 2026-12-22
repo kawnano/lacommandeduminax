@@ -4,15 +4,16 @@ import { useId, useRef, useState, useSyncExternalStore, type RefObject } from "r
 import { ReglageSon } from "@/components/son/ReglageSon";
 import { reglages, suivreReglages, toutCoupe } from "@/components/son/reglages";
 import { Icone } from "@/components/ui/Icone";
+import { Jouet } from "./Jouet";
 import { ChoixApparence } from "./ChoixApparence";
 import { changerDecor, decorAllume, periodeDuMoment, suivrePeriode } from "./periode";
 
 /**
  * Les réglages, au même endroit pour tout le monde (le PO, 18/12, docs/design/reglages/README.md) :
- * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre, et le décor de saison pendant les fêtes). Un seul bouton, en haut à droite
- * du site, et dans le coin des jeux en plein écran. Tout reste sur l'appareil, avec ou sans compte.
+ * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre, et le décor de saison pendant les fêtes). Un seul bouton, en haut
+ * du site (dans la carte du compte sur ordinateur), et dans le coin des jeux en plein écran. Tout reste sur l'appareil, avec ou sans compte.
  */
-export function BoutonReglages({ className = "rond bouton-reglages", avantOuvrir }: { className?: string; avantOuvrir?: () => void }) {
+export function BoutonReglages({ className = "rond bouton-reglages", illustre = false, avantOuvrir }: { className?: string; /** La roue en relief du menu. */ illustre?: boolean; avantOuvrir?: () => void }) {
   const feuille = useRef<HTMLDialogElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -23,8 +24,9 @@ export function BoutonReglages({ className = "rond bouton-reglages", avantOuvrir
     const d = feuille.current;
     const b = bouton.current;
     if (!d || !b) return;
-    // Sur ordinateur, la feuille tombe sous le bouton (voir son.css) ; au téléphone, elle monte du bas.
+    // Sur ordinateur, la feuille tombe sous le bouton (voir son.css), ou s'ouvre à côté quand il est dans la colonne ; au téléphone, elle monte du bas.
     const r = b.getBoundingClientRect();
+    d.toggleAttribute("data-colonne", r.top > window.innerHeight / 2 && r.right < window.innerWidth / 2);
     d.style.setProperty("--sous-bouton", `${Math.round(r.bottom + 8)}px`);
     d.style.setProperty("--bord-droit", `${Math.max(12, Math.round(window.innerWidth - r.right))}px`);
     d.showModal();
@@ -34,7 +36,7 @@ export function BoutonReglages({ className = "rond bouton-reglages", avantOuvrir
   return (
     <>
       <button ref={bouton} type="button" className={className} aria-label="Réglages" aria-haspopup="dialog" aria-expanded={ouvert} data-son="aucun" onClick={ouvrir}>
-        <Icone nom="reglages" />
+        {illustre ? <Jouet nom="reglages" /> : <Icone nom="reglages" />}
         {coupe && (
           <span className="signe-muet" aria-hidden="true">
             <Icone nom="muet" />

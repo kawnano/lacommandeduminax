@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icone, type NomIcone } from "@/components/ui/Icone";
+import { Jouet, type NomJouet } from "./Jouet";
 
 /**
- * Le menu, trois onglets pour tout le monde (le PO, 18/12, docs/design/navigation/README.md) : Accueil, The Jungles, Jeux.
- * En texte dans le haut sur ordinateur, en icônes en bas au téléphone (un seul des deux est affiché, même nom pour les lecteurs d’écran).
+ * Le menu, le même pour tout le monde (docs/design/navigation/progression.md) : une colonne illustrée à gauche sur ordinateur,
+ * une barre au pouce sur téléphone et tablette (un seul des deux est affiché, même nom pour les lecteurs d’écran).
  * Un nouveau jeu ne change pas le menu : il a sa carte dans Jeux. L'administration est dans le profil.
  */
-const LIENS: { href: string; texte: string; icone: NomIcone; aussi?: string[] }[] = [
+const LIENS: { href: string; texte: string; icone: NomJouet; aussi?: string[] }[] = [
   { href: "/", texte: "Accueil", icone: "maison" },
   { href: "/jungles", texte: "The Jungles", icone: "trophee", aussi: ["/historique", "/recap/bande"] },
   { href: "/jeux", texte: "Jeux", icone: "manette", aussi: ["/tierlist", "/contrat", "/jouer"] },
@@ -31,15 +31,16 @@ export function Liens({ chemin }: { chemin: string | null }) {
       <nav aria-label="Navigation principale" className="menu">
         {LIENS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
-            {l.texte}
+            <Jouet nom={l.icone} />
+            <span>{l.texte}</span>
           </Link>
         ))}
       </nav>
       <nav aria-label="Navigation principale" className="barre onglets fixe">
         {LIENS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
-            <Icone nom={l.icone} />
-            {l.texte}
+            <Jouet nom={l.icone} />
+            <span>{l.texte}</span>
           </Link>
         ))}
       </nav>

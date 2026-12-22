@@ -140,7 +140,7 @@
 .egaliseur{display:flex;align-items:end;gap:2px;height:14px}
 .egaliseur i{width:3px;height:100%;border-radius:1px;background:currentColor;animation:egaliseur .9s ease-in-out infinite;transform-origin:bottom}
 .egaliseur i:nth-child(2){animation-delay:-.3s}.egaliseur i:nth-child(3){animation-delay:-.6s}
-.barre-lecture{position:fixed;left:50%;bottom:calc(5.25rem + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:var(--e3);width:min(calc(100% - 2*var(--marge)),26rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-champ);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);overflow:hidden;translate:-50% 0;animation:arrive-bas var(--pose) var(--courbe) both}
+.barre-lecture{position:fixed;left:50%;bottom:calc(var(--bas-menu) + var(--e2));z-index:7;display:flex;align-items:center;gap:var(--e3);width:min(calc(100% - 2*var(--marge)),26rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-champ);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);overflow:hidden;translate:-50% 0;animation:arrive-bas var(--pose) var(--courbe) both}
 .barre-lecture-image{width:2.75rem;height:2.75rem;border-radius:5px;object-fit:cover;flex:none;background:var(--texte-doux)}
 .barre-lecture-texte{flex:1;min-width:0;display:grid;line-height:1.2}
 .barre-lecture-texte b{font-size:var(--t-petit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

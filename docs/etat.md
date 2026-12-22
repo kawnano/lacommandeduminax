@@ -1,8 +1,10 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 21/12/2026, 10 h 30 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 22/12/2026, 1 h 10 (heure de Paris).*
 
 ## En bref
+**22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Ensuite : la commande du jour (défis, XP, Minax), le Bazar, la reprise des gains d'un visiteur, le nouveau profil. Jusqu'à la préproduction seulement.
+
 **21/12 : reprendre sur Codex.** La limite de Claude approche ; le PO continue avec Codex (`docs/decisions/validees/2026-12-21-relais-codex.md`). Voir la section « Reprendre sur Codex » plus bas.
 
 **17/12 : nouveau dépôt public, sans aucun nom réel** : `kawnano/lacommandeduminax` (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). Le compte GitHub du PO s'appelle désormais `kawnano`. L'ancien dépôt, avec tout l'historique et les anciennes PR, est `kawnano/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les figurines s'affichent par leur surnom (`src/lib/bande.ts`, le PO, 18/12) ; le réglage `BANDE_PRENOMS` du serveur ne sert plus qu'à reconnaître un pseudo. La vitesse ressentie sur téléphone est refaite ici (#2). Fusion dans `main` : garder des commits signés `Claude`, car une fusion « squash » par l'API prend le nom affiché du compte du PO.

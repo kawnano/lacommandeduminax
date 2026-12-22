@@ -112,7 +112,9 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
       const finContenu = Math.max(...elements.map((e) => e.getBoundingClientRect().bottom));
       return { hautMenu: nav.top, basMenu: nav.bottom, finContenu, ecran: window.innerHeight };
     });
-    expect(Math.abs(p.basMenu - p.ecran), `${chemin} : le menu touche le bas de l'écran`).toBeLessThanOrEqual(1);
+    // Le menu flotte juste au-dessus du bord, entier (docs/design/navigation/progression.md, validé par le PO le 21/12).
+    expect(p.ecran - p.basMenu, `${chemin} : le menu sort de l'écran`).toBeGreaterThanOrEqual(0);
+    expect(p.ecran - p.basMenu, `${chemin} : le menu n'est plus en bas de l'écran`).toBeLessThanOrEqual(12);
     expect(p.finContenu, `${chemin} : la fin de la page passe sous le menu`).toBeLessThanOrEqual(p.hautMenu + 1);
     // Chaque entrée du menu se touche facilement.
     for (const lien of await menu.getByRole("link").all()) {

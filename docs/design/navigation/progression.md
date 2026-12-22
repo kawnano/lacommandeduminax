@@ -1,6 +1,6 @@
 # Navigation et progression : deux organisations, un même décor
 
-*21/12/2026 (designer). Validé par le PO : l’organisation (« j'aime beaucoup »), puis l’ensemble avec le mode sombre et la vue sans compte (« c'est magnifique ») : `docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md`. Construction en cours : `docs/taches/T-navigation-progression.md`. Le profil a été redessiné ensuite et attend son avis.*
+*21/12/2026 (designer). Validé par le PO : l’organisation (« j'aime beaucoup »), puis l’ensemble avec le mode sombre et la vue sans compte (« c'est magnifique ») : `docs/decisions/validees/2026-12-21-navigation-quatre-entrees.md`. Construction en cours : `docs/taches/T-navigation-progression.md`. Le profil a été redessiné ensuite.*
 
 Maquette cliquable : https://claude.ai/artifact/717hV9uwX7mRasDGWeWdpj. Sources : `maquette/`. Pour l'assembler : `python3 docs/design/navigation/maquette/construire.py <dossier>`, puis ouvrir `<dossier>/index.html`.
 
@@ -30,7 +30,7 @@ Le PO a demandé de justifier la page Défis. Elle ne tenait pas : on vient joue
 - S'il manque des Minax, le bouton dit comment les gagner.
 - Ce qui se vend est au Bazar, ce qui est à soi est dans le profil. Un seul endroit pour chaque chose.
 
-## Le profil (22/12, 2e version, à valider)
+## Le profil (22/12, 2e version : « c'est mieux »)
 Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal de choses et on peut améliorer au passage le reste ». Première proposition refusée : sur ordinateur « il y a trop d'infos d'un coup », au téléphone « c'est pas mal mais je pense qu'on peut mieux faire ».
 
 **Le principe : une loge.** On arrive devant sa figurine et son nom, rien d'autre. Trois portes (Ma tenue, Exploits, Souvenirs) et la barre de niveau, avec au bout le cadeau du niveau suivant. Chaque porte ouvre un seul sujet, à la même place, sans quitter la figurine.

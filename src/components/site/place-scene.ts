@@ -22,7 +22,7 @@ export function placerScene() {
     let bas = 0;
     for (const e of main.children) bas = Math.max(bas, e.getBoundingClientRect().bottom + scrollY);
     const menu = document.querySelector<HTMLElement>(".barre.fixe");
-    const hautMenu = menu && menu.offsetParent !== null ? menu.offsetHeight : 0;
+    const hautMenu = menu && menu.getClientRects().length ? innerHeight - menu.getBoundingClientRect().top : 0;
     // La page tient-elle dans l'écran sans la scène ? (En « pied », le bas de la page a grandi de la hauteur de la scène.)
     const tient = racine.scrollHeight - (racine.dataset.scene === "pied" ? scene.offsetHeight : 0) <= innerHeight;
     const place = !tient ? "pied" : bas + scene.offsetHeight + hautMenu + 16 <= innerHeight ? "fond" : "cache";

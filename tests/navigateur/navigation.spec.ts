@@ -97,6 +97,30 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await expect(barre).toBeVisible();
 });
 
+test("sur ordinateur, la colonne de gauche est entière et ne recouvre jamais la page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "colonne : ordinateur seulement");
+  await creerCompte(page, "colonne");
+  for (const taille of [{ width: 1100, height: 640 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(taille);
+    for (const chemin of ["/", "/jungles", "/jeux", "/profil"]) {
+      await page.goto(chemin);
+      const haut = page.locator('header.haut:not([style*="display: none"])');
+      await expect(haut.getByRole("link", { name: /^Mon profil/ })).toBeVisible();
+      await expect(page.locator("nav.barre.fixe")).toBeHidden();
+      const m = await page.evaluate(() => {
+        const visible = (e: Element) => e.getBoundingClientRect().width > 0;
+        const colonne = [...document.querySelectorAll("header.haut")].find(visible)!;
+        const enfants = [...document.querySelectorAll("main > *")].filter(visible).map((e) => e.getBoundingClientRect().left);
+        return { droite: colonne.getBoundingClientRect().right, gauche: Math.min(...enfants), coupe: colonne.scrollHeight - colonne.clientHeight, deborde: document.documentElement.scrollWidth - innerWidth };
+      });
+      const ou = `${chemin} à ${taille.width} px`;
+      expect(m.gauche, `${ou} : la colonne recouvre la page`).toBeGreaterThanOrEqual(m.droite);
+      expect(m.coupe, `${ou} : la colonne ne tient pas en hauteur`).toBeLessThanOrEqual(1);
+      expect(m.deborde, `${ou} : la page déborde`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 /** Le site défile encore : rien ne bloque <html> ni <body>, et une page plus haute que l'écran descend (molette sur ordinateur). */
 async function defileEncore(page: Page, etape: string, telephone: boolean) {
   const bloque = await page.evaluate(() =>

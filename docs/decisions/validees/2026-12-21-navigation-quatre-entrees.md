@@ -19,5 +19,7 @@
 7. Trois défis par jour (« La commande du jour »).
 8. Construction lancée, jusqu'à la préproduction seulement.
 
+9. Profil (22/12) : la 1re version avait « trop d'infos d'un coup » sur ordinateur ; à la 2e (la figurine et le nom, trois portes, une chose à la fois), le PO répond « c'est mieux », avec une réserve sur les réglages dans les jeux, traitée à part.
+
 ## Pas encore décidé
-La nouvelle mise en page du profil (dans la maquette) et la question des lunettes (`docs/decisions/a-trancher/2026-12-21-navigation-et-progression.md`).
+La question des lunettes (`docs/decisions/a-trancher/2026-12-21-navigation-et-progression.md`).

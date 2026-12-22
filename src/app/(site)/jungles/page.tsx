@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { EditionResumeDTO } from "@/lib/types";
 import { Affiche } from "@/components/accueil/Affiche";
 import { NomEdition } from "@/components/accueil/NomEdition";
@@ -9,6 +9,8 @@ import { Questionnaire } from "@/components/jungles/Questionnaire";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
+import { Jouet } from "@/components/site/Jouet";
+import { imageBande } from "@/lib/figurines";
 import { moi } from "@/server/lecture/comptes";
 import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 
@@ -39,9 +41,13 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
   // Sans compte : l'affiche des awards, avec l'étape, la date et l'invitation à créer son compte.
   if (!m) {
     return (
-      <div className="accueil">
+      <div className="editions">
         <h1 className="cache">The Jungles</h1>
-        <Affiche edition={await vitrine()} perso={null} connecte={false} />
+        <div className="editions-grille">
+          <EnCours>
+            <Affiche edition={await vitrine()} perso={null} connecte={false} />
+          </EnCours>
+        </div>
       </div>
     );
   }
@@ -72,11 +78,24 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
     <div className="editions">
       <h1 className="cache">The Jungles</h1>
       <div className="editions-grille">
-        <Affiche edition={vue} perso={edition} connecte admin={m.adminSite} etiquette />
+        <EnCours>
+          <Affiche edition={vue} perso={edition} connecte admin={m.adminSite} etiquette />
+        </EnCours>
         {passees.map((e) => (
           <CarteEdition key={e.id} edition={e} />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** L'édition en cours. Sur ordinateur la carte est haute : le roi gobelin y garde les lieux. */
+function EnCours({ children }: { children: ReactNode }) {
+  return (
+    <div className="edition-en-cours">
+      {children}
+      {/* eslint-disable-next-line @next/next/no-img-element -- figurine déjà réduite, chargée seulement quand elle est affichée */}
+      <img className="edition-roi" src={imageBande("/bande/entiere/gobelin.webp")} alt="" width={480} height={640} loading="lazy" decoding="async" draggable={false} />
     </div>
   );
 }
@@ -87,6 +106,7 @@ function CarteEdition({ edition }: { edition: EditionResumeDTO }) {
     <section className="carte-edition" aria-labelledby={`edition-${edition.id}`}>
       <span className="etiquette-edition">Terminée</span>
       <NomEdition nom={edition.nom} annee={edition.annee} numero={edition.numero} id={`edition-${edition.id}`} />
+      <Jouet nom="trophee" />
       <div className="carte-edition-actions">
         <Link href={`/historique/${edition.id}`} prefetch={false} className="bouton second">
           <Icone nom="trophee" />
