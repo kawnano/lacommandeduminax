@@ -21,19 +21,20 @@ const CHARGER = { "": charger(""), "-noel": charger("-noel") };
  * la cible dit la phrase sans se douter de rien, et le tampon tombe. Sans 3D, la même histoire à plat.
  */
 export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
-  return <DemoScene jeu="contrat" prefixe="ctd" charger={CHARGER[habit]} legendes={LEGENDES} aPlat={<DemoAPlat habit={habit} />} />;
+  return <DemoScene jeu="contrat" prefixe="ctd" charger={CHARGER[habit]} legendes={LEGENDES} aPlat={<DemoAPlat habit={habit} />} platTot />;
 }
 
 function DemoAPlat({ habit }: { habit: "" | "-noel" }) {
   return (
     <CadreDemo largeur={340} hauteur={480} duree={9000} className="ct-d">
+      {/* Demandé dès le début de la page, même caché : le plus grand élément quand il n'y a pas de 3D, il arrivait sinon après tout le reste. */}
       <img className="ct-d-parrain" {...portraitNet("parrain", 256, habit)} alt="" width={256} height={256} fetchPriority="high" />
       <div className="ct-d-an ct-d-env">
         <span>M</span>
       </div>
       <div className="ct-d-an ct-d-papier">
         <div className="ct-d-photo">
-          <img {...portraitNet("gobelin", 256, habit)} alt="" width={256} height={256} />
+          <img {...portraitNet("gobelin", 128, habit)} alt="" width={128} height={128} loading="lazy" />
           <span className="ct-d-an ct-d-bulle">Au revoir !</span>
         </div>
         <p className="ct-d-delai">
