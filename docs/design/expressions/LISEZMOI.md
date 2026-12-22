@@ -47,6 +47,9 @@ rendu.dessiner({ modele: nain, ..., humeur: { nom: "rire", t } });   // t en mil
 ```
 Le visage passe tout seul d'une humeur à l'autre, et se redessine moins souvent si l'appareil est lent. Sans carte graphique, le jeu charge la figurine au visage fixe, plus légère (`?visages` dans l'adresse les garde, pour une capture). Une fonction par jeu dit l'humeur d'après l'état du joueur (`humeur` dans `src/components/lucarne/scene.ts`).
 
+### Les figurines créées dans l'atelier
+`creerMoteur(toile, { vivant: true })` (`src/components/atelier/moteur.ts`) sculpte le visage dans la formule de la tête : `src/components/atelier/visage.ts`. `visageDe(reglages)` place les traits, `caler` garde la bouche sous le nez et la moustache, `moteur.visage(traits)` les envoie, `dessinerVisage` ne redessine que le visage. Sans `vivant`, le moteur est celui d'avant : les tuiles de l'atelier et le portrait enregistré ne changent pas. Exemple : `FigurinePerso.tsx`.
+
 ### Dans un autre moteur
 `creerVisage3d(modele, VISAGES.nain)` rend un modèle au format des `.corps` et une fonction `modeler(traits)`. Elle met les points à jour et dit à partir duquel les renvoyer à la carte graphique (jusqu'à `mobiles`), ou -1 si rien n'a bougé. Il reste une ligne à ajouter au dessin : effacer les points dont la dernière case de `reste` est négative (l'intérieur de la bouche).
 
@@ -59,5 +62,4 @@ Le visage passe tout seul d'une humeur à l'autre, et se redessine moins souvent
 
 ## Pas encore fait
 - La course du rat : on y voit les figurines de dos, elles gardent leur visage sculpté.
-- Les figurines créées dans l'atelier ont leur propre moteur (`src/components/atelier/moteur.ts`) : le visage y est à porter.
 - La vitesse n'a pas été mesurée sur un vrai téléphone. Sur le serveur de calcul : 0,3 ms par image au repos, environ 6 ms pendant une expression.

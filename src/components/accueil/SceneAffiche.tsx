@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { imageSoir } from "@/components/jungles/decors";
+import { imageSoir, srcSetSoir } from "@/components/jungles/decors";
 import phrases from "./phrases.json";
 
 /** Une phrase culte et la figurine qui la dit. La liste est dans `phrases.json`. */
@@ -22,19 +22,20 @@ const TELEPHONE_COURT = "(max-width: 47.99rem) and (max-height: 50rem)";
  */
 export function SceneAffiche({ parle = false }: { parle?: boolean }) {
   const formes = [
-    { nom: "scene-debout", media: parle ? AFFICHE_HAUTE.accueil : AFFICHE_HAUTE.jungles },
-    { nom: "scene-large", media: "(min-width: 48rem)" },
-    ...(parle ? [{ nom: "scene-courte", media: TELEPHONE_COURT }] : []),
-    { nom: "scene-couche", media: undefined },
+    { nom: "scene-debout", media: parle ? AFFICHE_HAUTE.accueil : AFFICHE_HAUTE.jungles, fine: true },
+    { nom: "scene-large", media: "(min-width: 48rem)", fine: true },
+    // Celles des téléphones sont déjà à la taille de leurs écrans.
+    ...(parle ? [{ nom: "scene-courte", media: TELEPHONE_COURT, fine: false }] : []),
+    { nom: "scene-couche", media: undefined, fine: false },
   ];
   return (
     <>
       <div className="gs-scene" aria-hidden="true">
         <picture>
           {/* Pour chaque forme, l'AVIF d'abord, puis le WebP des navigateurs plus anciens. */}
-          {formes.flatMap(({ nom, media }) => [
-            <source key={`${nom}-avif`} media={media} type="image/avif" srcSet={imageSoir(nom, "avif")} />,
-            <source key={nom} media={media} srcSet={imageSoir(nom)} />,
+          {formes.flatMap(({ nom, media, fine }) => [
+            <source key={`${nom}-avif`} media={media} type="image/avif" srcSet={fine ? srcSetSoir(nom, "avif") : imageSoir(nom, "avif")} />,
+            <source key={nom} media={media} srcSet={fine ? srcSetSoir(nom, "webp") : imageSoir(nom)} />,
           ])}
           <img src={imageSoir("scene-couche")} alt="" fetchPriority="high" decoding="async" draggable={false} />
         </picture>

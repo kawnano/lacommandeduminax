@@ -5,6 +5,7 @@
  * Une seule toile : la vitrine ; les tuiles, l'avatar et le portrait enregistré sont dessinés hors écran puis recopiés.
  */
 import type { Reglages } from "@/lib/atelier";
+import { contour, COULEURS_VISAGE, VISAGE } from "./visage";
 
 const SOMMET = "#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}";
 const PIXEL = `#version 300 es
@@ -42,6 +43,9 @@ float rb2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(
 float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));if(b>.06)return b;float d=ell(c-vec3(0,.04,-.03),vec3(.485,.46,.46));d=smax(d,max(.08-.5*smoothstep(.15,-.2,c.z)-c.y,-.0),.04);d=smax(d,.22*smoothstep(.1,.3,c.z)-c.y,.04);
  for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
 
+#ifdef VIVANT
+${VISAGE}
+#endif
 H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  // la tête seule (portrait) : pas de corps
  if(uTete==0){
@@ -73,10 +77,18 @@ U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
   t=p-vec3(.18,.86,.235*c+.04);t.xy=rot(.12)*t.xy;t.yz=rot(.12)*t.yz;U(h,box(t,vec3(.062,.12,.018),.016),17);}
  }
  // tête
- float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);U(h,te,1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
- yeux(h,p,.175,1.36,.405,1.,11,12);if(uSo==1){U(h,rc(q,vec3(.1,1.468,.418),vec3(.18,1.5,.405),.015,.013),2);U(h,rc(q,vec3(.18,1.5,.405),vec3(.27,1.477,.35),.013,.008),2);}else U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,sourire(p,te,vec2(0,1.23),.11,uLev>0?.021:.014,.05),13);
+ float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));
+#ifdef VIVANT
+ te=visage(h,p,smin(te,ell(p-vec3(0,1.18-machoire(),.1),vec3(.32,.16,.27)),.12));
+#else
+ te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);
+#endif
+ U(h,te,1);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
+#ifndef VIVANT
+ yeux(h,p,.175,1.36,.405,1.,11,12);if(uSo==1){U(h,rc(q,vec3(.1,1.468,.418),vec3(.18,1.5,.405),.015,.013),2);U(h,rc(q,vec3(.18,1.5,.405),vec3(.27,1.477,.35),.013,.008),2);}else U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,sourire(p,te,vec2(0,1.23),.11,uLev>0?.021:.014,.05),13);
  // cils : trois petits traits au coin extérieur de chaque œil
  if(uCils==1){U(h,cap(q,vec3(.205,1.418,.43),vec3(.25,1.445,.415),.009),11);U(h,cap(q,vec3(.19,1.43,.437),vec3(.22,1.47,.43),.008),11);U(h,cap(q,vec3(.215,1.4,.425),vec3(.262,1.415,.4),.008),11);}
+#endif
  // aux oreilles : 1 anneaux, 2 perles
  if(uOr==1){vec3 o=q-vec3(.5,1.165,0);U(h,length(vec2(length(o.yz)-.048,o.x))-.009,15);}
  if(uOr==2)U(h,length(q-vec3(.5,1.205,.005))-.03,22);
@@ -91,7 +103,11 @@ U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
  if(uCh==3)U(h,max(boucles(p),sous)*.8,2);
  if(uCh==8){float ch=ell(p-vec3(0,1.38,-.02),vec3(.535,.5,.51));ch=smax(ch,-max(.1-p.z,p.y-1.57),.04);ch=smax(ch,1.1-p.y,.03);ch=max(ch,sous);U(h,(ch+.006*sin(atan(p.x,p.z)*34.))*.8,2);}
  // barbe : 1 moustache, 2 courte, 3 longue
- if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);U(h,ba*.75,7);}
+ if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);
+#ifdef VIVANT
+ {float mo=bouche(p.xy);ba=smax(ba,-max(mo-(.012+.045*smoothstep(X[9].y-.01,X[9].y+.01,p.y)*smoothstep(1.,.75,abs(p.x-X[9].x)/X[9].z))*smoothstep(.004,.03,X[10].x),.1-p.z),.012);}
+#endif
+ U(h,ba*.75,7);}
  if(uBa>=1)U(h,rc(q,vec3(.02,1.215,.47),vec3(.15,1.185,.42),.03,.015),7);
  // lunettes : 1 rondes, 2 carrées, 3 de soleil
  if(uLu==1)U(h,anneau(q-vec3(.175,1.36,.475),.122,.016),11);
@@ -107,6 +123,9 @@ U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
  h.d*=uT;return h;}
 
 vec3 mat(int m,vec3 p,out float g){g=.5;
+#ifdef VIVANT
+${COULEURS_VISAGE}
+#endif
  if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==23){g=.25;return cHaut*.72;}if(m==24){g=.2;return cBas*.72;}if(m==25){g=.4;return vec3(.8,.79,.76);}if(m==5)return cChau;
  if(m==13){if(uLev==1){g=.6;return vec3(.7,.16,.28);}if(uLev==2){g=.6;return vec3(.5,.02,.03);}if(uLev==3){g=.6;return vec3(.2,.025,.07);}return cPeau*vec3(.2,.1,.1);}if(m==22){g=1.3;return vec3(.86,.83,.78);}if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
  if(m==20){g=.3;return cCoiffe;}if(m==21){g=.3;return cCoiffe*.78;}if(m==14){g=1.;return vec3(.012,.014,.02);}
@@ -158,7 +177,7 @@ export const CADRAGES = {
 } as const satisfies Record<string, Cadrage>;
 export type NomCadrage = keyof typeof CADRAGES;
 
-const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete uCorps uCils uLev uOr uBas uSo cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou".split(" ");
+const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete uCorps uCils uLev uOr uBas uSo cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou X K Y".split(" ");
 
 export type Moteur = NonNullable<ReturnType<typeof creerMoteur>>;
 
@@ -166,15 +185,16 @@ export type Moteur = NonNullable<ReturnType<typeof creerMoteur>>;
  * Prépare le moteur sur une toile. `null` si l'appareil ne sait pas dessiner en 3D.
  * Le programme est compilé en arrière-plan quand l'appareil le permet (KHR_parallel_shader_compile) : la page ne se fige pas
  * pendant ce temps (quelques secondes sur un téléphone lent). `etat()` dit quand on peut dessiner ; avant, rien n'est dessiné.
+ * `vivant` : avec un visage qui joue des expressions (visage.ts), donné à chaque image.
  */
-export function creerMoteur(toile: HTMLCanvasElement) {
+export function creerMoteur(toile: HTMLCanvasElement, { vivant = false } = {}) {
   const gl = toile.getContext("webgl2", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return null;
   const prog = gl.createProgram();
   const shaders: WebGLShader[] = [];
   for (const [type, source] of [
     [gl.VERTEX_SHADER, SOMMET],
-    [gl.FRAGMENT_SHADER, PIXEL],
+    [gl.FRAGMENT_SHADER, vivant ? PIXEL.replace("\n", "\n#define VIVANT\n") : PIXEL],
   ] as const) {
     const s = gl.createShader(type);
     if (!s) return null;
@@ -236,6 +256,27 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     g.uniform3f(u.cChau, ...k.couleurBaskets);
     g.uniform3f(u.cCoiffe, ...k.couleurCoiffe);
     g.uniform3f(u.cCou, ...k.couleurCou);
+  }
+
+  /** Le visage à montrer (les 60 nombres de `traits`, moteur vivant seulement). */
+  function visage(traits: Float32Array) {
+    if (etat() !== "pret") return;
+    const c = contour(traits);
+    gl!.uniform4fv(u.X, traits);
+    gl!.uniform2fv(u.K, c.subarray(0, 56));
+    gl!.uniform2fv(u.Y, c.subarray(56));
+  }
+
+  /** Redessine le visage seul, sur l'image déjà là : bien moins de points que toute la figurine. `lisse` : en deux passes, bords doux. */
+  function dessinerVisage(r: Reglages, c: Cadrage, angle: number, lisse: boolean) {
+    const g = gl!;
+    const px = (toile.height * c.Z * r.taille) / 7.3;
+    const milieu = toile.height / 2 - c.T[1] * px;
+    g.enable(g.SCISSOR_TEST);
+    g.scissor(Math.floor(toile.width / 2 - 0.58 * px), Math.floor(milieu + 0.76 * px), Math.ceil(1.16 * px), Math.ceil(0.98 * px));
+    dessiner(r, c, angle, 0);
+    if (lisse) dessiner(r, c, angle, 1);
+    g.disable(g.SCISSOR_TEST);
   }
 
   /** Dessine sur la toile. `passe` 0 : une image nette ; 1 : une seconde image décalée d'un demi-point, mêlée à la première (bords lissés). */
@@ -361,5 +402,5 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     gl!.deleteProgram(prog);
   }
 
-  return { etat, dessiner, vignette, portrait, liberer };
+  return { etat, visage, dessiner, dessinerVisage, vignette, portrait, liberer };
 }
