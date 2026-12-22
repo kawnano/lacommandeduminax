@@ -199,6 +199,12 @@ jobs:
           for essai in 1 2 3; do
             timeout 240 npx playwright install-deps ${{ env.NAVIGATEUR }} && exit 0
             echo "Essai $essai figé ou en échec, on recommence."
+            # L'installateur figé survit à la coupure et garde le verrou des paquets : sans ça, les essais suivants
+            # échouent tout de suite (« Could not get lock /var/lib/dpkg/lock-frontend »).
+            sudo pkill -9 -x apt-get || true
+            sudo pkill -9 -x dpkg || true
+            sleep 2
+            sudo dpkg --configure -a || true
           done
           exit 1
       - name: Tests navigateur
