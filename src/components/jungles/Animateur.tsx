@@ -62,7 +62,8 @@ type Props = {
   choix: number;
   /** Le titre du dernier choix ajouté, s'il y en a un. */
   dernier?: string | null;
-  /** « scene » : au-dessus de l'assiette sur ordinateur. « titre » : à côté du titre sur téléphone. */
+  /** « scene » : au-dessus de l'assiette sur ordinateur. « titre » : à côté du titre sur téléphone.
+   * (Classes animateur-scene et animateur-titre : .scene et .titre sont prises ailleurs, la scène dorée des figurines et les titres.) */
   variante: "scene" | "titre";
 };
 
@@ -112,7 +113,7 @@ export function Animateur({ rang, theme, cle, choix, dernier, variante }: Props)
   const bulle = reaction ?? relance(membre, cle);
   const grande = variante === "scene";
   return (
-    <div className={`animateur ${variante}`} style={{ "--tete": HAUT_TETE[membre] ?? 0.15 } as CSSProperties} aria-hidden="true">
+    <div className={`animateur animateur-${variante}`} style={{ "--tete": HAUT_TETE[membre] ?? 0.15 } as CSSProperties} aria-hidden="true">
       <p key={`${bulle}-${saut}`} className={`animateur-bulle${reaction ? " reagit" : ""}`}>
         {bulle}
       </p>

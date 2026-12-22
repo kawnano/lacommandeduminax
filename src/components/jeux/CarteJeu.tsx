@@ -27,7 +27,7 @@ function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargem
 /**
  * Le décor de chaque affiche, dans l'univers du jeu (le PO, 19/12 : « les affiches donnent envie ») : le bureau du parrain et sa cible,
  * la balance sur le comptoir, l'ardoise des rangs, le ticket de la file, le nain sous les projecteurs, le cadran de l'ascenseur,
- * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, la salle de sport du Gorille.
+ * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, la salle de sport du Gorille, les toits où grimpe le Chat.
  */
 function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
   switch (id) {
@@ -152,6 +152,13 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
         <>
           <span className="cj-rayon" />
           <img className="cj-souleve" src="/jeux/plus-ou-moins/gorille-affiche.webp" alt="" width={640} height={470} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />
+        </>
+      );
+    case "neuf":
+      return (
+        <>
+          <img className="cj-toits" src="/jeux/neuf-vies/ville.webp" alt="" width={480} height={640} loading={ch === "lazy" ? "lazy" : "eager"} decoding="async" draggable={false} />
+          <Perso ch={ch} f="chat" className="cj-grimpeur" />
         </>
       );
     case "lucarne":

@@ -183,7 +183,9 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
     await expect(terminer).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await terminer.click();
-  await expect(tel.getByRole("heading", { level: 1, name: "Ton vote est enregistré." })).toBeVisible();
+  // Des questions passées : c'est dit d'abord, avec le bouton pour y retourner.
+  await expect(tel.getByRole("heading", { level: 1, name: /^\d+ questions sans réponse$/ })).toBeVisible();
+  await expect(tel.getByRole("button", { name: "Y répondre" })).toBeVisible();
   await expect(tel.getByRole("link", { name: "Voir mes cartes" })).toBeVisible();
 
   // L'admin voit qui a voté, pas pour qui.

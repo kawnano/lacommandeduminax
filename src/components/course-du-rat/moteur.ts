@@ -1,12 +1,15 @@
 /**
  * Le moteur de La course du rat : la rue en perspective, les obstacles, le rat et le contrôleur.
- * Tout se dessine sur une toile 2D ; les figurines sont des planches de poses rendues avec le moteur 3D.
+ * Avec une carte graphique, tout est en vraie 3D (src/components/jeux/decor3d/ et figurines-articulees.ts) : rue, obstacles,
+ * mobilier, et le rat et le contrôleur articulés. Sans carte graphique, tout se dessine sur une toile 2D, les figurines
+ * en planches de poses rendues avec le moteur 3D.
  * Règles et réglages : docs/design/course-du-rat/README.md. Le moteur ne connaît ni React ni le serveur :
  * la page lui donne ses éléments et reçoit les changements d'écran et la course finie.
  */
 import { actionAppuyee } from "@/components/jeux/touches";
 import { jouerEffet, type Effet } from "@/components/son/effets";
-import { creerRue3D, type Pose as PoseImmeuble } from "@/components/jeux/decor3d/rue";
+import { BRUME, creerRue3D, type Objet3D, type Ombre, type Pose as PoseImmeuble } from "@/components/jeux/decor3d/rue";
+import { CONTROLEUR, creerFigurinesArticulees, RAT, type Articulee, type FigurinesArticulees, type Mouvement as MouvementFigurine } from "@/components/jeux/figurines-articulees";
 import { ECHELLE_PLANCHE, POSES_CONTROLEUR, POSES_RAT, type Poses } from "./poses";
 
 /* ---------- Réglages du jeu ---------- */
@@ -113,9 +116,10 @@ const NUIT: Style = { murs: ["#3a3631", "#3b3230", "#2c353a", "#3d3726", "#33372
 type Pt = { X: number; Y: number; s: number; k: number };
 type TypeObstacle = "factures" | "peage" | "guichet" | "fourgon";
 type TypeObjet = TypeObstacle | "billet" | "carte";
-type Objet = { type: TypeObjet; x: number; z: number; y?: number; pris?: boolean; touche?: boolean };
+/** x : le couloir (-1, 0, 1) ; v : la variante de l'objet (son modèle 3D). */
+type Objet = { type: TypeObjet; x: number; z: number; y?: number; pris?: boolean; touche?: boolean; v?: number };
 type Immeuble = { cote: number; z0: number; z1: number; h: number; mur: number; bout: number; store: number; nom: string; allume: number; etages: number; v: number };
-type Meuble = { z: number; d: "lampe" | "arbre"; x: number };
+type Meuble = { z: number; d: "lampe" | "arbre"; x: number; n?: number };
 
 const TYPES: Record<TypeObstacle, { haut?: number; bas?: number; mur?: boolean; long?: number; fin: string }> = {
   factures: { haut: 0.55, fin: "Dans les factures" },
@@ -130,9 +134,11 @@ const ENSEIGNES = ["BANQUE", "TABAC", "IMPÔTS", "MERCATO", "PRESSING", "CAFÉ",
 const CAM_H = 3.2,
   CAM_D = 5,
   PIEDS = 0.8,
-  ROUTE = 1.6,
-  FACADE = 2.5;
+  VOIE = 1.3, // écart entre deux couloirs, en unités du monde (les règles comptent en couloirs)
+  ROUTE = 2.05, // demi-largeur de la chaussée
+  FACADE = 3.0;
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
+const DERRIERE = -1.85; // où court le contrôleur quand il te colle : dans ton couloir, juste sous le rat à l'écran
 const PX = 155.7; // pixels de rendu par unité de figurine
 
 export function demarrerMoteur(o: OptionsMoteur): Moteur {
@@ -180,7 +186,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx0.setTransform(dpr, 0, 0, dpr, 0, 0);
-    F = Math.min(H * 0.8, (W * 0.94 * CAM_D) / 3.4);
+    F = Math.min(H * 0.8, (W * 0.94 * CAM_D) / 4.1);
     HZ = H * PIEDS - (CAM_H * F) / CAM_D;
     CX = W / 2;
   }
@@ -236,12 +242,22 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const toile3d = scene.querySelector<HTMLCanvasElement>("canvas[data-rue3d]");
   // ?rue3d : la 3D même sans carte graphique (captures). Sinon, si elle rame, on revient aux aplats.
   const forcer3d = new URLSearchParams(location.search).has("rue3d");
-  let rue3d = toile3d ? creerRue3D(toile3d, { facade: FACADE, forcer: forcer3d }) : null;
+  let rue3d = toile3d ? creerRue3D(toile3d, { facade: FACADE, voie: VOIE, route: ROUTE, forcer: forcer3d }) : null;
   if (toile3d && !rue3d) toile3d.hidden = true;
+  // le rat et le contrôleur articulés, dans la même toile que la rue ; en attendant leurs modèles, les planches 2D
+  let figs: FigurinesArticulees | null = rue3d ? creerFigurinesArticulees(rue3d.gl) : null;
+  const corps3d: { rat: Articulee | null; ctrl: Articulee | null } = { rat: null, ctrl: null };
+  const finChargement = new AbortController();
+  if (figs) {
+    figs.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => (corps3d.rat = m), () => {});
+    figs.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => (corps3d.ctrl = m), () => {});
+  }
   let mesure = { t: 0, n: 0 };
   function sansRue3d() {
     rue3d?.detruire();
     rue3d = null;
+    figs = null;
+    corps3d.rat = corps3d.ctrl = null;
     if (toile3d) toile3d.hidden = true;
   }
   const derniere = { g: -1, d: -1 };
@@ -329,7 +345,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : nuit ? "#2c3437" : "#22292c";
       ctx.fillRect(x0, y0, w, hh);
       ctx.fillStyle = b.nom === "IMPÔTS" ? "#ffffff" : nuit ? "#f3d27f" : "#f6f8f8";
-      const fs = Math.min(hh * 0.5, w / (b.nom.length * 0.62));
+      // Le nom tient dans son panneau, bords compris : on mesure, les lettres de Bungee n'ont pas toutes la même largeur.
+      ctx.font = "400 100px Bungee,Geologica,sans-serif";
+      const fs = Math.min(hh * 0.5, (w * 86) / ctx.measureText(b.nom).width);
       if (fs > 3) {
         ctx.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
         ctx.textAlign = "center";
@@ -346,12 +364,16 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     g.addColorStop(0, nuit ? "#0e1214" : "#cfd8dd");
     g.addColorStop(1, fond);
     ctx.fillStyle = g;
-    if (rue3d) ctx.clearRect(-50, -50, W + 100, H + 100);
-    else ctx.fillRect(0, 0, W, H);
+    if (rue3d) {
+      // en 3D, la rue entière est dans la toile WebGL, derrière
+      ctx.clearRect(-50, -50, W + 100, H + 100);
+      return;
+    }
+    ctx.fillRect(0, 0, W, H);
     const zl = R.loin + 60;
     // trottoirs
     for (const c of [-1, 1]) {
-      const bord = rue3d ? FACADE : FACADE + 2; // en 3D, le sol au-delà des façades est dessiné avec les immeubles
+      const bord = FACADE + 2;
       quad([P(c * ROUTE, 0.12, PRES), P(c * bord, 0.12, PRES), P(c * bord, 0.12, zl), P(c * ROUTE, 0.12, zl)], teinte(S.trottoir, 20));
       for (let i = 0; i < 46; i++) {
         const z = i * 1.6 - (dist % 1.6);
@@ -371,18 +393,17 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     // bordures (face visible du trottoir)
     for (const c of [-1, 1]) quad([P(c * ROUTE, 0, PRES), P(c * ROUTE, 0.12, PRES), P(c * ROUTE, 0.12, zl), P(c * ROUTE, 0, zl)], teinte(S.bordure, 20));
     // pointillés des couloirs
-    for (const x of [-0.5, 0.5])
+    for (const x of [-VOIE / 2, VOIE / 2])
       for (let i = 0; i < 30; i++) {
         const z = i * 3 - (dist % 3);
         if (z + 1.3 < PRES || z > R.loin) continue;
         quad([P(x - 0.04, 0, Math.max(z, PRES)), P(x + 0.04, 0, Math.max(z, PRES)), P(x + 0.04, 0, z + 1.3), P(x - 0.04, 0, z + 1.3)], teinte(S.ligne, z));
       }
-    // plaques d'égout : le monde du rat
-    for (let i = 0; i < 8; i++) {
-      const z = i * 13 - (dist % 13) + 6;
-      if (z < PRES + 0.5 || z > R.loin) continue;
-      const x = ((i * 37 + Math.floor((dist + 6) / 13) * 11) % 3) - 1;
-      const p = P(x, 0, z);
+    // plaques d'égout : le monde du rat (fixes sur la chaussée, chacune dans son couloir)
+    for (const pl of plaques(dist)) {
+      const z = pl.z;
+      if (z < PRES + 0.5) continue;
+      const p = P(pl.x, 0, z);
       ellipse(ctx, p.X, p.Y, 0.32 * p.s, 0.32 * p.s * p.k, teinte(nuit ? "#1a1f22" : "#6f7a80", z));
       ctx.strokeStyle = teinte(nuit ? "#33393c" : "#5c666b", z);
       ctx.lineWidth = Math.max(0.5, p.s * 0.02);
@@ -394,15 +415,26 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       }
     }
   }
+  /** Les plaques d'égout : une tous les 13 du monde, dans un couloir tiré de son numéro (elle ne change jamais de place). */
+  function plaques(dist: number) {
+    const l: { x: number; z: number }[] = [];
+    for (let k = Math.floor((dist - CAM_D) / 13); k * 13 - dist < R.loin; k++) {
+      const z = k * 13 + 6 - dist;
+      if (z < -CAM_D + 0.5 || z > R.loin) continue;
+      l.push({ x: ((((k * 7919) % 3) + 3) % 3 - 1) * VOIE, z });
+    }
+    return l;
+  }
   // Mobilier des trottoirs, dessiné avec le reste par ordre de profondeur
   function mobilier(dist: number): Meuble[] {
     const l: Meuble[] = [];
+    const n0 = Math.floor(dist / 9);
     for (let i = 0; i < 12; i++) {
       const z = i * 9 - (dist % 9);
-      // peu de mobilier, en quinconce : les trois couloirs restent au centre de tout
-      const n = Math.floor((dist + z) / 9);
-      l.push({ z, d: "lampe", x: n % 2 ? 1.85 : -1.85 });
-      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.05 : 2.05 });
+      // peu de mobilier, en quinconce : les trois couloirs restent au centre de tout (numéro du monde : jamais de saut)
+      const n = n0 + i;
+      l.push({ z, d: "lampe", x: n % 2 ? 2.45 : -2.45 });
+      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.62 : 2.62, n });
     }
     return l.filter((m) => m.z > PRES + 0.3 && m.z < R.loin);
   }
@@ -628,10 +660,13 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     ctx.drawImage(im, m[0] * e, m[1] * e, m[2] * e, m[3] * e, m[4] * k, m[5] * k, m[2] * k, m[3] * k);
     ctx.restore();
   }
-  const rat = { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, pas: 0, tombe: 0 };
-  const ctrl = { z: -9, x: 0, pas: 0, proche: 0, attrape: false };
+  const rat = { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, pas: 0, tombe: 0, recul: false };
+  const ctrl = { z: -9, x: 0, y: 0, glisse: 0, pas: 0, proche: 0, attrape: false, arret: 0 };
+  // Le chemin du rat, pour que le contrôleur le suive pas à pas : il saute, glisse et esquive là où le rat l'a fait.
+  const chemin: { t: number; x: number; y: number; glisse: number }[] = [];
+  let horloge = 0;
   function dRat() {
-    const p = P(rat.x, 0, 0);
+    const p = P(rat.x * VOIE, 0, 0);
     const e = Math.max(0.35, 1 - rat.y / 2.2);
     ombre(ctx, p.X, p.Y, p.s, p.k, 0.62 * e, 0.24 * e);
     let pose: string,
@@ -645,13 +680,13 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     else if (rat.penche < -0.12) pose = "gauche";
     else if (rat.penche > 0.12) pose = "droite";
     else pose = (ctrl.z > -3 ? "regard-" : "course-") + f;
-    figurine(img.rat, POSES_RAT, pose, rat.x, rat.y, 0, rot);
+    figurine(img.rat, POSES_RAT, pose, rat.x * VOIE, rat.y, 0, rot);
   }
   function dControleur() {
     if (ctrl.z < -CAM_D + 0.6) return;
-    const p = P(ctrl.x, 0, ctrl.z);
+    const p = P(ctrl.x * VOIE, 0, ctrl.z);
     ombre(ctx, p.X, p.Y, p.s, p.k, 0.6, 0.22);
-    figurine(img.ctrl, POSES_CONTROLEUR, "course-" + (Math.floor(ctrl.pas) % 8), ctrl.x, 0, ctrl.z);
+    figurine(img.ctrl, POSES_CONTROLEUR, "course-" + (Math.floor(ctrl.pas) % 8), ctrl.x * VOIE, ctrl.y, ctrl.z);
   }
 
   /* ---------- Partie ---------- */
@@ -684,8 +719,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     finPar = null;
     finT = 0;
     depasses = new Set();
-    Object.assign(rat, { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0 });
-    Object.assign(ctrl, { z: -1.1, x: 0.6, proche: 2.6, attrape: false });
+    Object.assign(rat, { couloir: 0, avant: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0, recul: false });
+    Object.assign(ctrl, { z: DERRIERE, x: 0, y: 0, glisse: 0, proche: 2.6, attrape: false });
+    chemin.length = 0;
     for (let z = 26; z < R.loin; z += R.vitesseDepart * R.ecartDepart) rangee(z);
     prochaine = 4;
     majHud(true);
@@ -701,9 +737,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     for (const c of pris) {
       const r = Math.random();
       const type: TypeObstacle = t < 6 ? (r < 0.5 ? "factures" : "guichet") : r < 0.3 ? "factures" : r < 0.55 ? "peage" : r < 0.8 ? "guichet" : "fourgon";
-      objets.push({ type, x: c, z });
+      objets.push({ type, x: c, z, v: Math.floor(Math.random() * 1000) });
     }
-    if (deux && Math.random() < Math.min(0.45, t / 80)) objets.push({ type: Math.random() < 0.5 ? "factures" : "peage", x: nlibre, z });
+    if (deux && Math.random() < Math.min(0.45, t / 80)) objets.push({ type: Math.random() < 0.5 ? "factures" : "peage", x: nlibre, z, v: Math.floor(Math.random() * 1000) });
     if (Math.random() < 0.8) {
       const n = 3 + Math.floor(Math.random() * 4);
       const cl = Math.random() < 0.6 ? nlibre : pris[0];
@@ -776,7 +812,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     dist += d;
     rat.pas += dt * (8 + vit * 0.55);
     bougerRat(dt);
-    ctrl.proche = 1;
+    ctrl.proche = 0; // dans la démo, il ne vient pas : il n'apparaît qu'au départ, à un faux pas et à la fin
     majControleur(dt, vit);
     demo.prochaine -= dt;
     if (demo.prochaine <= 0) {
@@ -784,7 +820,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       const type = SUITE_DEMO[demo.n++ % SUITE_DEMO.length];
       const z = 40;
       const arrivee = type === "fourgon" ? (rat.couloir === 0 ? (Math.random() < 0.5 ? -1 : 1) : 0) : rat.couloir;
-      objets.push({ type, x: rat.couloir, z });
+      objets.push({ type, x: rat.couloir, z, v: demo.n });
       for (let i = 0; i < 4; i++) objets.push({ type: "billet", x: arrivee, z: z + longueur({ type, x: 0, z }) + 3 + i * 1.6, y: 0.45 });
       demo.prochaine = 2.7;
     }
@@ -844,12 +880,29 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   }
 
   function majControleur(dt: number, vitesseRat: number) {
-    // il court derrière ; il recule quand on le distance, il colle quand on trébuche
+    // Juste derrière le rat, dans ses pas : il apparaît au départ, revient à chaque faux pas et l'attrape à la fin ; le reste du temps, il est distancé.
     ctrl.pas += dt * (8 + vitesseRat * 0.5);
-    const cx = ctrl.attrape ? rat.x : rat.x + (rat.x > 0.4 ? -0.6 : 0.6);
-    ctrl.x += (cx - ctrl.x) * Math.min(1, dt * 5);
-    const cible = ctrl.attrape ? -0.7 : ctrl.proche > 0 ? -1.1 : -7;
+    ctrl.arret = ctrl.attrape && etat === "fin" ? ctrl.arret + dt : 0;
+    horloge += dt;
+    chemin.push({ t: horloge, x: rat.x, y: rat.y, glisse: rat.glisse > 0 ? Math.min(1, (R.glisse - rat.glisse) / 0.1, rat.glisse / 0.1) : 0 });
+    while (chemin.length > 2 && chemin[1].t < horloge - 3) chemin.shift();
+    const cible = ctrl.attrape ? -1.1 : ctrl.proche > 0 ? DERRIERE : -7;
     ctrl.z += (cible - ctrl.z) * Math.min(1, dt * (ctrl.proche > 0 || ctrl.attrape ? 4 : 1.2));
+    if (ctrl.attrape) {
+      // il s'arrête juste derrière, un peu de côté, bras levé : on voit le rat tomber
+      ctrl.x += (rat.x + (rat.x > 0.4 ? -0.55 : 0.55) - ctrl.x) * Math.min(1, dt * 6);
+      ctrl.y += (0 - ctrl.y) * Math.min(1, dt * 8);
+      ctrl.glisse = 0;
+    } else {
+      // là où était le rat quand il passait à l'endroit où court le contrôleur
+      const quand = horloge + Math.min(0, ctrl.z) / Math.max(2, vitesseRat);
+      let i = chemin.length - 1;
+      while (i > 0 && chemin[i].t > quand) i--;
+      const c = chemin[i];
+      ctrl.x = c.x;
+      ctrl.y = c.y;
+      ctrl.glisse = c.glisse;
+    }
     if (ctrl.proche > 0 && etat === "jeu") {
       ctrl.proche -= dt;
       if (ctrl.proche <= 0) son("controleur-loin");
@@ -979,11 +1032,81 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     finPar = par;
     finT = 0;
     rat.tombe = 0.001;
+    // contre un mur ou une barrière, il rebondit en arrière ; dans les factures ou attrapé, il tombe en avant
+    const ty = TYPES[par as TypeObstacle];
+    rat.recul = !!ty && (!!ty.mur || ty.bas !== undefined);
     ctrl.attrape = true;
     ctrl.proche = 9;
     son(par === "attrape" ? "attrape" : "choc");
     vibrer(120);
     secousse = reduit.matches ? 0 : 0.35;
+  }
+
+  /* ---------- La scène 3D ---------- */
+  const rgb1 = (r: RGB) => [r[0] / 255, r[1] / 255, r[2] / 255] as const;
+  const TAILLE_FIGURINE = 0.7; // unités du monde par unité de sculpture
+  const PROFONDEUR: Record<TypeObstacle, number> = { factures: 0.62, peage: 0.12, guichet: 0.9, fourgon: 2.6 };
+  const scene3d = { immeubles: [] as PoseImmeuble[], objets: [] as Objet3D[], ombres: [] as Ombre[], lampes: [] as [number, number, number][] };
+  /** Ce que la rue 3D doit dessiner à cette image : immeubles, obstacles, billets, mobilier, plaques, ombres, lampes. */
+  function sceneRue() {
+    const M = rue3d!.modeles;
+    const { immeubles, objets: o3, ombres, lampes } = scene3d;
+    immeubles.length = o3.length = ombres.length = lampes.length = 0;
+    for (const k of ["g", "d"] as const) for (const b of rue[k]) if (b.z1 - dist > PRES - 1 && b.z0 - dist < R.loin + 12) immeubles.push({ cote: b.cote, z0: b.z0, v: b.v });
+    const fige = reduit.matches;
+    for (const ob of objets) {
+      if (ob.z > BRUME.fin + 2 || ob.z + longueur(ob) < -2.8) continue;
+      // un billet raté ne grossit pas jusqu'à l'écran
+      if ((ob.type === "billet" || ob.type === "carte") && ob.z < -0.7) continue;
+      const x = ob.x * VOIE;
+      if (ob.type === "billet") o3.push({ m: M.billet, x, y: (ob.y ?? 0) + (fige ? 0 : Math.sin(tAff * 5 + ob.z) * 0.05), z: ob.z, a: fige ? 0 : tAff * 3.5 + ob.z * 0.3, e: 1.3 });
+      else if (ob.type === "carte") o3.push({ m: M.carte, x, y: (ob.y ?? 0) + (fige ? 0 : Math.sin(tAff * 4 + ob.z) * 0.06), z: ob.z, a: fige ? 0 : tAff * 2.5, e: 1.25 });
+      else {
+        const l = M[ob.type];
+        o3.push({ m: l[(ob.v ?? 0) % l.length], x, y: 0, z: ob.z });
+        const d = PROFONDEUR[ob.type];
+        if (ob.type === "fourgon") for (const zz of [0.5, 1.4, 2.2]) ombres.push({ x, z: ob.z + zz, r: 0.72, a: 0.26 });
+        else ombres.push({ x, z: ob.z + d / 2, r: ob.type === "peage" ? 0.75 : 0.62, a: ob.type === "peage" ? 0.14 : 0.26 });
+      }
+    }
+    for (const m of mobilier(dist)) {
+      if (m.z < -CAM_D + 1 || m.z > BRUME.fin + 2) continue;
+      if (m.d === "lampe") {
+        o3.push({ m: M.lampadaire, x: m.x, y: 0.12, z: m.z, a: m.x > 0 ? 0 : Math.PI });
+        ombres.push({ x: m.x, z: m.z, r: 0.22, a: 0.22, y: 0.13 });
+        if (m.z > -2) lampes.push([m.x - Math.sign(m.x) * 0.42, 2.8, m.z]);
+      } else {
+        o3.push({ m: M.arbres[(m.n ?? 0) % M.arbres.length], x: m.x, y: 0.12, z: m.z });
+        ombres.push({ x: m.x, z: m.z, r: 0.85, a: 0.2, y: 0.13 });
+      }
+    }
+    for (const pl of plaques(dist)) o3.push({ m: M.plaque, x: pl.x, y: 0, z: pl.z });
+    const e = Math.max(0.35, 1 - rat.y / 2.2);
+    ombres.push({ x: rat.x * VOIE, z: 0.05, r: 0.36 * e + 0.08, a: 0.34 * e });
+    const ec = Math.max(0.35, 1 - ctrl.y / 2.2);
+    if (ctrl.z > -CAM_D + 0.6) ombres.push({ x: ctrl.x * VOIE, z: ctrl.z + 0.05, r: 0.42 * ec, a: 0.3 * ec });
+    lampes.sort((a, b) => a[2] - b[2]);
+    return scene3d;
+  }
+  /** Le mouvement du rat articulé : foulée au rythme de la course, saut groupé, glissade, chute, coup d'œil en arrière. */
+  let regardRat = 0;
+  function poseRat(dt: number) {
+    const tour = Math.PI / 4; // 8 pas de planche = une foulée complète
+    let glisse = 0;
+    if (rat.glisse > 0) glisse = Math.min(1, (R.glisse - rat.glisse) / 0.1, rat.glisse / 0.1);
+    const groupe = Math.min(1, Math.max(0, rat.y / 0.45));
+    const proche = ctrl.z > -3 && rat.tombe <= 0 && rat.glisse <= 0 && rat.y <= 0;
+    const cible = proche ? (ctrl.x >= rat.x ? -0.95 : 0.95) * (0.8 + 0.2 * Math.sin(tAff * 2.3)) : 0;
+    regardRat += (cible - regardRat) * Math.min(1, dt * 7);
+    const chute = rat.tombe > 0 ? Math.min(1.25, rat.tombe * 3.2) * (rat.recul ? -0.9 : 1) : 0.1;
+    const recul = rat.tombe > 0 && rat.recul ? Math.min(0.45, rat.tombe * 2.2) : 0;
+    const m: MouvementFigurine = { phi: rat.pas * tour, foulee: rat.tombe > 0 ? Math.max(0, 1 - rat.tombe * 3) : 1, groupe, glisse, chute, regard: regardRat };
+    const penche = Math.max(-1, Math.min(1, rat.penche));
+    return { x: rat.x * VOIE, y: rat.y, z: -recul, taille: TAILLE_FIGURINE, roulis: -penche * 0.3, lacet: -penche * 0.2, mouvement: m, flash: 0 };
+  }
+  function mouvementControleur(): MouvementFigurine {
+    // il ralentit en arrivant sur le rat, puis s'arrête, bras levé
+    return { phi: ctrl.pas * (Math.PI / 4), foulee: Math.max(0, 1 - Math.max(0, ctrl.arret - 0.5) * 2), groupe: Math.min(1, Math.max(0, ctrl.y / 0.45)), glisse: ctrl.glisse, chute: 0.12, regard: 0, brasLeve: ctrl.attrape ? 1 : 0 };
   }
 
   /* ---------- Affichage ---------- */
@@ -1010,11 +1133,12 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         mesure = { t: 0, n: 0 };
       }
     }
+    const ambiance = { nuit, fond: rgb1(brumeRGB), ciel: rgb1(hex(nuit ? "#0e1214" : "#cfd8dd")), sol: rgb1(hex(S.trottoir)), decalage: [dx, dy] as const };
+    const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D };
     if (rue3d) {
-      const poses: PoseImmeuble[] = [];
-      for (const k of ["g", "d"] as const) for (const b of rue[k]) if (b.z1 - dist > PRES - 1 && b.z0 - dist < R.loin + 12) poses.push({ cote: b.cote, z0: b.z0, v: b.v });
-      const c = (r: RGB) => [r[0] / 255, r[1] / 255, r[2] / 255] as const;
-      rue3d.dessiner({ W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D }, dist, poses, { nuit, fond: c(brumeRGB), ciel: c(hex(nuit ? "#0e1214" : "#cfd8dd")), sol: c(hex(S.trottoir)), decalage: [dx, dy] });
+      rue3d.dessiner(cam, dist, sceneRue(), ambiance);
+      if (figs && corps3d.ctrl && ctrl.z > -CAM_D + 0.6) figs.dessiner(corps3d.ctrl, { x: ctrl.x * VOIE, y: ctrl.y, z: ctrl.z, taille: TAILLE_FIGURINE * 0.92, mouvement: mouvementControleur() }, cam, nuit, ambiance.decalage);
+      if (figs && corps3d.rat) figs.dessiner(corps3d.rat, poseRat(dt), cam, nuit, ambiance.decalage);
     }
     sol(dist);
     if (!rue3d)
@@ -1022,16 +1146,18 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         const l = rue[k];
         for (let i = l.length - 1; i >= 0; i--) dessinerImmeuble(l[i], dist);
       }
-    const liste: Element[] = objets.map((ob) => ({ z: ob.z, ob }));
-    for (const m of mobilier(dist)) liste.push({ z: m.z, m });
-    liste.push({ z: 0.001, rat: true }, { z: ctrl.z, ctrl: true });
+    // en 3D, la toile 2D ne garde que les figurines en planches, le temps que leurs modèles arrivent
+    const liste: Element[] = rue3d ? [] : objets.map((ob) => ({ z: ob.z, ob }));
+    if (!rue3d) for (const m of mobilier(dist)) liste.push({ z: m.z, m });
+    if (!rue3d || !corps3d.rat) liste.push({ z: 0.001, rat: true });
+    if (!rue3d || !corps3d.ctrl) liste.push({ z: ctrl.z, ctrl: true });
     liste.sort((a, b) => b.z - a.z);
     for (const e of liste) {
       if (e.rat) dRat();
       else if (e.ctrl) dControleur();
       else if (e.m) (e.m.d === "lampe" ? dLampadaire : dArbre)(e.m);
       else if (e.ob) {
-        const ob = e.ob,
+        const ob = { ...e.ob, x: e.ob.x * VOIE },
           z = ob.z;
         ctx.globalAlpha = Math.max(0, Math.min(1, (R.loin - z) / 14));
         if (ob.type === "billet" || ob.type === "carte") {
@@ -1127,7 +1253,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       o.surIndice?.(null);
     }
     Object.assign(rat, { couloir: 0, x: 0, y: 0, glisse: 0, tombe: 0 });
-    Object.assign(ctrl, { attrape: false, z: -1.1 });
+    Object.assign(ctrl, { attrape: false, z: -9, proche: 0 });
     champ.decompte.textContent = "";
     o.surEcran("menu");
   }
@@ -1251,6 +1377,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     legendes,
     arreter() {
       actif = false;
+      finChargement.abort();
+      rue3d?.liberer();
       cancelAnimationFrame(image);
       clearTimeout(tBulle);
       observe.disconnect();

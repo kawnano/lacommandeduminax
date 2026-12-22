@@ -38,7 +38,7 @@ describe("progression : règles", () => {
       expect(new Set(jeux).size, jour).toBe(jeux.length);
       d.forEach((x) => vus.add(x.id));
     }
-    expect(vus.size).toBe(11);
+    expect(vus.size).toBe(13);
     expect(jours.slice(1).every((j, i) => defisDuJour(j).map((d) => d.id).join() !== defisDuJour(jours[i]).map((d) => d.id).join())).toBe(true);
   });
 
@@ -72,6 +72,7 @@ describe("progression : sans compte", () => {
     { jour, jeu: "course", duree: 60, score: 900, gagnant: null, resultat: { billets: 150 } },
     { jour, jeu: "etage", duree: 60, score: 4, gagnant: true, resultat: { etage: 6 } },
     { jour, jeu: "plus", duree: 60, score: 240, gagnant: null, resultat: { kilos: 240 } },
+    { jour, jeu: "neuf", duree: 60, score: 70, gagnant: null, resultat: { hauteur: 70 } },
   ];
 
   it("met de côté les défis faits, les plus récents d'abord, sans dépasser le plafond", () => {
@@ -115,6 +116,8 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
     parties.push(await enregistrerPartie({ jeu: "lucarne", debut, fin, joueurs: j(5, true) }));
     parties.push(await enregistrerPartie({ jeu: "course", debut, fin, resultat: { billets: 150 }, joueurs: j(900, null) }));
     parties.push(await enregistrerPartie({ jeu: "etage", debut, fin, resultat: { etage: 6 }, joueurs: j(4, true) }));
+    parties.push(await enregistrerPartie({ jeu: "plus", debut, fin, resultat: { kilos: 240 }, joueurs: j(240, null) }));
+    parties.push(await enregistrerPartie({ jeu: "neuf", debut, fin, resultat: { hauteur: 70 }, joueurs: j(70, null) }));
   }
   async function classerUneTierlist(compteId: string, le = midi) {
     const [t] = await db().insert(schema.tierlist).values({ titre: `t${s}`, auteurId: compteId, cartes: [], lignes: ["S"] } as unknown as typeof schema.tierlist.$inferInsert).returning({ id: schema.tierlist.id });
@@ -214,6 +217,8 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
       parties.push(await enregistrerPartie({ jeu: "lucarne", debut, fin, joueurs: [{ ...moi, score: 5 }] }));
       parties.push(await enregistrerPartie({ jeu: "course", debut, fin, resultat: { billets: 150 }, joueurs: [moi] }));
       parties.push(await enregistrerPartie({ jeu: "etage", debut, fin, resultat: { etage: 6 }, joueurs: [moi] }));
+      parties.push(await enregistrerPartie({ jeu: "plus", debut, fin, resultat: { kilos: 240 }, joueurs: [{ ...moi, score: 240 }] }));
+      parties.push(await enregistrerPartie({ jeu: "neuf", debut, fin, resultat: { hauteur: 70 }, joueurs: [{ ...moi, score: 70 }] }));
     }
     const { aGarder, defis } = await visiteur.commandeAppareil(midi);
     expect(aGarder).toBeGreaterThanOrEqual(140);

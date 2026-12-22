@@ -34,16 +34,18 @@ async function Contenu({ params }: { params: PageProps<"/historique/[id]">["para
         <div className="titre-edition">
           <NomEdition nom={e.nom} annee={e.annee} numero={e.numero} Balise="h1" />
         </div>
-        <div className="grid w-full gap-2 sm:flex sm:w-auto">
+        <div className="grid w-full gap-1 sm:flex sm:w-auto sm:items-center sm:gap-2">
           <Link href={`/recap/bande/${encodeURIComponent(e.id)}`} className="bouton">
             Voir le récap
           </Link>
-          <Link href={`/ceremonie?edition=${encodeURIComponent(e.id)}`} className="bouton second">
-            Revoir en diaporama
-          </Link>
-          <a href={`/api/editions/${encodeURIComponent(e.id)}/palmares/image`} download={`${e.nom}-${e.annee}.png`} className="bouton texte">
-            Télécharger l&apos;image
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/ceremonie?edition=${encodeURIComponent(e.id)}`} className="bouton texte petit">
+              Revoir en diaporama
+            </Link>
+            <a href={`/api/editions/${encodeURIComponent(e.id)}/palmares/image`} download={`${e.nom}-${e.annee}.png`} className="bouton texte petit">
+              Télécharger l&apos;image
+            </a>
+          </div>
         </div>
       </div>
       <Palmares palmares={r.donnees} />

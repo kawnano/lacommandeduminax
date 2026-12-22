@@ -236,16 +236,16 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 /* ----- Téléphone et tablette ----- */
 @media (max-width:63.99rem){
   .questionnaire .glisse.pile,.questionnaire .glisse .pile{gap:var(--e3)}
-  .animateur.scene{display:none}
+  .animateur-scene{display:none}
   /* Ce qu'on fait venir à l'écran (clavier, lien, doigt) s'arrête au-dessus de la barre du bas. */
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:13rem}
   /* La barre de lecture d'un extrait se pose au-dessus de la barre du bas (hauteur mesurée par Questionnaire). */
   .barre-lecture{bottom:calc(var(--haut-commande,5.25rem) + var(--e2))}
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)):has(.barre-lecture){scroll-padding-bottom:calc(var(--haut-commande,13rem) + 5rem)}
-  .animateur.titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
+  .animateur-titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
   /* La bulle ne vient que quand la figurine réagit, au-dessus de sa tête, vers la gauche. */
-  .animateur.titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
-  .animateur.titre .animateur-bulle:not(.reagit){display:none}
+  .animateur-titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;max-width:min(15rem,calc(100vw - 2.5rem));text-wrap:balance;overflow-wrap:anywhere;font-size:var(--t-petit)}
+  .animateur-titre .animateur-bulle:not(.reagit){display:none}
   /* La barre du bas : l'assiette sur sa rangée, puis retour et Suivant. */
   /* Le comptoir va d'un bord à l'autre de l'écran, même quand la page est plus étroite (tablette). */
   /* La page prend toute la hauteur : la barre reste en bas même quand la question est courte. */
@@ -277,7 +277,7 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 }
 /* Petits téléphones (écran court) : figurine et barre du bas plus compactes, pour voir la première rangée d'affiches. */
 @media (max-width:47.99rem) and (max-height:47.5rem){
-  .animateur.titre{--h:6.75rem;width:5rem}
+  .animateur-titre{--h:6.75rem;width:5rem}
   /* L'assiette et les boutons sur une seule rangée. */
   /* Mêmes colonnes avec ou sans assiette : retour et Suivant ne bougent pas. */
   .ta-commande{grid-template-columns:10.25rem minmax(0,1fr);align-items:end;column-gap:var(--e2);padding-top:calc(var(--e2) + 3px)}
@@ -318,12 +318,12 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .avancement .piste{width:min(100%,40rem)}
   .question-corps{grid-area:corps;padding-bottom:var(--e7)}
   .questionnaire .titre-question{font-size:clamp(2.5rem,1.6rem + 1.6vw,3.25rem)}
-  .animateur.titre{display:none}
+  .animateur-titre{display:none}
   .questionnaire .mur{grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))}
   /* Ta commande : reste à l'écran pendant qu'on fait défiler le mur. */
   .ta-commande{grid-area:commande;position:sticky;top:var(--e4);margin-top:0;gap:0}
-  .animateur.scene{--h:clamp(9rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
-  .animateur.scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
+  .animateur-scene{--h:clamp(9rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
+  .animateur-scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
   /* La place de l'assiette est gardée même sans assiette : retour et Suivant restent à la même hauteur. */
   /* Hauteur fixe : avec un ou trois choix, affiches ou pochettes, retour et Suivant ne bougent pas et restent à l'écran. */
   .commande-assiette{display:grid;justify-items:center;align-content:start;width:100%;height:7.5rem}

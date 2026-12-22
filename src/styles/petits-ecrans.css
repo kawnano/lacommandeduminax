@@ -1,0 +1,44 @@
+/* Les écrans où la place manque : le téléphone couché, et l'accueil sur un téléphone court.
+   Les écrans de chaque jeu gardent leur feuille ; ici, seulement ce qui change quand il n'y a plus de hauteur. */
+
+/* ---------- Téléphone debout : l'accueil d'un membre (affiche, ticket, jeux) tient sans défiler ---------- */
+@media (max-width:47.99rem) and (min-height:40rem) and (max-height:50rem){
+  .accueil:has(.ticket) .carrousel-jeux{--l:min(44vw,clamp(7.25rem,(100dvh - 32.75rem)*.75 - (100vw - 24.375rem)*.3,11.5rem))}
+}
+
+/* ---------- Téléphone couché ---------- */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* L'accueil commun des jeux : le titre et les actions à gauche, la démo à droite, comme sur ordinateur. */
+  .j-accueil{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);column-gap:var(--e6);align-items:start;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 20px)}
+  .j-coin{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px)}
+  .j-accueil-texte{grid-column:1;grid-row:2;justify-items:start;margin:44px 0 12px;text-align:left}
+  .j-accueil-titre{font-size:clamp(1.9rem,9.5dvh,2.6rem)}
+  .j-accueil-phrase{font-size:var(--t-texte)}
+  .j-accueil-actions{grid-column:1;grid-row:3;justify-items:start;gap:var(--e2);width:100%}
+  .j-accueil-demo{grid-column:2;grid-row:1/-1;height:100%}
+  .j-accueil-demo .j-cadre-demo{inset:0 6.25rem 0 0}
+
+  /* Le menu du site : une ligne basse, les noms à côté des images, pour rendre la hauteur à la page. */
+  body:has(>.haut:not([style*="display: none"])){--bas-menu:calc(4rem + env(safe-area-inset-bottom))}
+  .barre.fixe>a{grid-auto-flow:column;align-items:center;align-content:center;justify-content:center;gap:var(--e1);min-height:2.75rem;padding:0}
+  .barre.fixe .jouet{width:32px;height:32px}
+  .barre.fixe [aria-current] .jouet{transform:none}
+  .haut{min-height:3.25rem;padding-block:var(--e1)}
+  .barre.fixe .rappel{top:-4px;left:4px}
+  .bi-place{left:auto;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 6px);translate:none}
+  /* L'affiche tient au-dessus du menu, son bouton compris : le texte à gauche, la figurine à droite sur toute la hauteur. */
+  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 9rem;grid-template-rows:repeat(4,auto);row-gap:var(--e2);padding:var(--e4) var(--e5) var(--e3)}
+  .accueil .affiche[data-perso] .affiche-nom{font-size:2.1rem;white-space:nowrap}
+  .accueil .affiche[data-perso] .affiche-annee{margin:0;font-size:1.2rem}
+  .accueil .affiche[data-perso] .perso{grid-column:2;grid-row:1/span 4;align-self:end;max-width:7.5rem}
+  .accueil .affiche[data-perso] .phrase{position:absolute;right:98%;top:0;max-width:10rem;min-height:0}
+  .accueil .affiche[data-perso] .phrase>span::after{right:0;rotate:-35deg}
+  .accueil .affiche[data-perso] .phrase>span{font-size:var(--t-petit)}
+  .accueil .affiche[data-perso] .temps{grid-column:1;grid-row:3;grid-template-columns:repeat(3,auto);justify-content:start;gap:var(--e4)}
+  .accueil .affiche[data-perso] .temps::before,.accueil .affiche[data-perso] .temps span{display:none}
+  .accueil .affiche[data-perso] .temps li{display:flex;align-items:center;gap:var(--e1)}
+  .accueil .affiche[data-perso] .temps b{font-size:var(--t-petit)}
+  .accueil .affiche[data-perso] .temps i{width:1.25rem;height:1.25rem;font-size:var(--t-mini)}
+  .accueil .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4;justify-items:start}
+  .accueil .affiche[data-perso] .affiche-quand{display:none}
+}
