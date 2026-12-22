@@ -35,16 +35,10 @@
 .logo-bande>canvas[data-pret]{opacity:1}.logo-bande:has([data-pret])>svg{opacity:0}
 .haut .logo{gap:var(--e2);margin-left:calc(var(--e2)*-1)}
 @media (max-width:21rem){.haut .logo{gap:var(--e1)}}
-.haut .menu{margin-left:auto;margin-right:var(--e5)}
-.barre.onglets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-top:1px solid var(--creux)}
-.barre.onglets>a{padding-top:var(--e2)}
 /* Un mot très long (pseudo de 30 lettres dans « Salut … ») passe à la ligne au lieu d'élargir la page. */
 .titre,.titre-question,.section{overflow-wrap:break-word}
-/* Marge du bas des pages ; au téléphone, elle laisse aussi la place du menu du bas (règle suivante). */
+/* Marge du bas des pages ; avec le menu du bas, elle lui laisse aussi sa place (navigation.css). */
 main.contenu{padding-bottom:2.5rem}
-@media (max-width:47.99rem){
-  body:has(.barre.fixe) main{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-}
 /* Pendant les questions, rien d'autre que la question : le menu du téléphone se retire. */
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .barre.fixe{display:none}
 
@@ -105,9 +99,6 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 /* Zones qui reçoivent le focus par programme (changement de question) : pas de cadre. */
 [tabindex="-1"]:focus-visible{outline:none}
 .pastille:disabled{opacity:.45;cursor:default}
-@media (max-width:47.99rem){
-  body:has(.barre.fixe):not(:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *))) .bas-questions{bottom:calc(4rem + env(safe-area-inset-bottom))}
-}
 @media (min-width:48rem){.page .grille{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--e5) var(--e4)}}
 .tete.xl{width:4.5rem;height:4.5rem;font-size:var(--t-section)}
 .pastille-figurine{position:absolute;right:-2px;bottom:-2px;z-index:1;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--fond)}
@@ -172,6 +163,6 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .tete.avatar.grande.tamponne::after{font-size:.625rem;border-width:2px}
 .tete.avatar.xl.tamponne::after{font-size:.875rem;border-width:2px}
 /* Visiteur au téléphone : logo, Réglages et Connexion tiennent sur une ligne, chaque bouton à 44 px. */
-@media (max-width:47.99rem){.haut>.rond{flex:none}.haut .bouton-reglages~.bouton.second{padding-inline:var(--e4)}}
+@media (max-width:47.99rem){.haut .rond{flex:none}.haut .bouton-reglages~.bouton.second{padding-inline:var(--e4)}}
 /* Un bouton calé à gauche ou au centre d'une pile en grille (les classes self-* ne jouent que dans une colonne flex). */
 .bouton.self-start{justify-self:start}.bouton.self-center{justify-self:center}

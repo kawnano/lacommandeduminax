@@ -8,7 +8,7 @@ const PAUSE_AFFICHE = 3200;
 const REPRISE = 4000;
 /** Le doigt doit glisser de tant de pixels avant que le carrousel le suive (en dessous : un simple toucher). */
 const SEUIL_GLISSE = 8;
-/** L'écart entre le centre de l'affiche du milieu et celui d'une voisine, en largeur d'affiche (repris dans accueil.css). */
+/** L'écart entre le centre de l'affiche du milieu et celui d'une voisine, en largeur d'affiche. Sur ordinateur, `--pas` les rapproche (navigation.css). */
 const PAS = 0.72;
 
 /** Le décalage d'une affiche par rapport au milieu, sur le cercle : entre -n/2 et n/2, jamais de « retour au début ». */
@@ -26,7 +26,7 @@ function place(o: number): CSSProperties {
   const proche = Math.min(a, 1);
   const cote = Math.max(-1, Math.min(1, o));
   return {
-    transform: `translateX(${cote * PAS * 100}%) rotateY(${-cote * 16}deg) scale(${1 - 0.2 * proche - 0.12 * Math.max(0, Math.min(a, 2) - 1)})`,
+    transform: `translateX(calc(${cote * 100}% * var(--pas, ${PAS}))) rotateY(${-cote * 16}deg) scale(${1 - 0.2 * proche - 0.12 * Math.max(0, Math.min(a, 2) - 1)})`,
     filter: a < 0.02 ? undefined : `blur(${(proche * 3 + Math.max(0, a - 1) * 2).toFixed(2)}px) brightness(${(1 - 0.18 * proche).toFixed(3)})`,
     opacity: Math.max(0, Math.min(1, 2 - a)),
     zIndex: 10 - Math.round(a * 3),

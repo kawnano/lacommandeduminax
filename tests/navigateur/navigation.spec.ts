@@ -97,6 +97,57 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await expect(barre).toBeVisible();
 });
 
+test("sur ordinateur, la colonne de gauche est entière et ne recouvre jamais la page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "colonne : ordinateur seulement");
+  await creerCompte(page, "colonne");
+  for (const taille of [{ width: 1100, height: 640 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(taille);
+    for (const chemin of ["/", "/jungles", "/jeux", "/profil"]) {
+      await page.goto(chemin);
+      const haut = page.locator('header.haut:not([style*="display: none"])');
+      await expect(haut.getByRole("link", { name: /^Mon profil/ })).toBeVisible();
+      await expect(page.locator("nav.barre.fixe")).toBeHidden();
+      const m = await page.evaluate(() => {
+        const visible = (e: Element) => e.getBoundingClientRect().width > 0;
+        const colonne = [...document.querySelectorAll("header.haut")].find(visible)!;
+        const enfants = [...document.querySelectorAll("main > *")].filter(visible).map((e) => e.getBoundingClientRect().left);
+        return { droite: colonne.getBoundingClientRect().right, gauche: Math.min(...enfants), coupe: colonne.scrollHeight - colonne.clientHeight, deborde: document.documentElement.scrollWidth - innerWidth };
+      });
+      const ou = `${chemin} à ${taille.width} px`;
+      expect(m.gauche, `${ou} : la colonne recouvre la page`).toBeGreaterThanOrEqual(m.droite);
+      expect(m.coupe, `${ou} : la colonne ne tient pas en hauteur`).toBeLessThanOrEqual(1);
+      expect(m.deborde, `${ou} : la page déborde`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("sur ordinateur, le menu se replie, le choix reste d'une page à l'autre, et un jeu le couvre", async ({ page, isMobile }) => {
+  test.skip(isMobile, "colonne : ordinateur seulement");
+  await page.goto("/");
+  const colonne = page.locator('header.haut:not([style*="display: none"])');
+  const large = (await colonne.boundingBox())!.width;
+  await page.getByRole("button", { name: "Replier le menu" }).click();
+  expect((await colonne.boundingBox())!.width).toBeLessThan(large / 2);
+  // Les entrées gardent leur nom, montré au survol.
+  const jeux = page.locator("nav.menu").getByRole("link", { name: "Jeux" });
+  await jeux.hover();
+  await expect(jeux.locator("span")).toHaveCSS("opacity", "1");
+  await jeux.click();
+  await expect(page).toHaveURL(/\/jeux$/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Déplier le menu" })).toHaveAttribute("aria-expanded", "false");
+  expect((await colonne.boundingBox())!.width).toBeLessThan(large / 2);
+  await page.getByRole("button", { name: "Déplier le menu" }).click();
+  expect((await colonne.boundingBox())!.width).toBe(large);
+  // Pendant un jeu, plein écran : rien du menu ne se voit ni ne se touche.
+  for (const chemin of ["/jeux/course-du-rat", "/jeux/lucarne", "/jouer", "/jouer/etage", "/jouer/file", "/jouer/nain"]) {
+    await page.goto(chemin);
+    await page.getByRole("heading").first().waitFor();
+    const dessous = await page.evaluate(() => [60, 200, 400, innerHeight - 60].some((y) => document.elementFromPoint(100, y)?.closest("header.haut")));
+    expect(dessous, `${chemin} : le menu se voit`).toBe(false);
+  }
+});
+
 /** Le site défile encore : rien ne bloque <html> ni <body>, et une page plus haute que l'écran descend (molette sur ordinateur). */
 async function defileEncore(page: Page, etape: string, telephone: boolean) {
   const bloque = await page.evaluate(() =>

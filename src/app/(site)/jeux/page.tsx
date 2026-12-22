@@ -41,7 +41,7 @@ async function Grille() {
     <ul className="grille-jeux">
       {cartes.map((c, i) => (
         <li key={c.id}>
-          <CarteJeu carte={c} taille="grande" tot={i < 4} />
+          <CarteJeu carte={c} taille="grande" tot={i < 4} vedette={i === 0} />
         </li>
       ))}
     </ul>

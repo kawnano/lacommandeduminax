@@ -47,7 +47,7 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 
 /* Ordinateur : les écrans de la Tierlist prennent la largeur (64rem au lieu de 44). */
 @media (min-width:60rem){
-  .tl-large{--l:min(64rem,calc(100vw - 2*var(--marge) - 1rem));width:var(--l);margin-inline:calc((100% - var(--l))/2)}
+  .tl-large{--l:min(64rem,calc(100vw - var(--colonne) - 2*var(--marge) - 1rem));width:var(--l);margin-inline:calc((100% - var(--l))/2)}
   .tl-large .tl-planches{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tl-large .tl-du-jour{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--e6)}
   .tl-large .tl-du-jour>*{grid-column:1}

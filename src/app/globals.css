@@ -14,5 +14,6 @@
 @import "../styles/jeux.css" layer(components);
 @import "../styles/inscription.css" layer(components);
 @import "../styles/sombre.css" layer(components);
+@import "../styles/navigation.css" layer(components);
 /* Le décor de saison (Noël, Nouvel An…), après le reste : il ajuste quelques couleurs. */
 @import "../styles/periodes.css" layer(components);

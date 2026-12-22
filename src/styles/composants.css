@@ -21,17 +21,19 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
    .bouton.second   contour, une autre action à côté
    .bouton.texte    discret : une teinte légère de la couleur du texte (Passer, Annuler, Tout voir)
    .rond            une icône seule, 44 px
+   .sombre          plein, sombre sur clair : l'action d'une carte à côté du bouton rouge (Jouer, Choisir ma figurine)
    .petit           44 px de haut au lieu de 52, lettres de 14 (avec .bouton) */
 .bouton{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--h-bouton);padding:0 var(--e5);border-radius:var(--r-bouton);font-weight:var(--fort);background:var(--action);color:var(--sur-action);transition:transform var(--vite),background var(--vite)}
 .bouton:active{transform:scale(.97);background:var(--action-presse)}
 .bouton.second{background:none;color:var(--texte);box-shadow:inset 0 0 0 var(--filet) var(--texte)}.bouton.second:active{background:var(--creux)}
 .bouton.texte{background:color-mix(in srgb,currentColor 10%,transparent);color:var(--texte);min-height:var(--cible);padding:0 var(--e4)}.bouton.texte:not(:disabled):active{background:color-mix(in srgb,currentColor 18%,transparent)}
 .bouton.texte.large{min-height:var(--h-bouton)}.bouton.petit{min-height:var(--cible);padding:0 var(--e4);font-size:var(--t-petit)}
+.bouton.sombre{background:var(--texte);color:var(--fond)}.bouton.sombre:active{background:color-mix(in srgb,var(--texte) 85%,var(--fond))}
 .bouton.large{width:100%}
 .bouton:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default;transform:none}
 .bouton[aria-busy=true]{pointer-events:none}.bouton[aria-busy=true]::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:tourne .8s linear infinite}
 .rond{display:inline-grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;transition:background var(--vite)}
-@media (hover:hover){.bouton:not(.second,.texte,:disabled):hover{background:var(--action-presse)}.bouton.second:not(:disabled):hover,.rond:hover{background:var(--creux)}.bouton.texte:not(:disabled):hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
+@media (hover:hover){.bouton:not(.second,.texte,.sombre,:disabled):hover{background:var(--action-presse)}.bouton.sombre:not(:disabled):hover{background:color-mix(in srgb,var(--texte) 88%,var(--fond))}.bouton.second:not(:disabled):hover,.rond:hover{background:var(--creux)}.bouton.texte:not(:disabled):hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
 /* Un lien au milieu d'une phrase : une petite pilule teintée, pas de soulignement. */
 .lien{display:inline-flex;align-items:center;gap:var(--e1);padding:.05em .6em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);color:var(--texte);font-weight:var(--fort);transition:background var(--vite)}
 @media (hover:hover){.lien:hover{background:color-mix(in srgb,currentColor 16%,transparent)}}
@@ -93,18 +95,13 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 @media (min-width:48rem){.feuille{margin:auto;width:var(--lecture);border-radius:var(--r-feuille)}}
 
 /* Haut du site et menu du téléphone */
-.haut{display:flex;align-items:center;justify-content:space-between;max-width:var(--page);margin:auto;padding:var(--e3) var(--marge);min-height:4.5rem}
+.haut{display:flex;width:100%;align-items:center;justify-content:space-between;max-width:var(--page);margin:auto;padding:var(--e3) var(--marge);min-height:4.5rem}
 .logo{display:inline-flex;align-items:center;gap:var(--e3);min-height:var(--cible);font-size:1.125rem;font-weight:var(--fort);line-height:1.05;letter-spacing:var(--ajuste)}.logo svg{width:38px;fill:var(--action)}
-.menu{display:none;gap:2.25rem}.menu a{display:grid;place-items:center;min-height:var(--cible);min-width:var(--cible);color:var(--texte-doux)}.menu [aria-current]{color:var(--texte);font-weight:var(--fort)}
-.barre{display:grid;grid-template-columns:1fr 1fr 5.25rem 1fr 1fr;align-items:end;background:var(--fond);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.barre>*{display:grid;justify-items:center;align-content:end;gap:3px;font-size:var(--t-mini);min-height:50px;color:var(--texte-doux)}.barre [aria-current]{color:var(--texte);font-weight:var(--fort)}
-.barre button{color:var(--texte);font-weight:var(--fort);margin-top:-34px}.barre button img{width:84px;margin-bottom:-4px}
-.barre.fixe{position:fixed;inset:auto 0 0;z-index:5}
-@media (min-width:48rem){.menu{display:flex}.barre.fixe{display:none}}
+/* Le menu (colonne sur ordinateur, barre au téléphone) : navigation.css */
 
 /* La sonnette : partager */
 .sonnette{font-weight:var(--fort);font-size:var(--t-sous-titre);text-align:center}.sonnette img{width:190px}
-.sonnette:active img,.barre button:active img{transform:scale(1.03,.95);transform-origin:50% 90%}.sonne img{animation:ding .6s;transform-origin:50% 90%}
+.sonnette:active img{transform:scale(1.03,.95);transform-origin:50% 90%}.sonne img{animation:ding .6s;transform-origin:50% 90%}
 
 @keyframes tourne{to{transform:rotate(1turn)}}@keyframes passe{to{background-position:0 0}}
 @keyframes ding{20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2.5deg)}80%{transform:rotate(1deg)}}

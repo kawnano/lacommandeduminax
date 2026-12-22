@@ -4,18 +4,26 @@ import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
+import { teteFigurine } from "@/lib/tierlist";
 import { Avatar } from "@/components/ui/Avatar";
 import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { Defis } from "./Defis";
+import { BoutonMenu } from "./BoutonMenu";
 import { BoutonReglages } from "./Reglages";
 import { Guirlande } from "./Decor";
 
-/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter, les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux.
- *  Le menu est le même pour tous : il arrive avec la page, sans attendre le compte (qui arrive ensuite, en différé). */
+/** Quelques figurines à côté de « Choisir ma figurine », pour qui n'a pas encore de compte. */
+const FIGURINES = ["gobelin", "nain", "chat", "ours"];
+
+/**
+ * Le haut du site (docs/design/navigation/progression.md). Sur ordinateur, une colonne à gauche : la tête qui tourne et le nom, le menu,
+ * puis la carte jaune du compte ; elle se replie en une bande d'illustrations. Sur téléphone et tablette, une ligne en haut (nom, Inviter, Réglages, compte) et le menu au pouce, en bas.
+ * Le menu est le même pour tous : il arrive avec la page, sans attendre le compte (qui arrive ensuite, en différé).
+ */
 export function EnTete() {
   return (
-    <header className="haut w-full">
+    <header className="haut">
       <Guirlande />
       <Link href="/" className="logo">
         <LogoBande />
@@ -25,12 +33,15 @@ export function EnTete() {
           du Minax
         </span>
       </Link>
+      <BoutonMenu />
       <Suspense fallback={<Liens chemin={null} />}>
         <LiensNavigation />
       </Suspense>
-      <Suspense fallback={<span className="tete grande" aria-hidden="true" />}>
-        <Compte />
-      </Suspense>
+      <div className="carte-compte">
+        <Suspense fallback={<span className="tete grande" aria-hidden="true" />}>
+          <Compte />
+        </Suspense>
+      </div>
     </header>
   );
 }
@@ -41,8 +52,19 @@ async function Compte() {
   if (!m) {
     return (
       <>
+        <div className="bienvenue">
+          <span className="bienvenue-tetes" aria-hidden="true">
+            {FIGURINES.map((f) => (
+              // eslint-disable-next-line @next/next/no-img-element -- petites têtes fixes, chargées seulement quand la colonne est affichée
+              <img key={f} src={teteFigurine(f)} alt="" width={96} height={96} loading="lazy" decoding="async" draggable={false} />
+            ))}
+          </span>
+          <LienEntree vers="/inscription" className="bouton sombre">
+            Choisir ma figurine
+          </LienEntree>
+        </div>
         <BoutonInviter />
-        <BoutonReglages />
+        <BoutonReglages illustre />
         <LienEntree vers="/connexion" className="bouton second">
           Connexion
         </LienEntree>
@@ -52,9 +74,13 @@ async function Compte() {
   return (
     <>
       <BoutonInviter />
-      <BoutonReglages />
-      <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>
+      <BoutonReglages illustre />
+      <Link href="/profil" className="rond lien-profil" aria-label={`Mon profil (${m.nomAffiche})`}>
         <Avatar membre={m} grande tampon={tampon} />
+        <span className="lien-profil-nom" aria-hidden="true">
+          <b>{m.nomAffiche}</b>
+          <small>Mon profil</small>
+        </span>
       </Link>
       <Defis />
     </>

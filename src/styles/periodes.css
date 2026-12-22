@@ -30,7 +30,6 @@
 
 /* La guirlande : en haut de l'écran, derrière le logo et les boutons. Le haut du site garde sa hauteur
    (les écrans de questions tiennent sans défiler sur un ordinateur portable bas, test propositions.spec.ts). */
-:root[data-periode=noel] .haut{position:relative}
 :root[data-periode=noel] .guirlande{display:flex;position:absolute;z-index:-1;inset:0 0 auto;height:34px;overflow:hidden;pointer-events:none;justify-content:center}
 .guirlande>svg{flex:none;overflow:visible;width:112px;height:34px}
 .guirlande .fil{fill:none;stroke:var(--fil);stroke-width:1.4}
@@ -82,7 +81,7 @@
 :root[data-periode=noel] .carte-jeu::after{height:16px;background-size:64px 16px}
 :root[data-periode=noel] .carte-jeu{isolation:isolate}
 :root[data-periode=noel] .barre.onglets.fixe::before{
-  content:"";position:absolute;inset:-11px 0 auto;height:14px;pointer-events:none;
+  content:"";position:absolute;inset:-9px 22px auto;height:14px;pointer-events:none;
   background:var(--neige-cap) repeat-x 0 0/56px 14px
 }
 :root[data-periode=noel]{
@@ -131,10 +130,9 @@
 :root[data-periode=noel] body{position:relative}
 :root[data-periode=noel]:not([data-scene=fond],[data-scene=pied]) .scene-saison{visibility:hidden}
 :root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 140px)}
-@media (max-width:47.99rem){
-  :root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 128px)}
-  :root[data-periode=noel][data-scene=pied] body:has(.barre.fixe) main{padding-bottom:calc(5.5rem + 128px + env(safe-area-inset-bottom))}
-  :root[data-periode=noel] body:has(.barre.fixe) .scene-saison{bottom:calc(4.3rem + env(safe-area-inset-bottom))}
+@media (max-width:68.74rem){
+  :root[data-periode=noel][data-scene=pied] body:has(>.haut:not([style*="display: none"])) main{padding-bottom:calc(var(--bas-menu) + 1rem + 128px)}
+  :root[data-periode=noel] body:has(>.haut:not([style*="display: none"])) .scene-saison{bottom:calc(var(--bas-menu) - 10px)}
 }
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .scene-saison{display:none!important}
 
@@ -151,8 +149,8 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 }
 /* Quand la scène du bas est là, elle suffit : le menu reste léger. */
 :root[data-periode=noel][data-scene=fond] .barre.onglets.fixe::after{background:none}
-/* Sur ordinateur, à côté du nom du site : un sapin et ses cadeaux. */
-@media (min-width:48rem){
+/* Sur tablette, à côté du nom du site : un sapin et ses cadeaux. */
+@media (min-width:48rem) and (max-width:68.74rem){
   :root[data-periode=noel] .haut .logo::after{
     content:"";flex:none;width:76px;height:54px;margin-left:var(--e2);pointer-events:none;
     background:var(--cadeaux) right bottom 2px/auto 24px no-repeat,var(--sapin) left bottom/auto 54px no-repeat
