@@ -18,7 +18,7 @@ const charger = () => import("./demo").then((m) => m.creerDemoTierlist);
 
 /** La démo de la Tierlist : le vrai tableau en volume se remplit tout seul. Sans 3D, la même tierlist à plat. */
 export function DemoTierlist() {
-  return <DemoScene prefixe="tl3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+  return <DemoScene jeu="tierlist" prefixe="tl3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
 }
 
 const LETTRES = ["S", "A", "B", "C", "D"];
@@ -53,10 +53,10 @@ function DemoAPlat() {
             <img
               key={habit}
               className={`tl-d-an tl-d-carte tl-d-carte-${i} ${habit ? "tl-d-noel" : "tl-d-hors-saison"}`}
-              {...portraitNet(c.f, 256, habit)}
+              {...portraitNet(c.f, 128, habit)}
               alt=""
-              width={256}
-              height={256}
+              width={128}
+              height={128}
               loading="lazy"
               data-sans-habit=""
               style={{ top: 156 + c.ligne * 58 }}

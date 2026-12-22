@@ -21,7 +21,7 @@ const CHARGER = { "": charger(""), "-noel": charger("-noel") };
  * la cible dit la phrase sans se douter de rien, et le tampon tombe. Sans 3D, la même histoire à plat.
  */
 export function DemoContrat({ habit = "" }: { habit?: "" | "-noel" }) {
-  return <DemoScene prefixe="ctd" charger={CHARGER[habit]} legendes={LEGENDES} aPlat={<DemoAPlat habit={habit} />} />;
+  return <DemoScene jeu="contrat" prefixe="ctd" charger={CHARGER[habit]} legendes={LEGENDES} aPlat={<DemoAPlat habit={habit} />} />;
 }
 
 function DemoAPlat({ habit }: { habit: "" | "-noel" }) {

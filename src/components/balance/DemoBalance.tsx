@@ -18,7 +18,7 @@ const charger = () => import("./poste/demo").then((m) => m.creerDemoPoste);
 
 /** La démo de La balance : une manche se joue toute seule au poste, derrière tout l'écran. Sans 3D, la même manche à plat. */
 export function DemoBalance() {
-  return <DemoScene prefixe="bp" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+  return <DemoScene jeu="balance" prefixe="bp" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
 }
 
 /*
