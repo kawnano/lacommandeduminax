@@ -1,9 +1,14 @@
 /**
  * Les figurines 3D du site (public/bande/corps), dessinées en direct avec une grosse tête et des jambes qui bougent.
- * Même format et même lumière que src/components/site/tetes3d.ts ; seul le placement change : la tête est agrandie
- * autour du cou, chaque jambe pivote autour de la hanche, et la figurine se pose dans le monde du jeu (vue orthographique).
+ * Pour tous les jeux (d'abord La lucarne) : on charge un modèle, puis on le pose où l'on veut, tourné, jambes en mouvement,
+ * écrasé au saut, tête qui regarde. Vue orthographique : la caméra est un rectangle du monde (`effacer`).
+ * Même format et même lumière que src/components/site/tetes3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
-import type { Proportions } from "@/lib/lucarne/regles";
+import corps from "@/components/accueil/corps.json";
+import type { Proportions } from "@/lib/figurines-animees";
+
+/** L'adresse du modèle d'une figurine, avec sa tenue (par exemple "-noel") ; la version suit les modèles recalculés. */
+export const adresseCorps = (id: string, habit = "") => `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
 
 const SOMMET = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
