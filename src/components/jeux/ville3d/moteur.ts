@@ -3,6 +3,7 @@
  * le ciel, la brume, et les figurines du site (public/bande/corps) posées dans la même scène, caméra en perspective.
  * Le dessin des figurines reprend src/components/jeux/figurines3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
+import { logiciel } from "../carte-graphique";
 import type { Proportions } from "@/lib/figurines-animees";
 import { deballer, lumiere, tourner } from "../figurines3d";
 import type { Maille, P3 } from "./briques";
@@ -241,6 +242,8 @@ export type Moteur3D = {
   /** Dessine une image ; rend la matrice de vue. */
   dessiner: (s: Image3D) => Matrice;
   perdue: () => boolean;
+  /** Pas de carte graphique : au jeu de dessiner le moins possible. */
+  logiciel: boolean;
   detruire: () => void;
 };
 
@@ -552,5 +555,5 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     gl.bindVertexArray(null);
     return VP;
   }
-  return { gl, mailler, charger, dessiner, perdue: () => gl.isContextLost(), detruire: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { gl, mailler, charger, dessiner, logiciel: logiciel(gl), perdue: () => gl.isContextLost(), detruire: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 }

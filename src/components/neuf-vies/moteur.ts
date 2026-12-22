@@ -62,6 +62,8 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
   let mesurees = 0;
   /** L'appareil a déjà peiné : on économise aussi les ombres. */
   let ralenti = false;
+  /** L'accueil montre une seule image de la démo : mouvements réduits, ou appareil qui ne suivrait pas (`?ville3d` la garde animée). */
+  let immobile = calme;
   let figee = true;
   let bulles: Bulle[] = [];
   let records: Record9[] = [];
@@ -87,6 +89,11 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
       return;
     }
     cadre.append(toile);
+    if (scene.logiciel && !ralenti && !new URLSearchParams(location.search).has("ville3d")) {
+      ralenti = true;
+      qualite = 0.5;
+      figer();
+    }
     mesurer();
     installer();
     const s = scene;
@@ -132,11 +139,21 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     doigts.clear();
     commander();
   }
+  /** La démo sans mouvement : une seule image, un peu plus haut dans la ville. */
+  function monterUnPeu() {
+    for (let i = 0; i < 9 / PAS && partie.t < 9; i++) partie.pas(PAS, cmd);
+    partie.evts = [];
+  }
+  function figer() {
+    immobile = true;
+    figee = false;
+    if (ecran !== "accueil") return;
+    monterUnPeu();
+    suivi.surLegende(null);
+  }
   function accueil() {
     partie = new Partie(3 + Math.floor(Math.random() * 40) * 7919, { demo: true });
-    // Sans mouvement : une seule image, un peu plus haut dans la ville.
-    if (calme) for (let i = 0; i < 9 * 120; i++) partie.pas(PAS, cmd);
-    partie.evts = [];
+    if (immobile) monterUnPeu();
     aller("accueil");
     nettoyer();
     installer();
@@ -275,7 +292,7 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
   }
 
   function image(dt: number) {
-    if (ecran === "pause" || ecran === "fin" || (calme && ecran === "accueil")) {
+    if (ecran === "pause" || ecran === "fin" || (immobile && ecran === "accueil")) {
       // Rien ne bouge : on ne redessine que si l'écran a changé de taille ou si une figurine vient d'arriver.
       if (!figee) {
         figee = true;
@@ -324,7 +341,7 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
         moyenne = 14;
         mesurees = 0;
         mesurer();
-      }
+      } else if (moyenne > 70 && !immobile) figer();
     }
     image(Math.min(0.05, brut));
   }

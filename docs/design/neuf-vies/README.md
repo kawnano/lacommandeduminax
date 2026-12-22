@@ -40,7 +40,7 @@ Une vieille ville perchée, la nuit : maisons empilées, volets, linge, tuiles, 
 | `src/components/neuf-vies/` | `NeufVies.tsx` (écrans), `moteur.ts` (boucle, commandes, haut de l'écran), `scene.ts`, `chantier.ts`, `lumieres.ts`, `sons.ts` |
 | `src/components/jeux/ville3d/` | Le moteur de nuit et la vieille ville, à réutiliser (`docs/design/modeles/LISEZMOI.md`) |
 
-Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits : l'accueil montre une image fixe.
+Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits, pas de carte graphique ou appareil vraiment trop lent : l'accueil montre une image fixe (`?ville3d` dans l'adresse garde la démo animée).
 
 ## Les fichiers de la maquette
 | Fichier | Rôle |

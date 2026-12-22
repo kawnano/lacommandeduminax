@@ -44,11 +44,15 @@ test("l'affiche mène au jeu : la ville se dessine, la démo grimpe, « Comment 
   await expect(page).toHaveURL(/\/jeux\/neuf-vies$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Les neuf vies");
   await pret(page);
+  await sansDefiler(page, "accueil du jeu");
+  await sansDefilementHorizontal(page, "/jeux/neuf-vies");
+
+  // Sans carte graphique (ici), la démo reste sur une image ; `?ville3d` la garde animée.
+  await page.goto("/jeux/neuf-vies?ville3d");
+  await pret(page);
   // La ville est vraiment dessinée : l'image a beaucoup de couleurs, pas un aplat.
   const image = await page.locator(".nv-toile").evaluate((c: HTMLCanvasElement) => new Promise<number>((r) => requestAnimationFrame(() => r(c.toDataURL("image/png").length))));
   expect(image).toBeGreaterThan(20_000);
-  await sansDefiler(page, "accueil du jeu");
-  await sansDefilementHorizontal(page, "/jeux/neuf-vies");
   await expect(page.locator(".nv-demo .j-legende")).toBeVisible({ timeout: 25_000 });
 
   await page.getByRole("button", { name: "Comment jouer" }).click();

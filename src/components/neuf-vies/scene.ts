@@ -41,6 +41,7 @@ export type Scene = {
   charger: (id: IdFigurine) => Promise<void>;
   trous: () => number;
   perdue: () => boolean;
+  logiciel: boolean;
   detruire: () => void;
 };
 
@@ -492,5 +493,5 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
   const charger = async (id: IdFigurine) => {
     modeles[id] ??= await m3.charger(adresseCorps(id));
   };
-  return { taille, nouvelle, rendre, evenement, projeter, charger, trous: () => chantier?.trous(cam) ?? 0, perdue: m3.perdue, detruire: m3.detruire };
+  return { taille, nouvelle, rendre, evenement, projeter, charger, trous: () => chantier?.trous(cam) ?? 0, perdue: m3.perdue, logiciel: m3.logiciel, detruire: m3.detruire };
 }

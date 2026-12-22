@@ -6,6 +6,7 @@
  * (../figurines-articulees.ts) se dessinent ensuite dans la même toile, avec la même caméra.
  * Tout ce qui est au loin se fond dans la brume avant d'apparaître : la rue se prolonge sans qu'on la voie se construire.
  */
+import { logiciel } from "../carte-graphique";
 import { hasard, immeuble } from "./immeubles";
 import { dessinerLettres, zone, zoneMot } from "./lettres";
 import { Maillage, PAR_SOMMET, type Couleur } from "./maillage";
@@ -113,13 +114,6 @@ function programme(gl: WebGL2RenderingContext, s: string, p: string) {
   }
   gl.linkProgram(prog);
   return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
-}
-
-/** Le rendu passe par le processeur (pas de carte graphique) : la 3D serait trop lente, on garde la rue en 2D. */
-function logiciel(gl: WebGL2RenderingContext) {
-  const ext = gl.getExtension("WEBGL_debug_renderer_info");
-  const nom = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  return /swiftshader|llvmpipe|software|softpipe/i.test(nom);
 }
 
 /**
