@@ -57,7 +57,7 @@ export class Maille {
     this.I.push(a, b, c, a, c, d);
   }
   /** Tout ce que fait f() est tourné (rx puis rz) et posé en x, y, z. */
-  poser(x: number, y: number, z: number, { rx = 0, ry = 0, rz = 0, e = 1 }: { rx?: number; ry?: number; rz?: number; e?: number }, f: () => void) {
+  poser(x: number, y: number, z: number, { rx = 0, ry = 0, rz = 0, e = 1 }: { rx?: number; ry?: number; rz?: number; e?: number }, f: () => void): this {
     const avant = this.T,
       cx = Math.cos(rx),
       sx = Math.sin(rx),
@@ -82,9 +82,10 @@ export class Maille {
     };
     f();
     this.T = avant;
+    return this;
   }
   /** Une boîte aux bords arrondis (centre, demi-tailles, rayon). sans : faces oubliées ("z-" = le dos). */
-  boite(x: number, y: number, z: number, hx: number, hy: number, hz: number, r = 0.06, sans = "z-") {
+  boite(x: number, y: number, z: number, hx: number, hy: number, hz: number, r = 0.06, sans = "z-"): this {
     r = Math.min(hx, hy, hz) < 0.055 ? 0 : Math.min(r, hx, hy, hz); // une pièce toute fine n'a pas besoin d'arrondi
     const k =
         r > 0.001
@@ -133,8 +134,9 @@ export class Maille {
           else this.quad(a, a + m, a + m + 1, a + 1);
         }
     }
+    return this;
   }
-  boule(x: number, y: number, z: number, rx: number, ry = rx, rz = rx, seg = 10) {
+  boule(x: number, y: number, z: number, rx: number, ry = rx, rz = rx, seg = 10): this {
     const b = this.n,
       h = Math.max(4, seg >> 1);
     for (let j = 0; j <= h; j++)
@@ -150,9 +152,10 @@ export class Maille {
         const a = b + j * (seg + 1) + i;
         this.quad(a, a + 1, a + seg + 2, a + seg + 1);
       }
+    return this;
   }
   /** Une forme tournée autour d'un axe vertical : profil = [[rayon, hauteur], …] de bas en haut. */
-  tour(x: number, y: number, z: number, profil: number[][], seg = 12) {
+  tour(x: number, y: number, z: number, profil: number[][], seg = 12): this {
     const b = this.n,
       m = profil.length;
     for (let j = 0; j < m; j++) {
@@ -172,9 +175,10 @@ export class Maille {
         const a = b + j * (seg + 1) + i;
         this.quad(a, a + seg + 1, a + seg + 2, a + 1);
       }
+    return this;
   }
   /** Un tube le long d'une suite de points. */
-  tube(pts: number[][], r: number | ((u: number) => number), seg = 6) {
+  tube(pts: number[][], r: number | ((u: number) => number), seg = 6): this {
     const b = this.n;
     pts.forEach((p, k) => {
       const q0 = pts[Math.max(0, k - 1)],
@@ -201,9 +205,10 @@ export class Maille {
         const a = b + k * (seg + 1) + i;
         this.quad(a, a + 1, a + seg + 2, a + seg + 1);
       }
+    return this;
   }
-  /** Une surface plane ou courbe, vue des deux côtés : f(u, v) → [x, y, z]. */
-  nappe(f: (u: number, v: number) => P3, nu: number, nv: number) {
+  /** Une surface plane ou courbe, vue des deux côtés : f(u, v) → [x, y, z] ; couleur(u, v) la peint point par point. */
+  nappe(f: (u: number, v: number) => P3, nu: number, nv: number, couleur?: (u: number, v: number) => Couleur): this {
     const b = this.n,
       e = 0.01;
     for (let j = 0; j <= nv; j++)
@@ -218,6 +223,7 @@ export class Maille {
         let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]];
         const l = Math.hypot(...n) || 1;
         n = n.map((q) => q / l);
+        if (couleur) this.c = rgb(couleur(u, v));
         this.som(p[0], p[1], p[2], n[0], n[1], n[2]);
       }
     for (let j = 0; j < nv; j++)
@@ -225,6 +231,7 @@ export class Maille {
         const a = b + j * (nu + 1) + i;
         this.quad(a, a + 1, a + nu + 2, a + nu + 1);
       }
+    return this;
   }
   /** Pour la carte graphique : 24 octets par sommet. */
   emballer() {

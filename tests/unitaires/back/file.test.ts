@@ -194,7 +194,7 @@ describe("moteur de La file", () => {
     expect(v.historique).toEqual([{ numero: 1, question: v.manche!.carte.question, nuls: 0 }]);
   });
 
-  it("compte les nuls, retire une patience par nul, et ferme le comptoir à zéro", () => {
+  it("compte les nuls, retire une patience par nul, et ferme le manège à zéro", () => {
     const { code, jetons, vue, tousValident, ranger } = salon(4);
     m.regler(code, jetons[0], { patience: 2, manches: 8 });
     m.lancer(code, jetons[0]);
@@ -204,7 +204,7 @@ describe("moteur de La file", () => {
     const v = vue(jetons[0]);
     expect(v.manche!.nuls).toHaveLength(3);
     expect(v.patience).toBe(0);
-    expect(() => m.suivante(code, jetons[0])).toThrow(/appelle encore/);
+    expect(() => m.suivante(code, jetons[0])).toThrow(/pas fini/);
     vi.advanceTimersByTime(5_000);
     expect(() => m.suivante(code, jetons[1])).toThrow(m.ErreurFile);
     m.suivante(code, jetons[0]);

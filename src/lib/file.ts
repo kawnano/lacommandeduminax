@@ -1,7 +1,7 @@
 /**
  * La file (docs/design/la-file/README.md) : ce que se partagent le serveur et les écrans.
  * Jeu coopératif en direct : chacun a un ticket secret, répond à une carte selon son numéro,
- * puis tout le monde se range dans la file sans dire son numéro. Le comptoir appelle : les têtes mal placées sont « nul ».
+ * puis tout le monde se range dans la file sans dire son numéro. Les tickets se retournent : les têtes mal placées sont « nul ».
  * Les salons (codes, rejoindre, flux SSE) sont ceux de La balance (src/lib/balance.ts).
  */
 import type { Indice } from "./balance";
@@ -23,7 +23,7 @@ export type ReglagesFile = {
   /** Tickets de 1 à 10 ou de 1 à 100 (le PO, 17/12). */
   plage: 10 | 100;
   manches: 3 | 5 | 8;
-  /** Sonnettes de patience du comptoir : chaque nul en coûte une. */
+  /** La patience de l'équipe (les boulons du manège) : chaque nul en coûte une. */
   patience: 1 | 2 | 3 | 5;
   /** Secondes pour écrire sa réponse, puis pour se ranger (0 : sans limite). */
   tempsEcrire: 0 | 30 | 45 | 60;
@@ -85,7 +85,7 @@ export type MancheFileVue = {
   ticket: number | null;
   /** Fin du minuteur (horloge du serveur, en ms), ou null. */
   finLe: number | null;
-  /** La file, du comptoir (en tête) à la fin ; vide pendant « écrire ». */
+  /** La file, du plus petit ticket (en tête) au plus grand ; vide pendant « écrire ». */
   file: string[];
   /** Les réponses qu'on a le droit de voir (par joueur). */
   reponses: Record<string, ReponseFile | null>;
@@ -142,11 +142,11 @@ export type GesteFile =
   | { type: "suivante" }
   | { type: "salon" };
 
-/** Le comptoir appelle un ticket toutes les … ms. */
+/** Un ticket se retourne toutes les … ms. */
 export const RYTHME_APPEL_MS = 900;
 
 /**
- * Les nuls d'une file : ceux qui ne sont pas dans la plus longue suite de tickets rangés (du comptoir à la fin).
+ * Les nuls d'une file : ceux qui ne sont pas dans la plus longue suite de tickets rangés (du plus petit au plus grand).
  * C'est le moins de têtes qu'il aurait fallu déplacer. Tickets égaux : rangés dans n'importe quel ordre.
  * Renvoie les positions (dans la file) des nuls.
  */

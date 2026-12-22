@@ -1,20 +1,44 @@
-/* La file (docs/design/la-file/README.md) : jeu coopératif en temps réel. Chargé par src/app/(site)/jouer/layout.tsx,
+/* La file (docs/design/la-file/README.md et univers.md) : jeu coopératif en temps réel, au grand huit. Chargé par src/app/(site)/jouer/layout.tsx,
    avec balance.css dont il reprend le cadre (bl-plein, bl-haut, bl-bas, segments). Plein écran, jamais de défilement pour jouer.
-   Haut : manche, patience, mon ticket. Bas : minuteur et une seule action. Couleurs : seulement les réglages (tokens.css). */
+   Le parc en 3D est derrière (.lf-parc) et l'interface se range autour du train ([data-relief]) ; sans 3D, la même partie se joue à plat. */
 
-.lf{--ticket-creux:7px}
+/* Le parc au coucher du soleil : la nuit pour les lettres, le papier des tickets, le rouge pour agir. Mêmes couleurs en clair et en sombre. */
+.lf:is(.bl-plein,.j-accueil,.feuille){
+  color-scheme:light;
+  --ticket-creux:7px;
+  --nuit:#3a2440;--papier-lf:#fff8ea;--ciel:linear-gradient(180deg,#f7a98a 0,#ffc998 48%,#ffe6bd 100%);
+  --fond:#ffe9d0;--surface:#fffaf0;--creux:#ecd6bf;
+  --texte:var(--nuit);--texte-doux:#5f4560;--trait:#a07f92;
+  --action:#d12a43;--action-presse:#a81c33;--bord-action:#8f1127;--sur-action:#fff;--ombre-action:0 14px 24px -14px rgb(120 20 10 / .9);
+  --carte:#fff8ea;--carte-survol:#fff;--carte-filet:#fff;--bord-carte:#d3bfae;--ombre-carte:0 12px 22px -12px rgb(70 20 50 / .7);
+  --or-ici:#ffcf4a;--or-texte:var(--nuit);--or-bord:#b9820c;--or-trait:#b9820c;
+  --succes:#17713f;--alerte:#b3163a;--voile:rgb(58 26 64 / .55);--ombre-douce:rgb(70 20 50 / .4);
+  --j-pastille:#ffcf4a;--j-encre:var(--nuit)
+}
+.lf:is(.bl-plein,.j-accueil),.lf .j-salon{background:var(--ciel)}
+.lf .j-salon{isolation:isolate}
+
+/* La toile du parc, derrière l'interface */
+.lf-parc{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lf-toile{display:block;width:100%;height:100%;animation:lf-parait .4s both}
+.lf>:is(.lf-partie,.bl-centre,.bl-erreur){position:relative;z-index:1}
+.lf[data-relief] .j-salon{background:none;z-index:1}
+/* Ceux qui se disent bien placés */
+.lf-prets i{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--succes);box-shadow:0 0 0 2.5px var(--papier-lf)}
+.lf-prets svg{display:block;width:17px;height:17px;margin:4.5px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;animation:lf-pop .3s var(--courbe)}
+
 .lf-pop{animation:lf-pop var(--pose) var(--courbe)}
 
 /* Tickets découpés : deux encoches rondes sur les côtés */
-.lf-ticket,.lf-ticket-rang,.lf-entree-ticket{--papier:var(--surface);background:radial-gradient(circle at 0 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) right/51% 100% no-repeat}
-.lf-ticket-petit,.lf-ticket-rang[data-retourne],.lf-entree-ticket{--papier:var(--texte);color:var(--fond)}
+.lf-ticket,.lf-ticket-rang{--papier:var(--surface);background:radial-gradient(circle at 0 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) right/51% 100% no-repeat}
+.lf-ticket-petit,.lf-ticket-rang[data-retourne]{--papier:#ffe08a;color:var(--nuit);filter:drop-shadow(0 3px 0 #c98a1e)}
 
 /* Le haut de la partie */
 .lf-haut-gauche{display:flex;align-items:center;gap:var(--e2)}
-.lf-manche{flex:none;padding:.4rem .65rem .25rem;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:var(--t-petit);line-height:1}
-.lf-patience{display:flex;gap:4px;color:var(--texte)}
-.lf-patience svg{width:28px;height:24px}
-.lf-patience svg:not([data-pleine]){color:var(--trait)}
+.lf-manche{display:grid;place-items:center;flex:none;height:var(--cible);padding:2px .65rem 0;border-radius:14px;background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:var(--t-petit);line-height:1}
+.lf-patience{display:flex;align-items:center;gap:clamp(1px,.6vw,3px);min-width:0;min-height:var(--cible);padding:0 9px;border-radius:14px;background:var(--papier-lf)}
+.lf-boulon{flex:0 1 26px;min-width:0;height:26px;fill:#7d879b;stroke:var(--nuit);stroke-width:1.6;stroke-linejoin:round;transition:transform .5s cubic-bezier(.5,-.4,.8,1),opacity .5s}
+.lf-boulon[data-tombe]{opacity:.2;transform:rotate(200deg) scale(.8)}
 .lf-ticket-petit{display:grid;place-items:center;flex:none;width:76px;height:var(--cible);padding-top:3px;border-radius:6px;background:radial-gradient(circle at 0 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent var(--ticket-creux),var(--papier) calc(var(--ticket-creux) + .5px)) right/51% 100% no-repeat;font-family:Bungee,var(--police);font-size:1.125rem}
 .lf-ticket-petit svg{width:24px;height:24px;margin-top:-3px}
 .lf-ticket-petit[data-vide]{visibility:hidden}
@@ -33,11 +57,11 @@
 .lf-echelle p{font-size:var(--t-mini);font-weight:var(--fort);line-height:1.2;overflow-wrap:anywhere}
 .lf-borne{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-weight:400;font-size:.6875rem;line-height:1}
 .lf-rail{position:relative;flex:1;min-height:2rem;width:8px;margin:4px 0 4px 12px;border-radius:var(--r-bouton);background:var(--creux)}
-.lf-rail i{position:absolute;left:-12px;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--texte);box-shadow:0 0 0 3px var(--fond)}
+.lf-rail i{position:absolute;left:-12px;width:32px;height:32px;margin-bottom:-16px;border-radius:50%;background:var(--or-ici);box-shadow:0 0 0 3px var(--nuit)}
 .lf-saisie{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
-.lf-ticket{position:relative;display:grid;place-items:center;flex:1 1 9.5rem;min-height:5rem;max-height:9.5rem;border-radius:12px;box-shadow:0 2px 0 var(--creux);color:var(--texte)}
-.lf-ticket::before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed var(--creux)}
-.lf-ticket span{position:relative;padding:0 8px;background:var(--surface);font-family:Bungee,var(--police);font-size:clamp(2.5rem,9dvh,4.75rem);line-height:1}
+.lf-ticket{--papier:#ffe08a;position:relative;display:grid;place-items:center;flex:1 1 9.5rem;min-height:5rem;max-height:9.5rem;border-radius:12px;filter:drop-shadow(0 4px 0 #c98a1e);color:var(--texte)}
+.lf-ticket::before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed #d9a53c}
+.lf-ticket span{position:relative;padding:0 8px;background:var(--papier);font-family:Bungee,var(--police);font-size:clamp(2.5rem,9dvh,4.75rem);line-height:1}
 .lf-ticket svg{position:relative;width:64px;height:64px;padding:17px;border-radius:50%;background:var(--texte);color:var(--fond)}
 .lf-prochaine{display:grid;place-items:center;flex:1;border:var(--filet) dashed var(--trait);border-radius:16px;font-weight:var(--fort);color:var(--texte-doux)}
 .lf-genres{flex:none}
@@ -71,10 +95,10 @@
 .lf-statuts small .lf-rep-membre,.lf-statuts small .lf-rep-affiche{width:14px;height:14px;margin:0}
 .lf-statuts small .lf-rep-texte{font-size:inherit}
 
-/* La file : du comptoir (1) à la fin. Les rangs s'amincissent pour que 12 têtes tiennent sans défiler. */
+/* La file à plat : le plus grand en haut, le 1 en bas. Les rangs s'amincissent pour que 12 têtes tiennent sans défiler. */
 .lf-file{--ecart:6px;grid-area:milieu;display:grid;grid-template-rows:2rem repeat(var(--n),minmax(0,3.25rem)) 2rem;align-content:start;row-gap:var(--ecart);height:100%;min-height:0}
 .lf-file[data-serre]{--ecart:4px;grid-template-rows:minmax(0,2rem) repeat(var(--n),minmax(0,3.25rem)) minmax(0,2rem)}
-/* La corde de la file : un bout par rang, d'un centre de tête au suivant */
+/* Les traverses de la voie : un bout par rang, d'un centre de tête au suivant */
 .lf-file>li{isolation:isolate}
 .lf-file>li::before{content:"";position:absolute;z-index:-1;left:calc(1.375rem - 1px);top:0;bottom:calc(-1 * var(--ecart));border-left:var(--filet) dashed var(--trait)}
 .lf-file>li:first-child::before{top:50%}
@@ -113,26 +137,10 @@
 .lf-minuteur span{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--fond);font-weight:var(--fort);font-variant-numeric:tabular-nums}
 .lf-minuteur[data-presse]{background:conic-gradient(var(--alerte) var(--part),var(--creux) 0)}
 .lf-minuteur[data-presse] span{color:var(--alerte)}
-.lf-cloche{display:grid;place-items:center;flex:none;width:3.5rem;height:3.5rem;border-radius:50%;background:var(--texte);color:var(--fond)}
-.lf-cloche svg{width:30px;height:26px}
-.lf-partie[data-phase=appel] .lf-cloche{animation:lf-sonne .9s ease-in-out infinite}
 .lf-appel{color:var(--texte);font-family:Bungee,var(--police);font-weight:400}
 
-/* Le salon avant la partie */
-.lf-lobby{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"haut" "code" "presents" "." "resume" "bas"}
-.lf-presents{grid-area:presents;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3) var(--e2)}
-.lf-presents li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0}
-.lf-presents img{width:3.5rem;height:3.5rem;border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--creux);animation:lf-pop var(--pose) var(--courbe)}
-.lf-presents span{max-width:100%;font-size:var(--t-petit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lf-presents li[data-hote] span{font-weight:var(--fort)}
-.lf-presents li[data-hote] img{box-shadow:0 0 0 3px var(--texte)}
-.lf-presents li[data-hors] img{opacity:.35;filter:grayscale(1)}
-.lf-presents li[data-libre] i{width:3.25rem;height:3.25rem;border:var(--filet) dashed var(--trait);border-radius:50%}
-.lf-resume{grid-area:resume;display:flex;align-items:center;gap:var(--e3);min-height:4rem;padding:0 var(--e4);border-radius:var(--r-feuille);background:var(--surface);font-weight:var(--fort);text-align:left;color:var(--texte)}
-.lf-resume>span:first-of-type{flex:1;min-width:0}
-.lf-resume .ic{width:20px;height:20px;flex:none}
 .lf-resume-patience{display:flex;gap:2px}
-.lf-resume-patience svg{width:18px;height:16px}
+.lf-resume-patience svg{flex:none;width:20px;height:20px}
 
 /* Feuilles plein écran : réglages, nouvelle carte */
 .lf-feuille{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--e4);padding:calc(env(safe-area-inset-top) + var(--e3)) max(var(--marge),calc((100% - 30rem) / 2)) calc(env(safe-area-inset-bottom) + var(--e3));background:var(--fond);animation:lf-monte var(--pose) var(--courbe)}
@@ -167,16 +175,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-perso b{font-weight:var(--fort);overflow-wrap:anywhere}
 .lf-perso small{font-size:var(--t-mini);color:var(--texte-doux)}
 
-/* Fin de partie */
-.lf-fin{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"haut" "milieu" "bas"}
-.lf-fin-milieu{grid-area:milieu;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.375rem;min-height:0}
-.lf-gros-tampon{max-width:9ch;padding:12px 18px 6px;border:4px solid var(--succes);border-radius:14px;color:var(--succes);font-family:Bungee,var(--police);font-size:clamp(1.75rem,1.4rem + 2vw,2.5rem);line-height:1.05;text-align:center;rotate:-8deg;animation:lf-tampon .4s var(--courbe) both}
-.lf-gros-tampon[data-ferme]{border-color:var(--alerte);color:var(--alerte)}
-.lf-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2);width:100%;margin-top:var(--e4)}
-.lf-chiffres div{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:14px 8px;border-radius:18px;background:var(--surface)}
-.lf-chiffres dd{font-family:Bungee,var(--police);font-size:1.75rem;line-height:1}
-.lf-chiffres dt{font-size:var(--t-mini);color:var(--texte-doux);text-align:center}
-.lf-chiffres div[data-nul] dd{color:var(--alerte)}
+/* Fin de partie : la photo prise dans la descente, puis les chiffres */
 .lf-pire{display:flex;align-items:center;gap:14px;width:100%;padding:var(--e3) var(--e4);border-radius:var(--r-feuille);background:var(--surface)}
 .lf-pire-tetes{display:flex;flex:none}
 .lf-pire-tetes img{width:4rem;height:4rem;border-radius:50%;background:var(--fond)}
@@ -189,62 +188,156 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-pastilles li[data-nul]{border-color:var(--alerte);color:var(--alerte)}
 .lf-pastilles svg{width:16px;height:16px;margin-top:-2px}
 
-/* Entrée */
-.lf-entree-ticket{display:grid;place-items:center;width:10rem;height:6rem;padding-top:6px;border-radius:10px;--ticket-creux:12px;font-family:Bungee,var(--police);font-size:3.5rem;line-height:1;rotate:-6deg}
-
-/* Ordinateur : la même colonne au centre ; les manches jouées à gauche, le patron du comptoir à droite. */
-.lf-manches,.lf-patron{display:none}
+/* Ordinateur : la même colonne au centre ; les manches jouées à gauche. */
+.lf-manches{display:none}
 @media (min-width:64rem){
-  .lf-partie{max-width:none;grid-template-columns:minmax(0,15rem) minmax(0,30rem) minmax(0,15rem);justify-content:center;column-gap:var(--e8);grid-template-areas:"manches haut figure" "manches carte figure" "manches milieu figure" "manches bas figure"}
-  .lf-manches{grid-area:manches;display:block;padding-top:var(--e7);min-height:0;overflow:hidden}
-  .lf-manches ol{display:grid;gap:var(--e4)}
-  .lf-manches li{display:grid;gap:var(--e1);padding-bottom:var(--e4);border-bottom:var(--filet) solid var(--creux);animation:lf-pop var(--pose) var(--courbe)}
-  .lf-manches p{font-size:var(--t-petit);color:var(--texte-doux)}
-  .lf-manches b{font-weight:var(--fort);color:var(--succes)}
+  .lf:not([data-relief]) .lf-partie{max-width:none;grid-template-columns:minmax(0,15rem) minmax(0,30rem) minmax(0,15rem);justify-content:center;column-gap:var(--e8);grid-template-areas:"manches haut ." "manches carte ." "manches milieu ." "manches bas ."}
+  .lf-manches{grid-area:manches;display:block;min-height:0;overflow:hidden}
+  .lf:not([data-relief]) .lf-manches{padding-top:var(--e7)}
+  .lf-manches ol{display:grid;gap:var(--e2)}
+  .lf-manches li{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);padding:var(--e2) var(--e3);border-radius:12px;background:color-mix(in srgb,var(--papier-lf) 82%,transparent);animation:lf-pop var(--pose) var(--courbe)}
+  .lf-manches p{font-size:var(--t-petit)}
+  .lf-manches b{flex:none;font-size:var(--t-petit);font-weight:var(--fort);color:var(--succes)}
   .lf-manches li[data-nul] b{color:var(--alerte)}
-  .lf-manches li[data-encours] b{color:var(--texte-doux)}
-  .lf-patron{grid-area:figure;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--e4);min-height:0;margin:0}
-  .lf-patron img{width:100%;max-height:min(58dvh,26rem);object-fit:contain;object-position:bottom;filter:drop-shadow(0 18px 22px var(--ombre-douce))}
-  .lf-bulle{padding:var(--e3) var(--e5);border-radius:22px;background:var(--surface);box-shadow:0 2px 0 var(--creux);font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);white-space:nowrap;animation:lf-pop var(--pose) var(--courbe)}
-  .lf-lobby{max-width:34rem}
-  .lf-presents img{width:4rem;height:4rem}
 }
 
 @keyframes lf-pop{from{opacity:0;transform:scale(.6)}}
 @keyframes lf-tampon{from{opacity:0;transform:scale(1.7)}}
 @keyframes lf-retourne{from{transform:rotateX(90deg)}}
 @keyframes lf-monte{from{opacity:0;transform:translateY(1.5rem)}}
-@keyframes lf-sonne{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
+@keyframes lf-parait{from{opacity:0}}
+
+/* ---------- Dans le parc (3D) : la carte et le train au milieu, l'action en bas ---------- */
+.lf[data-relief] .lf-partie{grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"haut" "carte" "milieu" "saisie" "bas"}
+.lf-libre{grid-area:milieu;min-height:0;touch-action:none}
+.lf[data-relief] .lf-carte{padding:.5rem .875rem .625rem;border-radius:16px;text-align:center}
+.lf[data-relief] .lf-carte p{display:none}
+.lf[data-relief] .lf-carte h1{margin:0}
+/* La file se lit dans la scène ; sa liste reste là pour les lecteurs d'écran. */
+.lf[data-relief] .lf-file{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lf[data-relief] .lf-partie .bl-bas{gap:var(--e2)}
+.lf[data-relief] .lf-partie .bl-bas .bouton{padding-inline:var(--e2);white-space:nowrap}
+.lf[data-relief] .lf-fleches{gap:var(--e2);height:var(--h-bouton)}
+.lf[data-relief] .lf-fleches button{width:3rem;padding-bottom:4px;border-radius:var(--r-relief);background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte)}
+.lf[data-relief] .lf-fleches button:disabled{opacity:.6;color:var(--trait)}
+.lf[data-relief] .lf-fleches svg{width:24px;height:24px}
+.lf[data-relief] :is(.bl-statut,.j-statut){background:var(--papier-lf);color:var(--texte);border-radius:var(--r-relief)}
+/* Pendant la descente, plus rien devant le train ; le résultat s'affiche à la boucle. */
+.lf[data-relief] .lf-partie:is([data-moment=descente],[data-moment=verdict]) .lf-carte{visibility:hidden}
+.lf[data-relief] .lf-partie[data-moment=descente] .bl-bas{visibility:hidden}
+.lf-annonce{grid-area:milieu;align-self:end;text-align:center;font:400 clamp(2.9rem,13vw,5.75rem)/.92 Bungee,var(--police);color:var(--papier-lf);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(70 20 50 / .6);animation:lf-tampon .35s var(--courbe) both}
+
+/* Sans descente (mouvements réduits), le train reste à quai : le résultat prend la place de la carte. */
+.lf-annonce[data-quai]{grid-area:carte;align-self:center;font-size:clamp(2.2rem,10vw,3.5rem)}
+
+/* Écrire : le jeu de force au milieu (le palet monte à ma hauteur), la réponse sur une plaque en bas */
+.lf[data-relief] [data-phase=ecrire] .lf-ticket-petit{visibility:hidden}
+.lf[data-relief] .lf-ecrire{grid-area:saisie;display:block;padding:var(--e3);border-radius:22px;background:var(--papier-lf);box-shadow:0 18px 34px -18px rgb(70 20 50 / .8)}
+.lf[data-relief] .lf-echelle{display:none}
+.lf[data-relief] .lf-saisie{display:grid;grid-template-columns:7rem minmax(0,1fr);align-items:center;gap:var(--e3)}
+.lf[data-relief] .lf-saisie>:not(.lf-ticket,.lf-genres,.lf-oral){grid-column:1/-1}
+.lf[data-relief] .lf-ticket{height:3.5rem;min-height:0}
+.lf[data-relief] .lf-ticket::before{content:none}
+.lf[data-relief] .lf-ticket span{padding:0;font-size:1.75rem}
+.lf[data-relief] .lf-ticket svg{width:44px;height:44px;padding:10px}
+.lf[data-relief] .lf-genres{background:var(--creux);box-shadow:none}
+.lf[data-relief] .lf-genres button{min-height:var(--cible)}
+.lf[data-relief] .lf-mot .saisie{background:#fff}
+.lf[data-relief] .lf-oral{min-height:3.5rem;border:0;background:var(--creux)}
+.lf[data-relief] .lf-oral svg{width:32px;height:32px}
+.lf[data-relief] .lf-prochaine{min-height:3.5rem}
+.lf[data-relief] .lf-statuts{gap:4px;margin:0}
+.lf[data-relief] .lf-statuts img{width:30px;height:30px}
+.lf[data-relief] .lf-statuts i{top:17px;left:20px}
+
+/* La fin : la photo, le titre en lettres de fête foraine, les chiffres */
+.lf-fin-salon .j-salon-milieu{align-items:center;gap:var(--e4)}
+.lf-photo{order:1;flex:none;width:min(84%,19rem,46dvh);margin:0;padding:9px 9px 7px;border-radius:6px;background:#fff;rotate:-3deg;box-shadow:0 22px 40px -16px rgb(70 20 50 / .8);font-size:var(--t-petit);font-weight:var(--fort);text-align:center;animation:lf-tampon .4s var(--courbe) both}
+.lf-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;margin-bottom:6px;border-radius:3px}
+.lf-fin-salon .j-bilan{display:contents}
+.lf-fin-salon .j-tampon{order:0;max-width:none;padding:0;border:0;color:var(--papier-lf);font-size:clamp(2.1rem,10vw,4.5rem);line-height:.95;text-align:center;rotate:none;text-shadow:0 3px 0 var(--nuit)}
+.lf-fin-salon :is(.j-stats,.lf-pire,.lf-pastilles){order:2}
+.lf-fin-salon .j-stats div{padding:10px 6px 8px;border-radius:16px}
+.lf-fin-salon .j-stats dd{font-size:1.6rem}
+.lf-fin-salon .lf-pire{padding:var(--e2) var(--e4);border-radius:18px}
+.lf-fin-salon .lf-pire-tetes img{width:3rem;height:3rem}
+.lf-pastilles li{background:var(--surface)}
+
+/* L'accueil et le salon : la démo joue derrière tout l'écran ; .lf-demo est la place où le train se cale. */
+.lf-demo{position:absolute;inset:0;pointer-events:none}
+.lf-accueil .j-accueil-demo:has(>.lf-demo){position:static;display:grid}
+.lf-accueil .lf-demo{position:static;margin-bottom:3.25rem}
+.lf-accueil .lf-parc{z-index:-2}
+.lf-accueil:has(.lf-toile) :is(.j-voir-fiche,.bouton.texte){background:var(--papier-lf);color:var(--nuit)}
+.lf-accueil{isolation:isolate}
+.lf-accueil .j-accueil-titre{color:var(--papier-lf);font-size:clamp(3.2rem,16vw,5.5rem);line-height:.88;text-shadow:0 3px 0 var(--nuit),0 0 1px var(--nuit),0 14px 28px rgb(70 20 50 / .45)}
+.lf-accueil:has(.lf-toile)::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:34%;background:linear-gradient(180deg,rgb(74 42 110 / .88),rgb(74 42 110 / .55) 52%,transparent)}
+.lf-accueil:has(.lf-toile) .j-accueil-phrase{color:var(--papier-lf);text-shadow:0 1px 6px rgb(58 26 64 / .9)}
+.lf-legende{position:absolute;left:50%;bottom:var(--sous-legende,10.5rem);translate:-50% 0;width:max-content;max-width:calc(100% - 2rem);padding:9px 16px;border-radius:12px;background:var(--nuit);color:var(--papier-lf);font-weight:var(--fort);text-align:center;animation:lf-parait .3s both}
+
+@media (min-width:900px) and (min-height:560px){
+  /* La partie : tout à gauche, le train en grand à droite */
+  .lf[data-relief] .lf-partie{max-width:none;grid-template-columns:25rem minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:var(--e6);grid-template-areas:"haut milieu" ". milieu" "carte milieu" "saisie milieu" "bas milieu" "manches milieu"}
+  .lf[data-relief] .lf-carte{padding:.875rem 1.25rem 1rem;border-radius:22px}
+  .lf[data-relief] .lf-carte h1{font-size:1.9rem}
+  .lf-annonce{align-self:end;margin-bottom:var(--e4)}
+  /* La fin : la photo en grand à droite */
+  .lf[data-relief] .lf-fin-salon{justify-content:flex-start}
+  .lf[data-relief] .lf-fin-salon .j-tampon{text-align:left}
+  .lf[data-relief] .lf-photo{position:fixed;top:50%;left:calc(50% + 15rem);translate:-50% -50%;width:min(34rem,44vw,92dvh)}
+  .lf-accueil:has(.lf-toile)::before{inset:0 auto 0 0;width:42%;height:auto;background:linear-gradient(90deg,rgb(74 42 110 / .8),transparent)}
+  /* Le salon : sa colonne sur une plaque de papier, la démo derrière */
+  .lf .j-salon-demo{position:static}
+  .lf .j-salon-demo .j-salon-etiquette{display:none}
+  .lf .j-salon-demo .lf-demo{position:static;width:100%;height:calc(100% - 2.5rem);margin:0;grid-row:1/-1}
+  .lf .j-salon-demo .lf-parc{z-index:-1}
+  .lf .j-salon-avec-demo .j-salon-col{background:color-mix(in srgb,var(--fond) 94%,transparent);box-shadow:0 24px 50px -24px rgb(70 20 50 / .8)}
+  .lf-legende{left:calc(50% + 13rem);bottom:1.5rem}
+  .lf-demo{margin-bottom:2.5rem}
+}
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .lf[data-relief] .lf-partie{max-width:none;grid-template-columns:15rem minmax(0,1fr) 22rem;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:var(--e2);grid-template-areas:"haut milieu ." "carte milieu ." ". milieu saisie" ". milieu bas"}
+  .lf[data-relief] .lf-ecrire{align-self:end}
+  .lf[data-relief] .lf-haut{grid-area:1/1/2/4}
+  .lf[data-relief] .lf-patience{margin-right:auto}
+  .lf[data-relief] .lf-libre{grid-area:1/2/5/3}
+  .lf-annonce{grid-area:3/1/5/3;font-size:3rem}
+  .lf .lf-fin-salon .j-salon-col{max-width:44rem;gap:var(--e2)}
+  .lf-fin-salon .j-salon-milieu{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:var(--e2) var(--e5)}
+  .lf-fin-salon .lf-photo{grid-area:1/1/span 3;width:min(16rem,62dvh)}
+  .lf-fin-salon :is(.j-tampon,.j-stats,.lf-pire){grid-column:2;margin:0}
+  .lf-fin-salon .j-tampon{font-size:2.2rem}
+  .lf-fin-salon .lf-pastilles{display:none}
+  .lf-legende{left:auto;right:20px;translate:none;bottom:12px}
+  .lf-accueil .j-accueil-titre{font-size:3rem}
+  .lf-accueil:has(.lf-toile)::before{inset:0 auto 0 0;width:55%;height:auto;background:linear-gradient(90deg,rgb(74 42 110 / .85),transparent)}
+}
 
 /* La démo de l'accueil (docs/design/accueil-jeux/) : une manche en 10 s, trois temps */
 .lf-d{font-family:var(--police);color:var(--texte)}
 .lf-d-an{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
-.lf-d-carte{padding:14px 16px 12px;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--creux);display:grid;gap:10px}
-.lf-d-carte>b{font:400 18px/1.1 Bungee,var(--police)}
-.lf-d-bouts{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--texte-doux)}
-.lf-d-bouts span{white-space:nowrap}.lf-d-bouts b{color:var(--texte)}
-.lf-d-bouts i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--creux),var(--texte))}
-.lf-d-temps{position:absolute;left:0;right:0;top:104px;display:grid;justify-items:center}
-.lf-d-temps>*{grid-area:1/1;display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--texte);color:var(--fond);font:400 15px/1 Bungee,var(--police)}
+.lf-d-carte{padding:14px 16px 11px;border-radius:16px;background:var(--texte);color:var(--papier-lf);font:400 20px/1 Bungee,var(--police);text-align:center}
+.lf-d-temps{position:absolute;left:0;right:0;top:60px;display:grid;justify-items:center}
+.lf-d-temps>*{grid-area:1/1;display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--papier-lf);color:var(--texte);font:400 15px/1 Bungee,var(--police)}
 .lf-d-temps span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--action);color:#fff;font-size:13px;padding-top:2px;box-sizing:border-box}
 .lf-d-k1{animation-name:lf-d-k1}.lf-d-k2{animation-name:lf-d-k2}.lf-d-k3{animation-name:lf-d-k3}
-.lf-d-comptoir{position:absolute;left:0;right:0;top:166px;display:flex;align-items:center;gap:8px;font:400 12px/1 Bungee,var(--police);letter-spacing:.06em}
-.lf-d-comptoir span{padding:6px 10px 4px;border-radius:6px;background:var(--texte);color:var(--fond)}
-.lf-d-comptoir i{flex:1;border-top:2px dashed var(--trait)}
-.lf-d-file{position:absolute;left:0;right:0;top:204px;height:280px}
+.lf-d-bout{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;font-weight:var(--fort)}
+.lf-d-bout b{display:grid;place-items:center;width:56px;height:30px;padding-top:2px;border-radius:10px;background:var(--texte);color:var(--papier-lf);font:400 15px/1 Bungee,var(--police)}
+.lf-d-haut{top:114px}.lf-d-bas{bottom:10px}
+.lf-d-file{position:absolute;left:0;right:0;top:156px;height:280px}
 .lf-d-ligne{position:absolute;left:0;right:0;height:84px;display:flex;align-items:center;gap:10px}
 .lf-d-ligne img{width:56px;height:56px;border-radius:50%;background:var(--creux);flex:none}
 .lf-d-ligne img[data-moi]{box-shadow:0 0 0 3px var(--action)}
 .lf-d-rep{flex:1;padding:12px 14px;border-radius:14px;background:var(--surface);font-weight:var(--fort);font-size:16px;transform-origin:0 50%}
 .lf-d-tk{position:relative;width:66px;height:42px;flex:none}
 .lf-d-tk>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;font:400 20px/1 Bungee,var(--police);padding-top:3px;box-sizing:border-box;background:radial-gradient(circle at 0 50%,transparent 7px,var(--p) 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,var(--p) 7.5px) right/51% 100% no-repeat}
-.lf-d-dos{--p:var(--texte);color:var(--fond)}
-.lf-d-face{--p:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--texte)}
+.lf-d-dos{--p:#ffe08a;color:var(--texte)}
+.lf-d-face{--p:var(--texte);color:var(--papier-lf)}
 .lf-d-nul{position:absolute;right:58px;top:18px;padding:6px 10px 3px;border:3px solid var(--action);border-radius:8px;color:var(--action);font:400 22px/1 Bungee,var(--police);background:color-mix(in srgb,var(--surface) 85%,transparent);animation-name:lf-d-nul}
 .lf-d-dos-nain{animation-name:lf-d-dos-nain}.lf-d-face-nain{animation-name:lf-d-face-nain}
 .lf-d-dos-gob{animation-name:lf-d-dos-gob}.lf-d-face-gob{animation-name:lf-d-face-gob}
 .lf-d-dos-par{animation-name:lf-d-dos-par}.lf-d-face-par{animation-name:lf-d-face-par}
-.lf-d-bulle-1{animation-name:lf-d-bulle-2}.lf-d-bulle-2{animation-name:lf-d-bulle-1}.lf-d-bulle-3{animation-name:lf-d-bulle-3}
+.lf-d-bulle-1{animation-name:lf-d-bulle-3}.lf-d-bulle-2{animation-name:lf-d-bulle-1}.lf-d-bulle-3{animation-name:lf-d-bulle-2}
 .lf-d-rang-par{animation-name:lf-d-rang-par}.lf-d-rang-nain{animation-name:lf-d-rang-nain}.lf-d-rang-gob{animation-name:lf-d-rang-gob}
 @keyframes lf-d-k1{0%,2%{opacity:0;scale:.8}4%,29%{opacity:1;scale:1}31%,100%{opacity:0}}
 @keyframes lf-d-k2{0%,34%{opacity:0;scale:.8}36%,57%{opacity:1;scale:1}59%,100%{opacity:0}}
@@ -258,12 +351,13 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 @keyframes lf-d-bulle-1{0%,38%{opacity:0;scale:.6}39.5%,100%{opacity:1;scale:1}}
 @keyframes lf-d-bulle-2{0%,43%{opacity:0;scale:.6}44.5%,100%{opacity:1;scale:1}}
 @keyframes lf-d-bulle-3{0%,48%{opacity:0;scale:.6}49.5%,100%{opacity:1;scale:1}}
-@keyframes lf-d-rang-par{0%,63%{translate:0 0}69%,100%{translate:0 96px}}
-@keyframes lf-d-rang-nain{0%,65%{translate:0 0}70%,100%{translate:0 96px}}
-@keyframes lf-d-rang-gob{0%,62%{translate:0 0}68%,100%{translate:0 -192px}}
+@keyframes lf-d-rang-par{0%,63%{translate:0 0}69%,100%{translate:0 -96px}}
+@keyframes lf-d-rang-nain{0%,65%{translate:0 0}70%,100%{translate:0 -96px}}
+@keyframes lf-d-rang-gob{0%,62%{translate:0 0}68%,100%{translate:0 192px}}
 @keyframes lf-d-nul{0%,88%{opacity:0;rotate:-12deg;scale:2.2}89.5%,100%{opacity:1;rotate:-12deg;scale:1}}
 @media (prefers-reduced-motion:reduce){
   .lf-d-an{animation:none!important}
   .lf-d-dos,.lf-d-k2,.lf-d-k3{opacity:0}
   .lf-d-nul{rotate:-12deg}
+  .lf-toile,.lf-annonce,.lf-photo,.lf-legende{animation:none}
 }

@@ -21,13 +21,15 @@ import {
 import { portraitFigurine } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
-import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
+import { Boulon, Coche, Quitter, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { DemoFile } from "./DemoFile";
+import { GrandHuit } from "./GrandHuit";
+import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
 
 type Compte = { nom: string; figurine: string } | null;
 
@@ -42,6 +44,14 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   useAmbiance("file");
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
+  const calme = useMouvementsReduits();
+  // La partie se joue dans le grand huit ; si l'appareil ne sait pas faire, elle continue à plat.
+  const [relief, setRelief] = useState(true);
+  const [photo, setPhoto] = useState<string | null>(null);
+  // Mon ticket reste caché à chaque nouvelle manche.
+  const [vuPour, setVuPour] = useState<number | null>(null);
+  const numero = vue?.manche?.numero ?? null;
+  const vu = numero !== null && vuPour === numero;
   useSonsFile(vue);
 
   useEffect(() => {
@@ -80,11 +90,13 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
-  else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} />;
-  else ecran = <PartieFile vue={vue} agir={agir} noms={noms} decalage={decalage} />;
+  else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} photo={photo} />;
+  else ecran = <PartieFile vue={vue} agir={agir} noms={noms} decalage={decalage} relief={relief} descend={relief && !calme} vu={vu} voir={() => setVuPour(vu ? null : numero)} />;
 
+  const dansLeParc = relief && rejoint && !ferme && vue !== null && vue.phase !== "attente";
   return (
-    <div className="bl-plein lf">
+    <div className="bl-plein lf" data-relief={dansLeParc ? "" : undefined}>
+      {dansLeParc && <GrandHuit vue={vue} noms={noms} vu={vu} agir={agir} decalage={decalage} calme={calme} surPanne={() => setRelief(false)} surPhoto={setPhoto} />}
       {ecran}
       {erreur && (
         <div className="bl-erreur" role="alert">
@@ -182,9 +194,9 @@ function Lobby({ vue, agir }: { vue: VueFile; agir: Agir }) {
         <span>
           {r.manches} manches · 1 à {r.plage}
         </span>
-        <span className="lf-resume-patience" aria-label={`Patience ${r.patience}`}>
+        <span className="lf-resume-patience" role="img" aria-label={r.patience > 1 ? `${r.patience} boulons` : "1 boulon"}>
           {Array.from({ length: r.patience }, (_, i) => (
-            <Sonnette key={i} pleine />
+            <Boulon key={i} />
           ))}
         </span>
       </LigneReglages>
@@ -228,7 +240,7 @@ function Reglages({ vue, agir, hote, onCarte, onFermer }: { vue: VueFile; agir: 
         </div>
         <div className="lf-grille-reglages">
           <Segments nom="Manches" options={CHOIX_MANCHES} valeur={r.manches} libelle={String} actif={hote} onChoisir={(v) => regler({ manches: v })} />
-          <Segments nom="Patience" options={CHOIX_PATIENCE} valeur={r.patience} libelle={String} actif={hote} onChoisir={(v) => regler({ patience: v })} />
+          <Segments nom="Boulons" options={CHOIX_PATIENCE} valeur={r.patience} libelle={String} actif={hote} onChoisir={(v) => regler({ patience: v })} />
           <Segments nom="Écrire · secondes" options={CHOIX_ECRIRE} valeur={r.tempsEcrire} libelle={secondes} actif={hote} onChoisir={(v) => regler({ tempsEcrire: v })} />
           <Segments nom="Ranger · secondes" options={CHOIX_RANGER} valeur={r.tempsRanger} libelle={secondes} actif={hote} onChoisir={(v) => regler({ tempsRanger: v })} />
           <Segments nom="Tickets" options={CHOIX_PLAGE} valeur={r.plage} libelle={(v) => `1 à ${v}`} actif={hote} onChoisir={(v) => regler({ plage: v })} />
@@ -335,7 +347,7 @@ function NouvelleCarte({ vue, agir, onFermer }: { vue: VueFile; agir: Agir; onFe
 
 // --- La fin -----------------------------------------------------------------------------------
 
-function Fin({ vue, agir }: { vue: VueFile; agir: Agir }) {
+function Fin({ vue, agir, photo }: { vue: VueFile; agir: Agir; photo: string | null }) {
   const f = vue.fin;
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
   const ferme = f?.issue === "ferme";
@@ -347,13 +359,18 @@ function Fin({ vue, agir }: { vue: VueFile; agir: Agir }) {
       coin={<Quitter agir={agir} />}
       bas={<Rejouer hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} onRejouer={() => void agir({ type: "lancer" })} onSalon={() => void agir({ type: "salon" })} />}
     >
+      {photo && (
+        <figure className="lf-photo">
+          <img src={photo} alt="Le train dans la descente" />
+          <figcaption>Souvenir du grand huit</figcaption>
+        </figure>
+      )}
       <Bilan
-        tampon={ferme ? "Comptoir fermé" : "Service terminé"}
+        tampon={ferme ? "Manège fermé" : "Terminus"}
         ferme={ferme}
-        chiffre={`${f?.parfaits ?? 0} / ${f?.manches ?? 0}`}
-        legende="services parfaits"
         stats={[
-          { valeur: f?.nuls ?? 0, nom: "nuls", rouge: true },
+          { valeur: f?.parfaits ?? 0, nom: (f?.parfaits ?? 0) > 1 ? "tours parfaits" : "tour parfait" },
+          { valeur: f?.nuls ?? 0, nom: (f?.nuls ?? 0) > 1 ? "nuls" : "nul", rouge: true },
           { valeur: `${f?.manches ?? 0}/${vue.reglages.manches}`, nom: "manches" },
         ]}
       />

@@ -30,5 +30,8 @@ export const PROPORTIONS = {
   "pere-noel": { hr: 0.55, cou: -0.28, hanche: -1.1, larg: 0.44, tete: 1.45, corps: 0.8, bas: -1.44 },
 } as const satisfies Record<string, Proportions>;
 
+/** La figurine de base (`base.corps`) : un jeu la pose à la place d'une figurine qui n'a pas de modèle animé (celles de l'atelier). */
+export const PROPORTIONS_BASE: Proportions = PROPORTIONS.arbitre;
+
 export type IdAnimable = keyof typeof PROPORTIONS;
 export const estAnimable = (x: unknown): x is IdAnimable => typeof x === "string" && Object.hasOwn(PROPORTIONS, x);
