@@ -163,7 +163,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     if (soir) {
       // La façade dans l'ombre, puis les fenêtres et les vitrines allumées, d'une lumière chaude.
       x.globalCompositeOperation = "source-atop";
-      x.fillStyle = "rgba(12,18,28,.74)";
+      x.fillStyle = "rgba(14,20,34,.6)";
       x.fillRect(0, 0, c.width, c.height);
       const l = document.createElement("canvas");
       l.width = c.width;
@@ -185,7 +185,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       const y0 = ry + rh - 1.88 * k,
         hb = 0.26 * k,
         w = (f.largeur - 0.5) * k;
-      const fs = Math.min(hb * 0.72, w / (f.enseigne.length * 0.7));
+      const fs = Math.min(hb * 0.8, w / (f.enseigne.length * 0.68));
       x.font = `400 ${fs}px Bungee,Geologica,sans-serif`;
       x.fillStyle = soir ? "#f6c56a" : "#f4efe2";
       x.fillText(f.enseigne, rx + (f.largeur / 2) * k, y0 + hb / 2 + fs * 0.06);
@@ -322,7 +322,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       z0 = b.z0 - dist,
       z1 = b.z1 - dist;
     if (z0 > R.loin + 10 || z1 < PRES) return;
-    const mur = nuit ? rgb(mixe(hex(f.mur), [16, 21, 28], 0.74)) : f.mur;
+    const mur = nuit ? rgb(mixe(hex(f.mur), [14, 20, 34], 0.6)) : f.mur;
     // pignon côté caméra (visible quand l'immeuble d'avant est plus bas)
     if (z0 > 1) quad([P(x, 0, z0), P(x + b.cote * 3, 0, z0), P(x + b.cote * 3, f.corniche, z0), P(x, f.corniche, z0)], teinte(mur, z0, 0.14));
     // le mur commence au bord de l'écran : rien n'est dessiné hors de la vue
@@ -358,26 +358,10 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     }
     ctx.setTransform(base);
     ctx.globalAlpha = 1;
-    // store rayé au-dessus de la vitrine, qui avance sur le trottoir
-    if (f.store) {
-      const v0 = b.cote < 0 ? z0 + f.vitrine[0] + f.largeur / 2 : z1 - (f.vitrine[1] + f.largeur / 2),
-        v1 = b.cote < 0 ? z0 + f.vitrine[1] + f.largeur / 2 : z1 - (f.vitrine[0] + f.largeur / 2);
-      const m = Math.max(4, Math.round((v1 - v0) / 0.45)),
-        zm = (v0 + v1) / 2;
-      for (let i = 0; i < m; i++) {
-        const zc = v0 + ((v1 - v0) * i) / m,
-          zd = v0 + ((v1 - v0) * (i + 1)) / m;
-        // tout près, le store passerait sous la caméra : il s'arrête un peu avant
-        if (zd < PRES + 1.2) continue;
-        const z = Math.max(zc, PRES + 1.2);
-        const c = i % 2 ? (nuit ? "#3d4347" : "#f3f1ea") : nuit ? rgb(mixe(hex(f.store), [16, 21, 28], 0.6)) : f.store;
-        quad([P(x, 1.6, z), P(x, 1.6, zd), P(x - b.cote * 0.7, 1.22, zd), P(x - b.cote * 0.7, 1.22, z)], teinte(c, zm));
-      }
-    }
-    enseigneDrapeau(b, x, z0, f.bois);
+    // Le store et l'enseigne font partie de l'image : rien ne dépasse du mur, la vue reste dégagée.
   }
 
-  function enseigneDrapeau(b: Immeuble, x: number, z0: number, fondEnseigne?: string) {
+  function enseigneDrapeau(b: Immeuble, x: number, z0: number) {
     const ze = z0 + 0.35;
     if (ze > PRES && ze < 40) {
       const a = P(x, 2.65, ze),
@@ -387,7 +371,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         w = Math.abs(c.X - a.X),
         hh = c.Y - a.Y;
       ctx.globalAlpha = 1 - brume(ze);
-      ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : fondEnseigne ? (nuit ? rgb(mixe(hex(fondEnseigne), [16, 21, 28], 0.4)) : fondEnseigne) : nuit ? "#2c3437" : "#22292c";
+      ctx.fillStyle = b.nom === "IMPÔTS" ? "#1f3a5f" : nuit ? "#2c3437" : "#22292c";
       ctx.fillRect(x0, y0, w, hh);
       ctx.fillStyle = b.nom === "IMPÔTS" ? "#ffffff" : nuit ? "#f3d27f" : "#f6f8f8";
       const fs = Math.min(hh * 0.5, w / (b.nom.length * 0.62));
@@ -507,14 +491,18 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const l: Meuble[] = [];
     for (let i = 0; i < 12; i++) {
       const z = i * 9 - (dist % 9);
-      l.push({ z, d: "lampe", x: -2.05 }, { z: z + 4.5, d: "arbre", x: 2.4 }, { z, d: "lampe", x: 2.05 }, { z: z + 4.5, d: "arbre", x: -2.4 });
+      // un arbre sur deux de chaque côté, en quinconce : les façades restent visibles
+      const n = Math.floor((dist + z) / 9);
+      l.push({ z, d: "lampe", x: -2.05 }, { z, d: "lampe", x: 2.05 }, { z: z + 4.5, d: "arbre", x: n % 2 ? 2.4 : -2.4 });
     }
     return l.filter((m) => m.z > PRES + 0.3 && m.z < R.loin);
   }
+  // Tout près de la caméra, le mobilier s'efface au lieu de barrer le bord de l'écran.
+  const proche = (z: number) => Math.min(1, Math.max(0, (z - PRES - 1.2) / 2.5));
   function dLampadaire(m: Meuble) {
     const b = P(m.x, 0.12, m.z),
       t = P(m.x, 3.1, m.z);
-    ctx.globalAlpha = 1 - brume(m.z);
+    ctx.globalAlpha = (1 - brume(m.z)) * proche(m.z);
     ctx.strokeStyle = S.lampe;
     ctx.lineWidth = Math.max(1, b.s * 0.06);
     ctx.lineCap = "round";
@@ -551,7 +539,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const b = P(m.x, 0.12, m.z),
       t = P(m.x, 2.2, m.z),
       s = t.s;
-    ctx.globalAlpha = 1 - brume(m.z);
+    ctx.globalAlpha = (1 - brume(m.z)) * proche(m.z);
     ellipse(ctx, b.X, b.Y, 0.45 * b.s, 0.45 * b.s * b.k, nuit ? "#1e2427" : "#a7b1b5");
     ctx.strokeStyle = S.tronc;
     ctx.lineWidth = Math.max(1, b.s * 0.09);
@@ -569,7 +557,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       [0.25, -0.1, 0.5, 1],
       [0, 0.1, 0.45, 0],
     ])
-      ellipse(ctx, t.X + dx * s, t.Y - (0.55 + dy) * s, r * s, r * s * 0.92, A[c]);
+      ellipse(ctx, t.X + dx * s * 0.75, t.Y - (0.45 + dy * 0.75) * s, r * s * 0.75, r * s * 0.7, A[c]);
     ctx.globalAlpha = 1;
   }
 
