@@ -34,7 +34,7 @@ export type Scene = {
   taille: (l: number, h: number) => void;
   nouvelle: (p: Partie, amis?: Marque[]) => void;
   /** Dessiner la suite, dt secondes plus tard. `fixe` : la caméra est tout de suite à sa place, et tout est bâti d'avance. */
-  rendre: (dt: number, o?: { fixe?: boolean }) => void;
+  rendre: (dt: number, o?: { fixe?: boolean; econome?: boolean }) => void;
   evenement: (e: Evenement) => void;
   /** Un point de la scène en pixels de l'écran, pour les bulles et les repères des amis. */
   projeter: (x: number, y: number, z: number, l: number, h: number) => [number, number];
@@ -218,7 +218,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     a.regard += (regard - a.regard) * k(6);
   }
 
-  function rendre(dt: number, { fixe = false }: { fixe?: boolean } = {}) {
+  function rendre(dt: number, { fixe = false, econome = false }: { fixe?: boolean; econome?: boolean } = {}) {
     if (!partie || !chantier) return;
     temps += dt;
     const c = partie.c,
@@ -479,6 +479,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
       lampes,
       hBrume: partie.brume,
       t: temps,
+      econome: econome && !fixe,
       lune: [cam.demiL * (toile.width > toile.height ? 0.5 : 0.42) - cam.x * 0.6, cam.demiH * 0.6],
     });
   }

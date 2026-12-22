@@ -256,8 +256,8 @@ test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
   // Sans compte : pas de contrat ; tous les autres jeux, dans une seule grille, chacun avec à combien on joue.
-  await expect(grille).toHaveCount(8);
-  await expect(grille.locator(".cj-joueurs")).toHaveCount(8);
+  await expect(grille).toHaveCount(9);
+  await expect(grille.locator(".cj-joueurs")).toHaveCount(9);
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
   await expect(grille.filter({ hasText: "Dernier étage" }).locator(".cj-joueurs")).toHaveText("1 à 8");
   await sansDefilementHorizontal(page);
@@ -281,6 +281,7 @@ test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un"
     ["La course du rat", "/jeux/course-du-rat"],
     ["La lucarne", "/jeux/lucarne"],
     ["Plus ou moins", "/jeux/plus-ou-moins"],
+    ["Les neuf vies", "/jeux/neuf-vies"],
   ]) {
     const tableau = page.getByRole("region", { name: titre });
     await expect(tableau).toBeVisible();

@@ -231,6 +231,8 @@ export type Image3D = {
   hBrume: number;
   t: number;
   lune: [number, number];
+  /** Appareil lent : les ombres ne sont refaites qu'une image sur trois. */
+  econome?: boolean;
 };
 export type Moteur3D = {
   gl: WebGL2RenderingContext;
@@ -422,18 +424,17 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     gl.drawElements(gl.TRIANGLES, o.maille.nb, gl.UNSIGNED_INT, 0);
   };
 
-  function dessiner(s: Image3D) {
-    const { cam, amb } = s,
-      l = toile.width,
-      h = toile.height;
-    const tx = cam.demiL / cam.D,
-      ty = cam.demiH / cam.D;
-    const VP = mul(perspective(tx, ty, 2, 90), regarder([cam.x, cam.y, cam.D], [cam.x, cam.y, 0], [0, 1, 0]));
-    // 1. Les ombres de la lune
+  /** La vue de la lune à la dernière ombre faite, et combien d'images l'ont réutilisée. */
+  let LVP: Matrice | null = null;
+  let reprises = 0;
+  function ombrer(s: Image3D): Matrice {
+    const { cam } = s;
+    if (LVP && s.econome && ++reprises < 3) return LVP;
+    reprises = 0;
     const ry = cam.demiH + 4,
       rx = Math.min(cam.demiL + 4, 17),
       cible: P3 = [0, Math.round(cam.y * 4) / 4, -1];
-    const LVP = mul(ortho(rx, ry, 1, 80), regarder([cible[0] + LUNE[0] * 40, cible[1] + LUNE[1] * 40, cible[2] + LUNE[2] * 40], cible, [0, 1, 0]));
+    LVP = mul(ortho(rx, ry, 1, 80), regarder([cible[0] + LUNE[0] * 40, cible[1] + LUNE[1] * 40, cible[2] + LUNE[2] * 40], cible, [0, 1, 0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, cadreOmbre);
     gl.viewport(0, 0, TO, TO);
     gl.enable(gl.DEPTH_TEST);
@@ -451,13 +452,25 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     gl.useProgram(p.p);
     for (const f of s.figurines) poserFigurine(p, f, LVP);
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    return LVP;
+  }
+
+  function dessiner(s: Image3D) {
+    const { cam, amb } = s,
+      l = toile.width,
+      h = toile.height;
+    const tx = cam.demiL / cam.D,
+      ty = cam.demiH / cam.D;
+    const VP = mul(perspective(tx, ty, 2, 90), regarder([cam.x, cam.y, cam.D], [cam.x, cam.y, 0], [0, 1, 0]));
+    // 1. Les ombres de la lune
+    const LVP = ombrer(s);
     // 2. Le ciel
+    let p = P.ciel;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, l, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.depthMask(false);
     gl.disable(gl.DEPTH_TEST);
-    p = P.ciel;
     gl.useProgram(p.p);
     gl.bindVertexArray(vide);
     gl.uniform2f(p.u.demi, cam.demiL, cam.demiH);

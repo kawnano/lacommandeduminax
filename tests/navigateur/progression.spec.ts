@@ -21,6 +21,7 @@ async function jouerTout({ compte = null, appareil = null }: { compte?: string |
     ["lucarne", 4, {}],
     ["etage", 5, { etage: 6 }],
     ["plus", 240, { kilos: 240, bonnes: 9 }],
+    ["neuf", 70, { hauteur: 70 }],
   ] as const;
   for (const [jeu, score, resultat] of parties) {
     const [p] = await sql`insert into partie (jeu, debut_le, fin_le, duree, resultat) values (${jeu}, now() - interval '60 s', now(), 60, ${sql.json(resultat)}) returning id`;
