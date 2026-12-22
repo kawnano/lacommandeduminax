@@ -588,7 +588,7 @@ function dessinerServeur() {
         el("tbody", {}, (s.conteneurs || []).map((c) => el("tr", {},
           el("td", {}, SERVICES[c.service] || c.service || c.nom),
           el("td", {}, el("span", { class: "etat " + (c.etat === "running" && !/unhealthy/.test(c.statut || "") ? "ok" : "ko") }, etatConteneur(c))),
-          el("td", {}, c.processeur || "–"),
+          el("td", {}, c.processeur ? parseFloat(c.processeur).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " %" : "–"),
           el("td", {}, c.memoire ? c.memoire.split(" / ")[0].replace("MiB", " Mo").replace("GiB", " Go") : "–"))))),
       s.bases ? el("p", { class: "doux", style: "font-size:13px;margin-top:12px" },
         Object.entries(s.bases).map(([k, v]) => `${k === "minax_production" ? "Base en ligne" : k === "minax_preprod" ? "Base de préproduction" : k} : ${octets(v)}`).join(" · ")) : null),
