@@ -105,11 +105,43 @@ test("un match rapide va jusqu'au bout", async ({ page }) => {
   const tableau = page.locator(".lu-hud");
   let dernier = await tableau.innerText();
   let depuis = Date.now();
-  while (!(await fin.isVisible())) {
-    await page.waitForTimeout(2000);
-    const maintenant = await tableau.innerText().catch(() => dernier);
-    if (maintenant !== dernier) [dernier, depuis] = [maintenant, Date.now()];
-    expect(Date.now() - depuis, `le match n'avance plus : ${dernier.replace(/\s+/g, " ")}`).toBeLessThan(45_000);
+  // DIAGNOSTIC TEMPORAIRE
+  const releve: string[] = [];
+  page.on("pageerror", (e) => releve.push(`ERREUR ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && releve.push(`CONSOLE ${m.text().slice(0, 200)}`));
+  await page.evaluate(() => {
+    const w = window as unknown as { __img: number; __long: number };
+    w.__img = 0;
+    w.__long = 0;
+    const f = () => {
+      w.__img++;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.__long += e.duration))).observe({ type: "longtask" });
+  });
+  const t0 = Date.now();
+  test.info().setTimeout(test.info().timeout + 10_000);
+  try {
+    while (!(await fin.isVisible())) {
+      await page.waitForTimeout(2000);
+      const d = Date.now();
+      const m = await page
+        .evaluate(() => {
+          const w = window as unknown as { __img: number; __long: number };
+          const r = `${w.__img} img, ${Math.round(w.__long)} ms longs`;
+          w.__img = 0;
+          w.__long = 0;
+          return r;
+        })
+        .catch(() => "?");
+      const maintenant = await tableau.innerText({ timeout: 1000 }).catch(() => dernier);
+      releve.push(`${Math.round((d - t0) / 1000)} s : ${m} (réponse ${Date.now() - d} ms) ${maintenant.replace(/\s+/g, " ")}`);
+      if (maintenant !== dernier) [dernier, depuis] = [maintenant, Date.now()];
+      expect(Date.now() - depuis, `le match n'avance plus : ${dernier.replace(/\s+/g, " ")}`).toBeLessThan(45_000);
+    }
+  } finally {
+    console.log(`DIAGLU\n${releve.join("\n")}`);
   }
   await expect(fin.getByRole("heading")).toHaveText(/Gagné|Perdu/);
   await sansDefiler(page, "fin du match");
