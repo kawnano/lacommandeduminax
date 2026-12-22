@@ -47,7 +47,7 @@ vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86
  c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
  c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}`;
 // Même rendu que le site, avec une teinte de nuit (projecteurs chauds, ciel bleu) et un éclair blanc quand on frappe.
-const PIXEL = `#version 300 es
+export const PIXEL = `#version 300 es
 precision highp float;in vec3 N,D,W;in vec4 C;in float V;uniform float flash;uniform vec3 teinte;out vec4 s;${ENV}
 void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
  if(g>1.)c=C.rgb*env(reflect(v,n),2.-g)*mix(.3,1.,V);
