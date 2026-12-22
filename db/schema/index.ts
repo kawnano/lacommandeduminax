@@ -11,3 +11,4 @@ export * from "./activite";
 export * from "./figurine";
 export * from "./progression";
 export * from "./plus";
+export * from "./neuf-vies";
