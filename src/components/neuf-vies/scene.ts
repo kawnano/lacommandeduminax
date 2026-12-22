@@ -177,6 +177,8 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     }
     if (e.type === "perdue") {
       souffler(26, e.x, e.y, { v: 4, vy: 3, r: 0.5, c: [0.8, 0.83, 0.97], a: 0.6, d: 0.9 });
+      // Ses sardines lui échappent
+      if (e.sardines) souffler(e.sardines, e.x, e.y + 0.6, { v: 5, vy: 6, r: 0.13, c: [0.65, 0.88, 1], a: 0, d: 0.9 });
       secousse = 0.3;
     }
     if (e.type === "depose") souffler(12, e.x, e.y + 0.4, { v: 2.4, r: 0.2, c: [1, 0.95, 0.75], a: 0, d: 0.7 });

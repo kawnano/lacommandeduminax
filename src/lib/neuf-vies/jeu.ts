@@ -19,7 +19,7 @@ export type Evenement =
   | { type: "pose"; x: number; y: number; force: number; plat: Plat }
   | { type: "elan"; x: number; y: number; n: number }
   | { type: "sardine"; x: number; y: number; n: number }
-  | { type: "perdue"; x: number; y: number; vies: number }
+  | { type: "perdue"; x: number; y: number; vies: number; sardines: number }
   | { type: "allume"; s: Voisin }
   | { type: "quartier"; q: number }
   | { type: "fin" };
@@ -337,7 +337,7 @@ export class Partie {
         this.sardines++;
         this.totalSardines++;
         this.evts.push({ type: "sardine", x: s.x, y: s.y, n: this.sardines });
-        // Dix : une vie. Toutes ses vies ? La jauge attend, pleine.
+        // Le compte est bon : une vie. Toutes ses vies ? La jauge reste pleine, jusqu'à la prochaine chute.
         if (this.sardines >= R.sardines) {
           this.sardines = R.sardines;
           if (this.vies < R.vies) {
@@ -474,7 +474,9 @@ export class Partie {
     const c = this.c;
     this.vies--;
     this.perdues++;
-    this.evts.push({ type: "perdue", x: c.x, y: this.brume, vies: this.vies });
+    this.evts.push({ type: "perdue", x: c.x, y: this.brume, vies: this.vies, sardines: this.sardines });
+    // Tomber fait aussi perdre ses sardines : une vie se regagne en grimpant proprement
+    this.sardines = 0;
     if (this.vies <= 0) {
       this.fini = true;
       this.evts.push({ type: "fin" });

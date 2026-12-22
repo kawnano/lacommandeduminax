@@ -36,7 +36,8 @@ describe("Les neuf vies : la partie", () => {
     expect(p.haut).toBe(0);
   });
 
-  it("dix sardines rendent une vie", () => {
+  it("vingt sardines sans tomber rendent une vie ; tomber vide la jauge", () => {
+    expect(R.sardines).toBe(20);
     const p = new Partie(5);
     p.vies = 1;
     for (let i = 0; i < R.sardines; i++) {
@@ -44,6 +45,13 @@ describe("Les neuf vies : la partie", () => {
       avancer(p, 0.1);
     }
     expect([p.vies, p.sardines, p.totalSardines]).toEqual([2, 0, R.sardines]);
+    // Toutes ses vies et la jauge pleine : la chute coûte quand même une vie
+    p.vies = R.vies;
+    p.sardines = R.sardines;
+    p.brume = p.c.y + 5;
+    const evts = avancer(p, 0.1);
+    expect(evts.find((e) => e.type === "perdue")).toMatchObject({ vies: R.vies - 1, sardines: R.sardines });
+    expect([p.vies, p.sardines]).toEqual([R.vies - 1, 0]);
   });
 
   it("l'élan monte quand on resaute à peine posé, plafonne, et retombe dès qu'on s'arrête ; sauter sur place n'en donne pas", () => {

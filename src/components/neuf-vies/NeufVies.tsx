@@ -93,8 +93,8 @@ function conseil(c: Conseil, clavier: boolean, t: TableTouches): string {
       return "Ça craque\u00a0: ne reste pas là";
     case "savate":
       return "La lumière s'allume\u00a0: une savate arrive";
-    case "perdue":
-      return `Un chat t'a remonté. Il te reste ${R.vies - 1} vies`;
+    case "vies":
+      return `Il te reste ${R.vies - 1} vies. ${R.sardines} sardines sans tomber\u00a0: une vie`;
   }
 }
 const commandes = (t: TableTouches): Commande[] => [

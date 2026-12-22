@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front, dev-back)
-statut: en préproduction (PR 117) ; retours du PO attendus
+statut: en préproduction (PR 117, 134) ; vies plus dures à regagner, PR en cours
 dépend de: rien
 branche: claude/project-thread-b3rq79
 ---
