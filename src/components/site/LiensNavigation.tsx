@@ -10,10 +10,11 @@ import { Jouet, type NomJouet } from "./Jouet";
  * une barre au pouce sur téléphone et tablette (un seul des deux est affiché, même nom pour les lecteurs d’écran).
  * Un nouveau jeu ne change pas le menu : il a sa carte dans Jeux. L'administration est dans le profil.
  */
-const LIENS: { href: string; texte: string; icone: NomJouet; aussi?: string[] }[] = [
+const LIENS: { href: string; texte: string; icone: NomJouet; aussi?: string[]; /** Caché aux visiteurs (progression.css). */ compte?: boolean }[] = [
   { href: "/", texte: "Accueil", icone: "maison" },
   { href: "/jungles", texte: "The Jungles", icone: "trophee", aussi: ["/historique", "/recap/bande"] },
   { href: "/jeux", texte: "Jeux", icone: "manette", aussi: ["/tierlist", "/contrat", "/jouer"] },
+  { href: "/bazar", texte: "Bazar", icone: "bazar", compte: true },
 ];
 
 export function LiensNavigation() {
@@ -31,7 +32,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
     <>
       <nav aria-label="Navigation principale" className="menu">
         {LIENS.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
+          <Link key={l.href} href={l.href} data-compte={l.compte} aria-current={actif(l) ? "page" : undefined}>
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
             {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}
@@ -40,7 +41,7 @@ export function Liens({ chemin }: { chemin: string | null }) {
       </nav>
       <nav aria-label="Navigation principale" className="barre onglets fixe">
         {LIENS.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
+          <Link key={l.href} href={l.href} data-compte={l.compte} aria-current={actif(l) ? "page" : undefined}>
             <Jouet nom={l.icone} />
             <span>{l.texte}</span>
             {l.href === "/" && chemin !== null && chemin !== "/" && <Rappel />}

@@ -1,9 +1,11 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, like, or } from "drizzle-orm";
+import { objet, type Rayon } from "@/lib/bazar";
 import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, MINAX_BIENVENUE, niveauDe, progressionDe, type CommandeDTO, type GainDTO, type Journee } from "@/lib/progression";
 import type { Id } from "@/lib/types";
 import { classementTierlist, gain, partie, partieJoueur, progression } from "../../../db/schema";
 import { jourParis } from "@/lib/jour";
+import { ErreurAcces } from "../acces";
 import { db } from "../db";
 
 /**
@@ -12,7 +14,11 @@ import { db } from "../db";
  */
 
 type Transaction = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
-type Ligne = { cle: string; xp?: number; minax?: number };
+/** `vu` : rien à annoncer (la bienvenue, un achat). */
+type Ligne = { cle: string; xp?: number; minax?: number; vu?: boolean };
+
+/** La clé d'un achat : « achat:ours ». Un objet ne s'achète qu'une fois. */
+const ACHAT = "achat:";
 
 /** Ce qu'un compte a fait dans la journée (heure de Paris). */
 async function journee(compteId: Id, jour: string, maintenant: Date): Promise<Journee> {
@@ -41,7 +47,7 @@ async function crediter(tx: Transaction, compteId: Id, lignes: Ligne[]): Promise
     if (!l.length) return;
     const neuves = await tx
       .insert(gain)
-      .values(l.map((x) => ({ compteId, cle: x.cle, xp: x.xp ?? 0, minax: x.minax ?? 0 })))
+      .values(l.map((x) => ({ compteId, cle: x.cle, xp: x.xp ?? 0, minax: x.minax ?? 0, vuLe: x.vu ? new Date() : null })))
       .onConflictDoNothing()
       .returning({ xp: gain.xp, minax: gain.minax });
     for (const n of neuves) {
@@ -65,21 +71,22 @@ export async function avancer(compteId: Id, maintenant = new Date()): Promise<Co
   const defis = etatDesDefis(jour, await journee(compteId, jour, maintenant));
   const finie = defis.every((d) => d.fait);
   const dus: Ligne[] = [
-    { cle: "bienvenue", minax: MINAX_BIENVENUE },
+    { cle: "bienvenue", minax: MINAX_BIENVENUE, vu: true },
     ...defis.filter((d) => d.fait).map((d) => ({ cle: `defi:${jour}:${d.id}`, xp: d.xp })),
     ...(finie ? [{ cle: `commande:${jour}`, minax: BONUS_COMMANDE }] : []),
   ];
   const deja = await db().select({ cle: gain.cle }).from(gain).where(and(eq(gain.compteId, compteId), inArray(gain.cle, dus.map((d) => d.cle))));
   if (deja.length < dus.length) await db().transaction((tx) => crediter(tx, compteId, dus));
 
-  const [[total], aVoir] = await Promise.all([
+  const [[total], lignes] = await Promise.all([
     db().select().from(progression).where(eq(progression.compteId, compteId)),
-    db().select().from(gain).where(and(eq(gain.compteId, compteId), isNull(gain.vuLe))).orderBy(asc(gain.creeLe), asc(gain.cle)),
+    db().select().from(gain).where(and(eq(gain.compteId, compteId), or(isNull(gain.vuLe), like(gain.cle, `${ACHAT}%`)))).orderBy(asc(gain.creeLe), asc(gain.cle)),
   ]);
-  return { le: Date.now(), defis, faits: defis.filter((d) => d.fait).length, finie, progression: progressionDe(total?.xp ?? 0, total?.minax ?? 0), gains: aVoir.map(enGain).filter((g) => g !== null) };
+  const possedes = lignes.filter((l) => l.cle.startsWith(ACHAT)).map((l) => l.cle.slice(ACHAT.length));
+  return { le: Date.now(), defis, faits: defis.filter((d) => d.fait).length, finie, progression: progressionDe(total?.xp ?? 0, total?.minax ?? 0), possedes, tenue: { compagnon: total?.compagnon ?? null, aura: total?.aura ?? null }, gains: lignes.map(enGain).filter((g) => g !== null) };
 }
 
-/** Un gain à montrer. La bienvenue et les achats n'ont pas besoin d'être annoncés. */
+/** Un gain à montrer ; rien pour un achat. */
 function enGain(g: typeof gain.$inferSelect): GainDTO | null {
   const [genre, a, b] = g.cle.split(":");
   const base = { cle: g.cle, xp: g.xp, minax: g.minax, titre: null };
@@ -87,6 +94,35 @@ function enGain(g: typeof gain.$inferSelect): GainDTO | null {
   if (genre === "commande") return { ...base, nom: "Commande complète" };
   if (genre === "niveau") return { ...base, nom: `Niveau ${a}`, titre: cadeauDe(Number(a)).titre };
   return null;
+}
+
+/**
+ * Achète un objet du Bazar, et le porte tout de suite. Le prix vient du catalogue, jamais du navigateur. La ligne du compte est
+ * verrouillée : deux achats en même temps ne dépensent pas deux fois les mêmes Minax.
+ */
+export async function acheter(compteId: Id, objetId: string): Promise<void> {
+  const o = objet(objetId);
+  if (!o) throw new ErreurAcces("INTROUVABLE", "Cet objet n'existe pas.");
+  await avancer(compteId);
+  await db().transaction(async (tx) => {
+    const [p] = await tx.select().from(progression).where(eq(progression.compteId, compteId)).for("update");
+    const cle = ACHAT + o.id;
+    const [deja] = await tx.select({ cle: gain.cle }).from(gain).where(and(eq(gain.compteId, compteId), eq(gain.cle, cle)));
+    if (deja) return;
+    if (p.minax < o.prix) throw new ErreurAcces("INVALIDE", `Il te manque ${o.prix - p.minax} Minax.`);
+    await tx.insert(gain).values({ compteId, cle, minax: -o.prix, vuLe: new Date() });
+    await tx.update(progression).set({ minax: p.minax - o.prix, [o.rayon]: o.id, changeLe: new Date() }).where(eq(progression.compteId, compteId));
+  });
+}
+
+/** Porte un objet que l'on a, ou retire celui du rayon (`null`). */
+export async function porter(compteId: Id, rayon: Rayon, objetId: string | null): Promise<void> {
+  if (objetId !== null) {
+    if (objet(objetId)?.rayon !== rayon) throw new ErreurAcces("INTROUVABLE", "Cet objet n'existe pas.");
+    const [aMoi] = await db().select({ cle: gain.cle }).from(gain).where(and(eq(gain.compteId, compteId), eq(gain.cle, ACHAT + objetId)));
+    if (!aMoi) throw new ErreurAcces("INTERDIT", "Cet objet n'est pas à toi.");
+  }
+  await db().update(progression).set({ [rayon]: objetId, changeLe: new Date() }).where(eq(progression.compteId, compteId));
 }
 
 /** La personne a vu ces gains : on ne les montrera plus. */

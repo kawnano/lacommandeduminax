@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { aPortee } from "@/lib/bazar";
 import { BONUS_COMMANDE, prochain, type CommandeDTO, type DefiDTO } from "@/lib/progression";
 import { Icone } from "@/components/ui/Icone";
+import { Dessin } from "@/components/bazar/Dessin";
 import { Jouet } from "@/components/site/Jouet";
 import { useCommande } from "./magasin";
 import { Ballon, Fait, Minax, Vignette } from "./Vignette";
@@ -45,10 +47,30 @@ const Jouer = ({ defi }: { defi: DefiDTO }) => (
   </Link>
 );
 
+/** Une fois la commande finie, la même place montre ce que l'on peut déjà s'offrir au Bazar. */
+function trouverPortee(c: CommandeDTO) {
+  const o = aPortee(c.progression.minax, c.possedes);
+  if (!o) return null;
+  return {
+    vignette: (
+      <span className="vignette-defi vignette-objet" style={{ "--teinte": o.teinte } as React.CSSProperties} aria-hidden="true">
+        <Dessin objet={o} />
+      </span>
+    ),
+    o,
+    lien: (
+      <Link href={`/bazar?objet=${o.id}`} prefetch={false} className="bouton sombre petit">
+        Essayer
+      </Link>
+    ),
+  };
+}
+
 /** Sur ordinateur : le ticket entier, sous les jeux. Le prochain défi se lance d'ici ; les autres sont dessus. */
 export function TicketOrdinateur({ initiale }: { initiale: CommandeDTO }) {
   const c = useCommande(initiale);
   const suivant = prochain(c);
+  const portee = suivant ? null : trouverPortee(c);
   const titre = useId();
   return (
     <section className="ticket ticket-ordinateur" aria-labelledby={titre}>
@@ -84,6 +106,17 @@ export function TicketOrdinateur({ initiale }: { initiale: CommandeDTO }) {
           <Jouer defi={suivant} />
         </div>
       )}
+      {portee && (
+        <div className="ticket-suivant">
+          {portee.vignette}
+          <span>
+            <b>{portee.o.nom}</b>
+            <small>À ta portée</small>
+          </span>
+          <strong>{portee.o.prix} Minax</strong>
+          {portee.lien}
+        </div>
+      )}
       <Bonus finie={c.finie} />
     </section>
   );
@@ -95,20 +128,21 @@ export function TicketTelephone({ initiale }: { initiale: CommandeDTO }) {
   const [ouvert, setOuvert] = useState(false);
   const reste = useId();
   const suivant = prochain(c);
+  const portee = suivant ? null : trouverPortee(c);
   return (
     <section className="ticket ticket-telephone" aria-label={TITRE} data-ouvert={ouvert || undefined}>
       <div className="ticket-suivant">
         <button type="button" aria-expanded={ouvert} aria-controls={reste} onClick={() => setOuvert(!ouvert)}>
-          <Vignette defi={suivant ?? c.defis[c.defis.length - 1]} />
+          {portee?.vignette ?? <Vignette defi={suivant ?? c.defis[c.defis.length - 1]} />}
           <span>
             <small>
-              Commande du jour · {c.faits}/{c.defis.length}
+              {portee ? `${c.faits}/${c.defis.length} · À ta portée` : `Commande du jour · ${c.faits}/${c.defis.length}`}
             </small>
-            <b>{suivant?.nom ?? "Tout est fait"}</b>
+            <b>{suivant?.nom ?? portee?.o.nom ?? "Tout est fait"}</b>
           </span>
           <Icone nom="droite" />
         </button>
-        {suivant && <Jouer defi={suivant} />}
+        {suivant ? <Jouer defi={suivant} /> : portee?.lien}
       </div>
       <div className="ticket-reste" id={reste} inert={!ouvert}>
         <div>

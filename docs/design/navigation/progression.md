@@ -48,6 +48,11 @@ Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal 
 - Un défi fait s'annonce en un mot, en sortant du jeu ; la grande feuille est gardée pour la commande complète et les niveaux.
 - Réglages dans `src/lib/progression.ts` : les changer ne demande aucune migration.
 
+## Le Bazar, tel que construit (22/12)
+- Neuf objets qui vont avec toutes les figurines : cinq compagnons (75 à 200 Minax) et quatre auras (100 à 160). Aucun ne change quoi que ce soit dans un jeu.
+- Un objet acheté est porté tout de suite. Un par rayon. Trop cher : le bouton mène au prochain défi.
+- Les lunettes et les poses attendent : elles se calculent figurine par figurine, et la question des lunettes de l'atelier reste ouverte.
+
 ## Mode sombre
 Le jaune devient un projecteur sur une scène sombre, comme sur le site : la figurine et les illustrations gardent toutes leurs couleurs. Les fonds pastel baissent, le rouge reste l'action, le bouton noir devient clair. Les couleurs sont des réglages en tête de `maquette/app.css` (clair et sombre) ; textes à 4,5 de contraste au moins.
 

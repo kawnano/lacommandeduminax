@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { CommandeDTO, ProgressionDTO } from "@/lib/progression";
 import { useCommande } from "./magasin";
 
@@ -31,6 +32,20 @@ export function NiveauTexte({ initiale }: { initiale: CommandeDTO | null }) {
       </small>
       <Jauge part={avancement(c.progression)} />
     </>
+  );
+}
+
+/** Les Minax en poche, qui mènent au Bazar. */
+export function Solde({ initiale }: { initiale: CommandeDTO | null }) {
+  const c = useCommande(initiale);
+  if (!c) return null;
+  return (
+    <Link href="/bazar" className="solde solde-menu" aria-label={`${c.progression.minax} Minax, ouvrir le Bazar`}>
+      <span className="piece" aria-hidden="true">
+        M
+      </span>
+      {c.progression.minax}
+    </Link>
   );
 }
 

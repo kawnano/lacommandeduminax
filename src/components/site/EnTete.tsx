@@ -6,7 +6,7 @@ import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
 import { teteFigurine } from "@/lib/tierlist";
 import { Avatar } from "@/components/ui/Avatar";
-import { Niveau, NiveauTexte } from "@/components/progression/Niveau";
+import { Niveau, NiveauTexte, Solde } from "@/components/progression/Niveau";
 import { Recompenses } from "@/components/progression/Recompenses";
 import { commandeDuJour } from "@/server/progression/lecture";
 import { Liens, LiensNavigation } from "./LiensNavigation";
@@ -76,6 +76,7 @@ async function Compte() {
   }
   return (
     <>
+      <Solde initiale={commande} />
       <BoutonInviter />
       <BoutonReglages illustre />
       <Link href="/profil" className="rond lien-profil" aria-label={`Mon profil (${m.nomAffiche})${commande ? `, niveau ${commande.progression.niveau}` : ""}`}>
