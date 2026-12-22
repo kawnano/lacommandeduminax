@@ -1,6 +1,6 @@
 # Le bouton inutile
 
-Demande du PO (22/12) : « un bouton mystérieux qui déclenche une interaction aléatoire sur le site ». Proposition à valider, rien sur le site.
+Demande du PO (22/12) : « un bouton mystérieux qui déclenche une interaction aléatoire sur le site ». Validé tel quel par le PO le 22/12 (« tout est super j'adore ») : `docs/decisions/validees/2026-12-22-bouton-inutile.md`.
 
 Maquette : https://claude.ai/artifact/5G4ZDTYL8RAhZtk3upLwxn (privée). Pour la refaire : `python3 maquette/construire.py <dossier>`, puis servir ce dossier.
 
@@ -29,7 +29,12 @@ Un gros bouton violet en 3D, calculé avec le moteur des figurines (`maquette/mo
 - La page revient exactement comme avant, même si on coupe la surprise au milieu (nouvel appui ou Échap). Rien ne s'ouvre, rien n'est gagné ni perdu.
 - Jamais deux fois la même avant de les avoir toutes vues.
 - « Mouvements réduits » : une figurine et sa phrase, sans animation.
-- Dans la maquette seulement, la figurine d'or arrive à la fin du premier tour.
+- Au téléphone, il n'est qu'à l'accueil ; sur ordinateur, sur toutes les pages qui ont la colonne.
 
-## Pour la suite, si le PO valide
-Figurines : `src/components/jeux/figurines3d.ts`, sans nouveau modèle. Tout peut se charger au premier appui : aucun poids en plus à l'ouverture. La musique de la piste de danse est à faire écouter au PO avant le site (règle du son).
+## Sur le site
+- Code : `src/components/bouton-inutile/` (`BoutonInutile.tsx` le bouton, `tirage.ts` le sac, `scene.ts` le moteur, `surprises.ts` les douze, `sons.ts`), style `src/styles/bouton-inutile.css`, images `public/menu/bouton-haut.webp` et `bouton-bas.webp`. Une seule ligne dans `EnTete.tsx`.
+- Rien ne se charge avant qu'on s'approche du bouton : ni les surprises, ni les figurines.
+- Une nouvelle surprise : une fonction dans `surprises.ts`, son nom dans `tirage.ts`. Tout ce qu'elle touche sur la page passe par `Scene` (`style`, `absent`, `poser`, `ecouter`, `toujours`), qui remet tout en place.
+- Ailleurs qu'à l'accueil, `blocs()` découpe la page en morceaux tout seul.
+- Pour en voir une précise : `localStorage.setItem("minax:bouton", '{"sac":["danse"]}')`, puis un appui.
+- Tests : `tests/unitaires/bouton-inutile.test.ts`, `tests/navigateur/bouton-inutile.spec.ts`.

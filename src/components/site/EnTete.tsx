@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
+import { BoutonInutile } from "@/components/bouton-inutile/BoutonInutile";
 import { ReglagesCompte } from "@/components/comptes/ReglagesCompte";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonInviter } from "@/components/partage/BoutonInviter";
@@ -41,6 +42,9 @@ export function EnTete() {
       <BoutonMenu />
       <Suspense fallback={<Liens chemin={null} />}>
         <LiensNavigation />
+      </Suspense>
+      <Suspense fallback={null}>
+        <BoutonInutile />
       </Suspense>
       <div className="carte-compte">
         <Suspense fallback={<span className="tete grande" aria-hidden="true" />}>

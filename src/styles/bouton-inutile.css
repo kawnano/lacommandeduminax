@@ -1,0 +1,81 @@
+/* Le bouton inutile (docs/design/bouton-inutile/README.md) : le bouton, ses doublures, et ce que les surprises posent par-dessus la page. */
+.bi-place{display:grid;place-items:center}
+.bi,.bi-double{display:block;width:var(--bi,72px);padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.bi{position:relative}
+.bi-corps{position:relative;display:block;transition:transform .22s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 8px 7px rgb(35 22 55 / .28))}
+.bi-corps img{display:block;width:100%;height:auto;pointer-events:none}
+.bi-corps .bi-enfonce{position:absolute;inset:0;opacity:0}
+.presse .bi-leve:has(+.bi-enfonce){opacity:0}.presse .bi-enfonce{opacity:1}
+.bi:hover .bi-corps{transform:rotate(-5deg) scale(1.08)}.bi.presse .bi-corps{transform:translateY(2px) scale(.97)}
+.bi:focus-visible,.bi-double:focus-visible{outline:3px solid var(--contour,currentColor);outline-offset:5px;border-radius:24px}
+/* De temps en temps, il a envie qu'on le touche ; pendant qu'une surprise se prépare, il ne tient plus. */
+.bi .bi-corps{animation:bi-envie 9s ease-in-out 4s infinite}
+.bi:is([data-attend],[aria-busy]) .bi-corps{animation:bi-impatience .5s ease-in-out infinite}
+@keyframes bi-envie{0%,90%,100%{translate:0 0;rotate:0deg}92%{translate:0 -7px;rotate:-7deg}94%{translate:0 0;rotate:6deg}96%{translate:0 -4px;rotate:-4deg}98%{translate:0 0;rotate:2deg}}
+@keyframes bi-impatience{25%{rotate:-6deg}75%{rotate:6deg}}
+
+/* Téléphone et tablette : posé sur le bord du menu, à l'accueil seulement. */
+@media (max-width:68.74rem){
+  .bi-place{position:fixed;z-index:21;left:50%;bottom:calc(var(--e2) + env(safe-area-inset-bottom) + 4.9rem);translate:-50% 0;--bi:60px}
+  .bi-place:not([data-accueil]){display:none}
+  .bi::before{content:"";position:absolute;inset:-4px -8px 0}
+}
+/* Téléphone court : les affiches descendent jusqu'au menu, le bouton se met à côté de celle du milieu. */
+@media (max-width:68.74rem) and (max-height:47.5rem){
+  .bi-place{left:auto;right:14px;translate:none}
+  :root:has(.bi-place[data-accueil]) .scene-saison :is(.pere-noel,.bonhomme){visibility:hidden}
+}
+/* Ordinateur : entre le menu et la carte du compte. S'il n'y a pas la place, il s'en va. */
+@media (min-width:68.75rem){
+  .haut .menu{margin-bottom:0}
+  .haut .bi-place{flex:1 0 auto;padding-block:var(--e2);--bi:clamp(84px,15dvh,132px)}
+  :root[data-menu=replie] .haut .bi-place{--bi:62px}
+  @media (max-height:40rem){.haut .bi-place{padding-block:0;--bi:62px}}
+}
+
+/* ----- Les couches ----- */
+.bi-voile,.bi-fond,.bi-toile,.bi-dessus{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.bi-voile{z-index:55;opacity:0}.bi-fond{z-index:58;overflow:hidden}.bi-toile{z-index:60}.bi-poudre{z-index:61}.bi-dessus{z-index:70;overflow:hidden}
+
+.bi-bulle{position:absolute;left:0;top:0;width:max-content;max-width:min(17rem,74vw);padding:9px 15px 10px;border-radius:18px;background:#fff;color:#16191b;box-shadow:0 10px 24px -8px rgb(20 16 34 / .45);font-weight:600;font-size:1.0625rem;line-height:1.2;text-align:center;text-wrap:balance;animation:bi-nait .32s cubic-bezier(.3,1.7,.5,1)}
+.bi-bulle>i{position:absolute;left:var(--pointe,50%);bottom:-9px;margin-left:-9px;width:18px;height:11px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+@keyframes bi-nait{from{opacity:0;scale:.5}}
+.bi-bulle.grosse{max-width:none;padding:.35em .6em .4em;border-radius:.6em;font-family:Bungee,var(--police);font-weight:400;font-size:clamp(1.9rem,8vw,4rem)}
+
+.bi-choix{position:absolute;left:50%;translate:-50% 0;display:flex;gap:12px;pointer-events:auto}
+.bi-tampon{position:absolute;padding:.12em .4em .16em;border:.1em solid #b3221a;border-radius:.24em;color:#b3221a;background:rgb(255 251 240 / .92);font-family:Bungee,var(--police);font-size:clamp(2.6rem,13vw,6rem);line-height:1;text-transform:uppercase;rotate:-11deg;animation:bi-tampon .26s cubic-bezier(.4,0,.9,.6) both}
+@keyframes bi-tampon{from{opacity:0;scale:2.6}}
+.bi-etage{position:absolute;left:0;top:0;object-fit:contain;filter:drop-shadow(0 6px 5px rgb(30 24 12 / .3))}
+.bi-tete{position:absolute;filter:drop-shadow(0 10px 14px rgb(30 24 12 / .3))}
+
+/* La panne */
+.bi-noir{position:absolute;inset:0;background:radial-gradient(circle var(--r,120px) at var(--x,50%) var(--y,40%),transparent 0 52%,rgb(6 6 14 / .72) 82%,rgb(6 6 14 / .985) 100%);pointer-events:auto;cursor:none;touch-action:none}
+.bi-yeux{position:absolute;width:44px;height:20px;margin:-10px 0 0 -22px;pointer-events:none;transition:opacity .15s}
+.bi-yeux::before,.bi-yeux::after{content:"";position:absolute;top:0;width:15px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#0a0a12 0 28%,#fff5c9 32%);animation:bi-cligne 3.4s var(--d,0s) infinite}
+.bi-yeux::before{left:3px}.bi-yeux::after{right:3px}
+@keyframes bi-cligne{0%,92%,100%{scale:1 1}95%{scale:1 .06}}
+
+/* Le bouton qui prend vie */
+.bi-double{position:absolute;left:0;top:0;pointer-events:auto}
+.bi-double.vivant .bi-corps::before,.bi-double.vivant .bi-corps::after{content:"";position:absolute;z-index:1;top:19%;width:15%;aspect-ratio:.8;border-radius:50%;background:radial-gradient(circle at calc(50% + var(--ox,0)*24%) calc(50% + var(--oy,0)*24%),#14101f 0 36%,#fff 41%);animation:bi-cligne 2.8s infinite}
+.bi-double.vivant .bi-corps::before{left:31%}.bi-double.vivant .bi-corps::after{right:31%}
+.bi-pattes{position:absolute;z-index:-1;left:22%;right:22%;top:88%;height:26%}
+.bi-pattes::before,.bi-pattes::after{content:"";position:absolute;top:0;width:15%;height:100%;border-radius:0 0 9px 9px;background:#2c2738;transform-origin:50% 0}
+.bi-pattes::before{left:6%}.bi-pattes::after{right:6%}
+.court .bi-pattes::before{animation:bi-patte .16s infinite alternate ease-in-out}.court .bi-pattes::after{animation:bi-patte .16s -.16s infinite alternate-reverse ease-in-out}
+@keyframes bi-patte{from{rotate:-38deg}to{rotate:38deg}}
+.bi[data-or] .bi-corps{filter:hue-rotate(130deg) saturate(1.5) brightness(1.5)}
+
+/* La piste de danse */
+.bi-boule{position:absolute;left:50%;top:0;z-index:-1;width:clamp(74px,11vw,128px);translate:-50% -110%}
+.bi-boule b{position:absolute;left:50%;bottom:98%;width:3px;height:60vh;margin-left:-1.5px;background:#0c0e18}
+.bi-boule i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgb(255 255 255 / .95),transparent 26%),radial-gradient(circle at 60% 70%,rgb(20 14 50 / .65),transparent 62%),repeating-linear-gradient(0deg,rgb(20 20 44 / .5) 0 1.5px,transparent 1.5px 11px),repeating-linear-gradient(90deg,#d8e3ff 0 9px,#8e9ed2 9px 11px,#fff 11px 20px,#a8b3e6 20px 22px);box-shadow:0 0 60px 10px rgb(190 200 255 / .4);animation:bi-boule .8s linear infinite}
+@keyframes bi-boule{to{background-position:0 0,0 0,0 0,44px 0}}
+.bi-faisceau{position:fixed;left:50%;top:9%;width:44vmax;height:130vmax;margin-left:-22vmax;transform-origin:50% 0;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(var(--c),transparent 82%);opacity:.5;mix-blend-mode:screen}
+
+/* La figurine d'or */
+.bi-rayons{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;margin:-95vmax;opacity:0;background:repeating-conic-gradient(rgb(255 226 128 / .62) 0 7deg,transparent 7deg 20deg) rgb(66 36 0 / .5);animation:bi-rayons 26s linear infinite}
+@keyframes bi-rayons{to{rotate:360deg}}
+.bi-titre-or{position:absolute;left:0;right:0;padding:.5em 12px .7em;background:radial-gradient(closest-side,rgb(48 25 0 / .82) 40%,transparent);text-align:center;font-family:Bungee,var(--police);font-size:clamp(1.7rem,7.4vw,4.2rem);line-height:1;color:#ffe08a;text-shadow:0 3px 0 #6b3f04,0 0 26px rgb(40 20 0 / .8);animation:bi-nait .3s cubic-bezier(.3,1.6,.5,1)}
+.bi-titre-or small{display:block;margin-top:.5em;font:600 1.125rem/1.2 var(--police);color:#fff;text-shadow:0 1px 10px rgb(40 20 0 / .9)}
+@media (prefers-reduced-motion:reduce){.bi-corps,.bi .bi-corps,.bi-bulle{animation:none!important;transition:none!important}}
