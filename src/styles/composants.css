@@ -72,7 +72,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 @media (hover:hover){.cartouche>:not([aria-checked=true],[aria-pressed=true],[aria-current],:disabled):hover{background:var(--carte-survol)}}
 .bascule{display:flex;align-items:center;justify-content:space-between;gap:var(--e4);min-height:var(--cible);width:100%;text-align:left}
 .bascule i{width:52px;height:32px;border-radius:16px;background:var(--trait);position:relative;flex:none;transition:background var(--pose)}.bascule i::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:var(--surface);transition:transform var(--pose) var(--courbe)}
-.bascule[aria-checked=true] i{background:var(--texte)}.bascule[aria-checked=true] i::after{transform:translateX(20px)}
+.bascule[aria-checked=true] i{background:var(--or-trait)}.bascule[aria-checked=true] i::after{transform:translateX(20px)}
 
 /* Une personne */
 .qui{display:inline-flex;align-items:center;gap:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
@@ -83,7 +83,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .pochette{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-image);margin-bottom:var(--e3);transition:transform var(--pose) var(--courbe)}
 .oeuvre b{display:block;font-size:var(--t-sous-titre);font-weight:var(--fort);line-height:1.2;letter-spacing:var(--ajuste)}.oeuvre .auteur{display:block;color:var(--texte-doux)}.oeuvre .qui{margin-top:var(--e2)}
 .oeuvre .coche{position:absolute;top:var(--e2);right:var(--e2);width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
-.oeuvre[aria-pressed=true] .pochette{outline:4px solid var(--texte);outline-offset:3px}.oeuvre[aria-pressed=true] .coche{background:var(--texte);color:var(--fond)}
+.oeuvre[aria-pressed=true] .pochette{outline:4px solid var(--or-trait);outline-offset:3px}.oeuvre[aria-pressed=true] .coche{background:var(--or-ici);color:var(--or-texte);box-shadow:0 0 0 2px var(--or-trait)}
 @media (hover:hover){a.oeuvre:hover .pochette,button.oeuvre:not([aria-disabled=true]):hover .pochette{transform:translateY(-4px)}}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:var(--e5) var(--e4)}
 @media (min-width:48rem){.grille{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:var(--e6) var(--e5)}}

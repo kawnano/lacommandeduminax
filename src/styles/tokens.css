@@ -53,6 +53,7 @@
   --bord-action:#8f1d10;
   --bord-carte:#c9d1d5;
   --or-bord:rgb(199 152 56 / .35);
+  --or-trait:#ad8128;  /* l'anneau d'or autour de ce qui est choisi (tête, vignette) */
   --ombre-action:0 12px 24px -12px rgb(198 42 27 / .75);
   /* Lettres */
   --police:Geologica,ui-sans-serif,system-ui,sans-serif;
@@ -133,6 +134,7 @@
   --bord-action:#86200f;
   --bord-carte:#0c0f10;
   --or-bord:rgb(0 0 0 / .35);
+  --or-trait:#e0b95c;
   --ombre-action:0 12px 24px -12px rgb(0 0 0 / .7);
   --ombre-objet:26px 26px 44px -18px rgb(0 0 0 / .6),0 2px 3px rgb(0 0 0 / .4);
   --ombre-feuille:0 24px 60px -12px rgb(0 0 0 / .7);

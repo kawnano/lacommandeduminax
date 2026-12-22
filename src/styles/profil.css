@@ -76,13 +76,13 @@
 /* Le Nain est dessiné plus petit que les autres dans son image. */
 :is(.loge-places,.loge-case)>img[src*="/nain."],.loge-places img[src*="/nain."]{scale:1.45;transform-origin:50% 100%;translate:4% 0}
 .loge-places small{font-size:.75rem;font-weight:var(--fort);color:var(--texte-doux);white-space:nowrap}
-.loge-places [aria-pressed=true]>span{box-shadow:0 0 0 3px var(--carte),0 0 0 6px var(--texte)}.loge-places [aria-pressed=true] small{color:var(--texte)}
+.loge-places [aria-pressed=true]>span{box-shadow:0 0 0 3px var(--carte),0 0 0 6px var(--or-trait)}.loge-places [aria-pressed=true] small{color:var(--texte)}
 .loge-places .aura,.loge-case .aura{bottom:14%;height:72%;aspect-ratio:1;border-width:3px;box-shadow:0 0 8px 1px var(--b),inset 0 0 8px 1px color-mix(in srgb,var(--b) 60%,transparent)}
 .loge-casier{display:grid}
 .loge-case{position:relative;isolation:isolate;container-type:size;--h:100cqh;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:18px;background:color-mix(in srgb,var(--teinte,var(--carte-survol)) var(--force-teinte),#101416);overflow:hidden;transition:transform .18s}
 .loge-case>img:not(.jouet){position:absolute;inset:4% 0 0;width:100%;height:96%;object-fit:contain;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .loge-case:active{transform:scale(.96)}
-.loge-case[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px var(--texte)}
+.loge-case[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px var(--or-trait)}
 .loge-case>.ic{position:absolute;z-index:1;right:7px;bottom:7px;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--texte);color:var(--fond);stroke-width:3.5}
 .loge-case>em{position:absolute;z-index:1;bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:20px;background:var(--papier);color:var(--texte);font-size:.8125rem;font-style:normal;font-weight:var(--fort);box-shadow:0 2px 5px rgb(52 56 59 / .2)}.loge-case>em .piece{font-size:.625rem}
 .loge-case:has(>em) .aura{bottom:26%;height:62%}

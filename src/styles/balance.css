@@ -101,7 +101,7 @@
 .bl-membres{display:flex;justify-content:space-between;gap:2px}
 .bl-membres button{flex:1;max-width:3rem;aspect-ratio:1;border-radius:50%;padding:0}
 .bl-membres img{width:100%;height:100%;border-radius:50%;background:var(--surface)}
-.bl-membres button[aria-checked=true] img{box-shadow:0 0 0 3px var(--texte)}
+.bl-membres button[aria-checked=true] img{box-shadow:0 0 0 3px var(--or-trait)}
 .bl-oeuvre{display:grid;gap:var(--e2)}
 .bl-recherche{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--e2)}
 .bl-recherche select{min-height:var(--cible);padding:0 var(--e3);border-radius:var(--r-champ);background:var(--surface);color:var(--texte);font-weight:var(--fort);box-shadow:inset 0 0 0 var(--filet) var(--trait)}
@@ -110,14 +110,14 @@
 .bl-resultats button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1);min-height:var(--cible);padding:2px;border-radius:6px;text-align:left}
 .bl-resultats img{width:1.75rem;height:2.5rem;object-fit:cover;border-radius:3px}
 .bl-resultats small{font-size:.6875rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-.bl-resultats button[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--texte)}
+.bl-resultats button[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--or-trait)}
 
 /* Segments (réglages, sorte d'indice) */
-.bl-segments{display:flex;gap:2px;padding:3px;border-radius:var(--r-bouton);background:var(--creux)}
-.bl-segments button{flex:1;min-height:38px;padding:0 var(--e2);border-radius:var(--r-bouton);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;color:var(--texte)}
-.bl-segments button[aria-checked=true]{background:var(--texte);color:var(--fond)}
+.bl-segments{display:flex;gap:3px;padding:3px;border-radius:calc(var(--r-relief) + 3px);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),var(--ombre-carte)}
+.bl-segments button{flex:1;min-height:38px;padding:0 var(--e2) 2px;border-radius:var(--r-relief);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;color:var(--texte)}
+.bl-segments button[aria-checked=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .bl-segments button:disabled{color:var(--texte-doux);cursor:default}
-.bl-segments button{transition:background var(--vite)}@media (hover:hover){.bl-segments button:not([aria-checked=true],:disabled):hover{background:color-mix(in srgb,var(--texte) 10%,transparent)}}
+.bl-segments button{transition:background var(--vite)}@media (hover:hover){.bl-segments button:not([aria-checked=true],:disabled):hover{background:var(--carte-survol)}}
 .bl-genres button{min-height:var(--cible)}
 
 .bl-code{grid-area:code;display:grid;justify-items:center;gap:var(--e2)}
@@ -128,8 +128,8 @@
 .bl-reglage{display:grid;grid-template-columns:4.25rem minmax(0,1fr);align-items:center;gap:var(--e2)}
 .bl-reglage>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .bl-paquets{display:flex;gap:var(--e2)}
-.bl-paquets button{display:inline-flex;align-items:center;justify-content:center;gap:var(--e1);flex:1;min-height:var(--cible);padding:0 var(--e2);border-radius:var(--r-champ);font-size:var(--t-petit);font-weight:var(--fort);box-shadow:inset 0 0 0 var(--filet) var(--trait);color:var(--texte);white-space:nowrap}
-.bl-paquets button[aria-pressed=true]{background:var(--texte);color:var(--fond);box-shadow:none}
+.bl-paquets button{display:inline-flex;align-items:center;justify-content:center;gap:var(--e1);flex:1;min-height:var(--cible);padding:0 var(--e2);border-radius:var(--r-relief);font-size:var(--t-petit);font-weight:var(--fort);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);color:var(--texte);white-space:nowrap}
+.bl-paquets button[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .bl-paquets button:disabled{cursor:default}
 .bl-paquets small{font-weight:var(--normal);opacity:.75}
 .bl-paquets .bl-ajouter{flex:none;width:var(--cible);padding:0;background:var(--creux);box-shadow:none}
@@ -151,7 +151,7 @@
 .bl-figurines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;gap:var(--e3)}
 .bl-figurines button{aspect-ratio:1;border-radius:50%;padding:0}
 .bl-figurines img{width:100%;height:100%;border-radius:50%;background:var(--surface);transition:transform var(--vite)}
-.bl-figurines button[aria-checked=true] img{box-shadow:0 0 0 4px var(--texte);transform:scale(1.06)}
+.bl-figurines button[aria-checked=true] img{box-shadow:0 0 0 4px var(--or-trait);transform:scale(1.06)}
 
 /* Fin : le podium */
 .bl-fin-salon .j-tampon{font-size:1.5rem}

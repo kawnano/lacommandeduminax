@@ -14,7 +14,7 @@
 
 /* Œuvre sans image : la place de la pochette, avec l'initiale */
 .pochette-vide{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:var(--r-image);margin-bottom:var(--e3);background:var(--creux);font-size:var(--t-section);font-weight:var(--fort);color:var(--texte-doux)}
-.oeuvre[aria-pressed=true] .pochette-vide{outline:4px solid var(--texte);outline-offset:3px}
+.oeuvre[aria-pressed=true] .pochette-vide{outline:4px solid var(--or-trait);outline-offset:3px}
 .oeuvre .coche b{font-size:var(--t-petit);line-height:1}
 .oeuvre[aria-disabled=true]{opacity:.45;cursor:default}
 .oeuvre[aria-pressed=true] .coche{box-shadow:0 0 0 2px var(--surface)}
@@ -144,12 +144,12 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .figurine{display:grid;justify-items:center;width:100%;gap:var(--e1);font-size:var(--t-petit);transition:transform var(--pose) var(--courbe)}
 .figurine .tete.avatar{width:min(72%,6rem);height:auto;aspect-ratio:1;transition:box-shadow var(--vite)}
 .figurine:active{transform:scale(.94)}
-.figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--texte)}
+.figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
 .figurine:disabled{opacity:.6}
 @media (prefers-reduced-motion:reduce){.figurine{transition:none}}
 .figurines.serrees{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--e3) var(--e2)}
 .figurines.serrees .figurine .tete.avatar{width:min(82%,4rem)}
-.figurines.serrees .figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--texte)}
+.figurines.serrees .figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--or-trait)}
 
 /* Admin, participation : une tête par personne dans un anneau qui se remplit avec ses réponses. */
 .participation{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--e4) var(--e3)}

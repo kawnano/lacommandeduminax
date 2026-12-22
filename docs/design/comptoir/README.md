@@ -30,6 +30,8 @@ La matière du menu, partout (PO, 22/12/2026, maquette validée : « quand je pa
 | `.petit` (avec `.bouton`) | 44 px de haut au lieu de 52, lettres de 14 | |
 | `.lien` | un lien au milieu d'une phrase : petite pilule teintée | la teinte fonce |
 
+Choisi, partout pareil : une case, un rayon, une tuile ou un segment passe en or (`--or-ici`) ; une tête, une œuvre ou une vignette choisie est cerclée d'un anneau d'or (`--or-trait`) ; un interrupteur allumé est d'or. Les touches à changer sont de petites cartes posées.
+
 Un `.jouet` dans un bouton déborde un peu (comme dans le menu). Dans un champ (`.saisie`) ou une infobulle, le `.rond` reste à plat. Désactivé : `--creux`, texte doux, plus de relief.
 
 Une section aux couleurs à elle (le bureau du contrat, la cabine de Dernier étage, le papier) redéfinit `--carte`, `--carte-survol`, `--carte-filet`, `--bord-carte` et `--ombre-carte` sur son conteneur : les boutons suivent.
