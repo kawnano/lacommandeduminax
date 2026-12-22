@@ -257,6 +257,11 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
 .cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -14%}}
+/* Plus ou moins : la salle de sport, le Gorille et sa barre chargée. */
+.carte-jeu[data-jeu=plus]{--fond-affiche:#1b2c2e;--encre:#eef6f4;--titre:#ffd23f;--voile:rgb(20 34 36 / .95);--taille-nom:12cqi;background-image:linear-gradient(#7fd0c4 0 66%,#5fb8ab 66% 67.5%,transparent 67.5%)}
+.cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
+.cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
+@keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
 /* Inviter, en dernier dans le carrousel : sur le comptoir. */
 .carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 
@@ -423,6 +428,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-jeux>li{transition:none}
 }

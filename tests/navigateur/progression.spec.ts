@@ -20,6 +20,7 @@ async function jouerTout({ compte = null, appareil = null }: { compte?: string |
     ["course", 900, { billets: 150 }],
     ["lucarne", 4, {}],
     ["etage", 5, { etage: 6 }],
+    ["plus", 240, { kilos: 240, bonnes: 9 }],
   ] as const;
   for (const [jeu, score, resultat] of parties) {
     const [p] = await sql`insert into partie (jeu, debut_le, fin_le, duree, resultat) values (${jeu}, now() - interval '60 s', now(), 60, ${sql.json(resultat)}) returning id`;
@@ -141,5 +142,5 @@ test("sans compte : un défi à faire, l'XP de côté, puis reprise en créant s
   const pseudo = await creerCompte(page, "garde");
   const [{ xp: recu }] = await sql`select p.xp from progression p join compte c on c.id = p.compte_id where c.identifiant = ${pseudo}`;
   expect(recu).toBe(xp);
-  expect(await sql`select 1 from partie_joueur j join compte c on c.id = j.compte_id where c.identifiant = ${pseudo}`).toHaveLength(3);
+  expect(await sql`select 1 from partie_joueur j join compte c on c.id = j.compte_id where c.identifiant = ${pseudo}`).toHaveLength(4);
 });

@@ -38,7 +38,7 @@ describe("progression : règles", () => {
       expect(new Set(jeux).size, jour).toBe(jeux.length);
       d.forEach((x) => vus.add(x.id));
     }
-    expect(vus.size).toBe(9);
+    expect(vus.size).toBe(11);
     expect(jours.slice(1).every((j, i) => defisDuJour(j).map((d) => d.id).join() !== defisDuJour(jours[i]).map((d) => d.id).join())).toBe(true);
   });
 
@@ -71,6 +71,7 @@ describe("progression : sans compte", () => {
     { jour, jeu: "lucarne", duree: 60, score: 5, gagnant: true, resultat: null },
     { jour, jeu: "course", duree: 60, score: 900, gagnant: null, resultat: { billets: 150 } },
     { jour, jeu: "etage", duree: 60, score: 4, gagnant: true, resultat: { etage: 6 } },
+    { jour, jeu: "plus", duree: 60, score: 240, gagnant: null, resultat: { kilos: 240 } },
   ];
 
   it("met de côté les défis faits, les plus récents d'abord, sans dépasser le plafond", () => {

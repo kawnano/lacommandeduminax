@@ -1,0 +1,10 @@
+geologica-400.woff2, geologica-600.woff2
+Copyright 2020 The Geologica Project Authors (https://github.com/googlefonts/geologica)
+
+bungee.woff2 (titre de l'affiche des awards)
+Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+
+Ces polices sont sous licence SIL Open Font License, Version 1.1.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+Fichiers réduits au jeu de caractères latin pour La Commande du Minax.
