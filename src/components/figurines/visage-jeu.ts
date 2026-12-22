@@ -88,8 +88,9 @@ export const preparerVisage =
  * alors la même figurine avec son visage au repos (`?visages` dans l'adresse de la page garde les visages, pour les captures).
  */
 export async function ouvrirModele(gl: WebGL2RenderingContext, adresse: string, preparer?: Preparateur, signal?: AbortSignal): Promise<{ m: Maillage; visage?: VisageJeu }> {
-  if (preparer && logiciel(gl) && !new URLSearchParams(location.search).has("visages")) {
-    adresse = adresse.replace("/bande/visages/", "/bande/corps/");
+  const entiere = /^\/bande\/visages\/(?=[^/]+$)/; // les têtes seules n'ont pas de version au visage fixe
+  if (preparer && entiere.test(adresse) && logiciel(gl) && !new URLSearchParams(location.search).has("visages")) {
+    adresse = adresse.replace(entiere, "/bande/corps/");
     preparer = undefined;
   }
   const r = await fetch(adresse, { signal });
