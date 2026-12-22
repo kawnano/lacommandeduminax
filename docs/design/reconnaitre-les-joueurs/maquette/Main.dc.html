@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Reconnaître chaque joueur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#eef0f2}
+a{color:#16191b}a:hover{color:#000}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #1c6dd0;outline-offset:3px}
+.jeux{display:flex;flex-wrap:wrap;gap:8px}
+.puce{min-height:44px;padding:0 16px;border-radius:14px;background:#fff;font-weight:600;font-size:15px}
+.puce[aria-pressed=true]{background:#16191b;color:#fff}
+.seg{display:inline-flex;background:#dde1e5;border-radius:16px;padding:4px}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgb(22 25 27/.18)}
+.moment{min-height:44px;padding:0 4px;font-weight:600;font-size:15px;color:#555d64;border-bottom:3px solid transparent}
+.moment[aria-pressed=true]{color:#16191b;border-color:#16191b}
+.un{display:none;margin:0}.un[data-ici=oui]{display:block}.un figcaption{display:none}
+.cadre{display:block;overflow:hidden;width:100%;background:#16191b}
+.cadre img{display:block;width:400%;max-width:none;height:auto}
+.tel .cadre{width:min(320px,86vw);border:6px solid #16191b;border-radius:36px;aspect-ratio:780/1688}
+.pc .cadre{border:4px solid #16191b;border-radius:16px;aspect-ratio:1600/1000}.pc .un{width:100%;max-width:1040px}
+@media(min-width:980px){.jeux{flex-direction:column;align-items:stretch}.puce{text-align:left}.tel .un{display:block}.tel .un figcaption{display:block}.tel .bascule{display:none}}
+</style>
+</helmet>
+<div style="font-family: Geologica, system-ui, sans-serif; color: #16191b; background: #eef0f2; min-height: 100vh; box-sizing: border-box; padding: 28px clamp(16px, 4vw, 48px) 64px">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: flex-start">
+<header style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: clamp(30px, 4vw, 40px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance">Reconnaître chaque joueur</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #454d53; text-wrap: pretty">Une couleur et une étiquette par joueur, les mêmes dans tous les jeux.</p>
+</div>
+<div style="display: flex; gap: 14px">
+<sc-for list="{{trois}}" as="t" hint-placeholder-count="3">
+<div style="display: grid; justify-items: center">
+<img src="{{t.src}}" alt="" style="width: 76px; height: 76px; border-radius: 50%; background: {{t.c}}">
+<b style="margin-top: -11px; position: relative; padding: 4px 9px 3px; border-radius: 8px; background: {{t.c}}; box-shadow: 0 0 0 2px #eef0f2; font-size: 14px; line-height: 1.15; font-weight: 700">{{t.nom}}</b>
+</div>
+</sc-for>
+</div>
+<nav class="jeux" aria-label="Choisir un jeu">
+<sc-for list="{{jeux}}" as="j" hint-placeholder-count="8">
+<button type="button" class="puce" aria-pressed="{{j.ici}}" onClick="{{j.voir}}">{{j.nom}}</button>
+</sc-for>
+</nav>
+</header>
+
+<section class="{{mode}}" aria-label="{{jeu}}" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; align-items: center">
+<div style="display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center">
+<div class="seg bascule" role="group" aria-label="Comparer">
+<button type="button" aria-pressed="{{avantIci}}" onClick="{{voirAvant}}">Aujourd'hui</button>
+<button type="button" aria-pressed="{{apresIci}}" onClick="{{voirApres}}">Proposé</button>
+</div>
+<div class="seg" role="group" aria-label="Appareil">
+<button type="button" aria-pressed="{{telIci}}" onClick="{{voirTel}}">Téléphone</button>
+<button type="button" aria-pressed="{{pcIci}}" onClick="{{voirPc}}">Ordinateur</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px">
+<sc-for list="{{moments}}" as="m" hint-placeholder-count="4">
+<button type="button" class="moment" aria-pressed="{{m.ici}}" onClick="{{m.voir}}">{{m.nom}}</button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: center; gap: 40px; width: 100%">
+<sc-for list="{{ecrans}}" as="e" hint-placeholder-count="2">
+<figure class="un" data-ici="{{e.ici}}">
+<figcaption style="text-align: center; font-weight: 700; font-size: 16px; padding-bottom: 12px">{{e.nom}}</figcaption>
+<div class="cadre"><img src="{{src}}" alt="{{e.alt}}" style="transform: {{e.place}}"></div>
+</figure>
+</sc-for>
+</div>
+<p style="margin: 0; max-width: 46ch; text-align: center; font-size: 16px; line-height: 1.45; color: #454d53; text-wrap: balance">{{note}}</p>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 22px">
+<h2 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.01em">La règle</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px">
+
+<div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 104px; display: grid; place-items: center">
+<div style="display: grid; justify-items: center"><img src="/_blob/af531f64a062105c47d37208bab56c79" alt="" style="width: 78px; height: 78px; border-radius: 50%; background: #ff9a2e"><b style="margin-top: -11px; position: relative; padding: 4px 10px 3px; border-radius: 8px; background: #ff9a2e; box-shadow: 0 0 0 2px #fff; font-size: 15px; line-height: 1.15">Mojito</b></div>
+</div>
+<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">Il y a la place</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">Le pseudo en entier : salon, podium, ordinateur.</p></div>
+</div>
+
+<div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 104px; display: flex; align-items: center; justify-content: center; gap: 8px">
+<sc-for list="{{petits}}" as="t" hint-placeholder-count="4">
+<div style="display: grid; justify-items: center"><img src="{{t.src}}" alt="" style="width: 42px; height: 42px; border-radius: 50%; background: {{t.c}}"><b style="margin-top: -8px; position: relative; padding: 3px 5px 2px; border-radius: 6px; background: {{t.c}}; box-shadow: 0 0 0 2px #fff; font-size: 12px; line-height: 1.1">{{t.s}}</b></div>
+</sc-for>
+</div>
+<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">C'est petit</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">Trois lettres du pseudo. Sur ton écran, toi, c'est TOI.</p></div>
+</div>
+
+<div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 104px; display: grid; place-items: center">
+<div style="width: 100%; max-width: 230px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: #35a06a; border-radius: 14px; padding: 14px 12px; font-weight: 700; font-size: 15px"><span>Londres</span><span style="display: flex; gap: 4px">
+<sc-for list="{{votes}}" as="t" hint-placeholder-count="3"><b style="padding: 3px 5px 2px; border-radius: 6px; background: {{t.c}}; font-size: 12px; line-height: 1.1">{{t.s}}</b></sc-for>
+</span></div>
+</div>
+<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">Pas de place pour les têtes</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">L'étiquette seule : votes et réponses.</p></div>
+</div>
+
+<div style="background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 104px; display: grid; place-items: center">
+<div style="display: flex; align-items: center; gap: 10px; background: #eef0f2; border-radius: 14px; padding: 10px 18px 10px 10px; font-weight: 600; font-size: 16px"><img src="/_blob/ad1567638628f78abde7f18980ca2a76" alt="" style="width: 44px; height: 44px; border-radius: 50%">L'Ours</div>
+</div>
+<div><h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700">Ce n'est pas un joueur</h3><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #454d53">Ni couleur, ni étiquette : une réponse ou un personnage du jeu.</p></div>
+</div>
+
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 22px">
+<div><h2 style="margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em">Douze couleurs</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #454d53; max-width: 60ch">Données toutes seules, dans l'ordre d'arrivée, pour toute la partie. Jamais une couleur proche de la figurine : un Gobelin n'est pas en vert.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(80px, 15%), 1fr)); gap: 20px 6px">
+<sc-for list="{{douze}}" as="t" hint-placeholder-count="12">
+<div style="display: grid; justify-items: center"><img src="{{t.src}}" alt="" style="width: 72px; height: 72px; border-radius: 50%; background: {{t.c}}"><b style="margin-top: -10px; position: relative; padding: 4px 8px 3px; border-radius: 8px; background: {{t.c}}; box-shadow: 0 0 0 2px #eef0f2; font-size: 14px; line-height: 1.15">{{t.nom}}</b></div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+const B = '/_blob/';
+const T = { nain: 'af531f64a062105c47d37208bab56c79', gobelin: '58e9879b180312adaef5426c66ddc04a', chat: '73afe7124608055384078acd0f930ac6', ours: 'ad1567638628f78abde7f18980ca2a76', gorille: 'eb17d3bc26333f76286ca5d787395d93', base: '0127035af607a33c7f491e6780ef1af6', parrain: 'b5efb581bf6f87d9fe101cefac8109b1', durag: 'c83db2d247e267c129d4da6001706188' };
+const J = (nom, s, fig, c) => ({ nom, s, c, src: B + T[fig] });
+const EQUIPE = [J('Toi', 'TOI', 'nain', '#4aa3ff'), J('Mojito', 'MOJ', 'nain', '#ff9a2e'), J('Pixel', 'PIX', 'gobelin', '#ff8ac6'), J('Kebab', 'KEB', 'gobelin', '#ffd935'), J('Tornade', 'TOR', 'chat', '#35c46a'), J('Moustique', 'MOU', 'ours', '#a386ff'), J('Banane', 'BAN', 'nain', '#2fd0cc'), J('Mochi', 'MOC', 'gorille', '#ff6652'), J('Zinzin', 'ZIN', 'chat', '#b9e23c'), J('Caillou', 'CAI', 'base', '#c4895a'), J('Ninja', 'NIN', 'parrain', '#b4dcff'), J('Panda', 'PAN', 'durag', '#e9e2d6')];
+const JEUX = [
+  { nom: 'La balance', tel: '334cafe8bd5e345503659f316d580d0e', pc: 'd6cff471d66100259d978acb5da29fae', m: ['Salon', 'Partie', 'Révélation', 'Résultats'], debut: 1, note: 'Les têtes ne se cachent plus : elles se décalent, et un trait garde leur vraie place.' },
+  { nom: 'Dernier étage', tel: '43ba61f375892568799721fc9cf7cda2', pc: '6e273e8fc8a089e9e111c0b3a4aec77e', m: ['Salon', 'Question', 'Votes', 'Résultats'], debut: 2, note: 'Qui a voté quoi se lit tout de suite.' },
+  { nom: 'La file', tel: '263f4997515eb1f50c47e128fe5764a7', pc: '823fdedd6dc098ac7038f84e0b1e7a71', m: ['Écrire', 'Ranger', "L'appel", 'Résultats'], debut: 1, note: "Une tête sans étiquette n'est pas un joueur : ici, L'Ours est une réponse." },
+  { nom: 'Le nain et les 5 questions', tel: 'a66dab95cec103ba6cba81af94a4c9c3', pc: '85f2cdd5e85722dbc98e81e646c22942', m: ['Salon', 'Question', 'Réponse', 'Résultats'], debut: 1, note: "Le nain qui mène le jeu n'a pas d'étiquette, même face à un autre Nain." },
+  { nom: 'La lucarne', tel: '8cc42cb4ccb143818e6d4ddcc52d1fbe', pc: 'e95c3ddfda69ac80795a7ba8e378f02d', m: ['Salon', 'Match', 'Résultats'], debut: 1, note: 'La couleur au sol, le nom au-dessus de la tête.' },
+  { nom: 'Le poids lourd', tel: 'f62f7dbb96a641838be81e9f3a969035', pc: '6a6b267102a676ef7620586526e78c5e', m: ['Salon', 'Combat', 'Mêlée', 'Résultats'], debut: 2, note: "Deux amis peuvent y prendre la même figurine. Aujourd'hui, le jeu le refuse." },
+  { nom: 'Le bal masqué', tel: '6fb97ae5e2df05dc0fc5e2e8fd865e12', pc: 'db55a90646710f730028661af6a2ffa0', m: ['Indices', 'Discussion', 'Votes', 'Résultats'], debut: 1, note: 'Le masque prend la couleur du joueur.' },
+  { nom: 'À douze, en sombre', tel: 'cedaf9cfef146801df8e191f997e97b4', pc: 'cc9215fd694e483b70abf0a88fdbd0b8', m: ['Salon', 'Partie', 'Révélation', 'Résultats'], debut: 2, note: 'Le cas le plus serré : douze joueurs sur un téléphone.' },
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { j: 0, m: 1, pc: false, apres: true }; }
+  renderVals() {
+    const { j, m, pc, apres } = this.state, x = JEUX[j], oui = (v) => (v ? 'true' : 'false');
+    const ecran = (nom, r) => ({ nom, ici: apres === !!r ? 'oui' : 'non', alt: x.nom + ', ' + x.m[m] + ', ' + nom.toLowerCase(), place: 'translate(' + -25 * m + '%,' + -50 * r + '%)' });
+    return {
+      trois: [EQUIPE[0], EQUIPE[1], EQUIPE[6]], petits: EQUIPE.slice(0, 4), votes: [EQUIPE[0], EQUIPE[2], EQUIPE[3]], douze: EQUIPE,
+      jeu: x.nom, note: x.note, mode: pc ? 'pc' : 'tel', src: B + (pc ? x.pc : x.tel),
+      jeux: JEUX.map((g, i) => ({ nom: g.nom, ici: oui(i === j), voir: () => this.setState({ j: i, m: g.debut }) })),
+      moments: x.m.map((nom, i) => ({ nom, ici: oui(i === m), voir: () => this.setState({ m: i }) })),
+      ecrans: [ecran("Aujourd'hui", 0), ecran('Proposé', 1)],
+      avantIci: oui(!apres), apresIci: oui(apres), telIci: oui(!pc), pcIci: oui(pc),
+      voirAvant: () => this.setState({ apres: false }), voirApres: () => this.setState({ apres: true }), voirTel: () => this.setState({ pc: false }), voirPc: () => this.setState({ pc: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>
