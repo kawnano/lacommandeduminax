@@ -22,6 +22,8 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jeux\/plus-ou-moins(\/|$)/.test(chemin)) return null;
   // Le poids lourd : ses effets seulement, tant que le PO n'a pas dit oui à la musique de la maquette.
   if (/^\/jeux\/poids-lourd(\/|$)/.test(chemin)) return null;
+  // Le bal masqué : pareil, sa valse attend l'écoute du PO.
+  if (/^\/jeux\/bal-masque(\/|$)/.test(chemin)) return null;
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";
   // Le reste du site suit la période : à Noël, le comptoir joue sa version de Noël.
   return periodeAffichee() === "noel" ? "noel" : "comptoir";

@@ -192,6 +192,17 @@ export function creerScene(toile: HTMLCanvasElement) {
     g.but = { x, z, lacet };
     if (d_un_coup) Object.assign(g, g.but);
   }
+  /** Il entre par le côté et rejoint sa place. */
+  function arriver(id: IdBal) {
+    const g = gens.get(id);
+    if (g) Object.assign(g, { x: g.but.x + (g.but.x < 0 ? -3.5 : 3.5), z: g.but.z });
+  }
+  /** Tout le monde à sa place, tout de suite : pour une image fixe. */
+  const arranger = () => {
+    for (const g of gens.values()) Object.assign(g, g.but);
+    S.nuit = S.nuitVers;
+    Object.assign(S.projo, { x: S.projoVers.x, z: S.projoVers.z, r: S.projoVers.r, k: S.projoVers.k });
+  };
   /** En fer à cheval, face à la caméra. */
   function cercle(ids: readonly IdBal[], d_un_coup: boolean, { rx = 3.1, rz = 2.1, z = -0.55, ouvre = 1.75 } = {}) {
     ids.forEach((id, i) => {
@@ -538,9 +549,11 @@ export function creerScene(toile: HTMLCanvasElement) {
   }
 
   return {
-    ...{ S, charger, installer, placer, cercle, humeur, regarder, tomber, ramasser, masquer, confettis, distance, surEcran, toucher, rendre },
+    ...{ S, charger, installer, placer, arriver, arranger, cercle, humeur, regarder, tomber, ramasser, masquer, confettis, distance, surEcran, toucher, rendre },
     /** Où il se tient, pour la caméra et le projecteur. */
     place: (id: IdBal): Readonly<Place> | null => gens.get(id) ?? null,
+    /** La place où il va. */
+    but: (id: IdBal): Readonly<Place> | null => gens.get(id)?.but ?? null,
     presente: (id: IdBal) => modeles.has(id),
     chargees: () => modeles.size,
     nuit: (v: number) => void (S.nuitVers = v),
