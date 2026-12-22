@@ -106,6 +106,8 @@ test("sans bouger, on finit dehors, on lance depuis le public, puis le combat a 
 
 test("à distance : l'un crée le salon, l'autre rejoint par le lien, l'ordinateur prend les places vides ; quitter libère la place", async ({ page, browser }) => {
   test.setTimeout(120_000);
+  // Deux scènes à la fois sans carte graphique : la taille d'un téléphone, comme au-dessus.
+  await page.setViewportSize({ width: 390, height: 664 });
   await page.goto("/jeux/poids-lourd");
   await pret(page);
   await page.getByRole("button", { name: "Avec des amis" }).click();

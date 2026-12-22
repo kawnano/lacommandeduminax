@@ -455,23 +455,32 @@ export function demarrerMoteur(o: Options): Moteur | null {
       }
   }
 
+  /** La finesse du dessin (points par point d'écran), du plus net au plus léger. */
+  const FINESSES = [2, 1.5, 1, 0.75, 0.5];
   let moyenne = 16;
   let mesures = 0;
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
+    // Un appareil très lent, même au plus léger : hors du combat, une image sur trois suffit, pour que les boutons répondent.
+    const menage = mode !== "combat" && moyenne > 60 && !plusLeger();
+    if (menage && ms - derniere < 2.5 * moyenne) return;
     const ecoule = Math.min(1, (ms - (derniere || ms)) / 1000);
     derniere = ms;
     if (!pret || sc.perdue()) return;
     pas(ecoule);
-    // Un téléphone lent dessine un peu moins fin plutôt que de saccader.
-    if (ecoule < 0.09) {
-      moyenne += (ecoule * 1000 - moyenne) * 0.03;
-      if (++mesures > 90 && moyenne > 23 && sc.S.net > 1) {
-        sc.S.net -= 0.5;
-        mesures = 0;
-        moyenne = 16;
-      }
-    }
+    if (!menage) mesurer(ecoule * 1000);
+  }
+  const plusLeger = () => FINESSES.find((f) => f < Math.min(sc.S.net, window.devicePixelRatio || 1));
+  /** Un appareil lent dessine moins fin plutôt que de saccader : tout de suite s'il est très lent, après un moment sinon. */
+  function mesurer(duree: number) {
+    // Revenir sur l'onglet laisse un grand trou : il ne dit rien de l'appareil.
+    if (duree >= 1000) return;
+    moyenne += (duree - moyenne) * (duree > 60 ? 0.2 : 0.03);
+    const suivante = plusLeger();
+    if (!suivante || ++mesures < (moyenne > 60 ? 8 : 90) || moyenne < 23) return;
+    sc.S.net = suivante;
+    mesures = 0;
+    moyenne = 16;
   }
 
   // --- Sorti du ring : on vise le tapis et on lance ---
