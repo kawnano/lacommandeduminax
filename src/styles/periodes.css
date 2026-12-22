@@ -145,13 +145,6 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   --sapin:url("/decor/noel/sapin.webp");--cadeaux:url("/decor/noel/cadeaux.webp");
   --bonhomme:url("/decor/noel/bonhomme.webp");--pere-noel:url("/decor/noel/pere-noel.webp");
 }
-/* Au téléphone, debout sur la neige du menu du bas : un sapin à gauche, le Père Noël à droite. */
-:root[data-periode=noel] .barre.onglets.fixe::after{
-  content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:52px;pointer-events:none;
-  background:var(--sapin) left 10px bottom/auto 48px no-repeat,var(--pere-noel) right 12px bottom/auto 46px no-repeat
-}
-/* Quand la scène du bas est là, elle suffit : le menu reste léger. */
-:root[data-periode=noel][data-scene=fond] .barre.onglets.fixe::after{background:none}
 /* Sur tablette, à côté du nom du site : un sapin et ses cadeaux. */
 @media (min-width:48rem) and (max-width:68.74rem){
   :root[data-periode=noel] .haut .logo::after{
@@ -159,9 +152,8 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
     background:var(--cadeaux) right bottom 2px/auto 24px no-repeat,var(--sapin) left bottom/auto 54px no-repeat
   }
 }
-/* Dans la loge du profil, le sapin et les cadeaux sont au pied de la figurine, à l'opposé du compagnon ; le menu reste léger, sous les portes. */
+/* Dans la loge du profil, le sapin et les cadeaux sont au pied de la figurine, à l'opposé du compagnon. */
 :root[data-periode=noel] .loge .scene::after{
   content:"";position:absolute;left:calc(50% - var(--h)*.52);bottom:calc(var(--h)*.02);width:calc(var(--h)*.36);height:calc(var(--h)*.36);pointer-events:none;
   background:var(--cadeaux) right bottom/auto 38% no-repeat,var(--sapin) left bottom/auto 100% no-repeat
 }
-:root[data-periode=noel] body:has(.loge:not([style*="display: none"] *)) .barre.onglets.fixe::after{background:none}
