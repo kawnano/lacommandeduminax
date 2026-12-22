@@ -7,11 +7,12 @@ fs.mkdirSync(T, { recursive: true });
 const modele = fs.readFileSync(path.join(D, "facade.glsl"), "utf8");
 const vec = (h) => { const n = parseInt(h.slice(1), 16); return `vec3(${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => ((v / 255) ** 2.2).toFixed(3)).join(",")})`; };
 export const PX = { essai: 40, fin: 128 };
-export const hauteur = (b) => 2.35 + b.NE * 1.05 + 0.5 + (b.TOIT === 2 ? 0.45 : 1.33);
+export const hauteur = (b) => 2.35 + b.NE * 1.05 + 0.5 + (b.TOIT === 2 ? 0.45 : b.TOIT === 3 ? b.L * 0.3 + 0.25 : 1.33);
 export function source(b, graine, nuit) {
   let s = modele;
-  for (const k of ["L", "NE", "NF", "STYLE", "TOIT", "VOLETS", "BALCON", "BOUTIQUE", "FLEURS", "MUR", "VOLET", "BOIS"]) {
-    const x = b[k] ?? 0;
+  const r = { ...b, STORE: b.store ? 1 : 0, TOILE: b.store ?? "#000000", CADRE: b.CADRE ?? "#ffffff", PORTE: b.PORTE ?? b.BOIS };
+  for (const k of ["L", "NE", "NF", "STYLE", "TOIT", "ARC", "VOLETS", "BALCON", "BOUTIQUE", "FLEURS", "STORE", "MUR", "VOLET", "BOIS", "CADRE", "PORTE", "TOILE"]) {
+    const x = r[k] ?? 0;
     const v = typeof x === "string" ? vec(x) : k !== "L" ? String(x) : x.toFixed(2);
     const re = new RegExp(`(const (?:float|int|vec3) ${k}=)[^;]+;`);
     if (!re.test(s)) throw new Error(k);

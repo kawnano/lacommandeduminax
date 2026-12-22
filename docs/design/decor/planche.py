@@ -38,7 +38,7 @@ pn = Image.new("L", (LARGEUR, H), 0)
 for (b, x, y, w, h), (jour, m) in zip(places, images):
     pj.alpha_composite(jour, (x, y))
     pn.paste(m, (x, y))
-pj.save(os.path.join(SORTIE, "facades.webp"), "WEBP", quality=78, method=6, alpha_quality=60)
+pj.save(os.path.join(SORTIE, "facades.webp"), "WEBP", quality=72, method=6, alpha_quality=50)
 pn.save(os.path.join(SORTIE, "facades-nuit.webp"), "WEBP", quality=60, method=6)
 
 lignes = []
