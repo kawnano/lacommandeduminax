@@ -3,6 +3,9 @@
  * Les modèles (`public/bande/<id>.tete`) viennent de docs/design/comptoir/figurines/cuire.mjs : chaque point porte
  * sa couleur et la lumière qu'il reçoit dans chaque direction (ombres comprises), donc l'éclairage reste juste quand la tête tourne.
  */
+import type { Cadrage, creerVisage3d, Maillage, VisagePret } from "@/components/figurines/visage3d";
+import type { Visage } from "@/lib/visages";
+
 const SOMMET = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
 uniform float angle,taille,echelle,portee;uniform vec3 L[9];uniform vec3 cam;out vec3 N,D,W;out vec4 C;out float V;
@@ -28,7 +31,7 @@ void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,.35,7.5))
  c*=.56;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);if(!gl_FrontFacing)c*=.85;s=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1);}`;
 
 export type Scene = NonNullable<ReturnType<typeof creerScene>>;
-export type Tete = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number };
+export type Tete = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; visage?: VisagePret };
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -145,7 +148,11 @@ function tourner(L: Float32Array, a: number, R: Float32Array): Float32Array {
 export type Cadre = { hauteur: number; zoom: number };
 const CADRE_TETE: Cadre = { hauteur: 0.35, zoom: 8.5 };
 
-export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) {
+/**
+ * `visages` : le module du visage qui bouge (`creerVisage3d` de src/components/figurines/visage3d.ts), donné par l'écran qui en a besoin ;
+ * le logo ne le télécharge pas. On charge alors un modèle avec son visage, et on le dessine avec les traits d'une expression.
+ */
+export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, visages?: typeof creerVisage3d) {
   const gl = toile.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   if (!gl || typeof DecompressionStream === "undefined") return null;
   const prog = gl.createProgram();
@@ -164,11 +171,15 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
   gl.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, 1);
   const L = lumiere();
   const R = new Float32Array(27);
+  const visage3d = visages?.(gl) ?? null;
+  let aspect = 1;
 
-  async function charger(adresse: string, signal?: AbortSignal): Promise<Tete> {
+  async function charger(adresse: string, signal?: AbortSignal, visage?: Visage, cadrage?: Cadrage): Promise<Tete> {
     const reponse = await fetch(adresse, { signal });
     if (!reponse.ok) throw new Error(`Modèle introuvable : ${adresse}`);
     const m = await deballer(reponse);
+    const avecVisage = visage && visage3d ? visage3d.preparer(m satisfies Maillage, visage, cadrage) : null;
+    const indices = avecVisage?.indices ?? m.indices;
     const vao = gl!.createVertexArray();
     gl!.bindVertexArray(vao);
     const tampon = (donnees: BufferSource, cible: number = gl!.ARRAY_BUFFER) => {
@@ -188,9 +199,9 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
     champ(5, 1, gl!.BYTE, true, 12, 10);
     tampon(m.couleurs as BufferSource);
     champ(2, 4, gl!.UNSIGNED_BYTE, true, 4, 0);
-    tampon(m.indices as BufferSource, gl!.ELEMENT_ARRAY_BUFFER);
+    tampon(indices as BufferSource, gl!.ELEMENT_ARRAY_BUFFER);
     gl!.bindVertexArray(null);
-    return { vao, nb: m.indices.length, echelle: m.echelle / 2047, portee: (m.portee * 127) / 63 };
+    return { vao, nb: avecVisage?.nb ?? indices.length, echelle: m.echelle / 2047, portee: (m.portee * 127) / 63, visage: avecVisage?.pret };
   }
 
   /** Vide la toile, à `cote` pixels de large et `hauteur` de haut (carrée par défaut). */
@@ -199,13 +210,17 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
       toile.width = cote;
       toile.height = hauteur;
     }
-    gl!.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, cote / hauteur);
+    aspect = cote / hauteur;
+    gl!.useProgram(prog);
+    gl!.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, aspect);
     gl!.viewport(0, 0, cote, hauteur);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
   }
 
-  function dessiner(t: Tete, angle: number, taille: number) {
+  /** `traits` : l'expression du moment (src/lib/expressions.ts), pour un modèle chargé avec son visage. */
+  function dessiner(t: Tete, angle: number, taille: number, traits?: Float32Array) {
+    gl!.useProgram(prog);
     gl!.uniform1f(ou.angle, angle);
     gl!.uniform1f(ou.taille, taille);
     gl!.uniform1f(ou.echelle, t.echelle);
@@ -213,6 +228,36 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
     gl!.uniform3fv(ou.L, tourner(L, angle, R));
     gl!.bindVertexArray(t.vao);
     gl!.drawElements(gl!.TRIANGLES, t.nb, gl!.UNSIGNED_SHORT, 0);
+    if (t.visage && traits) dessinerVisage(t.visage, angle, taille, traits);
+  }
+
+  /** La même caméra que SOMMET, dans le repère de la tête. */
+  function dessinerVisage(v: VisagePret, angle: number, taille: number, traits: Float32Array) {
+    const s = Math.sin(angle);
+    const k = Math.cos(angle);
+    const e = v.k * taille;
+    // Du visage au monde : W = r * (p * k + décalage) * taille, avec r la rotation de SOMMET (en colonnes).
+    const r = [k, 0, -s, 0, 1, 0, s, 0, k];
+    const t = [0, 1, 2].map((i) => (r[i] * v.x + r[3 + i] * v.y + r[6 + i] * v.z) * taille);
+    const ca = Math.cos(0.0466);
+    const sa = Math.sin(0.0466);
+    const colonne = (x: number, y: number, z: number, w: number) => {
+      const h = y - w * cadre.hauteur;
+      const p = z - w * 7.5;
+      return [(x * cadre.zoom) / aspect, (h * ca - p * sa) * cadre.zoom, h * sa + p * ca];
+    };
+    const c = [0, 1, 2].map((i) => colonne(r[i * 3] * e, r[i * 3 + 1] * e, r[i * 3 + 2] * e, 0));
+    const d = colonne(t[0], t[1], t[2], 1);
+    const projection = new Float32Array([...c, d].flatMap(([x, y, z]) => [x, y, 0, -z]));
+    const o = [-t[0], cadre.hauteur - t[1], 7.5 - t[2]];
+    const oeil = [0, 1, 2].map((i) => (r[i * 3] * o[0] + r[i * 3 + 1] * o[1] + r[i * 3 + 2] * o[2]) / e);
+    visage3d!.dessiner(v, traits, {
+      projection,
+      oeil: [oeil[0], oeil[1], oeil[2], 1],
+      profondeur: [-c[0][2] * 0.5, -c[1][2] * 0.5, -c[2][2] * 0.5, (-d[2] - 7.5) * 0.5],
+      rotation: new Float32Array(r),
+      lumiere: R,
+    });
   }
 
   return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
