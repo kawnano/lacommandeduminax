@@ -34,3 +34,5 @@ npm-debug.log*
 /tests/.etat
 
 docs/design/course-du-rat/egouts/dist/
+
+__pycache__/

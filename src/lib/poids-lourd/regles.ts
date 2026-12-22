@@ -142,7 +142,7 @@ const ALERTE = 4;
 const RYTHME = { cordes: [3, 3, 3, 1], chocs: [0.88, 0.78, 0.68, 0.7], haut: [0, 0.75, 1.05, 2], derniers: 96, pas: 4 };
 
 export const FICHES: Record<IdLutteur, Fiche> = {
-  nain: { nom: "Le Nain", kg: 58, r: 0.4, prise: 0.45, taille: 0.66 },
+  nain: { nom: "Le Nain", kg: 58, r: 0.4, prise: 0.45, taille: 0.72 },
   gobelin: { nom: "Le Roi gobelin", kg: 78, r: 0.45, prise: 0.4, taille: 0.56 },
   chat: { nom: "Le Chat", kg: 74, r: 0.44, prise: 0.3, taille: 0.57 },
   parrain: { nom: "Le Parrain", kg: 116, r: 0.52, prise: 0.5, taille: 0.6 },
