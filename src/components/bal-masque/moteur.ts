@@ -6,6 +6,7 @@
 import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { ENCORE, IDS, melanger, type IdBal, type Remarque } from "@/lib/bal-masque/regles";
 import { DUREES, type PartieBalVue, type VueBal } from "@/lib/bal-masque/salon";
+import { sigles, teinteJoueur } from "@/lib/joueurs";
 import { nomDe } from "./noms";
 import { creerScene, type Camera } from "./scene";
 import { jouerSon } from "./sons";
@@ -29,6 +30,8 @@ type Options = {
   toile: HTMLCanvasElement;
   racine: HTMLElement;
   bulle: HTMLElement;
+  /** Là où poser le nom de chaque joueur, au-dessus de sa tête. */
+  noms: HTMLElement;
   surPret: () => void;
   surEchec: () => void;
   /** Ce que la démo est en train de montrer. */
@@ -42,6 +45,8 @@ type Vue = { nom: Mode | "un" | "revele"; id?: IdBal };
 const STOP = Symbol("stop");
 /** La finesse du dessin, du plus net au plus léger. */
 const FINESSES = [2, 1.5, 1, 0.75];
+/** La place du nom d'un joueur, entre sa tête et sa bulle. */
+const HAUTEUR_NOM = 24;
 /** La démo de l'accueil : trois indices d'accord, un qui ne l'est pas. */
 const DEMO = ["Four", "Mozzarella", "Part", "Italie"];
 const DEMO_INTRUS = "Pain";
@@ -164,7 +169,8 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     if (!t) return;
     const z = zone();
     const l = o.bulle.offsetWidth;
-    const h = o.bulle.offsetHeight;
+    // La pointe s'arrête au-dessus du nom.
+    const h = o.bulle.offsetHeight + (etiquettes.has(parleur!) ? HAUTEUR_NOM : 0);
     const W = o.racine.clientWidth;
     const gauche = z.large ? W * z.gauche + 8 : 10;
     const x = Math.max(gauche, Math.min(W - l - 10, t.x - l / 2));
@@ -173,6 +179,55 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     const y = Math.max(titre ?? (o.racine.clientHeight <= 480 ? 10 : z.large ? 64 : 74), t.y - h - 14);
     o.bulle.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     o.bulle.style.setProperty("--dx", `${Math.max(24 - l / 2, Math.min(l / 2 - 24, t.x - x - l / 2)).toFixed(1)}px`);
+  }
+
+  // --- À distance : la couleur et le nom de chaque joueur (docs/design/reconnaitre-les-joueurs/) ---
+  let joueurs: { id: IdBal; nom: string; couleur: number | null }[] = [];
+  let moi: IdBal | null = null;
+  const etiquettes = new Map<IdBal, HTMLElement>();
+  let cleNoms = "";
+  function marquer(v: VueBal | null) {
+    const p = v && v.phase !== "attente" ? v.partie : null;
+    joueurs = !v || v.seul ? [] : p ? p.gens.map((g) => ({ id: g.id, nom: g.nom ?? "", couleur: g.couleur })) : v.joueurs.map((j) => ({ id: j.perso, nom: j.nom, couleur: j.couleur }));
+    moi = p ? p.moi : (v?.joueurs.find((j) => j.id === v.moi)?.perso ?? null);
+    sc.marquer(joueurs.length ? new Map(joueurs.map((j) => [j.id, j.couleur === null ? null : teinteJoueur(j.couleur)])) : null);
+  }
+  /** Les noms suivent les têtes : le pseudo quand il y a la place, trois lettres sinon. */
+  function suivreNoms() {
+    const vrais = joueurs.filter((j) => j.couleur !== null);
+    const { large } = zone();
+    const court = !large && vrais.length > 3;
+    const suite = JSON.stringify([court, moi, vrais]);
+    if (suite !== cleNoms) {
+      cleNoms = suite;
+      const lettres = sigles(vrais);
+      etiquettes.clear();
+      for (const j of vrais) {
+        const e = document.createElement("span");
+        e.className = "mq-nom";
+        e.dataset.nom = j.id;
+        e.textContent = j.id === moi ? "Toi" : court ? lettres.get(j.id)! : j.nom;
+        e.style.setProperty("--mq", teinteJoueur(j.couleur!));
+        etiquettes.set(j.id, e);
+      }
+      o.noms.replaceChildren(...etiquettes.values());
+    }
+    // Un masque qui tombe a déjà son nom en grand ; au téléphone, le titre de la fin prend la place, et les noms sont dessous.
+    const cacher = vue.nom === "revele" || (vue.nom === "fin" && !large);
+    o.noms.toggleAttribute("data-vide", cacher);
+    if (cacher) return;
+    // Du plus proche au plus lointain : quand deux noms se touchent, celui de derrière monte.
+    const poses: { x: number; y: number; l: number }[] = [];
+    const la = [...etiquettes].map(([id, e]) => ({ e, t: sc.surEcran(id), z: sc.place(id)?.z ?? 0 })).sort((a, b) => b.z - a.z);
+    for (const { e, t } of la) {
+      e.style.visibility = t ? "visible" : "hidden";
+      if (!t) continue;
+      const l = e.offsetWidth;
+      const genant = () => poses.find((p) => Math.abs(p.x - t.x) < (p.l + l) / 2 + 2 && Math.abs(p.y - t.y) < HAUTEUR_NOM - 4);
+      for (let p = genant(), n = 0; p && n < 9; p = genant(), n++) t.y = p.y - HAUTEUR_NOM + 4;
+      poses.push({ x: t.x, y: t.y, l });
+      e.style.transform = `translate(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px) translate(-50%,-100%)`;
+    }
   }
 
   // --- L'accueil joue tout seul ---
@@ -347,6 +402,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     sc.S.calme = calme.matches;
     sc.rendre(Math.min(0.05, ecoule), camera);
     suivreBulle();
+    suivreNoms();
   }
   /** `?bal3d` garde les menus animés, même sans carte graphique (captures). */
   const anime = new URLSearchParams(location.search).has("bal3d");
@@ -357,11 +413,12 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
   function fixe() {
     // La hauteur des réglages compte aussi : c'est elle qui dit où cadrer la figurine.
     const reglages = Math.round(o.racine.querySelector("[data-bas]")?.getBoundingClientRect().top ?? 0);
-    const suite = [mode, etapes, o.racine.clientWidth, o.racine.clientHeight, reglages, sc.S.finesse, sc.chargees()].join();
+    const suite = [mode, etapes, joueurs.map((j) => j.id + j.couleur).join(""), o.racine.clientWidth, o.racine.clientHeight, reglages, sc.S.finesse, sc.chargees()].join();
     if (suite === fixee) return;
     fixee = suite;
     sc.arranger();
     sc.rendre(0, camera);
+    suivreNoms();
   }
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
@@ -431,6 +488,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       const moitie = Math.ceil(autres.length / 2);
       ids = [...autres.slice(0, moitie), ...la, ...autres.slice(moitie)];
       void besoin(ids).catch(() => {});
+      marquer(null);
       sc.installer(ids);
       voir("accueil");
       jouer(async () => {
@@ -444,6 +502,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       cle = `choix ${id}`;
       ids = [id];
       void besoin(ids).catch(() => {});
+      marquer(null);
       sc.installer(ids);
       sc.placer(id, 0, 0, 0, true);
       voir("choix");
@@ -459,6 +518,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     },
     suivre(v) {
       derniere = v;
+      marquer(v);
       const p = v.phase === "attente" ? null : v.partie;
       const suite = p ? [v.code, p.numero, v.phase, p.tour, p.parle, p.dit, !!p.remarque].join() : `salon ${v.joueurs.map((j) => j.perso).join()}`;
       if (suite === cle) return;

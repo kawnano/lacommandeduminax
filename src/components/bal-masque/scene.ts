@@ -10,8 +10,8 @@ import type { NomExpression } from "@/lib/expressions";
 import { echelle, hex, ID, mul, passer, suite, tourX, tourY, tourZ, translation, vec, type Mat, type Vec } from "@/components/jeux/matrices";
 import type { IdBal } from "@/lib/bal-masque/regles";
 import { PROPORTIONS } from "@/lib/figurines-animees";
-import { BOUGIES, dessinParquet, FLAMMES, lustre, PAR_POINT, PARQUET, salle, type Forme } from "./formes";
-import { centreMasque, sculpterMasque } from "./masques";
+import { atelier, BOUGIES, dessinParquet, FLAMMES, lustre, PAR_POINT, PARQUET, salle, type Forme } from "./formes";
+import { centreMasque, coudreMasque, mouler, type Moule } from "./masques";
 
 const TAILLES: Record<IdBal, number> = { nain: 0.94, gobelin: 0.88, chat: 0.86, parrain: 0.98, randonneur: 0.92, coureur: 0.86, gorille: 1.02, ours: 1.02, durag: 0.96 };
 const MIROIR = echelle(1, -1, 1);
@@ -35,7 +35,7 @@ void main(){vec4 w=mod*vec4(p,1);N=mat3(mod)*n;W=w.xyz;C=c;B=m;if(ombre>0.){W.x+
 const PIXEL_FORME = `#version 300 es
 precision highp float;in vec3 N,W,C;in float B;uniform float ombre;uniform vec3 teinte;out vec4 s;${COMMUN}
 void main(){if(ombre>0.){s=vec4(.52,.6,.58,1);return;}
- if(B>1.5){s=vec4(C*mix(1.,.34,nuit),1);return;}
+ if(B>1.5){s=vec4(C*teinte*mix(1.,.34,nuit),1);return;}
  s=vec4(ton(eclaire(C*teinte,normalize(gl_FrontFacing?N:-N),W,B)),1);}`;
 const SOMMET_SOL = `#version 300 es
 layout(location=0)in vec2 p;uniform mat4 vp;out vec3 W;void main(){W=vec3(p.x,0,p.y);gl_Position=vp*vec4(W,1);}`;
@@ -82,7 +82,16 @@ type Personne = Place & {
   matMasque: Mat | null;
 };
 type Grain = { x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; rot: number; vr: number; forme: number; age: number; vie: number; taille: number; c: Vec };
-type Maille = { vao: WebGLVertexArrayObject; nb: number };
+type Maille = { vao: WebGLVertexArrayObject; tampons: WebGLBuffer[]; nb: number };
+/** À distance : la couleur de chaque joueur ; null pour l'ordinateur. */
+export type Marques = ReadonlyMap<IdBal, string | null>;
+
+/** Le cercle au sol, à teindre. */
+function rond(): Forme {
+  const F = atelier();
+  F.tourner(ID, [[0.55, 0.02], [0.7, 0.02]], [1, 1, 1], 40, 2);
+  return F.fin();
+}
 
 const CONFETTIS = ["#f0bf4a", "#d23e72", "#f3e6cd", "#2fa184", "#ee7ba0"].map(hex);
 const POUSSIERE = [1, 0.85, 0.45];
@@ -103,8 +112,10 @@ export function creerScene(toile: HTMLCanvasElement) {
   if (!figs || !forme || !sol || !grain) return null;
 
   const tampon = (d: AllowSharedBufferSource, cible: number = gl.ARRAY_BUFFER) => {
-    gl.bindBuffer(cible, gl.createBuffer());
+    const b = gl.createBuffer();
+    gl.bindBuffer(cible, b);
     gl.bufferData(cible, d, gl.STATIC_DRAW);
+    return b;
   };
   const champ = (i: number, nb: number, pas: number, debut: number) => {
     gl.enableVertexAttribArray(i);
@@ -113,17 +124,18 @@ export function creerScene(toile: HTMLCanvasElement) {
   const maille = (f: Forme): Maille => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
-    tampon(f.v);
+    const points = tampon(f.v);
     champ(0, 3, PAR_POINT, 0);
     champ(1, 3, PAR_POINT, 3);
     champ(2, 3, PAR_POINT, 6);
     champ(3, 1, PAR_POINT, 9);
-    tampon(f.idx, gl.ELEMENT_ARRAY_BUFFER);
+    const triangles = tampon(f.idx, gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
-    return { vao, nb: f.idx.length };
+    return { vao, tampons: [points, triangles], nb: f.idx.length };
   };
   const laSalle = maille(salle());
   const leLustre = maille(lustre());
+  const leRond = maille(rond());
   const leSol = gl.createVertexArray();
   gl.bindVertexArray(leSol);
   tampon(new Float32Array([-16, -12, 16, -12, -16, 14, 16, 14]));
@@ -163,7 +175,10 @@ export function creerScene(toile: HTMLCanvasElement) {
     projoVers: { x: 0, z: 0, r: 1.3, k: 0, vite: 7 },
   };
   const modeles = new Map<IdBal, Modele>();
-  const masques = new Map<IdBal, Maille>();
+  const moules = new Map<IdBal, Moule>();
+  /** Les masques cousus, et de quelle couleur. */
+  const masques = new Map<IdBal, Maille & { couleur: string | null | undefined }>();
+  let marques: Marques | null = null;
   let gens = new Map<IdBal, Personne>();
   let grains: Grain[] = [];
   let cam: Cadre | null = null;
@@ -187,6 +202,7 @@ export function creerScene(toile: HTMLCanvasElement) {
       ]),
     );
     if (neuf) grains = [];
+    for (const id of ids) coudre(id);
   }
   /** Envoie quelqu'un à sa place, à pied, ou d'un coup (`net`). */
   function placer(id: IdBal, x: number, z: number, lacet = 0, d_un_coup = false) {
@@ -224,6 +240,24 @@ export function creerScene(toile: HTMLCanvasElement) {
     const a = gens.get(id);
     const b = vers && gens.get(vers);
     if (a) a.regardVers = b ? Math.max(-0.7, Math.min(0.7, Math.atan2(b.x - a.x, b.z - a.z + 2.2) - a.lacet)) : 0;
+  }
+
+  /** Coud le masque à la bonne couleur, seulement si elle a changé. */
+  function coudre(id: IdBal) {
+    const moule = moules.get(id);
+    const avant = masques.get(id);
+    // Un absent du salon garde ses couleurs : son masque ne se voit pas.
+    const couleur = marques?.get(id);
+    if (!moule || (avant && avant.couleur === couleur)) return;
+    masques.set(id, { ...maille(coudreMasque(id, moule, couleur)), couleur });
+    if (!avant) return;
+    gl.deleteVertexArray(avant.vao);
+    for (const b of avant.tampons) gl.deleteBuffer(b);
+  }
+  /** Masques et cercles à la couleur des joueurs (null : chacun son masque à lui, sans cercle). */
+  function marquer(m: Marques | null) {
+    marques = m;
+    for (const id of gens.keys()) coudre(id);
   }
 
   const poser = (g: Pick<Grain, "x" | "y" | "z"> & Partial<Grain>) => {
@@ -495,6 +529,12 @@ export function creerScene(toile: HTMLCanvasElement) {
     gl.disable(gl.STENCIL_TEST);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
+    lumieres(forme!, vp);
+    gl.uniform1f(forme!.U.ombre, 0);
+    for (const g of la) {
+      const c = marques?.get(g.id);
+      if (c) dessinerMaille(leRond, translation(g.x, 0, g.z), hex(c));
+    }
     tout(vp);
     lueurs(duLustre, dt);
   }
@@ -545,7 +585,8 @@ export function creerScene(toile: HTMLCanvasElement) {
   async function charger(id: IdBal, adresses: readonly string[], signal?: AbortSignal) {
     for (const [i, a] of adresses.entries())
       try {
-        const m = await figs!.charger(a, signal, (r, modele) => masques.set(id, maille(sculpterMasque(id, modele, r))), preparerVisage(id, S.calme));
+        const m = await figs!.charger(a, signal, (r, modele) => void moules.set(id, mouler(id, modele, r)), preparerVisage(id, S.calme));
+        coudre(id);
         modeles.set(id, m);
         return;
       } catch (e) {
@@ -554,7 +595,7 @@ export function creerScene(toile: HTMLCanvasElement) {
   }
 
   return {
-    ...{ S, charger, installer, placer, arriver, arranger, cercle, humeur, regarder, tomber, ramasser, masquer, confettis, distance, surEcran, toucher, rendre },
+    ...{ S, charger, installer, placer, arriver, arranger, cercle, humeur, regarder, tomber, ramasser, masquer, marquer, confettis, distance, surEcran, toucher, rendre },
     /** Où il se tient, pour la caméra et le projecteur. */
     place: (id: IdBal): Readonly<Place> | null => gens.get(id) ?? null,
     /** La place où il va. */

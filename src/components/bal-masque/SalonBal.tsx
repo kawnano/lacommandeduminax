@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
+import { Nom } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
@@ -172,8 +173,8 @@ function Rejoindre({ code, perso, choisir, surRejoint, surFerme }: { code: strin
 function Place({ j, toi }: { j: JoueurBalVue; toi: boolean }) {
   return (
     <li data-hors={!j.enLigne || undefined}>
-      <Tete id={j.perso} toi={toi} />
-      <b>{toi ? "Toi" : j.nom}</b>
+      <Tete id={j.perso} couleur={j.couleur} />
+      <Nom couleur={j.couleur}>{toi ? "Toi" : j.nom}</Nom>
       {j.victoires > 0 && <small>{j.victoires === 1 ? "1 victoire" : `${j.victoires} victoires`}</small>}
     </li>
   );
