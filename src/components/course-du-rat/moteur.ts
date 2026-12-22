@@ -416,11 +416,11 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       }
     }
   }
-  /** Les plaques d'égout : une tous les 13 du monde, dans un couloir tiré de son numéro (elle ne change jamais de place). */
+  /** Les plaques d'égout : une tous les 40 du monde, dans un couloir tiré de son numéro (elle ne change jamais de place). */
   function plaques(dist: number) {
     const l: { x: number; z: number }[] = [];
-    for (let k = Math.floor((dist - CAM_D) / 13); k * 13 - dist < R.loin; k++) {
-      const z = k * 13 + 6 - dist;
+    for (let k = Math.floor((dist - CAM_D) / 40); k * 40 - dist < R.loin; k++) {
+      const z = k * 40 + 6 - dist;
       if (z < -CAM_D + 0.5 || z > R.loin) continue;
       l.push({ x: ((((k * 7919) % 3) + 3) % 3 - 1) * VOIE, z });
     }
@@ -434,8 +434,9 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       const z = i * 9 - (dist % 9);
       // peu de mobilier, en quinconce : les trois couloirs restent au centre de tout (numéro du monde : jamais de saut)
       const n = n0 + i;
-      l.push({ z, d: "lampe", x: n % 2 ? 2.45 : -2.45 });
-      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.62 : 2.62, n });
+      // au bord du trottoir, loin des stores et des balcons des façades
+      l.push({ z, d: "lampe", x: n % 2 ? 2.3 : -2.3 });
+      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.32 : 2.32, n });
     }
     return l.filter((m) => m.z > PRES + 0.3 && m.z < R.loin);
   }
@@ -1078,8 +1079,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         ombres.push({ x: m.x, z: m.z, r: 0.22, a: 0.22, y: 0.13 });
         if (m.z > -2) lampes.push([m.x - Math.sign(m.x) * 0.42, 2.8, m.z]);
       } else {
-        o3.push({ m: M.arbres[(m.n ?? 0) % M.arbres.length], x: m.x, y: 0.12, z: m.z });
-        ombres.push({ x: m.x, z: m.z, r: 0.85, a: 0.2, y: 0.13 });
+        o3.push({ m: M.arbres[(m.n ?? 0) % M.arbres.length], x: m.x, y: 0.12, z: m.z, a: m.x > 0 ? 0 : Math.PI });
+        ombres.push({ x: m.x - Math.sign(m.x) * 0.12, z: m.z, r: 0.7, a: 0.2, y: 0.13 });
       }
     }
     for (const pl of plaques(dist)) o3.push({ m: M.plaque, x: pl.x, y: 0, z: pl.z });

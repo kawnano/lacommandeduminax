@@ -138,7 +138,8 @@ test("au poste de police, en 3D : l'aiguille suit le doigt, et le résultat atte
     await page.getByRole("button", { name: "Je pose" }).click();
     // Les points tombent après l'aiguille : jusque-là, ni score ni suite.
     await expect(page.getByRole("img", { name: /La cible était à/ })).toHaveCount(0);
-    await expect(suite).toBeVisible();
+    // La suite arrive 3,6 s après l'annonce (poste/horloge.ts) : sur une machine lente, la 3D ne laisse pas assez de marge dans les 5 s habituelles.
+    await expect(suite).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("img", { name: /La cible était à/ })).toBeVisible();
     await sansDefiler(page, "révélation, en 3D");
     if (manche === 0) await suite.click();

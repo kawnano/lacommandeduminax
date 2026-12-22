@@ -16,9 +16,6 @@
   /* Accueil : l'affiche ne s'étire plus en colonne vide, et le cercle des jeux montre cinq affiches au lieu de trois. */
   main:has(>.accueil:not([style*="display: none"])),main:has(>.editions:not([style*="display: none"])){align-content:center!important}
   .accueil:has(.rangee-jeux){height:min(calc(100dvh - 3rem),62rem);grid-template-columns:minmax(0,.8fr) minmax(0,1fr);column-gap:2rem}
-  .accueil:has(.rangee-jeux) .affiche[data-perso]{padding:2.75rem 2.25rem 2.25rem 2.75rem;grid-template-columns:minmax(0,1fr) 58%}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{font-size:min(11.6cqi,6rem)}
-  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{max-width:min(calc((min(100dvh,65rem) - 23rem)*.75),100%)}
   .carrousel-jeux{--vus:3;--loin:.42}
   .carrousel-jeux>li[data-deuxieme]{visibility:visible}
   .rangee-jeux{gap:2rem}
@@ -30,9 +27,7 @@
   .editions .affiche .affiche-nom{font-size:clamp(4.2rem,4.6vw,6rem)}
   .editions .affiche .affiche-annee{font-size:2.4rem}
   .editions .affiche .temps{row-gap:1.75rem}
-  .edition-roi{height:min(66%,36rem)}
   .carte-edition{padding:2.5rem}
-  .carte-edition>.jouet{width:min(82%,17rem)}
 
   /* Jeux : assez de colonnes pour deux rangées, visibles d'un coup. */
   .grille-jeux{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.25rem}
