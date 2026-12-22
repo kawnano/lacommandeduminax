@@ -76,7 +76,7 @@ float traits(vec3 p,float zp,out int m,out vec3 e){m=0;float d=1e3;e=vec3(0);flo
   for(int k=0;k<2;k++){if(k==1&&n<1.01)break;float f=n<.99?.12+.06*sin(X[13].y*2.):fract(X[13].y*.75+.5*float(k)+.23*float(i));vec3 q=vec3(p.x-E.x-c*(.03+.045*f),p.y-(E.y-.06-.26*f),pz-.004);float g=sz*.024*smoothstep(0.,.12,f)*smoothstep(1.,.85,f);if(g<.003)continue;
    q.x*=1.+smoothstep(-g,g*2.2,q.y)*1.1;float o=ell(q,vec3(g,g*1.55,g*.75))*.6;if(o<d){d=o;m=8;}}}
  if(X[12].w>.01){float f=.5+.5*sin(X[13].y*1.7);vec3 q=vec3(p.x+.315,p.y-1.56+.035*f,pz-.006);float g=.032*X[12].w;q.x*=1.+smoothstep(-g,g*2.2,q.y)*1.4;float o=ell(q,vec3(g,g*1.5,g*.7))*.6;if(o<d){d=o;m=8;}}
- if(lapin.x>0.){float y=X[9].y+rive(0.,X[9].x).x-X[10].w+lapin.y;vec3 q=vec3(abs(p.x-X[9].x)-lapin.x,p.y-y,p.z-Z(vec2(X[9].x,y+lapin.w*.3))-.004);vec3 b=abs(q)-vec3(lapin.zw,.016)+.012;float o=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.012;if(o<d){d=o;m=10;}}
+ if(lapin.x>0.){float y=X[9].y+rive(0.,X[9].x).x-X[10].w+lapin.y;vec3 q=vec3(abs(p.x-X[9].x)-lapin.x,p.y-y,p.z-Z(vec2(X[9].x,y+lapin.w*.3))-.004-.03*min(1.,X[12].x*2.));vec3 b=abs(q)-vec3(lapin.zw,.016)+.012;float o=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.012;if(o<d){d=o;m=10;}}
  return d;}
 float boite(vec3 d,vec3 n,vec2 s,float w){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n,u=vec3(0,1,0);vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.+w,1.-w,max(a.x,a.y))/(1.+w*w*.6);}
 vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
@@ -113,10 +113,14 @@ void main(){
  float t=max(max(mi.x,mi.y),mi.z)+1e-4,fin=min(min(ma.x,ma.y),ma.z);if(t>fin)discard;
  float px=max(length(dFdx(F)),length(dFdy(F)))*.8; // un pixel, dans l'unité de la tête : les bords se fondent sur cette largeur
  vec3 p=ro+rd*t,e,pp=p,pe=p;int m=0,ms=0,mp=0;float z=Z(p.xy),zp=0.,pres=1e3;if(p.z<z)discard;
- float entree=-1.;bool vu=false,gueule=false;
- for(int i=0;i<72;i++){p=ro+rd*t;z=Z(p.xy);float c=creux(p.xy,ms),q=traits(p,z,m,e),h=p.z-z-max(c,0.);if(h<.0015&&entree<0.){entree=t;gueule=ms>0;}
+ float entree=-1.,ta0=t;bool vu=false,gueule=false;
+ for(int i=0;i<90;i++){p=ro+rd*t;z=Z(p.xy);float c=creux(p.xy,ms),q=traits(p,z,m,e),h=p.z-z-max(c,0.);if(h<.0015&&entree<0.){entree=t;gueule=ms>0;}
   if(q<pres){pres=q;pp=p;pe=e;mp=m;zp=z;}
-  float g=(p.z-z-c)*.5;if(g<.0009&&g<=q){m=ms;vu=true;break;}if(q<.0009){vu=true;break;}t+=max(min(g,q)*.92,.0009);if(t>fin)break;}
+  float g=(p.z-z-c)*.5;if(g<.0009&&g<=q){
+   if(g<-.0015){ // passé sous la peau d'un coup, sur une pente raide : on revient au point d'entrée
+    float t0=ta0,t1=t;for(int k=0;k<7;k++){float tm=(t0+t1)*.5;vec3 o=ro+rd*tm;int mo;if(o.z-Z(o.xy)-creux(o.xy,mo)<0.)t1=tm;else t0=tm;}t=t1;p=ro+rd*t;z=Z(p.xy);creux(p.xy,ms);}
+   m=ms;vu=true;break;}
+  ta0=t;if(q<.0009){vu=true;break;}t+=max(min(min(g,.03),q)*.92,.0009);if(t>fin)break;}
  if(!gueule&&(!vu||m==0)&&entree>0.&&p.z<z-.004&&X[10].w>0.){float h1,h2;gueule=bord(p.xy,h1,h2)<.012;}
  if(gueule&&(!vu||m==0)){vu=true;m=1;}
  if(!vu||m==0&&p.z<z-.006)discard;
