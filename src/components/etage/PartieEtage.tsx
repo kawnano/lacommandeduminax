@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { portraitFigurine } from "@/lib/figurines";
 import { DESCENDRE, GAINS, NB_ETAGES, etageSur, gainA, nombreEtage, type Joker, type JoueurEtageVue, type VueEtage } from "@/lib/etage";
+import { actionAppuyee } from "@/components/jeux/touches";
 import { Icone } from "@/components/ui/Icone";
 import { jouerEffet } from "@/components/son/effets";
 import { Cadran, Coin, LETTRES, LIGNES, Piece, choisir, useMaintenant, type Agir, type Decalage } from "./commun";
@@ -52,10 +53,8 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, dialog")) return;
-      const k = e.key.toUpperCase();
-      const i = "1234".includes(k) ? Number(k) - 1 : LETTRES.indexOf(k);
-      if (i >= 0 && e.key.length === 1) voter(i);
+      const i = actionAppuyee("quiz", e);
+      if (i !== null) voter(Number(i));
     };
     addEventListener("keydown", touche);
     return () => removeEventListener("keydown", touche);

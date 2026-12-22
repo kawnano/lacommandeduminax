@@ -164,9 +164,13 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
       {enMatch && gauche && droite && (
         <>
           <Hud tableau={tableau} gauche={{ perso: gauche.perso, nom: gauche.nom }} droite={{ perso: droite.perso, nom: droite.nom }}>
-            <button type="button" className="lu-rond lu-pause" onClick={quitter} aria-label="Quitter le duel">
-              <Icone nom="sortie" />
-            </button>
+            <div className="lu-hud-boutons">
+              {/* En duel, le match continue pendant qu'on règle : il se joue à deux. */}
+              <BoutonReglages className="lu-rond" clavier="lucarne" />
+              <button type="button" className="lu-rond" onClick={quitter} aria-label="Quitter le duel">
+                <Icone nom="sortie" />
+              </button>
+            </div>
           </Hud>
           {tactile && <Commandes moteur={moteur} perso={moi?.perso ?? "nain"} jauge={tableau?.jauges[cote === 1 ? 1 : 0] ?? 0} />}
           {autre && !autre.enLigne && <p className="lu-bandeau">{autre.nom} n&apos;est plus là</p>}
@@ -182,7 +186,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
             <BoutonAide className="lu-rond" classeFeuille="lu-feuille">
               <CommentJouer />
             </BoutonAide>
-            <BoutonReglages className="lu-rond" />
+            <BoutonReglages className="lu-rond" clavier="lucarne" />
           </span>
         </div>
       )}

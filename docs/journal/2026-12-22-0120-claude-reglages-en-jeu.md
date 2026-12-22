@@ -1,0 +1,5 @@
+# Réglages pendant une partie, touches au choix
+- Qui : claude (dev-front) · Tâche : T-reglages-en-jeu
+- Fait : bouton Réglages visible pendant le match de La lucarne et dans la Pause de La course du rat ; touches à changer dans les quatre jeux au clavier ; feuille des réglages en deux colonnes sur ordinateur dans ces jeux. Corrigé : dans La course du rat, les boutons de la feuille ouverte en pleine course ne répondaient pas ; dans les quiz, les touches 1 à 4 ne marchaient pas sur un clavier français sans Maj.
+- Fichiers : `src/components/jeux/touches.ts`, `ReglageTouches.tsx`, `aide.tsx`, `accueil.tsx`, `src/components/site/Reglages.tsx`, les écrans de La course du rat, La lucarne, Le nain, Dernier étage, `src/styles/son.css`, `lucarne.css`, `course-du-rat.css`.
+- Pour reprendre : `children` sur `BoutonReglages` ajoute un contenu en bas de la feuille (prévu pour Connexion, Admin et Se déconnecter avec le nouveau profil). La lucarne et Dernier étage gardent leur décor de nuit en mode clair.

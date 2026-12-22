@@ -21,3 +21,6 @@ Aujourd'hui le son se règle par un bouton « Son » en haut, l'apparence par un
 - Nouveau composant `src/components/site/BoutonReglages.tsx` qui regroupe `ReglageSon` et une nouvelle version de `ChoixApparence` en vignettes ; il remplace `BoutonSon` et `BoutonApparence` dans `EnTete.tsx` et dans les jeux (`tierlist/Jeu.tsx`, `file/commun.tsx`, `balance/Salon.tsx`, `course-du-rat/CourseDuRat.tsx`).
 - L'icône `reglages` existe déjà dans `Icone.tsx`.
 - Tests à adapter : `tests/navigateur/son.spec.ts` (bouton dans un jeu plein écran), tests du mode sombre.
+
+## Dans une partie (22/12)
+Le bouton reste visible pendant la partie, à côté de la pause. Dans les jeux au clavier, la feuille ajoute les touches, à droite du son et de l'apparence sur ordinateur : une ligne par action, deux touches dessinées, on touche la case puis on appuie sur la nouvelle touche (`docs/decisions/validees/2026-12-22-reglages-en-jeu-et-touches.md`).
