@@ -1,0 +1,44 @@
+<div class="jg pb" ref="{{ racine }}">
+<div class="menu" aria-hidden="true">
+<div class="logo"><img src="[[tete]]" alt="">La Commande<br>du Minax</div>
+<span><img src="[[maison]]" alt="">Accueil</span><span class="ou"><img src="[[trophee]]" alt="">The Jungles</span><span><img src="[[manette]]" alt="">Jeux</span><span><img src="[[bazar]]" alt="">Bazar</span>
+</div>
+<div class="avec-menu">
+<div class="page">
+<div class="haut"><img src="[[tete]]" alt=""><b>The Jungles</b><img src="[[tete]]" alt="" style="visibility: hidden"></div>
+<div class="avancement">
+<ul class="piste" aria-label="Thèmes">
+<sc-for list="{{ piste }}" as="t" hint-placeholder-count="9">
+<li><button type="button" class="theme {{ t.etat }}" style="--p: {{ t.p }}" aria-label="{{ t.dit }}" onClick="{{ t.ouvrir }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ t.i }}"></path></svg></button></li>
+</sc-for>
+</ul>
+<sc-if value="{{ enCours }}" hint-placeholder-val="{{ true }}"><div class="ou-j-en-suis"><b>{{ themeNom }}</b><span class="segments">
+<sc-for list="{{ segments }}" as="q" hint-placeholder-count="6"><button type="button" class="{{ q.etat }}" aria-label="{{ q.dit }}" onClick="{{ q.ouvrir }}"><i></i></button></sc-for>
+</span><span class="compte">{{ compteur }}</span></div></sc-if>
+</div>
+<<fin>>
+<sc-if value="{{ enCours }}" hint-placeholder-val="{{ true }}">
+<section class="scene" aria-labelledby="titre-question">
+<div class="question" key="{{ parole }}"><h1 class="titre" id="titre-question">{{ dit }}</h1><sc-if value="{{ avecSous }}" hint-placeholder-val="{{ true }}"><p class="sous"><sc-if value="{{ cadenas }}" hint-placeholder-val="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3"></path></svg></sc-if>{{ sous }}</p></sc-if></div>
+<div class="plateau-b">
+<div class="rond-b" aria-hidden="true"></div>
+<img class="acteur {{ geste }}" key="{{ hoteCle }}" style="--k: {{ hoteK }}" src="{{ hote }}" alt="">
+<div class="places {{ formePlaces }}">
+<sc-for list="{{ places }}" as="p" hint-placeholder-count="3">
+<button type="button" class="place" data-place="{{ p.k }}" aria-label="{{ p.dit }}" disabled="{{ p.vide }}" onClick="{{ p.retirer }}"><sc-if value="{{ p.plein }}" hint-placeholder-val="{{ true }}"><div class="visuel pose" key="{{ p.titre }}" style="--teinte: {{ p.h }}"><span style="font-size: {{ p.taille }}cqi">{{ p.titre }}</span></div></sc-if></button>
+</sc-for>
+</div>
+</div>
+</section>
+<div class="mur-cadre" ref="{{ cadre }}">
+<<choix>>
+</div>
+<div class="boutons">
+<button type="button" class="bouton" aria-label="Question précédente" disabled="{{ auDebut }}" onClick="{{ reculer }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"></path></svg></button>
+<button type="button" class="bouton {{ suiteRouge }}" onClick="{{ passer }}"><sc-if value="{{ compte }}" hint-placeholder-val="{{ false }}"><i class="jauge" key="{{ compteCle }}"></i></sc-if><span>{{ passerMot }}</span></button>
+</div>
+</sc-if>
+</div>
+</div>
+<sc-if value="{{ vol }}" hint-placeholder-val="{{ false }}"><div class="vol {{ vol.forme }}" key="{{ vol.cle }}" style="width: {{ vol.w }}px; height: {{ vol.ht }}px; --ax: {{ vol.ax }}px; --ay: {{ vol.ay }}px; --bx: {{ vol.bx }}px; --by: {{ vol.by }}px; --s: {{ vol.s }}"><div class="visuel" style="--teinte: {{ vol.h }}"><span style="font-size: {{ vol.taille }}cqi">{{ vol.titre }}</span></div></div></sc-if>
+</div>

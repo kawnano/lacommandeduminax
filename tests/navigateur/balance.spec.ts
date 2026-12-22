@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil } from "./aide";
 
 /**
  * La balance (docs/briefs/la-balance.md) : un salon en direct entre deux appareils, sans compte.
@@ -8,8 +8,7 @@ import { nouvelAppareil, ouvrirJeuAccueil } from "./aide";
  */
 
 async function sansDefiler(page: Page, etape: string, ecran = ".bl-plein") {
-  const debord = await page.locator(ecran).filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
-  expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
+  expect(await debordementDuJeu(page, ecran), `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function entrer(page: Page, pseudo: string, figurine?: string) {
@@ -20,7 +19,7 @@ async function entrer(page: Page, pseudo: string, figurine?: string) {
 
 test("une manche à deux, en direct, sans compte", async ({ browser, page }) => {
   // L'hôte part de la carte de l'accueil, puis crée le salon : un toucher, et il est dedans.
-  const hote = (await nouvelAppareil(browser)).page;
+  const hote = (await nouvelAppareil(browser, { aPlat: "balance" })).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/");
   await ouvrirJeuAccueil(hote, "balance");
@@ -47,7 +46,7 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   await sansDefiler(hote, "salon");
 
   // L'invité arrive par le lien reçu sur Discord.
-  const invite = (await nouvelAppareil(browser)).page;
+  const invite = (await nouvelAppareil(browser, { aPlat: "balance" })).page;
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await entrer(invite, "Invité", "gobelin");
@@ -138,7 +137,8 @@ test("au poste de police, en 3D : l'aiguille suit le doigt, et le résultat atte
     await page.getByRole("button", { name: "Je pose" }).click();
     // Les points tombent après l'aiguille : jusque-là, ni score ni suite.
     await expect(page.getByRole("img", { name: /La cible était à/ })).toHaveCount(0);
-    await expect(suite).toBeVisible();
+    // La suite arrive 3,6 s après l'annonce (poste/horloge.ts) : sur une machine lente, la 3D ne laisse pas assez de marge dans les 5 s habituelles.
+    await expect(suite).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("img", { name: /La cible était à/ })).toBeVisible();
     await sansDefiler(page, "révélation, en 3D");
     if (manche === 0) await suite.click();
