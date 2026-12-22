@@ -1,5 +1,5 @@
-"""Assemble la maquette « Les Jungles, un écran par thème » : python3 construire.py <dossier de sortie>.
-Une seule source (gabarit.html, style.css, logique.js), deux planches : téléphone et ordinateur.
+"""Assemble la maquette « Les questions des Jungles » (pistes A et B) : python3 construire.py <dossier de sortie>.
+Deux pistes (piste-a.html, piste-b.html) qui partagent choix.html, fin.html, style.css et logique.js ; téléphone et ordinateur pour chacune.
 Les questions et les idées viennent de db/editions/2026-the-jungles.json, jamais recopiées à la main.
 Les images et les polices sont envoyées une fois sur la planche ; leurs adresses sont dans images.json."""
 import json, sys
@@ -48,16 +48,21 @@ for i, t in enumerate(edition["themes"]):
     themes.append({"nom": t["nom"], "court": COURTS.get(t["nom"], t["nom"]), "i": ICONES_THEMES[i], "q": questions})
 assert sum(len(t["q"]) for t in themes) == 41, "41 questions attendues"
 
-style = (ici / "style.css").read_text()
-for nom, adresse in images.items():
-    style = style.replace(f"[[{nom}]]", adresse)
-gabarit = (ici / "gabarit.html").read_text()
-logique = (ici / "logique.js").read_text().replace("/*THEMES*/[]", json.dumps(themes, ensure_ascii=False, separators=(",", ":"))).replace("/*IMAGES*/{}", json.dumps(images))
-for nom, adresse in images.items():
-    gabarit = gabarit.replace(f"[[{nom}]]", adresse)
+def lire(nom):
+    texte = (ici / nom).read_text()
+    for cle, adresse in images.items():
+        texte = texte.replace(f"[[{cle}]]", adresse)
+    return texte
 
-PLANCHES = {"Main.dc.html": ("Téléphone", 390, 844), "Ordinateur.dc.html": ("Ordinateur", 1440, 900)}
-for fichier, (titre, l, h) in PLANCHES.items():
+
+style = lire("style.css")
+PLANCHES = {
+    "Main.dc.html": ("a", "A, téléphone", 390, 844, 0, 0), "A-ordinateur.dc.html": ("a", "A, ordinateur", 1440, 900, 470, 0),
+    "B-telephone.dc.html": ("b", "B, téléphone", 390, 844, 0, 1040), "B-ordinateur.dc.html": ("b", "B, ordinateur", 1440, 900, 470, 1040),
+}
+for fichier, (piste, titre, l, h, _, _) in PLANCHES.items():
+    gabarit = lire(f"piste-{piste}.html").replace("<<choix>>", lire("choix.html")).replace("<<fin>>", lire("fin.html"))
+    logique = lire("logique.js").replace("/*PISTE*/", piste).replace("/*THEMES*/[]", json.dumps(themes, ensure_ascii=False, separators=(",", ":"))).replace("/*IMAGES*/{}", json.dumps(images))
     (sortie / fichier).write_text(f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -78,12 +83,12 @@ for fichier, (titre, l, h) in PLANCHES.items():
 </html>
 """)
 (sortie / "canvas.json").write_text(json.dumps({
-    "v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-22T12:10:00Z"}, "title": "Les Jungles, un écran par thème",
+    "v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-22T12:10:00Z"}, "title": "Les questions des Jungles",
     "launch": {"view": "canvas"}, "pages": [],
     "boards": {
-        "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Téléphone", "is_interactive": True, "radius": 28},
-        "Ordinateur.dc.html": {"x": 470, "y": 0, "w": 1440, "h": 900, "title": "Ordinateur", "is_interactive": True, "expand": "fill"},
+        f: {"x": x, "y": y, "w": l, "h": h, "title": titre, "is_interactive": True, **({"radius": 28} if l < 500 else {"expand": "fill"})}
+        for f, (_, titre, l, h, x, y) in PLANCHES.items()
     },
-    "order": ["Main.dc.html", "Ordinateur.dc.html"], "notes": {}, "designSystems": [],
+    "order": list(PLANCHES), "notes": {}, "designSystems": [],
 }, ensure_ascii=False))
-print("2 planches,", sum(len(t["q"]) for t in themes), "questions,", len(themes), "écrans")
+print(len(PLANCHES), "planches,", sum(len(t["q"]) for t in themes), "questions,", len(themes), "thèmes")
