@@ -12,31 +12,43 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#1d2733;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;outline:none}
+#effets{pointer-events:none}
 .hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;gap:10px;pointer-events:none}
 .pts{font-family:Bungee,sans-serif;font-size:28px;line-height:1;text-shadow:0 2px 0 #fff8}
 .puce{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#fffc;font-weight:600;font-size:14px}
 .billet{width:20px;height:12px;border-radius:2px;background:#8cc49a;box-shadow:inset 0 0 0 3px #bfe3c6}
 .sous .pts{color:#f7f4ec;text-shadow:0 2px 0 #0006}
+.actifs{display:flex;gap:6px;margin-left:auto}
+.bonus{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fffd;box-shadow:0 0 0 2px #fff8,0 0 16px #ffd45c88;animation:entre .35s cubic-bezier(.3,1.6,.5,1)}
+.bonus svg{width:24px;height:24px}
+.bonus i{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#e8b23a calc(var(--reste,1)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px)}
+@keyframes entre{from{scale:.2;opacity:0}}
 #iris{position:fixed;inset:0;pointer-events:none;opacity:0}
 .voile{position:fixed;inset:0;display:grid;place-items:end center;padding:24px 18px max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,#e4e8eaee 70%)}
 .carte{width:min(420px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
 h1{margin:0;font-family:Bungee,sans-serif;font-weight:400;font-size:30px;line-height:1}
 .etiquette{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:#1d2733;color:#f7f4ec}
-.regles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.25}
+.regles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.25}
 .regles li{display:grid;gap:6px;justify-items:center;padding:10px 6px;border-radius:14px;background:#fffd}
 .regles svg{width:46px;height:34px}
 button{font:inherit;font-weight:600;font-size:18px;border:0;border-radius:99px;padding:14px 40px;background:#d63a2a;color:#fff;box-shadow:0 4px 0 #9e2416;cursor:pointer}
 button:active{translate:0 3px;box-shadow:0 1px 0 #9e2416}
 .score{font-family:Bungee,sans-serif;font-size:40px;line-height:1}
 .aide{font-size:13px;opacity:.75;margin:0}
-@media (prefers-reduced-motion:reduce){button:active{translate:none}}
+@media (prefers-reduced-motion:reduce){button:active{translate:none}.bonus{animation:none}}
 </style>
 </head>
 <body>
-<canvas tabindex="0" aria-label="La course"></canvas>
+<canvas id="jeu" tabindex="0" aria-label="La course"></canvas>
+<canvas id="effets" aria-hidden="true"></canvas>
 <div class="hud" aria-live="off">
   <div class="pts" id="pts">0 €</div>
   <div class="puce"><span class="billet" aria-hidden="true"></span><span id="billets">0</span></div>
+  <div class="actifs">
+    <div class="bonus" id="b-aimant" hidden title="Aimant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v8a6 6 0 0 0 12 0V4" fill="none" stroke="#e5483a" stroke-width="5"/><path d="M3.5 4h5M15.5 4h5" stroke="#dfe4e8" stroke-width="4"/></svg><i></i></div>
+    <div class="bonus" id="b-x2" hidden title="Cote x2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3" fill="#e8b23a"/><text x="12" y="16.5" font-size="10" text-anchor="middle" font-family="Bungee" fill="#fff4d6">x2</text></svg><i></i></div>
+    <div class="bonus" id="b-potdevin" hidden title="Pot-de-vin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="10" height="7" rx="1" fill="#7cc48e" transform="rotate(-10 10 6)"/><rect x="2" y="8" width="20" height="13" rx="2" fill="#e0b36a"/><path d="M2 8l10 7 10-7" fill="none" stroke="#b98a4c" stroke-width="1.6"/><circle cx="12" cy="15" r="2.4" fill="#d63a2a"/></svg></div>
+  </div>
 </div>
 <div id="iris" aria-hidden="true"></div>
 <div class="voile" id="menu">
@@ -46,8 +58,8 @@ button:active{translate:0 3px;box-shadow:0 1px 0 #9e2416}
     <ul class="regles">
       <li><svg viewBox="0 0 46 34" aria-hidden="true"><ellipse cx="23" cy="22" rx="17" ry="7" fill="#59636a"/><ellipse cx="23" cy="22" rx="12" ry="4.6" fill="#14181b"/><path d="M17 5 l6 6 l6 -6" fill="none" stroke="#f2c230" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plonge par une plaque ouverte</li>
       <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M2 32 L16 20 H18 V32 Z" fill="#c99a5b"/><rect x="18" y="8" width="26" height="22" rx="4" fill="#f2c230"/><rect x="20" y="12" width="22" height="7" rx="2" fill="#3a6184"/><rect x="18" y="23" width="26" height="3" fill="#d63a2a"/><circle cx="23" cy="31" r="3" fill="#1d2733"/><circle cx="39" cy="31" r="3" fill="#1d2733"/></svg>Monte sur les bus par la rampe</li>
-      <li><svg viewBox="0 0 46 34" aria-hidden="true"><path d="M3 33 V16 A20 14 0 0 1 43 16 V33 Z" fill="#c9744f"/><path d="M9 33 V18 A14 9 0 0 1 37 18 V33 Z" fill="#2a2622"/><rect x="15" y="22" width="16" height="9" rx="1.5" fill="#8cc49a"/><text x="23" y="29.5" font-size="7" text-anchor="middle" font-family="Bungee" fill="#1d2733">x2</text></svg>En bas, les billets comptent double</li>
-      <li><svg viewBox="0 0 46 34" aria-hidden="true"><rect x="10" y="1" width="26" height="33" fill="#ffe7b0"/><path d="M16 2 V34 M30 2 V34 M16 8 H30 M16 15 H30 M16 22 H30 M16 29 H30" stroke="#8a4f33" stroke-width="2.4"/></svg>Au bout, l'échelle te remonte</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><circle cx="23" cy="17" r="15" fill="#ffd45c" opacity=".35"/><path d="M23 4 L26 14 L36 17 L26 20 L23 30 L20 20 L10 17 L20 14 Z" fill="#e8b23a"/><path d="M38 5 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#f2c230"/></svg>Attrape les bonus qui brillent</li>
+      <li><svg viewBox="0 0 46 34" aria-hidden="true"><ellipse cx="23" cy="31" rx="13" ry="3" fill="#8a4f33"/><path d="M17 31 C15 20 19 12 17 2 H29 C27 12 31 20 29 31 Z" fill="#7fe0d2"/><circle cx="16" cy="28" r="3" fill="#fff"/><circle cx="30" cy="27" r="3.5" fill="#fff"/></svg>Le jet d'eau te remonte</li>
     </ul>
     <button id="courir">Courir</button>
     <p class="aide">Glisse le doigt ou utilise les flèches</p>
