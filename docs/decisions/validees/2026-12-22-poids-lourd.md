@@ -17,4 +17,4 @@
 - Sortir quelqu'un fait grossir de 22 % de son poids.
 - Éliminé, on lance une chaise, une banane ou un poulet depuis le public.
 - Aucun pouvoir propre à chaque figurine.
-- Pas de musique tant qu'il ne l'a pas choisie.
+- Musique : celle de la maquette, à volume bas (le PO, 22/12, 14h47 : « et il n'ya pas de musique »).

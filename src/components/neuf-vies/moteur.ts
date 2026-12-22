@@ -3,6 +3,7 @@
  * et écrit le haut de l'écran à chaque image. React (NeufVies.tsx) tient les écrans ; ici, rien ne le fait redessiner.
  */
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
+import { creerFinesse } from "@/components/jeux/finesse";
 import { actionAppuyee, actionDe, lireTouche, touchesDe } from "@/components/jeux/touches";
 import { deverrouiller } from "@/components/son/moteur";
 import type { Montee } from "@/lib/neuf-vies/classement";
@@ -60,9 +61,11 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
   let dernier = 0;
   let reste = 0;
   let finDans = 0;
-  let qualite = Math.min(2, devicePixelRatio || 1);
-  let moyenne = 12;
-  let mesurees = 0;
+  /** `?ville3d` : la démo reste animée, même sans carte graphique (captures). */
+  const forcee = new URLSearchParams(location.search).has("ville3d");
+  const finesse = creerFinesse();
+  /** Sans carte graphique, une image à moitié moins fine ; sinon, la finesse mesurée. */
+  const qualite = () => (scene?.logiciel && !forcee ? 0.5 : finesse.valeur());
   /** L'appareil a déjà peiné : on économise aussi les ombres. */
   let ralenti = false;
   /** L'accueil montre une seule image de la démo : mouvements réduits, ou appareil qui ne suivrait pas (`?ville3d` la garde animée). */
@@ -94,9 +97,8 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
       return;
     }
     cadre.append(toile);
-    if (scene.logiciel && !ralenti && !new URLSearchParams(location.search).has("ville3d")) {
+    if (scene.logiciel && !ralenti && !forcee) {
       ralenti = true;
-      qualite = 0.5;
       figer();
     }
     mesurer();
@@ -122,7 +124,7 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     const l = jeu.clientWidth,
       h = jeu.clientHeight;
     if (!l || !h) return;
-    scene?.taille(Math.round(l * qualite), Math.round(h * qualite));
+    scene?.taille(Math.round(l * qualite()), Math.round(h * qualite()));
     jeu.toggleAttribute("data-large", l / h > 0.85);
     figee = false;
   }
@@ -359,17 +361,12 @@ export function demarrerMoteur(jeu: HTMLElement, suivi: Suivi): Moteur {
     const brut = (t - dernier) / 1000;
     dernier = t;
     if (scene?.perdue()) return monter();
-    // La finesse de l'image baisse toute seule si l'appareil peine ; les 20 premières images (tout se prépare) ne comptent pas.
-    if ((ecran === "jeu" || ecran === "accueil") && brut < 0.5 && ++mesurees > 20) {
-      moyenne += (brut * 1000 - moyenne) * 0.05;
-      // Un écran très fin passe d'abord à une finesse normale : la fluidité compte plus que les détails.
-      if ((moyenne > 19.5 && qualite > 1) || (moyenne > 24 && (!ralenti || qualite > 0.5))) {
-        ralenti ||= moyenne > 24;
-        qualite = Math.max(qualite > 1 ? 1 : 0.5, qualite - 0.35);
-        moyenne = 14;
-        mesurees = 0;
-        mesurer();
-      } else if (moyenne > 70 && !immobile) figer();
+    if ((ecran === "jeu" || ecran === "accueil") && !scene?.logiciel) {
+      if (finesse.mesurer(brut * 1000)) mesurer();
+      else if (finesse.traine(40)) {
+        ralenti = true;
+        if (finesse.traine(70) && !immobile) figer();
+      }
     }
     // Même si l'appareil peine, le jeu garde sa vitesse.
     image(Math.min(0.1, brut));
