@@ -7,6 +7,7 @@ import { enResultat, exigerAdminSite, exigerOrganisateur, exigerSession } from "
 import * as comptes from "@/server/auth/comptes";
 import { adresseIp } from "@/server/auth/requete";
 import { fermerSession, jetonDuCookie, ouvrirSession } from "@/server/auth/sessions";
+import { changerVisibilite } from "@/server/en-ligne";
 import { modeSimulation } from "@/server/mode";
 import { echec, ok } from "@/server/resultat";
 import { enregistrerFigurinePerso } from "@/server/figurine-perso";
@@ -73,6 +74,16 @@ export async function modifierProfil(entree: { nomAffiche: string }): Promise<Re
   const r = await enResultat(async () => comptes.modifierNom((await exigerSession()).id, e.donnees.nomAffiche));
   if (r.ok) refresh();
   return r.ok ? r.donnees : r;
+}
+
+/** Le réglage « Visible en ligne » : éteint, on n'apparaît plus comme connecté et on ne voit plus les autres. */
+export async function reglerVisibilite(visible: boolean): Promise<Resultat<null>> {
+  const e = verifier(z.boolean(), visible);
+  if (!e.ok) return e;
+  if (modeSimulation()) return ok(null);
+  const r = await enResultat(async () => changerVisibilite((await exigerSession()).id, e.donnees));
+  if (r.ok) refresh();
+  return r.ok ? ok(null) : r;
 }
 
 /** Sa figurine (id de `bande.json`, ou « base ») : chacun choisit, à l'inscription puis dans son profil. */

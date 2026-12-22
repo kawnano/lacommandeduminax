@@ -31,8 +31,10 @@
 
 /* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
 .haut:has(.bienvenue) [data-compte]{display:none}
-/* Au téléphone, le haut porte Inviter, les Minax et le portrait ; dans le profil, les Réglages prennent la place du portrait. */
+/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; dans le profil, les Réglages prennent la place du portrait. */
 @media (max-width:68.74rem){
+  .haut .bouton-en-ligne{margin-right:var(--e1)}
+  body:not(:has(.loge:not([style*="display: none"] *))) .haut .solde-menu{margin-right:calc(-1*var(--cible) - var(--e1));padding-right:calc(var(--cible) + 10px)}
   .barre.fixe>a{font-size:.75rem}
   .haut:has(.solde-menu) .bouton-reglages{display:none}
   body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{display:grid}

@@ -64,6 +64,11 @@ export function usePresence(rythme = RYTHME_MS): Presence | null {
   );
 }
 
+/** Relire tout de suite : ce qu'on a le droit de voir vient de changer (« Visible en ligne »). */
+export function relirePresence() {
+  if (abonnes.size) void lire();
+}
+
 /** Dans une page sans en-tête (les jeux en plein écran) : rester en ligne, et dire quel jeu on a ouvert. */
 export function EnLigne() {
   usePresence();

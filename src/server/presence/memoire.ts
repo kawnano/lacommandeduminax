@@ -32,6 +32,11 @@ export function membreEnLigne(id: string, maintenant = Date.now()): MembreEnLign
   return v && maintenant - v.vuLe <= EN_LIGNE_MS ? membre(v) : null;
 }
 
+/** Un compte qui se cache : il disparaît tout de suite, sans attendre la minute. */
+export function oublier(id: string) {
+  vus().delete(id);
+}
+
 /** Pour les tests. */
 export function _oublierTout() {
   vus().clear();
