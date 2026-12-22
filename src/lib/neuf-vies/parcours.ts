@@ -9,37 +9,47 @@ export const R = {
   DEMI: 5,
   L: 0.62,
   H: 1.5,
-  course: 7.2,
-  accel: 62,
-  accelAir: 44,
-  frein: 70,
-  g: 36,
-  gChute: 46,
-  saut: 15.4,
+  course: 9,
+  accel: 105,
+  accelAir: 74,
+  frein: 120,
+  freinAir: 26,
+  g: 56,
+  gChute: 74,
+  saut: 19.25,
   coupe: 0.45,
-  chuteMax: 21,
+  chuteMax: 26,
   // Les murs : tenir, glisser, puis bondir en face tout seul
-  griffe: 1.6,
-  tient: 0.7,
-  insiste: 0.5,
-  murX: 8.6,
-  murY: 14.2,
-  bond: 0.26,
+  griffe: 2.2,
+  tient: 0.6,
+  insiste: 0.4,
+  murX: 10.8,
+  murY: 17.75,
+  bond: 0.21,
   murCoyote: 0.18,
   murAvance: 0.22,
   // Le store renvoie très haut, la corde à linge un peu
-  store: 21.5,
-  corde: 16.6,
+  store: 26.9,
+  corde: 20.75,
   // On pardonne : un saut un peu tard ou un peu tôt, un pied un peu trop bas ou un peu à côté
+  /** Une dalle fragile tient ce temps-là sous ses pattes. */
+  craque: 0.45,
   coyote: 0.1,
   avance: 0.13,
   rattrape: 0.32,
   bord: 0.3,
-  // La brume : sa vitesse, l'avance qu'on peut prendre, et son recul après une vie perdue
-  brume0: 0.35,
-  brumeMax: 2.5,
-  brumeEcart: 13.5,
-  recul: 10,
+  // L'élan : resauter presque en touchant une prise plus haute le fait monter d'un cran ; il court et saute alors de mieux en mieux.
+  elanMax: 5,
+  elanRythme: 0.17,
+  elanPerd: 0.5,
+  elanCourse: 0.03,
+  elanSaut: 0.028,
+  // La brume : sa vitesse au départ et par mètre monté, l'avance qu'on peut prendre, et son recul après une vie perdue
+  brume0: 0.6,
+  brumeMonte: 0.018,
+  brumeMax: 3.4,
+  brumeEcart: 12,
+  recul: 9,
   sardines: 10,
   vies: 3,
 };
@@ -109,7 +119,7 @@ type Options = { w?: number; ecart?: number; poissons?: boolean };
 
 /** Les figures de chaque quartier (en double : plus fréquentes). */
 const FIGURES: Figure[][] = [
-  ["escalier", "escalier", "store", "linge", "linge", "puits"],
+  ["escalier", "escalier", "store", "linge", "fragiles", "puits"],
   ["escalier", "fumee", "store", "fragiles", "puits", "linge", "fumee"],
   ["escalier", "fumee", "store", "fragiles", "puits", "panier", "panier"],
   ["escalier", "fumee", "store", "fragiles", "puits", "panier", "linge"],
@@ -132,7 +142,7 @@ export class Parcours {
   private rang = 0;
   private yMaison = -14;
   private derniere: Figure | "" = "";
-  private ySavate = 24;
+  private ySavate = 18;
   private relaisSuivant = 60;
   private nRelais = 0;
   constructor(readonly graine: number) {
@@ -173,9 +183,9 @@ export class Parcours {
   }
   /** Une marche de plus : à dy au-dessus, décalée, toujours atteignable. */
   private marche(genre: Genre, dy: number, o: Options = {}) {
-    const d = Math.min(1, this.y / 230),
-      w = o.w ?? this.r(2.7 - d * 0.8, 3.7 - d * 1.1),
-      ecart = o.ecart ?? this.r(0.2, 1.5 + d * 1.1);
+    const d = Math.min(1, this.y / 170),
+      w = o.w ?? this.r(2.7 - d, 3.6 - d * 1.4),
+      ecart = o.ecart ?? this.r(0.2, 1.5 + d * 1.3);
     let x = 0;
     for (let k = 0; k < 2; k++) {
       x = this.x + this.sens * (this.w / 2 + ecart + w / 2);
@@ -197,7 +207,7 @@ export class Parcours {
     return p;
   }
   private dy() {
-    const d = Math.min(1, this.y / 230);
+    const d = Math.min(1, this.y / 170);
     return this.r(1.75 + d * 0.3, 2.35 + d * 0.35);
   }
   private figure(nom: Figure) {
@@ -284,7 +294,7 @@ export class Parcours {
       }
       const q = quartier(this.y),
         choix = FIGURES[q];
-      let nom: Figure = this.y < 5 ? "escalier" : this.y < 14 ? "linge" : this.y < 22 ? "store" : choix[Math.floor(this.h() * choix.length)];
+      let nom: Figure = this.y < 4 ? "escalier" : this.y < 11 ? "linge" : this.y < 17 ? "store" : choix[Math.floor(this.h() * choix.length)];
       if (nom === this.derniere && nom !== "escalier") nom = "escalier";
       const y0 = this.y;
       this.figure(nom);
@@ -299,7 +309,7 @@ export class Parcours {
             .sort((a, b) => b[1] - a[1])[0];
           if (libre && libre[1] > 0.55) {
             this.savates.push({ x: libre[0], y: y0 + 1.1, qui: Math.floor(this.h() * 4), etat: "dort", t: 0, reste: 2, braise: 0 });
-            this.ySavate = y0 + this.r(16, 26);
+            this.ySavate = y0 + this.r(16, 26) * (1 - 0.35 * Math.min(1, y0 / 170));
           }
         }
       }

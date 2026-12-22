@@ -58,6 +58,10 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 .nv-bulle{position:absolute;top:0;left:0;max-width:220px;width:max-content;padding:7px 14px;border-radius:18px;background:#fff;color:var(--nv-nuit);font-weight:var(--fort);font-size:.9375rem;transition:opacity .2s}
 .nv-bulle::after{content:"";position:absolute;left:50%;bottom:-6px;width:13px;height:13px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:3px}
 .nv-bulle[data-parti]{opacity:0}
+.nv-elan{position:absolute;top:0;left:0;width:max-content;font:400 2.125rem/1 var(--nv-titre);color:var(--nv-or);text-shadow:0 2px 0 rgb(21 26 72/.9),0 0 10px rgb(21 26 72/.8);transition:opacity .2s}
+.nv-elan[data-parti]{opacity:0}
+.nv-compteur[data-palier]{transform-origin:left top;animation:nv-palier .5s var(--courbe)}
+@keyframes nv-palier{35%{transform:scale(1.32);color:var(--nv-or)}}
 .nv-quartier{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(2.125rem,10vw,3.75rem)/1 var(--nv-titre);color:var(--nv-lune);text-shadow:0 3px 0 #a03a52,0 8px 26px rgb(10 12 46/.8);opacity:0}
 .nv-quartier[data-vu]{animation:nv-passe 2.6s both}
 @keyframes nv-passe{0%{opacity:0;transform:translateY(18px)}14%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
@@ -103,4 +107,4 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 [data-large] .nv-reperes li{right:calc(50% - 45vh);border-radius:20px}[data-large] .nv-reperes li[data-gauche]{right:auto;left:calc(50% - 45vh)}
 /* Téléphone couché : tout tient en hauteur */
 @media (max-height:35rem){.nv-pile{gap:8px}.nv-pile h2{font-size:2rem}.nv-pile .nv-score{font-size:4.25rem}.nv-fin .nv-rangs{display:none}.nv-principal{min-height:52px}.nv-pouce{bottom:14px}.nv-jeu:not([data-clavier]) .nv-conseil{bottom:110px}[data-large] .nv-accueil h1{font-size:2.75rem}[data-large] .nv-accueil{grid-template-rows:auto auto 1fr}[data-large] .nv-accueil header{grid-area:1/1;padding-top:52px}[data-large] .nv-bas{grid-area:2/1;margin-top:14px}[data-large] .nv-demo{grid-area:3/2}}
-@media (prefers-reduced-motion:reduce){.nv-cadre,.nv-bulle,.nv-vies svg{transition:none}.nv-conseil{animation:none}.nv-quartier[data-vu]{animation-timing-function:steps(1)}}
+@media (prefers-reduced-motion:reduce){.nv-cadre,.nv-bulle,.nv-elan,.nv-vies svg{transition:none}.nv-conseil,.nv-compteur[data-palier]{animation:none}.nv-quartier[data-vu]{animation-timing-function:steps(1)}}
