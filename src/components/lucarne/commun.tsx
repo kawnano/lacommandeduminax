@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
+import { FIGURINE_BASE, lirePerso, portraitFigurine, portraitNet } from "@/lib/figurines";
 import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
 import { Gestes, type Commande } from "@/components/jeux/aide";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
@@ -16,6 +16,8 @@ import type { Match } from "@/lib/lucarne/regles";
 
 /** Le portrait d'une figurine de La lucarne (habit de saison compris). */
 export const portrait = (id: string) => portraitFigurine(id, 128, habitDeSaison());
+/** Le même, à étaler sur un `<img>` : net sur les écrans fins. */
+export const net = (id: string) => portraitNet(id, 128, habitDeSaison());
 
 /** Le portrait d'un joueur du classement ou d'un salon : figurine de l'atelier, de la bande, ou la base. */
 export function teteJoueur(f: string | null): string {
@@ -153,7 +155,7 @@ export function Hud({ tableau, gauche, droite, children }: { tableau: Tableau | 
     <div className="lu-hud">
       {[gauche, droite].map((j, k) => (
         <div key={k} className="lu-joueur" data-cote={k ? "droite" : "gauche"}>
-          {j.couleur === undefined ? <img className="lu-portrait" src={portrait(j.perso)} alt="" /> : <img className="lu-portrait mq-portrait" src={portrait(j.perso)} alt="" style={teinte(j.couleur)} />}
+          {j.couleur === undefined ? <img className="lu-portrait" {...net(j.perso)} alt="" /> : <img className="lu-portrait mq-portrait" {...net(j.perso)} alt="" style={teinte(j.couleur)} />}
           <div>
             <div className="lu-nom">{j.couleur === undefined ? j.nom : <Nom couleur={j.couleur}>{j.nom}</Nom>}</div>
             <div className="lu-jauge" data-pleine={t.jauges[k] >= 1}>
@@ -252,7 +254,7 @@ export function Commandes({ moteur, perso, jauge }: { moteur: React.RefObject<Mo
     <button key={t} type="button" className="lu-touche" data-t={t} aria-label={NOMS[t]} data-son="aucun" tabIndex={-1}>
       {t === "pouvoir" ? (
         <>
-          <img src={portrait(perso)} alt="" />
+          <img {...net(perso)} alt="" />
           <svg viewBox="0 0 36 36" aria-hidden="true">
             <circle cx="18" cy="18" r="15" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - jauge)} />
           </svg>
@@ -357,7 +359,7 @@ export function Grille({ choisie, choisir, compteurs, verrous = true }: { choisi
         const ok = estDebloque(f.id, compteurs);
         return (
           <button key={f.id} type="button" role="radio" aria-checked={f.id === choisie} aria-label={ok ? f.nom : `${nomVisible(f.id, compteurs)}, verrouillé`} data-verrou={ok ? undefined : ""} onClick={() => choisir(f.id)}>
-            <img src={portrait(f.id)} alt="" />
+            <img {...net(f.id)} alt="" />
           </button>
         );
       })}

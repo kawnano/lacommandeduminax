@@ -7,7 +7,7 @@ import { Icone } from "@/components/ui/Icone";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { useTicFinal } from "./sons";
 import { texteSecondes, type GesteFile, type ReponseFile } from "@/lib/file";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { Resultat } from "@/lib/types";
 
 export type ReponseServeur = Resultat<{ moi?: string }>;
@@ -116,7 +116,7 @@ export function Reponse({ reponse, noms, vide = "…" }: { reponse: ReponseFile 
   if (reponse.genre === "membre")
     return (
       <>
-        <img className="lf-rep-membre" src={portraitFigurine(reponse.figurine, 128)} alt="" />
+        <img className="lf-rep-membre" {...portraitNet(reponse.figurine, 128)} alt="" />
         <span className="lf-rep-texte">{noms[reponse.figurine] ?? reponse.figurine}</span>
       </>
     );

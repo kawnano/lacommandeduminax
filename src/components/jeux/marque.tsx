@@ -8,7 +8,7 @@
  */
 import "@/styles/marque.css";
 import type { CSSProperties } from "react";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { sigles, teinteJoueur } from "@/lib/joueurs";
 
 export type JoueurMarque = { id: string; nom: string; figurine: string; couleur: number };
@@ -32,7 +32,7 @@ export function Tete({ joueurs, id, moi, className }: { joueurs: readonly Joueur
   if (!j) return null;
   return (
     <span className={`mq-tete${className ? ` ${className}` : ""}`} style={teinte(j.couleur)}>
-      <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt={id === moi ? "Toi" : j.nom} width={128} height={128} />
+      <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt={id === moi ? "Toi" : j.nom} width={128} height={128} />
       <Sigle joueurs={joueurs} id={id} moi={moi} />
     </span>
   );

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
 
 /** Monte la démo d'un jeu dans `hote` ; `libre` : la place que l'interface lui laisse. Null si l'appareil ne sait pas faire. */
-export type CreerDemo<L extends string> = (hote: HTMLElement, options: { libre: Element; calme: boolean; surLegende: (l: L | null) => void; surPanne: () => void }) => { arreter: () => void } | null;
+export type CreerDemo<L extends string> = (hote: HTMLElement, options: { libre: HTMLElement; calme: boolean; surLegende: (l: L | null) => void; surPanne: () => void }) => { arreter: () => void } | null;
 
 /**
  * La démo en 3D d'un jeu, derrière tout l'écran de son accueil : une manche se joue toute seule, sa légende dessous. Sans 3D, `aPlat`.

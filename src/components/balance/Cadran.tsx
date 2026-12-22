@@ -4,7 +4,7 @@
 import { useRef, type PointerEvent as EvenementPointeur } from "react";
 import { ZONES } from "@/lib/balance";
 import { teinte } from "@/components/jeux/marque";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { ecarter, TIGE_MAX } from "./poste/cadran";
 
 /**
@@ -148,7 +148,7 @@ export function Cadran({
             data-mille={t.points === 4 ? "" : undefined}
             style={{ left: `${(x / L) * 100}%`, top: `${(y / H) * 100}%` }}
           >
-            <img className="mq-portrait" src={portraitFigurine(t.figurine, 128)} alt={t.nom} draggable={false} style={teinte(t.couleur)} />
+            <img className="mq-portrait" {...portraitNet(t.figurine, 128)} alt={t.nom} draggable={false} style={teinte(t.couleur)} />
             <small>
               <i style={teinte(t.couleur)}>{t.sigle}</i>
               {t.points !== undefined && t.points !== null && <b data-n={t.points}>{t.points ? `+${t.points}` : "0"}</b>}

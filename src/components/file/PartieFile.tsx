@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
 import { useEffect, useEffectEvent, useState } from "react";
 import { LONGUEUR_REPONSE, NOMS_PAQUETS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
-import { FIGURINES, portraitFigurine } from "@/lib/figurines";
+import { FIGURINES, portraitNet } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
 import { Tete } from "@/components/jeux/marque";
 import { ChercherOeuvre } from "@/components/balance/Salon";
@@ -186,7 +186,7 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
                 <div className="lf-membres" role="radiogroup" aria-label="Un membre">
                   {FIGURINES.map((f) => (
                     <button key={f} type="button" role="radio" aria-checked={membre === f} aria-label={noms[f] ?? f} disabled={valide} onClick={() => setMembre(f)}>
-                      <img src={portraitFigurine(f, 128)} alt="" />
+                      <img {...portraitNet(f, 128)} alt="" />
                     </button>
                   ))}
                 </div>

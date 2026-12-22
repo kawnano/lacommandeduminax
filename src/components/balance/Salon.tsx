@@ -20,7 +20,7 @@ import {
 } from "@/lib/balance";
 import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
 import { sigles } from "@/lib/joueurs";
-import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { FIGURINES, imageBande, portraitFigurine, portraitNet } from "@/lib/figurines";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
@@ -372,7 +372,7 @@ function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
             data-hors={j.enLigne ? undefined : ""}
             aria-label={`${j.nom} : ${score(j)}`}
           >
-            <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+            <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
             <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
             <b>{score(j)}</b>
             {j.pose && (
@@ -397,7 +397,7 @@ function Bulle({ vue, indice, balance, noms }: { vue: VueSalon; indice: Indice |
         {indice?.genre === "mot" && <span>{indice.texte}</span>}
         {indice?.genre === "membre" && (
           <span className="bl-indice-membre">
-            <img src={portraitFigurine(indice.figurine, 128)} alt="" />
+            <img {...portraitNet(indice.figurine, 128)} alt="" />
             {noms[indice.figurine] ?? indice.figurine}
           </span>
         )}
@@ -562,7 +562,7 @@ function DonnerIndice({ vue, agir, noms, decalage, duree, relief }: { vue: VueSa
             <div className="bl-membres" role="radiogroup" aria-label="Un membre">
               {FIGURINES.map((f) => (
                 <button key={f} type="button" role="radio" aria-checked={membre === f} aria-label={noms[f] ?? f} onClick={() => setMembre(f)}>
-                  <img src={portraitFigurine(f, 128)} alt="" />
+                  <img {...portraitNet(f, 128)} alt="" />
                 </button>
               ))}
             </div>
@@ -809,7 +809,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
               <>
                 {balance && (
                   <>
-                    <img className="mq-portrait" src={portraitFigurine(balance.figurine, 128)} alt="" style={teinte(balance.couleur)} />
+                    <img className="mq-portrait" {...portraitNet(balance.figurine, 128)} alt="" style={teinte(balance.couleur)} />
                     <Nom couleur={balance.couleur}>{balance.nom}</Nom>
                   </>
                 )}{" "}
@@ -860,7 +860,7 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
           <ol className="bp-scores" aria-label="Podium">
             {classes.map((j) => (
               <li key={j.id} data-moi={j.id === vue.moi ? "" : undefined}>
-                <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+                <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
                 <Nom couleur={j.couleur}>{j.nom}</Nom>
                 <b>{j.score}</b>
               </li>
@@ -890,7 +890,7 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
             <ol className="bl-suite" start={4}>
               {reste.map((j) => (
                 <li key={j.id}>
-                  <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
+                  <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" style={teinte(j.couleur)} />
                   <Nom couleur={j.couleur}>{j.nom}</Nom>
                   <b>{j.score}</b>
                 </li>

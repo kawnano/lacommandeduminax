@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
 import { CadreDemo } from "@/components/jeux/accueil";
 import { DemoScene } from "@/components/jeux/plein-jour/DemoScene";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { LegendeFile } from "./grandhuit/demo";
 
 const LEGENDES: Record<LegendeFile, string> = {
@@ -46,7 +46,7 @@ function DemoAPlat() {
       <div className="lf-d-file">
         {LIGNES.map((l, i) => (
           <div key={l.f} className={`lf-d-ligne lf-d-an lf-d-rang-${l.cl}`} style={{ top: i * 96 }}>
-            <img src={portraitFigurine(l.f, 128)} alt="" data-moi={l.moi ? "" : undefined} />
+            <img {...portraitNet(l.f, 128)} alt="" data-moi={l.moi ? "" : undefined} />
             <span className={`lf-d-rep lf-d-an lf-d-bulle-${i + 1}`}>{l.rep}</span>
             <span className="lf-d-tk">
               <span className={`lf-d-an lf-d-dos lf-d-dos-${l.cl}`}>?</span>
