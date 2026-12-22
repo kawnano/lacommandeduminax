@@ -81,7 +81,9 @@ void main(){
   vec3 chaud=lin(vec3(1.,.8,.5));float s=0.;
   for(int i=0;i<${NB_LAMPES};i++){vec3 q=lampes[i].xyz-P;float dd=dot(q,q);s+=lampes[i].w*max(dot(n,normalize(q)),0.)*2.6/(1.+dd*.55);}
   col+=b*chaud*s;
-  col=mix(col,chaud*1.4,max(X.y,lettres*.85));
+  // lum de 0 à 1 : s'allume en chaud (fenêtres) ; de 1 à 2 : s'allume dans sa propre couleur (écrans, néons)
+  float l=X.y>1.?X.y-1.:X.y;
+  col=mix(col,X.y>1.?b*2.4:chaud*1.4,max(l,lettres*.85));
  }
  col=col/(1.+col*.12);
  float f=clamp((P.z-${BRUME.debut.toFixed(1)})/${(BRUME.fin - BRUME.debut).toFixed(1)},0.,1.);

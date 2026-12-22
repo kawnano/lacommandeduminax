@@ -10,7 +10,7 @@ export type Couleur = readonly [number, number, number];
 export type Options = {
   /** Brillance : 0 mat, 1 verre. */
   g?: number;
-  /** S'allume la nuit (0 à 1). */
+  /** S'allume la nuit : de 0 à 1 en lumière chaude, de 1 à 2 dans sa propre couleur (écrans, néons). */
   lum?: number;
   /** Repère tourné : les trois axes (unitaires) de la boîte. */
   axes?: readonly [Vec3, Vec3, Vec3];
