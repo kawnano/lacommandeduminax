@@ -8,12 +8,13 @@ import { suiteDeLAdresse } from "./suite";
 import { Champ } from "@/components/ui/Champ";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
-import { connexionPasskey } from "./passkey";
+import { connexionPasskey, useNomDeLaCle } from "./passkey";
 
 export function FormulaireConnexion() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [avecMdp, setAvecMdp] = useState(false);
   const [enCours, demarrer] = useTransition();
+  const cle = useNomDeLaCle();
 
   function avecPasskey() {
     setErreur(null);
@@ -51,9 +52,9 @@ export function FormulaireConnexion() {
       <div className="pile-serree">
         <button type="button" className={avecMdp ? "bouton second large" : "bouton large"} onClick={avecPasskey} disabled={enCours} aria-busy={enCours}>
           <Icone nom="cle" />
-          Entrer avec une passkey
+          {cle ? `Entrer avec ${cle}` : "Entrer sans mot de passe"}
         </button>
-        <p className="petit doux text-center">Face ID, Touch ID, Windows Hello ou QR code</p>
+        <p className="petit doux text-center">Ou depuis ton téléphone, avec un QR code</p>
       </div>
 
       {!avecMdp ? (

@@ -42,6 +42,13 @@ export async function sInscrire(entree: { pseudo: string; motDePasse: string; pi
   return moiApresConnexion(r.donnees.compteId);
 }
 
+/** Le pseudo est-il libre ? Pour le dire pendant qu'on l'écrit. Trop de questions d'affilée : on ne répond plus, l'inscription vérifiera. */
+export async function pseudoLibre(pseudo: string): Promise<boolean> {
+  const e = verifier(schemaPseudo, pseudo);
+  if (!e.ok || modeSimulation()) return true;
+  return comptes.pseudoLibre(e.donnees, await adresseIp());
+}
+
 /** `identifiant` : le pseudo, tel que la personne le tape (majuscules et accents acceptés). */
 export async function seConnecter(entree: { identifiant: string; motDePasse: string }): Promise<Resultat<MoiDTO>> {
   const e = verifier(z.object({ identifiant: z.string().trim().min(1).max(60), motDePasse: z.string().min(1).max(200) }), entree);
