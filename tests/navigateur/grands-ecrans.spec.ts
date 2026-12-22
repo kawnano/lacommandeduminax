@@ -23,10 +23,8 @@ test("accueil : cinq affiches de jeux sur un grand écran, trois sur un portable
 });
 
 test("grand écran : tous les jeux sans défiler, cinq par rangée", async ({ page }) => {
-  await creerCompte(page);
+  // Sans compte : un membre verrait en plus les parties que d'autres tests ouvrent en même temps.
   await page.setViewportSize(GRAND);
-  // Les parties que d'autres tests ouvrent en même temps ajouteraient des affiches.
-  await page.route("**/api/presence*", (r) => r.abort());
   await page.goto("/jeux");
   const cartes = page.locator(".grille-jeux > li");
   await expect(cartes.first()).toBeVisible();
