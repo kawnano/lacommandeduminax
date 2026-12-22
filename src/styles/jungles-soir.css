@@ -153,7 +153,8 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 .gs-affiche .affiche-nom:has(.enseigne){font-size:0;line-height:0}
 .gs-affiche .enseigne{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgb(4 6 30 / .6))}
 .gs-affiche .nom-edition-fin:has(.nom-edition-tampon){position:static;margin:0}
-.gs-affiche .nom-edition-tampon{left:5%;right:auto;top:0;width:2.6em;height:2.6em;background:#c62a1b;color:#fff6e0;font-size:clamp(.8125rem,.7rem + .4vw,1.0625rem);line-height:1;box-shadow:0 0 0 2.5px #ffd98a,0 6px 12px -4px rgb(0 0 0 / .7);rotate:-12deg}
+/* Le numéro : un tampon au coin bas droit du titre, sous l'année (le PO, 22/12). Il mord à peine sur la dernière lettre. */
+.gs-affiche .nom-edition-tampon{top:auto;right:-1.6em;bottom:-.95em;width:2.6em;height:2.6em;background:#c62a1b;color:#fff6e0;font-size:clamp(.8125rem,.7rem + .4vw,1.0625rem);line-height:1;box-shadow:0 0 0 2.5px #ffd98a,0 6px 12px -4px rgb(0 0 0 / .7);rotate:10deg}
 .gs-affiche .nom-edition-tampon span{font-size:1em;letter-spacing:0;translate:none}
 .gs-affiche .affiche-annee{position:absolute;right:0;top:2%;margin:0;background:#fff6e0;color:#1d1708;font-size:clamp(1.05rem,.8rem + 1vw,1.75rem);rotate:6deg;box-shadow:0 6px 14px -6px rgb(0 0 0 / .7)}
 .gs-affiche .etiquette-edition{position:absolute;left:0;top:0;z-index:2;background:#fff6e0;color:#1d1708;box-shadow:0 6px 14px -6px rgb(0 0 0 / .6)}
@@ -176,6 +177,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 }
 @media (max-width:47.99rem){
   .gs-affiche{padding:1.25rem 1rem 1rem}
+  .gs-affiche .nom-edition-tampon{right:-1.95em;bottom:-.8em}
   .gs-bulle{left:max(5.75rem,calc(50% + (var(--x) - .5)*100cqw));max-width:none;white-space:nowrap;font-size:.75rem;padding:.3rem .6rem;animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both,bulle-part .3s 3.4s forwards}
   .editions .gs-affiche{--gens:41vw;padding-top:3.75rem}
   .editions .gs-affiche .nom-edition{width:66%}
@@ -190,7 +192,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .accueil .gs-affiche{--gens:23vw;--monte:-14cqw;padding:.625rem 1rem .75rem;row-gap:.375rem}
   .accueil .gs-affiche .nom-edition{width:45%}
   .accueil .gs-affiche .affiche-annee{font-size:.875rem}
-  .accueil .gs-affiche .nom-edition-tampon{font-size:.6875rem}
+  .accueil .gs-affiche .nom-edition-tampon{right:-2.1em;bottom:-.65em;font-size:.6875rem}
   .accueil .gs-scene img{aspect-ratio:1/.7}
   .accueil .gs-scene::after{height:calc(100% - 43cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2rem,#0c1030 3.25rem)}
   .accueil .gs-affiche .affiche-actions{gap:.25rem}
@@ -200,7 +202,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 /* Très petit téléphone : le numéro et l'année laissent lire le titre, les trois temps tiennent sur la ligne. */
 @media (max-width:22.99rem){
   .gs-affiche .affiche-annee{font-size:.8125rem}
-  .gs-affiche .nom-edition-tampon{font-size:.625rem}
+  .gs-affiche .nom-edition-tampon,.accueil .gs-affiche .nom-edition-tampon{font-size:.625rem}
   .gs-affiche .temps{gap:2px}
   .gs-affiche .temps li{column-gap:.25rem}
   .gs-affiche .temps b{font-size:.75rem}
