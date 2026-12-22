@@ -24,3 +24,5 @@
 @import "../styles/grands-ecrans.css" layer(components);
 /* Le décor de saison (Noël, Nouvel An…), après le reste : il ajuste quelques couleurs. */
 @import "../styles/periodes.css" layer(components);
+/* The Jungles, « le grand soir » : hors des calques, il passe devant les feuilles précédentes. */
+@import "../styles/jungles-soir.css";

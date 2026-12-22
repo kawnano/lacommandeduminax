@@ -1,5 +1,6 @@
 """L'affiche : le grand soir. La cloche se lève, la lumière sort, tout le monde regarde.
-python affiche.py <sortie.png> <debout|couche|passee> [largeur] [passes]"""
+python affiche.py <sortie.png> <debout|couche|courte|passee> [largeur] [passes]
+« courte » : la même scène vue de plus loin, pour l'accueil d'un téléphone court (iPhone dans Safari)."""
 import sys
 from base import *
 
@@ -125,6 +126,9 @@ if __name__ == "__main__":
     if debout:
         camera((0, -13.5, 3.3), (0, 1, 2.95), 45)
         rendre(sortie, l, round(l * 4 / 3), p)
+    elif forme == "courte":
+        camera((0, -13.5, 3.0), (0, 1, 2.75), 38)
+        rendre(sortie, l, round(l * .7), p)
     else:
         camera((0, -13.5, 3.0), (0, 1, 2.75), 48)
         rendre(sortie, l, round(l * .86), p)
