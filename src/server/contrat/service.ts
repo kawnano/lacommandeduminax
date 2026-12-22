@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gt, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, lt, ne, notExists, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   HEURES_DE_VOTE,
@@ -220,13 +220,18 @@ export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasar
   const cibles = await ciblesPossibles(moiId, maintenant);
   if (!cibles.length) throw new ErreurAcces("INVALIDE", "Personne à viser pour l'instant.");
   const tirages = db().select({ n: count() }).from(contrat).where(eq(contrat.missionId, missionContrat.id));
-  const missions = await db()
+  let missions = await db()
     .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, regle: missionContrat.regle, cibleId: missionContrat.cibleId, jours: missionContrat.jours, tirages: sql<number>`(${tirages})`.mapWith(Number) })
     .from(missionContrat)
     .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.auteurId), ne(missionContrat.auteurId, moiId))))
     // Une mission visée ne part que si sa cible peut l'être (jamais soi-même).
     .then((ms) => ms.filter((m) => m.cibleId === null || cibles.some((c) => c.id === m.cibleId)));
   if (!missions.length) throw new ErreurAcces("INVALIDE", "La pile est vide. Écris un contrat.");
+  // Un contrat rendu ou refusé ne revient pas, sauf s'il n'y a rien d'autre dans la pile.
+  if (remplaceId && missions.length > 1) {
+    const [rendu] = await db().select({ missionId: contrat.missionId }).from(contrat).where(eq(contrat.id, remplaceId));
+    missions = missions.filter((m) => m.id !== rendu?.missionId);
+  }
   // Une mission visée qui n'est jamais partie passe en premier ; sinon, la moins servie.
   const visees = missions.filter((m) => m.cibleId !== null && m.tirages === 0);
   const moins = Math.min(...missions.map((m) => m.tirages));
@@ -262,6 +267,21 @@ export async function accepter(moiId: Id, id: Id, maintenant = new Date()): Prom
     .update(contrat)
     .set({ etat: "en_cours", accepteLe: maintenant, echeance: new Date(maintenant.getTime() + c.jours * J) })
     .where(eq(contrat.id, id));
+}
+
+/**
+ * Rendre un contrat qu'on ne veut pas faire : il est annulé, sans que la cible le sache, et le parrain en tire un autre.
+ * Une seule fois : celui qu'on reçoit à la place ne se rend pas.
+ */
+export async function rendre(moiId: Id, id: Id, maintenant = new Date(), hasard: Hasard = Math.random): Promise<void> {
+  await avancer(maintenant);
+  const [c] = await db()
+    .update(contrat)
+    .set({ etat: "annule", resoluLe: maintenant })
+    .where(and(eq(contrat.id, id), eq(contrat.tueurId, moiId), inArray(contrat.etat, ["propose", "en_cours"]), isNull(contrat.remplaceId)))
+    .returning({ id: contrat.id });
+  if (!c) throw new ErreurAcces("INVALIDE", "Celui-ci ne se rend pas.");
+  await demander(moiId, maintenant, hasard, c.id).catch(() => undefined);
 }
 
 /** Vraie vie : le tueur dit avoir rempli son contrat, avec une phrase, une photo ou une vidéo (facultatives). */
@@ -526,6 +546,17 @@ export async function page(moiId: Id, admin: boolean, maintenant = new Date()): 
     tamponnes: tampons,
     nbMissions: n,
   };
+}
+
+/** Quelque chose attend ma réponse : on dit m'avoir eu, ou un vote où je n'ai rien dit. Pour la pastille du menu, sur toutes les pages. */
+export async function appelle(moiId: Id): Promise<boolean> {
+  const monVote = db().select({ n: sql`1` }).from(voteContrat).where(and(eq(voteContrat.contratId, contrat.id), eq(voteContrat.compteId, moiId)));
+  const [l] = await db()
+    .select({ id: contrat.id })
+    .from(contrat)
+    .where(or(and(eq(contrat.etat, "preuve"), eq(contrat.cibleId, moiId)), and(eq(contrat.etat, "vote"), ne(contrat.tueurId, moiId), ne(contrat.cibleId, moiId), notExists(monVote))))
+    .limit(1);
+  return Boolean(l);
 }
 
 /** Le widget de l'accueil : ce qui presse (répondre, voter), mon contrat, ou ce qui m'est arrivé. */

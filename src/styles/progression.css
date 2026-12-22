@@ -18,12 +18,16 @@
 
 /* ----- Dans le menu ----- */
 .lien-profil{position:relative}
-.niveau{position:absolute;right:-5px;bottom:-3px;min-width:1.5rem;padding:4px 5px 3px;border-radius:20px;background:var(--plaque);color:var(--sur-plaque);font:400 .75rem/1.1 Bungee,var(--police);text-align:center}
+.niveau{position:absolute;right:-8px;bottom:-7px;min-width:1.5rem;padding:4px 5px 3px;border-radius:20px;background:var(--plaque);color:var(--sur-plaque);font:400 .75rem/1.1 Bungee,var(--police);text-align:center}
 .lien-profil-nom .jauge{height:8px;margin-top:5px}
 .rappel{display:grid;grid-auto-flow:column;place-items:center;min-width:34px;height:26px;padding:0 9px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font-size:var(--t-mini);font-style:normal;letter-spacing:0}
 @media (max-width:68.74rem){.barre.fixe .rappel{position:absolute;top:2px;left:calc(50% + 6px);min-width:0;height:20px;padding:0 6px;font-size:.6875rem}}
+/* Un contrat attend une réponse : un point rouge sur Jeux. */
+.appel-contrat{width:14px;height:14px;border-radius:50%;background:var(--action);box-shadow:0 0 0 2px var(--carte)}
+@media (max-width:68.74rem){.barre.fixe .appel-contrat{position:absolute;top:4px;left:calc(50% + 14px)}}
 @media (min-width:68.75rem){
-  .menu .rappel{margin-left:auto}
+  .menu :is(.rappel,.appel-contrat){margin-left:auto}
+  :root[data-menu=replie] .menu .appel-contrat{position:absolute;right:2px;top:4px}
   .carte-compte .lien-profil .niveau{right:auto;left:calc(6px + 3rem - 14px);bottom:2px}
   :root[data-menu=replie] .menu .rappel{position:absolute;right:-4px;top:2px;min-width:0;height:22px;padding:0 7px;font-size:var(--t-mini)}
   :root[data-menu=replie] .carte-compte .lien-profil .niveau{left:auto;right:0;bottom:0}
@@ -31,13 +35,13 @@
 
 /* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
 .haut:has(.bienvenue) [data-compte]{display:none}
-/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; dans le profil, les Réglages prennent la place du portrait. */
+/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; les Réglages juste avant (le PO, 22/12 : le son et le mode sombre depuis partout). Dans le profil, ils prennent la place du portrait. */
 @media (max-width:68.74rem){
   .haut .bouton-en-ligne{margin-right:var(--e1)}
   body:not(:has(.loge:not([style*="display: none"] *))) .haut .solde-menu{margin-right:calc(-1*var(--cible) - var(--e1));padding-right:calc(var(--cible) + 10px)}
   .barre.fixe>a{font-size:.75rem}
-  .haut:has(.solde-menu) .bouton-reglages{display:none}
-  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{display:grid}
+  .haut:has(.solde-menu) .logo{order:-2}.haut:has(.solde-menu) .bouton-reglages{order:-1}
+  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{order:0}
   body:has(.loge:not([style*="display: none"] *)) .haut :is(.bouton-inviter,.lien-profil){display:none}
 }
 @media (min-width:68.75rem){
@@ -85,6 +89,19 @@
   .accueil:has(.ticket) .carte-jeu-etat{font-size:min(var(--t-mini),8cqi);white-space:nowrap}
 }
 @media (min-width:48rem) and (max-width:68.74rem) and (max-height:67rem){.accueil:has(.ticket) .carrousel-jeux{--l:12.25rem}}
+/* Une tablette couchée : l'affiche à gauche sur la hauteur, le ticket et les jeux à droite, au-dessus du menu. */
+@media (min-width:58rem) and (max-width:68.74rem) and (max-height:56rem){
+  .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:var(--e5);row-gap:var(--e4)}
+  .accueil:has(.rangee-jeux)>.affiche{grid-row:1/3}
+  .accueil:has(.rangee-jeux) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 44%}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{grid-column:1/-1;font-size:min(11.8cqi,4rem)}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{grid-column:2;grid-row:2/4;max-width:100%}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .temps{grid-template-columns:1fr;row-gap:var(--e3)}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-actions{grid-column:1/-1}
+  .accueil:has(.rangee-jeux):not(:has(.ticket))>.rangee-jeux{grid-row:1/3;align-self:center}
+  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(15rem,calc((100dvh - 23rem)*.7));margin-bottom:0}
+}
 @media (max-width:22.5rem){.ticket-telephone .ticket-suivant .vignette-defi{display:none}.ticket-telephone .ticket-suivant{padding-left:14px}.ticket-telephone .ticket-suivant b{font-size:.9375rem}}
 @media (min-width:68.75rem){
   .ticket-telephone{display:none}
@@ -134,7 +151,7 @@
 .scene-socle{position:absolute;left:50%;bottom:3%;width:min(66%,calc(var(--h)*.72));height:calc(var(--h)*.12);translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
 .scene-ami{position:absolute;right:max(1cqw,calc(50% - var(--h)*.56));bottom:2%;height:calc(var(--h)*.42);width:auto;filter:drop-shadow(0 5px 4px rgb(81 54 0 / .25));animation:scene-arrive .4s cubic-bezier(.3,1.5,.5,1)}
 @keyframes scene-arrive{from{transform:translateY(12px) scale(.7);opacity:0}}
-.gain[data-fini] .scene-figurine{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
+.gain[data-fini] .scene-figurine,[data-fete] .scene-figurine{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
 @keyframes gain-saute{0%{transform:scale(1.04,.94)}35%{transform:translateY(-7%) scale(.98,1.04)}70%{transform:scale(1.03,.96)}100%{transform:none}}
 /* Les auras : un anneau de lumière autour de la figurine, dessiné sans image. */
 .aura{--a:#fff8d6;--b:#fff;position:absolute;left:50%;bottom:calc(var(--h)*.1);height:calc(var(--h)*.86);aspect-ratio:.84;translate:-50% 0;rotate:10deg;border:max(2px,1.2cqh) solid var(--a);border-radius:50%;box-shadow:0 0 5cqh 1.4cqh var(--b),inset 0 0 6cqh 1.6cqh color-mix(in srgb,var(--b) 70%,transparent);animation:aura-souffle 3.4s ease-in-out infinite}
@@ -176,6 +193,7 @@
 .bazar-rayons button{min-height:var(--cible);padding:0 1rem 2px;border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);font-size:.9375rem;font-weight:var(--fort);transition:background var(--vite),transform var(--vite)}
 .bazar-rayons button:active{transform:translateY(2px)}@media (hover:hover){.bazar-rayons button:not([aria-pressed=true]):hover{background:var(--carte-survol)}}
 .bazar-rayons [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+.bazar-etal section{display:grid;gap:10px}.bazar-etal section+section{margin-top:var(--e3)}
 .bazar-etal ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,46%),1fr));gap:12px}
 .carte-objet{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:12px;border-radius:19px;background:var(--carte);text-align:left;overflow:hidden;box-shadow:0 2px 3px rgb(21 39 57 / .05),0 9px 18px -12px rgb(31 52 61 / .25);transition:transform .18s,box-shadow .18s;font-size:.9375rem;line-height:1.25}
 .carte-objet>b{padding:11px 13px 3px;font-weight:var(--fort)}.carte-objet>small,.carte-objet>.minax{padding:0 13px}.carte-objet>small{font-size:var(--t-petit);color:var(--texte-doux)}
@@ -215,6 +233,6 @@
 @media (prefers-reduced-motion:reduce){
   .carte-objet,.carte-objet-image img{transition:none}
   .confetti{display:none}
-  .gain[open],.gain-mot,.scene::before,.scene-ami,.aura,.gain[data-fini] .scene-figurine,.gain[data-fini] .gain-texte li{animation:none}
+  .gain[open],.gain-mot,.scene::before,.scene-ami,.aura,.gain[data-fini] .scene-figurine,[data-fete] .scene-figurine,.gain[data-fini] .gain-texte li{animation:none}
   .jauge>i,.ticket-reste,.ticket-reste>div,.ticket-suivant>button>.ic{transition:none}
 }

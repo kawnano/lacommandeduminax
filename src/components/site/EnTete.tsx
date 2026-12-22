@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { monTampon } from "@/server/contrat/lecture";
+import { contratAppelle, monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { BoutonInutile } from "@/components/bouton-inutile/BoutonInutile";
 import { ReglagesCompte } from "@/components/comptes/ReglagesCompte";
@@ -42,7 +42,13 @@ export function EnTete() {
       </Link>
       <BoutonMenu />
       <Suspense fallback={<Liens chemin={null} />}>
-        <LiensNavigation />
+        <LiensNavigation
+          appelJeux={
+            <Suspense fallback={null}>
+              <AppelContrat />
+            </Suspense>
+          }
+        />
       </Suspense>
       <Suspense fallback={null}>
         <BoutonInutile />
@@ -54,6 +60,11 @@ export function EnTete() {
       </div>
     </header>
   );
+}
+
+/** Un contrat attend une réponse ou un vote : une pastille sur Jeux, depuis toutes les pages. */
+async function AppelContrat() {
+  return (await contratAppelle()) ? <span className="appel-contrat" role="img" aria-label="Un contrat t'attend" /> : null;
 }
 
 async function Compte() {
@@ -76,7 +87,7 @@ async function Compte() {
         <BoutonInviter />
         <BoutonReglages illustre />
         <LienEntree vers="/connexion" className="bouton second">
-          Connexion
+          Se connecter
         </LienEntree>
         <GainsVisiteur initiale={await commandeVisiteur()} />
       </>
