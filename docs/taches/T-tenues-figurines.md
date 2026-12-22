@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: en cours (18 tenues redessinées, validées par le PO le 22/12, remplacement partout en cours)
+statut: en cours (18 tenues redessinées, validées par le PO le 22/12, remplacées partout le 22/12, fusion attendue)
 dépend de: rien
 branche: claude/project-thread-ylq3o3
 pr: 124

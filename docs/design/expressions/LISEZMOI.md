@@ -7,7 +7,7 @@ Les 18 figurines jouent les mêmes 41 expressions, en direct, et on peut en inve
 ## Comment ça marche
 La première version dessinait le visage par-dessus la figurine. Le PO l'a refusée le 22/12 : « ça se voit que ce n'est pas la figurine modélisée ». Le visage est maintenant modelé dedans.
 
-1. **La même sculpture, sans son visage.** `nus.mjs` recalcule chaque figurine depuis son `.glsl` sans ses yeux, ses sourcils, sa bouche ni ses dents : la peau est entière dessous, et ses points sont serrés sur le visage. Résultat dans `public/bande/visages/`, avec et sans bonnet. Les modèles de `public/bande/corps/` ne changent pas.
+1. **La même sculpture, sans son visage.** `nus.mjs` recalcule chaque figurine depuis son `.glsl` sans ses yeux, ses sourcils, sa bouche ni ses dents : la peau est entière dessous, et ses points sont serrés sur le visage. Résultat dans `public/bande/visages/`, avec et sans bonnet. `au-repos.mjs` en tire les modèles de `public/bande/corps/`, avec le visage neutre.
 2. **La peau se plie.** Les joues montent, la mâchoire descend, le front suit les sourcils, une paupière fermée reste ronde.
 3. **Les traits sont de vrais volumes** du même maillage : la bouche s'ouvre dans la peau, avec sa lèvre, ses dents et sa langue ; les paupières glissent sur l'œil. Même lumière et même matière que le reste. Au repos, la figurine est celle de la sculpture.
 
@@ -38,6 +38,14 @@ scene.dessiner(nain, angle + tourne, 1 + ecrase, traits);
 ```
 Deux joueurs qui donnent la même `graine` et le même temps voient les mêmes clignements.
 
+### Dans un jeu
+Les trois moteurs de jeu (`figurines3d.ts`, `figurines-perspective.ts`, `ville3d/moteur.ts`) savent le faire, avec `src/components/figurines/visage-jeu.ts` :
+```ts
+const nain = await rendu.charger(adresseVisage("nain", habit), signal, preparerVisage("nain", calme));
+rendu.dessiner({ modele: nain, ..., humeur: { nom: "rire", t } });   // t en millisecondes ; `parle: true` pendant une réplique
+```
+Le visage passe tout seul d'une humeur à l'autre, et se redessine moins souvent si l'appareil est lent. Une fonction par jeu dit l'humeur d'après l'état du joueur (`humeur` dans `src/components/lucarne/scene.ts`).
+
 ### Dans un autre moteur
 `creerVisage3d(modele, VISAGES.nain)` rend un modèle au format des `.corps` et une fonction `modeler(traits)`. Elle met les points à jour et dit à partir duquel les renvoyer à la carte graphique (jusqu'à `mobiles`), ou -1 si rien n'a bougé. Il reste une ligne à ajouter au dessin : effacer les points dont la dernière case de `reste` est négative (l'intérieur de la bouche).
 
@@ -49,6 +57,6 @@ Deux joueurs qui donnent la même `graine` et le même temps voient les mêmes c
 `node docs/design/expressions/construire.mjs [sortie.html]` assemble `page.src.html`, le moteur du site et les modèles en un seul fichier (environ 2 Mo, pas gardé dans le dépôt).
 
 ## Pas encore fait
-- Les écrans du site et les jeux ne jouent pas encore les expressions : à brancher après l'avis du PO (accueil, profil, La lucarne, course du rat, puis les autres).
+- La course du rat : on y voit les figurines de dos, elles gardent leur visage sculpté.
 - Les figurines créées dans l'atelier ont leur propre moteur (`src/components/atelier/moteur.ts`) : le visage y est à porter.
 - La vitesse n'a pas été mesurée sur un vrai téléphone. Sur le serveur de calcul : 0,3 ms par image au repos, environ 6 ms pendant une expression.
