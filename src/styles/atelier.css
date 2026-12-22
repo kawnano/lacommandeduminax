@@ -66,3 +66,10 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
   .at-actions{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.at-scene.saute canvas{animation:none}.at-points button::after{transition:none}}
+
+/* Grand écran (la règle : grands-ecrans.css) : la vitrine plus haute, les choix plus larges. */
+@media (min-width:100rem) and (min-height:50rem){
+  .page:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *)){max-width:92rem}
+  .at-scene{height:min(44rem,68svh);max-width:36rem}
+  .at-segments .at-tuile canvas{width:7rem;height:7rem}.at-segments .at-tuile.corps canvas{height:10rem}
+}

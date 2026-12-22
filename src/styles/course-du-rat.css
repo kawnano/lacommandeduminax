@@ -121,3 +121,10 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
   .cr-demo{position:absolute;left:18rem;right:0;top:14px;margin:0}
 }
 @media (prefers-reduced-motion:reduce){.cr-scene *{transition:none!important;animation:none!important}}
+
+/* Grand écran (la règle : grands-ecrans.css) : le panneau grandit un peu avec la rue. */
+@media (min-width:100rem) and (min-height:50rem){
+  .cr-accueil{left:4rem;bottom:4rem;width:28rem;padding:2.25rem;gap:1.25rem}
+  .cr-titre{font-size:3.75rem}
+  .cr-phrase{font-size:1.3125rem}
+}
