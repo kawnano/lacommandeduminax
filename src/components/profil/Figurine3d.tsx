@@ -18,6 +18,9 @@ const TOUTES = A_CHOISIR;
 
 /** Cadrage d'une figurine entière, debout, dans une toile en portrait (3 de large pour 4 de haut) : celui de l'accueil. */
 const CADRE = { hauteur: 0.02, zoom: 4.85 };
+/** À Noël, un dixième de toile en plus, tout en haut : sans lui, le bonnet est coupé net. Les pieds et la taille ne changent pas (profil.css). */
+const BONNET = 1.1;
+const CADRE_BONNET = { hauteur: CADRE.hauteur + (7.5 / CADRE.zoom) * (BONNET - 1), zoom: CADRE.zoom / BONNET };
 const REPOS = 0.18; // rad : de trois quarts, à peine
 const BALANCE = 0.08; // rad : elle respire
 const PERIODE = 9400; // ms pour un aller-retour
@@ -178,7 +181,9 @@ export function Figurine3d({
       if (arret.signal.aborted) return;
       if (scene?.perdue()) return rate();
       if (!scene) {
-        scene = vivante.creerScene(c, CADRE);
+        const bonnet = habitDeSaison() === "-noel";
+        c.toggleAttribute("data-bonnet", bonnet);
+        scene = vivante.creerScene(c, bonnet ? CADRE_BONNET : CADRE);
         if (!scene)
           return typeof WebGL2RenderingContext === "undefined"
             ? setSans3d(true)
@@ -280,7 +285,7 @@ export function Figurine3d({
       const r = c!.getBoundingClientRect();
       if (r.width < 40) return;
       const largeur = Math.min(LARGEUR_MAX, Math.round(r.width * Math.min(devicePixelRatio || 1, 2)));
-      const hauteur = Math.round((largeur * 4) / 3);
+      const hauteur = Math.round(((largeur * 4) / 3) * (c!.hasAttribute("data-bonnet") ? BONNET : 1));
       const e = etat.current;
       debut ||= t;
       if (e.tour) {
