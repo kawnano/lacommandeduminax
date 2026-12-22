@@ -14,8 +14,9 @@ export async function GET(requete: Request, contexte: { params: Promise<{ id: st
   if (!consommer(`tierlist:partage:${await adresseIp()}`, 30, 60_000)) return new Response(null, { status: 429 });
   const { id } = await contexte.params;
   try {
-    const [t, moi] = await Promise.all([lire(id), compteOuVisiteur()]);
-    const code = (new URL(requete.url).searchParams.get("p") ?? "").slice(0, 60);
+    const moi = await compteOuVisiteur();
+    const t = await lire(id, moi !== null);
+    const code = (new URL(requete.url).searchParams.get("p") ?? "").slice(0, 120);
     return imageTierlist(t, decoder(t.cartes, code, t.lignes.length), moi?.nomAffiche ?? null, {
       "Cache-Control": "private, no-store",
       "Content-Disposition": `inline; filename="tierlist.png"`,
