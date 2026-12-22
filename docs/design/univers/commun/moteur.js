@@ -1,4 +1,4 @@
-// Le moteur des deux univers (la mine du Nain, la salle de classe de la Tierlist) : de la vraie 3D en WebGL, sans bibliothèque.
+// Le moteur des deux univers (la mine du Nain, l'ardoise de la Tierlist) : de la vraie 3D en WebGL, sans bibliothèque.
 // Repris des Neuf vies (src/components/jeux/ville3d/moteur.ts) avec trois choses en plus :
 //  - une caméra décalée : l'œil peut monter ou bouger, le plan des réponses reste exactement en face de l'écran, donc les
 //    vrais boutons de la page tombent toujours pile sur les objets 3D ;

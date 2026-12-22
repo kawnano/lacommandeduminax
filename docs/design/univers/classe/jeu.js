@@ -30,17 +30,14 @@
   $(".rangs").innerHTML = LIGNES.map((l, i) => `<button type="button" data-rang="${i}" aria-label="Ligne ${l.nom}"></button>`).join("");
   $(".sujets").innerHTML = SUJETS.map((s, i) => `<button type="button" role="radio" aria-checked="${!i}" data-i="${i}">${s.titre.replace("|", " ")}</button>`).join("");
   const gauche = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rang"));
-  /** La tablette en bois, en bas : son plateau, la place du Contrôleur et celle des cartes à venir. */
-  const tablette = () => { const r = rect(".rebord"), tel = innerWidth < 760, bord = tel ? r.left + r.width - 46 : r.left + r.width - 90; return { r, tel, y: r.top + r.height - (tel ? 22 : 30), maitre: { x: bord, h: r.height * (tel ? 0.74 : 0.78) } }; };
-  function construire() {
-    const jeu = S.ecran !== "accueil", rs = jeu ? $$(".rangs button").map(rect) : null, z = rect(".zone"), T = tablette();
-    scene.planifier({ tablette: T.y, maitre: T.maitre, craies: T.r.left + 40, rangs: rs, gauche: gauche(), trait: jeu ? (T.tel ? [z.left + 6, z.top + z.height, z.left + z.width - 6, z.top + z.height] : [z.left + z.width, z.top + 12, z.left + z.width, z.top + z.height - 12]) : null });
-  }
-  /** Les cartes qui attendent, rangées sur la tablette : { id: { x, y, r } }. */
+  /** Le haut du cadre, où attendent les cartes et le Contrôleur ; à l'accueil, le tableau est descendu au ras de l'écran. */
+  const cadre = () => { const tel = innerWidth < 760, p = rect(".planche"), q = rect(".quai"), ici = S.ecran === "accueil", dx = ici ? q.left + q.width / 2 - p.left - p.width / 2 : 0, dy = ici ? q.top + q.height - (tel ? 34 : 46) - p.top : 0; return { tel, p, dx, dy, y: p.top + dy, x0: p.left + dx, x1: p.left + p.width + dx, maitre: { x: p.left + p.width - (tel ? 36 : 170), h: rect(".perchoir").height * 0.94 } }; };
+  function construire(vite) { const T = cadre(); scene.planifier({ planche: T.p, bord: T.tel ? 13 : 18, maitre: T.maitre, rangs: $$(".rangs button").map(rect), gauche: gauche() }); scene.decaler(T.dx, T.dy, vite); }
+  /** Les cartes qui attendent, posées sur le cadre : { id: { x, y, r } }. */
   function attendent(ids) {
-    const T = tablette(), m = S.sujet.membres, r = m ? (T.tel ? 17 : 26) : T.tel ? 13 : 19, l = m ? r : r * 2, x0 = T.tel ? T.r.left + 6 : T.r.left + 270, x1 = T.maitre.x - (T.tel ? 40 : 330), large = l * 2 + (m ? (T.tel ? 2 : 12) : 5); if (!m) ids = ids.slice(0, Math.floor((x1 - x0) / large)); // des mots qui se chevauchent ne se lisent plus
-    const n = ids.length, pas = Math.min(large, n > 1 ? (x1 - x0 - l * 2) / (n - 1) : 0), deb = T.tel ? x0 : (x0 + x1 - pas * (n - 1)) / 2 - l;
-    return Object.fromEntries(ids.map((id, i) => [id, { x: deb + l + i * pas, y: T.y - r * 0.92, r, attend: true }]));
+    const T = cadre(), m = S.sujet.membres, r = m ? (T.tel ? 16 : 26) : T.tel ? 12 : 18, l = m ? r : r * 2, x0 = T.x0 + (T.tel ? 14 : 24), x1 = T.maitre.x + T.dx - (T.tel ? 32 : 60), large = l * 2 + (m ? (T.tel ? 1 : 8) : 5); if (!m) ids = ids.slice(0, Math.floor((x1 - x0) / large)); // des mots qui se chevauchent ne se lisent plus
+    const n = ids.length, pas = Math.min(large, n > 1 ? (x1 - x0 - l * 2) / (n - 1) : 0);
+    return Object.fromEntries(ids.map((id, i) => [id, { x: x0 + l + i * pas, y: T.y - r * 0.95, r, attend: true }]));
   }
   /** Où tombe chaque carte d'une ligne : { id: { x, y, r } }. */
   function ranger(places) {
@@ -66,23 +63,19 @@
     $$(".rangs button").forEach((b) => (b.disabled = S.ecran !== "jeu" && !S.prise));
     aligner(); ecrire();
   }
-  /** Pour comparer : une tête par membre sur la tablette, avec son vrai bouton. */
+  /** Pour comparer : une tête par membre sur le cadre, avec son vrai bouton. */
   function aligner() {
-    const B = $(".bancs"), ici = S.ecran === "comparer", T = tablette(), pas = Math.min((T.r.width - 8) / MEMBRES.length, 86), r = Math.min(pas * 0.46, 32); scene.presence(!ici); if (ici) bulle.classList.remove("dit");
-    const l = ici ? MEMBRES.map((id, i) => ({ id, x: T.r.left + T.r.width / 2 + (i - (MEMBRES.length - 1) / 2) * pas, y: T.y - r * 0.92, r, choisi: S.qui === id })) : []; scene.aligner(l);
+    const B = $(".bancs"), ici = S.ecran === "comparer", T = cadre(), pas = Math.min((T.x1 - T.x0 - 4) / MEMBRES.length, 84), r = Math.min(pas * 0.45, 30); scene.presence(!ici); if (ici) bulle.classList.remove("dit");
+    const l = ici ? MEMBRES.map((id, i) => ({ id, x: (T.x0 + T.x1) / 2 + (i - (MEMBRES.length - 1) / 2) * pas, y: T.y - r * 0.95, r, choisi: S.qui === id })) : []; scene.aligner(l);
     B.innerHTML = l.map((q) => `<button type="button" data-id="${q.id}" aria-pressed="${q.choisi}" aria-label="Voir le tableau de ${NOMS[q.id]}" style="width:${pas}px;height:${r * 2 + 26}px;left:${q.x - pas / 2}px;top:${T.y - r * 2 - 16}px"></button>`).join("");
   }
-  /** Ce qui est écrit à la craie. */
+  /** Les textes de la page : le nom de la carte, l'avancée, les boutons. */
   function ecrire() {
-    const tel = innerWidth < 760, n = rect(S.photo ? ".zone" : ".nom"), jeu = S.ecran === "jeu"; let t = "", c = null; if (S.photo) t = S.sujet.titre.replace("|", " ");
-    if (t); else if (jeu) { const id = actuelle(); t = id && S.sujet.membres ? carte(id).nom : ""; } else if (S.ecran === "fin") t = S.prise ? carte(S.prise).nom : "Ta tierlist"; else if (S.ecran === "comparer") { [t, c] = verdict(); }
-    scene.craie("nom", t ? { texte: t, x: n.left, y: n.top, l: n.width, h: n.height, taille: (tel ? 24 : 32) * (S.photo ? 1.7 : 1), aligne: tel && jeu ? "gauche" : "centre", lignes: tel && !jeu ? 1 : 2, c } : null);
-    const co = rect(".compte"), total = S.sujet.cartes.length; scene.craie("compte", jeu && !S.prise ? { texte: `${Math.min(total - S.file.length + 1, total)} / ${total}`, x: co.left, y: co.top, l: co.width, h: co.height, taille: tel ? 17 : 22, aligne: "centre", c: LIGNES[0].c } : null);
-    const ti = rect(".titre"); scene.craie("titre", S.ecran === "accueil" ? { texte: "Tierlist", x: ti.left, y: ti.top, l: ti.width, h: ti.height, taille: Math.min(ti.height * 0.62, tel ? 48 : 84), aligne: "centre" } : null);
-    const fait = S.sujet.cartes.length - S.file.length; const id = actuelle(); if (jeu && id) $("#annonce").textContent = `${carte(id).nom}, carte ${Math.min(fait + 1, S.sujet.cartes.length)} sur ${S.sujet.cartes.length}`;
-    $("#passer").textContent = S.prise ? `Laisser en ${LIGNES[S.places[S.prise]].nom}` : S.sujet.membres ? "Passer" : "Je connais pas"; $("#annuler").disabled = !S.histo.length && !S.prise;
+    const id = actuelle(), jeu = S.ecran === "jeu", total = S.sujet.cartes.length, n = Math.min(total - S.file.length + 1, total), nom = $(".nom"); nom.textContent = jeu ? (id && S.sujet.membres ? carte(id).nom : "") : S.ecran === "comparer" ? verdict() : S.ecran === "fin" ? "Ta tierlist" : "";
+    $(".avance b").textContent = `${n} / ${total}`; $(".avance").setAttribute("aria-label", `Carte ${n} sur ${total}`); $(".avance i").style.setProperty("--fait", `${(100 * (total - S.file.length)) / total}%`);
+    if (jeu && id) $("#annonce").textContent = `${carte(id).nom}, carte ${n} sur ${total}`; $("#passer").textContent = S.prise ? `Laisser en ${LIGNES[S.places[S.prise]].nom}` : S.sujet.membres ? "Passer" : "Je connais pas"; $("#annuler").disabled = !S.histo.length && !S.prise;
   }
-  function aller(e) { scene.surligner(-1); const avant = S.ecran; S.ecran = app.dataset.ecran = e; app.toggleAttribute("data-aveugle", S.aveugle); app.toggleAttribute("data-mots", !S.sujet.membres); if ((avant === "accueil") !== (e === "accueil") || e === "accueil") construire(); }
+  function aller(e) { scene.surligner(-1); const avant = S.ecran; S.ecran = app.dataset.ecran = e; app.toggleAttribute("data-aveugle", S.aveugle); app.toggleAttribute("data-mots", !S.sujet.membres); if ((avant === "accueil") !== (e === "accueil") || e === "accueil") { const T = cadre(); scene.decaler(T.dx, T.dy); } }
 
   // --- Jouer ---
   function commencer() {
@@ -114,20 +107,22 @@
   const pareil = (a, b) => { const c = Object.keys(a).filter((id) => b[id] !== undefined); return c.length ? Math.round(100 * (1 - c.reduce((x, id) => x + Math.abs(a[id] - b[id]), 0) / c.length / 4)) : 0; };
   function classementDe(q) { if (q === "toi") return S.places; const C = copies[S.sujet.id]; if (q !== "tous") return C[q]; const tous = [...Object.values(C), S.places], m = {}; for (const c of S.sujet.cartes) { const v = tous.map((p) => p[c.id]).filter((x) => x !== undefined); m[c.id] = Math.round(v.reduce((a, b) => a + b, 0) / v.length); } return m; }
   function verdict() {
-    if (S.qui === "toi") return ["Ta tierlist", null]; const C = copies[S.sujet.id];
-    if (S.qui === "tous") { let d = null, e = -1; for (const c of S.sujet.cartes) { const v = [...Object.values(C), S.places].map((p) => p[c.id]).filter((x) => x !== undefined), m = v.reduce((a, b) => a + b, 0) / v.length, s = Math.max(...v) - Math.min(...v) + Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) / 10; if (s > e) { e = s; d = c; } } return [`Plus gros débat\u00a0: ${d.nom}`, LIGNES[1].c]; }
-    const pc = MEMBRES.map((m) => [m, pareil(S.places, C[m])]).sort((a, b) => b[1] - a[1]), mien = pc.find((x) => x[0] === S.qui)[1]; return [`${NOMS[S.qui]}\u00a0: ${mien}\u00a0%\u00a0pareil${pc[0][0] === S.qui ? ", ton jumeau" : pc.at(-1)[0] === S.qui ? ", ton opposé" : ""}`, pc[0][0] === S.qui ? LIGNES[0].c : null];
+    if (S.qui === "toi") return "Ta tierlist"; const C = copies[S.sujet.id];
+    if (S.qui === "tous") { let d = null, e = -1; for (const c of S.sujet.cartes) { const v = [...Object.values(C), S.places].map((p) => p[c.id]).filter((x) => x !== undefined), m = v.reduce((a, b) => a + b, 0) / v.length, s = Math.max(...v) - Math.min(...v) + Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) / 10; if (s > e) { e = s; d = c; } } return `Plus gros débat\u00a0: ${d.nom}`; }
+    const pc = MEMBRES.map((m) => [m, pareil(S.places, C[m])]).sort((a, b) => b[1] - a[1]), mien = pc.find((x) => x[0] === S.qui)[1]; return `${NOMS[S.qui]}\u00a0: ${mien}\u00a0%\u00a0pareil${pc[0][0] === S.qui ? ", ton jumeau" : pc.at(-1)[0] === S.qui ? ", ton opposé" : ""}`;
   }
   function voir(q) {
     S.qui = q; if (S.ecran !== "comparer") aller("comparer"); frotte(); const P = classementDe(q); placer(); $$("#en-comparant button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.qui === q));
     if (q in NOMS) { scene.humeur(q, pareil(S.places, P) > 74 ? "clin" : "sceptique", 2.2); }
   }
 
-  // --- Partager : l'image du tableau, avec le sujet écrit à la craie ---
+  // --- Partager : l'image du tableau, avec le sujet en titre ---
   async function photo() {
-    S.photo = true; app.dataset.photo = ""; ecrire(); gratte(5); await attendre(900); image(0.001);
-    const t = $("#toile"), k = t.width / innerWidth, r = rect(".tableau"), c = document.createElement("canvas"); c.width = r.width * k; c.height = r.height * k; c.getContext("2d").drawImage(t, r.left * k, r.top * k, c.width, c.height, 0, 0, c.width, c.height); $("#photo").src = c.toDataURL("image/jpeg", 0.92); // copié juste après avoir été dessiné
-    son.note(2600, { d: 0.05, g: 0.15, type: "square" }); $('dialog[data-feuille="photo"]').showModal(); S.photo = false; delete app.dataset.photo; ecrire();
+    scene.surligner(-1); await attendre(250); image(0.001);
+    const v = $("#toile"), k = v.width / innerWidth, r = rect(".planche"), m = 26, haut = 74, c = document.createElement("canvas"), g = c.getContext("2d"); c.width = (r.width + m * 2) * k; c.height = (r.height + haut + m + 8) * k; g.scale(k, k);
+    g.fillStyle = "#e4e8ea"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#16191b"; g.textAlign = "center"; let t = 30; const titre = S.sujet.titre.replace("|", " "); do g.font = `400 ${t--}px Bungee`; while (g.measureText(titre).width > r.width); g.fillText(titre, r.width / 2 + m, 48);
+    g.drawImage(v, r.left * k, r.top * k, r.width * k, (r.height + 12) * k, m, haut, r.width, r.height + 12); $("#photo").src = c.toDataURL("image/jpeg", 0.92); // copié juste après avoir été dessiné
+    son.note(2600, { d: 0.05, g: 0.15, type: "square" }); $('dialog[data-feuille="photo"]').showModal();
   }
 
   // --- Les gestes : taper, ou glisser ---
@@ -157,10 +152,10 @@
   $("#retour").onclick = () => { if (S.ecran === "accueil") $('dialog[data-feuille="sortie"]').showModal(); else if (S.ecran === "comparer") { aller("fin"); placer(); } else accueil(); };
 
   // --- Départ ---
-  await Promise.all([document.fonts.load("400 30px Playwrite", "Tierlist"), document.fonts.load("600 30px Geologica", "Pain")]); $("#charge i").style.setProperty("--fait", "30%"); await scene.inscrire(MEMBRES); $("#charge i").style.setProperty("--fait", "90%"); mode();
+  await Promise.all([document.fonts.load("400 30px Bungee", "Tierlist"), document.fonts.load("600 30px Geologica", "Pain")]); $("#charge i").style.setProperty("--fait", "30%"); await scene.inscrire(MEMBRES); $("#charge i").style.setProperty("--fait", "90%"); mode();
   let ennui = 3; const image = (dt) => { const e = scene.etat; e.regardX += ((e.vx || 0) - e.regardX) * (1 - Math.exp(-3 * dt)); const r = scene.rendre(dt); suivre(); ennui -= dt; if (ennui < 0) { ennui = 4 + Math.random() * 4; if (S.ecran === "accueil" && S.sujet.membres) scene.humeur(au(MEMBRES), au(["clin", "rire", "malicieux", "baille", "siffle"]), 1.6); } return r; };
   scene.sujet(S.sujet.cartes.map((c) => ({ id: c.id, mot: c.mot })));
-  const b = window.UI.boucle($("#toile"), (l, h) => { scene.taille(l, h); construire(); placer(); }, image); accueil(); $("#charge").classList.add("fini"); dire(DIT.accueil[0], 3000);
+  const b = window.UI.boucle($("#toile"), (l, h) => { scene.taille(l, h); construire(true); placer(); }, image); accueil(); $("#charge").classList.add("fini"); dire(DIT.accueil[0], 3000);
   // Pour les essais (?test) : dérouler sans attendre.
   window.__classe = { scene, S, image, b, poser: jouerRang, voir, photo, async avance(ms, pas = 33) { for (let t = 0; t < ms; t += pas) { window.UI.avancer(pas); await Promise.resolve(); await new Promise((ok) => setTimeout(ok, 0)); if (this.leger) this.leger(pas / 1000); } } };
 })();

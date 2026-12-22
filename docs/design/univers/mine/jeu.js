@@ -26,7 +26,7 @@
   const tinte = (n = 4) => { for (let i = 0; i < n; i++) son.note(1200 + Math.random() * 1500, { d: 0.22, g: 0.06, dans: i * 0.05, type: "triangle" }); };
   const boum = () => { son.souffle({ d: 0.5, g: 0.5, f: 700, vers: 80, type: "lowpass" }); son.note(130, { d: 0.35, g: 0.4, vers: 45 }); };
   const clang = () => { son.note(2100, { d: 0.28, g: 0.12, type: "triangle" }); son.note(3170, { d: 0.2, g: 0.07 }); son.souffle({ d: 0.09, g: 0.35, f: 1800 }); };
-  const chute = () => { son.souffle({ d: 0.8, g: 0.14, f: 260, vers: 620 }); son.note(170, { d: 0.12, g: 0.2, vers: 90, dans: 0.8 }); };
+  const pas = () => { for (let i = 0; i < 6; i++) { son.note(120 - (i % 2) * 14, { d: 0.08, g: 0.16, vers: 70, dans: 0.08 + i * 0.19 }); son.souffle({ d: 0.06, g: 0.1, f: 900, dans: 0.08 + i * 0.19 }); } };
 
   // --- Les places : mesurées sur la page, données à la scène ---
   const rect = (s) => { const r = (typeof s === "string" ? $(s) : s).getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
@@ -37,7 +37,7 @@
     scene.planifier(6, { galerie: rect("#fin .galerie") });
   }
 
-  // --- Le Nain parle, les scores suivent les wagonnets ---
+  // --- Le Nain parle, les noms et les scores suivent les joueurs ---
   const bulle = $("#bulle"); let tait = 0;
   function dire(t, ms = 2600) { bulle.textContent = t.replace(/\{adv\}/g, SURNOMS[adv]).replace(/^./, (c) => c.toUpperCase()); bulle.classList.add("dit"); bulle.classList.remove("surgit"); void bulle.offsetWidth; bulle.classList.add("surgit"); tait = horloge.t + ms; scene.parler(Math.min(1500, t.length * 45)); }
   const S = { toi: 0, adv: 0 }, vu = { toi: 0, adv: 0 };
@@ -45,35 +45,35 @@
     if (tait && horloge.t > tait) { bulle.classList.remove("dit"); tait = 0; }
     const n = scene.ancre("nain"), l = bulle.offsetWidth, h = bulle.offsetHeight;
     if (n) { const x = Math.min(innerWidth - l - 8, Math.max(8, n[0] - l / 2)), y = Math.max(58, n[1] - h - 12); bulle.style.transform = `translate(${x}px,${y}px)`; bulle.style.setProperty("--queue", `${Math.min(l - 18, Math.max(18, n[0] - x))}px`); }
-    const montre = app.dataset.ecran; $("#s-toi b").hidden = $("#s-adv b").hidden = montre === "accueil";
+    const montre = app.dataset.ecran !== "fin" && app.dataset.ecran; $("#s-toi b").hidden = $("#s-adv b").hidden = montre === "accueil";
     for (const q of ["toi", "adv"]) {
       const e = $(`#s-${q}`), a = scene.ancre(q); vu[q] += (S[q] - vu[q]) * (1 - Math.exp(-7 * dt)); if (Math.abs(S[q] - vu[q]) < 1) vu[q] = S[q];
       if (!a || !montre) { e.style.opacity = 0; continue; } e.style.opacity = 1; e.style.transform = `translate(${a[0] - e.offsetWidth / 2}px,${a[1] - e.offsetHeight / 2}px)`; const t = nombre(vu[q]); if (e.lastChild.textContent !== t) e.lastChild.textContent = t;
-      const g = $(`#g-${q}`); if (!g.classList.contains("monte") || !g.dataset.pose) { g.style.transform = `translate(${a[0] - g.offsetWidth / 2}px,${a[1] - innerHeight * 0.2}px)`; }
+      const g = $(`#g-${q}`), c = scene.ancre(`tete-${q}`); g.style.transform = `translate(${c[0] - g.offsetWidth / 2}px,${c[1] - 34}px)`;
     }
   }
   const gain = (q, n) => { const g = $(`#g-${q}`); g.textContent = n ? `+${nombre(n)}` : "Caillou"; g.toggleAttribute("data-rate", !n); g.classList.remove("monte"); void g.offsetWidth; g.classList.add("monte"); };
   const nommer = () => { $("#s-adv small").textContent = NOMS[adv]; };
 
-  // --- L'accueil : ton wagonnet en face de celui que tu défies ---
+  // --- L'accueil : toi en face de celui que tu défies ---
   async function opposer(id) { adv = id; nommer(); await scene.installer("adv", id, COULEURS.adv); scene.humeur("adv", "defi", { duree: 1600 }); scene.humeur("toi", "malicieux", { duree: 1600 }); }
-  async function accueil() { partie++; app.dataset.ecran = "accueil"; scene.etat.niveau = 0; scene.etat.y = 0; S.toi = S.adv = vu.toi = vu.adv = 0; scene.vider(); await opposer(choisi); dire(DIT.accueil[0], 3200); }
+  async function accueil() { partie++; app.dataset.ecran = "accueil"; scene.aller(0); S.toi = S.adv = vu.toi = vu.adv = 0; await opposer(choisi); dire(DIT.accueil[0], 3200); }
 
   // --- La partie ---
   let repondre = null;
   function peindre(q, avant) { $("#question").textContent = avant ? "" : q.q; $$("#jeu .dalles button").forEach((b, i) => { b.removeAttribute("data-e"); $("em", b).textContent = avant ? "" : q.c[i]; $(".qui", b).innerHTML = ""; b.disabled = avant; b.setAttribute("aria-label", avant ? LETTRES[i] : `${LETTRES[i]}, ${q.c[i]}`); }); }
   const points = (juste, ms, double) => (juste ? Math.round(R.max - (R.max - R.min) * Math.min(1, ms / R.temps)) * (double ? 2 : 1) : 0);
-  async function descendre(k, ecran) { app.dataset.chute = ""; chute(); const ms = scene.tomber(k); await attendre(ms * 0.35); app.dataset.ecran = ecran; await attendre(ms * 0.65); delete app.dataset.chute; }
+  async function avancer(k, ecran) { app.dataset.chute = ""; pas(); const ms = scene.avancer(k); await attendre(ms * 0.35); app.dataset.ecran = ecran; await attendre(ms * 0.65); delete app.dataset.chute; }
 
   async function jouer(id) {
-    const ici = ++partie, fini = () => ici !== partie; adv = id; nommer(); S.toi = S.adv = vu.toi = vu.adv = 0; bulle.classList.remove("dit"); scene.vider();
-    if (scene.etat.niveau > 0) { scene.etat.niveau = 0; scene.etat.y = 0; }
-    placer(); // chaque étage repart à neuf
+    const ici = ++partie, fini = () => ici !== partie; adv = id; nommer(); S.toi = S.adv = vu.toi = vu.adv = 0; bulle.classList.remove("dit");
+    if (scene.etat.niveau > 0) scene.aller(0);
+    placer(); // chaque galerie repart à neuf
     const liste = melange(window.QUESTIONS).slice(0, R.questions).map(([q, bonne, ...faux]) => { const c = melange([bonne, ...faux]); return { q, c, juste: c.indexOf(bonne) }; }), bilan = { toi: [], adv: [] };
     $$(".etages li").forEach((l) => { l.removeAttribute("data-e"); l.style.removeProperty("--c"); });
     for (let n = 0; n < R.questions; n++) {
       const q = liste[n], double = n === R.questions - 1, puce = $$(".etages li")[n]; puce.dataset.e = "ici"; $("#double").hidden = !double; $("#secondes").textContent = ""; peindre(q, true);
-      await descendre(n + 1, "jeu"); if (fini()) return; if (double) dire(DIT.derniere); await attendre(R.pause); if (fini()) return;
+      await avancer(n + 1, "jeu"); if (fini()) return; if (double) dire(DIT.derniere); await attendre(R.pause); if (fini()) return;
       // La question s'ouvre : la mèche s'allume.
       peindre(q, false); scene.allumer(true); son.souffle({ d: 0.35, g: 0.3, f: 3000, vers: 6000 }); const feu = son.tenir({ f: 5200, g: 0.035 }), t0 = horloge.t, moi = { i: null, ms: 0 }, lui = { i: Math.random() < R.justesse ? q.juste : melange([0, 1, 2, 3].filter((i) => i !== q.juste))[0], ms: 2600 + Math.random() * 7500, dit: false };
       let tic = 99; repondre = (i) => { if (moi.i !== null || fini()) return; moi.i = i; moi.ms = horloge.t - t0; repondre = null; scene.piocher("toi", i); setTimeout(clang, essai ? 0 : 150); $$("#jeu .dalles button").forEach((b, z) => { b.disabled = true; if (z === i) b.dataset.e = "choisi"; scene.marquer(z, z === i ? "choisi" : null); }); scene.humeur("toi", "defi"); if (!lui.dit) dire(au(DIT.attend), 9000); };
@@ -93,7 +93,7 @@
     const ligne = (p, nom, f) => { const b = bilan[p], j = b.filter((x) => x[0]); return `<div ${g === 0 || (p === "toi") === g > 0 ? "data-1" : ""}><img alt="" src="${window.MODELES[f].portrait}"><span><strong>${nom}</strong><small>${j.length} bonne${j.length > 1 ? "s" : ""} réponse${j.length > 1 ? "s" : ""}${j.length ? `, ${(j.reduce((s, x) => s + x[1], 0) / j.length / 1000).toFixed(1).replace(".", ",")} s` : ""}</small></span><b>${nombre(S[p])}</b></div>`; };
     $(".lignes").innerHTML = [["toi", "Toi", "base"], ["adv", SURNOMS[id], id]].sort((a, b) => S[b[0]] - S[a[0]]).map((x) => ligne(...x)).join("");
     scene.planifier(6, { galerie: rect("#fin .galerie") }); // les lignes sont écrites : la place est juste
-    await descendre(6, "fin"); if (fini()) return; dire(au(DIT[g > 0 ? "gagne" : g < 0 ? "perd" : "egal"]), 6000);
+    await avancer(6, "fin"); if (fini()) return; dire(au(DIT[g > 0 ? "gagne" : g < 0 ? "perd" : "egal"]), 6000);
     scene.humeur("toi", g >= 0 ? "victoire" : "triste"); scene.humeur("adv", g <= 0 ? "victoire" : "larmes"); if (g >= 0) { scene.feter("toi", 2.6); [523, 659, 784, 1047].forEach((f, i) => son.note(f, { d: 0.5, g: 0.16, type: "triangle", dans: i * 0.11 })); tinte(10); } else { scene.feter("adv", 2.6); [392, 349, 311].forEach((f, i) => son.note(f, { d: 0.5, g: 0.16, type: "triangle", dans: i * 0.18 })); } scene.feter("nain");
   }
 
