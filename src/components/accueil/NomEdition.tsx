@@ -31,8 +31,12 @@ export function NomEdition({
   return (
     <span className="nom-edition">
       <Balise id={id} className="affiche-nom">
-        {/* eslint-disable-next-line @next/next/no-img-element -- image déjà réduite, servie par notre serveur */}
-        {image && <img className="enseigne" src={imageSoir("enseigne")} alt="" width={900} height={260} fetchPriority="high" draggable={false} />}
+        {image && (
+          <picture>
+            <source type="image/avif" srcSet={imageSoir("enseigne", "avif")} />
+            <img className="enseigne" src={imageSoir("enseigne")} alt="" width={900} height={260} fetchPriority="high" draggable={false} />
+          </picture>
+        )}
         <span className={image ? "cache" : undefined}>{mots.length ? `${mots.join(" ")} ` : ""}</span>
         <span className="nom-edition-fin">
           <span className={image ? "cache" : undefined}>{dernier}</span>

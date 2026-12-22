@@ -13,6 +13,8 @@ const VITESSE = { lcp: 2500, cls: 0.1, blocage: 300 } as const;
 test.skip(({ browserName }) => browserName !== "chromium", "mesures faites avec les outils de Chromium");
 test.use({
   viewport: { width: 390, height: 844 },
+  // L'écran aussi : sinon il reste celui d'un ordinateur (1920 px), et Chromium télécharge d'avance les images prévues pour lui.
+  screen: { width: 390, height: 844 },
   deviceScaleFactor: 3,
   isMobile: true,
   hasTouch: true,

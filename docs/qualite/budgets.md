@@ -5,7 +5,7 @@
 ## Ce qui bloque une PR : la vitesse ressentie sur téléphone
 Décision du 17/12/2026 (`docs/decisions/validees/2026-12-17-vitesse-plutot-que-poids.md`) : le plafond de poids en Ko ne bloque plus, la vitesse ressentie le remplace. Tout est simulé automatiquement à chaque PR, sans téléphone ni action du PO.
 
-Première visite, rien en cache, écran de 390 px, téléphone moyen simulé : processeur 4 fois plus lent, 4G lente (1,6 Mb/s, 150 ms d'aller-retour). Chaque page publique et connectée est mesurée deux fois ; on garde la meilleure mesure (les machines de GitHub sont partagées).
+Première visite, rien en cache, écran de 390 px (la page et l'écran du téléphone simulé : sinon Chromium se croit sur un écran d'ordinateur et télécharge aussi ses images), téléphone moyen simulé : processeur 4 fois plus lent, 4G lente (1,6 Mb/s, 150 ms d'aller-retour). Chaque page publique et connectée est mesurée deux fois ; on garde la meilleure mesure (les machines de GitHub sont partagées).
 
 | | Plafond | Mesuré le 17/12 en CI |
 |---|---|---|
