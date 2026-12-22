@@ -1,6 +1,6 @@
 # La file : son univers
 
-Proposition du 22/12, maquette seulement : rien n'est changé sur le site. Les règles restent celles de `README.md` et de `src/lib/file.ts`. Cet univers remplacerait la file d'attente du comptoir.
+Construit le 22/12 sur /jouer/file, d'après la maquette jouable. Les règles restent celles de `README.md` et de `src/lib/file.ts`.
 
 **Le grand huit d'un parc, au coucher du soleil.** La file, c'est le train arrêté dans la descente : le 1 dans le wagon de tête, en bas, le 100 tout en haut.
 
@@ -18,7 +18,20 @@ Proposition du 22/12, maquette seulement : rien n'est changé sur le site. Les r
 
 - Maquette jouable : https://claude.ai/artifact/QLgwiowPSmYJ3t6uaPWyHT, sources dans `maquette/`.
 - Voir en local : `python3 docs/design/modeles/plein-jour/construire.py la-file`, puis ouvrir `maquette/sortie/index.html`. Avec `?test`, `window.__jeu.avance(secondes)` déroule la partie sans attendre.
-- La maquette joue 3 manches (5 par défaut sur le site) et 8 cartes.
-- Polices de la maquette : Bungee et Baloo 2 (chargées chez Google ici ; à servir par notre serveur si on construit).
-- Pas dans la maquette : les réglages du salon, la recherche d'affiches, plus de 9 joueurs, la musique (planche d'écoute du PO).
-- À confirmer par le PO : l'univers, les boulons à la place des sonnettes, les nouveaux mots, la musique ensuite.
+- À confirmer par le PO en jouant : les boulons à la place des sonnettes, les nouveaux mots, la musique ensuite.
+
+## Sur le site
+| Fichier | Ce qu'il fait |
+|---|---|
+| `src/components/jeux/plein-jour/` | Le moteur commun « plein jour » : lumière, ombres, panneaux écrits, figurines du site posées sur un support qui bouge |
+| `src/components/file/grandhuit/voie.ts` | Le tracé : la descente, la boucle, le retour |
+| `src/components/file/grandhuit/horloge.ts` | Le déroulé de l'appel, calé sur l'heure du serveur : tous les écrans voient la même chose |
+| `modeles.ts`, `scene.ts` | Le parc, les wagons, les planches, le jeu de force, les cadrages, la photo |
+| `partie.ts`, `demo.ts` | La scène suit une vraie partie ; la manche qui se joue seule à l'accueil |
+| `src/components/file/GrandHuit.tsx` | Le branchement à l'écran ; la 3D n'est téléchargée qu'en partie |
+
+- **Sans 3D** (pas de carte graphique, ou appareil trop lent) : la même partie à plat, aux mêmes couleurs. L'image s'allège d'abord toute seule.
+- **Mouvements réduits** : le train reste à quai, les nuls sont marqués sans descente.
+- **`?file3d`** dans l'adresse force la 3D sans carte graphique (captures et tests).
+- Les figurines sont les modèles communs (`public/bande/corps/`), sans copie : quand ils changent, le jeu suit.
+- La prochaine étape prévue : un wagon de la couleur du joueur et son pseudo sur sa planche (`docs/design/reconnaitre-les-joueurs/`).

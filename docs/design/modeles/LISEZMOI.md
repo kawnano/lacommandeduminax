@@ -22,6 +22,7 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 | Rue de ville en vraie 3D : immeubles en jouet, chaussée, trottoirs, lampadaires, arbres, plaques, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
 | Obstacles et objets en jouet, en variantes : factures, caisse, barrières, péage, banderole, portique, guichet, kiosque, distributeur, fourgons, billet, carte | `src/components/jeux/decor3d/objets.ts` | `rue3d.modeles.<famille>[n]`, à poser dans `scene.objets` |
 | Vieille ville en vraie 3D, la nuit : maisons, donjons, balcons, tuiles, stores, linge, cheminées, chats, pigeons, sardine, savate, fanions | `src/components/jeux/ville3d/` | `creerMoteur3D(toile)`, `mailler(maille)` pour envoyer un volume (`briques.ts`), `ville.ts` pour les modèles, `dessiner({ objets, figurines, lampes, ronds, ... })` ; les figurines du site s'y posent. Exemple : `src/components/neuf-vies/scene.ts` |
+| Scène en plein jour : soleil et ombres portées, ciel, panneaux où l'on écrit, figurines du site sur un support qui bouge (wagon, siège) | `src/components/jeux/plein-jour/` | `creerPleinJour(toile)` rend `null` sans carte graphique ; volumes de `ville3d/briques.ts` ; exemple complet : `src/components/file/grandhuit/scene.ts` |
 
 ## Dessins et objets
 | Quoi | Où | Pour s'en servir |
