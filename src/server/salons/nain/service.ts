@@ -2,18 +2,17 @@ import "server-only";
 import { z } from "zod";
 import { estCode, LONGUEUR_PSEUDO } from "@/lib/balance";
 import { estFigurine } from "@/lib/figurines";
-import type { GesteNain, Presence } from "@/lib/nain";
+import type { GesteNain } from "@/lib/nain";
 import type { Resultat } from "@/lib/types";
 import { echec, ok } from "../../resultat";
 import { consommer } from "../../auth/limiteur";
-import { modeSimulation } from "../../mode";
 import { identiteDuCompte, jetonAppareil, jetonAppareilOuNouveau } from "../joueur";
 import { QUESTIONS_NAIN } from "./questions";
 import * as moteur from "./moteur";
-import { enLigne, membreEnLigne, signaler } from "./presence";
+import { membreEnLigne } from "../../presence/memoire";
 
 /**
- * Ce que font les routes de src/app/api/nain/ et /api/presence : vérifier le geste, trouver qui le fait, appeler le moteur.
+ * Ce que font les routes de src/app/api/nain/ : vérifier le geste, trouver qui le fait, appeler le moteur.
  * Même jeton d'appareil et mêmes limites que les salons de La balance.
  */
 moteur.fournirQuestions(QUESTIONS_NAIN);
@@ -95,15 +94,6 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
     }
     return {};
   });
-}
-
-/** Un membre connecté se signale : qui d'autre est là, et les défis qui l'attendent. Un visiteur ne voit rien. */
-export async function presence(adresse: string): Promise<Presence> {
-  if (modeSimulation() || !consommer(`presence:${adresse}`, 600, 60_000)) return { enLigne: [], defis: [] };
-  const moi = await identiteDuCompte();
-  if (!moi?.compteId || !consommer(`presence:${moi.compteId}`, 60, 60_000)) return { enLigne: [], defis: [] };
-  signaler({ id: moi.compteId, nom: moi.nom, figurine: moi.figurine });
-  return { enLigne: enLigne(moi.compteId), defis: moteur.defisPour(moi.compteId) };
 }
 
 /** Ouvrir le flux d'un joueur ; null si cet appareil n'est pas dans le duel. */

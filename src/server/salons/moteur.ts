@@ -20,6 +20,7 @@ import {
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../activite/service";
 import { codeLibre, declarerCodes } from "./codes";
+import { declarerParties } from "./parties";
 
 /**
  * Les salons de La balance (docs/briefs/la-balance.md), tenus dans la mémoire du serveur.
@@ -283,6 +284,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("balance", existe);
+declarerParties("balance", MAX_JOUEURS, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.manche ? `Manche ${s.manche.numero}` : undefined,
+  accepte: true,
+}));
 
 /** Le joueur de cet appareil dans ce salon, s'il l'a déjà rejoint. */
 export function joueurPresent(code: string, jeton: string): boolean {

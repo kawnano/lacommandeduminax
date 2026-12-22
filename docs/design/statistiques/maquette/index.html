@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statistiques personnelles</title>
+<meta name="claude:search" content="Maquette cliquable des statistiques personnelles d'un site de jeux : la figurine 3D monte sur un grand chiffre en relief. Parties jouées, victoires, records et temps passé, un sujet à la fois, avec le détail par jeu. Vues ordinateur et téléphone, clair et sombre.">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#aab5ba;font:600 14px system-ui,sans-serif;color:#eef2f3}
+main{flex:1;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#e4e8ea}
+footer{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;background:#171c1e;padding:0 14px}
+footer div{display:flex;background:#2a3236;border-radius:99px;padding:3px}
+button{font:inherit;color:#c5ced1;background:none;border:0;border-radius:99px;min-height:38px;padding:0 15px;cursor:pointer}
+button[aria-pressed=true]{background:#eef2f3;color:#171c1e}button:focus-visible{outline:3px solid #fff}
+.tel iframe{inset:auto;width:390px;height:844px;transform-origin:0 0;border-radius:36px;box-shadow:0 0 0 9px #15191b,0 26px 50px -6px rgb(20 30 34/.6)}
+@media(max-width:820px){footer{display:none}}
+</style></head><body>
+<main><iframe src="application.html" title="La maquette du profil"></iframe></main>
+<footer><div id="f"><button aria-pressed="true">Ordinateur</button><button aria-pressed="false">Téléphone</button></div><div id="t"><button aria-pressed="true">Clair</button><button aria-pressed="false">Sombre</button></div><div id="c"><button aria-pressed="true">Joueur régulier</button><button aria-pressed="false">Tout nouveau</button></div></footer>
+<script>
+{
+const f=document.querySelector('iframe'),dire=o=>f.contentWindow.postMessage(o,'*');
+const choix=(id,agir)=>document.querySelectorAll('#'+id+' button').forEach((x,i,l)=>x.onclick=()=>{l.forEach((y,j)=>y.setAttribute('aria-pressed',i===j));agir(i)});
+function cadrer(){const t=document.body.classList.contains('tel')&&innerWidth>820,m=document.querySelector('main'),s=Math.min(1,(m.clientHeight-40)/844);f.style.cssText=t?`transform:translate(${(m.clientWidth-390*s)/2}px,${(m.clientHeight-844*s)/2}px) scale(${s})`:innerWidth>820?'':'inset:0;width:100%;height:100%;border-radius:0;box-shadow:none'}
+choix('f',i=>{document.body.classList.toggle('tel',!!i);cadrer()});choix('t',i=>dire({sombre:!!i}));choix('c',i=>dire({nouveau:!!i}));addEventListener('resize',cadrer);
+}
+</script></body></html>

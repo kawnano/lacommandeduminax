@@ -1,9 +1,17 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { PartieEnCours } from "@/lib/presence";
+import { CartePartie } from "./CartePartie";
+import { ranger, type Fiche } from "./parties";
+import { useParties } from "./useParties";
 
 /** Le temps passé sur chaque affiche avant la suivante. */
 const PAUSE_AFFICHE = 3200;
+/** Et sur une partie qu'on peut rejoindre : le temps de voir qui joue. */
+const PAUSE_PARTIE = 6000;
+/** Une partie s'ouvre pendant qu'on regarde : son affiche tombe à droite, puis le carrousel tourne vers elle. */
+const VERS_LA_NEUVE = 1400;
 /** Après un geste (doigt, souris, clavier), le carrousel attend avant de repartir seul. */
 const REPRISE = 4000;
 /** Le doigt doit glisser de tant de pixels avant que le carrousel le suive (en dessous : un simple toucher). */
@@ -39,14 +47,53 @@ function place(o: number): CSSProperties {
  * au milieu, en avant ; ses voisins de gauche et de droite derrière, flous. Il avance seul d'une affiche toutes les 3,2 s et s'arrête
  * dès qu'on le touche, le survole ou y entre au clavier. On le fait tourner du doigt (glisser), avec les flèches, ou en touchant une
  * voisine. Il ne bouge pas seul avec « mouvements réduits », hors de l'écran ou quand l'onglet est caché.
+ * `membre` : les parties en cours de ses amis passent devant, tenues à jour (docs/design/parties-en-cours/README.md).
  */
-export function Carrousel({ children }: { children: ReactNode }) {
-  const items = Children.toArray(children);
-  const n = items.length;
+export function Carrousel({ membre, children }: { membre?: { parties: PartieEnCours[]; figurine: string } | null; children: ReactNode }) {
+  return membre ? (
+    <AvecParties parties={membre.parties} figurine={membre.figurine}>
+      {children}
+    </AvecParties>
+  ) : (
+    <Cercle fiches={AUCUNE} moi="">
+      {children}
+    </Cercle>
+  );
+}
+
+const AUCUNE: Fiche[] = [];
+function AvecParties({ parties, figurine, children }: { parties: PartieEnCours[]; figurine: string; children: ReactNode }) {
+  return (
+    <Cercle fiches={useParties(parties)} moi={figurine}>
+      {children}
+    </Cercle>
+  );
+}
+
+function Cercle({ fiches, moi, children }: { fiches: Fiche[]; moi: string; children: ReactNode }) {
+  const jeux = Children.toArray(children);
+  /** Les affiches dans l'ordre du cercle : le code d'une partie, ou « jeu-0 », « jeu-1 »… À l'arrivée, les parties passent devant. */
+  const [cles, setCles] = useState(() => [...fiches.map((f) => f.code), ...jeux.map((_, i) => `jeu-${i}`)]);
+  const [neuve, setNeuve] = useState<string | null>(null);
+  const n = cles.length;
   const liste = useRef<HTMLUListElement>(null);
   /** La position sur le cercle : un nombre qui ne fait que monter ou descendre (le jeu du milieu = pos modulo n). */
   const [pos, setPos] = useState(0);
   const [glisse, setGlisse] = useState(false);
+  const milieu = ((Math.round(pos) % n) + n) % n;
+  const partieAuMilieu = !cles[milieu].startsWith("jeu-");
+
+  // Une partie s'ouvre ou se ferme : l'affiche du milieu ne bouge pas. Rien ne change sous le doigt.
+  if (!glisse) {
+    const suite = ranger(cles, milieu, fiches, (i) => Math.abs(decalage(i, pos, n)) >= 2);
+    if (suite.length !== cles.length || suite.some((c, i) => c !== cles[i])) {
+      const ajoutee = suite.find((c) => !cles.includes(c));
+      setCles(suite);
+      setPos(suite.indexOf(cles[milieu]));
+      if (ajoutee) setNeuve(ajoutee);
+    }
+  }
+
   const pause = useRef({ geste: false, survol: false, reprise: undefined as ReturnType<typeof setTimeout> | undefined });
 
   /** Un geste arrête le carrousel ; il repart seul après un moment, sauf tant que la souris ou le focus est dessus. */
@@ -77,14 +124,27 @@ export function Carrousel({ children }: { children: ReactNode }) {
       const p = pause.current;
       if (p.geste || p.survol || !visible || document.hidden || reduit.matches) return;
       setPos((x) => Math.round(x) + 1);
-    }, PAUSE_AFFICHE);
-    const p = pause.current;
+    }, partieAuMilieu ? PAUSE_PARTIE : PAUSE_AFFICHE);
     return () => {
       clearInterval(minuteur);
-      clearTimeout(p.reprise);
       vu.disconnect();
     };
-  }, [n]);
+  }, [n, milieu, partieAuMilieu]);
+  useEffect(() => {
+    const p = pause.current;
+    return () => clearTimeout(p.reprise);
+  }, []);
+
+  // Vers la partie qui vient de s'ouvrir, sauf si on touche le carrousel ou si les mouvements sont réduits.
+  useEffect(() => {
+    if (!neuve) return;
+    const t = setTimeout(() => {
+      setNeuve(null);
+      const p = pause.current;
+      if (!p.geste && !p.survol && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPos((x) => Math.round(x) + 1);
+    }, VERS_LA_NEUVE);
+    return () => clearTimeout(t);
+  }, [neuve]);
 
   // Le doigt (ou la souris) fait tourner le cercle : l'affiche suit, puis se pose sur la plus proche.
   const glisser = useRef<{ x: number; depart: number; largeur: number; id: number; parti: boolean; bloque: boolean } | null>(null);
@@ -158,13 +218,15 @@ export function Carrousel({ children }: { children: ReactNode }) {
         toucher();
       }}
     >
-      {items.map((enfant, i) => {
+      {cles.map((cle, i) => {
+        const fiche = fiches.find((f) => f.code === cle);
         const o = decalage(i, pos, n);
         const centre = Math.abs(o) < 0.5;
         return (
           <li
-            key={i}
+            key={cle}
             style={place(o)}
+            data-neuve={cle === neuve || undefined}
             data-centre={centre || undefined}
             // Une voisine touchée vient au milieu (elle ne s'ouvre pas) ; le focus clavier fait de même.
             onClickCapture={(e) => {
@@ -176,7 +238,7 @@ export function Carrousel({ children }: { children: ReactNode }) {
             // Au clavier seulement : un appui de souris donne aussi le focus, mais c'est le clic qui décide.
             onFocus={(e) => !centre && (e.target as HTMLElement).matches(":focus-visible") && setPos((p) => Math.round(p) + Math.round(o))}
           >
-            {enfant}
+            {fiche ? <CartePartie partie={fiche} moi={moi} taille="petite" /> : jeux[Number(cle.slice(4))]}
           </li>
         );
       })}

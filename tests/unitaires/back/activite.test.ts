@@ -17,6 +17,7 @@ describe("activité : règles", () => {
     expect(zoneDe("/jouer/AB12")).toBe("jeux");
     expect(zoneDe("/jeux/course-du-rat")).toBe("jeux");
     expect(zoneDe("/jungles/2026/question/3")).toBe("jungles");
+    expect(zoneDe("/bazar")).toBe("bazar");
     expect(zoneDe("/connexion")).toBe("compte");
     expect(zoneDe("/inconnu")).toBe("autre");
   });

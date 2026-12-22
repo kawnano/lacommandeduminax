@@ -1,10 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
 import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, ouvrirPorte, ouvrirReglages, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
 
 // Le profil, une loge (docs/design/navigation/progression.md) : la figurine entière en 3D, choisie par chacun (jamais une photo envoyée), le nom,
 // et une porte à la fois : la tenue, les niveaux, les exploits, les souvenirs. Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+
+// La connexion se ferme d'elle-même : un même processus peut reprendre ce fichier pour un autre test après la fin du premier.
+const sql = postgres(process.env.DATABASE_URL!, { max: 1, idle_timeout: 2, onnotice: () => {} });
 
 /** Le portrait du compte, en haut du site. */
 /** Le portrait du haut du site (caché au téléphone sur le profil, où la figurine est déjà en grand). */
@@ -200,4 +204,50 @@ test("un compagnon acheté se porte et se retire depuis le profil", async ({ pag
   await page.reload();
   await expect(page.locator(".loge .scene-socle")).toBeAttached();
   await expect(page.locator(".loge .scene-ami")).toHaveCount(0);
+});
+
+// Les parties sont écrites dans la base comme le font les jeux (src/server/activite/service.ts).
+test("mes statistiques : un chiffre à la fois, le total puis un jeu ; un compte neuf est invité à jouer", async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 390, height: 664 });
+  const pseudo = await creerCompte(page, "chiffres");
+  await page.goto("/profil");
+  let exploits = await ouvrirPorte(page, "Exploits");
+  const chiffre = page.locator(".loge-chiffre");
+  const sujet = (nom: string) => exploits.getByRole("button", { name: nom, exact: true });
+  await expect(sujet("Médailles")).toHaveAttribute("aria-pressed", "true");
+  await expect(chiffre).toHaveCount(0);
+  await sujet("Parties").click();
+  await expect(chiffre).toHaveText("0");
+  await expect(exploits.getByRole("link", { name: "Choisir un jeu" })).toHaveAttribute("href", "/jeux");
+
+  const [{ id }] = await sql`select id from compte where identifiant = ${pseudo}`;
+  for (const [jeu, gagnant] of [["lucarne", true], ["lucarne", false], ["course", null]] as const) {
+    const [p] = await sql`insert into partie (jeu, debut_le, fin_le, duree) values (${jeu}, now() - interval '60 s', now(), 60) returning id`;
+    await sql`insert into partie_joueur (partie_id, place, compte_id, nom, score, gagnant) values (${p.id}, 0, ${id}, 'x', 3, ${gagnant})`;
+  }
+  await sql`insert into score_course (compte_id, magot, billets, duree) values (${id}, 3240, 10, 60)`;
+  await page.reload();
+  exploits = await ouvrirPorte(page, "Exploits");
+  await sujet("Parties").click();
+  await expect(chiffre).toHaveText("3");
+  await exploits.getByRole("button", { name: "La lucarne : 2" }).click();
+  await expect(chiffre).toHaveText("2");
+  await expect(page.locator(".loge-etiquette")).toHaveText("La lucarne");
+  // Toucher encore le même jeu : retour au total.
+  await exploits.getByRole("button", { name: "La lucarne : 2" }).click();
+  await expect(chiffre).toHaveText("3");
+  await expect(exploits.getByRole("link", { name: "La file : à essayer" })).toHaveAttribute("href", "/jouer/file");
+  await sujet("Victoires").click();
+  await expect(chiffre).toHaveText("1");
+  await expect(exploits).toContainText("sur 2 parties");
+  await sujet("Records").click();
+  await expect(chiffre).toHaveText("3\u00a0240€");
+  // Au téléphone, tout tient : le chiffre dans la largeur, le détail au-dessus du menu.
+  const [nombre, detail, menu] = [(await chiffre.boundingBox())!, (await exploits.getByRole("list").boundingBox())!, (await page.locator("nav.barre.fixe").boundingBox())!];
+  expect(nombre.x).toBeGreaterThanOrEqual(0);
+  expect(nombre.x + nombre.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(detail.y + detail.height, "le détail passe sous le menu").toBeLessThanOrEqual(menu.y + 1);
+  await sujet("Médailles").click();
+  await expect(chiffre).toHaveCount(0);
+  await expect(page.locator(".loge .scene-socle")).toBeVisible();
 });
