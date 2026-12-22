@@ -3,7 +3,7 @@ responsable: claude (dev-front)
 statut: en relecture
 dépend de: T-tierlist
 branche: claude/project-thread-r946xy
-pr:
+pr: 99
 ---
 # Tierlist : changer d'avis en plein classement
 
