@@ -119,14 +119,14 @@
 .ct-membres{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.75rem,1fr));gap:var(--e1)}
 .ct-membre{display:grid;justify-items:center;gap:2px;padding:var(--e1);border-radius:var(--r-champ);font-size:var(--t-mini);min-height:var(--cible)}
 .ct-membre img{width:44px;height:44px;object-fit:contain}
-.ct-membre[aria-pressed=true]{background:var(--texte);color:var(--fond)}
+.ct-membre[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .ct-membre span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ct-membre-tous span:last-child{white-space:normal;line-height:1.1;text-align:center}
 @media (max-height:42rem){.ct-ecrire-page{gap:var(--e2)}.ct-ecrire-page h1{font-size:var(--t-sous-titre)}.ct-ecrire-page .champ{gap:var(--e1)}.ct-ecrire-page .saisie textarea{min-height:0;height:3.5rem}.ct-membre img,.ct-membre-tous-rond{width:36px;height:36px}.ct-membre{padding:2px}.ct-legende{margin-bottom:var(--e1)}}
-.ct-delais{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:2px;border-radius:var(--r-bouton);background:var(--creux)}
-.ct-delais button{min-height:var(--cible);border-radius:var(--r-bouton);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;transition:background var(--vite)}
-.ct-delais button[aria-checked=true]{background:var(--texte);color:var(--fond)}
-@media (hover:hover){.ct-delais button:not([aria-checked=true]):hover{background:color-mix(in srgb,var(--texte) 10%,transparent)}}
+.ct-delais{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;border-radius:calc(var(--r-relief) + 3px);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),var(--ombre-carte)}
+.ct-delais button{min-height:var(--cible);padding-bottom:2px;border-radius:var(--r-relief);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;transition:background var(--vite)}
+.ct-delais button[aria-checked=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+@media (hover:hover){.ct-delais button:not([aria-checked=true]):hover{background:var(--carte-survol)}}
 .ct-membre-tous-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px dashed currentColor;font-family:Bungee,var(--police);font-size:1.25rem;opacity:.7}
 .ct-glissee{display:grid;justify-items:center;gap:var(--e3);text-align:center;padding-top:var(--e6);max-width:30rem;margin-inline:auto}
 .ct-glissee-papier{position:relative;display:grid;place-items:center;width:9rem;aspect-ratio:3/2;border-radius:5px;background:#ece2c6;box-shadow:0 14px 24px -12px rgb(0 0 0/.5);rotate:-4deg;overflow:hidden;animation:ct-glisse .5s var(--courbe) both}

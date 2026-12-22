@@ -8,6 +8,7 @@ import { FICHES } from "@/components/jeux/fiches";
 import type { Resultat } from "@/lib/types";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { DemoFile } from "./DemoFile";
+import { Jouet } from "@/components/site/Jouet";
 
 /** L'accueil de La file : une manche se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
 export function EntreeFile() {
@@ -28,6 +29,7 @@ export function EntreeFile() {
   }
   const bouton = (
     <button type="button" className="bouton large" aria-busy={cree} disabled={cree} onClick={creer}>
+      <Jouet nom="manette" />
       Créer un salon
     </button>
   );
