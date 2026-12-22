@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { jouerEffet } from "@/components/son/effets";
 import { usePresence } from "@/components/site/presence";
-import { imageBande, portraitFigurine } from "@/lib/figurines";
+import { portraitFigurine } from "@/lib/figurines";
 import type { JeuSalon, PartieEnCours } from "@/lib/presence";
 import type { IdJeu } from "./cartes";
 import { IconeJoueurs } from "./IconeJoueurs";
+import { Scene } from "./Scene";
 import { nomsPartie, occupants, type Fiche } from "./parties";
 
 const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne", poids: "Le poids lourd", bal: "Le bal masqué" };
@@ -39,6 +40,15 @@ const RING: Record<number, Place[]> = {
   6: [[26, 43, 23], [50, 40, 23], [74, 43, 23], [20, 62, 24], [50, 63, 24], [80, 62, 24]],
 };
 
+/** Les places dans le train de La file, du premier wagon au dernier ; la dernière est la libre. */
+const TRAIN: Record<number, Place[]> = {
+  2: [[37, 60, 32], [66, 46, 29]],
+  3: [[36, 61, 30], [64, 48, 26], [72, 28, 22]],
+  4: [[36, 62, 29], [64, 49, 25], [72, 31, 21], [49, 25, 19]],
+  5: [[28, 63, 25], [48, 58, 24], [67, 46, 22], [73, 28, 20], [50, 26, 18]],
+  6: [[27, 63, 25], [47, 58, 24], [60, 47, 20], [77, 41, 20], [70, 26, 18], [49, 26, 18]],
+};
+
 /** Où s'assoient les têtes d'une partie ; `n` : les têtes, plus la place vide (la dernière). */
 function places(jeu: JeuSalon, n: number): Place[] {
   switch (jeu) {
@@ -51,9 +61,9 @@ function places(jeu: JeuSalon, n: number): Place[] {
         return [50 + 37 * Math.cos(angle), 71 - 38 * Math.sin(angle), n > 5 ? 21 : 23];
       });
     case "file":
-      return Array.from({ length: n }, (_, i) => (n < 4 ? [50 + (i - (n - 1) / 2) * 30, 53, 27] : [14 + (72 * i) / (n - 1), 53, Math.min(26, 104 / n)]));
+      return TRAIN[n];
     case "nain":
-      return [[23, 61, 36], [78, 62, 35]];
+      return [[23, 55, 34], [78, 56, 33]];
     case "lucarne":
       return [[24, 64, 42], [77, 66, 42]];
     case "poids":
@@ -62,9 +72,7 @@ function places(jeu: JeuSalon, n: number): Place[] {
   }
 }
 
-const TICKETS = ["07", "12", "03", "15", "09"];
-
-function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
+function Decor({ partie, moi, taille }: { partie: PartieEnCours; moi: string; taille: "petite" | "grande" }) {
   const { jeu, joueurs } = partie;
   const enPlus = joueurs.length > MAX_TETES ? joueurs.length - MAX_TETES + 1 : 0;
   const tetes = enPlus ? joueurs.slice(0, MAX_TETES - 1) : joueurs.slice(0, partie.places === 2 ? 1 : MAX_TETES);
@@ -74,62 +82,7 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
   const libre = ou[n - 1];
   return (
     <>
-      {jeu === "etage" && <span className="cp-cabine" />}
-      {jeu === "balance" && (
-        <>
-          <span className="cj-bureau" />
-          <svg className="cj-cadran" viewBox="0 0 120 80">
-            <path className="cj-cadran-pied" d="M44 66h32l10 12H34z" />
-            <path className="cj-cadran-face" d="M6 66a54 54 0 0 1 108 0z" />
-            <path className="cj-cadran-traits" d="M18 52l6 3M30 30l5 5M60 18v7M90 30l-5 5M102 52l-6 3" />
-          </svg>
-          <svg className="cj-cadran cj-aiguille-balance" viewBox="0 0 120 80">
-            <path className="cj-cadran-aiguille" d="M60 64 L60 26" />
-            <circle className="cj-cadran-pivot" cx="60" cy="64" r="6" />
-          </svg>
-        </>
-      )}
-      {jeu === "file" && (
-        <>
-          <span className="cp-guichet">{partie.ou}</span>
-          {ou.map(([x], i) => (
-            <span key={i} className="cp-ticket" data-libre={i === n - 1 || undefined} style={{ left: `${x}%`, width: `${Math.min(20, 80 / n)}cqi` }}>
-              {i < n - 1 && n < 6 && TICKETS[i]}
-            </span>
-          ))}
-        </>
-      )}
-      {jeu === "nain" && (
-        <>
-          <span className="cj-lampes">
-            {TICKETS.map((t) => (
-              <i key={t} />
-            ))}
-          </span>
-          <img className="cj-nain" src={imageBande("/bande/entiere/nain.webp")} alt="" width={480} height={640} draggable={false} />
-        </>
-      )}
-      {jeu === "lucarne" && (
-        <>
-          <span className="cj-but" />
-          <svg className="cj-ballon" viewBox="0 0 64 64">
-            <circle className="cj-ballon-cuir" cx="32" cy="32" r="28" />
-            <path className="cj-ballon-pan" d="M32 21l10.5 7.6-4 12.4h-13l-4-12.4z" />
-            <path className="cj-ballon-pan" d="M32 4.5V12M8 23l6 4.5M56 23l-6 4.5M17 54l4-7M47 54l-4-7" />
-          </svg>
-        </>
-      )}
-      {jeu === "poids" && (
-        <>
-          <span className="cj-ring" />
-          <span className="cj-cordes">
-            <i />
-            <i />
-            <i />
-          </span>
-        </>
-      )}
-      {jeu === "bal" && <img className="cj-salle" src="/jeux/bal-masque/salle.webp" alt="" width={480} height={640} decoding="async" draggable={false} />}
+      <Scene jeu={jeu} taille={taille} vide />
       {tetes.map((j, i) => (
         <img key={i} className="cp-tete" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={style(ou[i], i)} draggable={false} />
       ))}
@@ -170,14 +123,14 @@ export function CartePartie({ partie, moi, taille }: { partie: Fiche; moi: strin
   const contenu = (
     <>
       <span className="cj-decor" aria-hidden="true">
-        <Decor partie={partie} moi={moi} />
+        <Decor partie={partie} moi={moi} taille={taille} />
       </span>
       <span className="cj-haut" aria-hidden="true">
         <span className="cj-joueurs">
           <IconeJoueurs seul={false} />
           {rejoint ? n + 1 : n}/{partie.places}
         </span>
-        <span className="cj-direct">{partie.jeu === "file" ? "En direct" : partie.ou}</span>
+        <span className="cj-direct">{partie.ou}</span>
       </span>
       <span className="cj-bas">
         <b className="carte-jeu-nom">{nom}</b>

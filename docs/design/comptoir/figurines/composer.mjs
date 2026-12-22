@@ -43,11 +43,3 @@ for (let i = 0; i < 24; i++) {
 }
 await sharp({ create: { width: 1080, height: 720, channels: 4, background: VIDE } }).composite(cases).webp({ quality: 80, alphaQuality: 80, effort: 6 }).toFile(path.join(racine, "public/jeux/nain/tour.webp"));
 console.log("public/jeux/nain/tour.webp");
-
-// L'affiche de Plus ou moins : la barre derrière, le Gorille devant, ses poings dessus (après rendre.mjs, qui écrit gorille-tient.webp).
-const plus = path.join(racine, "public/jeux/plus-ou-moins"), E = 0.578;
-await sharp(path.join(ici, "../../plus-ou-moins/maquette/img/barre-affiche.webp"))
-  .composite([{ input: await sharp(await sharp(path.join(plus, "gorille-tient.webp")).resize(Math.round(714 * E), Math.round(840 * E)).png().toBuffer()).extract({ left: 0, top: 16, width: Math.round(714 * E), height: 470 }).png().toBuffer(), left: 113, top: 0 }])
-  .webp({ quality: 84, alphaQuality: 90, effort: 6 })
-  .toFile(path.join(plus, "gorille-affiche.webp"));
-console.log("public/jeux/plus-ou-moins/gorille-affiche.webp");
