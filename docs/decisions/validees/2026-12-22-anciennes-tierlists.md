@@ -4,5 +4,5 @@
 
 - **Qui les voit** : « Seulement les gens connectés ». Un visiteur sans compte ne voit rien.
 - **Noms** : les cartes et les auteurs sont les figurines, avec leur surnom. Aucun pseudo Discord, aucun prénom.
-- **Statistiques** : l'idée d'une page « Statistiques » dans la Tierlist lui plaît ; une maquette avant de construire.
+- **Statistiques** : page « Statistiques » dans la Tierlist, avec un compte. Un record par grande carte avec les figurines, puis chacun sur l'ardoise. Devant la maquette : « c'est excellent ».
 - **Production** : le PO envoie lui-même le fichier depuis sa page Admin, après la mise en ligne.
