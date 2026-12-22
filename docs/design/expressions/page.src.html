@@ -217,12 +217,12 @@ function image(t) {
   if (!modele) return;
   angle += (vise - angle) * .2;
   const l = toile.clientWidth, h = toile.clientHeight;
-  cadrer(grand.cadre, id, 7, -.06);
+  cadrer(grand.cadre, id, 8, -.05);
   grand.scene.effacer(Math.round(l * qualite), Math.round(h * qualite));
   const T = jeu.traits(M.VISAGES[id], t), s = jeu.secousse(t);
   grand.scene.dessiner(modele, angle + s.tourne + (calme ? 0 : Math.sin(t * .0009) * .05), 1 + s.ecrase, T);
 }
-if (grand && mini) { choisir("nain"); requestAnimationFrame(image); jouer("neutre"); if (!calme) setTimeout(() => { if (!partie && humeur === "neutre") moment(MOMENTS["Gagner"]); }, 1200); }
+if (grand && mini) { choisir("nain"); requestAnimationFrame(image); jouer("neutre"); if (!calme) setTimeout(() => { if (!partie && humeur === "neutre") jouer("sourire"); }, 1000); }
 else jouer("neutre");
 }
 </script>

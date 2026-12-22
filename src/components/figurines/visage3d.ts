@@ -240,6 +240,16 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       for (let k = 0; k < 3; k++) K[i * 3 + k] = K[j * 3 + k];
     }
   }
+  // Une barbe est faite de mèches : la bouche s'y pose sur une surface lissée.
+  if ([...etats].some(([c, e]) => e.fendue && c !== peau))
+    for (let tour = 0; tour < 14; tour++) {
+      const Z0 = Z.slice();
+      for (let j = 1; j < G - 1 && CARTE.bas + (j / (G - 1)) * (CARTE.haut - CARTE.bas) < bcy + 0.13; j++)
+        for (let i = 1; i < G - 1; i++) {
+          const q = j * G + i;
+          Z[q] = Z0[q] * 0.4 + (Z0[q - 1] + Z0[q + 1] + Z0[q - G] + Z0[q + G]) * 0.15;
+        }
+    }
   const relever = (A: Float32Array, x: number, y: number, pasA = 1, k = 0) => {
     const u = borne(gx(x), 0, G - 1.001), w = borne(gy(y), 0, G - 1.001);
     const i = Math.floor(u), j = Math.floor(w), a = u - i, b = w - j, q = (j * G + i) * pasA + k;
@@ -353,7 +363,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       // Il est triste : le bas des joues tombe.
       oy -= bosse(ax - coinX - 0.04, y - coinY + 0.02, 0.09, 0.08) * peine * 0.016;
       // La mâchoire descend, le menton avec.
-      const b = pente(X[37] + 0.02, X[37] - 0.13, y) * pente(0.46, 0.2, ax);
+      const b = pente(X[37] + 0.02, X[37] - 0.13, y) * pente(0.46, 0.2, ax) * pente(menton - 0.24, menton - 0.06, y);
       oy -= b * machoire; oz -= b * machoire * 0.12;
       ox -= cote * b * machoire * 0.18 * min(1, ax / 0.2);
       oy += bosse(x - X[36], y - X[37] - 0.08, 0.13, 0.05) * leve;
@@ -463,13 +473,15 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     const l = hypot(p, 1);
     return [X[36] + u * w, X[37] + y, -p / l, 1 / l];
   };
+  /** De petites lèvres dans une barbe (l'Ours, le Parrain) : une amande, pas un trait. */
+  const charnue = v.bouche[4] > 0.3 * v.bouche[2];
   /** Un point de la bouche, u le long, t du bas (-1) vers le haut (1). */
   const dansBouche = (u: number, t: number): [number, number, number] => {
     const [x, y, nx, ny] = ligne(u);
     const o = pow(max(0, 1 - u * u), X[42]), h = X[40] * o;
-    const e = X[43] * mele(1, pow(max(0, 1 - pow(abs(u), 14)), 0.4), X[39] > 0.02 ? ouverte : max(ouverte, joue));
+    const e = X[43] * (charnue ? sqrt(max(0, 1 - u * u)) : mele(1, pow(max(0, 1 - pow(abs(u), 14)), 0.4), X[39] > 0.02 ? ouverte : max(ouverte, joue)));
     // Fermée, elle finit par un bord franc, coupé à l'horizontale comme sur la sculpture.
-    const franc = X[39] > 0.02 && abs(nx) > 0.35 ? (1 - ouverte) * pente(0.7, 1, abs(u)) : 0;
+    const franc = !charnue && X[39] > 0.02 && abs(nx) > 0.35 ? (1 - ouverte) * pente(0.7, 1, abs(u)) : 0;
     const pousse = t > 0 ? h * (1 - X[41]) * t : h * X[41] * t;
     return [x + mele(nx, franc ? 1 / nx : 0, franc) * e * t, y + ny * (1 - franc) * e * t + pousse, h];
   };
@@ -484,7 +496,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     const creux = (i: number, j: number) => { const h = dansBouche(u(i), 0)[2]; return pente(0.006, 0.035, h) * ouverte * (1 - pow(abs(t(j)), 5)); };
     nappe("bouche", (i, j) => {
       const [x, y, h] = dansBouche(u(i), t(j)), o = pente(0.006, 0.035, h) * ouverte;
-      const relief = 0.0125 * sqrt(max(0, 1 - pow(abs(t(j)), 5))) * pow(max(0, 1 - pow(abs(u(i)), 40)), 0.5);
+      const relief = (charnue ? 0.024 : 0.0125) * sqrt(max(0, 1 - pow(abs(t(j)), 5))) * pow(max(0, 1 - pow(abs(u(i)), 40)), 0.5);
       const z = neon ? relief : mele(relief, -min(fond, h * 1.1) * (1 - pow(abs(t(j)), 5)), o);
       return surPeau(x, y, z);
     }, {
@@ -519,18 +531,20 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     }
     // Les dents : un arc blanc, juste derrière la lèvre.
     const dents = (nom: "dentsHaut" | "dentsBas", taille: number, s: 1 | -1) => {
-      const h = min(s > 0 ? 0.058 : 0.046, X[40] * (s > 0 ? 0.6 : 0.42)) * taille;
+      // Au-delà de 1 (le Gorille au repos), les dents du haut remplissent toute la bouche, bien séparées.
+      const serrees = s > 0 ? borne(X[45] - 1, 0, 1) : 0;
+      const h = mele(min(s > 0 ? 0.058 : 0.046, X[40] * (s > 0 ? 0.6 : 0.42)) * taille, X[40] * 1.12, serrees);
       if (h < 0.004 || ouverte < 0.3 || neon) return nappe(nom, null);
       const [na, nb] = PIECES[nom];
       nappe(nom, (i, j) => {
         const c = ((i / (na - 1)) * 2 - 1) * 0.93, [x, y0, o] = dansBouche(c, s);
-        const b = j / (nb - 1), l = min(h, o * 0.8);
+        const b = j / (nb - 1), l = min(h, o * mele(0.8, 1.12, serrees));
         const joint = pow(abs(sin(((i / (na - 1)) * 2 - 1) * PI * 4)), 0.25);
         const y = y0 + s * 0.012 - s * (0.012 + l) * min(1, b * 1.25) + (b > 0.8 ? s * 0.004 * (b - 0.8) * 5 : 0);
-        const z = -0.013 - 0.004 * (1 - joint) - (b > 0.7 ? pow((b - 0.7) / 0.3, 2) * 0.026 : 0);
+        const z = -0.013 - mele(0.004, 0.016, serrees) * (1 - joint) - (1 - serrees) * (b > 0.7 ? pow((b - 0.7) / 0.3, 2) * 0.026 : 0);
         const p = surPeau(x, borne(y, X[37] - 0.4, X[37] + 0.4), 0);
         return [p[0], p[1], p[2] + z];
-      }, { c: [0.9, 0.88, 0.83], g: 0.8, ombre: (_i, j) => mele(0.8, 1.05, min(1, j / 3)) });
+      }, { c: [0.9, 0.88, 0.83], g: 0.8, ombre: (i, j) => mele(0.8, 1.05, min(1, j / 3)) * (1 - serrees * 0.45 * (1 - pow(abs(sin(((i / (na - 1)) * 2 - 1) * PI * 4)), 0.5))) });
     };
     dents("dentsHaut", min(1, X[45]), 1);
     dents("dentsBas", X[46], -1);
@@ -809,7 +823,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       }
       let t: readonly number[] = [Cp[i3], Cp[i3 + 1], Cp[i3 + 2]];
       if (chairNue && !v.ecran) {
-        t = teinter(t, pente(menton - 0.08, menton + 0.06, p1)); // le visage seul change de couleur, pas le corps
+        t = teinter(t, pente(menton - 0.08, menton + 0.06, p1) * pente(ZONE.z, 0.32, p2)); // le visage seul change de couleur, pas le corps
         const r = rouge * bosse(abs(p0) - jx, p1 - jy, 0.085, 0.06) * (p2 > 0.1 ? 0.5 : 0);
         if (r > 0.004) t = [mele(t[0], min(1, t[0] * 1.05 + 0.04), r), mele(t[1], t[1] * 0.42, r), mele(t[2], t[2] * 0.42, r)];
       }

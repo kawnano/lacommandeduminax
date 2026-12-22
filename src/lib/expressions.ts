@@ -213,10 +213,11 @@ export function traits(v: Visage, e: Etat, temps = 0, sortie = new Float32Array(
   X[34] = e.rx * 0.034;
   X[35] = e.forme || (v.ecran && e.o0 > 0.9 && e.o1 > 0.9 && e.ot === 1 && e.mn > 0.5 ? 4 : 0);
 
-  const [cx, cy, w, creux, ep] = v.bouche;
+  const [cx, cy, w, creux] = v.bouche;
   const ampleur = v.ampleur ?? 1;
   const ouvert = borne(e.ma / 0.03, 0, 1);
   const joue = 1 - e.mn;
+  const ep = v.bouche[4] + (Math.max(v.bouche[4], 0.0135) - v.bouche[4]) * borne(joue, 0, 1); // un trait trop fin s'épaissit pour jouer
   const cache = v.boucheDiscrete ? borne(joue * 1.4, 0, 1) : 1;
   X[36] = cx + e.mx;
   X[37] = cy + e.my + (joue * (creux > 0 ? 0.35 * creux : v.ecran ? creux : -0.025) - Math.min(0, e.mc) * (v.lapin ? -0.4 : 0.4));
