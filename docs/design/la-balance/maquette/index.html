@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>La balance, au poste</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de devinettes en groupe : une carte a deux bouts, une seule personne voit la cible et donne un indice, les autres se placent. Ici la partie se joue au poste de police en 3D : celui qui sait tient son indice contre la toise, et on tourne l'aiguille du grand cadran du détecteur. On joue avec des joueurs simulés, au téléphone ou à l'ordinateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Bowlby+One&display=swap">
+<style>
+:root{--nuit:#1d2b3f;--papier:#fdf6e3;--orange:#f1c04a;--orange-bas:#b07f12;--rouge:#dc2f26;--rouge-bas:#8c140d;--gris:#5b6a78;--creux:#e6e2d6;--creux-bas:#c9c3b3;color-scheme:light;
+--ht:max(12px,env(safe-area-inset-top));--bs:max(14px,env(safe-area-inset-bottom));--gd:max(14px,env(safe-area-inset-left))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#cfe3cf;color:var(--nuit);font:600 16px/1.3 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--nuit);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2{margin:0;font:400 1em/.9 "Bowlby One",Archivo,sans-serif}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tete{border-radius:50%;display:block;object-fit:cover;background:#cfe3cf;flex:none}
+
+/* Les boutons : en relief, comme ceux du menu du site */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px 5px;border-radius:18px;font-weight:800;font-size:17px;white-space:nowrap;background:var(--papier);box-shadow:inset 0 -5px var(--creux-bas),0 12px 22px -12px rgb(20 40 60/.7);transition:transform .1s}
+.b:active{transform:translateY(3px)}
+.b.action{min-height:62px;font-size:20px;color:#fff;background:var(--rouge);box-shadow:inset 0 2px rgb(255 255 255/.3),inset 0 -5px var(--rouge-bas),0 14px 24px -14px rgb(120 20 10/.9)}
+.b:disabled{cursor:default;color:#8b8b80;background:var(--creux);box-shadow:inset 0 -5px var(--creux-bas)}
+.b[aria-pressed=true]{background:var(--papier);color:var(--nuit);box-shadow:inset 0 -5px var(--creux-bas),0 12px 22px -12px rgb(20 40 60/.7)}
+.rond{width:48px;min-height:48px;padding:0 0 4px;border-radius:50%}
+.rond svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.muet .ondes,#b-son:not(.muet) .croix{display:none}
+#coin{position:absolute;z-index:9;top:var(--ht);right:var(--gd);display:flex;gap:8px}
+#jeu[data-ecran=partie] #b-aide{display:none}
+
+.ecran{position:absolute;inset:0;z-index:5;display:none;padding:var(--ht) var(--gd) var(--bs);pointer-events:none}
+.ecran button,.ecran .plaque{pointer-events:auto}
+#jeu[data-ecran=accueil] #e-accueil,#jeu[data-ecran=salon] #e-salon,#jeu[data-ecran=fin] #e-fin{display:grid}
+.bas{display:grid;gap:10px;align-content:end;width:100%;max-width:27rem;justify-self:center}
+
+/* L'accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;background:none}
+h1{font-size:clamp(50px,15.5vw,96px);color:var(--papier);margin-top:4px;text-shadow:0 3px 0 var(--nuit),0 0 1px var(--nuit),0 14px 28px rgb(20 50 45/.45)}
+h1 span{display:block}
+.phrase{margin:12px 0 0;font-weight:800;font-size:18px;color:var(--papier);text-shadow:0 1px 6px rgb(20 50 45/.9)}
+#legende{justify-self:center;padding:9px 16px;border-radius:12px;background:var(--nuit);color:var(--papier);font-weight:800;font-size:17px;transition:opacity .2s,transform .25s}
+#legende.cache{opacity:0;transform:translateY(8px)}
+
+/* Le salon */
+#e-salon{grid-template-rows:auto 1fr auto}
+#e-salon h2{font-size:30px;line-height:48px;color:var(--papier);text-shadow:0 2px 0 var(--nuit)}
+.plaque{background:var(--papier);border-radius:22px;padding:14px;display:grid;gap:12px;box-shadow:0 18px 34px -18px rgb(20 50 45/.8)}
+#s-nom{font-weight:800;font-size:19px;text-align:center}
+.grille{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.grille button{aspect-ratio:1;border-radius:50%}
+.grille .tete{width:100%;height:100%}
+.grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--orange)}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:3px;padding:4px;border-radius:16px;background:var(--creux)}
+.seg button{min-height:44px;padding:0 6px;white-space:nowrap;border-radius:12px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--orange);box-shadow:inset 0 -3px var(--orange-bas)}
+
+/* La partie */
+#hud{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
+#jeu[data-ecran=partie] #hud{display:block}
+#haut{position:absolute;top:var(--ht);left:var(--gd);right:calc(var(--gd) + 58px);display:flex;align-items:flex-start;gap:8px}
+#manche{flex:none;padding:0 11px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--nuit);color:var(--papier);font:400 18px/1 "Bowlby One",Archivo}
+#joueurs{display:flex;gap:4px;flex:1;margin:0;padding:0;list-style:none}
+#joueurs li{position:relative;flex:0 1 48px;display:grid;justify-items:center;gap:1px}
+#joueurs .tete{width:100%;max-width:44px;aspect-ratio:1;box-shadow:0 0 0 2px var(--papier);transition:opacity .2s}
+#joueurs li[data-attend] .tete{opacity:.55}
+#joueurs li[data-balance] .tete{box-shadow:0 0 0 4px var(--orange)}
+#joueurs b{font-size:15px;line-height:1.1;font-weight:800;padding:0 7px;border-radius:8px;background:var(--papier);margin-top:-7px;position:relative}
+#joueurs li[data-moi] b{background:var(--nuit);color:var(--papier)}
+#joueurs i{position:absolute;right:-2px;top:-3px;width:19px;height:19px;border-radius:50%;background:#1f9d55;display:grid;place-items:center;animation:pop .3s cubic-bezier(.2,1.8,.4,1)}
+#joueurs i svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{transform:scale(0)}}
+#pts b{position:absolute;left:0;top:0;padding:0 9px 1px;border-radius:12px;background:var(--papier);font:400 19px/1.25 "Bowlby One",Archivo;box-shadow:0 8px 14px -8px rgb(20 50 45/.8);will-change:transform}
+#pts b[data-n="0"]{background:#b9c4bf}#pts b[data-n="4"]{background:#1f9d55;color:#fff}#pts b[data-n="3"]{background:var(--orange)}#pts b[data-n="2"]{background:#ffd24a}
+#pts b span{display:block;animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
+#annonce{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(46px,13vw,92px)/.92 "Bowlby One",Archivo;color:var(--papier);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(20 50 45/.6)}
+#jeu[data-phase=revele] #annonce{top:auto;bottom:calc(var(--bs) + 4px);font-size:clamp(36px,10vw,64px)}
+#annonce.entre{animation:entre .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entre{from{transform:scale(1.5);opacity:0}}
+#pied{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gd) var(--bs);display:grid;justify-items:center}
+#pied>*{width:100%;max-width:27rem;pointer-events:auto}
+.rang{display:flex;align-items:center;gap:10px}
+.rang .b{flex:1}
+#temps{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:400 21px/1 "Bowlby One",Archivo;background:conic-gradient(var(--nuit) calc(var(--r,1)*1turn),var(--creux) 0);position:relative}
+#temps::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--papier)}
+#temps span{position:relative}
+#temps[data-presse]{animation:presse .5s infinite alternate}@keyframes presse{to{transform:scale(1.07)}}
+#statut{flex:1;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:var(--papier);font-weight:800;font-size:18px}
+#statut .tete{width:40px;height:40px}
+#f-indice .champ{width:100%;height:54px;border:0;border-radius:14px;padding:0 16px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--nuit);font-weight:800;font-size:19px;user-select:text;-webkit-user-select:text}
+#f-indice .champ::placeholder{color:#8a96a1;font-weight:600}
+#f-indice .champ:focus{outline:0;box-shadow:inset 0 0 0 3.5px var(--orange)}
+#f-indice .grille button[aria-pressed=true]{transform:scale(1.08)}
+#aide-geste{position:absolute;left:50%;bottom:calc(var(--bs) + 84px);transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:var(--nuit);color:var(--papier);font-weight:800;white-space:nowrap;transition:opacity .25s}
+#aide-geste.cache{opacity:0}
+
+/* La fin */
+#e-fin{grid-template-rows:auto 1fr auto}
+#e-fin h2{font-size:clamp(44px,12vw,80px);color:var(--papier);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(20 50 45/.5);text-align:center;margin-top:56px}
+#scores{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#scores li{display:flex;align-items:center;gap:7px;padding:5px;border-radius:13px;background:#efeadc;font-weight:800;font-size:17px}
+#scores .tete{width:36px;height:36px}
+#scores li[data-moi]{background:var(--nuit);color:var(--papier)}
+
+/* Comment jouer */
+#aide{position:absolute;inset:0;z-index:20;display:grid;place-items:end center;background:rgb(20 40 38/.6)}
+#aide .plaque{width:100%;max-width:30rem;border-radius:26px 26px 0 0;padding:20px var(--gd) var(--bs);gap:14px}
+#aide h2{font-size:26px}
+#aide ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#aide li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#efeadc}
+#aide li b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--nuit);color:var(--papier);font:400 18px/1 "Bowlby One",Archivo}
+
+#charge{position:absolute;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:14px;background:#cfe3cf;transition:opacity .4s;font-weight:800}
+#charge i{display:block;width:180px;height:12px;border-radius:6px;background:rgb(255 255 255/.5);overflow:hidden}#charge i::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--rouge);border-radius:6px;transition:width .2s}
+
+@media (min-width:820px) and (min-height:520px){
+  :root{--gd:28px;--ht:22px;--bs:26px}
+  #e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,25rem) 1fr}
+  #e-accueil{grid-template-rows:1fr auto auto 1fr;background:none}#e-accueil>div:first-child{grid-row:2}#e-accueil .bas{grid-row:3;margin-top:24px}#legende{grid-column:2;grid-row:4;align-self:end;margin-bottom:10px}
+  #e-salon .bas,#e-fin .bas{grid-column:1;grid-row:1/-1;align-content:center}
+  #e-salon{grid-template-rows:auto 1fr}#e-salon .bas{grid-row:2}
+  #e-fin{grid-template-rows:auto 1fr}#e-fin h2{text-align:left;grid-row:1;margin-top:0;align-self:end}#e-fin .bas{grid-row:2;align-content:start;margin-top:20px}
+  #e-fin{grid-template-rows:42% 1fr}
+  #joueurs li{flex-basis:56px}#joueurs .tete{max-width:52px}
+  #haut{right:120px}
+  #aide{place-items:center}#aide .plaque{border-radius:26px;padding:24px}
+}
+@media (max-height:560px){#annonce{top:12%}h1{font-size:44px}}
+@media (max-height:560px) and (orientation:landscape){
+  #jeu[data-phase=indice] #pied{justify-items:end}#jeu[data-phase=indice] #pied>*{max-width:22rem}#aide-geste{left:var(--gd);transform:none;bottom:calc(var(--bs) + 10px)}
+  .phrase{margin-top:4px}#e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,1fr)}#e-accueil .bas,#e-salon .bas,#e-fin .bas{justify-self:end;max-width:22rem}
+  #e-accueil .bas{grid-row:3;grid-column:1;width:17.5rem}#e-accueil #legende{justify-self:start;margin:0!important;grid-row:3;grid-column:1}#e-fin h2{justify-self:end;width:22rem;margin:4px 0 0;font-size:34px;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="jeu" data-ecran="accueil">
+  <canvas id="gl" aria-label="Le cadran et son aiguille, au poste"></canvas>
+  <div id="coin">
+    <button class="b rond" id="b-aide" aria-label="Comment jouer"><b>?</b></button>
+    <button class="b rond" id="b-son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="croix" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  </div>
+
+  <section class="ecran" id="e-accueil">
+    <div><h1><span>La</span><span>balance</span></h1><p class="phrase">Une cible cachée. Un seul indice.</p></div>
+    <p id="legende" class="cache" aria-hidden="true" style="align-self:end;margin:0 0 14px"></p>
+    <div class="bas"><button class="b action" id="b-jouer">Jouer</button></div>
+  </section>
+
+  <section class="ecran" id="e-salon">
+    <h2>Le salon</h2><span></span>
+    <div class="bas">
+      <div class="plaque">
+        <div id="s-nom"></div>
+        <div class="grille" id="s-grille" role="group" aria-label="Ta figurine"></div>
+        <div class="ligne"><span>Joueurs</span><div class="seg" id="s-nombre"></div></div>
+      </div>
+      <button class="b action" id="b-lancer">Lancer la partie</button>
+    </div>
+  </section>
+
+  <div id="hud">
+    <div id="haut"><span id="manche"></span><ul id="joueurs" aria-label="Joueurs et points"></ul></div>
+    <div id="pts" aria-hidden="true"></div>
+    <div id="annonce" aria-live="polite"></div>
+    <span id="aide-geste" class="cache">Tourne l'aiguille</span>
+    <div id="pied"></div>
+  </div>
+
+  <section class="ecran" id="e-fin">
+    <h2>Podium</h2>
+    <div class="bas" style="grid-row:-2">
+      <div class="plaque"><ol id="scores"></ol></div>
+      <button class="b action" id="b-rejouer">Rejouer</button>
+    </div>
+  </section>
+
+  <div id="aide" hidden>
+    <div class="plaque" role="dialog" aria-label="Comment jouer">
+      <h2>Comment jouer</h2>
+      <ol>
+        <li><b>1</b><span>Une personne est la balance. Elle seule voit la cible sur le cadran.</span></li>
+        <li><b>2</b><span>Elle donne un indice : un mot, un membre ou une œuvre.</span></li>
+        <li><b>3</b><span>Les autres tournent l'aiguille là où ils pensent que se trouve la cible.</span></li>
+        <li><b>4</b><span>La cible apparaît. Plus tu es près, plus tu marques : 4, 3 ou 2 points.</span></li>
+      </ol>
+      <button class="b" id="b-fermer">Fermer</button>
+    </div>
+  </div>
+  <div id="charge"><i></i><span>On installe la balance</span></div>
+</div>
+<script src="modeles.js"></script>
+<script src="briques.js"></script>
+<script src="figurines.js"></script>
+<script src="moteur.js"></script>
+<script src="regles.js"></script>
+<script src="son.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

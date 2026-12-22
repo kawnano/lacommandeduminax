@@ -26,7 +26,7 @@ function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargem
 
 /**
  * Le décor de chaque affiche, dans l'univers du jeu (le PO, 19/12 : « les affiches donnent envie ») : le bureau du parrain et sa cible,
- * la balance sur le comptoir, l'ardoise des rangs, le ticket de la file, le nain sous les projecteurs, le cadran de l'ascenseur,
+ * le poste de police de La balance, l'ardoise des rangs, le ticket de la file, le nain sous les projecteurs, le cadran de l'ascenseur,
  * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, le ring du Poids lourd, le bal et ses masques, la salle de sport du Gorille, les toits où grimpe le Chat.
  */
 function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
@@ -44,7 +44,7 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
     case "balance":
       return (
         <>
-          <span className="cj-comptoir" />
+          <span className="cj-bureau" />
           <svg className="cj-cadran" viewBox="0 0 120 80">
             <path className="cj-cadran-pied" d="M44 66h32l10 12H34z" />
             <path className="cj-cadran-face" d="M6 66a54 54 0 0 1 108 0z" />

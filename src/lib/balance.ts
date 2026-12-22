@@ -52,6 +52,8 @@ export type JoueurVue = {
   id: string;
   nom: string;
   figurine: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   enLigne: boolean;
   hote: boolean;
   score: number;
