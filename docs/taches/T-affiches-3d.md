@@ -3,7 +3,7 @@ responsable: claude (designer, dev-front)
 statut: en relecture
 dépend de: rien
 branche: claude/project-thread-4ko8ok
-pr:
+pr: 176
 ---
 # Remettre les affiches des jeux au niveau du Bal masqué
 
