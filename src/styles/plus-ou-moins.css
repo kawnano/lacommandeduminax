@@ -17,8 +17,8 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 /* Le haut */
 .pm-haut{position:absolute;z-index:6;inset:max(12px,env(safe-area-inset-top)) 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .pm-haut>:is(a,button),.pm-droite{pointer-events:auto}
-.pm-rond{background:var(--surface);color:var(--texte)}
-.pm-rond:active{transform:scale(.93)}
+.pm-rond{background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),0 6px 14px -6px rgb(0 0 0/.4)}
+.pm-rond:active{transform:translateY(2px)}
 .pm-droite{display:flex;gap:8px;margin-left:auto}
 .pm-page,.pm-feuille{--j-titre:Bungee,var(--police);--j-titre-graisse:400}
 .pm-kilos{position:absolute;left:50%;top:0;translate:-50% 0;font:400 1.125rem/1 var(--titre);color:var(--pm-encre);white-space:nowrap}
@@ -103,10 +103,10 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 
 /* Répondre */
 .pm-choix{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;z-index:2}
-.pm-choix button{min-height:68px;padding:0 6px;border-radius:20px;background:var(--pm-craie);color:#10282a;font:var(--fort) 1.0625rem/1.1 var(--police);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 0 #8fa9a6;transition:transform .08s,box-shadow .08s,opacity .2s}
+.pm-choix button{min-height:68px;padding:0 6px;border-radius:var(--r-relief);background:var(--pm-craie);color:#10282a;font:var(--fort) 1.0625rem/1.1 var(--police);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 2px #fff,inset 0 -5px #a9c2be,0 12px 24px -12px rgb(0 0 0/.7);transition:transform .08s,box-shadow .08s,opacity .2s}
 [data-theme=sombre] .pm-page{--pm-craie:#dcebe8}
 .pm-choix .pm-trait{stroke-width:3.2;width:26px;height:26px}
-.pm-choix button:active,.pm-choix button[data-pris]{transform:translateY(5px);box-shadow:0 0 0 #8fa9a6}
+.pm-choix button:active,.pm-choix button[data-pris]{transform:translateY(4px);box-shadow:inset 0 2px #fff,inset 0 -1px #a9c2be}
 .pm-choix[data-ferme] button{cursor:default}.pm-choix[data-ferme] button:not([data-pris]){opacity:.35}
 .pm-choix .pm-message{position:absolute;left:50%;bottom:calc(100% + 18px);translate:-50% 0;z-index:5}
 .pm-choix .pm-message{padding:9px 16px;border-radius:999px;background:var(--surface);color:var(--texte);font-weight:var(--fort);white-space:nowrap;box-shadow:0 8px 20px -8px rgb(0 0 0/.5)}
@@ -130,9 +130,10 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-celle-ci{left:50%;top:auto;bottom:calc(100% + 8px);translate:-50% 0;padding:7px 14px}
 .pm-sujets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pm-sujets button:first-child{grid-column:span 2}
-.pm-sujets button{min-height:54px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.pm-sujets button{min-height:54px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);box-shadow:inset 0 2px rgb(255 255 255/.08),inset 0 -3px rgb(0 0 0/.3);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 .pm-sujets .pm-trait{width:19px;height:19px}
-.pm-sujets button[aria-checked=true]{background:var(--pm-craie);color:#10282a}
+/* Choisi = or, comme partout. Le sol est sombre de jour comme de nuit : le même or dans les deux. */
+.pm-sujets button[aria-checked=true]{background:#f5d77e;color:#221a0a;box-shadow:inset 0 2px #fff4c6,inset 0 -3px rgb(199 152 56/.6)}
 .pm-app .bouton.second{color:var(--pm-craie);box-shadow:inset 0 0 0 var(--filet) var(--pm-craie)}
 .pm-app .bouton.second:active{background:var(--pm-sol-clair)}
 
