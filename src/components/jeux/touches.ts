@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-export type JeuClavier = "course" | "lucarne" | "quiz" | "plus" | "neuf";
+export type JeuClavier = "course" | "lucarne" | "quiz" | "plus" | "neuf" | "poids";
 type ActionClavier = { id: string; libelle: string; touches: string[] };
 /** Les touches de chaque action, dans l'ordre des cases des réglages. */
 export type TableTouches = Record<string, string[]>;
@@ -35,6 +35,15 @@ export const ACTIONS: Record<JeuClavier, ActionClavier[]> = {
     { id: "2", libelle: "Réponse C", touches: ["3", "C"] },
     { id: "3", libelle: "Réponse D", touches: ["4", "D"] },
   ],
+  poids: [
+    { id: "gauche", libelle: "Gauche", touches: ["ArrowLeft", "Q"] },
+    { id: "droite", libelle: "Droite", touches: ["ArrowRight", "D"] },
+    { id: "haut", libelle: "Haut", touches: ["ArrowUp", "Z"] },
+    { id: "bas", libelle: "Bas", touches: ["ArrowDown", "S"] },
+    { id: "frappe", libelle: "Charger", touches: ["Space", "K"] },
+    { id: "saisir", libelle: "Saisir", touches: ["Enter", "E"] },
+    { id: "pause", libelle: "Pause", touches: ["P"] },
+  ],
   plus: [
     { id: "plus", libelle: "Plus", touches: ["ArrowUp", "Z"] },
     { id: "moins", libelle: "Moins", touches: ["ArrowDown", "S"] },
@@ -53,11 +62,12 @@ const AUSSI: Record<JeuClavier, Record<string, string>> = {
   lucarne: { A: "g", W: "saut", Shift: "pouvoir" },
   quiz: {},
   plus: { W: "plus" },
+  poids: { A: "gauche", W: "haut", Shift: "saisir" },
   neuf: { A: "g", Z: "saut", W: "saut" },
 };
 
 const table = (jeu: JeuClavier): TableTouches => Object.fromEntries(ACTIONS[jeu].map((a) => [a.id, a.touches]));
-export const TOUCHES_DEPART: Record<JeuClavier, TableTouches> = { course: table("course"), lucarne: table("lucarne"), quiz: table("quiz"), plus: table("plus"), neuf: table("neuf") };
+export const TOUCHES_DEPART: Record<JeuClavier, TableTouches> = { course: table("course"), lucarne: table("lucarne"), quiz: table("quiz"), plus: table("plus"), neuf: table("neuf"), poids: table("poids") };
 
 /* ---------- Lire une touche ---------- */
 /** Touches gardées par le navigateur, l'ordinateur ou le jeu (Échap : toujours la pause ou fermer). */
@@ -121,7 +131,7 @@ export function lireTables(brut: string | null): Record<JeuClavier, TableTouches
     if (new Set(toutes).size !== toutes.length) return depart;
     return toutes.join("|") === Object.values(depart).flat().join("|") ? depart : lue;
   };
-  return { course: lire("course"), lucarne: lire("lucarne"), quiz: lire("quiz"), plus: lire("plus"), neuf: lire("neuf") };
+  return { course: lire("course"), lucarne: lire("lucarne"), quiz: lire("quiz"), plus: lire("plus"), neuf: lire("neuf"), poids: lire("poids") };
 }
 
 /* ---------- Gardé sur l'appareil ---------- */
