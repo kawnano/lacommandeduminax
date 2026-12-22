@@ -63,7 +63,7 @@ test("l'affiche mène au jeu : la ville se dessine, « Comment jouer » s'ouvre"
 
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
-  await expect(aide.getByText("Les stores te renvoient très haut")).toBeVisible();
+  await expect(aide.getByText(/Ressaute dès qu.il touche/)).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toBeHidden();
 });

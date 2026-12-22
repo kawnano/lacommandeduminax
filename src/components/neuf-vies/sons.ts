@@ -31,9 +31,11 @@ function miaou(v: Voies, t: number, h = 1, volume = 0.09) {
 }
 
 const GAMME = [74, 76, 77, 79, 81, 82, 85, 86, 89, 93];
-export type SonNeufVies = Evenement["type"] | "depasse";
+/** L'élan : une note de plus en plus haute à chaque cran. */
+const ELAN = [69, 74, 78, 81, 86];
+export type SonNeufVies = Evenement["type"] | "depasse" | "palier";
 
-/** `n` : la sardine attrapée (1 à 10), ou la force d'une réception (0 à 1). */
+/** `n` : la sardine attrapée (1 à 10), le cran d'élan (1 à 5), ou la force d'une réception (0 à 1). */
 const EFFETS: Record<SonNeufVies, (v: Voies, t: number, n: number) => void> = {
   saut: (v, t) => note(v, 250, t, 0.11, 0.08, { vers: 430 }),
   mur: (v, t) => {
@@ -43,7 +45,7 @@ const EFFETS: Record<SonNeufVies, (v: Voies, t: number, n: number) => void> = {
   griffe: (v, t) => {
     for (let i = 0; i < 3; i++) souffle(v, t + i * 0.03, 0.09, 0.05, { type: "highpass", f: 3200 });
   },
-  pose: (v, t, n) => note(v, 95, t, 0.08, 0.08 + 0.16 * n, { vers: 52 }),
+  pose: (v, t, n) => note(v, 105, t, 0.09, 0.1 + 0.2 * n, { vers: 50 }),
   store: (v, t) => {
     note(v, 180, t, 0.26, 0.2, { vers: 620, forme: "triangle" });
     note(v, 90, t, 0.12, 0.2, { vers: 60 });
@@ -52,6 +54,12 @@ const EFFETS: Record<SonNeufVies, (v: Voies, t: number, n: number) => void> = {
   craque: (v, t) => {
     for (let i = 0; i < 4; i++) souffle(v, t + i * 0.05, 0.03, 0.14, { f: 900 + i * 260, q: 3 });
   },
+  elan: (v, t, n) => {
+    const m = ELAN[Math.max(1, Math.min(ELAN.length, n)) - 1];
+    note(v, hz(m), t, 0.16, 0.05 + n * 0.006, { forme: "triangle", echo: 0.25 });
+    if (n >= ELAN.length) note(v, hz(m + 7), t + 0.04, 0.2, 0.035, { echo: 0.35 });
+  },
+  palier: (v, t) => [74, 81, 86, 93].forEach((m, i) => note(v, hz(m), t + i * 0.055, 0.4, 0.06, { echo: 0.5 })),
   sardine: (v, t, n) => {
     const m = GAMME[(Math.max(1, n) - 1) % GAMME.length];
     note(v, hz(m), t, 0.35, 0.08, { echo: 0.4 });
