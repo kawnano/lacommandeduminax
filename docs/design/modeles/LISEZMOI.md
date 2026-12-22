@@ -15,7 +15,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | Objets du Bazar (lunettes, poses, compagnons, auras) | `docs/design/navigation/objets-3d/` | Ils se posent sur n'importe quelle figurine |
 | Les expressions : 41 visages, parole, regard, clignements, sur toutes les figurines | `src/lib/expressions.ts`, `src/lib/visages.ts`, `src/components/figurines/visage3d.ts` | Mode d'emploi : `docs/design/expressions/LISEZMOI.md` |
 
-Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
+Pour une nouvelle figurine animée : son modèle (`docs/design/expressions/nus.mjs` puis `au-repos.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
 
 ## Décors
 | Quoi | Où | Pour s'en servir |

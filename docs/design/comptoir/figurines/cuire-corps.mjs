@@ -1,3 +1,4 @@
+// Réglages et cuisson d'un corps entier, repris par docs/design/expressions/nus.mjs, qui fait maintenant les modèles du site (puis au-repos.mjs).
 // La figurine de l'accueil : transforme un personnage entier (pas seulement la tête) en modèle 3D léger pour le site.
 // node cuire-corps.mjs [id…]   NOEL=1 : avec le bonnet de Noël (noel.mjs), dans <id>-noel.corps. Sans nom : les membres qui ont une phrase dans src/components/accueil/phrases.json.
 // Sur un Mac, la carte graphique calcule en une minute ou deux ; sans carte graphique (serveur, session cloud), compter 3 à 5 minutes par personnage, 18 pour le randonneur.

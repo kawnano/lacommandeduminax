@@ -178,13 +178,14 @@ async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes,
   const cache = (i) => P[i * 4 + 3] < -0.006 || L[0][i * 4] / passes < 0.0002 || !valide(i);
   const vus = [], douteux = []; for (let f = 0; f < tri.length; f += 3) { const t = tri.slice(f, f + 3); (t.every(cache) ? douteux : vus).push(t); }
   // Un grand triangle peut avoir ses trois coins cachés et son milieu bien visible (un mollet entre le short et la chaussette) :
-  // on regarde aussi en sept endroits de sa surface avant de le jeter, et ses coins prennent la lumière de l'endroit visible.
+  // on regarde aussi en vingt-cinq endroits de sa surface avant de le jeter, et ses coins prennent la lumière de l'endroit visible.
   if (douteux.length) {
-    const lieux = [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]], nq = douteux.length * lieux.length, wq = 512, hq = Math.ceil(nq / wq), e = new Float32Array(wq * hq * 4), essais = 64;
+    const lieux = []; for (let i = 0; i < 6; i++) for (let j = 0; j <= 6 - i; j++) if (j < 6 && i + j) lieux.push([i / 6, j / 6, (6 - i - j) / 6]);
+    const nq = douteux.length * lieux.length, wq = 512, hq = Math.ceil(nq / wq), e = new Float32Array(wq * hq * 4), essais = 64;
     douteux.forEach((t, f) => lieux.forEach((b, j) => e.set([0, 1, 2].map((k) => t.reduce((s, i, c) => s + pos[i * 3 + k] * b[c], 0)).concat(mats[t[0]]), (f * lieux.length + j) * 4)));
     const q = eclairer(id, src, bz, e, wq, hq, essais);
     douteux.forEach((t, f) => {
-      const ici = lieux.map((_, j) => f * lieux.length + j).filter((i) => q.P[i * 4 + 3] > -0.003 && q.L[0][i * 4] / essais > 0.002);
+      const ici = lieux.map((_, j) => f * lieux.length + j).filter((i) => q.P[i * 4 + 3] > -0.003 && q.L[0][i * 4] / essais > 0.001);
       if (!ici.length) return;
       vus.push(t);
       for (const i of t) { P[i * 4 + 3] = 0; for (let l = 0; l < 3; l++) for (let k = 0; k < 4; k++) L[l][i * 4 + k] = (ici.reduce((s, x) => s + q.L[l][x * 4 + k], 0) / ici.length / essais) * passes; }
