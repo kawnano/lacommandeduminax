@@ -1,0 +1,59 @@
+/* La salle de classe : tableau noir, craie, bois blond. L'action est la craie jaune. */
+@font-face{font-family:Playwrite;src:url(polices/playwrite-400.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light;--nuit:#e9d3a2;--clair:#f3f1e7;--action:#f7cf5c;--sur-action:#2b2408;--bord-action:#c08d1a;--carte:#46605f;--sur-carte:#f7f5ec;--filet:rgb(255 255 255/.22);--bord-carte:#1e2c2d;--feuille:#fbf8ee;--sur-feuille:#24302f;--pastille:#2b3b3c;--sur-pastille:#f3f1e7;--titre:400 24px Playwrite,Georgia,cursive;--rang:46px}
+#charge{color:#3a2c14}#charge i{background:rgb(0 0 0/.14)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px 0}
+.haut{position:relative;z-index:2}
+.lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tableau{position:relative;flex:1 1 0;min-height:0;margin:16px 4px 22px;display:grid}
+.classe{flex:none;height:clamp(138px,26dvh,250px)}
+.tableau>section{grid-area:1/1;min-height:0;visibility:hidden}
+#app[data-ecran=accueil] .menu,#app:not([data-ecran=accueil]) .jeu{visibility:visible}
+
+/* Choisir */
+.menu{display:flex;flex-direction:column;gap:10px;padding:8px 14px 14px;color:var(--clair)}
+.titre{flex:1 1 60px;min-height:44px;max-height:130px}
+.sujets{display:grid;gap:12px;flex:1.3 1 0;min-height:112px;max-height:210px;grid-auto-rows:1fr}
+.sujets button{border-radius:4px;font-size:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:17px;background:rgb(0 0 0/.3);margin-top:4px;flex:none}
+.modes button{min-height:44px;border-radius:13px;font-weight:600;font-size:15px;color:#dfe5df}.modes button[aria-checked=true]{background:var(--clair);color:#24302f;box-shadow:inset 0 -3px #bdb9a4}
+.mode-dit{text-align:center;font-size:14px;line-height:1.25;color:#e4e6dd;flex:none}
+
+/* Classer */
+.jeu{display:grid;grid-template-rows:clamp(92px,17dvh,132px) minmax(0,1fr);position:relative}
+.zone{display:grid;grid-template-columns:104px 1fr;align-items:stretch;padding:4px 8px 6px;gap:6px}
+.cote{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.nom{flex:1 1 0;min-height:36px;max-height:64px}
+.actions{display:none;gap:6px;flex-wrap:nowrap}.actions .bouton{padding-inline:12px;flex:1 1 auto;white-space:nowrap}
+#passer{flex:none;min-width:112px}.compte{flex:1;height:44px}
+#app[data-ecran=jeu] #en-jeu,#app[data-ecran=fin] #a-la-fin,#app[data-ecran=comparer] #en-comparant{display:flex}
+#app:is([data-ecran=fin],[data-ecran=comparer]) .zone{grid-template-columns:1fr;padding-inline:14px}#app:is([data-ecran=fin],[data-ecran=comparer]) .carte{display:none}
+#app[data-photo] .actions{opacity:0;pointer-events:none}
+.actions [aria-pressed=true]{background:var(--clair);color:#24302f;box-shadow:inset 0 -3px #bdb9a4}
+.rangs{display:grid;grid-auto-rows:1fr;min-height:0}
+.rangs button{border-radius:8px}.rangs button:disabled{cursor:default}
+.posees button,.bancs button{position:fixed;left:0;top:0;border-radius:14px;touch-action:none}
+.carte{touch-action:none;cursor:grab}
+#app[data-glisse] *{cursor:grabbing!important}
+#app:not([data-ecran=jeu]) #annuler,#app[data-aveugle] #annuler,#app:not([data-ecran=accueil]) #aide{display:none}
+.bancs button{border-radius:50%}#app:not([data-ecran=comparer]) .bancs{display:none}
+.touches{margin-top:14px;font-size:14px;opacity:.75}
+figure{width:fit-content;margin:0 auto 14px;padding:10px 10px 12px;background:#fff;box-shadow:0 10px 26px -8px rgb(0 0 0/.45);rotate:-1deg;border-radius:4px}figure img{display:block;max-width:100%;max-height:54dvh}
+.bulle{background:#fffdf5;color:#24302f;max-width:min(250px,72vw)}
+@media (max-width:759px) and (max-height:640px){.tableau{margin:14px 4px 20px}.menu{gap:7px;padding-block:4px 8px}.mode-dit{display:none}.titre{min-height:36px}}
+
+/* Ordinateur */
+@media (min-width:760px){
+  :root{--rang:76px}
+  #app{padding:18px 26px 0}.haut{height:44px;margin-bottom:-44px}
+  .tableau{width:min(100% - 150px,1080px);margin:64px auto 30px}
+  .classe{height:clamp(150px,27dvh,280px)}
+  .menu{width:min(100%,560px);margin:0 auto;padding:10px 0 18px;gap:12px}.titre{max-height:170px}.sujets{grid-template-columns:1fr 1fr;gap:20px;max-height:120px}.mode-dit{font-size:16px}
+  .jeu{grid-template-columns:clamp(230px,29%,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .zone{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);padding:14px 18px 16px!important}
+  #app:is([data-ecran=fin],[data-ecran=comparer]) .zone{grid-template-rows:1fr}
+  .cote{align-items:stretch;justify-content:flex-start;gap:12px}.nom{max-height:120px;min-height:60px}.actions{flex-wrap:wrap;justify-content:center}#en-jeu{flex-direction:column;align-items:center}.compte{flex:none;width:120px}
+  #app[data-ecran=fin] .cote,#app[data-ecran=comparer] .cote{justify-content:center}#a-la-fin{flex-direction:column}#a-la-fin .bouton{width:100%}
+  .bulle{font-size:17px;max-width:280px}
+}
+@media (hover:hover){.posees button:hover,.bancs button:hover{background:rgb(255 255 255/.1)}}
