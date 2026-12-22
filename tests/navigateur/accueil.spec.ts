@@ -103,53 +103,46 @@ test("visiteur : une seule action rouge, créer son compte ; se connecter en sec
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
-test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre", async ({ page }) => {
+test("une figurine de l'affiche dit sa phrase, un toucher en fait parler une autre", async ({ page }) => {
   await page.goto("/");
-  const perso = page.locator(".affiche .perso");
-  const phrase = perso.locator(".phrase span");
-  // Le modèle 3D (ou sa photo, sans 3D sur l'appareil) apparaît une fois chargé, avec une phrase de phrases.json.
-  await expect(perso).toHaveClass(/prete/);
-  // Entière et cadrée : la figurine et sa bulle tiennent dans l'affiche (rien de coupé par ses bords).
-  const affiche = (await page.locator(".affiche").boundingBox())!;
-  for (const morceau of [perso.locator(".perso-bouton"), phrase]) {
-    const b = (await morceau.boundingBox())!;
-    expect(b.x).toBeGreaterThanOrEqual(affiche.x);
-    expect(b.y).toBeGreaterThanOrEqual(affiche.y);
-    expect(b.x + b.width).toBeLessThanOrEqual(affiche.x + affiche.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(affiche.y + affiche.height);
-  }
+  const affiche = page.locator(".affiche");
+  const bulle = affiche.locator(".gs-bulle");
   const textes = phrases.map((p) => p.phrase);
-  const avant = await phrase.innerText();
+  await expect(bulle).toHaveCount(1);
+  // La scène est chargée (la bonne forme pour cet écran), et la bulle tient dans l'affiche.
+  await expect.poll(() => affiche.locator(".gs-scene img").evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const cadre = (await affiche.boundingBox())!;
+  const b = (await bulle.boundingBox())!;
+  expect(b.x).toBeGreaterThanOrEqual(cadre.x);
+  expect(b.y).toBeGreaterThanOrEqual(cadre.y);
+  expect(b.x + b.width).toBeLessThanOrEqual(cadre.x + cadre.width);
+  expect(b.y + b.height).toBeLessThanOrEqual(cadre.y + cadre.height);
+  const avant = (await bulle.textContent())!;
   expect(textes).toContain(avant);
-  await page.getByRole("button", { name: "Une autre phrase" }).click();
-  await expect(perso).toHaveClass(/prete/);
-  await expect.poll(() => phrase.innerText()).not.toBe(avant);
-  expect(textes).toContain(await phrase.innerText());
+  const parler = page.getByRole("button", { name: "Une autre phrase" });
+  const zone = (await parler.boundingBox())!;
+  await parler.click({ position: { x: zone.width / 2, y: zone.height / 2 } });
+  await expect.poll(() => bulle.textContent()).not.toBe(avant);
+  expect(textes).toContain(await bulle.textContent());
   await sansDefilementHorizontal(page);
 });
 
-test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours", async ({ page }) => {
+test("retour sur l'accueil : la scène et les phrases sont toujours là", async ({ page }) => {
   await creerCompte(page, "retour");
   await page.goto("/");
-  const perso = page.locator(".affiche .perso");
-  await expect(perso).toHaveClass(/prete/);
-  await expect(perso.locator("canvas")).toHaveCount(1);
-  // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre : la 3D doit repartir.
+  const affiche = page.locator(".affiche").filter({ visible: true });
+  await expect(affiche.locator(".gs-bulle")).toHaveCount(1);
+  // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   for (const ailleurs of ["The Jungles", "Jeux"]) {
     await menu.getByRole("link", { name: ailleurs }).click();
     await expect(page).not.toHaveURL(/\/$/);
     await page.getByRole("link", { name: "La Commande du Minax" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(perso).toHaveClass(/prete/);
-    await expect(perso.locator("img")).toHaveCount(0);
-    await expect(perso.locator("canvas")).toHaveCount(1);
+    await expect(affiche.locator(".gs-scene img")).toBeVisible();
+    await page.getByRole("button", { name: "Une autre phrase" }).click();
+    await expect(affiche.locator(".gs-bulle")).toHaveCount(1);
   }
-  // Le navigateur reprend la 3D (Safari le fait avec les pages cachées) : une toile neuve repart, pas la photo de secours.
-  await perso.locator("canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
-  await expect(perso.locator("img")).toHaveCount(0);
-  await expect.poll(() => perso.locator("canvas").evaluate((c) => !(c as HTMLCanvasElement).getContext("webgl2")?.isContextLost())).toBe(true);
-  await expect(perso).toHaveClass(/prete/);
 });
 
 test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async ({ page, isMobile }) => {
@@ -236,9 +229,9 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
   // Pas de gros titre : l'onglet allumé suffit (le PO, 18/12) ; le titre reste pour les lecteurs d'écran.
   await expect(page.getByRole("heading", { level: 1, name: "The Jungles" })).toHaveClass(/cache/);
-  // L'édition en cours : la même affiche que l'accueil, sans figurine, avec son action.
+  // L'édition en cours : la même affiche que l'accueil, sans les phrases, avec son action.
   await expect(page.locator(".editions .affiche")).toBeVisible();
-  await expect(page.locator(".editions .affiche .perso")).toHaveCount(0);
+  await expect(page.locator(".editions .affiche .gs-bulle")).toHaveCount(0);
   // 2025 : sa carte, terminée, avec les gagnants et le récap. La 1re édition n'a pas de tampon (le PO, 17/12).
   const carte = page.locator(".carte-edition").filter({ hasText: "2025" });
   await expect(carte).toBeVisible();
@@ -296,7 +289,7 @@ test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un"
 test("Tout voir passe au centre puis ouvre la grille", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".perso")).toHaveClass(/prete/);
+  await expect(page.locator(".affiche .gs-bulle")).toHaveCount(1);
   const catalogue = page.getByRole("region", { name: "Jeux" }).getByRole("link", { name: "Tout voir" });
   await catalogue.click();
   await expect(page.locator("li[data-centre] [data-jeu=catalogue]")).toBeVisible();

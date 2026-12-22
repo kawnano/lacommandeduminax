@@ -1,6 +1,6 @@
 # The Jungles, l'habillage « le grand soir »
 
-Maquette jouable, téléphone et ordinateur : https://claude.ai/artifact/6H9ZDo8163LUP8eq4r4yuE (22/12/2026). **En attente de l'avis du PO : rien n'est construit sur le site.**
+Maquette jouable, téléphone et ordinateur : https://claude.ai/artifact/6H9ZDo8163LUP8eq4r4yuE (22/12/2026). **Validée par le PO le 22/12 (« C'est 1000 fois mieux ») et construite sur le site le même jour.**
 
 ## Pourquoi
 Le PO, 22/12 : « en comparaison visuel avec le reste du site que ce soit l'affiche ou les nominations sont très/ trop basique. Je pense qu'on peut juste mieux habiller le tout la structure en tant que telle est bien ».
@@ -30,20 +30,26 @@ Les Jungles sont une cérémonie : tout se passe dans un théâtre. Rideaux d'or
 ## Vérifié sur la maquette
 Les 41 questions jouées à 390 x 844, 375 x 667, 1280 x 720 et 1440 x 900 : aucun débordement, « Suivant » à la même hauteur partout. Regardé aussi en 820 x 1180. Pas essayé sur un vrai téléphone.
 
-## Pour construire
-- `habillage.css` se pose par-dessus les styles du site ; `habiller.js` montre les quelques changements de balises (`Affiche.tsx`, `Animateur.tsx`, `Nommes.tsx`, `FinNominations.tsx`, page The Jungles).
-- `images/` : les décors prêts (0,6 Mo en tout, un seul décor chargé par thème, environ 20 Ko).
-- Mode sombre : pas traité, à régler à la construction (les tons sont déjà foncés).
-- `bungee.woff2` n'a pas le Œ : l'ajouter (« Œuvre de l'année »). La maquette écrit « OE ».
-- Accueil au téléphone : la carte est plus haute, le carrousel des jeux est un peu réduit (8,75rem).
-- La figurine 3D en direct de l'accueil est remplacée par la scène.
-- Neige et guirlande de saison : inchangées.
-- **Défaut du site actuel** : sur ordinateur, `Nommes` tombe dans la grille à deux colonnes de `.questionnaire` sans zones ; les nommés sont serrés à droite et le milieu est vide. À corriger même sans l'habillage.
+## Sur le site
+| Quoi | Où |
+|---|---|
+| Tous les styles de l'habillage | `src/styles/jungles-soir.css`, hors des calques : il passe devant les autres feuilles |
+| Thème, figurine et image | `src/components/jungles/decors.ts`, par le nom du thème (au vote et aux nommés, il manque des thèmes) |
+| La scène et les phrases | `src/components/accueil/SceneAffiche.tsx` |
+| Les images | `public/bande/jungles/`, toujours par `imageSoir()` |
+
+- **Cinq formes de la scène**, une seule chargée : `scene-debout` (ordinateur), `scene-large` (tablette, très grand écran), `scene-couche` (téléphone), `scene-courte` (accueil d'un iPhone dans Safari : l'affiche, le ticket et les jeux tiennent sans défiler), et la même, à droite du titre, sur un téléphone couché.
+- **Mode sombre** : l'habillage est le même, il est déjà foncé.
+- La figurine 3D en direct de l'accueil est remplacée par la scène (les modèles 3D servent toujours au profil et aux jeux).
+- Les nommés ont maintenant la même disposition que les questions : la page n'est plus vide sur ordinateur.
+- `habillage.css` et `habiller.js` ne servent plus qu'à la maquette.
+- **Quand les tenues des figurines changent** : refaire les quatre scènes avec `decors/affiche.py`, puis les convertir en WebP (qualité 70) dans `public/bande/jungles/`.
+- Reste à nettoyer dans `accueil.css`, `navigation.css`, `progression.css`, `petits-ecrans.css`, `sombre.css` : les règles `.perso`, `.phrase`, `[data-perso]` et `.edition-roi`, qui ne servent plus.
 
 ## Refaire les images et la maquette
 ```
 pip install bpy pillow fonttools brotli numpy            # Python 3.13
-python decors/affiche.py af-debout.png debout 1100 40     # couche 1200, passee 620
+python decors/affiche.py af-debout.png debout 1100 40     # couche 1200, courte 900, passee 620
 python decors/titre.py titre.png 2 1200 48
 python decors/themes.py <dossier> 1000 32 0 1 2 3 4 5 6 7 8
 node maquette/capturer.mjs site.json 3100 3101             # deux sites en simulation : propositions, nominations

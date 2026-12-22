@@ -1,16 +1,15 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import type { EditionResumeDTO } from "@/lib/types";
 import { Affiche } from "@/components/accueil/Affiche";
 import { NomEdition } from "@/components/accueil/NomEdition";
+import { imageSoir } from "@/components/jungles/decors";
 import { Nommes } from "@/components/jungles/Nommes";
 import { Questionnaire } from "@/components/jungles/Questionnaire";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
-import { Jouet } from "@/components/site/Jouet";
-import { imageBande } from "@/lib/figurines";
 import { moi } from "@/server/lecture/comptes";
 import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 
@@ -21,7 +20,6 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...APERCU },
   twitter: { card: "summary_large_image", ...APERCU },
 };
-export const viewport: Viewport = { themeColor: "#f1d68c" };
 
 /**
  * The Jungles (le PO, 18/12, docs/design/navigation/README.md) : une carte par édition, l'édition en cours en grand,
@@ -44,9 +42,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
       <div className="editions">
         <h1 className="cache">The Jungles</h1>
         <div className="editions-grille">
-          <EnCours>
-            <Affiche edition={await vitrine()} perso={null} connecte={false} />
-          </EnCours>
+          <Affiche edition={await vitrine()} perso={null} connecte={false} />
         </div>
       </div>
     );
@@ -59,14 +55,14 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
 
   if (demande && edition && (edition.phase === "propositions" || edition.phase === "vote")) {
     return (
-      <div className="awards">
+      <div className="awards grand-soir">
         <Questionnaire key={`${edition.id}-${edition.phase}`} edition={edition} moiId={m.compteId} depart={demande} />
       </div>
     );
   }
   if (demande === "nommes" && edition?.phase === "nominations") {
     return (
-      <div className="awards">
+      <div className="awards grand-soir">
         <Nommes edition={edition} />
       </div>
     );
@@ -78,9 +74,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
     <div className="editions">
       <h1 className="cache">The Jungles</h1>
       <div className="editions-grille">
-        <EnCours>
-          <Affiche edition={vue} perso={edition} connecte admin={m.adminSite} etiquette />
-        </EnCours>
+        <Affiche edition={vue} perso={edition} connecte admin={m.adminSite} etiquette />
         {passees.map((e) => (
           <CarteEdition key={e.id} edition={e} />
         ))}
@@ -89,24 +83,14 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
   );
 }
 
-/** L'édition en cours. Sur ordinateur la carte est haute : le roi gobelin y garde les lieux. */
-function EnCours({ children }: { children: ReactNode }) {
-  return (
-    <div className="edition-en-cours">
-      {children}
-      {/* eslint-disable-next-line @next/next/no-img-element -- figurine déjà réduite, chargée seulement quand elle est affichée */}
-      <img className="edition-roi" src={imageBande("/bande/entiere/gobelin.webp")} alt="" width={480} height={640} loading="lazy" decoding="async" draggable={false} />
-    </div>
-  );
-}
-
-/** Une édition finie : son nom d'enseigne, ses gagnants et son récap. */
+/** Une édition finie : le rideau est retombé, la coupe reste sous le projecteur ; ses gagnants et son récap. */
 function CarteEdition({ edition }: { edition: EditionResumeDTO }) {
   return (
-    <section className="carte-edition" aria-labelledby={`edition-${edition.id}`}>
+    <section className="carte-edition gs-finie" aria-labelledby={`edition-${edition.id}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- image déjà réduite, servie par notre serveur */}
+      <img className="gs-fond" src={imageSoir("rideau")} alt="" width={560} height={896} loading="lazy" decoding="async" draggable={false} />
       <span className="etiquette-edition">Terminée</span>
       <NomEdition nom={edition.nom} annee={edition.annee} numero={edition.numero} id={`edition-${edition.id}`} />
-      <Jouet nom="trophee" />
       <div className="carte-edition-actions">
         <Link href={`/historique/${edition.id}`} prefetch={false} className="bouton second">
           <Icone nom="trophee" />
