@@ -1,0 +1,72 @@
+/**
+ * Le visage d'une figurine dans un jeu : le jeu dit à chaque image de quelle humeur elle est, le visage suit.
+ * Marche avec tous les moteurs qui lisent les `.corps` (figurines3d.ts, figurines-perspective.ts, ville3d) : on leur passe
+ * `preparerVisage(id)` au chargement, puis on appelle `modele.visage?.vivre("rire", t)` juste avant de dessiner.
+ * Un visage ne prend jamais plus d'une petite part du temps : si l'appareil est lent, il se redessine moins souvent.
+ */
+import corps from "@/components/accueil/corps.json";
+import { creerJeu, type Jeu, type NomExpression } from "@/lib/expressions";
+import { VISAGES } from "@/lib/visages";
+import { creerVisage3dDoucement, type Maillage } from "./visage3d";
+
+/** L'adresse du modèle sans traits d'une figurine, avec sa tenue (par exemple "-noel"). */
+export const adresseVisage = (id: string, habit = "") => `/bande/visages/${id}${habit}.corps?v=${corps.version}`;
+
+export type VisageJeu = {
+  /** Le modèle à envoyer à la carte graphique, visage compris. */
+  maillage: Maillage;
+  /** Où ce modèle a été rangé : points, reste, couleurs. */
+  brancher: (gl: WebGL2RenderingContext, tampons: readonly (WebGLBuffer | null)[]) => void;
+  /** L'humeur du moment, à l'heure `t` (ms). `qui` : deux joueurs avec la même figurine ont chacun leur humeur. */
+  vivre: (humeur: NomExpression, t: number, qui?: number) => void;
+};
+export type Preparateur = (m: Maillage) => Promise<VisageJeu | null>;
+
+/** Au plus une trentaine de visages par seconde, et pas plus d'un sixième du temps pour tous les visages de l'écran. */
+const PAS = 33;
+const PART = 6;
+/** Quand chaque visage a été montré pour la dernière fois : ceux de l'écran se partagent le temps. */
+const vus = new Map<object, number>();
+
+export const preparerVisage =
+  (id: string, calme = false): Preparateur =>
+  async (m) => {
+    const visage = VISAGES[id as keyof typeof VISAGES];
+    if (!visage) return null;
+    const pret = await creerVisage3dDoucement(m, visage);
+    const jeux = new Map<number, Jeu>();
+    const graine = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 17;
+    const cle = {};
+    let gl: WebGL2RenderingContext | null = null;
+    let tampons: readonly (WebGLBuffer | null)[] = [];
+    let dernier = -Infinity;
+    let dernierQui = -1;
+    let cout = 0;
+
+    return {
+      maillage: pret,
+      brancher(g, t) {
+        gl = g;
+        tampons = t;
+      },
+      vivre(humeur, t, qui = 0) {
+        if (!gl) return;
+        let jeu = jeux.get(qui);
+        if (!jeu) jeux.set(qui, (jeu = creerJeu({ graine: graine + qui, calme })));
+        if (jeu.nom !== humeur) jeu.jouer(humeur, t, { passage: 180 });
+        vus.set(cle, t);
+        for (const [k, quand] of vus) if (Math.abs(t - quand) > 300) vus.delete(k);
+        if (qui === dernierQui && t >= dernier && t - dernier < Math.max(PAS, cout * PART * vus.size)) return;
+        dernier = t;
+        dernierQui = qui;
+        const debut = performance.now();
+        const a = pret.modeler(jeu.traits(visage, t));
+        if (a >= 0)
+          ([[pret.points, 4], [pret.reste, 12], [pret.couleurs, 4]] as const).forEach(([d, pas], i) => {
+            gl!.bindBuffer(gl!.ARRAY_BUFFER, tampons[i]);
+            gl!.bufferSubData(gl!.ARRAY_BUFFER, a * pas * d.BYTES_PER_ELEMENT, d.subarray(a * pas, pret.mobiles * pas) as BufferSource);
+          });
+        cout += (performance.now() - debut - cout) * 0.2;
+      },
+    };
+  };
