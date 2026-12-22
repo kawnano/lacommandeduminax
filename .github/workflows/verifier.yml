@@ -203,7 +203,7 @@ jobs:
             # échouent tout de suite (« Could not get lock /var/lib/dpkg/lock-frontend »).
             sudo pkill -9 -x apt-get || true
             sudo pkill -9 -x dpkg || true
-            sleep 2
+            for attente in $(seq 1 30); do sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1 || break; sleep 2; done
             sudo dpkg --configure -a || true
           done
           exit 1
