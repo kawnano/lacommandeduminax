@@ -34,7 +34,10 @@ button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 @keyframes bump{40%{transform:scale(1.06)}}
 #vNom{margin-top:-4px;font-size:.78rem;font-weight:600;color:#e8c77a}
 #vNom:empty{display:none}
-#vPs{padding:2px 12px;border-radius:999px;background:rgb(0 0 0/.3);box-shadow:inset 0 0 0 1px rgb(255 215 94/.2);font-size:.8rem;font-weight:600;color:#e8c77a;font-variant-numeric:tabular-nums}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#vClic{display:inline-flex;align-items:center;gap:4px}#vClic svg{width:15px;height:15px;margin:-2px 0}
+#vClic.bump{animation:bump .3s}
+#vPs,#vClic{padding:2px 12px;border-radius:999px;background:rgb(0 0 0/.3);box-shadow:inset 0 0 0 1px rgb(255 215 94/.2);font-size:.8rem;font-weight:600;color:#e8c77a;font-variant-numeric:tabular-nums}
 #fren{margin-top:2px;padding:2px 12px;border-radius:999px;background:linear-gradient(#e0452c,#a8261a);box-shadow:0 0 14px rgb(255 90 40/.6);color:#fff;font-size:.8rem;font-weight:600}
 #fren[hidden]{display:none}
 #son{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.1);color:#fff}
@@ -56,7 +59,7 @@ button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 #panneau h2{margin:6px 0 10px;font:400 .82rem/1 var(--titre);letter-spacing:.04em}
 #panneau h2 span{display:inline-block;padding:6px 18px 6px 12px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);text-shadow:0 1px 0 #4a1308}
 #amelio[hidden]{display:none}
-#amelio .ligne{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity}
+#amelio .ligne{display:flex;gap:4px;padding:2px 0 4px}
 .up{flex:none;scroll-snap-align:start;width:84px;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border-radius:14px;text-align:center;animation:arrive .35s cubic-bezier(.2,.8,.3,1)}
 @keyframes arrive{from{transform:scale(.6);opacity:0}}
 .up .med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,inset 0 0 0 5px #4a453e,0 3px 0 #3a352e,0 6px 10px -4px rgb(0 0 0/.5)}
@@ -64,6 +67,13 @@ button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 .up .med svg{width:40px;height:40px}
 .up .ruban{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;font:400 .66rem/1.2 var(--titre);white-space:nowrap;box-shadow:0 2px 0 #4a1308}
 .up b{margin-top:6px;font-size:.7rem;line-height:1.15;font-weight:600}
+.up .gain{font-style:normal;font-size:.68rem;font-weight:600;line-height:1.1;color:var(--doux)}
+.up.ok .gain{color:var(--texte)}
+#amelio .groupes{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+#amelio .groupe{flex:none;display:grid;align-content:start}#amelio .groupe[hidden]{display:none}
+#amelio .groupe+.groupe{padding-left:10px;border-left:1.5px dashed color-mix(in srgb,var(--plaque-bord) 50%,transparent)}
+#amelio h3{display:flex;align-items:center;gap:8px;margin:0 2px 4px;font-size:.74rem;font-weight:600;color:var(--doux);text-transform:uppercase;letter-spacing:.06em}
+
 .up small{display:flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--cher);font-variant-numeric:tabular-nums}
 .up small .piece{width:11px;height:11px}
 .up.ok .med{box-shadow:inset 0 0 0 3px #f2b632,inset 0 0 0 5px #8a5a08,0 3px 0 #6b4306,0 0 0 3px rgb(242 182 50/.3),0 0 18px rgb(255 200 60/.55);animation:pret 1.6s ease-in-out infinite}
@@ -114,7 +124,7 @@ button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 <div id="jeu">
   <header id="haut">
     <span id="total"><span class="piece grande"></span><b id="vOr" aria-live="off">0</b></span><span id="vNom"></span>
-    <span id="vPs">0 par seconde</span>
+    <span id="stats"><span id="vPs">0 par seconde</span><span id="vClic" title="Ce que rapporte un toucher sur le filon"></span></span>
     <span id="fren" hidden></span>
     <button id="son" class="coupe" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="ondes"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></svg></button>
   </header>
@@ -123,7 +133,7 @@ button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
     <div id="roi" aria-live="polite"><img src="img/tete-gobelin.webp" alt="Le Roi gobelin"><p></p></div>
   </section>
   <section id="panneau">
-    <div id="amelio" hidden><h2><span>Améliorations</span></h2><div class="ligne"></div></div>
+    <div id="amelio" hidden><h2><span>Améliorations</span></h2><div class="groupes"><div class="groupe" id="gToucher"><h3>Ton toucher</h3><div class="ligne"></div></div><div class="groupe" id="gGob"><h3>Tes gobelins</h3><div class="ligne"></div></div></div></div>
     <h2><span>Recruter</span></h2>
     <div class="liste" id="liste"></div>
     <button id="avance">Maquette : 10 min plus tard</button>
@@ -205,13 +215,17 @@ function preparer(){
   if(!IM.icone)IM.icone=BAT.map((b,k)=>M.piece(Object.assign(look(k,1),k?{porte:k,pas:0}:{out:1,outM:[.5,.5,.52],pose:.15},{boite:[-.82,.82,.55,2.25]}),130/1.64,1.5,-.5));
   IM.filon=M.piece({obj:7,ech:1},roc.r*.98*DPR,1.4,-.4);
   IM.pepD=M.piece({obj:5,ech:.9},120*DPR*Math.min(1.4,echG),1.4);
-  if(!IM.roi){IM.roi=new Image();IM.roi.src="img/roi.webp"}
+  // le Roi : trois regards (vers le filon, de face, vers son trésor)
+  const pr=roiP.h*DPR/2.3;IM.roi=[.65,.1,-.45].map(a=>M.piece({obj:1,ech:1},pr,1.3,a));
+  // le trésor : quatre tailles, de la poignée de pièces à la montagne
+  IM.tresor=[0,.33,.66,1].map(f=>M.piece({obj:8,ech:1,fill:f},roiP.h*DPR*.62,1.3,0));
+  IM.rat=[1.5,-1.5].map(a=>M.piece({obj:6,ech:1},roiP.h*DPR*.55,1.3,a));
   decor=null}
 
 /* ---------- La scène ---------- */
 const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,sol=0,roc={x:0,y:0,r:0},roiP={x:0,y:0,h:0},decor=null;
 function taille(){const r=$("scene").getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
-  sol=H*.86;const rr=Math.min(W*.24,H*.3,170);roc={x:W*(W>700?.45:.4),y:sol-rr*.62,r:rr};const rh=Math.min(H*.46,W*.34,rr*1.9);roiP={x:Math.min(W-rh*.42-8,roc.x+rr*2.3),y:sol+4,h:rh};decor=null}
+  sol=H*.86;const rr=Math.min(W*.24,H*.3,170);roc={x:W*(W>700?.42:.36),y:sol-rr*.62,r:rr};const rh=Math.min(H*.46,W*.34,rr*1.9);roiP={x:Math.min(W-rh*.42-8,roc.x+rr*2.3),y:sol+4,h:rh};decor=null}
 // le décor fixe, peint une fois : mur de pierres, entrée de mine, sol
 function peindreDecor(){const c=document.createElement("canvas");c.width=W*DPR;c.height=H*DPR;const x=c.getContext("2d");x.scale(DPR,DPR);const r=alea(42);
   let g=x.createLinearGradient(0,0,0,sol);g.addColorStop(0,"#2c1f14");g.addColorStop(1,"#3d2b1b");x.fillStyle=g;x.fillRect(0,0,W,sol);
@@ -243,30 +257,36 @@ function lumieres(){for(const [tx,ty] of TORCHES()){const fl=reduit?1:1+.07*Math
 const POSTES=[[-1.08,.02,1],[1.08,.02,1],[-.94,-.3,.86],[.96,-.28,.86],[-1.22,.28,1.06],[1.22,.28,1.06],[-.8,-.5,.76],[.82,-.48,.76]];
 const piocheurs=POSTES.map((p,i)=>({ph:Math.random(),d:p,coup:0}));
 let marcheurs=[],parts=[],textes=[],ondes=[],tps=0,ecrase=0,pep=null,secoue=0,hopRoi=0;
-// le trésor du Roi : un tas de pièces qui grossit avec tout l'or gagné, et qui scintille
-const ETINC=Array.from({length:6},(_,i)=>({a:i*1.9,ph:i*.37}));
-function tresor(){const t=Math.min(1,Math.log10(S.total+10)/9),w=roiP.h*(.6+t*.95),h=roiP.h*(.12+t*.34),x=roiP.x,y=sol+6;
-  const tas=(px,py)=>{const u=(px-x)/(w/2);return y-h*(1-u*u)*(.9+.1*Math.cos(u*5))};
-  cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cx.ellipse(x,y,w*.55,h*.18+6,0,0,7);cx.fill();
-  const g=cx.createLinearGradient(0,y-h,0,y);g.addColorStop(0,"#ffd75e");g.addColorStop(1,"#b37a10");cx.fillStyle=g;cx.beginPath();cx.moveTo(x-w/2,y);for(let i=0;i<=20;i++){const px=x-w/2+w*i/20;cx.lineTo(px,tas(px))}cx.lineTo(x+w/2,y);cx.closePath();cx.fill();
-  // les pièces, du fond vers l'avant
-  const r=alea(7),n=Math.round(14+t*40);for(let i=0;i<n;i++){const px=x+(r()-.5)*w*.92,top=tas(px),py=top+(y-top)*Math.pow(r(),1.6)+2,s=3+r()*3;
-    cx.fillStyle=r()<.5?"#f2b632":"#ffd75e";cx.strokeStyle="#a8730c";cx.lineWidth=1;cx.beginPath();cx.ellipse(px,py,s*1.4,s*.6,(r()-.5)*.5,0,7);cx.fill();cx.stroke()}
-  if(!reduit)for(const e of ETINC){const k=Math.max(0,Math.sin(tps*1.6+e.ph*9));if(k<.2)continue;const px=x+Math.cos(e.a*3.7)*w*.33,py=tas(px)+6+Math.abs(Math.sin(e.a))*h*.35,s=(3+5*k)*(echG||1);
+// le trésor du Roi : un tas de pièces en 3D qui grossit avec tout l'or gagné, et qui scintille
+const ETINC=Array.from({length:7},(_,i)=>({a:i*1.9,ph:i*.37}));
+function niveauTresor(){const t=Math.log10(S.total+10);return t<3?0:t<5?1:t<7.5?2:3}
+function tresor(){const im=IM.tresor&&IM.tresor[niveauTresor()];if(!im)return sol;const w=im.width/DPR,h=im.height/DPR,x=roiP.x+roiP.h*.06,y=sol+6;
+  cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cx.ellipse(x,y,w*.42,w*.07,0,0,7);cx.fill();
+  const gl=cx.createRadialGradient(x,y-h*.4,4,x,y-h*.4,w*.7);gl.addColorStop(0,"rgba(255,200,70,.22)");gl.addColorStop(1,"rgba(255,180,50,0)");cx.fillStyle=gl;cx.fillRect(x-w,y-h*1.5,w*2,h*2);
+  cx.drawImage(im,x-w*im.cx,y-h*(1-im.pied),w,h);
+  const f=[0,.33,.66,1][niveauTresor()],top=.68*(.5+.7*f)*roiP.h*.62/1;
+  if(!reduit)for(const e of ETINC){const k=Math.max(0,Math.sin(tps*1.6+e.ph*9));if(k<.25)continue;const px=x+Math.cos(e.a*3.7)*w*.3,py=y-top*(.25+.6*Math.abs(Math.sin(e.a*2.1))),s=(3+5*k)*(echG||1);
     cx.fillStyle=`rgba(255,250,220,${k})`;cx.beginPath();cx.moveTo(px,py-s);cx.lineTo(px+s*.25,py-s*.25);cx.lineTo(px+s,py);cx.lineTo(px+s*.25,py+s*.25);cx.lineTo(px,py+s);cx.lineTo(px-s*.25,py+s*.25);cx.lineTo(px-s,py);cx.lineTo(px-s*.25,py-s*.25);cx.fill()}
-  return tas(x)}
+  return y-top*.55}
+// le Roi surveille : ses gobelins, la pépite, les rats qui en veulent à son or
+const roi={regard:0,t:2,tourne:0,agite:0,alerte:0};
+function regarder(r){if(roi.regard!==r){roi.regard=r;roi.tourne=1}}
+let rat=null,tRat=80;
 function scene(){
   if(!decor)peindreDecor();cx.drawImage(decor,0,0,W,H);lumieres();
   const yRoi=tresor();
   // le Roi respire, et sautille quand on lui apporte de l'or
-  if(IM.roi.complete&&IM.roi.naturalWidth){const h=roiP.h,w=h*IM.roi.naturalWidth/IM.roi.naturalHeight,b=reduit?0:Math.sin(tps*2.2)*.012,hp=Math.sin(Math.min(1,hopRoi)*Math.PI)*h*.05;
-    cx.save();cx.translate(roiP.x,yRoi+h*.05-hp);cx.scale(1-b*.5,1+b);cx.drawImage(IM.roi,-w/2,-h,w,h);cx.restore()}
+  if(rat)dessinerRat();
+  {const im=IM.roi[roi.regard],w=im.width/DPR,h=im.height/DPR,b=reduit?0:Math.sin(tps*2.2)*.012,hp=Math.sin(Math.min(1,hopRoi)*Math.PI)*roiP.h*.06,
+    rz=(reduit?0:Math.sin(tps*19)*.07*Math.min(1,roi.agite*2))+(roi.regard===0?-.025:0),sx=1-roi.tourne*.1;
+    cx.save();cx.translate(roiP.x,yRoi-hp);cx.rotate(rz);cx.scale((1-b*.5)*sx,1+b);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore();
+    if(roi.alerte>0){const k=Math.min(1,roi.alerte*3),y=yRoi-h*1.02-hp-(1-k)*8;cx.globalAlpha=k;cx.font="400 26px Bungee,sans-serif";cx.textAlign="center";cx.lineWidth=5;cx.strokeStyle="#2a1406";cx.strokeText("!",roiP.x+w*.05,y);cx.fillStyle="#ff5a3c";cx.fillText("!",roiP.x+w*.05,y);cx.globalAlpha=1}}
   // les porteurs
   for(const m of marcheurs){const im=IM.porte[m.k][(m.ph*2|0)%2];if(!im)continue;const s=.9,w=im.width/DPR*s,h=im.height/DPR*s;cx.fillStyle="rgba(0,0,0,.28)";cx.beginPath();cx.ellipse(m.x,m.y,w*.28,w*.07,0,0,7);cx.fill();
-    cx.save();cx.translate(m.x,m.y+(reduit?0:-Math.abs(Math.sin(m.ph*Math.PI*2))*2));cx.scale(-1,1);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore()}
+    cx.save();cx.translate(m.x,m.y+(reduit?0:-Math.abs(Math.sin(m.ph*Math.PI*2))*2.5));cx.rotate(reduit?0:Math.sin(m.ph*Math.PI*2)*.04);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore()}
   // les piocheurs de derrière, puis le filon, puis ceux de devant
   const n=Math.min(S.b[0],POSTES.length);
-  const gob=i=>{const p=piocheurs[i],d=p.d,c=(p.ph%1),f=c<.5?0:c<.62?1:2,im=IM.pioche[i]&&IM.pioche[i][f];if(!im)return;const w=im.width/DPR,h=im.height/DPR,x=roc.x+d[0]*roc.r,y=sol+d[1]*roc.r*.3;
+  const gob=i=>{const p=piocheurs[i],d=p.d,c=(p.ph%1),f=c<.45?0:c<.55?1:c<.8?2:c<.9?1:0,im=IM.pioche[i]&&IM.pioche[i][f];if(!im)return;const w=im.width/DPR,h=im.height/DPR,x=roc.x+d[0]*roc.r+(f===2&&c<.62?Math.sign(-d[0])*2:0),y=sol+d[1]*roc.r*.3;
     cx.fillStyle="rgba(0,0,0,.32)";cx.beginPath();cx.ellipse(x,y,w*.3,w*.08,0,0,7);cx.fill();cx.save();cx.translate(x,y);if(d[0]>0)cx.scale(-1,1);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore()};
   for(let i=0;i<n;i++)if(piocheurs[i].d[1]<0)gob(i);
   const f=IM.filon;if(f){const sc=1+ecrase*.05,sy=1-ecrase*.09,w=f.width/DPR,h=f.height/DPR,sx=secoue?Math.sin(tps*70)*secoue:0;
@@ -297,18 +317,31 @@ function avancer(dt){
   if(frenesie>0){frenesie=Math.max(0,frenesie-dt)}
   ecrase=Math.max(0,ecrase-dt*7);secoue=Math.max(0,secoue-dt*20);hopRoi=Math.max(0,hopRoi-dt*3);for(const o of ondes)o.t+=dt;ondes=ondes.filter(o=>o.t<.45);
   // les piocheurs frappent le filon : un éclat à chaque coup
-  const n=Math.min(S.b[0],POSTES.length);for(let i=0;i<n;i++){const q=piocheurs[i],av=q.ph%1;q.ph+=dt*(1.1+i*.07)*(frenesie>0?2:1);if(av<.62&&q.ph%1>=.62&&W){const d=q.d;eclats(roc.x+d[0]*roc.r*.8,sol-roc.r*.22+d[1]*roc.r*.3,3)}}
+  const n=Math.min(S.b[0],POSTES.length);for(let i=0;i<n;i++){const q=piocheurs[i],av=q.ph%1;q.ph+=dt*(1.1+i*.07)*(frenesie>0?2:1);if(av<.55&&q.ph%1>=.55&&W){const d=q.d;eclats(roc.x+d[0]*roc.r*.8,sol-roc.r*.22+d[1]*roc.r*.3,3)}}
   // chaque métier envoie ses porteurs au Roi, plus souvent quand il y en a beaucoup
-  for(let k=1;k<BAT.length;k++){if(!S.b[k])continue;tMarche[k]=(tMarche[k]??Math.random()*2)-dt;if(tMarche[k]<=0&&marcheurs.length<12){tMarche[k]=Math.max(.9,7/Math.sqrt(S.b[k]))*(.7+Math.random()*.6);marcheurs.push({k,x:-30,y:sol-2-Math.random()*H*.05,v:38+Math.random()*16,ph:0})}}
-  for(const m of marcheurs){m.x+=m.v*dt;m.ph+=dt*2.2;if(m.x>=roiP.x-roiP.h*.3){m.fini=1;pieces(m.x,m.y-20,1);if(hopRoi<=0)hopRoi=1}}marcheurs=marcheurs.filter(m=>!m.fini);
+  for(let k=1;k<BAT.length;k++){if(!S.b[k])continue;tMarche[k]=(tMarche[k]??Math.random()*2)-dt;if(tMarche[k]<=0&&marcheurs.length<12){tMarche[k]=Math.max(.9,7/Math.sqrt(S.b[k]))*(.7+Math.random()*.6);marcheurs.push({k,x:roc.x+roc.r*(.2+Math.random()*.3),y:sol-2-Math.random()*roc.r*.12,v:(30+Math.random()*12)*Math.max(1,echG),ph:Math.random()})}}
+  for(const m of marcheurs){m.x+=m.v*dt;m.ph+=dt*m.v/(26*Math.max(1,echG));if(m.x>=roiP.x-roiP.h*.32){m.fini=1;pieces(m.x,m.y-20,1);if(hopRoi<=0)hopRoi=1}}marcheurs=marcheurs.filter(m=>!m.fini);
   for(const q of parts){q.t+=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}parts=parts.filter(q=>q.t<q.vie);
   for(const t of textes){t.t+=dt;t.y-=40*dt}textes=textes.filter(t=>t.t<t.vie);
+  // le Roi : il regarde surtout ses gobelins, parfois devant lui, et la pépite quand elle passe
+  roi.tourne=Math.max(0,roi.tourne-dt*6);roi.agite=Math.max(0,roi.agite-dt);roi.alerte=Math.max(0,roi.alerte-dt);roi.t-=dt;
+  if(rat)regarder(2);else if(pep)regarder(pep.x<roiP.x?0:2);else if(roi.t<=0){roi.t=2.5+Math.random()*3.5;regarder(Math.random()<.62?0:Math.random()<.7?1:2)}
+  // un rat vient parfois lorgner le trésor : le Roi le chasse tout seul
+  if(S.total>=300){if(!rat){tRat-=dt;if(tRat<=0&&!pep){tRat=70+Math.random()*60;rat={x:W+30,v:-70*Math.max(1,echG),ph:0,etat:"vient"}}}
+    else{rat.x+=rat.v*dt;rat.ph+=dt*9;
+      if(rat.etat==="vient"&&rat.x<Math.min(W-30,roiP.x+roiP.h*.55)){rat.etat="vu";rat.v=0;roi.agite=1.1;roi.alerte=1.4;rat.t=.7;son("rat")}
+      else if(rat.etat==="vu"){rat.t-=dt;if(rat.t<=0){rat.etat="file";rat.v=260*Math.max(1,echG)}}
+      else if(rat.etat==="file"&&rat.x>W+40)rat=null}}
   // la pépite dorée : rare, elle passe toute seule
   if(S.total>=2000){if(pep){pep.t+=dt;if(pep.t>R.pepiteVie)pep=null}else{tPep-=dt;if(tPep<=0){tPep=R.pepite[0]+Math.random()*(R.pepite[1]-R.pepite[0]);pep={x:W*(.15+Math.random()*.55),y:H*(.2+Math.random()*.35),t:0};son("pepite");if(!S.pepVue)dire("Une pépite dorée ! Touche-la avant qu'elle file.",4)}}}
 }
 
+function dessinerRat(){const im=IM.rat[rat.v>0?1:0],w=im.width/DPR,h=im.height/DPR,y=sol+10,b=rat.v?Math.abs(Math.sin(rat.ph))*3:0;
+  cx.fillStyle="rgba(0,0,0,.3)";cx.beginPath();cx.ellipse(rat.x,y,w*.3,w*.06,0,0,7);cx.fill();cx.drawImage(im,rat.x-w*im.cx,y-h*(1-im.pied)-b,w,h)}
+
 /* ---------- Toucher le filon ---------- */
 function toucherScene(x,y){
+  if(rat&&rat.etat!=="file"&&Math.abs(x-rat.x)<40&&Math.abs(y-sol)<40){rat.etat="file";rat.v=280*Math.max(1,echG);roi.alerte=0;hopRoi=1;son("rat");return}
   if(pep&&Math.hypot(x-pep.x,y-pep.y)<44){attraper();return}
   const dx=(x-roc.x)/(roc.r*1.2),dy=(y-roc.y)/(roc.r*.85);if(dx*dx+dy*dy>1.25)return;
   const v=valeurClic();S.or+=v;S.total+=v;S.clics++;ecrase=1;eclats(x,y,6);pieces(x,y,v>=10?3:2);ondes.push({x,y,t:0});
@@ -324,7 +357,7 @@ let bumpT=0;function bump(){if(tps-bumpT<.1)return;bumpT=tps;const b=$("vOr");b.
 /* ---------- La boutique : elle se dévoile au fil de la partie ---------- */
 let sigListe="",sigUps="";
 function dejaVus(){for(let k=0;k<BAT.length;k++)if(S.b[k]>0||S.total>=BAT[k].cout*.5)S.vus=Math.max(S.vus,k+1);return S.vus}
-const DOIGT=or=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="9" fill="none" stroke="#ffd75e" stroke-width="2.5" opacity=".7"/><circle cx="24" cy="15" r="15" fill="none" stroke="#ffd75e" stroke-width="2" opacity=".3"/><path d="M21 15v15l-4-3c-2-1.5-4.5.6-3 2.6l6 8.4h13c2 0 3.2-1.2 3.2-3.2V26c0-2.2-3.4-2.2-3.4 0v-1.2c0-2.2-3.4-2.2-3.4 0v-1c0-2.2-3.4-2.2-3.4 0V15c0-2.6-4-2.6-4 0z" fill="${or?"#f2b632":"#7fc24e"}" stroke="${or?"#7a4c08":"#24400f"}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const DOIGT=(or,petit)=>`<svg viewBox="${petit?"10 8 28 34":"0 0 48 48"}" aria-hidden="true">${petit?"":`<circle cx="24" cy="15" r="9" fill="none" stroke="#ffd75e" stroke-width="2.5" opacity=".7"/><circle cx="24" cy="15" r="15" fill="none" stroke="#ffd75e" stroke-width="2" opacity=".3"/>`}<path d="M21 15v15l-4-3c-2-1.5-4.5.6-3 2.6l6 8.4h13c2 0 3.2-1.2 3.2-3.2V26c0-2.2-3.4-2.2-3.4 0v-1.2c0-2.2-3.4-2.2-3.4 0v-1c0-2.2-3.4-2.2-3.4 0V15c0-2.6-4-2.6-4 0z" fill="${or?"#f2b632":"#7fc24e"}" stroke="${or?"#7a4c08":"#24400f"}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function majBoutique(force){
   const vus=dejaVus(),L=$("liste");
   const sig=vus+"|"+(vus<BAT.length?1:0);
@@ -339,18 +372,25 @@ function majBoutique(force){
   // les améliorations : seulement celles qu'on peut viser maintenant
   const dispo=UPS.filter(u=>!a(u.id)&&u.cond()),box=$("amelio");box.hidden=!dispo.length;
   const su=dispo.map(u=>u.id).join();if(force||su!==sigUps){const avant=sigUps;sigUps=su;
-    box.querySelector(".ligne").innerHTML=dispo.map(u=>`<button class="up" data-u="${u.id}" title="${esc(u.nom)} : ${esc(u.eff)}" aria-label="${esc(u.nom)}, ${esc(u.eff)}, ${court(u.cout)} or"><span class="med">${u.k!=null?`<canvas data-ic="${u.k}" width="108" height="108"></canvas>`:DOIGT(u.pct)}<i class="ruban">${u.pct?"+1 %":u.clic?"Toucher ×2":"×2"}</i></span><b>${esc(u.nom)}</b><small><span class="piece"></span>${court(u.cout)}</small></button>`).join("");
+    const carte=u=>`<button class="up" data-u="${u.id}" title="${esc(u.nom)} : ${esc(u.eff)}"><span class="med">${u.k!=null?`<canvas data-ic="${u.k}" width="108" height="108"></canvas>`:DOIGT(u.pct)}<i class="ruban">${u.pct?"+1 %":"×2"}</i></span><b>${esc(u.nom)}</b><em class="gain"></em><small><span class="piece"></span>${court(u.cout)}</small></button>`;
+    const gt=dispo.filter(u=>u.k==null),gg=dispo.filter(u=>u.k!=null);
+    $("gToucher").hidden=!gt.length;$("gToucher").querySelector(".ligne").innerHTML=gt.map(carte).join("");
+    $("gGob").hidden=!gg.length;$("gGob").querySelector(".ligne").innerHTML=gg.map(carte).join("");
     box.querySelectorAll("[data-ic]").forEach(c=>{const im=IM.icone[+c.dataset.ic];if(im){const x=c.getContext("2d");const s=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*s)/2,c.height-im.height*s,im.width*s,im.height*s)}});
-    if(avant!==undefined&&dispo.length&&!S.dits.up){S.dits.up=1;dire("Une amélioration ! Elle double le travail de tes gobelins.",4)}}
+    if(avant!==undefined&&dispo.length&&!S.dits.up){S.dits.up=1;dire("Une amélioration ! Elle double ce que rapporte ton toucher ou le travail de tes gobelins.",4)}}
+  // ce que chaque amélioration ajoute, calculé maintenant
+  const base=2**UPS.filter(u=>u.clic&&a(u.id)).length;
+  box.querySelectorAll(".up").forEach(el=>{const u=UPS.find(u=>u.id===el.dataset.u);const g=u.k!=null?`+${court(prodBat(u.k))}/s`:u.pct?`+${court(prodBase()*.01)} par toucher`:`+${court(base)} par toucher`;const e=el.querySelector(".gain");if(e.textContent!==g)e.textContent=g;el.setAttribute("aria-label",`${u.nom}, ${g}, ${court(u.cout)} or`)});
   box.querySelectorAll(".up").forEach(el=>{const u=UPS.find(u=>u.id===el.dataset.u);el.classList.toggle("ok",S.or>=u.cout)});
 }
-function acheter(k){const p=prix(k);if(S.or<p||k>=dejaVus())return false;S.or-=p;S.b[k]++;son("achat");
+function acheter(k){const p=prix(k);if(S.or<p||k>=dejaVus())return false;S.or-=p;S.b[k]++;son("achat");if(hopRoi<=0)hopRoi=1;regarder(0);roi.t=2;
   if(k===0&&S.b[0]===1)dire("Ton premier gobelin. Il piochera même quand tu ne touches pas.",4);
   if(k>0&&S.b[k]===1)dire(["","Un porteur. Il rapporte les éclats jusqu'à mon trésor.","Un fondeur ! Les éclats deviennent des lingots.","Un forgeron. Les héros paieront cher leurs propres épées.","Un brasseur. Ça sent la bière verte jusqu'ici.","Un contrebandier. Ne me dis pas d'où ça vient.","Un alchimiste. Il a déjà fait exploser deux tables."][k],4);
   const i=Math.min(S.b[0],POSTES.length)-1;if(k===0&&i>=0){const d=POSTES[i];eclats(roc.x+d[0]*roc.r*1.22,sol-20,6,"#ffe38a")}
   majBoutique();sauver();return true}
 function acheterUp(id){const u=UPS.find(u=>u.id===id);if(!u||a(id)||S.or<u.cout)return;S.or-=u.cout;S.up.push(id);son("grand");secoue=3;
   textes.push({txt:u.pct?"Toucher +1 %":"×2",x:roc.x,y:roc.y-roc.r*.4,t:0,vie:1.4,taille:30,c:"#ffd23f"});
+  if(u.k==null){haut();const b=$("vClic");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
   toast(u.nom,u.eff);majBoutique(true);sauver()}
 // garder le doigt sur une ligne : on recrute en rafale
 let rafale=null;
@@ -367,7 +407,7 @@ let toastT=0;function toast(t,s){$("toast").innerHTML=esc(t)+(s?`<small>${esc(s)
 
 /* ---------- Le haut de l'écran ---------- */
 function haut(){$("vOr").textContent=nombre(S.or).replace(/ (million|milliard|billion|billiard|trillion)s?$/,"");const m=nombre(S.or).match(/(million|milliard|billion|billiard|trillion)s?$/);$("vNom").textContent=m?m[0]+" d'or":"";
-  $("vPs").textContent=`${nombre(prod())} par seconde`;$("fren").hidden=frenesie<=0;if(frenesie>0)$("fren").textContent=`Frénésie ×7 · ${Math.ceil(frenesie)} s`}
+  $("vPs").textContent=`${nombre(prod())} par seconde`;const vc="+"+court(valeurClic())+" par toucher";if(haut.vc!==vc){haut.vc=vc;$("vClic").innerHTML=DOIGT(0,1)+esc(vc)}$("fren").hidden=frenesie<=0;if(frenesie>0)$("fren").textContent=`Frénésie ×7 · ${Math.ceil(frenesie)} s`}
 
 /* ---------- Le son ---------- */
 let AC=null,maitre=null,sonOn=true;
@@ -377,6 +417,7 @@ function son(n){if(!AC||!sonOn)return;const t=AC.currentTime;
   if(n==="clic"){note(520+Math.random()*120,t,.08,.25);note(1300+Math.random()*200,t,.05,.08,"sine")}
   if(n==="achat"){note(988,t,.12,.22,"sine");note(1319,t+.06,.16,.2,"sine")}
   if(n==="grand"){[523,659,784,1047].forEach((f,i)=>note(f,t+i*.07,.3,.18,"square"))}
+  if(n==="rat"){note(1800,t,.06,.1,"square");note(2200,t+.07,.06,.08,"square")}
   if(n==="pepite"){[1568,2093,2637].forEach((f,i)=>note(f,t+i*.05,.5,.12,"sine"))}}
 $("son").addEventListener("click",()=>{if(!AC){sonOn=true;debloquerSon();return}sonOn=!sonOn;$("son").classList.toggle("coupe",!sonOn)});
 
@@ -403,7 +444,7 @@ addEventListener("beforeunload",sauver);
   absence((Date.now()-S.vu)/1000,true);
   if(!S.total)dire("Touche le filon. Tout ce qui brille est à moi. Enfin, à nous.",5);
   setInterval(sauver,5000);
-  if(TEST)window.__jeu={S:()=>S,set:o=>Object.assign(S,o),acheter,acheterUp,avancer,toucher:()=>toucherScene(roc.x,roc.y),roc:()=>roc,absence,UPS,BAT,pepite:()=>{tPep=0;avancer(.01);return pep},attraper:()=>pep&&attraper(),prod};
+  if(TEST)window.__jeu={S:()=>S,set:o=>Object.assign(S,o),acheter,acheterUp,avancer,toucher:()=>toucherScene(roc.x,roc.y),roc:()=>roc,absence,UPS,BAT,pepite:()=>{tPep=0;avancer(.01);return pep},rat:()=>{tRat=0;S.total=Math.max(S.total,300)},etatRat:()=>rat&&rat.etat,attraper:()=>pep&&attraper(),prod};
   requestAnimationFrame(boucle)})();
 }
 </script>
