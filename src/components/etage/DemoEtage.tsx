@@ -23,23 +23,8 @@ export function DemoEtage() {
   /** La question à l'écran, menée par la cabine ; null quand la démo est à plat (elle a sa propre carte). */
   const [moment, setMoment] = useState<Moment | null>({ n: 0, temps: 0 });
   const [charger] = useState(() => async (): Promise<CreerDemo<LegendeEtage>> => {
-    const aPlat = () => setMoment(null);
-    const { creerDemoEtage } = await import("./cabine/demo").catch((e: unknown) => {
-      aPlat();
-      throw e;
-    });
-    return (hote, o) => {
-      const demo = creerDemoEtage(hote, {
-        ...o,
-        surMoment: (n, temps) => setMoment({ n, temps }),
-        surPanne: () => {
-          aPlat();
-          o.surPanne();
-        },
-      });
-      if (!demo) aPlat();
-      return demo;
-    };
+    const { creerDemoEtage } = await import("./cabine/demo");
+    return (hote, o) => creerDemoEtage(hote, { ...o, surMoment: (n, temps) => setMoment({ n, temps }) });
   });
   return (
     <div className="de3" data-plat={moment ? undefined : ""}>
@@ -48,7 +33,7 @@ export function DemoEtage() {
           <Question {...moment} />
         </div>
       )}
-      <DemoScene jeu="etage" prefixe="de3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />
+      <DemoScene jeu="etage" prefixe="de3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} surPlat={() => setMoment(null)} />
     </div>
   );
 }

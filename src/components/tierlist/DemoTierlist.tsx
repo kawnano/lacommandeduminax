@@ -18,7 +18,7 @@ const charger = () => import("./demo").then((m) => m.creerDemoTierlist);
 
 /** La démo de la Tierlist : le vrai tableau en volume se remplit tout seul. Sans 3D, la même tierlist à plat. */
 export function DemoTierlist() {
-  return <DemoScene jeu="tierlist" prefixe="tl3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+  return <DemoScene jeu="tierlist" prefixe="tl3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} platTot />;
 }
 
 const LETTRES = ["S", "A", "B", "C", "D"];
