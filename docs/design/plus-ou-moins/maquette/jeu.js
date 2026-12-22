@@ -6,7 +6,7 @@ const REGLES = {
   ecartDebut: 2.4,      // au début, une valeur vaut plus du double de l'autre
   ecartPas: 0.13,       // puis l'écart se resserre à chaque bonne réponse
   ecartMin: 1.05,       // jamais deux valeurs trop proches pour être sûres
-  parSujet: 3,          // en « Tout », on change de sujet toutes les trois réponses
+  parSujet: 3,          // en « Tout », on change de sujet toutes les trois réponses ; la question, elle, change à chaque carte
 };
 /* Le poids gagné selon l'écart : [écart à partir de, kilos en tout]. Un disque de chaque côté. */
 const POIDS = [[1.8, 10], [1.35, 20], [1.15, 30], [0, 40]];
@@ -75,37 +75,49 @@ const poser = (p) => { if (porteur.dataset.pose !== p) { porteur.dataset.pose = 
 const rejouer = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 function dire(liste) { bulle.hidden = true; if (!liste) return; void bulle.offsetWidth; bulle.textContent = hasard(REPLIQUES[liste]); bulle.hidden = false; }
 
-/* ---------- Tirer les cartes ---------- */
-const ecart = (a, b) => Math.max(a[2], b[2]) / Math.min(a[2], b[2]);
+/* ---------- Tirer la question et les cartes ---------- */
+const ecart = (a, b) => (MESURES[j.mesure].loin ?? rapport)(a[j.mesure], b[j.mesure]);
 const poidsDe = (r) => POIDS.find(([m]) => r >= m)[1];
-function suivante(jeu, a) {
-  const but = Math.max(REGLES.ecartMin, REGLES.ecartDebut - REGLES.ecartPas * jeu.bonnes), toutes = SUJETS[jeu.sujet].cartes;
-  const libres = (n) => toutes.filter((c) => c !== a && ecart(a, c) >= REGLES.ecartMin && !jeu.vues.slice(-n).includes(c));
+const paquetDe = () => PAQUETS[j.paquet];
+const connues = () => paquetDe().cartes.filter((c) => c[j.mesure] !== null);
+/* Une autre question que la précédente, à laquelle la carte de gauche sait répondre. */
+function autreMesure(a) {
+  const l = paquetDe().mesures.filter((m) => m !== j.mesure && (!a || a[m] !== null));
+  if (l.length) j.mesure = hasard(l);
+}
+function autrePaquet() {
+  const l = SUJETS[sujet].paquets, p = l.filter((x) => x !== j.paquet);
+  j.paquet = hasard(p.length ? p : l); j.mesure = null; j.depuis = 0; autreMesure();
+}
+function suivante(a) {
+  const but = Math.max(REGLES.ecartMin, REGLES.ecartDebut - REGLES.ecartPas * j.bonnes), toutes = connues(), m = j.mesure;
+  const libres = (n) => toutes.filter((c) => c !== a && ecart(a, c) >= REGLES.ecartMin && !j.vues.slice(-n).includes(c));
   // Une carte déjà vue revient le plus tard possible.
   let n = Math.min(toutes.length - 3, 40), l = libres(n); while (l.length < 2 && n > 3) l = libres(--n);
   // Autant de « plus » que de « moins » quand c'est possible : sinon une carte extrême donne la réponse.
-  const sens = Math.random() < 0.5, cote = l.filter((c) => c[2] > a[2] === sens); if (cote.length > 1) l = cote;
+  const sens = Math.random() < 0.5, cote = l.filter((c) => c[m] > a[m] === sens); if (cote.length > 1) l = cote;
   return hasard(l.sort((x, y) => Math.abs(Math.log(ecart(a, x) / but)) - Math.abs(Math.log(ecart(a, y) / but))).slice(0, 3));
 }
-function premiere(jeu) {
-  const t = [...SUJETS[jeu.sujet].cartes].sort((x, y) => x[2] - y[2]), q = Math.floor(t.length / 4);
-  const l = t.slice(q, t.length - q).filter((c) => !jeu.vues.includes(c));
-  return hasard(l.length ? l : t.slice(q, t.length - q));
+function premiere() {
+  const m = j.mesure, t = connues().sort((x, y) => x[m] - y[m]), q = Math.floor(t.length / 4), milieu = t.slice(q, t.length - q);
+  const l = milieu.filter((c) => !j.vues.includes(c));
+  return hasard(l.length ? l : milieu);
 }
-const nouveauSujet = (sauf) => hasard(Object.keys(SUJETS).filter((s) => s !== sauf));
 
 /* ---------- Les cartes à l'écran ---------- */
-const valeur = (v) => { const [n, u] = SUJETS[j.sujet].ecrire(v); return `${n}${u ? ` <small>${u}</small>` : ""}`; };
+const valeur = (v) => { const [n, u] = MESURES[j.mesure].ecrire(v); return `${n}${u ? ` <small>${u}</small>` : ""}`; };
 function remplir(el, c, cachee) {
   el.className = "carte";
   const kg = cachee ? poidsDe(ecart(j.a, c)) : 0;
-  el.innerHTML = `<div class="art">${c[3]()}</div>${cachee ? `<span class="poids" data-c="${kg}" style="--p:${PASTILLE[kg]}">+${kg} kg</span>` : ""}<div class="bas"><p class="nom">${c[0]}</p><p class="sous">${c[1] ?? SUJETS[j.sujet].sous}</p><p class="val">${cachee ? "?" : valeur(c[2])}</p></div>`;
+  el.innerHTML = `<div class="art">${c.art()}</div>${cachee ? `<span class="poids" data-c="${kg}" style="--p:${PASTILLE[kg]}">+${kg} kg</span>` : ""}<div class="bas"><p class="nom">${c.n}</p>${c.p ? `<p class="sous">${c.p}</p>` : ""}<p class="val">${cachee ? "?" : valeur(c[j.mesure])}</p></div>`;
 }
 function montrer(glisse) {
+  const s = MESURES[j.mesure], q = $("question"), neuve = q.dataset.m !== j.mesure;
   remplir($("ca"), j.a); remplir($("cb"), j.b, true);
   if (glisse) $("ca").classList.add("entre-g");
   $("cb").classList.add("entre-d");
-  $("plus").lastElementChild.textContent = SUJETS[j.sujet].plus; $("moins").lastElementChild.textContent = SUJETS[j.sujet].moins;
+  q.dataset.m = j.mesure; q.innerHTML = `<svg class="ic" viewBox="0 0 24 24">${s.icone}</svg>${s.titre}`; if (neuve) rejouer(q, "neuve");
+  $("plus").lastElementChild.textContent = s.plus; $("moins").lastElementChild.textContent = s.moins;
   delete $("choix").dataset.ferme; for (const b of ["plus", "moins"]) $(b).classList.remove("pris");
   j.reste = REGLES.temps; j.ouvert = true; j.tic = 4; chrono();
 }
@@ -128,12 +140,12 @@ function repondre(plus) {
   if (!j || !j.ouvert) return;
   j.ouvert = false; $("choix").dataset.ferme = ""; porteur.classList.remove("tremble");
   if (plus !== null) $(plus ? "plus" : "moins").classList.add("pris");
-  const { a, b } = j, juste = plus !== null && plus === b[2] > a[2], val = $("cb").querySelector(".val"), debut = performance.now(), duree = calme ? 1 : 850, t = tour;
+  const { a, b } = j, juste = plus !== null && plus === b[j.mesure] > a[j.mesure], x = a[j.mesure], y = b[j.mesure], val = $("cb").querySelector(".val"), debut = performance.now(), duree = calme ? 1 : 850, t = tour;
   // Le chiffre part de la première carte et monte ou descend jusqu'au bon : on voit la réponse arriver.
   (function compter(m) {
     if (t !== tour) return;
     const p = Math.min(1, Math.max(0, (m - debut) / duree)), q = 1 - Math.pow(1 - p, 3);
-    val.innerHTML = valeur(p < 1 ? a[2] + (b[2] - a[2]) * q : b[2]);
+    val.innerHTML = valeur(p < 1 ? x + (y - x) * q : y);
     if (p < 1) return requestAnimationFrame(compter);
     $("cb").classList.remove("entre-d"); $("cb").classList.add(juste ? "juste" : "faux");
     juste ? gagner() : lacher(plus === null);
@@ -148,10 +160,11 @@ function gagner() {
   plusTard(calme ? 900 : 1050, enchainer);
 }
 function enchainer() {
-  const memeSujet = j.fixe || j.bonnes % REGLES.parSujet;
-  if (memeSujet) j.a = j.b;
-  else { j.sujet = nouveauSujet(j.sujet); j.a = premiere(j); j.vues.push(j.a); }
-  j.b = suivante(j, j.a); j.vues.push(j.b); montrer(memeSujet);
+  // Un paquet qui n'a qu'une question laisse la place plus vite.
+  const reste = SUJETS[sujet].paquets.length < 2 || ++j.depuis < (paquetDe().mesures.length > 1 ? REGLES.parSujet : 2);
+  if (reste) { j.a = j.b; autreMesure(j.a); }
+  else { autrePaquet(); j.a = premiere(); j.vues.push(j.a); }
+  j.b = suivante(j.a); j.vues.push(j.b); montrer(reste);
   if (j.demo) demoRepond();
 }
 function lacher(tard) {
@@ -178,9 +191,8 @@ requestAnimationFrame(function image(m) {
 /* ---------- Les écrans ---------- */
 function ouvrir(phase) { tour++; app.dataset.phase = phase; app.classList.remove("secoue", "pause"); porteur.classList.remove("tremble", "charge"); bulle.hidden = true; document.querySelector(".legende")?.remove(); }
 function nouvelle(demoSeule) {
-  const s = sujet === "tout" ? nouveauSujet() : sujet;
-  j = { demo: demoSeule, fixe: sujet !== "tout", sujet: s, kg: REGLES.barreVide, disques: [], bonnes: 0, vues: [] };
-  j.a = premiere(j); j.vues.push(j.a); j.b = suivante(j, j.a); j.vues.push(j.b);
+  j = { demo: demoSeule, paquet: null, mesure: null, kg: REGLES.barreVide, disques: [], bonnes: 0, vues: [] };
+  autrePaquet(); j.a = premiere(); j.vues.push(j.a); j.b = suivante(j.a); j.vues.push(j.b);
   porteur.dataset.pose = "tient"; dessinerBarre();
 }
 function jouer() { reveiller(); ouvrir("jeu"); nouvelle(false); delete $("abattre").dataset.v; dessinerBarre(); kilos(); abattre(); montrer(); dire("debut"); }
@@ -192,18 +204,18 @@ function demo() {
 }
 function demoRepond() {
   plusTard(1250, () => {
-    const vrai = j.b[2] > j.a[2], plus = j.rate ? !vrai : vrai, s = SUJETS[j.sujet];
+    const vrai = j.b[j.mesure] > j.a[j.mesure], plus = j.rate ? !vrai : vrai, s = MESURES[j.mesure];
     const l = document.createElement("p"); l.className = "legende"; l.innerHTML = $(plus ? "plus" : "moins").querySelector("svg").outerHTML + (plus ? s.plus : s.moins);
     $("cartes").append(l); plusTard(500, () => repondre(plus)); plusTard(1750, () => l.remove());
   });
 }
 function finir() {
-  const { a, b, kg, tard } = j, s = SUJETS[j.sujet], bat = kg > record && j.bonnes > 0;
+  const { a, b, kg, tard } = j, s = MESURES[j.mesure], bat = kg > record && j.bonnes > 0;
   if (bat) { record = kg; memoire.ecrire("record", record); }
   ouvrir("fin"); dessinerBarre();
   $("tampon").textContent = bat ? "Record" : "Lâché"; $("tampon").toggleAttribute("data-record", bat);
   $("total").firstElementChild.textContent = kg;
-  const dit = (c) => `<b>${c[0]}, ${s.ecrire(c[2]).join(" ").trim()}</b>`;
+  const dit = (c) => `<b>${c.n}, ${s.ecrire(c[j.mesure]).join(" ").trim()}</b>`;
   $("faute").innerHTML = `${tard ? "Temps écoulé : " : ""}${dit(b)}<br>contre ${dit(a)}`;
   const liste = [...RANGS.map(([f, n, k]) => ({ f, n, k })), { n: "Toi", k: kg, toi: true }].sort((x, y) => y.k - x.k || (x.toi ? 1 : -1)), i = liste.findIndex((x) => x.toi), d = Math.min(Math.max(0, i - 1), liste.length - 3);
   $("rangs").innerHTML = liste.slice(d, d + 3).map((x, n) => `<li class="${x.toi ? "toi" : ""}"><span class="n">${d + n + 1}</span><img src="img/tete-${x.toi ? "gorille" : x.f}.webp" alt=""><span>${x.n}</span><span class="k">${x.k} kg</span></li>`).join("");
@@ -211,8 +223,7 @@ function finir() {
 }
 
 /* ---------- Boutons ---------- */
-const TOUT = { nom: "Tout", icone: '<path d="M4 7h3l10 10h3M4 17h3L10 14M14 10l3-3h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>'.replace(/(\.\d)00/g, "$1") };
-$("themes").innerHTML = Object.entries({ tout: TOUT, ...SUJETS }).map(([id, s]) => `<button type="button" role="radio" data-s="${id}"><svg class="ic" viewBox="0 0 24 24">${s.icone}</svg>${s.nom}</button>`).join("");
+$("themes").innerHTML = Object.entries(SUJETS).map(([id, s]) => `<button type="button" role="radio" data-s="${id}"><svg class="ic" viewBox="0 0 24 24">${s.icone}</svg>${s.nom}</button>`).join("");
 const marquer = () => document.querySelectorAll("#themes button").forEach((b) => { const c = b.dataset.s === sujet; b.setAttribute("aria-checked", c); b.tabIndex = c ? 0 : -1; });
 $("themes").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; sujet = b.dataset.s; memoire.ecrire("sujet", sujet); marquer(); demo(); };
 $("themes").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...$("themes").children], n = l[(l.findIndex((b) => b.dataset.s === sujet) + d + l.length) % l.length]; n.click(); n.focus(); };
