@@ -36,6 +36,8 @@ export type Visage = {
   museau?: readonly [number, number, number, number];
   /** Combien la peau change de couleur (colère, dégoût) : moins sur une peau verte. */
   teint?: number;
+  /** La hauteur d'une moustache qui reste devant : la bouche joue dessous. */
+  moustache?: number;
   /** De combien la bouche passe devant le modèle : moins quand une moustache ou une bandoulière doit rester devant. */
   avant?: number;
   /** Des paupières lourdes au repos : part couverte, pente. */
@@ -151,6 +153,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     trait: [0.5, 0.16, 0.12],
   },
   durag: {
+    moustache: 1.222,
     avant: 0.007,
     menton: 1.09,
     oeil: [0.18, 1.415, 0.41, 0.95],

@@ -266,6 +266,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   // Le dessous du nez : la bouche grande ouverte s'arrête là.
   let nez = 9;
   for (let y = bcy + 0.02; y < v.oeil[1]; y += 0.004) if (relever(Z, bcx, y) - (relever(Z, bcx - 0.13, y) + relever(Z, bcx + 0.13, y)) / 2 > 0.055) { nez = y; break; }
+  if (v.moustache) nez = min(nez, v.moustache);
 
   // --- 4. On range tout : d'abord ce qui bouge, puis les pièces du visage, puis le reste de la figurine.
   const bouge = P.map((p, i) => {
@@ -345,7 +346,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     return D;
   };
   const quadriller = () => {
-    if (!joue && !machoire && !ferme0 && !ferme1) return void champ.fill(0);
+    if (v.ecran || (!joue && !machoire && !ferme0 && !ferme1)) return void champ.fill(0);
     for (let j = 0, q = 0; j < M; j++) for (let i = 0; i < M; i++, q += 3) {
       pli(i * pasX - ZONE.x, ZONE.bas + j * pasY);
       champ[q] = D[0]; champ[q + 1] = D[1]; champ[q + 2] = D[2];
@@ -501,7 +502,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       return surPeau(x, y, z);
     }, {
       c: neon ? neon : (i, j) => { const k = creux(i, j); return [mele(v.trait[0], 0.13, k), mele(v.trait[1], 0.012, k), mele(v.trait[2], 0.014, k)]; },
-      g: neon ? 0.2 : ouverte > 0.5 ? 0.6 : 1, ombre: (i, j) => 1 - 0.72 * creux(i, j),
+      g: neon ? 0.2 : ouverte > 0.5 ? 0.6 : 1, ombre: (i, j) => 1 - (neon ? 0 : 0.72) * creux(i, j),
     });
     // La lèvre : la peau s'arrondit et rentre dans la bouche.
     const nl = PIECES.levre[0], moitie = (nl - 2) / 2;
@@ -840,13 +841,16 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     for (let i = 0; i < 60; i++) if (abs(traits[i] - avant[i]) > 1e-5 || avant[i] !== avant[i]) { if (i !== 53 || traits[50] + traits[51] + traits[52] + traits[54] > 0.01 || Math.round(traits[35]) === 1) pareil = false; }
     if (pareil) return -1;
     avant.set(traits);
-    joue = X[56];
+    joue = traits[56];
     X = calcul;
     X.set(avant);
+    // Sous une moustache, les coins ne remontent pas plus haut qu'elle.
+    const coin = v.moustache ? min(1, joue * 2) * (X[37] + max(0, X[39]) - v.moustache) : 0;
+    if (coin > 0) { X[39] -= coin * 0.5; X[37] -= coin * 0.5; }
     const trop = joue * (X[37] + max(0, min(X[39], 0)) + X[40] * (1 - X[41]) + X[43] + 0.012 - nez);
     if (trop > 0) {
-      const haut = X[40] * (1 - X[41]), bas = X[40] * X[41], garde = max(haut * 0.4, haut - trop);
-      X[37] -= max(0, trop - (haut - garde)) * 0.7;
+      const haut = X[40] * (1 - X[41]), bas = X[40] * X[41], garde = max(haut * (v.moustache ? 0.2 : 0.4), haut - trop);
+      X[37] -= max(0, trop - (haut - garde)) * (v.moustache ? 1 : 0.7);
       X[40] = garde + bas;
       X[41] = X[40] > 1e-6 ? bas / X[40] : X[41];
     }
