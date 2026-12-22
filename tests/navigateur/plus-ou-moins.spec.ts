@@ -31,6 +31,8 @@ async function jouerJusquALaFin(page: Page, pendant?: () => Promise<void>): Prom
 
 test("sans compte : la carte mène au jeu, on répond, la barre se charge, le record reste sur l'appareil", async ({ page }) => {
   test.setTimeout(90_000);
+  // « Record » se mérite : il faut en avoir déjà un à battre.
+  await page.addInitScript(() => localStorage.getItem("plus-ou-moins") ?? localStorage.setItem("plus-ou-moins", JSON.stringify({ record: 20 })));
   await page.goto("/jeux");
   await ouvrirJeuAccueil(page, "plus");
   await expect(page).toHaveURL(/\/jeux\/plus-ou-moins$/);

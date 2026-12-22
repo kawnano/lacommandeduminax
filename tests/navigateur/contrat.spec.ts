@@ -23,7 +23,7 @@ async function toutTientSansDefiler(page: Page, action: string) {
 
 test("sans compte : rien à voir", async ({ page }) => {
   await page.goto("/contrat");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
   await page.goto("/");
   await expect(page.locator(".carte-jeu[data-jeu=contrat]")).toHaveCount(0);
 });

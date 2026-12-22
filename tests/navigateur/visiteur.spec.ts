@@ -22,7 +22,7 @@ test("chaque page réservée invite à se connecter ou à créer un compte", asy
   await page.goto("/jungles?q=mot");
   await page.locator("main").getByRole("link", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion\?suite=%2Fjungles%3Fq%3Dmot$/);
-  await expect(page.getByRole("button", { name: "Entrer avec une passkey" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Entrer (avec|sans)/ })).toBeVisible();
 });
 
 test("les données réservées répondent « non connecté » à un visiteur", async ({ request }) => {

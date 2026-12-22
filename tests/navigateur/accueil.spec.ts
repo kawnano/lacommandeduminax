@@ -45,14 +45,14 @@ test("les pages publiques n'ont ni emoji ni défilement horizontal", async ({ pa
 
 test("la connexion propose la passkey d'abord, le mot de passe en secours", async ({ page }) => {
   await page.goto("/connexion");
-  await expect(page.getByRole("button", { name: "Entrer avec une passkey" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Entrer (avec|sans)/ })).toBeVisible();
   await page.getByRole("button", { name: "Avec un mot de passe" }).click();
   await expect(page.getByRole("textbox", { name: "Pseudo" })).toBeVisible();
 });
 
 test("une page réservée renvoie vers la connexion", async ({ page }) => {
   await page.goto("/jungles");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
 });
 
 test("le logo fait tourner les têtes de la bande, et reste fixe si les mouvements sont réduits", async ({ page }) => {

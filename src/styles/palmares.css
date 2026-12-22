@@ -6,6 +6,16 @@
 .gagnant .section{overflow-wrap:anywhere}
 @media (min-width:48rem){.gagnant{grid-template-columns:9rem 1fr}}
 
+/* Le premier porte la coupe, et son nom se lit de loin. */
+.coupe{display:grid;flex:none}
+.coupe .jouet{width:3.25rem;height:3.25rem}
+.ligne[data-premier]{min-height:5rem}
+.ligne[data-premier]>.coupe{flex:none;margin-left:-.5rem}
+.ligne[data-premier]>span:last-child{font-size:var(--t-section);font-weight:var(--fort);line-height:1.15;overflow-wrap:anywhere}
+.gagnant-rang{display:flex;align-items:center;gap:var(--e1);font-weight:var(--fort)}
+.gagnant-rang .coupe .jouet{width:2.5rem;height:2.5rem;margin-left:-.375rem}
+.gagnant .section{font-size:clamp(1.5rem,1.2rem + 1.4vw,2.125rem);line-height:1.05}
+
 /* Le palmarès, un thème par écran : la suite en bas, sans cacher la fin de la page. */
 .suite-themes{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);padding-top:var(--e4);border-top:var(--filet) solid var(--creux)}
 .suite-themes .rond{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
