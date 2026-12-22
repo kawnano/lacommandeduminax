@@ -16,8 +16,8 @@ describe("les décors des Jungles", () => {
     }
   });
 
-  it("la scène et l'enseigne existent dans les deux formats", () => {
-    for (const nom of ["scene-debout", "scene-large", "scene-couche", "scene-courte", "enseigne"])
+  it("la scène, le rideau et l'enseigne existent dans les deux formats", () => {
+    for (const nom of ["scene-debout", "scene-debout-2x", "scene-large", "scene-large-2x", "scene-couche", "scene-courte", "rideau", "rideau-2x", "enseigne"])
       for (const format of ["avif", "webp"]) expect(existsSync(`public/bande/jungles/${nom}.${format}`), `${nom}.${format}`).toBe(true);
   });
 
