@@ -22,7 +22,7 @@ const REPOS = 0.18; // rad : de trois quarts, à peine
 const BALANCE = 0.08; // rad : elle respire
 const PERIODE = 9400; // ms pour un aller-retour
 const PAR_PIXEL = 0.013; // rad de rotation par pixel glissé
-const LARGEUR_MAX = 900; // px : au-delà, l'image n'est pas plus nette et coûte plus cher à dessiner
+const LARGEUR_MAX = 1400; // px : de quoi rester net sur un grand écran Retina ; au-delà, l'image coûte plus cher sans se voir
 
 /** La tête qu'elle fait quand on la touche : une autre à chaque fois, dans cet ordre. */
 const REACTIONS: NomExpression[] = ["rire", "clin", "emerveille", "langue", "surpris", "fier", "fourire", "bisou"];

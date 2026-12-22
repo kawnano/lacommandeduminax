@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- figurines et têtes de la bande, petites images fixes */
 import Link from "next/link";
-import { imageBande } from "@/lib/figurines";
-import { teteFigurine } from "@/lib/tierlist";
+import { imageBande, teteNette } from "@/lib/figurines";
 import type { PartieEnCours } from "@/lib/presence";
 import { Carrousel } from "./Carrousel";
 import { Occupants } from "./CartePartie";
@@ -21,7 +20,7 @@ function Perso({ f, className, ch }: { f: string; className: string; ch: Chargem
 
 /** Une tête de la bande. */
 function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargement }) {
-  return <img className={className} src={teteFigurine(f)} alt="" width={96} height={96} loading={ch === "lazy" ? "lazy" : "eager"} decoding="async" draggable={false} />;
+  return <img className={className} {...teteNette(f)} alt="" width={96} height={96} loading={ch === "lazy" ? "lazy" : "eager"} decoding="async" draggable={false} />;
 }
 
 /**
