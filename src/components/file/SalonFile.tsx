@@ -1,7 +1,6 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CHOIX_ECRIRE,
@@ -27,6 +26,7 @@ import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
+import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { DemoFile } from "./DemoFile";
 
 type Compte = { nom: string; figurine: string } | null;
@@ -76,7 +76,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   );
 
   let ecran: React.ReactNode;
-  if (ferme) ecran = <Ferme />;
+  if (ferme) ecran = <SalonFerme entre={vue !== null} nouveau="/jouer/file" texte="Nouveau salon" />;
   else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
@@ -102,17 +102,6 @@ function Attendre() {
   return (
     <div className="bl-centre" aria-busy="true">
       <span className="bl-points-attente" />
-    </div>
-  );
-}
-
-function Ferme() {
-  return (
-    <div className="bl-centre">
-      <h1 className="bl-titre">Salon fermé</h1>
-      <Link href="/jouer/file" className="bouton">
-        Nouveau salon
-      </Link>
     </div>
   );
 }

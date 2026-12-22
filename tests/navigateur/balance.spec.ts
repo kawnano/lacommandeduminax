@@ -100,7 +100,7 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
 
 test("un code inconnu ne mène nulle part", async ({ page }) => {
   await page.goto("/jouer/ZZZZ");
-  await expect(page.getByRole("heading", { name: "Salon fermé" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ce code n'existe plus" })).toBeVisible();
   await page.goto("/jouer");
   await page.getByRole("button", { name: "J'ai un code" }).click();
   await page.getByPlaceholder("Code").fill("zz");

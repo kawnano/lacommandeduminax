@@ -46,7 +46,7 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   await invite.goto(lien);
   await entrer(invite, "Invité");
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
-  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
 
   // Les réglages de l'hôte (dans la feuille) arrivent chez l'invité, qui ne peut pas les changer.
   await hote.getByRole("button", { name: "Réglages de la partie" }).click();
@@ -81,7 +81,7 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
     await expect(p.locator(".j-tampon").filter({ visible: true })).toHaveText(/^(Gagné|Perdu|Égalité)$/, { timeout: 8000 });
     await sansDefiler(p, "fin");
   }
-  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await hote.getByRole("button", { name: "Revanche" }).click();
   await expect(invite.getByRole("list", { name: "Question 1 sur 5" })).toBeVisible();
 });
@@ -105,6 +105,6 @@ test("défier un membre en ligne : il reçoit le défi et rejoint le duel", asyn
   const defi = b.getByRole("status").filter({ hasText: "te défie" });
   await expect(defi).toContainText(pseudoA);
   await defi.getByRole("link", { name: "Jouer" }).click();
-  await expect(b.getByText(`${pseudoA} lance`)).toBeVisible();
+  await expect(b.getByText(`En attente de ${pseudoA}`)).toBeVisible();
   await expect(a.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
 });

@@ -527,7 +527,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
                 </em>
               </p>
             )}
-            {fin.envoi === "refuse" && <p className="lu-petit">Score pas enregistré au classement.</p>}
+            {fin.envoi === "refuse" && <p className="lu-petit">Ce score n&apos;a pas été gardé.</p>}
             <button
               type="button"
               className="lu-bouton lu-principal"

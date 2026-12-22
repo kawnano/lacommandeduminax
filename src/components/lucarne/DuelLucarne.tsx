@@ -153,7 +153,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   const droite = vue?.duel ? vue.joueurs.find((j) => j.id === vue.duel![1]) : null;
 
   let panneau: React.ReactNode = null;
-  if (ferme) panneau = <Ferme />;
+  if (ferme) panneau = <Ferme entre={vue !== null} />;
   else if (!rejoint) panneau = compte ? null : <Rejoindre code={code} compteurs={compteurs} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (vue && moi && (vue.phase === "attente" || vue.phase === "fin"))
     panneau = <Salon vue={vue} moi={moi} autre={autre} agir={agir} partager={partager} copie={copie} cote={cote} compteurs={compteurs} />;
@@ -205,13 +205,16 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   );
 }
 
-function Ferme() {
+function Ferme({ entre }: { entre: boolean }) {
   return (
     <section className="lu-ecran lu-centre" aria-label="Duel terminé">
       <div className="lu-carte lu-boite">
-        <h2>Ce duel est terminé</h2>
+        <h2>{entre ? "Le duel est fini" : "Ce code n'existe plus"}</h2>
         <Link href="/jeux/lucarne" className="lu-bouton lu-principal">
-          La lucarne
+          Nouveau duel
+        </Link>
+        <Link href="/jeux" className="lu-bouton">
+          Tous les jeux
         </Link>
       </div>
     </section>

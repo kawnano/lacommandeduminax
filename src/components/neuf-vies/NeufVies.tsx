@@ -339,7 +339,7 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
             )}
             {fin.envoi === "refuse" && (
               <p className="nv-compte" role="alert">
-                Score non gardé. Réessaie plus tard.
+                Ce score n&apos;a pas été gardé.
               </p>
             )}
             <button ref={premier} type="button" className="bouton nv-principal" onClick={jouer}>
