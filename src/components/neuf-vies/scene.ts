@@ -2,7 +2,8 @@
  * Les neuf vies : ce qu'on voit. La caméra, le Chat animé, les prises et leurs habitants, les voisins, la fumée et les poussières.
  * Les maisons viennent du chantier (./chantier.ts), la lumière de ./lumieres.ts, le dessin de src/components/jeux/ville3d/.
  */
-import { adresseCorps } from "@/components/jeux/figurines3d";
+import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 import { Maille } from "@/components/jeux/ville3d/briques";
 import { creerMoteur3D, placer, type Envoi, type Figurine, type Lampe, type Matrice, type Modele3D, type Objet, type Rond } from "@/components/jeux/ville3d/moteur";
 import * as V from "@/components/jeux/ville3d/ville";
@@ -19,6 +20,17 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const VOISINS = ["ours", "parrain", "nain", "gobelin"] as const;
 const HOTES = ["nain", "gobelin", "parrain", "ours"] as const;
 export type IdFigurine = "chat" | (typeof VOISINS)[number];
+
+/** Ce que le visage du Chat raconte : il souffre, il a peur quand il tombe, il s'éclate quand il file. */
+function humeur(c: Chat, salto: boolean): NomExpression {
+  if (c.porte) return "attendri";
+  if (c.sonne > 0) return "ko";
+  if (c.invul > 0) return "inquiet";
+  if (salto) return "rire";
+  if (!c.sol && !c.mur) return c.vy < -11 ? "peur" : c.vy > 0 ? "content" : "neutre";
+  if (c.mur && !c.sol) return "effort";
+  return "neutre";
+}
 /** Le Chat garde sa silhouette de figurine : à cette taille, une trop grosse tête cacherait ses pattes. */
 const CHAT = { ...PROPORTIONS.chat, tete: 1.22, corps: 1 };
 /** La traînée de l'élan s'efface en ce temps-là, en secondes. */
@@ -400,6 +412,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
               ecrase: Math.sin(temps * 2.2) * 0.012,
               taille: 0.62,
               teinte: [1.05, 0.95, 0.85],
+              humeur: { nom: "content", t: temps * 1000 },
             });
         }
       }
@@ -426,6 +439,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
               penche: Math.sin(temps * 11) * 0.05 - lance * 0.25 * Math.sign(c.x - s.x || 1),
               taille: 0.56 * Math.min(1, 0.3 + b * 0.8),
               teinte: [1.1, 0.95, 0.8],
+              humeur: { nom: "crie", t: temps * 1000, qui: 1 },
             });
           }
         }
@@ -468,6 +482,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
         regard: anim.regard,
         taille: 0.68,
         teinte: ch,
+        humeur: { nom: humeur(c, salto > 0), t: temps * 1000 },
         flash: blink,
       });
     }
@@ -520,7 +535,7 @@ export function creerScene(toile: HTMLCanvasElement): Scene | null {
     return [(((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w) * 0.5 + 0.5) * l, (0.5 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w) * 0.5) * h];
   }
   const charger = async (id: IdFigurine) => {
-    modeles[id] ??= await m3.charger(adresseCorps(id));
+    modeles[id] ??= await m3.charger(adresseVisage(id), preparerVisage(id, calme));
   };
   return { taille, nouvelle, rendre, evenement, projeter, charger, trous: () => chantier?.trous(cam) ?? 0, perdue: m3.perdue, logiciel: m3.logiciel, detruire: m3.detruire };
 }

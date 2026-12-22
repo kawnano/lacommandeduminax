@@ -44,6 +44,7 @@ Réglé avec quatre joueurs simulés (le pilote, avec du retard, des hésitation
 | `src/lib/neuf-vies/classement.ts`, `src/server/neuf-vies/`, `db/schema/neuf-vies.ts` | Classement de la plus haute montée (migration 0027) |
 | `src/components/neuf-vies/` | `NeufVies.tsx` (écrans), `moteur.ts` (boucle, commandes, haut de l'écran), `scene.ts`, `chantier.ts`, `lumieres.ts`, `sons.ts` |
 | `src/components/jeux/ville3d/` | Le moteur de nuit et la vieille ville, à réutiliser (`docs/design/modeles/LISEZMOI.md`) |
+| `docs/design/neuf-vies/affiche.mjs` | La photo de la ville pour l'affiche, à refaire si la figurine du Chat ou d'un voisin change |
 
 Appareil trop lent : l'image s'allège toute seule (finesse, puis ombres refaites une image sur trois). Mouvements réduits, pas de carte graphique ou appareil vraiment trop lent : l'accueil montre une image fixe (`?ville3d` dans l'adresse garde la démo animée).
 

@@ -60,7 +60,8 @@
 .bp[data-relief] .bl-pose{background:#17713f;color:#fff}
 .bp[data-relief] .bl-minuteur span{background:var(--papier-bp)}
 .bp[data-relief] :is(.bl-statut,.j-statut){background:var(--papier-bp);color:var(--texte);border-radius:var(--r-relief)}
-.bp-annonce{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:400 clamp(2.2rem,10vw,4.25rem)/.95 Bungee,var(--police);color:var(--papier-bp);text-shadow:0 3px 0 var(--nuit-bp),0 0 1px var(--nuit-bp),0 12px 26px rgb(20 50 45 / .6);pointer-events:none;animation:bl-tampon .35s var(--courbe) both}
+/* À la largeur de ses mots, et frappée sans grand élan : agrandie sur toute la largeur, elle sortait de l'écran le temps de l'animation. */
+.bp-annonce{position:absolute;left:50%;bottom:4px;translate:-50% 0;width:max-content;max-width:100%;text-align:center;font:400 clamp(2.2rem,10vw,4.25rem)/.95 Bungee,var(--police);color:var(--papier-bp);text-shadow:0 3px 0 var(--nuit-bp),0 0 1px var(--nuit-bp),0 12px 26px rgb(20 50 45 / .6);pointer-events:none;animation:bp-frappe .35s var(--courbe) both}
 /* Donner l'indice : sur une plaque de papier */
 .bp[data-relief] .bl-indice{padding:var(--e3);border-radius:22px;background:var(--papier-bp);box-shadow:0 18px 34px -18px rgb(20 50 45 / .8)}
 .bp[data-relief] .bl-indice .bl-segments{background:var(--creux);box-shadow:none}
@@ -137,7 +138,7 @@
   .bp[data-relief] .bl-bas{justify-content:center}
   .bp[data-relief] .bl-bas>:is(.bouton,.bl-statut){max-width:26rem}
   /* Le détecteur prend toute la hauteur : ce qui s'écrit par-dessus va dans le coin du mur. */
-  .bp-annonce{inset:0 auto auto 0;font-size:1.75rem}
+  .bp-annonce{inset:0 auto auto 0;translate:none;font-size:1.75rem}
   .bp-geste{position:absolute;inset:0 auto auto 0}
   /* L'indice à droite du cadran */
   .bp[data-relief] .bl-partie:has(>.bl-indice){grid-template-columns:minmax(0,1fr) 23rem;grid-template-areas:"haut haut" "milieu bas";grid-template-rows:auto minmax(0,1fr)}
@@ -152,6 +153,7 @@
   .bp.bl-accueil .j-accueil-titre{font-size:2.8rem}
   .bl-accueil:has(.bp-toile)::before{content:none}
 }
+@keyframes bp-frappe{from{opacity:0;transform:scale(1.35) rotate(-4deg)}}
 @keyframes bp-parait{from{opacity:0}}
 @keyframes bp-saute{from{scale:0}}
 @media (prefers-reduced-motion:reduce){

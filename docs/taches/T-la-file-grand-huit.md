@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en relecture
+statut: fini, en préproduction (reste la musique et un essai sur un vrai téléphone)
 dépend de: T-univers-balance-file
 branche: claude/project-thread-9sj2tj
 pr: 137

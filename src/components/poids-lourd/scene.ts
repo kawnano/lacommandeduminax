@@ -6,6 +6,8 @@
 import { logiciel } from "@/components/jeux/carte-graphique";
 import { creerFigurines, hauteurFigurine, programme, type PosePerspective } from "@/components/jeux/figurines-perspective";
 import type { Modele } from "@/components/jeux/figurines3d";
+import { preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 import { PROPORTIONS } from "@/lib/figurines-animees";
 import { CORDES, COTES, FICHES, SOL, TUILE, type Evenement, type IdLutteur, type Lutteur, type Melee, type Tuile, type TypeObjet } from "@/lib/poids-lourd/regles";
 
@@ -195,6 +197,31 @@ function dessinJupe() {
   return c;
 }
 
+/** Ce que le visage d'un lutteur raconte. */
+function humeur(f: Lutteur, gagne: boolean, joie: number): NomExpression {
+  if (gagne) return "victoire";
+  switch (f.etat) {
+    case "arme":
+      return "effort";
+    case "ruee":
+      return "crie";
+    case "porte":
+      return "rage";
+    case "leve":
+      return "peur";
+    case "sonne":
+      return "ko";
+    case "glisse":
+      return "surpris";
+    case "chute":
+      return "choque";
+    case "dehors": // sonné au pied du ring, puis il boude ou s'amuse au premier rang
+      return f.te < 1.8 ? "ko" : f.k % 2 && joie < 0.6 ? "boude" : "rire";
+    default:
+      return "defi";
+  }
+}
+
 export function creerScene(toile: HTMLCanvasElement) {
   const contexte = toile.getContext("webgl2", { alpha: false, antialias: true, stencil: true, powerPreference: "high-performance" });
   if (!contexte || typeof DecompressionStream === "undefined") return null;
@@ -322,7 +349,7 @@ export function creerScene(toile: HTMLCanvasElement) {
     h: 1,
     dpr: 1,
     cotes: [] as CoteVu[],
-    calme: false,
+    calme: matchMedia("(prefers-reduced-motion: reduce)").matches,
     net: 2,
     /** Sans carte graphique, en plein combat : pas d'ombre des figurines, la moitié de leur dessin. */
     leger: false,
@@ -730,6 +757,7 @@ export function creerScene(toile: HTMLCanvasElement) {
       flash: v.flash * 0.75,
       teinte: loin,
       sansOmbre: sauteOmbre || y < -0.05,
+      humeur: { nom: humeur(f, fin && f === m.vainqueur, S.joie), t: T * 1000, qui: f.k },
     };
   }
 
@@ -1061,7 +1089,7 @@ export function creerScene(toile: HTMLCanvasElement) {
   async function charger(id: IdLutteur, adresses: string[], signal?: AbortSignal) {
     for (const [i, a] of adresses.entries()) {
       try {
-        S.modeles[id] = await figs.charger(a, signal);
+        S.modeles[id] = await figs.charger(a, signal, undefined, preparerVisage(id, S.calme));
         return;
       } catch (e) {
         if (signal?.aborted || i === adresses.length - 1) throw e;

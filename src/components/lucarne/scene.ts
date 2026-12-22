@@ -7,6 +7,8 @@ import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Colis, type Eveneme
 import { ENCRE_ETIQUETTE } from "@/lib/joueurs";
 import { devantCage, fond, preparer, type Caches, type Vue } from "./decor";
 import { creerRendu3D, type Modele, type Pose } from "@/components/jeux/figurines3d";
+import { preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 
 type Particule = { x: number; y: number; vx: number; vy: number; vie: number; t: number; c: string; r: number; g: number; confetti?: boolean };
 type TexteMonde = { x: number; y: number; mot: string; couleur: string; t: number; vie: number };
@@ -19,6 +21,22 @@ export type Toiles = { fond: HTMLCanvasElement; gl: HTMLCanvasElement; devant: H
 
 const hasard = (a: number, b: number) => a + Math.random() * (b - a);
 const CONFETTIS = ["#ffd23f", "#ff5fa2", "#1fb5a8", "#ffffff"];
+/** Ce que le visage d'un joueur raconte : ce qu'il subit d'abord, puis le score, puis le geste. */
+function humeur(p: Joueur, m: Match): NomExpression {
+  const autre = m.joueurs[p === m.joueurs[0] ? 1 : 0];
+  if (m.etat === "fin" && p.buts !== autre.buts) return p.buts > autre.buts ? "victoire" : "larmes";
+  if (p.joie > 0) return "rire";
+  if (p.tristesse > 0) return p.tristesse > 0.6 ? "choque" : "decu";
+  if (p.sonne > 0) return "ko";
+  if (p.glaceT > 0) return "peur";
+  if (p.bugT > 0 || p.chatSurTete > 0) return "surpris";
+  if (p.amende > 0) return "boude";
+  if (p.grandT > 0) return "rage";
+  if (p.frappeT > 0) return "effort";
+  if (p.arme > 0) return "defi";
+  if (p.sprintT > 0 || p.vitesseT > 0) return "content";
+  return "neutre";
+}
 /** Une figurine pas encore gagnée, au choix : une ombre. */
 const OMBRE = [0.015, 0.02, 0.045] as const;
 
@@ -41,7 +59,7 @@ export function creerScene(toiles: Toiles) {
   let debutOr: number | null = null;
 
   /** Charge les modèles 3D de ces figurines (version de saison d'abord, sinon celle de tous les jours). */
-  async function charger(ids: readonly IdFigurine[], adresse: (id: IdFigurine) => string[], signal?: AbortSignal) {
+  async function charger(ids: readonly IdFigurine[], adresse: (id: IdFigurine) => string[], signal?: AbortSignal, calme = false) {
     await Promise.all(
       ids
         .filter((id) => !modeles.has(id))
@@ -49,7 +67,7 @@ export function creerScene(toiles: Toiles) {
           let erreur: unknown = null;
           for (const a of adresse(id)) {
             try {
-              modeles.set(id, await r3.charger(a, signal));
+              modeles.set(id, await r3.charger(a, signal, preparerVisage(id, calme)));
               return;
             } catch (e) {
               erreur = e;
@@ -766,7 +784,7 @@ export function creerScene(toiles: Toiles) {
         const f = PAR_ID[v.id];
         const p = f.proportions;
         const taille = (f.gabarit / ((p.cou - modele.bas) * p.corps + 2 * p.hr * p.tete)) * 1.25;
-        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0, teinte: v.verrou ? OMBRE : undefined });
+        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0, teinte: v.verrou ? OMBRE : undefined, humeur: { nom: v.verrou ? "neutre" : "sourire", t: t * 1000 } });
       }
       monde(cd, sx, sy);
       devantCage(cd, -1);
@@ -818,7 +836,7 @@ export function creerScene(toiles: Toiles) {
     const b0 = m.ballons.find((b) => !b.leurre);
     for (const p of m.joueurs) {
       const f = p.exclu > 0 ? null : pose(p, t, b0);
-      if (f) r3.dessiner(f);
+      if (f) r3.dessiner({ ...f, humeur: { nom: humeur(p, m), t: t * 1000, qui: p === m.joueurs[0] ? 0 : 1 } });
     }
     // Le devant : ballons, cages, effets.
     monde(cd, sx, sy);

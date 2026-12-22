@@ -7,6 +7,7 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 |---|---|---|
 | Les modèles sculptés (les 9 de base, Rat, Contrôleur, Arbitre, Troll, Livreuse, IA, Figurine d'or, Père Noël, figurine de base) | `docs/design/comptoir/figurines/*.glsl` | Mode d'emploi : `docs/design/comptoir/figurines/LISEZMOI.md` |
 | Les figurines en 3D légère, tenue normale et de Noël | `public/bande/corps/<id>(-noel).corps` | `adresseCorps(id, habit)` de `src/components/jeux/figurines3d.ts` |
+| Les mêmes, avec un visage qui vit (rire, peur, K.-O., parole…) | `public/bande/visages/<id>(-noel).corps` | `adresseVisage` et `preparerVisage` de `src/components/figurines/visage-jeu.ts`, puis une `humeur` par figurine. Mode d'emploi : `docs/design/expressions/LISEZMOI.md` |
 | La figurine animée : grosse tête, jambes qui marchent, saut écrasé, tête qui regarde | `src/components/jeux/figurines3d.ts` | `creerRendu3D(toile)`, puis `charger(adresseCorps(id))`, `effacer(...)` à chaque image et `dessiner({ modele, proportions, x, y, angle, jA, jB, ... })`. Exemple complet : `src/components/lucarne/scene.ts` |
 | La même figurine vue en perspective, qui bascule, avec son ombre (le ring du Poids lourd) | `src/components/jeux/figurines-perspective.ts` | `creerFigurines(gl)`, puis `charger(adresseCorps(id, habit))` et `dessiner(...)` avec une pose par figurine à chaque image |
 | La figurine articulée : cuisses, genoux, bras, tête et queue qui tournent autour de leurs articulations (course, saut groupé, glissade, chute, coup d'œil en arrière), en perspective, dans une scène 3D | `src/components/jeux/figurines-articulees.ts`, modèles `public/jeux/course-du-rat/rat.corps` et `controleur.corps` | `creerFigurinesArticulees(gl)` (le contexte de la rue 3D), `charger(adresse, RAT)` puis `dessiner(modele, { x, y, z, taille, roulis, lacet, mouvement }, camera, nuit)`. Les modèles sortent de `docs/design/course-du-rat/figurines/cuire.mjs` (sculptures à articulations `coureur-anime.glsl`, `controleur-anime.glsl`). Un nouveau personnage articulé : une sculpture à articulations et un `Squelette`. Exemple : `src/components/course-du-rat/moteur.ts` |
@@ -15,8 +16,9 @@ Le PO, 22/12 : « toutes les figurines et assets qu'on fait sont disponibles à 
 | Le Gorille haltérophile : trois poses (tient, force, lâche) et l'affiche, en image détourée | `public/jeux/plus-ou-moins/`, scènes dans `docs/design/plus-ou-moins/maquette/modeles/` | `rendre.mjs` refait une pose ou en ajoute une (environ 4 minutes) |
 | Un masque de bal moulé sur le visage de chacune des neuf figurines, qui se pose et tombe | `src/components/bal-masque/masques.ts` | Le masque se calcule dans le navigateur à partir du `.corps` ; `VISAGES` dit où sont les yeux. `matriceTete` de `figurines-perspective.ts` pose n'importe quel objet sur une tête animée. Exemple : `src/components/bal-masque/scene.ts` |
 | Objets du Bazar (lunettes, poses, compagnons, auras) | `docs/design/navigation/objets-3d/` | Ils se posent sur n'importe quelle figurine |
+| Les expressions : 41 visages, parole, regard, clignements, sur toutes les figurines | `src/lib/expressions.ts`, `src/lib/visages.ts`, `src/components/figurines/visage3d.ts` | Mode d'emploi : `docs/design/expressions/LISEZMOI.md` |
 
-Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
+Pour une nouvelle figurine animée : son modèle (`docs/design/expressions/nus.mjs` puis `au-repos.mjs`), puis une ligne dans `PROPORTIONS`. Une tête enfoncée dans les épaules (le Gorille) garde `tete: 1`.
 
 ## Décors
 | Quoi | Où | Pour s'en servir |

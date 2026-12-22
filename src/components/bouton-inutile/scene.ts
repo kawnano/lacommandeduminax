@@ -1,4 +1,6 @@
-import { adresseCorps, creerRendu3D, type Modele, type Rendu3D } from "@/components/jeux/figurines3d";
+import { creerRendu3D, type Modele, type Rendu3D } from "@/components/jeux/figurines3d";
+import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu";
+import type { NomExpression } from "@/lib/expressions";
 import { habitDeSaison } from "@/components/site/periode";
 import { PROPORTIONS, type IdAnimable } from "@/lib/figurines-animees";
 
@@ -80,7 +82,7 @@ function modele(id: IdAnimable, habit: string): Promise<Modele> {
   let m = modeles.get(cle);
   if (!m) {
     if (!rendu) return Promise.reject(new Error("pas de 3D ici"));
-    m = rendu.charger(adresseCorps(id, habit));
+    m = rendu.charger(adresseVisage(id, habit), undefined, preparerVisage(id, matchMedia("(prefers-reduced-motion: reduce)").matches));
     m.catch(() => modeles.delete(cle));
     modeles.set(cle, m);
   }
@@ -129,7 +131,7 @@ function dessiner() {
     for (const a of acteurs) {
       if (!a.modele || !a.vu) continue;
       const { angle, jA, jB, penche, regard, taille } = a;
-      rendu.dessiner({ modele: a.modele, proportions: PROPORTIONS[a.id], x: a.x, y: h - a.y, angle, jA, jB, ecrase: a.ecrase + a.souffle, penche, regard, taille, flash: 0 });
+      rendu.dessiner({ modele: a.modele, proportions: PROPORTIONS[a.id], x: a.x, y: h - a.y, angle, jA, jB, ecrase: a.ecrase + a.souffle, penche, regard, taille, flash: 0, humeur: { nom: a.humeur, t: horloge * 1000, parle: horloge < a.parle } });
     }
   }
   if (!pc) return;
@@ -391,6 +393,9 @@ export class Acteur {
   penche = 0;
   regard = 0;
   vu = true;
+  /** Ce que dit son visage, et jusqu'à quand il parle. */
+  humeur: NomExpression = "neutre";
+  parle = 0;
   /** Cadence des pas ; zéro à l'arrêt. */
   marche = 0;
   /** Où poser la bulle, si ce n'est pas au-dessus de la tête. */
@@ -423,6 +428,7 @@ export class Acteur {
   }
   dire(texte: string, classe = "") {
     this.taire();
+    this.parle = horloge + 0.25 + texte.length * 0.055;
     this.bulle = this.c.poser(el(`bi-bulle ${classe}`, `${texte}<i></i>`));
     this.placerBulle(this.bulle);
   }
