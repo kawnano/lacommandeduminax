@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front)
-statut: en cours (première version refusée le 22/12, visage remodelé, langue refaite, avis du PO attendu)
+statut: en cours (visages branchés sur l'accueil et le profil ; restent les jeux et l'atelier)
 dépend de: rien
 branche: claude/project-thread-ylq3o3
 pr: 124
@@ -12,8 +12,8 @@ Le PO, 22/12 : « que toutes les figurines aient des expressions faciales, toute
 Fichiers : `src/lib/expressions.ts`, `src/lib/visages.ts`, `src/components/figurines/`, `src/components/site/tetes3d.ts`, `docs/design/expressions/`, `tests/unitaires/expressions.test.ts`. Mode d'emploi : `docs/design/expressions/LISEZMOI.md`.
 
 1. Le moteur, les 18 figurines, les 41 expressions, la page à essayer : fait. Refusé par le PO le 22/12 (« ça se voit que ce n'est pas la figurine modélisée », surtout le sourire).
-2. Le visage modelé dans la figurine, depuis les sculptures : fait. Le PO, 22/12 : « les expressions sont bien bien meilleures et semblent plus naturelles », sauf la langue, refaite depuis. Son avis sur la langue.
-3. Brancher l'accueil (la figurine parle vraiment) et le profil.
+2. Le visage modelé dans la figurine, depuis les sculptures : fait. Le PO, 22/12 : « les expressions sont bien bien meilleures et semblent plus naturelles », sauf la langue, refaite depuis.
+3. Brancher l'accueil (la figurine parle vraiment) et le profil : fait (`src/components/figurines/vivante.ts`).
 4. Brancher les jeux, chacun avec le fil qui le possède (`figurines3d.ts` : La lucarne ; `figurines-articulees.ts` : la course du rat ; puis les autres).
 5. Les figurines créées dans l'atelier (`src/components/atelier/moteur.ts`).
 
