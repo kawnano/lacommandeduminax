@@ -33,7 +33,8 @@
 .carte-partie[data-jeu=etage] .carte-jeu-nom{white-space:nowrap}
 .carte-partie:is([data-jeu=balance],[data-jeu=nain],[data-jeu=lucarne]){--monte:12cqi}
 .carte-partie[data-jeu=poids]{--monte:14cqi;--taille-nom:9.8cqi}
-.carte-partie[data-jeu=poids] .carte-jeu-nom{white-space:nowrap}
+.carte-partie[data-jeu=bal]{--taille-nom:12cqi}
+.carte-partie:is([data-jeu=poids],[data-jeu=bal]) .carte-jeu-nom{white-space:nowrap}
 .carte-partie[data-jeu=nain]{--taille-nom:11cqi}
 
 /* On ne peut pas entrer : leurs têtes en petit sur l'affiche normale du jeu, à la place de l'accroche. */
