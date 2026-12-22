@@ -109,4 +109,15 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
   .cr-demo{position:absolute;left:0;right:0;top:14%;margin:0}
   .cr-indice{top:12%}
 }
+/* Téléphone couché */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* Le panneau de l'ordinateur, en plus petit. */
+  .cr-menu{background:linear-gradient(90deg,color-mix(in srgb,var(--fond) 50%,transparent) 0,transparent 45%)}
+  .cr-accueil{display:grid;gap:10px;justify-items:start;position:absolute;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:18rem;padding:16px;border-radius:var(--r-feuille);background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:var(--ombre-feuille)}
+  .cr-titre{margin:0;font-size:1.75rem;text-align:left}
+  .cr-phrase,.cr-courir,.cr-abattre{margin:0}
+  .cr-phrase{font-size:var(--t-texte)}
+  .cr-courir{width:100%}
+  .cr-demo{position:absolute;left:18rem;right:0;top:14px;margin:0}
+}
 @media (prefers-reduced-motion:reduce){.cr-scene *{transition:none!important;animation:none!important}}

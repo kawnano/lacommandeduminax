@@ -24,18 +24,27 @@ export function FinNominations({ edition, aFaire = 0, onAFaire }: { edition: Edi
   }, [edition.id]);
 
   const ouvertes = paquet?.cartes.filter((c) => !c.fermee).length ?? 0;
+  // Au vote, des questions passées se disent d'abord, et le bouton rouge y ramène.
+  const incomplet = edition.phase === "vote" && aFaire > 0 && Boolean(onAFaire);
+  const reste = `${aFaire} question${aFaire > 1 ? "s" : ""} sans réponse`;
   return (
     <section className="fin-cartes" aria-labelledby="fin-titre">
       <NomJungles nom={edition.nom} annee={edition.annee} numero={edition.numero} forme="grand" />
-      <h1 id="fin-titre">{edition.phase === "vote" ? "Ton vote est enregistré." : "Tes nominations sont envoyées."}</h1>
+      <h1 id="fin-titre">{incomplet ? reste : edition.phase === "vote" ? "Ton vote est enregistré." : "Tes nominations sont envoyées."}</h1>
+      {incomplet && (
+        <button type="button" className="bouton" onClick={onAFaire}>
+          Y répondre
+          <Icone nom="droite" />
+        </button>
+      )}
       <div className="fin-cartes-eventail">{paquet && <EventailCartes paquet={paquet} />}</div>
-      <p>{ouvertes ? `Ton récap est prêt : ${ouvertes} cartes à partager.` : "Modifiable jusqu'à la fin de l'étape."}</p>
-      <Link href={`/recap/${encodeURIComponent(edition.id)}?depuis=jungles`} className="bouton">
+      <p>{ouvertes ? `Ton récap est prêt : ${ouvertes} carte${ouvertes > 1 ? "s" : ""} à partager.` : "Modifiable jusqu'à la fin de l'étape."}</p>
+      <Link href={`/recap/${encodeURIComponent(edition.id)}?depuis=jungles`} className={incomplet ? "bouton second" : "bouton"}>
         Voir mes cartes
       </Link>
-      {aFaire > 0 && onAFaire && (
+      {!incomplet && aFaire > 0 && onAFaire && (
         <button type="button" className="bouton second" onClick={onAFaire}>
-          {aFaire} question{aFaire > 1 ? "s" : ""} sans réponse
+          {reste}
           <Icone nom="droite" />
         </button>
       )}

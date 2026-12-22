@@ -213,6 +213,20 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
   .lu-pave-droit[data-pret=true] [data-t=pouvoir],.lu-jauge[data-pleine=true] i{animation:none}
 }
 
+/* Téléphone couché : le titre et les boutons à gauche, le match à droite */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .lu-accueil{grid-template-columns:minmax(0,24rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .lu-accueil header{grid-column:1;margin:0 0 0 56px;text-align:left}
+  .lu-accueil h1{font-size:2rem}
+  .lu-accroche{margin-top:2px;font-size:.9375rem}
+  .lu-accueil .lu-bas{grid-column:1;gap:8px;justify-self:start}
+  .lu-accueil .lu-demo{grid-column:2;grid-row:2;align-content:end}
+  .lu-accueil .lu-moi{padding:8px 12px}
+  .lu-accueil .lu-moi .lu-portrait{width:40px;height:40px}
+  .lu-accueil .lu-principal{min-height:48px;padding-block:8px;font-size:1.0625rem}
+  .lu-voile.lu-accueil{background:linear-gradient(90deg,rgb(11 16 48/.9) 0%,rgb(11 16 48/.55) 45%,rgb(11 16 48/0) 75%)}
+}
+
 /* Le duel */
 .lu-coin-duel{z-index:6}
 .lu-jeu .lu-titre-duel{font-size:1.625rem;text-align:center;margin-top:52px}
