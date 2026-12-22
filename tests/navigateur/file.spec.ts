@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * La file (docs/design/la-file/README.md) : un salon en direct entre deux appareils, sans compte.

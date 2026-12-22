@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, ouvrirJeuAccueil, pageAdmin } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte, ouvrirJeuAccueil, pageAdmin, test } from "./aide";
 
 /** Le contrat (docs/briefs/contrat.md) : demander, lire, accepter, prouver, écrire pour la pile, retirer (admin).
  *  L'aveu, le vote de la bande et la détection sur le site sont couverts par tests/unitaires/back/contrat.test.ts
