@@ -135,7 +135,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   };
   const fendue = (c: number) => {
     const o = morceaux.get(c)!;
-    return c === peau || (molle(c) && o.large > 0.3 && o.bas < bcy - 0.02 && o.haut < v.oeil[1] + 0.12);
+    return c === peau || !!(v.fourrure && proche(o.couleur, v.fourrure, 0.06)) || (molle(c) && o.large > 0.3 && o.bas < bcy - 0.02 && o.haut < v.oeil[1] + 0.12);
   };
   const etats = new Map([...morceaux.keys()].map((c) => [c, { molle: molle(c), fendue: fendue(c) }]));
 
@@ -825,7 +825,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
       let t: readonly number[] = [Cp[i3], Cp[i3 + 1], Cp[i3 + 2]];
       if (chairNue && !v.ecran) {
         t = teinter(t, pente(menton - 0.08, menton + 0.06, p1) * pente(ZONE.z, 0.32, p2)); // le visage seul change de couleur, pas le corps
-        const r = rouge * bosse(abs(p0) - jx, p1 - jy, 0.085, 0.06) * (p2 > 0.1 ? 0.5 : 0);
+        const r = rouge * (v.teint ?? 1) * bosse(abs(p0) - jx, p1 - jy, 0.085, 0.06) * (p2 > 0.1 ? 0.5 : 0);
         if (r > 0.004) t = [mele(t[0], min(1, t[0] * 1.05 + 0.04), r), mele(t[1], t[1] * 0.42, r), mele(t[2], t[2] * 0.42, r)];
       }
       for (let k = 0; k < 3; k++) couleurs[i * 4 + k] = Math.round(sqrt(borne(t[k], 0, 1)) * 255);

@@ -32,8 +32,8 @@ export type Visage = {
   ampleur?: number;
   /** Le bas du menton : une bouche grande ouverte ne descend pas plus bas. */
   menton?: number;
-  /** Un museau bosselé (x, y en bas à droite de la figurine, x, y en haut) : on le lisse pour que la bouche s'y ouvre. */
-  museau?: readonly [number, number, number, number];
+  /** Une tache de poils sous le museau : la bouche s'y ouvre comme dans la peau. */
+  fourrure?: Couleur;
   /** Combien la peau change de couleur (colère, dégoût) : moins sur une peau verte. */
   teint?: number;
   /** La hauteur d'une moustache qui reste devant : la bouche joue dessous. */
@@ -204,18 +204,20 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     cils: true,
     devant: [[0.92, 0.88, 0.76], [0.72, 0.06, 0.05]],
   },
-  "pere-noel": { ...BASE, bouche: [0, 1.135, 0.085, 0.03, 0.014], poils: [0.93, 0.92, 0.9], trait: [0.156, 0.052, 0.042] },
+  "pere-noel": { ...BASE, bouche: [0, 1.13, 0.085, 0.03, 0.014], boucheDiscrete: true, moustache: 1.165, poils: [0.93, 0.92, 0.9], trait: [0.156, 0.052, 0.042] },
   rat: {
-    menton: 1.06,
+    ampleur: 1.4,
+    menton: 1.05,
     oeil: [0.165, 1.44, 0.37, 0.9],
     sourcil: [0.08, 1.56, 0.25, 1.58, 0.024, 0.016],
-    bouche: [0, 1.125, 0.1, 0.02, 0.012],
-    lapin: [0.026, -0.025, 0.024, 0.05],
+    bouche: [0, 1.115, 0.1, 0.02, 0.012],
+    lapin: [0.026, -0.015, 0.024, 0.05],
     boucheDiscrete: true,
     poils: [0.05, 0.045, 0.05],
     trait: [0.2, 0.05, 0.05],
     devant: [[0.85, 0.42, 0.46]],
-    museau: [-0.2, 1.06, 0.2, 1.22],
+    fourrure: [0.72, 0.7, 0.7],
+    moustache: 1.155,
   },
   troll: {
     avant: 0.006,

@@ -17,10 +17,10 @@ h1,h2{margin:0;text-wrap:balance}
 .x-scene{position:relative;background:var(--teinte,#f1d68c);transition:background .5s;color:#1d1708;overflow:hidden}
 .x-scene::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgb(255 255 255 / .62),transparent 62%)}
 .x-scene canvas{position:relative;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.x-vue{position:relative;height:clamp(300px,46svh,520px)}
-.x-titre{position:absolute;left:var(--marge);top:14px;z-index:2;pointer-events:none}
-.x-titre h1{font:400 clamp(1.5rem,6.4vw,2.5rem)/1 Bungee,var(--police)}
-.x-titre p{margin:6px 0 0;font-weight:600}
+.x-vue{position:relative;box-sizing:border-box;height:clamp(330px,50svh,560px);padding-top:44px}
+.x-titre{position:absolute;left:var(--marge);right:var(--marge);top:14px;display:flex;align-items:baseline;gap:12px;z-index:2;pointer-events:none}
+.x-titre h1{font:400 clamp(1.25rem,5.4vw,2rem)/1 Bungee,var(--police)}
+.x-titre p{margin:0;font-weight:600}
 .x-bulle{position:absolute;z-index:2;right:var(--marge);bottom:72px;max-width:46%;padding:10px 14px;border-radius:4px 18px 18px 18px;background:#fff;color:#16191b;font-weight:600;box-shadow:0 8px 18px -8px rgb(29 23 8 / .45);opacity:0;transform:scale(.8);transform-origin:0 0;transition:.18s;pointer-events:none}
 .x-bulle.la{opacity:1;transform:none}
 .x-actions{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;padding:0 12px}
@@ -36,17 +36,17 @@ h2{font:600 1.125rem/1.2 var(--police);margin:22px 0 10px}
 .x-grille button{padding:0 2px 8px;border-radius:16px;background:var(--carte);box-shadow:var(--ombre-carte);font-size:14px;line-height:1.2;overflow:hidden}
 .x-grille canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px;background:color-mix(in srgb,var(--teinte) 55%,var(--carte))}
 .x-grille [aria-pressed=true]{box-shadow:0 0 0 3px var(--or-trait);font-weight:600}
-.x-foule{position:relative;display:grid;grid-template-columns:repeat(6,1fr);height:100%;padding:62px 8px 66px;gap:0 5px;align-items:center}
+.x-foule{position:relative;display:grid;grid-template-columns:repeat(6,1fr);box-sizing:border-box;height:100%;padding:0 8px 66px;gap:0 5px;align-items:center}
 .x-foule[hidden]{display:none}
 .x-foule canvas{width:100%;height:auto;aspect-ratio:1;touch-action:auto;cursor:pointer;border-radius:50%;background:rgb(255 255 255 / .5)}
 #panne{position:absolute;inset:auto 16px 40%;text-align:center;font-weight:600;z-index:3}
 @media (min-width:900px){
   body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);height:100vh;overflow:hidden}
   .gauche{display:grid;grid-template-rows:1fr auto;height:100vh}
-  .x-scene,.x-vue{height:100%}.x-vue{min-height:0}
+  .x-scene,.x-vue{height:100%}.x-vue{padding-top:56px}.x-vue{min-height:0}
   .x-choix{overflow-y:auto;height:100vh;padding-top:4px}
   .x-tetes{flex-wrap:wrap;justify-content:center;overflow:visible}
-  .x-foule{grid-template-columns:repeat(5,1fr);padding:90px 24px 84px}
+  .x-foule{grid-template-columns:repeat(6,1fr);padding:16px 24px 84px}
 }
 @media (max-width:899px){.gauche{position:sticky;top:0;z-index:5;box-shadow:0 10px 24px -16px rgb(25 36 49 / .6)}}
 @media (max-width:899px) and (max-height:760px){.x-vue{height:300px}}
@@ -217,7 +217,7 @@ function image(t) {
   if (!modele) return;
   angle += (vise - angle) * .2;
   const l = toile.clientWidth, h = toile.clientHeight;
-  cadrer(grand.cadre, id, 8, -.05);
+  cadrer(grand.cadre, id, 7.4, -.09);
   grand.scene.effacer(Math.round(l * qualite), Math.round(h * qualite));
   const T = jeu.traits(M.VISAGES[id], t), s = jeu.secousse(t);
   grand.scene.dessiner(modele, angle + s.tourne + (calme ? 0 : Math.sin(t * .0009) * .05), 1 + s.ecrase, T);
