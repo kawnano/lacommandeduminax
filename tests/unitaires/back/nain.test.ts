@@ -66,6 +66,7 @@ describe("moteur du nain", () => {
     d.arrive();
     expect(() => m.rejoindre(d.code, "jeton-c", qui("Trois"))).toThrow(/complet/);
     expect(d.vues.get("b")!.joueurs.find((j) => j.hote)?.id).toBe(d.a);
+    expect(new Set(d.vues.get("b")!.joueurs.map((j) => j.couleur)).size).toBe(2);
   });
 
   it("un minuteur en avance d'une milliseconde ne laisse pas la question vide", () => {

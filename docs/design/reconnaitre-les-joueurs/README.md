@@ -50,7 +50,7 @@ Texte des étiquettes : `#16191b`, contraste d'au moins 5,9 sur les douze.
 Neuf joueurs avec des doublons dans chaque jeu à plusieurs (deux dans les duels, huit dans Dernier étage), à 390 px et à 1280 px ; douze joueurs dans La balance en sombre et dans La file en clair ; les étiquettes restent lisibles et rien ne déborde. Pas essayé sur un vrai téléphone.
 
 ## Brancher un jeu
-Fait : le salon commun, Dernier étage, La lucarne (duel), Le poids lourd (salon), Le bal masqué (salon). La balance et La file sont branchées par leurs propres chantiers ; reste Le nain.
+Fait : le salon commun, Dernier étage, La lucarne (duel), Le poids lourd (salon), Le nain, Le bal masqué (salon). La balance et La file sont branchées par leurs propres chantiers.
 
 1. **Serveur** (`src/server/salons/<jeu>/moteur.ts`) : `couleur: number` dans `Joueur`, donnée à l'arrivée par `couleurLibre(couleurs prises, figurine)` de `src/lib/joueurs.ts`, et envoyée dans la vue. Elle ne bouge plus, même si quelqu'un part.
 2. **Salon** : rien à faire, `Places` montre la couleur et l'étiquette dès que les joueurs ont une `couleur`.
