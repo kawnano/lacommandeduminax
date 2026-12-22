@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front)
-statut: en relecture
+statut: fini
 dépend de: T-tierlist
 branche: claude/project-thread-r946xy
 pr: 99
