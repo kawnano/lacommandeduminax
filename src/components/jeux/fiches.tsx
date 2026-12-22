@@ -117,7 +117,7 @@ export const FICHES: Record<IdJeu, Fiche> = {
     seul: true,
     but: { image: <Picto nom="masque" />, texte: "Démasquer l'intrus, ou ne pas te faire prendre" },
     etapes: [
-      { image: <Carte titre="Ton mot" gauche="Kebab" droite="Tacos" />, texte: "Le même mot pour tous, sauf l'intrus. Parfois, il n'a rien" },
+      { image: <Carte titre="Ton carton" gauche="Gojo" droite="Kakashi" />, texte: "Le même carton pour tous, sauf l'intrus. Parfois, il n'a rien" },
       { image: <Bulle>Broche</Bulle>, texte: "Deux tours\u00a0: un mot chacun, sans en dire trop" },
       {
         image: (

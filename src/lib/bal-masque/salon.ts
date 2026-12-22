@@ -2,16 +2,16 @@
  * Ce que se partagent le serveur et les écrans du Bal masqué. Une partie passe toujours par un salon du serveur, même seul contre
  * l'ordinateur : il garde les mots et n'envoie à chacun que le sien. L'ordinateur prend les places vides.
  */
-import type { IdBal, MotIntrus, Remarque, Role, Voix } from "./regles";
+import type { Carte, Genre, IdBal, MotIntrus, Remarque, Role, Theme, Voix } from "./regles";
 
 export const MIN_BAL = 4;
 export const MAX_BAL = 9;
 export const TAILLES = [4, 5, 6, 7, 8, 9] as const;
 /** Secondes pour donner son indice, puis pour voter (sans limite quand on joue seul). */
 export const TEMPS = [30, 60, 90] as const;
-export type ReglagesBal = { taille: number; sans: MotIntrus; temps: (typeof TEMPS)[number] };
+export type ReglagesBal = { theme: Theme; taille: number; sans: MotIntrus; temps: (typeof TEMPS)[number] };
 /** Avec des amis, l'ordinateur ne complète que jusqu'à quatre : on joue d'abord entre soi. */
-export const REGLAGES_BAL: ReglagesBal = { taille: 4, sans: "parfois", temps: 60 };
+export const REGLAGES_BAL: ReglagesBal = { theme: "melange", taille: 4, sans: "parfois", temps: 60 };
 
 /**
  * attente · carton (chacun découvre son mot) · indices (chacun son tour) · suite (on annonce le tour suivant) · vote ·
@@ -46,6 +46,9 @@ export type PartieBalVue = {
   /** Ma figurine, mon mot, et mon vote ; null si je regarde. */
   moi: IdBal | null;
   mot: string | null;
+  /** Ce que sont les mots de cette partie, dit à tous ; et ma carte illustrée. */
+  genre: Genre;
+  carte: Carte | null;
   vote: Voix | null;
   /** Fin du minuteur (horloge du serveur, en ms), ou null. */
   finLe: number | null;
@@ -56,7 +59,7 @@ export type PartieBalVue = {
   votes: { de: IdBal; pour: Voix }[] | null;
   /** Le masque qui tombe, et qui était dessous. */
   revele: { id: IdBal; role: Role } | null;
-  fin: { gagne: "invites" | "intrus"; intrus: IdBal; mot: string; motIntrus: string | null } | null;
+  fin: { gagne: "invites" | "intrus"; intrus: IdBal; mot: string; carte: Carte | null; motIntrus: string | null; carteIntrus: Carte | null } | null;
 };
 
 export type VueBal = {
@@ -84,4 +87,4 @@ export type GesteBal =
   | { type: "voter"; pour: Voix };
 
 /** Ouvrir un salon (`POST /api/bal-masque`) : vide pour jouer entre amis, ou tout de suite contre l'ordinateur. */
-export type OuvertureBal = { seul?: { perso: IdBal; taille: number; sans: MotIntrus } };
+export type OuvertureBal = { seul?: { perso: IdBal; theme: Theme; taille: number; sans: MotIntrus } };

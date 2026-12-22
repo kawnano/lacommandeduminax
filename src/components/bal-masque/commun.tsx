@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
-import { IDS, type IdBal, type MotIntrus } from "@/lib/bal-masque/regles";
+import { IDS, type IdBal, type MotIntrus, type Theme } from "@/lib/bal-masque/regles";
 import { SURNOMS } from "@/lib/bande";
 import { teinte } from "@/components/jeux/marque";
 import { portraitFigurine } from "@/lib/figurines";
@@ -113,9 +113,9 @@ export function Grille({ choisie, choisir, prises = [] }: { choisie: IdBal; choi
 }
 
 /** Une ligne de réglage : son nom, puis quelques valeurs. */
-export function Segments<T extends string | number>({ titre, valeurs, choisi, choisir, large }: { titre: string; valeurs: readonly (readonly [T, string])[]; choisi: T; choisir: (v: T) => void; large?: boolean }) {
+export function Segments<T extends string | number>({ titre, valeurs, choisi, choisir, large, grille }: { titre: string; valeurs: readonly (readonly [T, string])[]; choisi: T; choisir: (v: T) => void; large?: boolean; /** Sur deux lignes au téléphone. */ grille?: boolean }) {
   return (
-    <div className="bm-ligne" data-large={large || undefined}>
+    <div className="bm-ligne" data-large={large || grille || undefined} data-grille={grille || undefined}>
       <span>{titre}</span>
       <div className="bm-seg" role="radiogroup" aria-label={titre}>
         {valeurs.map(([v, texte]) => (
@@ -127,6 +127,14 @@ export function Segments<T extends string | number>({ titre, valeurs, choisi, ch
     </div>
   );
 }
+export const NOMS_THEMES: readonly (readonly [Theme, string])[] = [
+  ["melange", "Mélange"],
+  ["personnages", "Personnages"],
+  ["films", "Films"],
+  ["series", "Séries"],
+  ["musique", "Musique"],
+  ["mots", "Mots"],
+];
 export const MOTS_INTRUS: readonly (readonly [MotIntrus, string])[] = [
   ["proche", "Proche"],
   ["parfois", "Parfois rien"],
@@ -134,7 +142,15 @@ export const MOTS_INTRUS: readonly (readonly [MotIntrus, string])[] = [
 ];
 
 /** Le contenu de « Comment jouer ». */
-export const CommentJouer = () => <FicheJeu fiche={FICHES.bal} />;
+export const CommentJouer = () => (
+  <>
+    <FicheJeu fiche={FICHES.bal} />
+    {/* La phrase de TMDB est imposée par ses conditions. */}
+    <p className="bm-sources">
+      Images : AniList, TMDB, Deezer. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </p>
+  </>
+);
 
 /** L'écran de chargement, et ce qu'on dit si la 3D ne marche pas. */
 export function Chargement({ etat }: { etat: Scene["etat"] }) {

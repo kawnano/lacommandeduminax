@@ -1,13 +1,14 @@
 import "server-only";
 import type { Lexique, Paire } from "@/lib/bal-masque/regles";
+import { CARTONS } from "./cartons";
 
 /**
- * Les cartons du Bal masqué : deux mots proches, puis les indices que l'ordinateur sait donner. Le premier groupe va avec les
+ * Les cartons du Bal masqué, avec ceux qui sont illustrés (cartons.ts) : deux mots proches, puis les indices que l'ordinateur sait donner. Le premier groupe va avec les
  * deux mots (il ne trahit personne), le deuxième seulement avec le premier mot, le troisième seulement avec le second.
  * Gardés sur le serveur : le navigateur ne reçoit jamais que le mot du joueur.
  */
 const liste = (t: string) => t.split(",").map((x) => x.trim());
-const P = (a: string, b: string, deux: string, ia: string, ib: string): Paire => ({ mots: [a, b], deux: liste(deux), a: liste(ia), b: liste(ib) });
+const P = (a: string, b: string, deux: string, ia: string, ib: string): Paire => ({ genre: "mot", mots: [a, b], deux: liste(deux), a: liste(ia), b: liste(ib) });
 
 export const LEXIQUE: Lexique = {
   paires: [
@@ -51,6 +52,7 @@ export const LEXIQUE: Lexique = {
     P("Prison", "École", "Cour, Sonnerie, Punition, Cantine, Surveillant, Heures, Mur, S'évader, Sortie, Directeur", "Barreaux, Cellule, Juge, Peine, Parloir, Menottes, Voleur, Tunnel", "Cartable, Maîtresse, Récré, Tableau, Devoirs, Notes, Enfants, Trousse"),
     P("Bague", "Montre", "Bijou, Main, Cadeau, Or, Luxe, Porter, Perdre, Vitrine, Brillant, Héritage", "Doigt, Diamant, Fiançailles, Genou, Alliance, Anneau, Rubis, Serment", "Heure, Aiguilles, Poignet, Retard, Suisse, Bracelet, Pile, Rolex"),
     P("Clown", "Magicien", "Spectacle, Cirque, Enfants, Costume, Applaudir, Anniversaire, Tour, Ballons, Scène, Étoiles", "Nez rouge, Maquillage, Peur, Rire, Grandes chaussures, Perruque, Tarte, Triste", "Lapin, Chapeau, Cartes, Baguette, Colombe, Scier, Truc, Disparaître"),
+    ...CARTONS,
   ],
   // Ce que dit quelqu'un qui n'a pas de mot, ou plus d'idée.
   vagues: liste("Classique, Souvenir, Partout, Pratique, Ça dépend, Célèbre, Utile, Ensemble, Plaisir, Sérieux, Habitude, Bruit, Connu, Souvent, Simple, Quotidien, Rare, Cher, Populaire, Ancien, Moderne, Dehors, Maison, Week-end, Enfance, Détente, Passion, Tradition, Mode, Couleur, Grand, Petit, Rapide, Lent, Magique, Naturel, Public, Privé, Matin, Soir"),

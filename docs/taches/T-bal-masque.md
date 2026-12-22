@@ -12,6 +12,7 @@ Jeu à mot secret façon Undercover, dans une salle de bal en 3D. Règles, écra
 - [x] Seul contre l'ordinateur, sans compte ; à distance à 9 au plus.
 - [x] Affiche, fiche, parties en cours, amis en ligne, statistiques.
 - [x] Tests : règles, salon, navigateur.
+- [x] Des personnages, films, séries et musiques à la place des mots, avec image et description (`docs/decisions/validees/2026-12-22-bal-masque-catalogues.md`).
 - [ ] La musique, si le PO la garde.
 - [ ] Fluidité et son sur un vrai téléphone.
 - [x] Le repère commun des joueurs : masque, cercle au sol et nom à la couleur de chacun, votes en petites têtes.
