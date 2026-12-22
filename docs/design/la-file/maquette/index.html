@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>La file, au grand huit</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu coopératif en groupe : chacun a un ticket secret de 1 à 100, répond à une carte selon son numéro, puis tout le monde se range sans dire son numéro. Ici la file est le train d'un grand huit en 3D, dans un parc au coucher du soleil : quand le train part, les joueurs mal placés sont éjectés. On joue avec des joueurs simulés, au téléphone ou à l'ordinateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bungee&display=swap">
+<style>
+:root{--nuit:#3a2440;--papier:#fff8ea;--orange:#ffcf4a;--orange-bas:#b9820c;--rouge:#e02f48;--rouge-bas:#8f1127;--creux:#eee0d2;--creux-bas:#d3bfae;color-scheme:light;
+--ht:max(12px,env(safe-area-inset-top));--bs:max(14px,env(safe-area-inset-bottom));--gd:max(14px,env(safe-area-inset-left))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#ef8f7d;color:var(--nuit);font:600 17px/1.25 "Baloo 2",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--nuit);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2{margin:0;font:400 1em/.9 Bungee,"Baloo 2",sans-serif}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tete{border-radius:50%;display:block;object-fit:cover;background:#ffd9c4;flex:none}
+
+/* Les boutons : en relief, comme ceux du menu du site */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px 5px;border-radius:18px;font-weight:800;font-size:17px;white-space:nowrap;background:var(--papier);box-shadow:inset 0 -5px var(--creux-bas),0 12px 22px -12px rgb(70 20 50/.7);transition:transform .1s}
+.b:active{transform:translateY(3px)}
+.b.action{min-height:62px;font-size:20px;color:#fff;background:var(--rouge);box-shadow:inset 0 2px rgb(255 255 255/.3),inset 0 -5px var(--rouge-bas),0 14px 24px -14px rgb(120 20 10/.9)}
+.b:disabled{cursor:default;color:#8b8b80;background:var(--creux);box-shadow:inset 0 -5px var(--creux-bas)}
+.b[aria-pressed=true]{background:var(--papier);color:var(--nuit);box-shadow:inset 0 -5px var(--creux-bas),0 12px 22px -12px rgb(70 20 50/.7)}
+.rond{width:48px;min-height:48px;padding:0 0 4px;border-radius:50%}
+.rond svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.muet .ondes,#b-son:not(.muet) .croix{display:none}
+#coin{position:absolute;z-index:9;top:var(--ht);right:var(--gd);display:flex;gap:8px}
+#jeu[data-ecran=partie] #b-aide{display:none}
+
+.ecran{position:absolute;inset:0;z-index:5;display:none;padding:var(--ht) var(--gd) var(--bs);pointer-events:none}
+.ecran button,.ecran .plaque{pointer-events:auto}
+#jeu[data-ecran=accueil] #e-accueil,#jeu[data-ecran=salon] #e-salon,#jeu[data-ecran=fin] #e-fin{display:grid}
+.bas{display:grid;gap:10px;align-content:end;width:100%;max-width:27rem;justify-self:center}
+
+/* L'accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(74 42 110/.9) 0,rgb(74 42 110/.6) 14%,rgb(74 42 110/0) 28%)}
+h1{font-size:clamp(50px,16.5vw,100px);color:var(--papier);margin-top:4px;text-shadow:0 3px 0 var(--nuit),0 0 1px var(--nuit),0 14px 28px rgb(70 20 50/.45)}
+h1 span{display:block}
+.phrase{margin:12px 0 0;font-weight:800;font-size:18px;color:var(--papier);text-shadow:0 1px 6px rgb(58 26 64/.9)}
+#legende{justify-self:center;padding:9px 16px;border-radius:12px;background:var(--nuit);color:var(--papier);font-weight:800;font-size:17px;transition:opacity .2s,transform .25s}
+#legende.cache{opacity:0;transform:translateY(8px)}
+
+/* Le salon */
+#e-salon{grid-template-rows:auto 1fr auto}
+#e-salon h2{font-size:30px;line-height:48px;color:var(--papier);text-shadow:0 2px 0 var(--nuit)}
+.plaque{background:var(--papier);border-radius:22px;padding:14px;display:grid;gap:12px;box-shadow:0 18px 34px -18px rgb(70 20 50/.8)}
+#s-nom{font-weight:800;font-size:19px;text-align:center}
+.grille{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.grille button{aspect-ratio:1;border-radius:50%}
+.grille .tete{width:100%;height:100%}
+.grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--orange)}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:3px;padding:4px;border-radius:16px;background:var(--creux)}
+.seg button{min-height:44px;padding:0 6px;white-space:nowrap;border-radius:12px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--orange);box-shadow:inset 0 -3px var(--orange-bas)}
+
+/* La partie */
+#hud{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
+#jeu[data-ecran=partie] #hud{display:block}
+#haut{position:absolute;top:var(--ht);left:var(--gd);right:calc(var(--gd) + 58px);display:flex;align-items:flex-start;gap:8px}
+#manche{flex:none;padding:0 11px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--nuit);color:var(--papier);font:400 18px/1 Bungee,"Baloo 2"}
+#jeu[data-phase=verdict] #annonce{top:auto;bottom:calc(var(--bs) + 84px)}
+#boulons{display:flex;gap:3px;height:48px;align-items:center;padding:0 9px;border-radius:14px;background:var(--papier)}
+#boulons svg{width:27px;height:27px;transition:transform .5s cubic-bezier(.5,-.4,.8,1),opacity .5s}#boulons path{fill:#7d879b;fill-rule:evenodd;stroke:#3a2440;stroke-width:1.6;stroke-linejoin:round}
+#boulons svg[data-perdu]{opacity:.2;transform:rotate(200deg) scale(.8)}
+.ticket{position:relative;flex:none;height:48px;min-width:84px;padding:0 18px;color:#7a3d10;font:400 21px/1 Bungee,"Baloo 2";background:radial-gradient(circle at 0 50%,transparent 8px,#ffe08a 8.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 8px,#ffe08a 8.5px) right/51% 100% no-repeat;filter:drop-shadow(0 4px 0 #c98a1e);transition:transform .1s}
+.ticket:active{transform:translateY(2px)}.ticket[aria-pressed=true]{color:var(--nuit)}
+#haut .ticket{margin-left:auto}#jeu:not([data-phase=ranger]) #haut .ticket{display:none}
+#carte{position:absolute;top:calc(var(--ht) + 58px);left:var(--gd);right:var(--gd);max-width:27rem;margin:0 auto;padding:7px 14px 8px;border-radius:16px;background:var(--nuit);color:var(--papier);text-align:center;font-weight:800;font-size:22px;line-height:1.1}
+#jeu:is([data-phase=descente],[data-phase=verdict]) #carte{display:none}
+#prets i{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 2.5px var(--papier)}
+#prets i svg{display:block;width:17px;height:17px;margin:4.5px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:pop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(0)}}
+#annonce{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(46px,13vw,92px)/.92 Bungee,"Baloo 2";color:var(--papier);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(70 20 50/.6)}
+
+#annonce.entre{animation:entre .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entre{from{transform:scale(1.5);opacity:0}}
+#pied{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gd) var(--bs);display:grid;justify-items:center}
+#pied>*{width:100%;max-width:27rem;pointer-events:auto}
+.rang{display:flex;align-items:center;gap:10px}
+.rang .b{flex:1}
+#temps{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:400 21px/1 Bungee,"Baloo 2";background:conic-gradient(var(--nuit) calc(var(--r,1)*1turn),var(--creux) 0);position:relative}
+#temps::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--papier)}
+#temps span{position:relative}
+#temps[data-presse]{animation:presse .5s infinite alternate}@keyframes presse{to{transform:scale(1.07)}}
+#statut{flex:1;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:var(--papier);font-weight:800;font-size:18px}
+#statut .tete{width:40px;height:40px}
+#f-reponse .champ{width:100%;height:54px;border:0;border-radius:14px;padding:0 16px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--nuit);font-weight:800;font-size:19px;user-select:text;-webkit-user-select:text}
+#f-reponse .champ::placeholder{color:#8a96a1;font-weight:600}
+#f-reponse .champ:focus{outline:0;box-shadow:inset 0 0 0 3.5px var(--orange)}
+#f-reponse .grille button[aria-pressed=true]{transform:scale(1.08)}
+.fleche{width:56px;flex:none!important;min-height:62px;padding:0 0 5px}.fleche svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.fleche:disabled{opacity:.6}#b-place{padding:0 8px 5px}
+#f-reponse .grille{grid-template-columns:repeat(9,minmax(0,1fr))}#f-reponse .ticket{height:62px;min-width:112px;font-size:25px}#f-reponse .ticket small{display:block;font:800 15px/1.05 "Baloo 2"}
+
+/* La fin */
+#e-fin{grid-template-rows:auto 1fr auto}
+#e-fin h2{font-size:clamp(44px,12vw,80px);color:var(--papier);text-shadow:0 3px 0 var(--nuit),0 12px 26px rgb(70 20 50/.5);text-align:center;margin-top:56px}
+#photo{justify-self:center;align-self:center;margin:0;padding:10px 10px 8px;width:min(88%,23rem);background:#fff;border-radius:6px;transform:rotate(-3deg);box-shadow:0 22px 40px -16px rgb(70 20 50/.8);font-weight:800;text-align:center;font-size:18px}
+#photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;margin-bottom:6px;background:#ef8f7d}
+#chiffres{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+#chiffres li{display:grid;align-content:space-between;justify-items:center;gap:2px;padding:8px 4px 6px;border-radius:14px;background:#f6e8d6;font-weight:800;font-size:16px;line-height:1.1}
+#chiffres b{font:400 30px/40px Bungee,"Baloo 2"}#chiffres .tete{width:40px;height:40px}
+
+/* Comment jouer */
+#aide{position:absolute;inset:0;z-index:20;display:grid;place-items:end center;background:rgb(58 26 64/.55)}
+#aide .plaque{width:100%;max-width:30rem;border-radius:26px 26px 0 0;padding:20px var(--gd) var(--bs);gap:14px}
+#aide h2{font-size:26px}
+#aide ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#aide li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f6e8d6}
+#aide li b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--nuit);color:var(--papier);font:400 18px/1 Bungee,"Baloo 2"}
+
+#charge{position:absolute;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:14px;background:#ef8f7d;transition:opacity .4s;font-weight:800}
+#charge i{display:block;width:180px;height:12px;border-radius:6px;background:rgb(255 255 255/.5);overflow:hidden}#charge i::before{content:"";display:block;height:100%;width:var(--p,4%);background:var(--rouge);border-radius:6px;transition:width .2s}
+
+@media (min-width:820px) and (min-height:520px){
+  :root{--gd:28px;--ht:22px;--bs:26px}
+  #e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,25rem) 1fr}
+  #e-accueil{grid-template-rows:1fr auto auto 1fr;background:none}#e-accueil>div:first-child{grid-row:2}#e-accueil .bas{grid-row:3;margin-top:24px}#legende{grid-column:2;grid-row:4;align-self:end;margin-bottom:10px}
+  #e-salon .bas,#e-fin .bas{grid-column:1;grid-row:1/-1;align-content:center}
+  #e-salon{grid-template-rows:auto 1fr}#e-salon .bas{grid-row:2}
+  #e-fin{grid-template-rows:auto 1fr}#e-fin h2{text-align:left;grid-row:1;margin-top:0;align-self:end}#e-fin .bas{grid-row:2;align-content:start;margin-top:20px}
+  #e-fin{grid-template-rows:42% 1fr}
+  #haut{right:auto;width:25rem}#carte{left:var(--gd);right:auto;width:25rem;margin:0;top:auto;bottom:calc(50% + 8px);font-size:34px;padding:14px 20px 16px;border-radius:22px}
+  #pied{left:0;right:auto;width:calc(25rem + var(--gd)*2);bottom:auto;top:calc(50% + 8px);padding:0 var(--gd)}#jeu:is([data-phase=descente],[data-phase=verdict]) #pied{top:auto;bottom:var(--bs)}
+  #jeu[data-phase=verdict] #annonce{bottom:22px;left:24rem}.phrase{font-size:22px}
+  #photo{width:min(80%,34rem);grid-column:2;grid-row:1/-1}#chiffres b{font-size:34px}
+  #aide{place-items:center}#aide .plaque{border-radius:26px;padding:24px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  h1{font-size:44px}.phrase{margin-top:4px}#annonce{top:12%}#haut{right:auto;width:240px;gap:5px}#haut .ticket{min-width:62px;padding:0 10px}#boulons{padding:0 5px;gap:1px}
+  #jeu[data-phase=verdict] #annonce{right:380px;top:auto;bottom:14px;font-size:44px}#carte{right:auto;width:240px;margin:0}
+  #pied{left:auto;width:360px}#e-accueil,#e-salon{background:none}#e-accueil .bas,#e-salon .bas{justify-self:end;max-width:22rem}#e-accueil #legende{justify-self:start;margin:0!important;grid-row:3;grid-column:1}#e-accueil{grid-template-columns:minmax(0,1fr)}#e-accueil .bas{width:17.5rem;grid-row:3;grid-column:1}
+  #e-fin{grid-template:auto 1fr/1fr 22rem;gap:0 20px}#e-fin h2{margin:50px 0 0;font-size:34px;grid-column:2;grid-row:1}#e-fin .bas{grid-column:2;grid-row:2!important}#photo{grid-column:1;grid-row:1/3;width:min(90%,24rem)}
+}
+@media (max-height:700px) and (orientation:portrait){#photo{width:62%;font-size:15px}#e-fin h2{margin-top:50px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="jeu" data-ecran="accueil">
+  <canvas id="gl" aria-label="Le train du grand huit, dans le parc"></canvas>
+  <div id="coin">
+    <button class="b rond" id="b-aide" aria-label="Comment jouer"><b>?</b></button>
+    <button class="b rond" id="b-son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="croix" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  </div>
+
+  <section class="ecran" id="e-accueil">
+    <div><h1><span>La</span><span>file</span></h1><p class="phrase">En équipe. Sans dire son numéro.</p></div>
+    <p id="legende" class="cache" aria-hidden="true" style="align-self:end;margin:0 0 14px"></p>
+    <div class="bas"><button class="b action" id="b-jouer">Jouer</button></div>
+  </section>
+
+  <section class="ecran" id="e-salon">
+    <h2>Le salon</h2><span></span>
+    <div class="bas">
+      <div class="plaque">
+        <div id="s-nom"></div>
+        <div class="grille" id="s-grille" role="group" aria-label="Ta figurine"></div>
+        <div class="ligne"><span>Joueurs</span><div class="seg" id="s-nombre"></div></div>
+      </div>
+      <button class="b action" id="b-lancer">Lancer la partie</button>
+    </div>
+  </section>
+
+  <div id="hud">
+    <div id="haut"><span id="manche"></span><div id="boulons" role="img"></div><button class="ticket" id="b-ticket" aria-pressed="false" aria-label="Voir mon ticket">?</button></div>
+    <div id="carte"></div>
+    <div id="prets" aria-hidden="true"></div>
+    <div id="annonce" aria-live="polite"></div>
+    <div id="pied"></div>
+  </div>
+
+  <section class="ecran" id="e-fin">
+    <h2 id="f-titre"></h2>
+    <figure id="photo"><img id="f-photo" alt="La photo prise dans la descente"><span>Souvenir du grand huit</span></figure>
+    <div class="bas">
+      <div class="plaque"><ul id="chiffres"></ul></div>
+      <button class="b action" id="b-rejouer">Rejouer</button>
+    </div>
+  </section>
+
+  <div id="aide" hidden>
+    <div class="plaque" role="dialog" aria-label="Comment jouer">
+      <h2>Comment jouer</h2>
+      <ol>
+        <li><b>1</b><span>Chacun reçoit un ticket secret, de 1 à 100.</span></li>
+        <li><b>2</b><span>Donne une réponse qui va avec ton numéro.</span></li>
+        <li><b>3</b><span>Rangez-vous dans le train, du plus petit au plus grand. Interdit de dire son numéro.</span></li>
+        <li><b>4</b><span>Le train part. Mal placé : éjecté, et le manège perd un boulon.</span></li>
+      </ol>
+      <button class="b" id="b-fermer">Fermer</button>
+    </div>
+  </div>
+  <div id="charge"><i></i><span>Le train arrive</span></div>
+</div>
+<script src="modeles.js"></script>
+<script src="briques.js"></script>
+<script src="figurines.js"></script>
+<script src="moteur.js"></script>
+<script src="regles.js"></script>
+<script src="son.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

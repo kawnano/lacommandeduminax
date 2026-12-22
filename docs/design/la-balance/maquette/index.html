@@ -57,7 +57,7 @@ h1 span{display:block}
 .grille button[aria-pressed=true]{box-shadow:0 0 0 4px var(--orange)}
 .ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:3px;padding:4px;border-radius:16px;background:var(--creux)}
-.seg button{min-height:42px;padding:0 6px;white-space:nowrap;border-radius:12px;font-weight:800}
+.seg button{min-height:44px;padding:0 6px;white-space:nowrap;border-radius:12px;font-weight:800}
 .seg button[aria-pressed=true]{background:var(--orange);box-shadow:inset 0 -3px var(--orange-bas)}
 
 /* La partie */
@@ -131,6 +131,10 @@ h1 span{display:block}
   #aide{place-items:center}#aide .plaque{border-radius:26px;padding:24px}
 }
 @media (max-height:560px){#annonce{top:12%}#pts b{font-size:17px;padding:0 7px}h1{font-size:44px}}
+@media (max-height:560px) and (orientation:landscape){
+  .phrase{margin-top:4px}#e-accueil,#e-salon,#e-fin{grid-template-columns:minmax(0,1fr)}#e-accueil .bas,#e-salon .bas,#e-fin .bas{justify-self:end;max-width:22rem}
+  #e-accueil .bas{grid-row:3;grid-column:1;width:17.5rem}#e-accueil #legende{justify-self:start;margin:0!important;grid-row:3;grid-column:1}#e-fin h2{justify-self:end;width:22rem;margin:4px 0 0;font-size:34px;text-align:left}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>

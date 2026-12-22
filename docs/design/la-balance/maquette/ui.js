@@ -26,9 +26,9 @@
     jeu.dataset.phase = phase; const L = S.l, H = S.h, grand = L >= 820 && H >= 520, haut = grand ? 84 : 78, couche = H < 520 && L > H, pied = $("pied").offsetHeight || (phase === "revele" ? (couche ? 40 : 84) : 0), clavier = H < 520;
     let v = { cible: [0, 3, 0], lacet: 0, pente: 0.1, demiL: 4.85, demiH: 6, fov: 0.5, marges: [haut, 0, pied + (phase === "poser" && !geste ? 58 : 8), 0], vite: 3.2 };
     const entre = (a, b) => { v.cible[1] = (a + b) / 2; v.demiH = (b - a) / 2; };
-    if (phase === "accueil") { entre(-3.1, sc.fleche() + 0.9); v.marges = grand ? [20, 20, 110, L * 0.34] : [$("e-accueil").firstElementChild.offsetHeight + 16, 0, 158, 0]; v.lacet = -0.16; v.demiL = 5.1; v.vite = 4.5; }
-    else if (phase === "salon") { v.cible = [0, 1.35, 0]; v.demiL = 2.4; v.demiH = 2.3; v.marges = grand ? [60, 0, 60, 420] : [60, 0, 330, 0]; v.lacet = -0.2; }
-    else if (phase === "fin") { entre(-0.8, 5.4); v.demiL = 4.2; v.marges = grand ? [40, 20, 60, 440] : [150, 0, $("scores").offsetHeight + 130, 0]; v.pente = 0.06; }
+    if (phase === "accueil") { entre(-3.1, sc.fleche() + 0.9); v.marges = grand ? [20, 20, 110, L * 0.34] : couche ? [8, 290, 8, 200] : [$("e-accueil").firstElementChild.offsetHeight + 16, 0, 158, 0]; v.lacet = -0.16; v.demiL = 5.1; v.vite = 4.5; }
+    else if (phase === "salon") { v.cible = [0, 1.35, 0]; v.demiL = 2.4; v.demiH = 2.3; v.marges = grand ? [60, 0, 60, 420] : couche ? [20, 380, 20, 0] : [60, 0, 330, 0]; v.lacet = -0.2; }
+    else if (phase === "fin") { entre(-0.8, 5.4); v.demiL = 4.2; v.marges = grand ? [40, 20, 60, 440] : couche ? [16, 380, 16, 0] : [150, 0, $("scores").offsetHeight + 130, 0]; v.pente = 0.06; }
     else if (phase === "cabine") { v.cible = [0, S.jib - 2.2, 0]; v.demiL = 2.5; v.demiH = 2.5; v.pente = 0.02; v.lacet = -0.22; v.vite = 4; }
     else if (phase === "indice") { if (clavier || grand) entre(-3, clavier ? 1.2 : 2.6); else entre(-3, 11.3); }
     else if (phase === "poser") { entre(-3, grand || couche ? 5.9 : 11.4); v.lacet = 0; }
