@@ -244,7 +244,7 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)):has(.barre-lecture){scroll-padding-bottom:calc(var(--haut-commande,13rem) + 5rem)}
   .animateur-titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
   /* La bulle ne vient que quand la figurine réagit, au-dessus de sa tête, vers la gauche. */
-  .animateur-titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
+  .animateur-titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;max-width:min(15rem,calc(100vw - 2.5rem));text-wrap:balance;overflow-wrap:anywhere;font-size:var(--t-petit)}
   .animateur-titre .animateur-bulle:not(.reagit){display:none}
   /* La barre du bas : l'assiette sur sa rangée, puis retour et Suivant. */
   /* Le comptoir va d'un bord à l'autre de l'écran, même quand la page est plus étroite (tablette). */

@@ -9,3 +9,5 @@ Corrigé : classes `animateur-scene` et `animateur-titre` (`.titre` est aussi pr
 Vérifié en local : chaque thème, 390 px et ordinateur, clair et sombre, avec et sans décor. Safari : par les vérifications iPhone de GitHub.
 
 Fichiers : src/components/jungles/Animateur.tsx, src/styles/jungles.css, tests/navigateur/propositions.spec.ts.
+
+Ajout (12 h 30, relevé par la revue du site) : au téléphone, la bulle de la figurine passe sur deux lignes au lieu de déborder quand le titre choisi est long (`.animateur-titre .animateur-bulle`, plus de `white-space:nowrap`, largeur limitée à l'écran).
