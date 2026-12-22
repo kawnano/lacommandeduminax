@@ -41,6 +41,7 @@ const bosse = (x: number, y: number, rx: number, ry: number) => {
 
 /** Le visage dans le repère de la tête : ce qui peut se plier. */
 const ZONE = { x: 0.5, bas: 0.8, haut: 1.76, z: 0.08 };
+const ROSE = [0.78, 0.2, 0.2] as const;
 /** Le relevé de la peau, pour poser les traits dessus. */
 const CARTE = { x: 0.46, bas: 0.86, haut: 1.74, n: 112 };
 /** Plus de finesse dans les nombres que dans le fichier : les petits volumes (reflets, cils) en ont besoin. */
@@ -48,7 +49,7 @@ const FINESSE = 15;
 
 /** Les pièces du visage : des petites nappes de points, `large` sur `haut`. */
 const PIECES = {
-  bouche: [44, 15], levre: [64, 11], dentsHaut: [33, 8], dentsBas: [33, 8], langue: [17, 12], langueTiree: [15, 17], croc0: [13, 11], croc1: [13, 11],
+  bouche: [44, 15], levre: [64, 11], dentsHaut: [33, 8], dentsBas: [33, 8], langue: [29, 13], langueTiree: [25, 24], croc0: [13, 11], croc1: [13, 11],
   sourcil0: [19, 13], sourcil1: [19, 13], veine0: [9, 9], veine1: [9, 9], veine2: [9, 9], veine3: [9, 9],
   // À partir d'ici, ce qui bouge souvent sans que la peau se plie : un regard, un clignement.
   oeil0: [25, 9], oeil1: [25, 9], pupille0: [21, 6], pupille1: [21, 6],
@@ -206,7 +207,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
 
   // --- 3. Le relevé de la peau, vu de face : hauteur, ombre et couleur en chaque point.
   const G = CARTE.n;
-  const Z = new Float32Array(G * G).fill(-9), O = new Float32Array(G * G), K = new Float32Array(G * G * 3);
+  const Z = new Float32Array(G * G).fill(-9), O = new Float32Array(G * G), K = new Float32Array(G * G * 3), NU = new Float32Array(G * G);
   const gx = (x: number) => ((x + CARTE.x) / (2 * CARTE.x)) * (G - 1);
   const gy = (y: number) => ((y - CARTE.bas) / (CARTE.haut - CARTE.bas)) * (G - 1);
   for (let f = 0; f < T.length; f += 3) {
@@ -225,6 +226,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
         const i = y * G + x;
         if (z <= Z[i]) continue;
         Z[i] = z;
+        NU[i] = chef(t[0]) === peau ? 1 : 0;
         O[i] = borne((t.reduce((s, j, k) => s + S[j][0] * p[k], 0) * m.portee * 127) / 63 / 0.282095, 0, 1);
         for (let k = 0; k < 3; k++) K[i * 3 + k] = t.reduce((s, j, q) => s + C[j][k] ** 2 * p[q], 0);
       }
@@ -237,17 +239,21 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     for (const [i, j] of vides) {
       Z[i] = Z[j] - 0.012;
       O[i] = O[j];
+      NU[i] = NU[j];
       for (let k = 0; k < 3; k++) K[i * 3 + k] = K[j * 3 + k];
     }
   }
   // Une barbe est faite de mèches : la bouche s'y pose sur une surface lissée.
-  if ([...etats].some(([c, e]) => e.fendue && c !== peau))
-    for (let tour = 0; tour < 14; tour++) {
-      const Z0 = Z.slice();
+  const barbe = [...etats].some(([c, e]) => e.fendue && c !== peau);
+  // Le creux de la bouche, lui, part d'une surface toute lisse : sinon les mèches s'y voient de l'intérieur.
+  const ZL = barbe ? Z.slice() : Z;
+  for (const [A, tours] of barbe ? [[Z, 14], [ZL, 60]] as const : [])
+    for (let tour = 0; tour < tours; tour++) {
+      const Z0 = A.slice();
       for (let j = 1; j < G - 1 && CARTE.bas + (j / (G - 1)) * (CARTE.haut - CARTE.bas) < bcy + 0.13; j++)
         for (let i = 1; i < G - 1; i++) {
           const q = j * G + i;
-          Z[q] = Z0[q] * 0.4 + (Z0[q - 1] + Z0[q + 1] + Z0[q - G] + Z0[q + G]) * 0.15;
+          A[q] = Z0[q] * 0.4 + (Z0[q - 1] + Z0[q + 1] + Z0[q - G] + Z0[q + G]) * 0.15;
         }
     }
   const relever = (A: Float32Array, x: number, y: number, pasA = 1, k = 0) => {
@@ -259,9 +265,9 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   // Sa pente, en largeur et en hauteur.
   const PX = new Float32Array(G * G), PY = new Float32Array(G * G);
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-    const x = (i / (G - 1)) * 2 * CARTE.x - CARTE.x, y = CARTE.bas + (j / (G - 1)) * (CARTE.haut - CARTE.bas), e = 0.012;
-    PX[j * G + i] = (relever(Z, x - e, y) - relever(Z, x + e, y)) / (2 * e);
-    PY[j * G + i] = (relever(Z, x, y - e) - relever(Z, x, y + e)) / (2 * e);
+    const x = (i / (G - 1)) * 2 * CARTE.x - CARTE.x, y = CARTE.bas + (j / (G - 1)) * (CARTE.haut - CARTE.bas), e = barbe ? 0.055 : 0.012;
+    PX[j * G + i] = (relever(ZL, x - e, y) - relever(ZL, x + e, y)) / (2 * e);
+    PY[j * G + i] = (relever(ZL, x, y - e) - relever(ZL, x, y + e)) / (2 * e);
   }
   // Le dessous du nez : la bouche grande ouverte s'arrête là.
   let nez = 9;
@@ -400,6 +406,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   const surPeau = (x: number, y: number, h: number) => {
     const a = relever(PX, x, y), b = relever(PY, x, y), l = h / hypot(a, b, 1);
     R[0] = x + a * l; R[1] = y + b * l; R[2] = peauEn(x, y) + l;
+    if (barbe && h < 0) R[2] += (relever(ZL, x, y) - relever(Z, x, y)) * pente(0, 0.02, -h);
     return R;
   };
 
@@ -452,7 +459,7 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     const vers = t > 0 ? [0.62, 0.05, 0.03] : [0.24, 0.42, 0.1], k = min(1, abs(t)) * 0.36 * w;
     return [mele(c[0], vers[0], k), mele(c[1], vers[1], k), mele(c[2], vers[2], k)];
   };
-  const peauDe = (x: number, y: number): Couleur => teinter([relever(K, x, y, 3, 0), relever(K, x, y, 3, 1), relever(K, x, y, 3, 2)]);
+  const peauDe = (x: number, y: number): Couleur => teinter([relever(K, x, y, 3, 0), relever(K, x, y, 3, 1), relever(K, x, y, 3, 2)], relever(NU, x, y));
   const gPeau = v.peau ?? 0.5;
 
   // --- La bouche : une ligne qui se courbe, et s'ouvre.
@@ -552,12 +559,17 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
     const la = X[47];
     if (la < 0.05 || ouverte < 0.3 || X[48] > 0.05 || neon) nappe("langue", null);
     else {
-      const [na, nb] = PIECES.langue, [bx, by, o] = dansBouche(0, -1), rx = X[38] * 0.6, ry = max(0.012, o * 0.46 * la);
+      // Un coussin rond, couché derrière la lèvre du bas : seul son dessus dépasse.
+      const [na, nb] = PIECES.langue, [bx, by, o] = dansBouche(0, -1), rx = X[38] * mele(0.5, 0.6, la), haut = o * mele(0.26, 0.4, la), ry = haut * 1.25;
+      const creux = min(0.034, 0.012 + o * 0.2);
+      const q = (i: number, j: number) => [(i / (na - 1)) * PI * 2, (j / (nb - 1)) * PI * 0.5];
+      const milieu = (x: number) => exp(-pow(x / (rx * 0.3), 2));
       nappe("langue", (i, j) => {
-        const a = (i / (na - 1)) * PI * 2, r = j / (nb - 1), x = bx + cos(a) * r * rx, y = by + 0.012 + max(-0.016, sin(a) * r * ry);
-        const sillon = exp(-pow((x - bx) / 0.012, 2)) * 0.004;
-        return [x, y, peauEn(bx, by + 0.01) - 0.048 + 0.04 * sqrt(max(0, 1 - r * r)) - sillon - 0.4 * (x - bx) * (x - bx)];
-      }, { c: [0.72, 0.16, 0.17], g: 0.75, ombre: 0.72 });
+        const [a, r] = q(i, j), x = cos(a) * sin(r) * rx, y = sin(a) * sin(r) * ry;
+        const fente = milieu(x) * pente(-0.4, 0.8, sin(a) * sin(r));
+        const h = by + haut - ry + y - fente * ry * 0.07;
+        return surPeau(bx + x, h, -0.006 - creux * (1 - cos(r)) ** 2 - 0.004 * milieu(x) - 0.05 * pente(0, -0.03, h - by));
+      }, { c: ROSE, g: 0.7, ombre: (i, j) => { const [a, r] = q(i, j); return mele(0.9, 0.62, pente(0.2, 1, sin(r)) * pente(-0.2, 0.9, sin(a))); } });
     }
   }
   /** Les crocs suivent la lèvre du bas, les dents de lapin celle du haut. */
@@ -586,18 +598,33 @@ export function creerVisage3d(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE
   }
   function langueTiree() {
     const lt = X[48];
-    if (lt < 0.04 || v.ecran || X[43] < 0.0005) return nappe("langueTiree", null);
-    const [na, nb] = PIECES.langueTiree, [bx, by] = dansBouche(0, -0.55 * ouverte), r = borne(X[38] * 0.5, 0.024, 0.056), long = 0.025 + 0.095 * lt;
+    if (lt < 0.04 || X[43] < 0.0005) return nappe("langueTiree", null);
+    // Une langue ronde et dodue : elle sort de la bouche, passe par-dessus la lèvre et se pose sur le menton.
+    const [na, nb] = PIECES.langueTiree, [bx, by] = dansBouche(0, -1), dedans = dansBouche(0, 0)[1];
+    const r = borne(X[38] * 0.47, 0.024, 0.052) * mele(0.8, 1, lt), long = max(r * (v.ecran ? 0.8 : 1.05), min(r * 0.75 + 0.062 * lt, by - menton + (v.ecran ? 0.004 : 0.036))), leve0 = 0.012 * (1 - ouverte), e = r * (v.ecran ? 0.14 : 0.36), z0 = peauEn(bx, by);
+    const bout = mele(z0, peauEn(bx, max(by - long, menton)), 0.55) + e * 0.9;
+    const Y = [mele(by, dedans, 0.3) + leve0, mele(by, dedans, 0.8) + 0.008 + leve0, by - long * 0.25, by - long], Q = [z0 - 0.085, z0 + e * 1.5 + 0.012, z0 + e * 1.7 + 0.014, bout];
+    const courbe = (P: number[], t: number) => { const u = 1 - t; return u * u * u * P[0] + 3 * u * u * t * P[1] + 3 * u * t * t * P[2] + t * t * t * P[3]; };
+    const pas = [0];
+    for (let k = 1; k <= 24; k++) pas.push(pas[k - 1] + hypot(courbe(Y, k / 24) - courbe(Y, (k - 1) / 24), courbe(Q, k / 24) - courbe(Q, (k - 1) / 24)));
+    const total = pas[24], droit = max(total * 0.3, total - r), rangsBout = 12;
+    const anneaux = Array.from({ length: nb }, (_, j) => {
+      // Des rangs réguliers, puis serrés vers le bout : une demi-lune, pas une pointe.
+      const k = nb - 1 - rangsBout, a = j > k ? ((j - k) / rangsBout) * PI * 0.5 : 0, s = j <= k ? (j / k) * droit : droit + sin(a) * (total - droit);
+      let i = 1;
+      while (i < 24 && pas[i] < s) i++;
+      const t = (i - 1 + borne((s - pas[i - 1]) / (pas[i] - pas[i - 1] || 1), 0, 1)) / 24, d = 0.02;
+      const ty = courbe(Y, min(1, t + d)) - courbe(Y, max(0, t - d)), tz = courbe(Q, min(1, t + d)) - courbe(Q, max(0, t - d)), l = hypot(ty, tz) || 1;
+      const large = cos(a), f = s / total;
+      return { y: courbe(Y, t), z: courbe(Q, t), ny: tz / l, nz: -ty / l, w: r * large * mele(0.62, 1, pente(0, 0.42, f)) * mele(0.97, 1.06, pente(0.45, 0.8, f)), h: e * pow(large, 0.8), f };
+    });
+    const penche = X[36] > bcx + 0.005 ? 0.1 : 0.06;
     nappe("langueTiree", (i, j) => {
-      const a = (i / (na - 1)) * PI * 2, t = j / (nb - 1);
-      // Le chemin : du fond de la bouche, par-dessus la lèvre, puis vers le bas.
-      const s = t * (long + 0.05), sort = pente(0.01 * ouverte, mele(0.02, 0.055, ouverte), s), tombe = max(0, s - 0.045);
-      const cy = by - 0.6 * min(s, 0.045) - tombe, cz = peauEn(bx, max(cy, menton)) + mele(-0.04 * ouverte, 0.026, sort) - pente(0.5, 1, t) * 0.004;
-      const bout = sqrt(max(0, 1 - pow(max(0, (t - 0.62) / 0.38), 2.2))) * (j ? 1 : 0.6), e = 0.017;
-      const x = cos(a) * r * bout, z = sin(a) * e * max(0.25, bout);
-      const sillon = sin(a) > 0 ? exp(-pow(x / 0.011, 2)) * 0.007 * bout * (1 - t * 0.6) : 0;
-      return [bx + x + 0.006 * tombe * 10 * 0.5, cy + (sort < 1 ? sin(a) * e * (1 - sort) : 0), cz + z - sillon];
-    }, { c: [0.76, 0.17, 0.18], g: 0.85, ombre: (_i, j) => mele(0.4, 1, min(1, j / 7)) });
+      const a = (i / (na - 1)) * PI * 2, k = anneaux[j], c = cos(a), sn = sin(a), x = c * k.w;
+      const sillon = sn > 0 ? 0.2 * e * exp(-pow(x / (r * 0.2), 2)) * pente(0, 0.35, k.h / e) * pente(0.4, 0.6, k.f) * (1 - pente(0.62, 0.95, k.f)) : 0;
+      const h = sn * k.h - sillon;
+      return [bx + x + penche * max(0, by - k.y), k.y + k.ny * h, k.z + k.nz * h];
+    }, { c: v.ecran ? [0.9, 0.2, 0.36] : ROSE, g: v.ecran ? 0.2 : 0.75, ombre: (_i, j) => mele(v.ecran ? 1 : 0.3, 1, pente(0.2, 0.55, anneaux[j].f)) });
   }
 
   // --- Les yeux et leurs paupières.

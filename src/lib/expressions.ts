@@ -66,7 +66,7 @@ const NEUTRE = {
   si0: 0, si1: 0, se0: 0, se1: 0, sa0: 0, sa1: 0, sx0: 0, sx1: 0,
   o0: 1, o1: 1, ph0: 0, ph1: 0, pi0: 0, pi1: 0, pb0: 0, pb1: 0, oc0: 0, oc1: 0,
   ot: 1, rx: 0, ry: 0, bl: 0, pu: 1, br: 1,
-  mn: 1, mc: 0, ml: 1, ma: 0, mp: 0.8, mq: 0.5, mx: 0, my: 0, mi: 0, md: 0, mb: 0, mg: 0, mt: 0, on: 0,
+  mn: 1, mc: 0, ml: 1, ma: 0, mp: 0.8, mq: 0.4, mx: 0, my: 0, mi: 0, md: 0, mb: 0, mg: 0, mt: 0, on: 0,
   jo: 0, la: 0, su: 0, ve: 0, te: 0, se: 0,
 };
 type Cle = keyof typeof NEUTRE;
@@ -111,7 +111,7 @@ export const EXPRESSIONS = {
   bisou: { nom: "Bisou", famille: "Tendresse", r: { sourcilDedans: 0.025, sourcilDehors: 0.015, sourcilArc: 0.02, ouvert: [0, 1], courbeOeil: [0.04, 0], naturelle: 0, courbe: 0, largeur: 0.2, bouche: 0.034, versLeBas: 0.5, boucheY: 0.02, joues: 0.8 } },
   attendri: { nom: "Attendri", famille: "Tendresse", r: { sourcilDedans: 0.055, sourcilDehors: -0.01, ouvert: 1.12, tailleOeil: 1.08, eclat: 1.75, naturelle: 0, courbe: 0.035, largeur: 0.8, joues: 0.6 } },
   gene: { nom: "Gêné", famille: "Tendresse", r: { sourcilDedans: 0.045, sourcilDehors: -0.012, regardX: 0.8, regardY: -0.4, naturelle: 0, courbe: 0.012, largeur: 1.05, onde: 0.35, bouche: 0.03, versLeBas: 0.6, coins: 0.25, dents: 1, joues: 1, sueur: 1 } },
-  langue: { nom: "Tire la langue", famille: "Tendresse", r: { sourcilDedans: [0.03, -0.005], sourcilDehors: [0.03, -0.01], sourcilArc: 0.015, ouvert: [1.05, 0], courbeOeil: [0, 0.045], naturelle: 0, courbe: 0.045, largeur: 1.15, bouche: 0.04, versLeBas: 0.95, langueTiree: 1, joues: 0.4 } },
+  langue: { nom: "Tire la langue", famille: "Tendresse", r: { sourcilDedans: [0.03, -0.005], sourcilDehors: [0.03, -0.01], sourcilArc: 0.015, ouvert: [1.05, 0], courbeOeil: [0, 0.045], naturelle: 0, courbe: 0.045, largeur: 1.15, bouche: 0.055, versLeBas: 0.95, langueTiree: 1, joues: 0.4 } },
 
   surpris: { nom: "Surpris", famille: "Surprise", r: { sourcilDedans: 0.055, sourcilDehors: 0.045, sourcilArc: 0.025, ouvert: 1.25, tailleOeil: 1.05, naturelle: 0, courbe: 0, largeur: 0.38, bouche: 0.09, versLeBas: 0.6 } },
   choque: { nom: "Choqué", famille: "Surprise", r: { sourcilDedans: 0.07, sourcilDehors: 0.055, sourcilArc: 0.03, ouvert: 1.2, blanc: 1, pupille: 0.42, naturelle: 0, courbe: -0.01, largeur: 0.62, bouche: 0.17, versLeBas: 0.75, langue: 0.7 } },
