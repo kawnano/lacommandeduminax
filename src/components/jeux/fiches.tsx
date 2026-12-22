@@ -5,7 +5,7 @@
  */
 import { REGLAGES_NAIN_DEFAUT } from "@/lib/nain";
 import type { IdJeu } from "./cartes";
-import { Ballon, Bulle, Cadran, Carte, Choix, Chrono, Etages, Fleche, Geste, Gros, Halteres, Ligne, Picto, Rangs, Tampon, Tete, Ticket, type Fiche } from "./fiche";
+import { Ballon, Bulle, Cadran, Carte, Choix, Chrono, Etages, Fleche, Geste, Gros, Halteres, Ligne, Picto, Rangs, Tampon, Tete, Ticket, Toits, type Fiche } from "./fiche";
 
 export const FICHES: Record<IdJeu, Fiche> = {
   file: {
@@ -109,6 +109,26 @@ export const FICHES: Record<IdJeu, Fiche> = {
       },
       { image: <Gros action>+20 kg</Gros>, texte: "Tu sors quelqu'un, tu grossis" },
       { image: <Picto nom="ring" />, texte: "Le ring rétrécit\u00a0: au centre" },
+    ],
+  },
+
+  neuf: {
+    joueurs: "Seul",
+    seul: true,
+    but: {
+      image: (
+        <Ligne serre>
+          <Fleche sens="haut" />
+          <Tete f="chat" />
+        </Ligne>
+      ),
+      texte: "Grimper le plus haut possible, avant la brume",
+    },
+    etapes: [
+      { image: <Toits nom="murs" />, texte: "Il s'accroche aux murs. Saute\u00a0: il part en face" },
+      { image: <Toits nom="store" />, texte: "Les stores te renvoient très haut" },
+      { image: <Toits nom="brume" />, texte: "La brume te touche\u00a0: une vie de moins" },
+      { image: <Toits nom="sardine" />, texte: "10 sardines\u00a0: une vie de plus" },
     ],
   },
 

@@ -3,6 +3,7 @@
  * figurines par-dessus. WebGL écrit à la main, aucune bibliothèque. La scène ne décide de rien : elle dessine une `Melee`
  * (src/lib/poids-lourd/regles.ts), jouée ici ou reçue du serveur.
  */
+import { logiciel } from "@/components/jeux/carte-graphique";
 import { creerFigurines, hauteurFigurine, programme, type PosePerspective } from "@/components/jeux/figurines-perspective";
 import type { Modele } from "@/components/jeux/figurines3d";
 import { PROPORTIONS } from "@/lib/figurines-animees";
@@ -321,6 +322,8 @@ export function creerScene(toile: HTMLCanvasElement) {
     cotes: [] as CoteVu[],
     calme: false,
     net: 2,
+    /** Sans carte graphique, en plein combat : pas d'ombre des figurines, la moitié de leur dessin. */
+    leger: false,
     /** Les cordes qui tombent avec leur bord, et les neuves qui montent. */
     vieilles: 0,
     monte: 1,
@@ -907,7 +910,7 @@ export function creerScene(toile: HTMLCanvasElement) {
     gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
     gl.uniform1f(U.ombre, 1);
     for (const [q, mod] of objs) dessinerMaille(q, mod);
-    figs.dessiner(S.vp, S.oeil, liste, true);
+    if (!S.leger) figs.dessiner(S.vp, S.oeil, liste, true);
     gl.useProgram(solide.p);
     gl.uniform1f(U.ombre, 0);
 
@@ -1073,6 +1076,6 @@ export function creerScene(toile: HTMLCanvasElement) {
     return { x: ((((v[0] * x + v[4] * y + v[8] * z + v[12]) / w) * 0.5 + 0.5) * S.l) / S.dpr, y: ((0.5 - ((v[1] * x + v[5] * y + v[9] * z + v[13]) / w) * 0.5) * S.h) / S.dpr };
   }
 
-  return { S, vignette, rendre, evenement, confettis, nouveau, reprendre, distance, viser, peindre, charger, hauteur, dessus, perdue: () => gl.isContextLost() };
+  return { S, vignette, rendre, evenement, confettis, nouveau, reprendre, distance, viser, peindre, charger, hauteur, dessus, perdue: () => gl.isContextLost(), logiciel: logiciel(gl) };
 }
 export type Scene = NonNullable<ReturnType<typeof creerScene>>;

@@ -95,6 +95,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
 
   let mode: Mode = "menu";
   let melee: Melee | null = null;
+  /** Combien de combats ont été montés sur cette scène : une image fixe se refait quand il change. */
+  let montes = 0;
   let source: Source | null = null;
   let envoyer: { entree: (e: Entree) => void; objet: (type: TypeObjet, x: number, z: number) => void } | null = null;
   let moiId: IdLutteur | null = null;
@@ -145,6 +147,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
 
   function neuf(m: Melee | null) {
     melee = m;
+    montes++;
     sc.nouveau();
     vitesse = 1;
     intro = gel = finT = reste = sortiT = recharge = 0;
@@ -429,7 +432,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     sc.rendre(m, {
       dt: mode === "fin" ? reel : dt * Math.min(vitesse, 2),
       dtReel: enPause ? 0 : reel,
-      camera: camera(m),
+      camera: enPause || !fixee ? camera(m) : { ...camera(m), net: true },
       joueur: mode === "combat" ? moiId : null,
       fin,
       seul: mode === "choix" ? m.lutteurs[0].id : null,
@@ -461,14 +464,36 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let mesures = 0;
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
-    // Un appareil très lent, même au plus léger : hors du combat, une image sur trois suffit, pour que les boutons répondent.
-    const menage = mode !== "combat" && moyenne > 60 && !plusLeger();
-    if (menage && ms - derniere < 2.5 * moyenne) return;
+    if (sc.logiciel) {
+      // Sans carte graphique, le dessin prendrait tout l'appareil : huit images par seconde, plus légères, et le reste de la page répond.
+      sc.S.leger = mode === "combat";
+      sc.S.net = sc.S.leger ? 0.5 : 1;
+      if (sc.S.leger && ms - derniere < 120) return;
+    }
     const ecoule = Math.min(1, (ms - (derniere || ms)) / 1000);
     derniere = ms;
     if (!pret || sc.perdue()) return;
+    if (enPause || (mode !== "combat" && !anime && (sc.logiciel || (moyenne > 60 && !plusLeger())))) return fixe();
+    fixee = "";
     pas(ecoule);
-    if (!menage) mesurer(ecoule * 1000);
+    if (!sc.logiciel) mesurer(ecoule * 1000);
+  }
+  /** `?ring3d` garde les menus animés, même sans carte graphique (captures). */
+  const anime = new URLSearchParams(location.search).has("ring3d");
+  let fixee = "";
+  /**
+   * Rien ne bouge (pause, ou menu d'un appareil qui ne suivrait pas) : une seule image, refaite si l'écran change
+   * de taille, si une figurine arrive ou si l'on montre autre chose. Les boutons répondent tout de suite.
+   */
+  function fixe() {
+    if (!melee) return;
+    const cle = [mode, enPause, montes, o.racine.clientWidth, o.racine.clientHeight, sc.S.net, Object.keys(sc.S.modeles).length].join();
+    if (cle === fixee) return;
+    fixee = cle;
+    // La démo s'arrête en pleine bagarre plutôt qu'au coup de cloche.
+    if (mode === "menu") while (melee.t < 5 && !melee.fini) avancer(melee, PAS);
+    melee.evts = [];
+    dessiner(melee, 0, 0);
   }
   const plusLeger = () => FINESSES.find((f) => f < Math.min(sc.S.net, window.devicePixelRatio || 1));
   /** Un appareil lent dessine moins fin plutôt que de saccader : tout de suite s'il est très lent, après un moment sinon. */
@@ -514,6 +539,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       if (!s) return o.surEchec();
       s.S.net = sc.S.net;
       sc = s;
+      fixee = "";
       demandees.clear();
       if (melee) sc.reprendre(melee);
       void besoin(IDS).catch(() => {});

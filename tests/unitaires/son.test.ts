@@ -22,6 +22,7 @@ describe("ambiance de chaque page", () => {
     expect(ambiancePour("/jeux/plus-ou-moins")).toBeNull();
     expect(ambiancePour("/jeux/poids-lourd")).toBeNull();
     expect(ambiancePour("/jeux/poids-lourd/ABCD")).toBeNull();
+    expect(ambiancePour("/jeux/neuf-vies")).toBe("neuf-vies");
     expect(ambiancePour("/jeux/lucarne")).toBe("lucarne");
     expect(ambiancePour("/jeux/lucarne/ABCD")).toBe("lucarne");
     expect(ambiancePour("/jungles")).toBe("jungles");

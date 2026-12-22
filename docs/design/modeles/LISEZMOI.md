@@ -22,12 +22,14 @@ Pour une nouvelle figurine animée : son modèle (`cuire-corps.mjs`), puis une l
 |---|---|---|
 | Rue de ville en vraie 3D : immeubles en jouet, chaussée, trottoirs, lampadaires, arbres, plaques, jour et nuit | `src/components/jeux/decor3d/` | Mode d'emploi : `docs/design/decor/LISEZMOI.md` |
 | Obstacles et objets en jouet, en variantes : factures, caisse, barrières, péage, banderole, portique, guichet, kiosque, distributeur, fourgons, billet, carte | `src/components/jeux/decor3d/objets.ts` | `rue3d.modeles.<famille>[n]`, à poser dans `scene.objets` |
+| Vieille ville en vraie 3D, la nuit : maisons, donjons, balcons, tuiles, stores, linge, cheminées, chats, pigeons, sardine, savate, fanions | `src/components/jeux/ville3d/` | `creerMoteur3D(toile)`, `mailler(maille)` pour envoyer un volume (`briques.ts`), `ville.ts` pour les modèles, `dessiner({ objets, figurines, lampes, ronds, ... })` ; les figurines du site s'y posent. Exemple : `src/components/neuf-vies/scene.ts` |
 
 ## Dessins et objets
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
 | Vignettes à plat : maillots, drapeaux, monuments, films, séries, vinyles | `src/components/plus-ou-moins/dessins.ts` | `dessiner(["monument", "eiffel"])` rend le SVG |
 | Barre et disques de fonte, qui se chargent selon un poids | `src/components/plus-ou-moins/Barre.tsx` | Donner la pose, les disques et les kilos |
+| Bruitages de jeu : notes, souffles, écho | `src/components/son/bruitages.ts` | `note(...)` et `souffle(...)` ; exemples : `src/components/neuf-vies/sons.ts`, `src/components/lucarne/sons.ts` |
 
 ## Encore dans un seul jeu (à ranger ici quand un autre jeu en a besoin)
 - La lucarne : les objets des pouvoirs (tour, valise, colis, bras du troll, neige) et le stade de nuit, dessinés par le code dans `src/components/lucarne/scene.ts` et `decor.ts`.

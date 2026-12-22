@@ -5,12 +5,12 @@
 import type { Zone } from "./activite";
 
 /** Les jeux comptés. La Tierlist n'a pas de parties : elle n'est que dans le temps passé. */
-export const JEUX_COMPTES = ["course", "lucarne", "poids", "plus", "etage", "balance", "nain", "contrat", "file"] as const;
+export const JEUX_COMPTES = ["course", "lucarne", "poids", "plus", "neuf", "etage", "balance", "nain", "contrat", "file"] as const;
 export type JeuCompte = (typeof JEUX_COMPTES)[number];
-/** Ceux que l'on peut gagner : La course du rat et Plus ou moins n'ont pas de fin heureuse. */
+/** Ceux que l'on peut gagner : La course du rat, Plus ou moins et Les neuf vies n'ont pas de fin heureuse. */
 export const JEUX_GAGNABLES: readonly JeuCompte[] = ["lucarne", "poids", "etage", "balance", "nain", "contrat", "file"];
 /** Ceux qui ont un record comparable : à La balance et à La file, le score dépend des réglages ; au Poids lourd, on gagne ou on sort. */
-export const JEUX_A_RECORD = ["course", "lucarne", "plus", "etage", "nain"] as const satisfies readonly JeuCompte[];
+export const JEUX_A_RECORD = ["course", "lucarne", "plus", "neuf", "etage", "nain"] as const satisfies readonly JeuCompte[];
 export type JeuARecord = (typeof JEUX_A_RECORD)[number];
 
 /** Les parties du site, regroupées pour l'écran. */
@@ -61,7 +61,7 @@ export function chiffreTemps(secondes: number): Chiffre {
   return { n: enNombre(heures), unite: heures < 10 && reste ? `h ${String(reste).padStart(2, "0")}` : "h" };
 }
 
-const UNITES = { course: "€", lucarne: "pts", plus: "kg", etage: "e" } as const;
+const UNITES = { course: "€", lucarne: "pts", plus: "kg", neuf: "m", etage: "e" } as const;
 export function chiffreRecord(jeu: JeuARecord, valeur: number): Chiffre {
   if (jeu === "nain") return { n: `${valeur}/5`, unite: "" };
   return { n: enNombre(valeur), unite: jeu === "etage" && valeur === 1 ? "er" : UNITES[jeu] };

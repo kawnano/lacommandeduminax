@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-export type JeuClavier = "course" | "lucarne" | "quiz" | "plus" | "poids";
+export type JeuClavier = "course" | "lucarne" | "quiz" | "plus" | "neuf" | "poids";
 type ActionClavier = { id: string; libelle: string; touches: string[] };
 /** Les touches de chaque action, dans l'ordre des cases des réglages. */
 export type TableTouches = Record<string, string[]>;
@@ -48,6 +48,12 @@ export const ACTIONS: Record<JeuClavier, ActionClavier[]> = {
     { id: "plus", libelle: "Plus", touches: ["ArrowUp", "Z"] },
     { id: "moins", libelle: "Moins", touches: ["ArrowDown", "S"] },
   ],
+  neuf: [
+    { id: "g", libelle: "Gauche", touches: ["ArrowLeft", "Q"] },
+    { id: "d", libelle: "Droite", touches: ["ArrowRight", "D"] },
+    { id: "saut", libelle: "Sauter", touches: ["Space", "ArrowUp"] },
+    { id: "pause", libelle: "Pause", touches: ["P"] },
+  ],
 };
 
 /** En plus, tant que rien n'est changé : les mêmes gestes sur un clavier anglais (WASD), et quelques habitudes. */
@@ -57,10 +63,11 @@ const AUSSI: Record<JeuClavier, Record<string, string>> = {
   quiz: {},
   plus: { W: "plus" },
   poids: { A: "gauche", W: "haut", Shift: "saisir" },
+  neuf: { A: "g", Z: "saut", W: "saut" },
 };
 
 const table = (jeu: JeuClavier): TableTouches => Object.fromEntries(ACTIONS[jeu].map((a) => [a.id, a.touches]));
-export const TOUCHES_DEPART: Record<JeuClavier, TableTouches> = { course: table("course"), lucarne: table("lucarne"), quiz: table("quiz"), plus: table("plus"), poids: table("poids") };
+export const TOUCHES_DEPART: Record<JeuClavier, TableTouches> = { course: table("course"), lucarne: table("lucarne"), quiz: table("quiz"), plus: table("plus"), neuf: table("neuf"), poids: table("poids") };
 
 /* ---------- Lire une touche ---------- */
 /** Touches gardées par le navigateur, l'ordinateur ou le jeu (Échap : toujours la pause ou fermer). */
@@ -124,7 +131,7 @@ export function lireTables(brut: string | null): Record<JeuClavier, TableTouches
     if (new Set(toutes).size !== toutes.length) return depart;
     return toutes.join("|") === Object.values(depart).flat().join("|") ? depart : lue;
   };
-  return { course: lire("course"), lucarne: lire("lucarne"), quiz: lire("quiz"), plus: lire("plus"), poids: lire("poids") };
+  return { course: lire("course"), lucarne: lire("lucarne"), quiz: lire("quiz"), plus: lire("plus"), neuf: lire("neuf"), poids: lire("poids") };
 }
 
 /* ---------- Gardé sur l'appareil ---------- */
