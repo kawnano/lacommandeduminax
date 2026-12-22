@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- figurines calculées à l'avance, déjà à la bonne taille */
 import { useEffect, useRef, useState } from "react";
 import { type Poids } from "@/lib/plus-ou-moins";
+import { imageGorille } from "./gorille";
 import type { Vue } from "./meneur";
 
 /**
@@ -47,7 +48,7 @@ export function Barre({ pose, presse, disques, kilos }: Pick<Vue, "pose" | "pres
             }}
             onLoad={() => prete(p)}
             data-vue={p === montree || undefined}
-            src={`/jeux/plus-ou-moins/gorille-${p}.webp`}
+            {...imageGorille(p)}
             alt={p === montree ? "Le Gorille et sa barre" : ""}
             fetchPriority={p === "tient" ? "high" : "low"}
             width={714}

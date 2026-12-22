@@ -19,7 +19,7 @@ import {
   type GesteFile,
   type VueFile,
 } from "@/lib/file";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Boulon, Coche, Quitter, envoyerFile, type Agir } from "./commun";
@@ -379,7 +379,7 @@ function Fin({ vue, agir, photo }: { vue: VueFile; agir: Agir; photo: string | n
         <div className="lf-pire">
           <span className="lf-pire-tetes">
             {f.pires.slice(0, 3).map((p) => (
-              <img key={p.nom} className="mq-portrait" src={portraitFigurine(p.figurine, 128)} alt="" style={teinte(p.couleur)} />
+              <img key={p.nom} className="mq-portrait" {...portraitNet(p.figurine, 128)} alt="" style={teinte(p.couleur)} />
             ))}
           </span>
           <span>

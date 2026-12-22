@@ -7,13 +7,13 @@ import { FICHES } from "@/components/jeux/fiches";
 import { IDS, type IdBal, type MotIntrus, type Theme } from "@/lib/bal-masque/regles";
 import { SURNOMS } from "@/lib/bande";
 import { teinte } from "@/components/jeux/marque";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { demarrerMoteur, type MoteurBal } from "./moteur";
 
 /** Le portrait d'une figurine, comme partout sur le site ; `couleur` : celle du joueur, à distance. En 3D, pas d'habit de saison : le bonnet cacherait le masque. */
 export function Tete({ id, nom, toi, couleur }: { id: IdBal; nom?: string; toi?: boolean; couleur?: number | null }) {
   const marque = typeof couleur === "number";
-  return <img className={`bm-tete${marque ? " mq-portrait" : ""}`} style={marque ? teinte(couleur) : undefined} data-toi={toi || undefined} src={portraitFigurine(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
+  return <img className={`bm-tete${marque ? " mq-portrait" : ""}`} style={marque ? teinte(couleur) : undefined} data-toi={toi || undefined} {...portraitNet(id, 128)} alt={nom ?? SURNOMS[id]} width={128} height={128} draggable={false} />;
 }
 
 const suivreToucher = (rappel: () => void) => {

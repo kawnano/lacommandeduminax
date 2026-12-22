@@ -186,10 +186,21 @@
   .ct-accueil{background-image:radial-gradient(ellipse 45% 55% at 68% 0,rgb(255 226 160/.2),rgb(255 226 160/.04) 55%,transparent 75%),radial-gradient(ellipse at 50% 120%,rgb(0 0 0/.45),transparent 60%)}
 }
 
-/* La démo : 9 s. L'enveloppe (0-30 %), le contrat (30-95 %), la phrase de la cible (57 %), le tampon (72 %). */
+/* La démo en 3D joue derrière tout l'écran ; .ctd-demo est la place où elle se cale, sa légende juste dessous. */
+.ct-accueil{isolation:isolate}
+.ct-accueil .j-accueil-demo:has(>.ctd-demo){position:static;display:grid}
+.ctd-demo{display:grid;align-items:end;justify-items:center;min-height:0;margin-bottom:3.25rem;pointer-events:none}
+.ctd-decor{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.ctd-toile{display:block;width:100%;height:100%;animation:ctd-parait .5s both}
+.ctd-legende{margin:0 0 -3rem;padding:9px 16px;border-radius:12px;background:var(--texte);color:var(--fond);font-weight:var(--fort);line-height:1.25;text-align:center;white-space:nowrap;animation:ctd-parait .3s both}
+@keyframes ctd-parait{from{opacity:0}}
+@media (min-width:900px) and (min-height:560px){.ctd-legende{font-size:1.25rem}}
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){.ctd-demo{margin-bottom:2.75rem}.ctd-legende{margin-bottom:-2.75rem;padding-block:7px}}
+
+/* La démo à plat : 9 s. L'enveloppe (0-30 %), le contrat (30-95 %), la phrase de la cible (57 %), le tampon (72 %). */
 .ct-d{font-family:var(--police);color:var(--texte)}
 .ct-d-an{animation-duration:9s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
-.ct-d-parrain{position:absolute;left:85px;top:-6px;width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 14px 18px rgb(0 0 0/.6)) contrast(1.06);-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+.ct-d-parrain{position:absolute;left:90px;top:0;width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 14px 18px rgb(0 0 0/.6)) contrast(1.06);-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
 .ct-d-env{position:absolute;left:95px;top:150px;width:150px;height:100px;display:grid;place-items:center;border-radius:5px;background:#ece2c6;box-shadow:0 14px 24px -12px rgb(0 0 0/.7);overflow:hidden;rotate:-3deg;animation-name:ct-d-env}
 .ct-d-env::before{content:"";position:absolute;inset:0 0 auto;height:62%;background:#ddd0ab;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ct-d-env span,.ct-d-sceau{position:relative;display:grid;place-items:center;width:44px;height:44px;margin-top:10px;border-radius:48% 52% 50% 46%;background:radial-gradient(circle at 35% 30%,#e4523f,#a41e15 62%,#7d140e);box-shadow:0 4px 8px -2px rgb(0 0 0/.5);color:#fbe9dc;font:400 17px/1 Bungee,var(--police)}
@@ -220,6 +231,8 @@
   .ct-carte,.ct-carte .ct-tampon,.ct-glissee-papier,.affiche-ct .ct-parrain{animation:none}
   /* La démo s'arrête sur la fin : le contrat rempli. */
   .ct-d-an{animation:none!important}
+  .ctd-toile{animation:none}
+  .ctd-demo{margin-bottom:.75rem}
   .ct-d-env,.ct-d-k1,.ct-d-k2{opacity:0}
 }
 

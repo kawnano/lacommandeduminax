@@ -10,7 +10,7 @@ import {
   texteJours,
   type PersonneContrat,
 } from "@/lib/contrat";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { ecrireMission } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAgir } from "./agir";
@@ -108,7 +108,7 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
               onClick={() => setCibleId(m.id)}
             >
               <img
-                src={portraitFigurine(m.figurine, 128)}
+                {...portraitNet(m.figurine, 128)}
                 alt=""
                 width={48}
                 height={48}

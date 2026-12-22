@@ -17,7 +17,7 @@ import type { Resultat } from "@/lib/types";
 import { BoutonAide } from "@/components/jeux/aide";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
-import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, net, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
 
@@ -298,7 +298,7 @@ function Place({ j, etiquette }: { j: JoueurLucarneVue | null; etiquette: string
     );
   return (
     <div className={j.enLigne ? undefined : "lu-hors"}>
-      <img className="lu-portrait mq-portrait" src={portrait(j.perso)} alt={PAR_ID[j.perso].nom} style={teinte(j.couleur)} />
+      <img className="lu-portrait mq-portrait" {...net(j.perso)} alt={PAR_ID[j.perso].nom} style={teinte(j.couleur)} />
       <Nom couleur={j.couleur}>{etiquette}</Nom>
       <small>{j.victoires === 1 ? "1 victoire" : `${j.victoires} victoires`}</small>
     </div>

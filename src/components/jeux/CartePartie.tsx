@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { jouerEffet } from "@/components/son/effets";
 import { usePresence } from "@/components/site/presence";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { JeuSalon, PartieEnCours } from "@/lib/presence";
 import type { IdJeu } from "./cartes";
 import { IconeJoueurs } from "./IconeJoueurs";
@@ -84,7 +84,7 @@ function Decor({ partie, moi, taille }: { partie: PartieEnCours; moi: string; ta
     <>
       <Scene jeu={jeu} taille={taille} vide />
       {tetes.map((j, i) => (
-        <img key={i} className="cp-tete" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={style(ou[i], i)} draggable={false} />
+        <img key={i} className="cp-tete" {...portraitNet(j.figurine, 128)} alt="" width={128} height={128} style={style(ou[i], i)} draggable={false} />
       ))}
       {enPlus > 0 && (
         <span className="cp-plus" style={style(ou[n - 2], n - 2)}>
@@ -94,7 +94,7 @@ function Decor({ partie, moi, taille }: { partie: PartieEnCours; moi: string; ta
       <span className="cp-libre" style={style([libre[0], libre[1], libre[2] * 0.82], n)}>
         +
       </span>
-      <img className="cp-tete cp-moi" src={portraitFigurine(moi, 128)} alt="" width={128} height={128} style={style(libre, n + 1)} draggable={false} />
+      <img className="cp-tete cp-moi" {...portraitNet(moi, 128)} alt="" width={128} height={128} style={style(libre, n + 1)} draggable={false} />
     </>
   );
 }
@@ -177,7 +177,7 @@ export function Occupants({ jeu, children }: { jeu: IdJeu; children: React.React
     <span className="cp-la">
       <span aria-hidden="true">
         {o.figurines.map((f, i) => (
-          <img key={i} src={portraitFigurine(f, 128)} alt="" width={128} height={128} draggable={false} />
+          <img key={i} {...portraitNet(f, 128)} alt="" width={128} height={128} draggable={false} />
         ))}
       </span>
       <span className="cache">{o.noms.join(", ")} : </span>

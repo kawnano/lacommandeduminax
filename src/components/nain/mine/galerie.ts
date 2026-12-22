@@ -8,8 +8,8 @@ import { BLANC, BOIS, borner, bruit, dalle, GALERIES, gemme, hasard, mix, PIERRE
 
 /** Un rectangle de la page, en pixels. */
 export type Cadre = { left: number; top: number; width: number; height: number };
-/** Où tout se pose. `places` : le milieu de chaque joueur. */
-export type Plan = { galerie: Cadre; places: { toi: number; adv: number }; meche: Cadre | null; dalles: Cadre[] };
+/** Où tout se pose. `places` : le milieu de chaque joueur. `mur` : la galerie s'arrête à gauche, contre la roche où l'accueil écrit son titre. */
+export type Plan = { galerie: Cadre; places: { toi: number; adv: number }; meche: Cadre | null; dalles: Cadre[]; mur?: boolean };
 
 /** L'écran en unités de la scène, et la largeur d'une galerie. */
 export type Vue = { L: number; H: number; demiL: number; demiH: number; W: number; tel: boolean };
@@ -36,6 +36,8 @@ export type Galerie = {
   roche: Volume;
   fond: Volume;
   bois: Volume;
+  /** La roche à gauche de la galerie ; elle suit la caméra. */
+  mur: Volume | null;
   gemmes: Volume;
   /** Les gemmes qui scintillent : x, y, z, et leur moment. */
   eclats: [number, number, number, number][];
@@ -66,7 +68,7 @@ export function batirGalerie(k: number, plan: Plan, { L, H, demiL, demiH, W, tel
   const toit = g.y + g.h / 2;
   const loin = demiH * 1.3 + 1;
   const ecart = { toi: enX(plan.places.toi), adv: enX(plan.places.adv) };
-  const cadre = Math.min(demiL * 0.93, Math.max(ecart.adv + 1.9, 6.6));
+  const cadre = Math.min(demiL * 0.93, plan.mur ? Math.max(ecart.adv + 1.2, g.l / 2 + 0.35) : Math.max(ecart.adv + 1.9, 6.6));
   const cotes = [-1, 1];
   const etais = tel ? cotes : [-1.6, -1, 1, 1.6];
 
@@ -98,6 +100,31 @@ export function batirGalerie(k: number, plan: Plan, { L, H, demiL, demiH, W, tel
     pan(m, -loin, sol, false, true);
     pan(m, toit, loin, true, false);
   });
+
+  const mur = plan.mur
+    ? faire((m) => {
+        const bord = X - cadre - 0.6;
+        // Elle déborde sur la roche du haut et du bas, là où elle redevient plate : aucun joint ne se voit.
+        const [y0, y1] = [sol - 0.9, toit + 0.9];
+        const nu = Math.round((bord - X + demi) / 0.3);
+        const nv = Math.max(4, Math.round((y1 - y0) / 0.3));
+        const taillee = (y: number) => y > sol - 0.1 && y < toit + 0.1;
+        const coupe = (y: number) => (bruit(1, (y - sol) * 1.1, 5) - 0.5) * 0.5;
+        surface(
+          m,
+          nu + 2,
+          nv,
+          { brille: 0.04 },
+          (i, j) => {
+            const y = mix(y0, y1, j / nv);
+            if (i > nu && !taillee(y)) return [bord + coupe(y) + (i - nu) * 0.1, y, 0.24];
+            if (i > nu) return [bord + coupe(y) + (i - nu) * 0.05, y, i === nu + 1 ? 0.1 : -1.4];
+            return [mix(X - demi, bord + coupe(y) * (i === nu ? 1 : 0), i / nu), y, 0.255];
+          },
+          (i, _j, p) => [nuance(BLANC, borner(veine(p[0], p[1]), 0, 1)), i > nu + 1 && taillee(p[1]) ? 0.4 : 1],
+        );
+      })
+    : null;
 
   // Au fond, la paroi taillée à la pioche, et un couloir qui s'enfonce derrière le Nain.
   const relief = (x: number, y: number) => (bruit(x * 0.9, y * 0.9, 4) - 0.4) * 0.75 + (bruit(x * 2.4, y * 2.4, 8) - 0.5) * 0.35;
@@ -182,7 +209,7 @@ export function batirGalerie(k: number, plan: Plan, { L, H, demiL, demiH, W, tel
     }
     const bord = plan.dalles.length ? Math.max(...plan.dalles.map((d) => Math.abs(monde(d).x - X) + monde(d).l / 2)) : plan.meche ? 0 : demiL * 0.45;
     const libre = demiL - bord;
-    if (tel || libre < 2.6) return;
+    if (tel || libre < 2.6 || plan.mur) return;
     const hauteur = sol + demiH;
     for (const s of cotes)
       for (const [u, v, taille] of [
@@ -224,5 +251,5 @@ export function batirGalerie(k: number, plan: Plan, { L, H, demiL, demiH, W, tel
     };
   });
 
-  return { k, X, sol, toit, h: g.h, ecart, cadre, couloir: oh, roche, fond, bois, gemmes, eclats, meche, dalles, liberer: () => libres.forEach((v) => v.liberer()) };
+  return { k, X, sol, toit, h: g.h, ecart, cadre, couloir: oh, roche, fond, bois, mur, gemmes, eclats, meche, dalles, liberer: () => libres.forEach((v) => v.liberer()) };
 }

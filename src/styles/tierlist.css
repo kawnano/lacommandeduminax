@@ -63,7 +63,24 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 .tl-accueil-attente{visibility:hidden}
 @media (min-width:900px) and (min-height:560px){.tl-accueil-quoi{text-align:left}.tl-accueil-liens{justify-content:flex-start}}
 
-/* La démo : 8 s, quatre cartes (à 0, 20, 40 et 60 %), l'image à partager à la fin. */
+/* La démo en volume (demo.ts) : le tableau joue derrière l'accueil, calé dans .tl3-demo. */
+.tl3-demo{position:absolute;inset:0 0 3rem;pointer-events:none}
+.j-accueil-demo:has(>.tl3-demo){position:static;display:grid}
+.j-accueil-demo>.tl3-demo{position:static;margin-bottom:4rem}
+.tl-accueil:has(.tl3-demo){isolation:isolate}
+.tl3-decor{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.tl3-toile{display:block;width:100%;height:100%;animation:tl3-parait .4s both}
+.tl3-doigt{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.72);border:3px solid #fff;box-shadow:0 0 0 8px rgb(255 255 255/.25),0 6px 16px rgb(0 0 0/.3);opacity:0;scale:1.3;transition:opacity .15s,scale .2s}
+.tl3-doigt[data-la]{opacity:1;scale:1}
+.tl3-legende{position:absolute;left:var(--milieu,50%);top:var(--sous,75%);translate:-50% 0;width:max-content;max-width:calc(100% - 2rem);margin:0;padding:9px 16px;border-radius:999px;background:var(--texte);color:var(--fond);font-weight:var(--fort);text-align:center;animation:tl3-parait .3s both}
+@keyframes tl3-parait{from{opacity:0}}
+@media (min-width:900px) and (min-height:560px){
+  .j-accueil-demo>.tl3-demo{margin:24px 0 2.75rem}
+  .tl3-legende{font-size:var(--t-sous-titre)}
+}
+@media (prefers-reduced-motion:reduce){.tl3-toile,.tl3-legende{animation:none}}
+
+/* À plat : 8 s, quatre cartes (à 0, 20, 40 et 60 %), l'image à partager à la fin. */
 .tl-d{font-family:var(--police)}
 .tl-d-an{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
 .tl-d-ardoise{position:absolute;left:0;right:0;top:140px;height:310px;padding:10px 12px 10px 6px;border-radius:18px;background:#243034;background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.06),transparent 55%);box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224}

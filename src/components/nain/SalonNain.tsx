@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Nom, teinte } from "@/components/jeux/marque";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, SurAccueil } from "@/components/jeux/salon";
@@ -242,7 +242,7 @@ function Fin({ vue, agir }: { vue: VueNain; agir: Agir }) {
           .sort((a, b) => b.score - a.score)
           .map((j) => (
             <li key={j.id} data-gagne={gagnant === j.id || gagnant === null ? "" : undefined}>
-              <img className="mq-portrait" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
+              <img className="mq-portrait" {...portraitNet(j.figurine, 128)} alt="" width={128} height={128} style={teinte(j.couleur)} />
               <span>
                 <Nom couleur={j.couleur}>{j.id === vue.moi ? "Toi" : j.nom}</Nom>
                 <small>{stat(j)}</small>

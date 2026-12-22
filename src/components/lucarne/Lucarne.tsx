@@ -15,7 +15,7 @@ import { adversairesDe, NB_TOURS, NIVEAU_RAPIDE, niveauDuTour, ORDRE, pointsVict
 import { finirMatchLucarne } from "@/server/lucarne/actions";
 import { ecrireTouche, useTouches } from "@/components/jeux/touches";
 import { BoutonAide, dejaVu, FeuilleAide, Indice, LegendeDemo, marquerVu, type Doigt } from "@/components/jeux/aide";
-import { Chargement, Commandes, CommentJouer, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { Chargement, Commandes, CommentJouer, Fiche, Grille, Hud, net, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import type { GesteDemo, GesteIndice } from "./moteur";
 import { changerProgres, progresActuel, useCompteurs, useProgres } from "./progres";
 import { jouerSon } from "./sons";
@@ -334,7 +334,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
           <div className="lu-demo">{legende && <LegendeDemo key={legende.n} doigt={LEGENDES[legende.g].doigt} texte={LEGENDES[legende.g].texte} />}</div>
           <div className="lu-bas">
             <div className="lu-carte lu-moi">
-              <img className="lu-portrait" src={portrait(moiId)} alt="" />
+              <img className="lu-portrait" {...net(moiId)} alt="" />
               <div>
                 <b>{f.nom}</b>
                 <span>{f.pouvoir}</span>
@@ -402,7 +402,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             <ol className="lu-echelle">
               {adv.map((id, i) => (
                 <li key={id} data-etat={i < progres.tour ? "battu" : i === progres.tour ? "suivant" : undefined}>
-                  <img src={portrait(id)} alt={PAR_ID[id].nom} />
+                  <img {...net(id)} alt={PAR_ID[id].nom} />
                   <span>{i === NB_TOURS - 1 ? "Finale" : i + 1}</span>
                 </li>
               ))}
@@ -410,7 +410,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
           </div>
           <div className="lu-bas">
             <div className="lu-carte lu-adversaire">
-              <img className="lu-portrait" src={portrait(adv[progres.tour])} alt="" />
+              <img className="lu-portrait" {...net(adv[progres.tour])} alt="" />
               <div>
                 <span className="lu-petit">{progres.tour === NB_TOURS - 1 ? "Finale" : `Tour ${progres.tour + 1} sur ${NB_TOURS}`}</span>
                 <b>{PAR_ID[adv[progres.tour]].nom}</b>
@@ -516,11 +516,11 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
           <div className="lu-carte lu-boite">
             <h2 data-gagne={fin.gagne}>{fin.titre}</h2>
             <div className="lu-duo">
-              <img className="lu-portrait" src={portrait(moiId)} alt={f.nom} />
+              <img className="lu-portrait" {...net(moiId)} alt={f.nom} />
               <span>
                 {fin.buts} - {fin.encaisses}
               </span>
-              <img className="lu-portrait" src={portrait(autre.id)} alt={autre.nom} />
+              <img className="lu-portrait" {...net(autre.id)} alt={autre.nom} />
             </div>
             {fin.points && <div className="lu-points">{fin.points}</div>}
             {fin.nouveaux.length > 0 && (
@@ -529,7 +529,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
                 <div>
                   {fin.nouveaux.map((id) => (
                     <figure key={id}>
-                      <img className="lu-portrait" src={portrait(id)} alt="" />
+                      <img className="lu-portrait" {...net(id)} alt="" />
                       <figcaption>{PAR_ID[id].nom}</figcaption>
                     </figure>
                   ))}
@@ -538,7 +538,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             )}
             {fin.nouveaux.length === 0 && fin.prochain && (
               <p className="lu-prochain">
-                <img src={portrait(fin.prochain.id)} alt="" />
+                <img {...net(fin.prochain.id)} alt="" />
                 <span>{OBJECTIFS[fin.prochain.id].texte}</span>
                 <em>
                   {fin.prochain.valeur}/{fin.prochain.total}
