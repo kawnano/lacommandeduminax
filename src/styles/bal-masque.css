@@ -97,6 +97,14 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .bm-mot small{display:block;font-size:.8125rem;font-weight:700;color:var(--bm-gris);line-height:1.2}
 .bm-mot b{display:block;font:400 1.5625rem/1.05 var(--bm-titre)}
 .bm-mot[data-cache] b{filter:blur(9px)}
+/* À distance : la couleur et le nom de chaque joueur (docs/design/reconnaitre-les-joueurs/). */
+.bm-noms{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .2s}.bm-noms[data-vide]{opacity:0}
+.bm-noms span{position:absolute;left:0;top:0;max-width:9rem;font-size:.8125rem;visibility:hidden;will-change:transform;box-shadow:0 2px 8px -2px rgb(0 0 0/.6)}
+.bm-jeu .bm-dits .mq-nom{color:#16191b;font-size:.75rem;margin-bottom:2px}.bm-voix,.bm-mots{--mq-bord:var(--bm-papier)}
+.bm-voix .mq-tete{width:26px;margin-left:-3px;animation:bm-entre .2s}.bm-choix .bm-voix .mq-tete{width:32px;margin-left:2px}.bm-mots .mq-tete{width:36px}
+.bm-voix .mq-sigle{font-size:.625rem}
+@media (max-width:819px),(max-height:480px){.bm-jeu .bm-carnet .bm-voix[data-foule]{position:static;grid-column:1/-1;justify-content:flex-start;padding-left:3px}.bm-carnet .bm-voix[data-foule] .mq-tete{width:23px;margin-left:-3px}}
+.bm-places li{grid-template-columns:minmax(0,1fr)}.bm-places .mq-nom{font-size:.75rem}
 .bm-bulle{position:absolute;left:0;top:0;z-index:6;max-width:min(270px,76vw);padding:8px 18px 10px;border-radius:20px;background:#fffaf0;color:var(--bm-encre);font:400 1.75rem/1.05 var(--bm-titre);text-align:center;box-shadow:0 12px 22px -10px rgb(0 0 0/.7);transition:opacity .15s;white-space:nowrap;pointer-events:none}
 .bm-bulle::after{content:"";position:absolute;left:calc(50% + var(--dx,0px));bottom:-9px;width:22px;height:22px;margin-left:-11px;background:#fffaf0;transform:rotate(45deg);border-radius:0 0 5px 0;z-index:-1}
 .bm-bulle[data-petite]{font:700 1.0625rem/1.25 var(--police);white-space:normal;text-wrap:balance;width:max-content;padding:9px 16px}

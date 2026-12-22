@@ -71,6 +71,27 @@ describe("moteur du Bal masqué", () => {
     expect(new Set(p.gens.map((g) => g.id)).size).toBe(6);
   });
 
+  it("chaque joueur garde sa couleur, du salon à la partie ; l'ordinateur n'en a pas, ni une partie seul", () => {
+    const { code, va, vb } = salon();
+    m.rejoindre(code, "c", qui("Trois"));
+    const couleurs = va().joueurs.map((j) => j.couleur);
+    expect(new Set(couleurs).size).toBe(3);
+    m.quitter(code, "c");
+    m.choisirPerso(code, "b", "ours");
+    m.lancer(code, "a");
+    const de = (id: IdBal) => vb().partie!.gens.find((g) => g.id === id)!.couleur;
+    expect([de("nain"), de("ours")]).toEqual(couleurs.slice(0, 2));
+    expect(vb().partie!.gens.filter((g) => !g.joueur).map((g) => g.couleur)).toEqual([null, null]);
+    // Parti en pleine partie : l'ordinateur prend sa place, sans sa couleur.
+    m.quitter(code, "a");
+    expect(de("nain")).toBeNull();
+
+    const seul = m.creerSalon({ seul: true });
+    m.rejoindre(seul, "s", qui("Moi"));
+    m.lancer(seul, "s");
+    expect(m._vue(seul, "s").partie!.gens.every((g) => g.couleur === null)).toBe(true);
+  });
+
   it("personne ne reçoit le mot, le rôle ni le vote d'un autre avant la fin", () => {
     const { code, va, vb } = salon({ sans: "proche", temps: 30 });
     m.lancer(code, "a");
