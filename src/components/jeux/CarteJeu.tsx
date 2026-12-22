@@ -24,7 +24,7 @@ function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargem
 /**
  * Le décor de chaque affiche, dans l'univers du jeu (le PO, 19/12 : « les affiches donnent envie ») : le bureau du parrain et sa cible,
  * la balance sur le comptoir, l'ardoise des rangs, le ticket de la file, le nain sous les projecteurs, le cadran de l'ascenseur,
- * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, la salle de sport du Gorille.
+ * la rue du rat poursuivi par les impôts, le stade de La lucarne la nuit, le ring du Poids lourd, la salle de sport du Gorille.
  */
 function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
   switch (id) {
@@ -149,6 +149,19 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
         <>
           <span className="cj-rayon" />
           <img className="cj-souleve" src="/jeux/plus-ou-moins/gorille-affiche.webp" alt="" width={640} height={470} loading={ch === "lazy" ? "lazy" : "eager"} fetchPriority={ch === "vedette" ? "high" : undefined} decoding="async" draggable={false} />
+        </>
+      );
+    case "poids":
+      return (
+        <>
+          <span className="cj-ring" />
+          <Perso ch={ch} f="ours" className="cj-lutteur" />
+          <Perso ch={ch} f="gobelin" className="cj-ejecte" />
+          <span className="cj-cordes">
+            <i />
+            <i />
+            <i />
+          </span>
         </>
       );
     case "lucarne":

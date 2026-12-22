@@ -58,9 +58,9 @@ void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5))
 
 const pause = () => new Promise((ok) => setTimeout(ok, 0));
 
-type Deballe = { n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array };
+export type Deballe = { n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array };
 
-async function deballer(brut: ArrayBuffer): Promise<Deballe> {
+export async function deballer(brut: ArrayBuffer): Promise<Deballe> {
   const o = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   const vue = new DataView(o.buffer);
   const n = vue.getUint32(0, true);
@@ -114,7 +114,7 @@ async function deballer(brut: ArrayBuffer): Promise<Deballe> {
 type V3 = [number, number, number];
 
 /** La lumière du studio en harmoniques sphériques ; dessous, le gazon renvoie un peu de vert. */
-function lumiere() {
+export function lumiere() {
   const norme = (a: V3): V3 => {
     const l = Math.hypot(...a);
     return [a[0] / l, a[1] / l, a[2] / l];
@@ -157,7 +157,7 @@ function lumiere() {
 }
 
 /** La lumière tournée avec la figurine (autour de l'axe vertical). */
-function tourner(L: Float32Array, a: number, R: Float32Array) {
+export function tourner(L: Float32Array, a: number, R: Float32Array) {
   const c = Math.cos(a);
   const s = Math.sin(a);
   const c2 = Math.cos(2 * a);
