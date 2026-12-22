@@ -3,16 +3,17 @@
  * Brief : docs/briefs/tierlist.md. Maquette : docs/design/tierlists/.
  */
 import bande from "../components/site/bande.json";
-import { imageBande } from "./figurines";
+import { A_CHOISIR, imageBande } from "./figurines";
 
-export type GenreCarte = "bande" | "oeuvre" | "mot";
+/** `personne` : quelqu'un qui n'est pas membre, avec une figurine choisie et un nom écrit par l'auteur (le PO, 22/12). */
+export type GenreCarte = "bande" | "oeuvre" | "mot" | "personne";
 
 export type CarteDTO = {
   id: string;
   genre: GenreCarte;
   titre: string;
   sousTitre: string | null;
-  /** bande : id de la figurine. */
+  /** bande et personne : id de la figurine. */
   figurine: string | null;
   /** oeuvre : l'image, toujours servie par notre serveur. */
   image: string | null;
@@ -56,7 +57,7 @@ export type PageTierlistDTO = {
 };
 
 /** Ce qu'envoie l'écran « Créer ». Une carte d'œuvre ne porte que sa clé de catalogue : le serveur relit le reste. */
-export type CarteEntree = { genre: "bande"; figurine: string } | { genre: "oeuvre"; cle: string } | { genre: "mot"; titre: string };
+export type CarteEntree = { genre: "bande"; figurine: string } | { genre: "oeuvre"; cle: string } | { genre: "mot"; titre: string } | { genre: "personne"; figurine: string; titre: string };
 export type TierlistEntree = { titre: string; lignes: number; cartes: CarteEntree[] };
 /** Changer les cartes d'une tierlist déjà publiée. */
 export type ChangementCartes = { ajouter: CarteEntree[]; retirer: string[] };
@@ -70,8 +71,13 @@ export const JEUX_DE_LIGNES: readonly (readonly string[])[] = [
 export const MIN_CARTES = 4;
 export const MAX_CARTES = 30;
 export const LONGUEUR_TITRE = 80;
+export const LONGUEUR_NOM = 20;
 
 export const FIGURINES_BANDE: readonly string[] = bande.ids;
+/** Les figurines qu'on peut donner à une personne ajoutée : la neutre d'abord, puis toutes les autres. */
+export const FIGURINES_PERSONNE: readonly string[] = A_CHOISIR;
+/** Une carte qui se dessine comme une tête de figurine. */
+export const aUneTete = (c: { genre: GenreCarte }) => c.genre === "bande" || c.genre === "personne";
 export const teteFigurine = (id: string) => imageBande(`/bande/tetes/${id}.webp`);
 export const grandeFigurine = (id: string) => imageBande(`/bande/figurines/${id}.webp`);
 
@@ -88,6 +94,7 @@ export const TEINTES_MOTS: readonly [string, string][] = [
 /** Ce qu'on peut chercher dans les catalogues pour une tierlist (types d'œuvres déjà branchés). */
 export const SOURCES_CREATION = [
   { id: "bande", nom: "Les membres" },
+  { id: "personne", nom: "Quelqu'un d'autre" },
   { id: "album", nom: "Musique" },
   { id: "anime", nom: "Animes" },
   { id: "jeu", nom: "Jeux" },
@@ -102,11 +109,11 @@ export type Famille = "Les membres" | "Musique" | "Animes" | "Jeux" | "Livres" |
 
 /** Le rayon d'une tierlist, d'après ses cartes : les membres, sinon le type d'œuvre le plus présent. */
 export function familleDe(cartes: { genre: GenreCarte; type?: string | null }[]): Famille {
-  if (cartes.length && cartes.every((c) => c.genre === "bande")) return "Les membres";
+  if (cartes.length && cartes.every(aUneTete)) return "Les membres";
   const compte = new Map<Famille, number>();
   for (const c of cartes) {
     const f: Famille =
-      c.genre === "bande"
+      aUneTete(c)
         ? "Les membres"
         : c.genre === "mot"
           ? "En vrac"

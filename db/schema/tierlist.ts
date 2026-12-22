@@ -10,7 +10,7 @@ import { compte } from "./commun";
 
 const horodatage = (nom: string) => timestamp(nom, { withTimezone: true, mode: "date" });
 
-export const genreCarte = pgEnum("genre_carte", ["bande", "oeuvre", "mot"]);
+export const genreCarte = pgEnum("genre_carte", ["bande", "oeuvre", "mot", "personne"]);
 
 export const tierlist = pgTable(
   "tierlist",
@@ -45,7 +45,7 @@ export const carteTierlist = pgTable(
     genre: genreCarte("genre").notNull(),
     titre: text("titre").notNull(),
     sousTitre: text("sous_titre"),
-    /** bande : id de la figurine (`bande.json`). */
+    /** bande : id de la figurine (`bande.json`). personne : la figurine choisie pour elle ; `titre` est son nom. */
     figurine: text("figurine"),
     /** oeuvre : la fiche du catalogue commun. */
     oeuvreId: uuid("oeuvre_id").references(() => oeuvre.id, { onDelete: "set null" }),

@@ -1,9 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import type { CarteDTO, Places } from "@/lib/tierlist";
+import { aUneTete, type CarteDTO, type Places } from "@/lib/tierlist";
 import { useGlisser } from "./glisser";
-import { Visuel } from "./Visuel";
+import { NomSousTete, Visuel } from "./Visuel";
 
 type Proprietes = {
   lignes: string[];
@@ -84,6 +84,7 @@ export function Ardoise({ lignes, cartes, places, surLigne, surCarte, choisie, s
                   const interieur = (
                     <>
                       <Visuel carte={c} />
+                      <NomSousTete carte={c} />
                       {pastille !== undefined && (
                         <i className="tl-pastille" data-n={pastille}>
                           {lignes[pastille].slice(0, 1)}
@@ -95,7 +96,7 @@ export function Ardoise({ lignes, cartes, places, surLigne, surCarte, choisie, s
                     <button
                       key={c.id}
                       type="button"
-                      className={`tl-vignette${c.genre === "bande" ? " est-tete" : ""}`}
+                      className={`tl-vignette${aUneTete(c) ? " est-tete" : ""}`}
                       data-carte={c.id}
                       aria-pressed={choisie === c.id}
                       aria-label={`${c.titre}, déplacer`}
@@ -111,7 +112,7 @@ export function Ardoise({ lignes, cartes, places, surLigne, surCarte, choisie, s
                       {interieur}
                     </button>
                   ) : (
-                    <span key={c.id} className={`tl-vignette${c.genre === "bande" ? " est-tete" : ""}`} data-carte={c.id} title={c.titre}>
+                    <span key={c.id} className={`tl-vignette${aUneTete(c) ? " est-tete" : ""}`} data-carte={c.id} title={c.titre}>
                       {interieur}
                       <span className="cache">{c.titre}</span>
                     </span>

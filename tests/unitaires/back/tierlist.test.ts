@@ -56,6 +56,7 @@ describe("calculs de la tierlist", () => {
     expect(familleDe([{ genre: "bande" }, { genre: "bande" }])).toBe("Les membres");
     expect(familleDe([{ genre: "oeuvre", type: "album" }, { genre: "oeuvre", type: "anime" }, { genre: "oeuvre", type: "album" }])).toBe("Musique");
     expect(familleDe([{ genre: "mot" }])).toBe("En vrac");
+    expect(familleDe([{ genre: "bande" }, { genre: "personne" }])).toBe("Les membres");
   });
 });
 
@@ -151,6 +152,25 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     await service.retirer(id, ana);
     await expect(service.lire(id)).rejects.toMatchObject({ code: "INTROUVABLE" });
     expect((await service.lister(null)).some((x) => x.id === id)).toBe(false);
+  });
+
+  it("quelqu'un d'autre : une figurine et un nom ; deux personnes peuvent porter la même", async () => {
+    const personne = (figurine: string, titre: string) => ({ genre: "personne", figurine, titre });
+    const { id, cle } = await service.creer(
+      service.schemaTierlist.parse({ titre: `Avec du monde ${s}`, lignes: 0, cartes: [personne("base", "  La   voisine "), personne("base", "Le cousin"), personne("base", "le cousin"), personne("fee", "La prof"), { genre: "bande", figurine: "ours" }] }),
+      null,
+    );
+    ids.push(id);
+    const { cartes } = await service.lire(id);
+    // Le nom écrit est gardé (jamais remplacé par le surnom de la figurine) ; un doublon ne compte qu'une fois.
+    expect(cartes.map((c) => [c.genre, c.figurine, c.titre])).toEqual([["personne", "base", "La voisine"], ["personne", "base", "Le cousin"], ["personne", "fee", "La prof"], ["bande", "ours", "L'Ours"]]);
+    // Un membre et une personne sur la même figurine cohabitent.
+    const apres = await service.modifierCartes(id, service.schemaChangement.parse({ ajouter: [personne("ours", "Tonton")], retirer: [] }), null, cle);
+    expect(apres.filter((c) => c.figurine === "ours").map((c) => c.titre)).toEqual(["L'Ours", "Tonton"]);
+    const seule = (c: unknown) => service.schemaChangement.safeParse({ ajouter: [c], retirer: [] }).success;
+    expect(seule(personne("inconnue", "Tonton"))).toBe(false);
+    expect(seule(personne("base", "   "))).toBe(false);
+    expect(seule(personne("base", "x".repeat(21)))).toBe(false);
   });
 
   it("change ses cartes : l'auteur, ou l'appareil qui l'a créée sans compte, jamais les autres", async () => {

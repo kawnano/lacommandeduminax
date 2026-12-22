@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
-import { coder, comparer, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
+import { aUneTete, coder, comparer, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
@@ -362,18 +362,18 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
                 key={carte.id}
                 ref={visuelCarte}
                 data-main={carte.id}
-                className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}${choisie ? "" : " tl-entree"}`}
+                className={`tl-visuel${aUneTete(carte) ? " est-tete" : ""}${choisie ? "" : " tl-entree"}`}
                 onPointerDown={(e) => glisserMain(e, carte.id)}
                 onDragStart={(e) => e.preventDefault()}
               >
                 <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
               </span>
               {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
-              <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
+              <b className={aUneTete(carte) || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
               {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
             </div>
             <button type="button" className="tl-passer bouton second" onClick={choisie ? reposer : passer}>
-              {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : carte.genre === "bande" ? "Passer" : "Je connais pas"}
+              {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : aUneTete(carte) ? "Passer" : "Je connais pas"}
             </button>
           </div>
         )}

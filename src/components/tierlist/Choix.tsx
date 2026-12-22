@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FIGURINES_BANDE, SOURCES_CREATION, type CarteDTO, type CarteEntree, type SourceCreation } from "@/lib/tierlist";
+import { FIGURINES_BANDE, FIGURINES_PERSONNE, LONGUEUR_NOM, SOURCES_CREATION, type CarteDTO, type CarteEntree, type SourceCreation } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
 import { sansArticle } from "@/lib/bande";
+import { FIGURINE_BASE } from "@/lib/figurines";
 import { useNomFigurine } from "./noms";
 import { Visuel } from "./Visuel";
 import "@/styles/tierlist-choix.css";
@@ -17,9 +18,11 @@ export function choisieMembre(f: string, nom: string): Choisie {
   return { cle: `bande:${f}`, entree: { genre: "bande", figurine: f }, apercu: { genre: "bande", titre: nom, figurine: f, image: null, teinte: 0 } };
 }
 
+const clePersonne = (f: string, nom: string) => `personne:${f}:${nom.toLowerCase()}`;
+
 /** La clé d'une carte déjà publiée, pour la reconnaître dans le choix (les œuvres n'en ont pas côté navigateur). */
 export function cleDeCarte(c: Pick<CarteDTO, "genre" | "figurine" | "titre" | "id">): string {
-  return c.genre === "bande" ? `bande:${c.figurine}` : c.genre === "mot" ? `mot:${c.titre.toLowerCase()}` : `carte:${c.id}`;
+  return c.genre === "bande" ? `bande:${c.figurine}` : c.genre === "personne" ? clePersonne(c.figurine ?? "", c.titre) : c.genre === "mot" ? `mot:${c.titre.toLowerCase()}` : `carte:${c.id}`;
 }
 
 /** Ajouter des cartes : les membres, les catalogues déjà branchés, ou des mots. Sert à créer et à modifier. */
@@ -48,7 +51,7 @@ export function Choix({
 
   // Recherche dans le catalogue, par notre serveur, un court instant après la frappe.
   useEffect(() => {
-    if (source === "bande" || source === "mot" || q.trim().length < 2) return;
+    if (source === "bande" || source === "personne" || source === "mot" || q.trim().length < 2) return;
     const arret = new AbortController();
     const minuterie = setTimeout(async () => {
       setCherche(true);
@@ -102,6 +105,13 @@ export function Choix({
         </div>
       )}
 
+      {(source === "personne" || seulementMembres) && (
+        <>
+          {seulementMembres && <h3 className="font-semibold">Quelqu&apos;un d&apos;autre</h3>}
+          <Personne estChoisie={estChoisie} basculer={basculer} pleine={pleine} />
+        </>
+      )}
+
       {source === "mot" && (
         <form
           className="saisie"
@@ -117,7 +127,7 @@ export function Choix({
         </form>
       )}
 
-      {source !== "bande" && source !== "mot" && (
+      {source !== "bande" && source !== "personne" && source !== "mot" && (
         <>
           <div className="saisie">
             <Icone nom="recherche" />
@@ -142,5 +152,46 @@ export function Choix({
         </>
       )}
     </div>
+  );
+}
+
+/** Quelqu'un qui n'est pas membre : on lui choisit une figurine, on écrit son nom, et sa carte s'ajoute. */
+function Personne({ estChoisie, basculer, pleine }: { estChoisie: (cle: string) => boolean; basculer: (c: Choisie) => void; pleine: boolean }) {
+  const nomDe = useNomFigurine();
+  const [figurine, setFigurine] = useState(FIGURINES_PERSONNE[0]);
+  const [nom, setNom] = useState("");
+  const propre = nom.replace(/\s+/g, " ").trim().slice(0, LONGUEUR_NOM);
+  const cle = clePersonne(figurine, propre);
+  const deja = !!propre && estChoisie(cle);
+
+  function ajouter() {
+    if (!propre || deja || pleine) return;
+    basculer({ cle, entree: { genre: "personne", figurine, titre: propre }, apercu: { genre: "personne", titre: propre, figurine, image: null, teinte: 0 } });
+    setNom("");
+  }
+
+  return (
+    <form
+      className="tl-quelquun"
+      onSubmit={(e) => {
+        e.preventDefault();
+        ajouter();
+      }}
+    >
+      <div className="tl-figurines" role="radiogroup" aria-label="Sa figurine">
+        {FIGURINES_PERSONNE.map((f) => (
+          <button key={f} type="button" role="radio" aria-checked={f === figurine} aria-label={f === FIGURINE_BASE ? "Neutre" : nomDe(f)} onClick={() => setFigurine(f)}>
+            <Visuel carte={{ genre: "personne", titre: "", figurine: f, image: null, teinte: 0 }} affiche="4rem" />
+          </button>
+        ))}
+      </div>
+      <div className="saisie">
+        <input aria-label="Son nom" placeholder="Son nom" maxLength={LONGUEUR_NOM} value={nom} onChange={(e) => setNom(e.target.value)} enterKeyHint="done" autoComplete="off" />
+        <button type="submit" className="rond" aria-label="Ajouter" disabled={!propre || deja || pleine}>
+          <Icone nom="plus" />
+        </button>
+      </div>
+      {deja && <p className="doux petit">Déjà dans les cartes.</p>}
+    </form>
   );
 }

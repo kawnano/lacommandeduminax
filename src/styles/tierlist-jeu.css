@@ -117,6 +117,8 @@
 [data-troisd] .tl-rang{border-color:#0000;background:none!important}
 [data-troisd] .tl-lettre{background:none!important;color:#0000!important}
 [data-troisd] :is(.tl-vignette,.tl-visuel,.tl-file>[data-attend],.tl-copie)>*,[data-troisd] :is(.tl-presentateur>img,.tl-personne :is(img,.tl-moy)){opacity:0!important}
+/* Le nom d'une personne ajoutée reste écrit par la page ; il arrive quand sa tête s'est posée. */
+[data-troisd] .tl-jeu .tl-vignette:not([aria-pressed=true],[data-glisse])>.tl-nom{opacity:1!important;animation:tl-surgit .2s .34s both}
 [data-troisd] .tl-entree{animation:none}
 [data-troisd] .tl-copie{filter:none}
 
@@ -147,6 +149,7 @@
   .tl-presentateur{height:44px}
   .tl-presentateur img{width:52px;height:52px;bottom:-8px}
   .tl-personne :is(img,.tl-moy){width:30px;height:30px}
+  .tl-plein .tl-nom{max-width:calc(100% + 12px);padding:0 3px 1px;font-size:.5625rem;text-overflow:clip}
   .tl-plein .tl-menu{gap:var(--e3)}
   .tl-modes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .tl-verdicts,[data-etape=bande] .tl-cote>.tl-verdicts{align-self:stretch;margin-inline:0;padding:2px 0}
@@ -178,6 +181,7 @@
   .tl-plein .tl-lettre{font-size:2.5rem;margin:7px 8px;border-radius:9px}
   .tl-plein .tl-lettre.mot{font-size:var(--t-petit)}
   .tl-plein .tl-cartes{padding-left:12px;gap:6px}
+  .tl-plein .tl-nom{padding:2px 8px 3px;border-radius:7px;font-size:.8125rem}
   .tl-file{gap:4px}
   .tl-file>[data-attend]{width:54px;height:54px}
   .tl-file>[data-attend]:nth-child(n+8){display:block}

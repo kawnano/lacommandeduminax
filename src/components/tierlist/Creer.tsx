@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FIGURINES_BANDE, JEUX_DE_LIGNES, LONGUEUR_TITRE, MAX_CARTES, MIN_CARTES } from "@/lib/tierlist";
+import { FIGURINES_BANDE, JEUX_DE_LIGNES, LONGUEUR_TITRE, MAX_CARTES, MIN_CARTES, aUneTete } from "@/lib/tierlist";
 import { creerTierlist } from "@/server/tierlist/actions";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -11,7 +11,7 @@ import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { Choix, choisieMembre, type Choisie } from "./Choix";
 import { useNomFigurine } from "./noms";
 import { garderCle } from "./cle";
-import { Visuel } from "./Visuel";
+import { NomSousTete, Visuel } from "./Visuel";
 import { portrait } from "./portrait";
 import "@/styles/tierlist-creer.css";
 
@@ -109,8 +109,9 @@ export function Creer() {
             <ul className="tl-pile" aria-label={`${choisies.length} carte${choisies.length > 1 ? "s" : ""}`}>
               {choisies.map((c) => (
                 <li key={c.cle}>
-                  <button type="button" className={`tl-vignette${c.apercu.genre === "bande" ? " est-tete" : ""}`} aria-label={`Retirer ${c.apercu.titre}`} onClick={() => basculer(c)}>
+                  <button type="button" className={`tl-vignette${aUneTete(c.apercu) ? " est-tete" : ""}`} aria-label={`Retirer ${c.apercu.titre}`} onClick={() => basculer(c)}>
                     <Visuel carte={c.apercu} />
+                    <NomSousTete carte={c.apercu} />
                     <i className="tl-pastille">
                       <Icone nom="croix" className="ic h-3 w-3" />
                     </i>

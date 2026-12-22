@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- images déjà à la bonne taille (portraits en 3 tailles, pochettes relayées par notre serveur) */
-import { TEINTES_MOTS, type CarteDTO } from "@/lib/tierlist";
+import { TEINTES_MOTS, aUneTete, type CarteDTO } from "@/lib/tierlist";
 import { portrait } from "./portrait";
 
 /**
@@ -8,7 +8,7 @@ import { portrait } from "./portrait";
  * `tot` : chargé tout de suite (portrait visible dès l'arrivée sur la page), sinon à l'approche.
  */
 export function Visuel({ carte, grand = false, affiche, tot = false, className = "" }: { carte: Pick<CarteDTO, "genre" | "titre" | "figurine" | "image" | "teinte">; grand?: boolean; affiche?: string; tot?: boolean; className?: string }) {
-  if (carte.genre === "bande" && carte.figurine) {
+  if (aUneTete(carte) && carte.figurine) {
     const taille = grand ? 176 : 96;
     return <img className={`tl-tete ${className}`} {...portrait(carte.figurine)} sizes={affiche ?? (grand ? "10rem" : "3rem")} alt="" width={taille} height={taille} loading={tot ? "eager" : "lazy"} decoding="async" />;
   }
@@ -24,4 +24,13 @@ export function Visuel({ carte, grand = false, affiche, tot = false, className =
       <span>{carte.titre}</span>
     </span>
   );
+}
+
+/** Le nom d'une personne ajoutée, sous sa tête : deux personnes peuvent porter la même figurine. Un membre se reconnaît sans. */
+export function NomSousTete({ carte }: { carte: Pick<CarteDTO, "genre" | "titre"> }) {
+  return carte.genre === "personne" ? (
+    <span className="tl-nom" aria-hidden="true">
+      {carte.titre}
+    </span>
+  ) : null;
 }
