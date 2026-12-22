@@ -117,16 +117,17 @@ test("changer d'avis en plein classement : reprendre une carte posée, la glisse
   // La glisser jusqu'à une autre ligne ; la carte en cours n'est pas posée au passage.
   const glisser = async (n: number) => {
     const roi = page.getByRole("button", { name: "Le Roi gobelin, déplacer" });
-    // Une carte qui vient d'être posée vole encore vers sa ligne : on l'attrape une fois arrivée.
-    await roi.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+    // Une carte qui vient d'être posée vole encore vers sa ligne : on l'attrape une fois arrivée. Le vol ne part qu'à l'image
+    // suivante : sans attendre deux images, on visait sa place d'arrivée pendant qu'elle était encore ailleurs, et l'appui
+    // tombait sur la ligne, qui y posait la carte en main (Safari des tests, 22/12).
+    await roi.evaluate(async (e) => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      await Promise.all(e.getAnimations().map((a) => a.finished));
+    });
     const carte = (await roi.boundingBox())!;
     const ligne = (await page.locator(`.tl-rang[data-n="${n}"]`).boundingBox())!;
-    const [x, y] = [carte.x + carte.width / 2, carte.y + carte.height / 2];
-    await page.mouse.move(x, y);
+    await page.mouse.move(carte.x + carte.width / 2, carte.y + carte.height / 2);
     await page.mouse.down();
-    // D'abord un vrai glissement (plus que les 8 px qui font un appui) : sur sa propre ligne, la carte peut être déjà tout
-    // près du point d'arrivée, et un simple appui poserait alors la carte en main sur la ligne (voulu, mais pas testé ici).
-    await page.mouse.move(x, y - 40, { steps: 4 });
     await page.mouse.move(ligne.x + ligne.width * 0.7, ligne.y + ligne.height / 2, { steps: 8 });
     await page.mouse.up();
   };

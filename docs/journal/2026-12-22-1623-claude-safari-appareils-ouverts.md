@@ -10,8 +10,10 @@
   18 fichiers qui ouvrent des appareils. Vérifié : un 2e test ne voit plus l'appareil du 1er.
 - Suite Safari complète, avant : 5 morceaux sur 6 avec ces échecs. Après : plus aucun échec pour `navigation` ni pour le
   bouton inutile.
-- Tierlist (`tierlist.spec.ts`, « changer d'avis ») : le 2e glissement, sur la propre ligne, pouvait faire moins de 8 px
-  (un appui, qui pose la carte en main : voulu). Le test fait d'abord un vrai glissement. Site inchangé.
+- Tierlist (`tierlist.spec.ts`, « changer d'avis ») : le vol de la carte part à l'image suivante (`voler`, rAF) ; le test
+  visait sa place d'arrivée avant le départ du vol, l'appui tombait sur la ligne et y posait la carte en main. Le test attend
+  deux images, puis la fin du vol. Deux pistes essayées avant, fausses : le clic après glissement arrivé plus d'une seconde
+  après, et un glissement de moins de 8 px. Site inchangé.
 - `boutons.spec.ts` : 5 s par page (demande du chantier de la PR 138).
 
 ## Fichiers
