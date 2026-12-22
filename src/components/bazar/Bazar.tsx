@@ -7,6 +7,7 @@ import { BONUS_COMMANDE, prochain, type CommandeDTO } from "@/lib/progression";
 import type { Resultat } from "@/lib/types";
 import { avancement, Jauge } from "@/components/progression/Niveau";
 import { poserCommande, useCommande } from "@/components/progression/magasin";
+import { Confettis } from "@/components/progression/Confettis";
 import { Scene } from "@/components/progression/Scene";
 import { Dessin } from "./Dessin";
 import { Jouet } from "@/components/site/Jouet";
@@ -34,11 +35,14 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
   const [survol, setSurvol] = useState<Objet | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // Le nombre d'achats faits ici : chacun relance la fête.
+  const [achats, setAchats] = useState(0);
   const feuille = useRef<HTMLDialogElement>(null);
   const { minax } = c.progression;
 
   function voir(o: Objet) {
     setErreur(null);
+    setAchats(0);
     setChoisi(o);
     if (!matchMedia(LARGE).matches) feuille.current?.showModal();
   }
@@ -59,7 +63,8 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
       const r = await travail().catch(() => null);
       if (r?.ok) {
         poserCommande(r.donnees);
-        jouerEffet(achat ? "cloche" : "valider");
+        jouerEffet(achat ? "caisse" : "valider");
+        if (achat) setAchats((n) => n + 1);
       } else setErreur(r?.message ?? "Pas de réseau. Réessaie.");
     });
   }
@@ -67,7 +72,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
   const montre = survol ?? choisi;
   const tenue = essayer(c.tenue, montre);
   const essayage = montre !== null && c.tenue[montre.rayon] !== montre.id;
-  const objets = OBJETS.filter((o) => !rayon || o.rayon === rayon);
+  const rayons = rayon ? [rayon] : (Object.keys(RAYONS) as Rayon[]);
 
   const fiche = choisi && (
     <Fiche objet={choisi} c={c} enCours={enCours} erreur={erreur} acheter={() => agir(() => acheterObjet(choisi.id), true)} porter={(id) => agir(() => porterObjet(choisi.rayon, id), false)} />
@@ -75,7 +80,8 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
 
   return (
     <div className="bazar">
-      <section className="bazar-heros" aria-label="Ma figurine">
+      <section className="bazar-heros" aria-label="Ma figurine" data-fete={achats > 0 || undefined}>
+        {achats > 0 && <Confettis key={achats} />}
         <span className="bazar-niveau">Niv. {c.progression.niveau}</span>
         {essayage && <span className="bazar-essai">Essayage</span>}
         <Scene figurine={figurine} tenue={tenue} />
@@ -105,10 +111,8 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
         <header>
           <Jouet nom="bazar" />
           <h1>Le Bazar</h1>
-          <span className="solde" role="status" aria-label={`Tu as ${minax} Minax`}>
-            <Piece />
-            {minax}
-          </span>
+          {/* Le solde se lit déjà dans le menu, au même moment : ici, il n'est que dit. */}
+          <span className="cache" role="status" aria-label={`Tu as ${minax} Minax`} />
         </header>
         <div className="bazar-rayons" role="group" aria-label="Rayons">
           {([null, ...Object.keys(RAYONS)] as (Rayon | null)[]).map((r) => (
@@ -117,41 +121,47 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
             </button>
           ))}
         </div>
-        <ul onPointerLeave={() => setSurvol(null)}>
-          {objets.map((o, i) => {
-            const aMoi = c.possedes.includes(o.id);
-            return (
-              <li key={o.id}>
-                <button type="button" className="carte-objet" aria-pressed={choisi?.id === o.id} onClick={() => voir(o)} onPointerEnter={(e) => e.pointerType === "mouse" && setSurvol(o)}>
-                  <span className="carte-objet-image" style={{ "--teinte": o.teinte } as React.CSSProperties}>
-                    <Dessin objet={o} tot={i < 4} />
-                  </span>
-                  {c.tenue[o.rayon] === o.id && (
-                    <span className="carte-objet-porte">
-                      <Icone nom="coche" />
-                      Équipé
-                    </span>
-                  )}
-                  <b>{o.nom}</b>
-                  {aMoi ? (
-                    <small>À toi</small>
-                  ) : (
-                    <span className="minax" data-cher={o.prix > minax || undefined}>
-                      <Piece />
-                      {o.prix}
-                      <span className="cache"> Minax</span>
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {rayons.map((ray, r) => (
+          <section key={ray} aria-label={RAYONS[ray]}>
+            {!rayon && <h2 className="section">{RAYONS[ray]}</h2>}
+            <ul onPointerLeave={() => setSurvol(null)}>
+              {OBJETS.filter((o) => o.rayon === ray).map((o, i) => {
+                const aMoi = c.possedes.includes(o.id);
+                return (
+                  <li key={o.id}>
+                    <button type="button" className="carte-objet" aria-pressed={choisi?.id === o.id} onClick={() => voir(o)} onPointerEnter={(e) => e.pointerType === "mouse" && setSurvol(o)}>
+                      <span className="carte-objet-image" style={{ "--teinte": o.teinte } as React.CSSProperties}>
+                        <Dessin objet={o} tot={r === 0 && i < 4} />
+                      </span>
+                      {c.tenue[o.rayon] === o.id && (
+                        <span className="carte-objet-porte">
+                          <Icone nom="coche" />
+                          Équipé
+                        </span>
+                      )}
+                      <b>{o.nom}</b>
+                      {aMoi ? (
+                        <small>À toi</small>
+                      ) : (
+                        <span className="minax" data-cher={o.prix > minax || undefined}>
+                          <Piece />
+                          {o.prix}
+                          <span className="cache"> Minax</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
 
       <dialog
         ref={feuille}
         className="feuille gain bazar-feuille"
+        data-fete={achats > 0 || undefined}
         aria-label={choisi?.nom ?? "Objet"}
         onClose={() => {
           setChoisi(null);
@@ -164,6 +174,7 @@ export function Bazar({ initiale, figurine, depart }: { initiale: CommandeDTO; f
           <Icone nom="croix" />
         </button>
         <div className="bazar-info">{fiche}</div>
+        {achats > 0 && <Confettis key={achats} />}
       </dialog>
     </div>
   );

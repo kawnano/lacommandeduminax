@@ -86,7 +86,7 @@ function Feuille({ xp, fermer }: { xp: number; fermer: () => void }) {
       <div className="gain-texte">
         <span>Bien joué</span>
         <h2 id="titre-garder">{xp} XP à garder</h2>
-        <p>Ils t’attendent sur ton compte, avec ta figurine.</p>
+        <p>Ils t&apos;attendent sur ton compte, avec ta figurine.</p>
         <div className="gain-actions" onClick={(e) => (e.target as Element).closest("a") && feuille.current?.close()}>
           <LienEntree vers="/inscription" className="bouton large">
             Créer mon compte

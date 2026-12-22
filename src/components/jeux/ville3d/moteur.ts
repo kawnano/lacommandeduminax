@@ -438,6 +438,8 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
       rx = Math.min(cam.demiL + 4, 17),
       cible: P3 = [0, Math.round(cam.y * 4) / 4, -1];
     LVP = mul(ortho(rx, ry, 1, 80), regarder([cible[0] + LUNE[0] * 40, cible[1] + LUNE[1] * 40, cible[2] + LUNE[2] * 40], cible, [0, 1, 0]));
+    // Calée sur les points de l'image des ombres : leurs bords ne grouillent pas quand la vue monte.
+    for (const i of [12, 13]) LVP[i] = Math.round((LVP[i] * TO) / 2) / (TO / 2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, cadreOmbre);
     gl.viewport(0, 0, TO, TO);
     gl.enable(gl.DEPTH_TEST);
