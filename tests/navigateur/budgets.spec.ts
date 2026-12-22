@@ -137,7 +137,8 @@ function verifierVitesse(chemin: string, v: Vitesse) {
 }
 
 test("vitesse des pages publiques sur un téléphone moyen", async ({ context }) => {
-  test.setTimeout(150_000);
+  // Deux mesures en 4G lente prennent 7 à 15 s par page : le temps du test suit le nombre de pages, les seuils de chaque page ne changent pas.
+  test.setTimeout(PAGES_PUBLIQUES.length * 15_000);
   for (const chemin of PAGES_PUBLIQUES) verifierVitesse(chemin, await mesurerVitesseDeuxFois(context, chemin));
 });
 
