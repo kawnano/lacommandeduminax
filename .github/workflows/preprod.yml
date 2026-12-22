@@ -15,7 +15,9 @@ on:
 permissions:
   contents: read
 
-# Une mise en préproduction à la fois, sans annuler celle qui tourne.
+# Une mise en préproduction à la fois, sans annuler celle qui tourne. Si plusieurs fusions arrivent pendant ce temps,
+# seule la plus récente attend son tour (elle contient les précédentes) : GitHub annule les versions en attente
+# qu'elle remplace, jamais une installation en cours.
 concurrency:
   group: preproduction
   cancel-in-progress: false
@@ -26,13 +28,8 @@ jobs:
     with:
       navigateurs: '["ordinateur","edition"]'
 
-  # Safari (iPhone) tourne en même temps et signale ses échecs, sans retarder la mise en préproduction
-  # (docs/decisions/validees/2026-12-16-safari-avant-la-production.md). Il doit être vert avant la production.
-  safari:
-    uses: ./.github/workflows/verifier.yml
-    with:
-      navigateurs: '["iphone"]'
-      navigateur_seul: true
+  # Safari (iPhone) a sa propre vérification sur main (safari.yml) : la mise en préproduction suivante n'attend plus
+  # qu'il ait fini.
 
   deployer:
     name: Mise en préproduction

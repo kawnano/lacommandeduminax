@@ -5,7 +5,7 @@
 # et la préproduction : lint et types, tests unitaires, image Docker, et tous les tests navigateur sur
 # ordinateur (Chromium) : la suite principale coupée en 3 morceaux joués en même temps, et l'édition
 # complète (propositions, nommés, vote, cérémonie, palmarès) sur sa propre base.
-# Les tests navigateur iPhone (Safari/WebKit) tournent sur main (preprod.yml) et signalent leurs échecs sans bloquer
+# Les tests navigateur iPhone (Safari/WebKit) tournent sur main (safari.yml) et signalent leurs échecs sans bloquer
 # (choix du PO, docs/decisions/validees/2026-12-16-safari-avant-la-production.md) : ils doivent
 # être verts sur le commit livré avant toute mise en production (dossier de livraison).
 name: Vérifier
@@ -134,8 +134,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Sur une PR : ordinateur et édition complète. Safari (iPhone) se joue sur main, avant la préproduction
-        # (preprod.yml, sans l'attendre) : les minutes de GitHub Actions sont comptées (2 000 par mois en privé).
+        # Sur une PR : ordinateur et édition complète. Safari (iPhone) se joue sur main
+        # (safari.yml, sans retarder la préproduction) : les minutes de GitHub Actions sont comptées (2 000 par mois en privé).
         groupe: ${{ fromJSON(inputs.navigateurs || '["ordinateur","edition"]') }}
         # Chaque suite est coupée en 3 morceaux joués en même temps ; l'édition complète se joue d'un bloc.
         morceau: [1, 2, 3]
