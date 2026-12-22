@@ -43,13 +43,13 @@
   /* Les éditions passées : de vraies affiches, à la taille de celles des jeux, au milieu de la page. */
   .page:has(.affiches-passees:not([style*="display: none"]):not([style*="display: none"] *)){max-width:80rem;align-content:center!important}
   .affiches-passees{grid-template-columns:repeat(auto-fit,minmax(24rem,26rem));justify-content:center;gap:2rem}
-  .page:has(>.affiches-passees)>.titre{text-align:center}
+  .page:has(>.affiches-passees)>:is(.titre,.titre-page){text-align:center}
   .affiche-passee{padding:2rem;gap:1.25rem}
   .affiche-passee .affiche-nom{font-size:4.25rem}
   .affiche-passee-voir{margin-top:6rem}
 
   /* Ces pages tiennent dans l'écran : elles se posent au milieu plutôt que de laisser tout le vide en bas. */
-  .page:has(:is(.grille-jeux,.bazar,.ct-ecrire-page):not([style*="display: none"]):not([style*="display: none"] *)){align-content:center!important}
+  .page:has(:is(.grille-jeux,.bazar,.classements-grille,.ct-ecrire-page):not([style*="display: none"]):not([style*="display: none"] *)){align-content:center!important}
 
   /* Bazar : la vitrine plus haute, plus d'objets par rangée. */
   .bazar{grid-template-columns:minmax(26rem,32%) minmax(0,1fr);gap:2rem}
