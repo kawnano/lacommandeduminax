@@ -17,7 +17,13 @@ import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type GesteCourse, type Moteur } from "./moteur";
 
-const IMAGES = { rat: "/jeux/course-du-rat/rat.webp", controleur: "/jeux/course-du-rat/controleur.webp", teteControleur: "/jeux/course-du-rat/controleur-tete.webp" };
+const IMAGES = {
+  rat: "/jeux/course-du-rat/rat.webp",
+  controleur: "/jeux/course-du-rat/controleur.webp",
+  teteControleur: "/jeux/course-du-rat/controleur-tete.webp",
+  facades: "/jeux/course-du-rat/facades.webp",
+  facadesNuit: "/jeux/course-du-rat/facades-nuit.webp",
+};
 const MEMOIRE = "course-du-rat";
 
 type Rang = { rang: number; nom: string; tete: string | null; magot: number; toi: boolean };
