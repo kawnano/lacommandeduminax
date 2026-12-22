@@ -13,7 +13,7 @@ import { PROPORTIONS } from "@/lib/figurines-animees";
 import { atelier, BOUGIES, dessinParquet, FLAMMES, lustre, PAR_POINT, PARQUET, salle, type Forme } from "./formes";
 import { centreMasque, coudreMasque, mouler, type Moule } from "./masques";
 
-const TAILLES: Record<IdBal, number> = { nain: 0.94, gobelin: 0.88, chat: 0.86, parrain: 0.98, randonneur: 0.92, coureur: 0.86, gorille: 1.02, ours: 1.02, durag: 0.96 };
+const TAILLES: Record<IdBal, number> = { nain: 1.03, gobelin: 0.88, chat: 0.86, parrain: 0.98, randonneur: 0.92, coureur: 0.86, gorille: 1.02, ours: 1.02, durag: 0.96 };
 const MIROIR = echelle(1, -1, 1);
 
 const COMMUN = `

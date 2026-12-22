@@ -378,7 +378,7 @@ export class Scene {
 }
 
 /** La hauteur du haut de la tête, en unités, quand elle n'est pas de 3,2. */
-const HAUTEUR: Partial<Record<IdAnimable, number>> = { chat: 3.75, gorille: 2.85, nain: 2.6 };
+const HAUTEUR: Partial<Record<IdAnimable, number>> = { chat: 3.75, gorille: 2.85, nain: 2.4 };
 
 /** Une figurine sur la page : les pieds en (x, y), en pixels depuis le haut à gauche. */
 export class Acteur {

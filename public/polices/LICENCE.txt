@@ -31,3 +31,6 @@ Fichiers réduits au jeu de caractères latin pour La Commande du Minax.
 grenze-gotisch-800.woff2 (titres du nain et les 5 questions)
 Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
 Fichier latin repris du paquet npm @fontsource/grenze-gotisch.
+
+titres/ (titres des affiches de jeux) : les seules lettres de chaque titre, tirées de rozha-one, limelight, berkshire-swash, bowlby-one,
+big-shoulders-800 et grenze-gotisch-800, sous la même licence. Un titre qui change : refaire son fichier (docs/design/affiches-jeux/atelier/LISEZMOI.md).

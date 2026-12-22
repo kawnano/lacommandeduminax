@@ -6,7 +6,7 @@
  * dessins de ce fichier ; les fiches des jeux sont dans fiches.tsx. Les couleurs viennent du jeu (--fond, --surface, --texte, --action).
  */
 import type { ReactNode } from "react";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import { DessinGeste, type Doigt } from "./aide";
 
 export type Fiche = {
@@ -69,7 +69,7 @@ function Joueurs({ seul }: { seul: boolean }) {
 
 /** Une tête de figurine. */
 export function Tete({ f, taille = "m" }: { f: string; taille?: "s" | "m" | "l" }) {
-  return <img className="jf-tete" data-taille={taille} src={portraitFigurine(f, 128)} alt="" width={128} height={128} loading="lazy" decoding="async" draggable={false} />;
+  return <img className="jf-tete" data-taille={taille} {...portraitNet(f, 128)} alt="" width={128} height={128} loading="lazy" decoding="async" draggable={false} />;
 }
 
 /** Des éléments côte à côte (ou l'un sur l'autre avec `colonne`). */

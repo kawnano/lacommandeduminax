@@ -49,8 +49,9 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
 
 /* Légende des obstacles */
 .cr-legende{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:0;padding:0;list-style:none}
-.cr-legende li{display:grid;justify-items:center;gap:2px;text-align:center;font-size:var(--t-mini);color:var(--texte-doux)}
-.cr-legende canvas{width:64px;height:56px}
+.cr-legende li{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;font-size:var(--t-mini);color:var(--texte-doux)}
+.cr-legende :is(canvas,img){width:64px;height:56px}
+.cr-legende img{object-fit:contain}
 .cr-legende b{color:var(--texte);font-weight:var(--fort);font-size:var(--t-petit)}
 
 /* Jeu : le haut de l'écran */

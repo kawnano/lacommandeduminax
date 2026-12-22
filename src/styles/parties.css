@@ -20,7 +20,7 @@
 .cp-libre,.cp-plus{position:absolute;display:grid;place-items:center;aspect-ratio:1;translate:-50% -50%;border-radius:50%;font:400 11cqi/1 Bungee,var(--police)}
 .cp-libre{border:max(2px,1cqi) dashed #ffd23f;background:rgb(255 210 63 / .16);color:#ffd23f;animation:cp-appel 1.8s ease-in-out infinite}
 .cp-plus{background:#fbf8f0;color:#16191b;font-size:8cqi}
-.carte-partie[data-jeu=balance] .cp-libre{border-color:#16191b;background:rgb(255 210 63 / .85);color:#16191b}
+.carte-partie:is([data-jeu=balance],[data-jeu=file]) .cp-libre{border-color:#16191b;background:rgb(255 210 63 / .85);color:#16191b}
 .carte-partie[data-jeu=etage] .cp-libre{border-color:#4a1420;background:rgb(255 233 176 / .75);color:#4a1420}
 .cj-decor .cp-moi{opacity:0}
 [data-rejoint] .cp-libre{opacity:0;animation:none}
@@ -28,29 +28,14 @@
 @keyframes cp-appel{0%,100%{scale:1}50%{scale:1.09}}
 @keyframes cp-tombe{0%{transform:translateY(-190%) rotate(-24deg)}60%{transform:translateY(0) scale(1.12,.88)}100%{transform:none}}
 
-/* Dernier étage : les portes sont ouvertes, ils sont dans la cabine. */
-.cp-cabine{position:absolute;left:13%;right:13%;top:17.5%;bottom:37%;border:1.2cqi solid #d6ad57;border-bottom:0;border-radius:4cqi 4cqi 0 0;background:radial-gradient(ellipse 80% 70% at 50% 18%,#ffe9b0,#c98d3e 62%,#7d4a20)}
-.cp-cabine::before,.cp-cabine::after{content:"";position:absolute;top:0;bottom:0;width:9%;background:linear-gradient(90deg,#57162a,#3b0c16);box-shadow:inset 0 0 0 .6cqi rgb(214 173 87 / .5)}
-.cp-cabine::before{left:0;border-radius:3cqi 0 0}.cp-cabine::after{right:0;border-radius:0 3cqi 0 0}
-.carte-partie[data-jeu=etage]{--taille-nom:10.4cqi}
+/* Chaque décor monte juste assez pour que les têtes y soient à leur place : dans la cabine, derrière le cadran, sur le ring. */
+.carte-partie[data-jeu=etage]{--monte:10cqi;--taille-nom:10.4cqi}
 .carte-partie[data-jeu=etage] .carte-jeu-nom{white-space:nowrap}
-/* La balance : assis sur le cadran, l'aiguille cherche et montre la place libre. */
-.carte-partie .cj-aiguille-balance{rotate:70deg;animation:cp-cherche 4s var(--courbe) infinite}
-@keyframes cp-cherche{0%,70%,100%{rotate:70deg}30%{rotate:8deg}55%{rotate:46deg}}
-/* La file : chacun derrière son ticket, sous l'enseigne du parc. */
-.cp-ticket{position:absolute;top:62cqi;display:grid;place-items:center;height:22cqi;padding-top:5cqi;translate:-50% 0;border-radius:2cqi 2cqi 0 0;background:#ffe08a;color:#3a2440;font:400 9cqi/1 Bungee,var(--police);box-shadow:0 2cqi 3cqi -1cqi rgb(0 0 0 / .45)}
-.cp-ticket::before{content:"";position:absolute;inset:auto 0 -1.4cqi;height:3cqi;background:radial-gradient(circle at 50% 100%,transparent 1.1cqi,#ffe08a 1.2cqi) 0 0/3.33cqi 100%}
-.cp-ticket[data-libre]{opacity:.35}
-.cp-guichet{position:absolute;left:50%;top:18%;translate:-50% 0;padding:1.6cqi 5cqi 1.2cqi;border-radius:2cqi;background:#3a2440;color:#ffcf4a;font:400 9cqi/1.1 Bungee,var(--police);letter-spacing:.06em;white-space:nowrap;box-shadow:inset 0 0 0 .8cqi rgb(251 243 223 / .25)}
-/* Les duels : deux grosses têtes, dont une place vide. */
-.carte-partie[data-jeu=nain] .cj-nain{height:36%;bottom:41%}
-.carte-partie[data-jeu=nain] .cj-lampes{top:18%}
-.carte-partie[data-jeu=lucarne] .cj-but{top:19%}
-.carte-partie[data-jeu=lucarne] .cj-ballon{top:44%;left:42%;width:16%}
-
-/* Le poids lourd : sur le ring, derrière eux les cordes du fond. */
-.carte-partie[data-jeu=poids] .cj-ring{top:29%;height:22%}
-.carte-partie[data-jeu=poids] .cj-cordes{left:12%;right:12%;top:24%;height:11%}
+.carte-partie:is([data-jeu=balance],[data-jeu=nain],[data-jeu=lucarne]){--monte:12cqi}
+.carte-partie[data-jeu=poids]{--monte:14cqi;--taille-nom:9.8cqi}
+.carte-partie[data-jeu=bal]{--taille-nom:12cqi}
+.carte-partie:is([data-jeu=poids],[data-jeu=bal]) .carte-jeu-nom{white-space:nowrap}
+.carte-partie[data-jeu=nain]{--taille-nom:11cqi}
 
 /* On ne peut pas entrer : leurs têtes en petit sur l'affiche normale du jeu, à la place de l'accroche. */
 .cp-la{display:inline-flex;align-items:center;gap:1.4cqi;margin-top:2cqi;padding:.2rem .7rem .2rem .15rem;border-radius:999px;background:var(--encre);color:var(--fond-affiche);font-size:max(.75rem,5.2cqi);font-weight:var(--fort);line-height:1.2;white-space:nowrap}
@@ -65,4 +50,4 @@
   .cp-noms{display:none}
   .carte-partie .cj-direct::before{display:none}
 }
-@media (prefers-reduced-motion:reduce){.cp-libre,[data-rejoint] .cp-moi,.carte-partie .cj-aiguille-balance,.carrousel-jeux>li[data-neuve]{animation:none}}
+@media (prefers-reduced-motion:reduce){.cp-libre,[data-rejoint] .cp-moi,.carrousel-jeux>li[data-neuve]{animation:none}}

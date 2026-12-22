@@ -50,3 +50,44 @@ test("l'admin importe d'anciennes tierlists, réservées aux comptes", async ({ 
   await page.goto(adresse);
   await expect(page.getByText("Ancien ami").first()).toBeVisible();
 });
+
+test("les statistiques : un compte voit les records et touche une tête, un visiteur est invité à se connecter", async ({ browser, page }) => {
+  const s = Date.now().toString(36);
+  const tierlist = (n: number, places: Record<string, number>) => ({
+    origine: `stats:${s}:${n}`,
+    titre: `Stats ${s} ${n}`,
+    faitLe: `2024-12-1${n}T04:02:00+01:00`,
+    auteur: { nom: "L'Ours", figurine: "ours" },
+    reservee: true,
+    lignes: ["S", "A", "B", "C", "F"],
+    cartes: Object.entries(places).map(([figurine, ligne]) => ({ figurine, ligne })),
+  });
+  const admin = await pageAdmin(browser);
+  await admin.page.goto("/admin");
+  await admin.page.waitForLoadState("networkidle");
+  const envoi = admin.page.getByRole("region", { name: "Anciennes tierlists" });
+  const contenu = { tierlists: [1, 2, 3].map((n) => tierlist(n, { ours: 1, chat: 0, nain: 4, gobelin: 2 })) };
+  await envoi.locator("input[type=file]").setInputFiles({ name: "import.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(contenu)) });
+  await expect(envoi.getByRole("status")).toHaveText("3 ajoutées");
+  await admin.contexte.close();
+
+  const visiteur = await nouvelAppareil(browser);
+  await visiteur.page.goto("/tierlist/statistiques");
+  await expect(visiteur.page.getByText("Connecte-toi pour voir les statistiques.")).toBeVisible();
+  await visiteur.contexte.close();
+
+  await creerCompte(page, "stats");
+  await page.goto("/tierlist");
+  await page.getByRole("link", { name: "Statistiques" }).click();
+  // D'autres tests classent aussi les membres : on vérifie la forme, et ce qui vient de nos trois tierlists.
+  const record = page.getByRole("region", { name: "Le plus souvent en S" });
+  await expect(record).toContainText(/\d+fois sur \d+/);
+  await record.getByRole("button", { name: /dans quelles tierlists/ }).click();
+  await expect(record.getByRole("link").first()).toBeVisible();
+  await page.getByRole("button", { name: "Le Chat", exact: true }).click();
+  const ardoise = page.getByRole("region", { name: "Chacun sur l'ardoise" });
+  await expect(ardoise.getByRole("heading", { name: "Le Chat" })).toBeVisible();
+  await ardoise.getByRole("button", { name: /^S : \d+ fois$/ }).click();
+  await expect(ardoise.getByText(`Stats ${s} 1`)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

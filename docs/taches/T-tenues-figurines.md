@@ -30,7 +30,7 @@ Une case se coche quand l'image ou le modèle vient de la nouvelle sculpture.
 | La course du rat, en 3D et en images | `public/jeux/course-du-rat/` | `course-du-rat/figurines/cuire.mjs`, `poses.mjs` |
 | Décor de Noël | `public/decor/noel/pere-noel.webp` | `decor-noel/decor.mjs` |
 | Atelier (figurine à soi) | `src/components/atelier/moteur.ts` | baskets, tee-shirt, sweat et revers refaits |
-| Les neuf vies (affiche et jeu) | `public/jeux/neuf-vies/ville.webp` | `neuf-vies/affiche.mjs` |
+| Toutes les affiches de jeux | `public/jeux/affiches/` | `affiches-jeux/atelier/` |
 
 L'icône de l'onglet et l'icône Inviter montrent une tête seule qui n'a pas changé (Nain, figurine de base).
 

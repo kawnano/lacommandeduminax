@@ -3,8 +3,23 @@
 /* eslint-disable @next/next/no-img-element -- portraits des figurines déjà à la bonne taille */
 import { CadreDemo } from "@/components/jeux/accueil";
 import { DessinGeste } from "@/components/jeux/aide";
+import { DemoScene } from "@/components/jeux/plein-jour/DemoScene";
 import { SURNOMS } from "@/lib/bande";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
+import type { LegendeTierlist } from "./demo";
+
+const LEGENDES: Record<LegendeTierlist, string> = {
+  toucher: "Touche sa ligne",
+  changer: "Change d'avis quand tu veux",
+  partager: "Partage l'image",
+};
+
+const charger = () => import("./demo").then((m) => m.creerDemoTierlist);
+
+/** La démo de la Tierlist : le vrai tableau en volume se remplit tout seul. Sans 3D, la même tierlist à plat. */
+export function DemoTierlist() {
+  return <DemoScene jeu="tierlist" prefixe="tl3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} platTot />;
+}
 
 const LETTRES = ["S", "A", "B", "C", "D"];
 /** Les cartes, dans l'ordre où elles arrivent, et la ligne où chacune finit. */
@@ -16,10 +31,10 @@ const CARTES = [
 ];
 
 /**
- * La démo de l'accueil de la Tierlist (8 s, en boucle) : une carte à la fois arrive en haut, un doigt touche une ligne
+ * À plat (8 s, en boucle) : une carte à la fois arrive en haut, un doigt touche une ligne
  * de l'ardoise, la carte y tombe ; à la fin, l'image se partage.
  */
-export function DemoTierlist() {
+function DemoAPlat() {
   return (
     <CadreDemo largeur={340} hauteur={500} duree={8000} className="tl-d">
       <div className="tl-d-ardoise">
@@ -38,7 +53,7 @@ export function DemoTierlist() {
             <img
               key={habit}
               className={`tl-d-an tl-d-carte tl-d-carte-${i} ${habit ? "tl-d-noel" : "tl-d-hors-saison"}`}
-              src={portraitFigurine(c.f, 128, habit)}
+              {...portraitNet(c.f, 128, habit)}
               alt=""
               width={128}
               height={128}

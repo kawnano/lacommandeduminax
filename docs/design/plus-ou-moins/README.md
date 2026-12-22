@@ -59,7 +59,7 @@ Tous les dessins sont faits par nous (`maquette/dessins.js`) : aucun logo, aucun
 La musique du jeu : aucune, seulement des bruits de fonte. Une piste passera par la planche d'écoute.
 
 ## Le Gorille
-Trois poses calculées depuis `docs/design/comptoir/figurines/gorille.glsl`. Pour les refaire : `node maquette/modeles/rendre.mjs <tient|force|lache> 840 240 sortie.png` (environ 4 minutes par pose).
+Trois poses calculées depuis `docs/design/comptoir/figurines/gorille.glsl`. Pour les refaire : `node maquette/modeles/rendre.mjs <tient|force|lache> 840 240 sortie.png` (environ 4 minutes par pose). Versions `-2x` (1190 x 1400, ordinateurs) : la même commande avec `1400 90`.
 
 ## Vérifié
 Chromium à 320, 360, 390, 1000 et 1280 px, clair et sombre : partie complète, erreur, temps écoulé, aucun défilement, aucune erreur. Pas encore essayé sur un vrai iPhone.

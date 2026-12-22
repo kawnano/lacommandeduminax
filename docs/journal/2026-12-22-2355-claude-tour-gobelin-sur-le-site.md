@@ -11,7 +11,7 @@
 - Tests : `tests/unitaires/tour-gobelin.test.ts`, `tests/unitaires/back/tour-gobelin.test.ts`, `tests/navigateur/tour-gobelin.spec.ts` ; comptes de cartes mis à jour dans `accueil.spec.ts`, `cartes-jeux.test.ts`, `statistiques.test.ts`.
 
 ## Fichiers touchés
-`db/schema/tour-gobelin.ts`, `db/migrations/0031_tour_gobelin.sql`, `src/lib/tour-gobelin/`, `src/server/tour-gobelin/`, `src/components/tour-gobelin/`, `src/app/(plein-ecran)/jeux/tour-gobelin/`, `src/styles/tour-gobelin.css`, `public/jeux/tour-gobelin/affiche.webp`, et une ligne dans `cartes.ts`, `fiches.tsx`, `CarteJeu.tsx`, `accueil.css`, `classements/page.tsx`, `statistiques.ts` (lib et serveur), `Exploits.tsx`, `presence.ts`, `en-ligne.ts`, `activite/service.ts`.
+`db/schema/tour-gobelin.ts`, `db/migrations/0031_tour_gobelin.sql`, `src/lib/tour-gobelin/`, `src/server/tour-gobelin/`, `src/components/tour-gobelin/`, `src/app/(plein-ecran)/jeux/tour-gobelin/`, `src/styles/tour-gobelin.css`, `public/jeux/affiches/tour*.webp`, et une ligne dans `cartes.ts`, `fiches.tsx`, `affiches-jeux.css`, `classements/page.tsx`, `statistiques.ts` (lib et serveur), `Exploits.tsx`, `presence.ts`, `en-ligne.ts`, `activite/service.ts`.
 
 ## Pour reprendre
 - Ajouter du contenu : une ligne dans `METIERS`, `AMELIORATIONS` ou `DECRETS`. Une nouvelle couche : sa liste dans `regles.ts`, son champ dans `Etat` (avec sa valeur de départ dans `neuf()` et sa lecture dans `lireEtat`), son affichage dans `TourGobelin.tsx`.

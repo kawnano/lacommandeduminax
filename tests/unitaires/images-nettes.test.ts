@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { cartesJeux } from "@/components/jeux/cartes";
 import { OBJETS } from "@/lib/bazar";
 import { A_CHOISIR, FIGURINES, enPied, imageCompagnon, sansVersion, teteNette } from "@/lib/figurines";
 
@@ -23,5 +24,12 @@ describe("images nettes sur les écrans Retina", () => {
   it.each(FIGURINES)("tête : %s a une grande image", async (id) => {
     const [simple, double] = fichiers(teteNette(id).srcSet);
     expect(await largeur(double)).toBeGreaterThanOrEqual((await largeur(simple)) * 1.5);
+  });
+  const jeux = cartesJeux({ connecte: true, contrat: null }).map((c) => c.id);
+  it.each(jeux)("affiche : %s a ses trois tailles", async (id) => {
+    expect(await Promise.all(["", "-moyen", "-2x"].map((t) => largeur(`/jeux/affiches/${id}${t}.webp`)))).toEqual([480, 640, 960]);
+  });
+  it.each(["balance", "file", "etage", "nain", "lucarne", "poids", "bal"])("affiche : %s a son décor vide, pour une partie en cours", async (id) => {
+    expect(await Promise.all(["", "-moyen", "-2x"].map((t) => largeur(`/jeux/affiches/${id}-salle${t}.webp`)))).toEqual([480, 640, 720]);
   });
 });

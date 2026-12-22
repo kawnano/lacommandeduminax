@@ -16,6 +16,7 @@ Où est quoi :
 - Classement : le plus de couronnes, puis le plus d'or gagné depuis le début. Dans le jeu (bouton trophée) et dans Jeux > Classements.
 - Chaque tour neuve compte comme une partie dans l'historique (statistiques : parties ; record : couronnes).
 - Sans 3D (vieil appareil), un bouton « Piocher » remplace la mine : la partie tourne quand même.
+- Affiche : `public/jeux/affiches/tour*.webp`, rendue par le moteur 3D du jeu (pas encore par l'atelier des affiches, `docs/design/affiches-jeux/atelier/`).
 - `?test` expose `window.__tour` (la partie et la scène) aux tests.
 
 Choix de Claude, à confirmer par le PO : les trois métiers des tours suivantes et leurs chiffres ; pas de défi du jour pour l'instant.

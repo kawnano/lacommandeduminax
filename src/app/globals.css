@@ -8,6 +8,7 @@
 @import "../styles/awards.css" layer(components);
 @import "../styles/jungles.css" layer(components);
 @import "../styles/accueil.css" layer(components);
+@import "../styles/affiches-jeux.css" layer(components);
 @import "../styles/palmares.css" layer(components);
 @import "../styles/son.css" layer(components);
 @import "../styles/partage.css" layer(components);

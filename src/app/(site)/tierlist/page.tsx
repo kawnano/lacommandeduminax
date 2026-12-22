@@ -25,9 +25,16 @@ async function Actions() {
   const r = await listeTierlists();
   const duJour = r.ok ? r.donnees.tierlists.find((t) => t.famille === "Les membres") : undefined;
   const toutes = (
-    <Link href="/tierlist/toutes" className="bouton texte petit">
-      Toutes les tierlists
-    </Link>
+    <>
+      <Link href="/tierlist/toutes" className="bouton texte petit">
+        Toutes les tierlists
+      </Link>
+      {r.ok && r.donnees.connecte && (
+        <Link href="/tierlist/statistiques" className="bouton texte petit">
+          Statistiques
+        </Link>
+      )}
+    </>
   );
   if (!duJour)
     return (

@@ -4,7 +4,7 @@
 import { CadreDemo } from "@/components/jeux/accueil";
 import { DemoScene } from "@/components/jeux/plein-jour/DemoScene";
 import { ZONES } from "@/lib/balance";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitNet } from "@/lib/figurines";
 import type { LegendePoste } from "./poste/demo";
 
 const LEGENDES: Record<LegendePoste, string> = {
@@ -18,7 +18,7 @@ const charger = () => import("./poste/demo").then((m) => m.creerDemoPoste);
 
 /** La démo de La balance : une manche se joue toute seule au poste, derrière tout l'écran. Sans 3D, la même manche à plat. */
 export function DemoBalance() {
-  return <DemoScene prefixe="bp" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+  return <DemoScene jeu="balance" prefixe="bp" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
 }
 
 /*
@@ -55,7 +55,7 @@ function DemoAPlat() {
   return (
     <CadreDemo largeur={354} hauteur={432} duree={10000} className="bl-d">
       <div className="bl-d-bulle-ligne">
-        <img src={portraitFigurine("parrain", 128)} alt="" />
+        <img {...portraitNet("parrain", 128)} alt="" />
         <span className="bl-d-bulle">
           <span className="bl-d-an bl-d-reflechit" />
           <span className="bl-d-an bl-d-mot">Un café</span>
@@ -86,7 +86,7 @@ function DemoAPlat() {
         {TETES.map((t) => (
           <span key={t.f} className={`bl-d-an bl-d-bras bl-d-bras-${t.cl}`}>
             <span className={`bl-d-an bl-d-tete bl-d-tete-${t.cl}`} data-moi={t.moi ? "" : undefined}>
-              <img src={portraitFigurine(t.f, 128)} alt="" />
+              <img {...portraitNet(t.f, 128)} alt="" />
               <b className="bl-d-an bl-d-pts" data-n={t.pts}>
                 +{t.pts}
               </b>

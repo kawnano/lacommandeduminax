@@ -4,24 +4,7 @@
  * repart avec une toile neuve.
  */
 import { creerFinesse } from "../finesse";
-
-/** `?<jeu>3d` dans l'adresse (`?file3d`) : la 3D même sans carte graphique (captures et tests). */
-const forcee = (jeu: string) => new URLSearchParams(location.search).has(`${jeu}3d`);
-const garde = (jeu: string) => `${jeu}:a-plat`;
-const tropLent = (jeu: string) => {
-  try {
-    return sessionStorage.getItem(garde(jeu)) !== null;
-  } catch {
-    return false;
-  }
-};
-const noterTropLent = (jeu: string) => {
-  try {
-    sessionStorage.setItem(garde(jeu), "1");
-  } catch {
-    /* navigation privée : on réessaiera la 3D la prochaine fois */
-  }
-};
+import { forcee, noterTropLent, tropLent } from "./possible";
 
 /** Au-delà, même allégé, le jeu passe au dessin à plat. */
 const TRES_LENTE_MS = 70;

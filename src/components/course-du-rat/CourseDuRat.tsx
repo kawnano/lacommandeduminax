@@ -397,7 +397,8 @@ function LigneRang({ r }: { r: Rang }) {
 }
 
 type ItemLegende = { d: string; b: string; t: string };
-const dessin = (d: string) => <canvas width={128} height={112} data-legende={d} aria-hidden="true" />;
+/* 256 x 224 affichés en 64 x 56 : nets sur tous les écrans. */
+const dessin = (d: string) => <canvas width={256} height={224} data-legende={d} aria-hidden="true" />;
 /* Chaque geste avec l'obstacle qu'il évite ; la pause n'existe qu'au clavier (au doigt, il y a le bouton). */
 const commandes = (t: TableTouches): Commande[] => [
   { action: "Sauter", doigt: "haut", touches: t.haut.map(ecrireTouche), detail: "les factures", visuel: dessin("factures") },
@@ -417,7 +418,7 @@ function Legende({ items }: { items: ItemLegende[] }) {
     <ul className="cr-legende">
       {items.map((i) => (
         <li key={i.d}>
-          <canvas width={128} height={112} data-legende={i.d} aria-hidden="true" />
+          {i.d === "controleur" ? <img src="/jeux/course-du-rat/controleur-attrape.webp" alt="" /> : dessin(i.d)}
           <b>{i.b}</b>
           {i.t}
         </li>
