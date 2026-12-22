@@ -1,7 +1,7 @@
 /* La couleur et l'étiquette d'un joueur, communes à tous les jeux (src/components/jeux/marque.tsx).
    `--mq` : la couleur du joueur. `--mq-bord` : le fond sur lequel l'étiquette est posée, réglé par chaque jeu. */
 .mq-portrait.mq-portrait.mq-portrait{background:var(--mq);border-radius:50%}
-.mq-tete{display:inline-grid;justify-items:center;flex:none}
+.mq-tete{display:inline-grid;grid-template-columns:100%;justify-items:center;flex:none}
 .mq-tete .mq-portrait{width:100%;height:auto;aspect-ratio:1}
-.mq-sigle{position:relative;z-index:1;width:max-content;margin-top:-.5rem;padding:.1875rem .25rem .125rem;border-radius:.375rem;background:var(--mq);color:#16191b;font-size:.6875rem;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:0 0 0 1.5px var(--mq-bord,var(--fond));animation:none}
+.mq-sigle{position:relative;z-index:1;width:max-content;margin-top:-.1875rem;padding:.1875rem .25rem .125rem;border-radius:.375rem;background:var(--mq);color:#16191b;font-size:.6875rem;font-weight:700;line-height:1;letter-spacing:.02em;box-shadow:0 0 0 1.5px var(--mq-bord,var(--fond));animation:none}
 .mq-nom.mq-nom{display:inline-block;width:max-content;max-width:100%;padding:.22em .5em .16em;border-radius:.5em;background:var(--mq);color:#16191b;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -222,3 +222,18 @@
   .ct-d-an{animation:none!important}
   .ct-d-env,.ct-d-k1,.ct-d-k2{opacity:0}
 }
+
+/* Ordinateur : la mission à gauche, pour qui à droite, au lieu d'une colonne étroite sur un grand vide. */
+@media (min-width:80rem) and (min-height:42.01rem){
+  .ct-ecrire-page{max-width:68rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:var(--e5) var(--e7);padding-top:var(--e5)}
+  .ct-ecrire-page>*{grid-column:1}
+  .ct-ecrire-page>h1{grid-column:1/-1;font-size:2.25rem}
+  .ct-ecrire-page .saisie textarea{min-height:9rem}
+  .ct-ecrire-page>fieldset:first-of-type{grid-column:2;grid-row:2/-1;align-content:start}
+  .ct-ecrire-page .ct-membres{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr));gap:var(--e3)}
+  .ct-ecrire-page .ct-membre{font-size:var(--t-petit)}
+  .ct-ecrire-page :is(.ct-membre img,.ct-membre-tous-rond){width:4.5rem;height:4.5rem}
+}
+@media (min-width:100rem) and (min-height:50rem){
+  .ct-ecrire-page{max-width:76rem}
+}

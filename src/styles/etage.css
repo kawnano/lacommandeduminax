@@ -171,7 +171,7 @@
 /* Six votes ou plus : quatre par rang, la réponse garde sa place. */
 .de-pions:has(:nth-child(6)){max-width:7.75rem}
 .de-pions .mq-tete{width:26px;margin-inline:.5px}
-.de-pions .mq-sigle{margin-top:-6px;padding:2px 3px 1px;font-size:.625rem;letter-spacing:0}
+.de-pions .mq-sigle{margin-top:-2px;padding:2px 3px 1px;font-size:.625rem;letter-spacing:0}
 .de-pions img{border-radius:50%;background:var(--ivoire-creux);box-shadow:0 0 0 2px var(--ivoire);animation:de-pop .3s var(--courbe)}
 .de-choix :is(button,.de-d-choix)[data-juste] .de-pions img{box-shadow:0 0 0 2px var(--juste)}
 
@@ -347,3 +347,16 @@
 .de-d-temps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--velours);color:var(--laiton-clair);font:800 .875rem/1 var(--de-chiffres)}
 @keyframes de-d-vote{from{scale:.3;opacity:0}}
 @media (prefers-reduced-motion:reduce){.de-d *{animation:none!important}}
+
+/* Grand écran (docs/design/grands-ecrans/) : l'immeuble et la question se tiennent au milieu, la question se lit de loin. */
+@media (min-width:100rem) and (min-height:50rem){
+  .de.j-salon-avec-demo{padding-block:max(2rem,(100dvh - 56rem)/2)}
+  .de-partie{max-width:84rem;max-height:58rem;align-self:center;grid-template-columns:18rem minmax(0,1fr);column-gap:3rem}
+  .de-zone{gap:1.25rem}
+  .de-question{padding:1.75rem 2rem}
+  .de-enonce{font-size:2rem}
+  .de-choix{gap:1.25rem}
+  .de-choix :is(button,.de-d-choix){min-height:7.5rem;padding:.75rem 1.25rem;font-size:1.5rem}
+  .de-t{width:4.5rem}
+  .de-nom{max-width:7rem}
+}
