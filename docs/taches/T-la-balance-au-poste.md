@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en revue
+statut: fini, en préproduction (reste la musique et un essai sur un vrai téléphone)
 dépend de: T-la-file-grand-huit
 branche: claude/project-thread-9sj2tj
 pr: 137
