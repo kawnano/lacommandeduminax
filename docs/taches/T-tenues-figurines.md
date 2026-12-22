@@ -30,9 +30,11 @@ Une case se coche quand l'image ou le modèle vient de la nouvelle sculpture.
 | La course du rat, en 3D et en images | `public/jeux/course-du-rat/` | `course-du-rat/figurines/cuire.mjs`, `poses.mjs` |
 | Décor de Noël | `public/decor/noel/pere-noel.webp` | `decor-noel/decor.mjs` |
 | Atelier (figurine à soi) | `src/components/atelier/moteur.ts` | baskets, tee-shirt, sweat et revers refaits |
-| Les neuf vies (affiche et jeu) | `public/jeux/neuf-vies/ville.webp` | après la fusion de la PR 134 |
+| Les neuf vies (affiche et jeu) | `public/jeux/neuf-vies/ville.webp` | `neuf-vies/affiche.mjs` |
 
 L'icône de l'onglet et l'icône Inviter montrent une tête seule qui n'a pas changé (Nain, figurine de base).
+
+L'affiche du Bal masqué (PR 127) sera refaite par son fil, après la fusion de cette PR : le prévenir.
 
 ## Fini quand
 Plus aucun écran du site ne montre une ancienne tenue.
