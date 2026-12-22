@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en relecture
+statut: terminée
 dépend de: rien
 branche: claude/project-thread-4ko8ok
 pr: 176

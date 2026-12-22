@@ -308,7 +308,7 @@ def brume(dims, ou, densite=0.02, couleur="#ffffff", avant=0.4):
 
 
 # ---------------------------------------------------------------- les figurines
-COU = dict(nain=-0.66, gobelin=-0.36, chat=-0.27, parrain=-0.18, randonneur=-0.26, coureur=-0.34, gorille=-0.36, ours=-0.25, durag=-0.15, rat=-0.31, controleur=-0.26, fee=-0.67, troll=-0.34, livreur=-0.27, arbitre=-0.27, dore=-0.27, base=-0.27)
+COU = dict(nain=-0.82, gobelin=-0.36, chat=-0.27, parrain=-0.18, randonneur=-0.26, coureur=-0.34, gorille=-0.36, ours=-0.25, durag=-0.15, rat=-0.31, controleur=-0.26, fee=-0.67, troll=-0.34, livreur=-0.27, arbitre=-0.27, dore=-0.27, base=-0.27)
 HANCHE = dict(nain=-1.2, gobelin=-1.12, chat=-1.0, parrain=-1.28, randonneur=-1.1, coureur=-1.0, gorille=-1.1, ours=-1.0, durag=-1.25, rat=-1.1, controleur=-1.12, fee=-1.12, troll=-1.1, livreur=-1.1, arbitre=-1.1, dore=-1.1, base=-1.1)
 
 

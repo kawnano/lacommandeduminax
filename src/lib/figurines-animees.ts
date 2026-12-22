@@ -3,7 +3,8 @@
  * tête agrandie autour du cou (`tete`, rayon `hr`), corps réduit (`corps`), jambes qui pivotent à la hanche
  * (`hanche`, `larg` ; `zmin`/`zmax` gardent la cape ou le chat hors des jambes), pied du modèle (`bas`).
  * Mesurées sur les fichiers de public/bande/corps. L'agrandissement de la tête ne regarde que la hauteur (le seuil du cou) :
- * une figurine dont la tête est enfoncée dans les épaules (le Gorille) garde `tete: 1`.
+ * une figurine dont la tête est enfoncée dans les épaules (le Gorille) ou touche ce qu'elle porte (le Nain et son porte-voix) garde `tete: 1`.
+ * `cou` se place au menton, jamais plus haut : au-dessus, le bas du visage s'étire avec le corps.
  * Sans navigateur : les règles des jeux (collisions de La lucarne) les lisent aussi sur le serveur.
  * Le dessin est dans src/components/jeux/figurines3d.ts ; mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
@@ -11,7 +12,7 @@
 export type Proportions = { hr: number; cou: number; hanche: number; larg: number; zmin?: number; zmax?: number; tete: number; corps: number; bas: number };
 
 export const PROPORTIONS = {
-  nain: { hr: 0.45, cou: -0.66, hanche: -1.2, larg: 0.34, tete: 1.25, corps: 0.95, bas: -1.43 },
+  nain: { hr: 0.45, cou: -0.82, hanche: -1.2, larg: 0.34, tete: 1, corps: 1, bas: -1.43 },
   gobelin: { hr: 0.52, cou: -0.36, hanche: -1.12, larg: 0.38, zmin: -0.25, tete: 1.4, corps: 0.8, bas: -1.45 },
   chat: { hr: 0.55, cou: -0.27, hanche: -1.0, larg: 0.4, zmax: 0.22, tete: 1.45, corps: 0.8, bas: -1.44 },
   parrain: { hr: 0.6, cou: -0.18, hanche: -1.28, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.45 },

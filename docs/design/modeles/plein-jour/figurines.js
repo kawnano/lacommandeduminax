@@ -5,7 +5,7 @@
 (function () {
   // src/lib/figurines-animees.ts
   const PROPORTIONS = {
-    nain: { cou: -0.66, hanche: -1.2, larg: 0.34, tete: 1.25, corps: 0.95 },
+    nain: { cou: -0.82, hanche: -1.2, larg: 0.34, tete: 1, corps: 1 },
     gobelin: { cou: -0.36, hanche: -1.12, larg: 0.38, zmin: -0.25, tete: 1.4, corps: 0.8 },
     chat: { cou: -0.27, hanche: -1.0, larg: 0.4, zmax: 0.22, tete: 1.45, corps: 0.8 },
     parrain: { cou: -0.18, hanche: -1.28, larg: 0.42, tete: 1.5, corps: 0.8 },

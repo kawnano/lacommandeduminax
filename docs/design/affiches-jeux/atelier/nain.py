@@ -349,7 +349,7 @@ def bras():
 
 
 with sans_salle():
-    figurine("nain", "malicieux", **NAIN, regard=(0.1, 0), tete=(-3, 5, 4), garder=lambda P: ~a_droite & ~(tunique & (P[:, 0] > 0.27)))
+    figurine("nain", "neutre", **NAIN, tete=(9, 3, 5), garder=lambda P: ~a_droite & ~(tunique & (P[:, 0] > 0.27)))
     groupe(bras, **NAIN)
     # Sa lanterne : elle l'éclaire.
     m = Matrix.LocRotScale(Vector(NAIN["ou"]), Euler([math.radians(a) for a in NAIN["tourne"]]), Vector((NAIN["taille"],) * 3)) @ Vector(MAIN)
