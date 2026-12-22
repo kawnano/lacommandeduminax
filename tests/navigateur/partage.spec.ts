@@ -87,8 +87,9 @@ test("membre : le même bouton ouvre les amis en ligne, et Inviter est au bas de
   const haut = page.locator("header.haut");
   const amis = haut.getByRole("button", { name: /en ligne$/ });
   await expect(amis).toBeVisible();
-  // Au téléphone, avec un compte, les Réglages n'encombrent que le haut du profil.
-  if (isMobile) await expect(haut.getByRole("button", { name: "Réglages" })).toBeHidden();
+  // Les Réglages restent en haut de chaque page, téléphone compris (le PO, 22/12 : le son et le mode sombre depuis partout,
+  // docs/decisions/validees/2026-12-22-suite-du-bilan.md).
+  await expect(haut.getByRole("button", { name: "Réglages" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await amis.click();
   const liste = page.getByRole("dialog", { name: "En ligne" });

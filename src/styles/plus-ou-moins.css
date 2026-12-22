@@ -199,3 +199,19 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 }
 @media (max-width:1150px) and (min-width:900px) and (min-height:540px){.pm-app .pm-bulle{left:calc(50% + 6rem)}}
 @media (prefers-reduced-motion:reduce){.pm-app,.pm-app *,.pm-app *::before{animation:none!important;transition:none!important}}
+
+/* Grand écran (la règle : grands-ecrans.css) : le sol du Gorille reste sous lui, les cartes grandissent avec la salle. */
+@media (min-width:100rem) and (min-height:50rem){
+  .pm-app{--bord:5rem;padding-bottom:3rem}
+  .pm-app[data-phase=accueil]{grid-template-columns:minmax(0,30rem) minmax(0,1fr)}
+  .pm-titre h1{font-size:3.5rem}.pm-titre p{font-size:1.375rem}
+  .pm-app[data-phase=accueil] .pm-scene{grid-area:1/2/5/3;margin:4rem 0 12rem}
+  .pm-app[data-phase=accueil] .pm-cartes{height:9.5rem;width:min(100%,44rem)}
+  .pm-app[data-phase=accueil] .pm-nom{font-size:1.25rem}.pm-app[data-phase=accueil] .pm-val{font-size:2rem}
+  .pm-app[data-phase=jeu]{grid-template-columns:minmax(0,24rem) minmax(0,1fr) minmax(0,24rem);padding-inline:max(var(--bord),(100vw - 112rem)/2)}
+  .pm-app[data-phase=jeu] .pm-carte{height:min(62%,32rem)}
+  .pm-app[data-phase=jeu] .pm-nom{font-size:1.5rem}.pm-app[data-phase=jeu] .pm-val{font-size:2.75rem}
+  .pm-question{font-size:2rem}
+  .pm-choix{grid-template-columns:17rem 6rem 17rem}.pm-choix button{min-height:5.5rem;font-size:1.5rem}
+  .pm-app[data-phase=fin]{grid-template-columns:minmax(0,1fr) minmax(0,34rem)}
+}

@@ -18,7 +18,7 @@ export function Palmares({ palmares }: { palmares: PalmaresDTO }) {
   const groupes = themes.map((g, i) => ({
     theme: g.theme,
     contenu: (
-      <div className="pile gap-8">
+      <div className="resultats grid gap-8">
         {g.resultats.map((r) => (
           <Resultat key={r.question.id} r={r} />
         ))}

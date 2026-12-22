@@ -82,7 +82,15 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
   const voulue: IdFigurine = progres.figurine ?? (estIdFigurine(figurineCompte) ? figurineCompte : "nain");
   // Une figurine pas (ou plus) gagnée sur ce compte ou cet appareil : on reprend celle de départ.
   const moiId: IdFigurine = estDebloque(voulue, compteurs) ? voulue : "nain";
-  const [ecran, setEcran] = useState<Ecran>("accueil");
+  const [ecran, poserEcran] = useState<Ecran>("accueil");
+  // L'écran demandé, à jour dès le clic. Le décor des menus le lit plutôt que l'écran du dernier rendu : un clic sur
+  // « Match rapide » juste après le chargement passait avant l'effet du rendu précédent, qui relançait alors la démo par-dessus
+  // le match (le tableau restait figé à 0-0, 1:00, pendant que deux figurines jouaient seules).
+  const ecranVoulu = useRef<Ecran>("accueil");
+  function setEcran(e: Ecran) {
+    ecranVoulu.current = e;
+    poserEcran(e);
+  }
   const [pause, setPause] = useState(false);
   const [choix, setChoix] = useState<IdFigurine>(moiId);
   const [enCours, setEnCours] = useState<EnCours | null>(null);
@@ -184,10 +192,11 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
     if (etat !== "pret") return;
     const m = moteur.current;
     if (!m) return;
-    if (ecran === "choix") {
+    const voulu = ecranVoulu.current;
+    if (voulu === "choix") {
       enMenu.current = false;
       m.vitrine(choix, !estDebloque(choix, compteurs));
-    } else if (ecran !== "match" && ecran !== "fin" && !enMenu.current) {
+    } else if (voulu !== "match" && voulu !== "fin" && !enMenu.current) {
       enMenu.current = true;
       m.menu();
     }
