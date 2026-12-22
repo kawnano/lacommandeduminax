@@ -17,6 +17,7 @@ export type Commande = { x: number; saut: boolean };
 export type Evenement =
   | { type: "saut" | "mur" | "griffe" | "store" | "fumee" | "craque" | "vie" | "savate" | "touche" | "depose"; x: number; y: number }
   | { type: "pose"; x: number; y: number; force: number; plat: Plat }
+  | { type: "elan"; x: number; y: number; n: number }
   | { type: "sardine"; x: number; y: number; n: number }
   | { type: "perdue"; x: number; y: number; vies: number }
   | { type: "allume"; s: Voisin }
@@ -57,6 +58,9 @@ export type Chat = {
   reception: number;
   choc: number;
   invul: number;
+  /** Les crans d'élan (0 à R.elanMax), et la plus haute prise qui en a donné un : sauter sur place n'en donne pas. */
+  elan: number;
+  elanRang: number;
 };
 
 /** Où le chat fantôme peut le reposer : du solide, qui ne bouge pas. */
@@ -120,6 +124,8 @@ export class Partie {
       reception: 9,
       choc: 0,
       invul: 0,
+      elan: 0,
+      elanRang: 0,
     };
   }
   /** Avancer d'un pas. */
@@ -149,8 +155,9 @@ export class Partie {
     const dx = c.sonne > 0 ? 0 : cmd.x;
 
     // Courir
-    const cible = dx * R.course,
-      a = c.sol ? (dx ? R.accel : R.frein) : dx ? R.accelAir : 16;
+    if (c.sol && c.reception > R.elanPerd) c.elan = 0;
+    const cible = dx * R.course * (1 + c.elan * R.elanCourse),
+      a = c.sol ? (dx ? R.accel : R.frein) : dx ? R.accelAir : R.freinAir;
     // Accroché, il tient tout seul, même si on appuie déjà de l'autre côté ; il ne lâche que si on insiste.
     if (c.mur) {
       c.loin = dx === -c.mur ? c.loin + dt : 0;
@@ -172,7 +179,8 @@ export class Partie {
     const parMur = c.mur || (c.murT > 0 ? c.cote : 0);
     if (c.appui < (parMur ? R.murAvance : R.avance) && c.sonne <= 0) {
       if (c.sol || (c.air < R.coyote && c.vy <= 0)) {
-        c.vy = c.sol && c.sol.genre === "corde" ? R.corde : R.saut;
+        if (c.sol && c.reception < R.elanRythme) this.elancer(c.sol);
+        c.vy = (c.sol && c.sol.genre === "corde" ? R.corde : R.saut) * (1 + c.elan * R.elanSaut);
         if (c.sol) {
           c.vx += c.sol.vx * 0.6;
           c.sol.sag = c.sol.genre === "corde" ? 0.6 : c.sol.sag;
@@ -196,13 +204,13 @@ export class Partie {
         c.murT = 0;
       }
     }
-    if (relache && c.vy > 4 && !c.lance) c.vy *= R.coupe;
+    if (relache && c.vy > 5 && !c.lance) c.vy *= R.coupe;
     if (c.vy <= 0) c.lance = false;
 
     // Tomber, glisser contre un mur, monter dans la fumée
     if (c.sol && c.sol.genre === "cheminee" && Math.abs(c.x - c.sol.fx) < 0.7) {
       c.sol = null;
-      c.vy = 5;
+      c.vy = 6.5;
       c.air = 1;
       this.evts.push({ type: "fumee", x: c.x, y: c.y });
     }
@@ -211,7 +219,7 @@ export class Partie {
       c.vy = Math.max(c.vy, -R.chuteMax);
       for (const f of P.plats)
         if (f.genre === "cheminee" && Math.abs(c.x - f.fx) < 0.85 && c.y > f.y - 0.1 && c.y < f.y + f.fh) {
-          c.vy = vers(c.vy, 9.5, 95 * dt);
+          c.vy = vers(c.vy, 12, 150 * dt);
           c.lance = true;
           c.dernierMur = 0;
           this.sur = f;
@@ -249,7 +257,7 @@ export class Partie {
             c.y = Math.min(c.y, b.y0 - R.H);
             c.vy = Math.min(c.vy, 0);
           }
-        } else if (b.y1 - c.y < 0.8 && c.vy < 7) {
+        } else if (b.y1 - c.y < 0.8 && c.vy < 9) {
           // presque en haut : il se hisse
           const x = cote > 0 ? b.x0 + 0.1 : b.x1 - 0.1;
           this.caler(x, b.y1);
@@ -270,11 +278,11 @@ export class Partie {
         c.prise = 0;
         c.bond = 0;
       }
-      if (c.vy < 3) {
+      if (c.vy < 4) {
         if (!c.prise) this.evts.push({ type: "griffe", x: c.x + mur * 0.3, y: c.y + 0.8 });
         c.prise += dt;
         c.sens = mur;
-        c.vy = Math.max(c.vy, mur === c.dernierMur ? -7 : c.prise < R.tient ? -0.3 : -R.griffe);
+        c.vy = Math.max(c.vy, mur === c.dernierMur ? -9 : c.prise < R.tient ? -0.3 : -R.griffe);
       }
     } else if (c.mur) this.lacher();
 
@@ -283,7 +291,7 @@ export class Partie {
       const s = c.sol;
       c.x += s.vx * dt;
       c.y = s.y + s.dy;
-      if (Math.abs(c.x - s.x) > s.w / 2 + 0.2 || s.tombe > 0.55) {
+      if (Math.abs(c.x - s.x) > s.w / 2 + 0.2 || s.tombe > R.craque) {
         c.sol = null;
         c.quitte = s;
         c.quitteT = 0.3;
@@ -292,7 +300,7 @@ export class Partie {
     if (!c.sol && c.vy <= 0)
       for (const s of P.plats) {
         const sy = s.y + s.dy;
-        if (s.tombe > 0.55 || y0 < sy - R.rattrape || c.y > sy || Math.abs(c.x - s.x) > s.w / 2 + R.bord || (c.quitteT > 0 && c.quitte === s)) continue;
+        if (s.tombe > R.craque || y0 < sy - R.rattrape || c.y > sy || Math.abs(c.x - s.x) > s.w / 2 + R.bord || (c.quitteT > 0 && c.quitte === s)) continue;
         this.caler(borne(c.x, s.x - s.w / 2 - 0.05, s.x + s.w / 2 + 0.05), sy);
         c.mur = 0;
         c.bond = 0;
@@ -305,6 +313,7 @@ export class Partie {
           c.dernierMur = 0;
           s.sag = 1;
           c.reception = 0;
+          this.elancer(s);
           this.evts.push({ type: "store", x: c.x, y: sy });
           break;
         }
@@ -350,6 +359,14 @@ export class Partie {
     if (c.y < this.brume - 0.7) this.perdre();
     if (this.t % 2 < dt) P.oublier(Math.min(this.brume, c.y) - 26);
   }
+  /** Un cran d'élan de plus : une prise plus haute que toutes les autres, quittée à peine touchée. */
+  private elancer(s: Plat) {
+    const c = this.c;
+    if (s.rang <= c.elanRang) return;
+    c.elanRang = s.rang;
+    c.elan = Math.min(R.elanMax, c.elan + 1);
+    this.evts.push({ type: "elan", x: c.x, y: c.y, n: c.elan });
+  }
   private lacher() {
     const c = this.c;
     c.cote = c.mur;
@@ -371,7 +388,7 @@ export class Partie {
       return;
     }
     if (this.t < 3 && this.haut < 2) return;
-    const v = Math.min(R.brumeMax, R.brume0 + this.haut * 0.0085),
+    const v = Math.min(R.brumeMax, R.brume0 + this.haut * R.brumeMonte),
       souffle = this.sur.genre === "terrasse" && this.c.sol ? 0.35 : 1;
     if (!this.c.porte) this.brume = Math.max(this.brume + v * souffle * dt, this.haut - R.brumeEcart);
   }
@@ -379,14 +396,14 @@ export class Partie {
     for (const s of this.p.plats) {
       s.t += dt;
       if (s.genre === "panier") {
-        const x = Math.sin(this.t * 0.95 + s.phase) * s.ampleur;
+        const x = Math.sin(this.t * 1.2 + s.phase) * s.ampleur;
         s.vx = (x - s.x) / dt;
         if (Math.abs(s.vx) > 20) s.vx = 0;
         s.x = x;
       }
       if (s.tombe) {
         s.tombe += dt;
-        if (s.tombe > 0.55) {
+        if (s.tombe > R.craque) {
           s.vChute += 30 * dt;
           s.dy -= s.vChute * dt;
           if (s.tombe > 4.5) {
@@ -414,7 +431,7 @@ export class Partie {
         s.etat = "allume";
         s.t = 0;
         this.evts.push({ type: "allume", s });
-      } else if (s.etat === "allume" && s.t > 1.15) {
+      } else if (s.etat === "allume" && s.t > 1) {
         s.etat = "lance";
         s.t = 0;
         s.reste--;
@@ -436,8 +453,9 @@ export class Partie {
       k.z = Math.min(0, k.z + k.vz * dt);
       if (!k.touche && k.z > -0.35 && c.invul <= 0 && !c.porte && Math.abs(k.x - c.x) < 0.62 && k.y > c.y - 0.2 && k.y < c.y + 1.7) {
         k.touche = true;
-        c.vx = (Math.sign(k.vx) || 1) * 6.5;
-        c.vy = 7;
+        c.vx = (Math.sign(k.vx) || 1) * 8;
+        c.vy = 9;
+        c.elan = 0;
         c.sol = null;
         c.air = 1;
         c.mur = 0;
@@ -465,8 +483,9 @@ export class Partie {
     // Jamais plus haut que là où il est déjà monté : perdre une vie ne fait pas gagner de mètres. C'est la brume qui recule.
     let s = this.p.plats[0];
     for (const k of this.p.plats) if (k.rang <= this.rang && SURS.has(k.genre) && k.y < this.haut + 1 && k.y >= s.y) s = k;
-    c.porte = { t: 0, x0: c.x, y0: this.brume - 0.9, x1: s.x, y1: s.y, s, d: 1.25 };
+    c.porte = { t: 0, x0: c.x, y0: this.brume - 0.9, x1: s.x, y1: s.y, s, d: 0.95 };
     c.sol = null;
+    c.elan = 0;
     c.mur = 0;
     c.vx = c.vy = 0;
     c.sonne = 0;
@@ -524,7 +543,7 @@ export class Partie {
       const bord = s.x + Math.sign(ecart) * (s.w / 2 - 0.15),
         presque = Math.abs(ecart) < portee || Math.abs(bord - c.x) < 0.25;
       cmd.x = aller(ecart);
-      if (presque && this.attente > 0.13) {
+      if (presque && this.attente > 0.1) {
         cmd.saut = !c.tenu;
         if (cmd.saut) this.attente = 0;
       }
@@ -533,7 +552,7 @@ export class Partie {
     if (puits) {
       const m = c.mur;
       if (m && m !== c.dernierMur) {
-        cmd.saut = !c.tenu && c.vy < 5;
+        cmd.saut = !c.tenu && c.vy < 6;
         cmd.x = m;
       } else cmd.x = c.dernierMur ? -c.dernierMur : but.puits;
       if (c.vy > 0) cmd.saut = cmd.saut || c.bond > 0 || (c.tenu && !m);
@@ -545,7 +564,7 @@ export class Partie {
       cmd.saut = c.tenu;
       return cmd;
     }
-    cmd.x = aller(ecart - c.vx * 0.03);
+    cmd.x = aller(ecart - c.vx * 0.025);
     cmd.saut = c.vy > 0 && c.tenu;
     return cmd;
   }

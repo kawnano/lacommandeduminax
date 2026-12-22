@@ -26,12 +26,12 @@ export type ClassementNeufVies = {
 export const TAILLE_CLASSEMENT = 30;
 
 /**
- * Un score que le jeu peut vraiment produire. Le pilote, qui ne s'arrête jamais, monte de moins de 4 m par seconde ;
+ * Un score que le jeu peut vraiment produire. Le pilote, qui ne s'arrête jamais, monte de moins de 6 m par seconde ;
  * une montée compte moins de 2 sardines par mètre. Ce n'est pas un antitriche, juste un garde-fou.
  */
 export function scorePlausible({ hauteur, sardines, duree }: Montee): boolean {
   if (![hauteur, sardines, duree].every((n) => Number.isInteger(n) && n >= 0)) return false;
-  return duree <= 7200 && hauteur <= 6 * duree + 10 && sardines <= 2 * hauteur + 20;
+  return duree <= 7200 && hauteur <= 8 * duree + 10 && sardines <= 2 * hauteur + 20;
 }
 
 /** Les mètres comme dans le jeu : « 1 230 m ». */

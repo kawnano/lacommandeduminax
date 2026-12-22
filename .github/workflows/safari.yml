@@ -1,0 +1,25 @@
+# Safari (iPhone) sur main : à chaque fusion, en même temps que la mise en préproduction mais à part, pour qu'elle
+# n'attende pas Safari, plus lent (docs/decisions/validees/2026-12-16-safari-avant-la-production.md). Ses échecs
+# ne bloquent ni la fusion ni la préproduction ; il doit être vert sur le commit livré avant toute mise en production.
+name: Safari sur main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un passage à la fois, sans annuler celui qui tourne : si plusieurs fusions arrivent pendant ce temps,
+# seule la plus récente attend son tour.
+concurrency:
+  group: safari-main
+  cancel-in-progress: false
+
+jobs:
+  safari:
+    uses: ./.github/workflows/verifier.yml
+    with:
+      navigateurs: '["iphone"]'
+      navigateur_seul: true

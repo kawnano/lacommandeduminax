@@ -251,8 +251,10 @@ export function maison(b: Place, z: number, { feux, lampes }: Eclairage, { brut 
     cadre = sage ? melange(mur, PIERRE, 0.16) : melange(mur, PIERRE, 0.55),
     volet = nuance(pal.volets[Math.floor(r() * pal.volets.length)], s + 0.05);
   const p = brut ? 1.2 : 2.5;
+  // Le corps s'arrête un peu sous la corniche : deux dessus à la même hauteur clignoteraient.
+  const sous = 0.05;
   m.peindre(mur, { brille: 0.12 });
-  m.boite(x, (b.y0 + b.y1) / 2, z - p, L / 2, H / 2, p, 0.14);
+  m.boite(x, (b.y0 + b.y1 - sous) / 2, z - p, L / 2, (H - sous) / 2, p, 0.14);
   // Le bas dans l'ombre, la corniche, les bandeaux de pierre entre les étages, les pierres d'angle
   m.peindre(nuance(mur, 0.62), { brille: 0.1 });
   m.boite(x, b.y0 + 0.22, z + 0.01, L / 2 - 0.02, 0.22, 0.05, 0.04);
@@ -376,8 +378,10 @@ export function donjon(b: Place & { c: number }, z: number, { feux }: Eclairage)
     x = (b.x0 + b.x1) / 2,
     mur = "#d99c56",
     p = 1.3;
+  // Le corps s'arrête sous la dalle du toit : deux dessus à la même hauteur se battraient à l'image et clignoteraient.
+  const sous = 0.24;
   m.peindre(mur, { brille: 0.2 });
-  m.boite(x, (b.y0 + b.y1) / 2, z - p, L / 2, H / 2, p, 0.1);
+  m.boite(x, (b.y0 + b.y1 - sous) / 2, z - p, L / 2, (H - sous) / 2, p, 0.1);
   for (let k = 0, y = b.y0 + 0.5; y < b.y1 - 0.75; k++, y += 0.62)
     for (let i = 0; i < 4; i++) {
       if (r() < 0.45) continue;

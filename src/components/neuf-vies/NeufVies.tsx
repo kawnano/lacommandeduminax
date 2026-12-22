@@ -85,6 +85,8 @@ function conseil(c: Conseil, clavier: boolean, t: TableTouches): string {
   switch (c) {
     case "saut":
       return clavier ? `${ecrireTouche(t.g[0])} ${ecrireTouche(t.d[0])} pour courir, ${saut} pour sauter` : "Les flèches pour courir, le gros bouton pour sauter";
+    case "elan":
+      return "Ressaute dès qu'il touche\u00a0: il prend de l'élan";
     case "mur":
       return clavier ? `Accroché\u00a0! ${saut}\u00a0: il part en face tout seul` : "Accroché\u00a0! Appuie sur saut\u00a0: il part en face tout seul";
     case "fragile":
