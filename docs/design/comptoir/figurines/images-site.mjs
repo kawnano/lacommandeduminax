@@ -31,7 +31,10 @@ async function ombre(png, garder, noir = 4) {
         let somme = 0, n = 0;
         for (let k = -r; k <= r; k++) {
           const u = x + k * dx, v = y + k * dy;
-          if (u >= 0 && v >= 0 && u < l && v < h && avant[v * l + u] >= 0) (somme += avant[v * l + u]), n++;
+          if (u >= 0 && v >= 0 && u < l && v < h && avant[v * l + u] >= 0) {
+            somme += avant[v * l + u];
+            n++;
+          }
         }
         data[i * 4 + 3] = Math.round(somme / n);
         data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = 0;
