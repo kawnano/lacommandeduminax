@@ -3,7 +3,7 @@ responsable: claude (dev-front)
 statut: fait (à sentir sur un vrai téléphone)
 dépend de: rien
 branche: claude/project-thread-ylq3o3
-pr: 124
+pr: 124, puis celle des figurines de l'atelier
 ---
 # Des expressions pour toutes les figurines
 
