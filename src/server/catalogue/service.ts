@@ -89,6 +89,11 @@ async function chercherType(type: TypeOeuvre, texte: string, limite: number): Pr
   return { source, fiches: trouvees };
 }
 
+/** Les fiches d'un catalogue pour ce titre, avec le même cache que la recherche ; vide s'il est éteint. */
+export async function chercherFiches(type: TypeOeuvre, texte: string, limite: number): Promise<Fiche[]> {
+  return (await chercherType(type, normaliserRecherche(texte), limite))?.fiches ?? [];
+}
+
 export function oeuvreDepuisFiche(f: Fiche): OeuvreDTO {
   return { cle: f.cle, type: f.type, titre: f.titre, sousTitre: f.sousTitre, annee: f.annee, affiche: imageCatalogue(f.image), aUnExtrait: f.aUnExtrait, url: f.url };
 }

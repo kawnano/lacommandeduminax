@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Essai du poste</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Bowlby+One&display=swap">
+<style>html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="gl"></canvas>
+<script src="modeles.js"></script><script src="briques.js"></script><script src="figurines.js"></script><script src="moteur.js"></script><script src="scene.js"></script>
+<script>
+// Pour regarder le décor sans la partie : essai(function(sc){…}, secondes, vue).
+let sc; const IDS = Object.keys(MODELES);
+const pret = (async () => { sc = Scene.creer(document.getElementById("gl")); await Promise.all(IDS.map((i) => sc.charger(i, MODELES[i].corps))); await document.fonts.load('800 40px "Archivo"'); await document.fonts.load('400 40px "Bowlby One"'); await sc.peindreFixes(Object.fromEntries(IDS.map((i) => [i, MODELES[i].portrait]))); sc.peindreZones(68); sc.ecrireBouts("Pour enfants", "Interdit aux moins de 18 ans"); sc.ecrireIndice("Le lundi matin"); sc.S.l = innerWidth; sc.S.h = innerHeight; })();
+async function essai(f, t = 1, vue) { await pret; sc.viser({ cible: [0, 4.8, 0], lacet: 0, pente: 0.05, demiL: 5.75, demiH: 6, fov: 0.42, marges: [70, 0, 90, 0], ...vue }, true); if (f) f(sc); for (let i = 0; i < t; i += 1 / 60) sc.avancer(1 / 60); sc.dessiner(); }
+</script>

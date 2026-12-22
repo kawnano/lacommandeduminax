@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Essai du grand huit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bungee&display=swap">
+<style>html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="gl"></canvas>
+<script src="modeles.js"></script><script src="briques.js"></script><script src="figurines.js"></script><script src="moteur.js"></script><script src="regles.js"></script><script src="scene.js"></script>
+<script>
+// Pour regarder le parc sans la partie : essai(function(sc){…}, secondes, vue).
+let sc; const IDS = Object.keys(MODELES).filter((i) => i !== "controleur");
+const pret = (async () => { sc = Scene.creer(document.getElementById("gl")); await Promise.all([...IDS, "controleur"].map((i) => sc.charger(i, MODELES[i].corps))); await document.fonts.load('800 40px "Baloo 2"'); await document.fonts.load('400 40px "Bungee"'); sc.peindreFixes(); sc.ecrireBouts("Même pas peur", "Je quitte le pays"); sc.S.l = innerWidth; sc.S.h = innerHeight; sc.S.signes = 1; sc.S.controleur = 1; const R = Object.keys(Regles.CARTES[0][3]); IDS.forEach((i, k) => { sc.ecrireReponse(i, R[k]); sc.ecrireTicket(i, k * 11 + 3); }); })();
+async function essai(f, t = 1, vue, n = 5) { await pret; sc.installer(IDS.slice(0, n)); const a = sc.hautPlace(0), b = sc.hautPlace(n - 1); sc.viser({ cible: [1.5, (a[1] + b[1]) / 2 + 0.9, (a[2] + b[2]) / 2], lacet: 0, pente: 0.16, demiL: 3.2, demiH: (b[1] - a[1]) / 2 * 1.13 + 2.4, fov: 0.5, marges: [160, 0, 90, 0], ...vue }, true); if (f) f(sc); for (let i = 0; i < t; i += 1 / 60) sc.avancer(1 / 60); sc.dessiner(); }
+</script>

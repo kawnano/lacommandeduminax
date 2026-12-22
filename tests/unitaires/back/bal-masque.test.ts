@@ -4,6 +4,7 @@ import type { IdBal } from "@/lib/bal-masque/regles";
 import type { PhaseBal, VueBal } from "@/lib/bal-masque/salon";
 import type { PartieFinie } from "@/server/activite/service";
 import * as m from "@/server/salons/bal-masque/moteur";
+import { LEXIQUE } from "@/server/salons/bal-masque/mots";
 
 const notees = vi.hoisted(() => [] as PartieFinie[]);
 vi.mock("@/server/activite/service", async (original) => ({
@@ -71,6 +72,27 @@ describe("moteur du Bal masqué", () => {
     expect(new Set(p.gens.map((g) => g.id)).size).toBe(6);
   });
 
+  it("chaque joueur garde sa couleur, du salon à la partie ; l'ordinateur n'en a pas, ni une partie seul", () => {
+    const { code, va, vb } = salon();
+    m.rejoindre(code, "c", qui("Trois"));
+    const couleurs = va().joueurs.map((j) => j.couleur);
+    expect(new Set(couleurs).size).toBe(3);
+    m.quitter(code, "c");
+    m.choisirPerso(code, "b", "ours");
+    m.lancer(code, "a");
+    const de = (id: IdBal) => vb().partie!.gens.find((g) => g.id === id)!.couleur;
+    expect([de("nain"), de("ours")]).toEqual(couleurs.slice(0, 2));
+    expect(vb().partie!.gens.filter((g) => !g.joueur).map((g) => g.couleur)).toEqual([null, null]);
+    // Parti en pleine partie : l'ordinateur prend sa place, sans sa couleur.
+    m.quitter(code, "a");
+    expect(de("nain")).toBeNull();
+
+    const seul = m.creerSalon({ seul: true });
+    m.rejoindre(seul, "s", qui("Moi"));
+    m.lancer(seul, "s");
+    expect(m._vue(seul, "s").partie!.gens.every((g) => g.couleur === null)).toBe(true);
+  });
+
   it("personne ne reçoit le mot, le rôle ni le vote d'un autre avant la fin", () => {
     const { code, va, vb } = salon({ sans: "proche", temps: 30 });
     m.lancer(code, "a");
@@ -85,6 +107,11 @@ describe("moteur du Bal masqué", () => {
         expect(texte).not.toContain(`"${autre}"`);
         expect(texte).not.toContain("invite\"");
         expect(texte).not.toContain("cote");
+        // La carte illustrée est la mienne ; rien ne nomme celle de l'autre, pas même l'adresse de son image.
+        const [k, l] = bal.paire.mots[0] === autre ? [1, 0] : [0, 1];
+        expect(v.partie!.carte).toEqual(bal.paire.cartes![k]);
+        expect(texte).not.toContain(bal.paire.cartes![l].id);
+        expect(texte).not.toContain(bal.paire.cartes![l].texte);
         if (v.phase === "vote") expect(v.partie!.votes).toBeNull();
         if (v.phase !== "masque") expect(texte).not.toContain("intrus\"");
       }
@@ -103,6 +130,25 @@ describe("moteur du Bal masqué", () => {
     secret();
   });
 
+  it("le thème décide de ce qu'on a ; une paire ne revient pas tant qu'il en reste", () => {
+    const { code, va } = salon({ theme: "films" });
+    const total = LEXIQUE.paires.filter((p) => p.genre === "film").length;
+    const vues = new Set<string>();
+    for (let n = 0; n < total; n++) {
+      m.lancer(code, "a");
+      expect(va().partie!.genre).toBe("film");
+      vues.add(m._bal(code).paire.mots[0]);
+      prets(code);
+      // Personne n'écrit : l'ordinateur joue pour tous, quatre tours au plus.
+      vi.advanceTimersByTime(1_200_000);
+      expect(va().phase).toBe("fin");
+    }
+    expect(vues.size).toBe(total);
+    m.regler(code, "a", { theme: "mots" });
+    m.lancer(code, "a");
+    expect(va().partie).toMatchObject({ genre: "mot", carte: null });
+  });
+
   it("deux tours d'indices, le vote, un masque tombe, la partie est notée ; on peut rejouer", () => {
     const { code, va, vb } = salon({ sans: "proche" });
     m.lancer(code, "a");
@@ -111,7 +157,7 @@ describe("moteur du Bal masqué", () => {
     const intrus = bal.gens.find((g) => g.role === "intrus")!.id;
     expect(() => m.voter(code, "a", "gorille")).toThrow("moment");
     for (let n = 0; monTour(va); n++) {
-      expect(() => m.dire(code, "a", va().partie!.mot!)).toThrow("Pas ton mot");
+      expect(() => m.dire(code, "a", va().partie!.mot!)).toThrow("écrit sur ton carton");
       m.dire(code, "a", `Nain${n}`);
       expect(() => m.dire(code, "a", "encore")).toThrow("tour");
       vi.advanceTimersByTime(100);

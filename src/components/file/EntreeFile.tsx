@@ -10,7 +10,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { DemoFile } from "./DemoFile";
 import { Jouet } from "@/components/site/Jouet";
 
-/** L'accueil de La file : une manche se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
+/** L'accueil de La file : une manche du grand huit se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
 export function EntreeFile() {
   const router = useRouter();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -36,7 +36,8 @@ export function EntreeFile() {
 
   return (
     <AccueilJeu
-      className="lf-accueil"
+      className="lf lf-accueil"
+      classeFeuille="lf"
       titre="La file"
       phrase="En équipe. Sans dire son numéro."
       demo={<DemoFile />}

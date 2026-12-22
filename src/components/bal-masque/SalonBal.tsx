@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
+import { Nom } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
@@ -12,7 +13,7 @@ import { LONGUEUR_PSEUDO } from "@/lib/balance";
 import { estDuBal, IDS, type IdBal } from "@/lib/bal-masque/regles";
 import { TAILLES, TEMPS, type JoueurBalVue, type VueBal } from "@/lib/bal-masque/salon";
 import { SURNOMS } from "@/lib/bande";
-import { Chargement, CommentJouer, Grille, MOTS_INTRUS, Segments, Tete, useScene } from "./commun";
+import { Chargement, CommentJouer, Grille, MOTS_INTRUS, NOMS_THEMES, Segments, Tete, useScene } from "./commun";
 import { Fin, Partie } from "./Partie";
 import { envoyerBal, useSalonBal, type Agir } from "./useSalonBal";
 
@@ -172,8 +173,8 @@ function Rejoindre({ code, perso, choisir, surRejoint, surFerme }: { code: strin
 function Place({ j, toi }: { j: JoueurBalVue; toi: boolean }) {
   return (
     <li data-hors={!j.enLigne || undefined}>
-      <Tete id={j.perso} toi={toi} />
-      <b>{toi ? "Toi" : j.nom}</b>
+      <Tete id={j.perso} couleur={j.couleur} />
+      <Nom couleur={j.couleur}>{toi ? "Toi" : j.nom}</Nom>
       {j.victoires > 0 && <small>{j.victoires === 1 ? "1 victoire" : `${j.victoires} victoires`}</small>}
     </li>
   );
@@ -238,8 +239,9 @@ function Salon({ vue, moi, agir }: { vue: VueBal; moi: JoueurBalVue; agir: Agir 
           </>
         ) : panneau === "reglages" ? (
           <>
+            <Segments titre="Thème" grille valeurs={NOMS_THEMES} choisi={r.theme} choisir={(theme) => void agir({ type: "regler", reglages: { theme } })} />
             <Segments titre="Joueurs" valeurs={TAILLES.map((n) => [n, String(n)] as const)} choisi={r.taille} choisir={(taille) => void agir({ type: "regler", reglages: { taille } })} />
-            <Segments titre="Le mot de l'intrus" large valeurs={MOTS_INTRUS} choisi={r.sans} choisir={(sans) => void agir({ type: "regler", reglages: { sans } })} />
+            <Segments titre="Le carton de l'intrus" large valeurs={MOTS_INTRUS} choisi={r.sans} choisir={(sans) => void agir({ type: "regler", reglages: { sans } })} />
             <Segments titre="Temps pour répondre" large valeurs={TEMPS.map((n) => [n, `${n} s`] as const)} choisi={r.temps} choisir={(temps) => void agir({ type: "regler", reglages: { temps } })} />
             <SurAccueil code={vue.code} hote={moi.hote} className="bm-ligne bm-sur-accueil" />
             {ok}

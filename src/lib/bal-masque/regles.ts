@@ -20,8 +20,26 @@ export type MotIntrus = keyof typeof SANS_MOT;
 export const estMotIntrus = (x: unknown): x is MotIntrus => typeof x === "string" && Object.hasOwn(SANS_MOT, x);
 
 type Cote = "a" | "b";
+/** Ce qu'il y a sur les cartons : un mot, ou quelque chose de nos catalogues, avec son image et une phrase pour qui ne connaît pas. */
+export type Genre = "mot" | "personnage" | "film" | "serie" | "artiste" | "morceau";
+/** Une carte illustrée : son identifiant (son image est à `/api/bal-masque/carton/<id>`), d'où elle vient, et sa phrase. */
+export type Carte = { id: string; sous: string; texte: string };
+/** Le thème choisi avant la partie ; le mélange prend dans tous, sauf les mots. */
+export const THEMES = ["melange", "personnages", "films", "series", "musique", "mots"] as const;
+export type Theme = (typeof THEMES)[number];
+export const GENRES: Record<Theme, readonly Genre[]> = {
+  melange: ["personnage", "film", "serie", "artiste", "morceau"],
+  personnages: ["personnage"],
+  films: ["film"],
+  series: ["serie"],
+  musique: ["artiste", "morceau"],
+  mots: ["mot"],
+};
+
+export const estTheme = (x: unknown): x is Theme => typeof x === "string" && (THEMES as readonly string[]).includes(x);
+
 /** Deux mots proches et les indices que l'ordinateur sait donner : `deux` va avec les deux, `a` et `b` n'en trahissent qu'un. */
-export type Paire = { mots: readonly [string, string]; deux: readonly string[]; a: readonly string[]; b: readonly string[] };
+export type Paire = { genre: Genre; mots: readonly [string, string]; /** Absentes pour de simples mots. */ cartes?: readonly [Carte, Carte]; deux: readonly string[]; a: readonly string[]; b: readonly string[] };
 export type Lexique = { paires: readonly Paire[]; vagues: readonly string[] };
 
 export type Invite = { id: IdBal; role: Role; mot: string | null; cote: Cote | null; indices: string[]; tombe: boolean };
@@ -93,6 +111,9 @@ export function creer({ ids, sans, lexique, hasard = Math.random, paire, intrus 
   return m;
 }
 
+/** La carte illustrée de ce côté, s'il y en a une. */
+export const carteDe = (m: Bal, mot: string | null): Carte | null => (mot === null ? null : (m.paire.cartes?.[m.paire.mots.indexOf(mot)] ?? null));
+
 export function de(m: Bal, id: IdBal): Invite {
   const g = m.gens.find((x) => x.id === id);
   if (!g) throw new Error(`${id} n'est pas au bal`);
@@ -111,13 +132,13 @@ export function refus(m: Bal, id: IdBal, texte: string): string | null {
   const t = simple(texte);
   const { mot } = de(m, id);
   if (!t) return "Écris un mot.";
-  if (texte.trim().length > 20 || texte.trim().split(/\s+/).length > 3) return "Plus court : un seul mot.";
   if (mot) {
     const sien = simple(mot);
     // « Kebabs » ou « mini kebab » le trahissent ; un mot de trois lettres peut se cacher dans un autre (thé, menthe).
     const dedans = sien.length > 3 ? t.includes(sien) : t.split(" ").includes(sien);
-    if (dedans || (t.length > 3 && sien.split(" ").includes(t))) return "Pas ton mot lui-même.";
+    if (dedans || (t.length > 3 && sien.split(" ").includes(t))) return "C'est écrit sur ton carton.";
   }
+  if (texte.trim().length > 20 || texte.trim().split(/\s+/).length > 3) return "Plus court : un seul mot.";
   return m.dits.includes(t) ? "Déjà dit." : null;
 }
 
