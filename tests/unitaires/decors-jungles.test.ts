@@ -16,6 +16,11 @@ describe("les décors des Jungles", () => {
     }
   });
 
+  it("la scène et l'enseigne existent dans les deux formats", () => {
+    for (const nom of ["scene-debout", "scene-large", "scene-couche", "scene-courte", "enseigne"])
+      for (const format of ["avif", "webp"]) expect(existsSync(`public/bande/jungles/${nom}.${format}`), `${nom}.${format}`).toBe(true);
+  });
+
   it("un thème inconnu prend le décor de son rang", () => {
     expect(decorDuTheme("Autre chose", 3)).toEqual(decorDuTheme("Autre chose", 12));
   });

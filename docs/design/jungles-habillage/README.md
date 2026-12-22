@@ -54,3 +54,6 @@ python decors/themes.py <dossier> 1000 32 0 1 2 3 4 5 6 7 8
 node maquette/capturer.mjs site.json 3100 3101             # deux sites en simulation : propositions, nominations
 python maquette/construire.py site.json <dossier des png> <sortie>
 ```
+
+## Poids des images
+La scène et l'enseigne sont servies en AVIF (scène 41 à 69 Ko, enseigne 18 Ko), avec le WebP pour les navigateurs plus anciens. Une scène refaite se convertit dans les deux formats, aux mêmes dimensions : AVIF qualité 50, WebP qualité 68 à 70. Accueil sur un téléphone moyen simulé : scène affichée en 2 s environ (limite : 2,5 s).

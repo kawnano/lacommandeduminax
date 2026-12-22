@@ -23,9 +23,9 @@ export function decorDuTheme(nom: string, rang: number): Decor {
   return DECORS.find((d) => d.motif.test(nom)) ?? DECORS[Math.abs(rang) % DECORS.length];
 }
 
-/** Une image de l'habillage : un décor de thème, la scène, le rideau, l'enseigne. */
-export function imageSoir(nom: string): string {
-  return imageBande(`/bande/jungles/${nom}.webp`);
+/** Une image de l'habillage : un décor de thème, la scène, le rideau, l'enseigne. La scène et l'enseigne existent aussi en AVIF, bien plus léger. */
+export function imageSoir(nom: string, format: "webp" | "avif" = "webp"): string {
+  return imageBande(`/bande/jungles/${nom}.${format}`);
 }
 
 /** Le titre en ampoules n'existe que pour « The Jungles » : un autre nom s'écrit en lettres. */

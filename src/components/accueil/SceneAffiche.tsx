@@ -21,13 +21,21 @@ const TELEPHONE_COURT = "(max-width: 47.99rem) and (max-height: 50rem)";
  * Sur l'accueil (`parle`), une figurine lâche sa phrase dans une bulle au-dessus de sa tête ; un toucher passe à la suivante.
  */
 export function SceneAffiche({ parle = false }: { parle?: boolean }) {
+  const formes = [
+    { nom: "scene-debout", media: parle ? AFFICHE_HAUTE.accueil : AFFICHE_HAUTE.jungles },
+    { nom: "scene-large", media: "(min-width: 48rem)" },
+    ...(parle ? [{ nom: "scene-courte", media: TELEPHONE_COURT }] : []),
+    { nom: "scene-couche", media: undefined },
+  ];
   return (
     <>
       <div className="gs-scene" aria-hidden="true">
         <picture>
-          <source media={parle ? AFFICHE_HAUTE.accueil : AFFICHE_HAUTE.jungles} srcSet={imageSoir("scene-debout")} />
-          <source media="(min-width: 48rem)" srcSet={imageSoir("scene-large")} />
-          {parle && <source media={TELEPHONE_COURT} srcSet={imageSoir("scene-courte")} />}
+          {/* Pour chaque forme, l'AVIF d'abord, puis le WebP des navigateurs plus anciens. */}
+          {formes.flatMap(({ nom, media }) => [
+            <source key={`${nom}-avif`} media={media} type="image/avif" srcSet={imageSoir(nom, "avif")} />,
+            <source key={nom} media={media} srcSet={imageSoir(nom)} />,
+          ])}
           <img src={imageSoir("scene-couche")} alt="" fetchPriority="high" decoding="async" draggable={false} />
         </picture>
       </div>
