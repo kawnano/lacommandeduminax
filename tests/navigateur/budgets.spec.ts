@@ -144,5 +144,8 @@ test("vitesse des pages publiques sur un téléphone moyen", async ({ context })
 test("vitesse des pages connectées sur un téléphone moyen", async ({ context, page }) => {
   test.setTimeout(120_000);
   await creerCompte(page, "vitesse");
+  // L'onglet où le compte a été créé reste sur l'accueil et y dessine la figurine 3D en continu, sans carte graphique :
+  // ouvert à côté, il ajoutait environ 100 ms de blocage à chaque page mesurée (docs/qualite/budgets.md).
+  await page.goto("about:blank");
   for (const chemin of PAGES_CONNECTEES) verifierVitesse(chemin, await mesurerVitesseDeuxFois(context, chemin));
 });
