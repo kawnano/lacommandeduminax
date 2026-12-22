@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front)
-statut: en cours (PR ouverte)
+statut: fusionnée, avis du PO attendu
 dépend de: docs/taches/T-accueil-jeux.md, docs/taches/T-tenues-figurines.md
 branche: claude/project-thread-35pr6a
 ---
@@ -17,7 +17,7 @@ Le PO, 22/12 : « certaines vidéos d'explications sont un peu flou ou utilisent
 | Tierlist | ardoise à plat, têtes floues | la vraie ardoise en volume se remplit toute seule |
 | Plus ou moins | Gorille un peu flou sur ordinateur | image deux fois plus fine |
 | La balance, La file | déjà en 3D | têtes nettes quand l'appareil n'a pas de 3D |
-| Bal masqué, Poids lourd, Neuf vies, Lucarne, Course du rat | le vrai jeu joue la démo, modèles à jour | petites têtes nettes ; course du rat non touchée |
+| Bal masqué, Poids lourd, Neuf vies, Lucarne, Course du rat | le vrai jeu joue la démo, modèles à jour | petites têtes nettes ; course du rat : dessins de la fiche nets, Contrôleur de face |
 | Fiches « Comment jouer » | têtes de 128 px agrandies | têtes nettes |
 
 ## Règles

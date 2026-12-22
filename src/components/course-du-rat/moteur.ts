@@ -2069,32 +2069,26 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     for (const c of document.querySelectorAll<HTMLCanvasElement>("canvas[data-legende]")) {
       const x = c.getContext("2d");
       if (!x) continue;
-      x.setTransform(1, 0, 0, 1, 0, 0);
+      /* Les dessins sont réglés sur 128 x 112 : une toile plus fine les agrandit d'autant. */
+      const k = c.width / 128;
+      x.setTransform(k, 0, 0, k, 0, 0);
       x.clearRect(0, 0, 128, 112);
       const d = c.dataset.legende;
       if (d === "billet") {
-        x.setTransform(2, 0, 0, 2, 0, 0);
+        x.scale(2, 2);
         dBillet(x, 32, 28, 64, 0, true);
       } else if (d === "carte") {
-        x.setTransform(2, 0, 0, 2, 0, 0);
+        x.scale(2, 2);
         dCarte(x, 32, 28, 56, 0, true);
       } else if (d === "aimant" || d === "potdevin") {
-        x.setTransform(2, 0, 0, 2, 0, 0);
+        x.scale(2, 2);
         (d === "aimant" ? dAimant : dPotDeVin)(x, 32, 28, 56);
-      } else if (d === "controleur") {
-        const m = POSES_CONTROLEUR["course-2"],
-          e = ECHELLE_PLANCHE;
-        if (img.ctrl.complete && img.ctrl.naturalWidth) {
-          const k = 104 / m[3];
-          x.drawImage(img.ctrl, m[0] * e, m[1] * e, m[2] * e, m[3] * e, 64 - (m[2] * k) / 2, 4, m[2] * k, m[3] * k);
-        }
       } else if (d && d in DESSIN) {
         const type = d as TypeObstacle;
         ctxMini(x, () => DESSIN[type]?.({ x: 0, z: 0.6, type }), type === "guichet" ? 205 : type === "peage" ? 225 : 300);
       }
     }
   }
-  img.ctrl.addEventListener("load", legendes);
   void document.fonts?.load("400 16px Bungee").then(legendes, () => {});
   legendes();
 
