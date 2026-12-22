@@ -35,3 +35,4 @@ Construit le 22/12 sur /jouer/file, d'après la maquette jouable. Les règles re
 - **`?file3d`** dans l'adresse force la 3D sans carte graphique (captures et tests).
 - Les figurines sont les modèles communs (`public/bande/corps/`), sans copie : quand ils changent, le jeu suit.
 - **Reconnaître chaque joueur** (`docs/design/reconnaitre-les-joueurs/`) : sa couleur derrière sa tête et au bord de sa planche, son étiquette au-dessus de son ticket (trois lettres au téléphone, le pseudo sur un grand écran, « Toi » pour soi). Le tout saute avec lui d'un wagon à l'autre.
+- **Sobre mais habillé** (le PO, 22/12) : ni chapiteaux, ni guirlandes, ni contrôleur, contrairement à la maquette ; la grande roue et les arbres sont d'un seul ton, au loin. Tous les wagons ont la même couleur : dans le train, une couleur est celle d'un joueur.
