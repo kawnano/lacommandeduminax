@@ -6,6 +6,7 @@
  */
 import { actionAppuyee } from "@/components/jeux/touches";
 import { jouerEffet, type Effet } from "@/components/son/effets";
+import { creerRue3D, type Pose as PoseImmeuble } from "@/components/jeux/decor3d/rue";
 import { ECHELLE_PLANCHE, POSES_CONTROLEUR, POSES_RAT, type Poses } from "./poses";
 
 /* ---------- Réglages du jeu ---------- */
@@ -113,7 +114,7 @@ type Pt = { X: number; Y: number; s: number; k: number };
 type TypeObstacle = "factures" | "peage" | "guichet" | "fourgon";
 type TypeObjet = TypeObstacle | "billet" | "carte";
 type Objet = { type: TypeObjet; x: number; z: number; y?: number; pris?: boolean; touche?: boolean };
-type Immeuble = { cote: number; z0: number; z1: number; h: number; mur: number; bout: number; store: number; nom: string; allume: number; etages: number };
+type Immeuble = { cote: number; z0: number; z1: number; h: number; mur: number; bout: number; store: number; nom: string; allume: number; etages: number; v: number };
 type Meuble = { z: number; d: "lampe" | "arbre"; x: number };
 
 const TYPES: Record<TypeObstacle, { haut?: number; bas?: number; mur?: boolean; long?: number; fin: string }> = {
@@ -130,7 +131,7 @@ const CAM_H = 3.2,
   CAM_D = 5,
   PIEDS = 0.8,
   ROUTE = 1.6,
-  FACADE = 3.3;
+  FACADE = 2.5;
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
 const PX = 155.7; // pixels de rendu par unité de figurine
 
@@ -230,11 +231,31 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     graine = (graine * 16807) % 2147483647;
     return graine / 2147483647;
   };
+  /* Les immeubles en vraie 3D (src/components/jeux/decor3d/), sur une toile WebGL derrière le jeu. Sans WebGL 2,
+     la rue se dessine en aplats comme avant. */
+  const toile3d = scene.querySelector<HTMLCanvasElement>("canvas[data-rue3d]");
+  // ?rue3d : la 3D même sans carte graphique (captures). Sinon, si elle rame, on revient aux aplats.
+  const forcer3d = new URLSearchParams(location.search).has("rue3d");
+  let rue3d = toile3d ? creerRue3D(toile3d, { facade: FACADE, forcer: forcer3d }) : null;
+  if (toile3d && !rue3d) toile3d.hidden = true;
+  let mesure = { t: 0, n: 0 };
+  function sansRue3d() {
+    rue3d?.detruire();
+    rue3d = null;
+    if (toile3d) toile3d.hidden = true;
+  }
+  const derniere = { g: -1, d: -1 };
   function immeuble(cote: number, z0: number): Immeuble {
-    const long = 4 + Math.floor(alea() * 3) * 0.9,
+    // une variante au hasard, jamais deux fois de suite la même du même côté
+    const k = cote < 0 ? "g" : "d";
+    const nv = rue3d?.largeurs.length ?? 1;
+    let v = Math.floor(alea() * nv);
+    if (v === derniere[k] && nv > 1) v = (v + 1 + Math.floor(alea() * (nv - 1))) % nv;
+    derniere[k] = v;
+    const long = rue3d ? rue3d.largeurs[v] : 4 + Math.floor(alea() * 3) * 0.9,
       h = 3.8 + Math.floor(alea() * 3) * 1.05;
     const i = rue.n++;
-    return { cote, z0, z1: z0 + long, h, mur: Math.floor(alea() * 6), bout: Math.floor(alea() * 5), store: alea() < 0.5 ? 0 : 1, nom: ENSEIGNES[i % ENSEIGNES.length], allume: Math.floor(alea() * 997), etages: Math.round((h - 2) / 1.05) };
+    return { v, cote, z0, z1: z0 + long, h, mur: Math.floor(alea() * 6), bout: Math.floor(alea() * 5), store: alea() < 0.5 ? 0 : 1, nom: ENSEIGNES[i % ENSEIGNES.length], allume: Math.floor(alea() * 997), etages: Math.round((h - 2) / 1.05) };
   }
   function genererRue(dist: number) {
     for (const [cote, k] of [
@@ -325,11 +346,13 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     g.addColorStop(0, nuit ? "#0e1214" : "#cfd8dd");
     g.addColorStop(1, fond);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    if (rue3d) ctx.clearRect(-50, -50, W + 100, H + 100);
+    else ctx.fillRect(0, 0, W, H);
     const zl = R.loin + 60;
     // trottoirs
     for (const c of [-1, 1]) {
-      quad([P(c * ROUTE, 0.12, PRES), P(c * (FACADE + 2), 0.12, PRES), P(c * (FACADE + 2), 0.12, zl), P(c * ROUTE, 0.12, zl)], teinte(S.trottoir, 20));
+      const bord = rue3d ? FACADE : FACADE + 2; // en 3D, le sol au-delà des façades est dessiné avec les immeubles
+      quad([P(c * ROUTE, 0.12, PRES), P(c * bord, 0.12, PRES), P(c * bord, 0.12, zl), P(c * ROUTE, 0.12, zl)], teinte(S.trottoir, 20));
       for (let i = 0; i < 46; i++) {
         const z = i * 1.6 - (dist % 1.6);
         if (z < PRES || z > R.loin) continue;
@@ -376,14 +399,19 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const l: Meuble[] = [];
     for (let i = 0; i < 12; i++) {
       const z = i * 9 - (dist % 9);
-      l.push({ z, d: "lampe", x: -2.05 }, { z: z + 4.5, d: "arbre", x: 2.4 }, { z, d: "lampe", x: 2.05 }, { z: z + 4.5, d: "arbre", x: -2.4 });
+      // peu de mobilier, en quinconce : les trois couloirs restent au centre de tout
+      const n = Math.floor((dist + z) / 9);
+      l.push({ z, d: "lampe", x: n % 2 ? 1.85 : -1.85 });
+      if (n % 3 === 1) l.push({ z: z + 4.5, d: "arbre", x: n % 2 ? -2.05 : 2.05 });
     }
     return l.filter((m) => m.z > PRES + 0.3 && m.z < R.loin);
   }
+  // Tout près de la caméra, le mobilier s'efface au lieu de barrer le bord de l'écran.
+  const proche = (z: number) => Math.min(1, Math.max(0, (z - PRES - 2) / 3));
   function dLampadaire(m: Meuble) {
     const b = P(m.x, 0.12, m.z),
       t = P(m.x, 3.1, m.z);
-    ctx.globalAlpha = 1 - brume(m.z);
+    ctx.globalAlpha = (1 - brume(m.z)) * proche(m.z);
     ctx.strokeStyle = S.lampe;
     ctx.lineWidth = Math.max(1, b.s * 0.06);
     ctx.lineCap = "round";
@@ -398,12 +426,12 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     ctx.stroke();
     const r = 0.17 * bras.s;
     if (nuit) {
-      const g = ctx.createRadialGradient(bras.X, bras.Y + r, 0, bras.X, bras.Y + r, 2.2 * bras.s);
-      g.addColorStop(0, "rgba(255,214,140,.38)");
+      const g = ctx.createRadialGradient(bras.X, bras.Y + r, 0, bras.X, bras.Y + r, 1.5 * bras.s);
+      g.addColorStop(0, "rgba(255,214,140,.3)");
       g.addColorStop(1, "rgba(255,214,140,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(bras.X, bras.Y + r, 2.2 * bras.s, 0, Math.PI * 2);
+      ctx.arc(bras.X, bras.Y + r, 1.5 * bras.s, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = S.lampe;
@@ -420,7 +448,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const b = P(m.x, 0.12, m.z),
       t = P(m.x, 2.2, m.z),
       s = t.s;
-    ctx.globalAlpha = 1 - brume(m.z);
+    ctx.globalAlpha = (1 - brume(m.z)) * proche(m.z);
     ellipse(ctx, b.X, b.Y, 0.45 * b.s, 0.45 * b.s * b.k, nuit ? "#1e2427" : "#a7b1b5");
     ctx.strokeStyle = S.tronc;
     ctx.lineWidth = Math.max(1, b.s * 0.09);
@@ -438,7 +466,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       [0.25, -0.1, 0.5, 1],
       [0, 0.1, 0.45, 0],
     ])
-      ellipse(ctx, t.X + dx * s, t.Y - (0.55 + dy) * s, r * s, r * s * 0.92, A[c]);
+      ellipse(ctx, t.X + dx * s * 0.75, t.Y - (0.45 + dy * 0.75) * s, r * s * 0.75, r * s * 0.7, A[c]);
     ctx.globalAlpha = 1;
   }
 
@@ -964,16 +992,36 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function rendu(dt: number) {
     tAff += dt;
     ctx.save();
+    let dx = 0,
+      dy = 0;
     if (secousse > 0) {
       secousse -= dt;
       const a = secousse * 22;
-      ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a);
+      dx = (Math.random() - 0.5) * a;
+      dy = (Math.random() - 0.5) * a;
+      ctx.translate(dx, dy);
+    }
+    if (rue3d?.perdue()) sansRue3d();
+    if (rue3d && !forcer3d) {
+      mesure.t += dt;
+      mesure.n++;
+      if (mesure.t > 3) {
+        if (mesure.t / mesure.n > 1 / 22) sansRue3d();
+        mesure = { t: 0, n: 0 };
+      }
+    }
+    if (rue3d) {
+      const poses: PoseImmeuble[] = [];
+      for (const k of ["g", "d"] as const) for (const b of rue[k]) if (b.z1 - dist > PRES - 1 && b.z0 - dist < R.loin + 12) poses.push({ cote: b.cote, z0: b.z0, v: b.v });
+      const c = (r: RGB) => [r[0] / 255, r[1] / 255, r[2] / 255] as const;
+      rue3d.dessiner({ W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH: CAM_H, camD: CAM_D }, dist, poses, { nuit, fond: c(brumeRGB), ciel: c(hex(nuit ? "#0e1214" : "#cfd8dd")), sol: c(hex(S.trottoir)), decalage: [dx, dy] });
     }
     sol(dist);
-    for (const k of ["g", "d"] as const) {
-      const l = rue[k];
-      for (let i = l.length - 1; i >= 0; i--) dessinerImmeuble(l[i], dist);
-    }
+    if (!rue3d)
+      for (const k of ["g", "d"] as const) {
+        const l = rue[k];
+        for (let i = l.length - 1; i >= 0; i--) dessinerImmeuble(l[i], dist);
+      }
     const liste: Element[] = objets.map((ob) => ({ z: ob.z, ob }));
     for (const m of mobilier(dist)) liste.push({ z: m.z, m });
     liste.push({ z: 0.001, rat: true }, { z: ctrl.z, ctrl: true });

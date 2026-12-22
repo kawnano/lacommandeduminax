@@ -182,6 +182,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
 
   return (
     <div ref={scene} className="cr-scene" data-ecran={ecran}>
+      <canvas data-rue3d className="cr-toile" aria-hidden="true" />
       <canvas data-jeu className="cr-toile" aria-label="Le rat qui court dans la rue, le contrôleur des impôts à ses trousses" />
 
       {ecran === "menu" && (

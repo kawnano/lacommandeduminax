@@ -5,6 +5,10 @@
  * Les effets de décor (poussière, confettis, textes) ne sont pas ici : chaque événement (`Evenement`) dit où ils naissent.
  */
 
+import { PROPORTIONS, type Proportions } from "@/lib/figurines-animees";
+
+export type { Proportions };
+
 export const TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 } as const;
 
 export const R = {
@@ -39,13 +43,6 @@ export const IDS_FIGURINES = [...IDS_DE_BASE, ...IDS_A_GAGNER] as const;
 export type IdFigurine = (typeof IDS_FIGURINES)[number];
 export const estIdFigurine = (x: unknown): x is IdFigurine => typeof x === "string" && (IDS_FIGURINES as readonly string[]).includes(x);
 
-/**
- * Les proportions de chaque figurine 3D dans le jeu : tête agrandie autour du cou (`tete`, rayon `hr`), corps réduit (`corps`),
- * jambes qui pivotent à la hanche (`hanche`, `larg`, `zmin`/`zmax` gardent la cape ou le chat hors des jambes), pied du modèle (`bas`).
- * Mesurées sur les fichiers de public/bande/corps.
- */
-export type Proportions = { hr: number; cou: number; hanche: number; larg: number; zmin?: number; zmax?: number; tete: number; corps: number; bas: number };
-
 export type Figurine = {
   id: IdFigurine;
   /** Le surnom affiché (jamais de prénom). */
@@ -65,24 +62,24 @@ export type Figurine = {
 };
 
 export const FIGURINES: readonly Figurine[] = [
-  { id: "nain", nom: "Le Nain", gabarit: 2.05, v: 1.12, s: 1.14, f: 0.9, pouvoir: "La galerie", tir: true, texte: "Le ballon file sous terre et ressort devant le but.", proportions: { hr: 0.45, cou: -0.66, hanche: -1.2, larg: 0.34, tete: 1.25, corps: 0.95, bas: -1.43 } },
-  { id: "gobelin", nom: "Le Roi gobelin", gabarit: 2.55, v: 1, s: 1, f: 1, pouvoir: "La tour", texte: "Une tour de pierre garde ton but pendant 6 secondes.", phrase: "Est-ce que tu as une tour ?", proportions: { hr: 0.52, cou: -0.36, hanche: -1.12, larg: 0.38, zmin: -0.25, tete: 1.4, corps: 0.8, bas: -1.45 } },
-  { id: "chat", nom: "Le Chat", gabarit: 2.5, v: 1.05, s: 1.02, f: 0.96, pouvoir: "Le chat bondit", texte: "Le chat saute sur la tête de l'adversaire : sonné 3 secondes.", phrase: "Habiboo !", proportions: { hr: 0.55, cou: -0.27, hanche: -1.0, larg: 0.4, zmax: 0.22, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "parrain", nom: "Le Parrain", gabarit: 2.55, v: 0.92, s: 0.92, f: 1.14, pouvoir: "La valise", texte: "Une valise de billets attire l'adversaire loin de son but.", proportions: { hr: 0.6, cou: -0.18, hanche: -1.28, larg: 0.42, tete: 1.5, corps: 0.8, bas: -1.45 } },
-  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "L'IA", tir: true, texte: "L'IA frappe à ta place, en pleine lucarne.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.45 } },
-  { id: "coureur", nom: "Le Roi du mercato", gabarit: 2.5, v: 1.2, s: 1, f: 0.92, pouvoir: "Le transfert", texte: "Tu prends la place de l'adversaire, et tu files.", proportions: { hr: 0.51, cou: -0.34, hanche: -1.0, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.44 } },
-  { id: "gorille", nom: "Le Gorille", gabarit: 2.6, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent.", proportions: { hr: 0.39, cou: -0.36, hanche: -1.1, larg: 0.48, tete: 1.0, corps: 1.0, bas: -1.44 } },
-  { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes.", proportions: { hr: 0.62, cou: -0.25, hanche: -1.0, larg: 0.42, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "durag", nom: "Le Dealer", gabarit: 2.5, v: 1.05, s: 1, f: 1, pouvoir: "Le bonneteau", tir: true, texte: "Trois ballons partent, un seul est le vrai.", proportions: { hr: 0.55, cou: -0.15, hanche: -1.25, larg: 0.4, tete: 1.5, corps: 0.8, bas: -1.44 } },
+  { id: "nain", nom: "Le Nain", gabarit: 2.05, v: 1.12, s: 1.14, f: 0.9, pouvoir: "La galerie", tir: true, texte: "Le ballon file sous terre et ressort devant le but.", proportions: PROPORTIONS.nain },
+  { id: "gobelin", nom: "Le Roi gobelin", gabarit: 2.55, v: 1, s: 1, f: 1, pouvoir: "La tour", texte: "Une tour de pierre garde ton but pendant 6 secondes.", phrase: "Est-ce que tu as une tour ?", proportions: PROPORTIONS.gobelin },
+  { id: "chat", nom: "Le Chat", gabarit: 2.5, v: 1.05, s: 1.02, f: 0.96, pouvoir: "Le chat bondit", texte: "Le chat saute sur la tête de l'adversaire : sonné 3 secondes.", phrase: "Habiboo !", proportions: PROPORTIONS.chat },
+  { id: "parrain", nom: "Le Parrain", gabarit: 2.55, v: 0.92, s: 0.92, f: 1.14, pouvoir: "La valise", texte: "Une valise de billets attire l'adversaire loin de son but.", proportions: PROPORTIONS.parrain },
+  { id: "randonneur", nom: "Le Randonneur", gabarit: 2.5, v: 1, s: 1.06, f: 1, pouvoir: "L'IA", tir: true, texte: "L'IA frappe à ta place, en pleine lucarne.", proportions: PROPORTIONS.randonneur },
+  { id: "coureur", nom: "Le Roi du mercato", gabarit: 2.5, v: 1.2, s: 1, f: 0.92, pouvoir: "Le transfert", texte: "Tu prends la place de l'adversaire, et tu files.", proportions: PROPORTIONS.coureur },
+  { id: "gorille", nom: "Le Gorille", gabarit: 2.6, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent.", proportions: PROPORTIONS.gorille },
+  { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes.", proportions: PROPORTIONS.ours },
+  { id: "durag", nom: "Le Dealer", gabarit: 2.5, v: 1.05, s: 1, f: 1, pouvoir: "Le bonneteau", tir: true, texte: "Trois ballons partent, un seul est le vrai.", proportions: PROPORTIONS.durag },
   // Les personnages à gagner (le PO, 19/12) : ce ne sont pas des membres, ils portent leur rôle.
-  { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: { hr: 0.52, cou: -0.31, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.12, larg: 0.38, tete: 1.45, corps: 0.8, bas: -1.47 } },
-  { id: "fee", nom: "L'IA", gabarit: 2.4, v: 1.08, s: 1.1, f: 0.92, pouvoir: "Le bug", texte: "L'écran bugue : l'adversaire a les commandes à l'envers 4 secondes.", proportions: { hr: 0.5, cou: -0.67, hanche: -1.12, larg: 0.29, tete: 1.12, corps: 0.9, bas: -1.44 } },
-  { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: { hr: 0.55, cou: -0.34, hanche: -1.1, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.43 } },
-  { id: "livreur", nom: "La Livreuse", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "dore", nom: "La Figurine d'or", gabarit: 2.5, v: 1.05, s: 1.05, f: 1.05, pouvoir: "Le trophée", texte: "Elle copie le pouvoir de l'adversaire.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
-  { id: "pere-noel", nom: "Le Père Noël", gabarit: 2.55, v: 0.94, s: 0.96, f: 1.1, pouvoir: "La neige", texte: "Il neige : l'adversaire glisse sur la glace 5 secondes.", proportions: { hr: 0.55, cou: -0.28, hanche: -1.1, larg: 0.44, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: PROPORTIONS.rat },
+  { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: PROPORTIONS.controleur },
+  { id: "fee", nom: "L'IA", gabarit: 2.4, v: 1.08, s: 1.1, f: 0.92, pouvoir: "Le bug", texte: "L'écran bugue : l'adversaire a les commandes à l'envers 4 secondes.", proportions: PROPORTIONS.fee },
+  { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: PROPORTIONS.troll },
+  { id: "livreur", nom: "La Livreuse", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: PROPORTIONS.livreur },
+  { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: PROPORTIONS.arbitre },
+  { id: "dore", nom: "La Figurine d'or", gabarit: 2.5, v: 1.05, s: 1.05, f: 1.05, pouvoir: "Le trophée", texte: "Elle copie le pouvoir de l'adversaire.", proportions: PROPORTIONS.dore },
+  { id: "pere-noel", nom: "Le Père Noël", gabarit: 2.55, v: 0.94, s: 0.96, f: 1.1, pouvoir: "La neige", texte: "Il neige : l'adversaire glisse sur la glace 5 secondes.", proportions: PROPORTIONS["pere-noel"] },
 ];
 
 export const PAR_ID = Object.fromEntries(FIGURINES.map((f) => [f.id, f])) as Record<IdFigurine, Figurine>;
