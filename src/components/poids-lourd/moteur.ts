@@ -19,8 +19,9 @@ export type Conseil = "bouger" | "charger" | "saisir" | "jeter" | "debattre";
 
 /** Ce que montre la page pendant le combat ; un nouvel objet seulement quand quelque chose change. */
 export type Tableau = {
-  rang: { id: IdLutteur; kg: number; dehors: boolean }[];
-  lourd: IdLutteur | null;
+  /** `k` : le numéro du lutteur (la même figurine peut être là deux fois). */
+  rang: { k: number; id: IdLutteur; kg: number; dehors: boolean }[];
+  lourd: number | null;
   /** Secondes avant que le bord tombe ; null : plus rien ne tombe. */
   secondes: number | null;
   alerte: boolean;
@@ -34,6 +35,8 @@ export type Annonce = { titre: string; detail?: string; duree: number };
 /** Un combat suivi : ce que le serveur envoie, déjà lissé (`creerSuivi`). */
 export type Source = { melee: () => { m: Melee; intro: number } | null; evenements: () => Evenement[] };
 
+type Envoyer = { entree: (e: Entree) => void; objet: (type: TypeObjet, x: number, z: number) => void };
+
 export type Moteur = {
   /** Derrière les menus : un combat se joue tout seul, sans son. */
   menu: () => void;
@@ -41,8 +44,8 @@ export type Moteur = {
   vitrine: (id: IdLutteur) => void;
   /** Un combat contre l'ordinateur. */
   lancer: (moi: IdLutteur, adversaires: number) => void;
-  /** Un combat à distance ; `moi` null : on regarde. */
-  suivre: (source: Source, moi: IdLutteur | null, envoyer: { entree: (e: Entree) => void; objet: (type: TypeObjet, x: number, z: number) => void }) => void;
+  /** Un combat à distance ; `moi` : mon numéro, null si on regarde. `couleurs` : celle de chaque lutteur, null pour l'ordinateur. */
+  suivre: (source: Source, moi: number | null, envoyer: Envoyer, couleurs: (string | null)[]) => void;
   /** Le gagnant du dernier combat et sa ceinture, derrière l'écran de fin. */
   fete: () => void;
   /** Le manche au doigt, de -1 à 1. */
@@ -66,7 +69,7 @@ type Options = {
   surEchec: () => void;
   surTableau: (t: Tableau) => void;
   surAnnonce: (a: Annonce) => void;
-  surSortie: (f: IdLutteur, par: IdLutteur | null) => void;
+  surSortie: (f: Lutteur, par: Lutteur | null) => void;
   /** Le combat contre l'ordinateur est fini (le gagnant a eu le temps de fêter). */
   surFin: (m: Melee) => void;
   surLegende: (texte: string) => void;
@@ -98,8 +101,9 @@ export function demarrerMoteur(o: Options): Moteur | null {
   /** Combien de combats ont été montés sur cette scène : une image fixe se refait quand il change. */
   let montes = 0;
   let source: Source | null = null;
-  let envoyer: { entree: (e: Entree) => void; objet: (type: TypeObjet, x: number, z: number) => void } | null = null;
-  let moiId: IdLutteur | null = null;
+  let envoyer: Envoyer | null = null;
+  let couleurs: (string | null)[] | null = null;
+  let moiK: number | null = null;
   let vitesse = 1;
   let intro = 0;
   let gel = 0;
@@ -128,7 +132,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   // Un appui plus court qu'une image compte quand même.
   const brefs = { frappe: false, saisir: false };
 
-  const moi = () => melee?.lutteurs.find((f) => f.id === moiId) ?? null;
+  const moi = () => (moiK === null ? null : (melee?.lutteurs[moiK] ?? null));
 
   // --- Les figurines : deux pour le premier écran, les autres juste après ---
   const demandees = new Map<IdLutteur, Promise<void>>();
@@ -161,7 +165,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   }
   function demo() {
     const pretes = IDS.filter((i) => sc.S.modeles[i]);
-    moiId = null;
+    moiK = null;
     source = null;
     neuf(creer({ ids: melanger(pretes.length >= 2 ? pretes : IDS), niveau: NIVEAU_DEMO }));
   }
@@ -175,7 +179,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   const LEGENDES: Partial<Record<Evenement["type"], string>> = { prise: "Saisis", jet: "Jette-le dehors", alerte: "Le ring rétrécit", poulet: "Prends du poids", glisse: "Attention aux bananes" };
 
   function evenement(e: Evenement, m: Melee) {
-    sc.evenement(e, moiId);
+    sc.evenement(e, moiK);
     if (mode === "menu") {
       if (e.type === "ruee" && (e.c ?? 0) > 0.5) legende("Charge");
       else if (e.type === "dehors" && e.par) legende("Sors quelqu'un, tu grossis");
@@ -235,7 +239,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
         break;
       case "dehors":
         jouerSon("dehors");
-        o.surSortie(e.f.id, e.par?.id ?? null);
+        o.surSortie(e.f, e.par);
         if (e.f === je) {
           vibrer(80);
           o.surAnnonce({ titre: "Dehors", duree: 1.6 });
@@ -282,8 +286,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const chute = CHUTES.find((t) => t > m.t);
     conseil = f ? conseiller(m, f) : null;
     const t: Tableau = {
-      rang: m.lutteurs.map((x) => ({ id: x.id, kg: x.kg, dehors: x.etat === "dehors" })),
-      lourd: lourd?.id ?? null,
+      rang: m.lutteurs.map((x) => ({ k: x.k, id: x.id, kg: x.kg, dehors: x.etat === "dehors" })),
+      lourd: lourd?.k ?? null,
       secondes: chute ? Math.ceil(chute - m.t) : null,
       alerte,
       moi: f?.etat ?? null,
@@ -433,7 +437,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
       dt: mode === "fin" ? reel : dt * Math.min(vitesse, 2),
       dtReel: enPause ? 0 : reel,
       camera: enPause || !fixee ? camera(m) : { ...camera(m), net: true },
-      joueur: mode === "combat" ? moiId : null,
+      joueur: mode === "combat" ? moiK : null,
+      couleurs: source ? couleurs : null,
       fin,
       seul: mode === "choix" ? m.lutteurs[0].id : null,
       joie: fin ? 1 : intro > 0 ? 0.8 : 0.22,
@@ -450,7 +455,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     o.racine.style.setProperty("--recharge", `${Math.round((1 - Math.max(0, recharge) / RECHARGE) * 100)}%`);
     if (mode === "combat")
       for (const n of o.racine.querySelectorAll<HTMLElement>("[data-pseudo]")) {
-        const x = m.lutteurs.find((y) => y.id === n.dataset.pseudo);
+        const x = m.lutteurs[Number(n.dataset.pseudo)];
         if (!x) continue;
         const p = sc.dessus(x);
         n.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`;
@@ -557,8 +562,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
       void besoin([id]).catch(() => {});
       mode = "choix";
       source = null;
-      moiId = id;
-      neuf(creer({ ids: [id], joueurs: [id] }));
+      moiK = 0;
+      neuf(creer({ ids: [id], joueurs: [0] }));
       Object.assign(melee!.lutteurs[0], { x: 0, z: 0, angle: 0 });
     },
     lancer(id, adversaires) {
@@ -566,17 +571,18 @@ export function demarrerMoteur(o: Options): Moteur | null {
       void besoin(ids).catch(() => {});
       mode = "combat";
       source = null;
-      moiId = id;
-      neuf(creer({ ids, joueurs: [id], niveau: NIVEAU }));
+      moiK = 0;
+      neuf(creer({ ids, joueurs: [0], niveau: NIVEAU }));
       intro = INTRO;
       bougeT = 0;
       o.surAnnonce({ titre: `${COMBIEN[ids.length]} sur le ring`, duree: 1.5 });
     },
-    suivre(s, id, e) {
+    suivre(s, k, e, teintes) {
       void besoin(IDS).catch(() => {});
       mode = "combat";
-      moiId = id;
+      moiK = k;
       envoyer = e;
+      couleurs = teintes;
       source = s;
       const vu = s.melee();
       neuf(vu?.m ?? null);
@@ -589,7 +595,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       if (!melee?.vainqueur) return moteur.menu();
       mode = "fin";
       source = null;
-      moiId = null;
+      moiK = null;
       finT = finT || 1;
     },
     diriger(x, z) {
@@ -627,7 +633,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   function attendre(s: Source) {
     attente = requestAnimationFrame(() => {
       if (source !== s) return;
-      if (s.melee() && envoyer) moteur.suivre(s, moiId, envoyer);
+      if (s.melee() && envoyer) moteur.suivre(s, moiK, envoyer, couleurs ?? []);
       else attendre(s);
     });
   }

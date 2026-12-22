@@ -2,6 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { emballer, IMAGES_PAR_SECONDE, INTRO, libre, MAX_LUTTEURS, RECHARGE, type EntreeEnvoyee, type JoueurPoidsVue, type LigneResultat, type PhasePoids, type PlaceRing, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
 import { avancer, creer, enJeu, estLutteur, lancerObjet, PAS, piloter, type Entree, type Evenement, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
@@ -29,6 +30,8 @@ type Joueur = Identite & {
   id: string;
   jeton: string;
   perso: IdLutteur;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   ceintures: number;
@@ -40,7 +43,7 @@ type Joueur = Identite & {
 };
 
 /** `ids` : le joueur de chaque lutteur, dans l'ordre du ring (null : l'ordinateur). */
-type Partie = { melee: Melee; ids: (string | null)[]; noms: (string | null)[]; debutLe: number; dernier: number; reste: number; intro: number; images: number; evenements: Evenement[] };
+type Partie = { melee: Melee; ids: (string | null)[]; noms: (string | null)[]; couleurs: (number | null)[]; debutLe: number; dernier: number; reste: number; intro: number; images: number; evenements: Evenement[] };
 
 type Salon = {
   code: string;
@@ -132,6 +135,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueSalonPoids {
     nom: j.nom,
     figurine: j.figurine,
     perso: j.perso,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     ceintures: j.ceintures,
@@ -195,13 +199,10 @@ export function joueurPresent(code: string, jeton: string): boolean {
   return !!s && [...s.joueurs.values()].some((j) => j.jeton === jeton);
 }
 
-const prises = (s: Salon, sauf?: Joueur) => [...s.joueurs.values()].filter((j) => j !== sauf).map((j) => j.perso);
-
-/** La figurine demandée, sinon celle du compte ; déjà prise, une libre au hasard : une seule de chaque sur le ring. */
-function persoLibre(s: Salon, identite: Identite, voulu?: IdLutteur): IdLutteur {
-  const p = prises(s);
-  for (const f of [voulu, identite.figurine]) if (estLutteur(f) && !p.includes(f)) return f;
-  return libre(p, () => randomInt(1_000_000) / 1_000_000);
+/** La figurine demandée, sinon celle du compte, sinon une au hasard que personne n'a. Deux amis peuvent prendre la même : la couleur et le nom les distinguent. */
+function persoParDefaut(s: Salon, identite: Identite, voulu?: IdLutteur): IdLutteur {
+  for (const f of [voulu, identite.figurine]) if (estLutteur(f)) return f;
+  return libre([...s.joueurs.values()].map((j) => j.perso), () => randomInt(1_000_000) / 1_000_000);
 }
 
 /** Rejoindre (ou revenir) : le même appareil retrouve sa place. Arrivé en plein combat, on regarde et on joue le suivant. */
@@ -216,11 +217,13 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
   }
   if (s.joueurs.size >= MAX_LUTTEURS) throw new ErreurPoids("INTERDIT", "Le ring est complet.");
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
+  const figurine = persoParDefaut(s, identite, perso);
   s.joueurs.set(id, {
     ...identite,
     id,
     jeton,
-    perso: persoLibre(s, identite, perso),
+    perso: figurine,
+    couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), figurine),
     connexions: 0,
     enLigne: true,
     ceintures: 0,
@@ -239,7 +242,6 @@ export function choisirPerso(code: string, jeton: string, perso: IdLutteur) {
   const s = salonDe(code);
   const j = joueurDe(s, jeton);
   exigerPhase(s, "attente", "fin");
-  if (prises(s, j).includes(perso)) throw new ErreurPoids("INVALIDE", "Cette figurine est déjà prise.");
   j.perso = perso;
   diffuser(s);
 }
@@ -268,7 +270,7 @@ export function quitter(code: string, jeton: string) {
   const j = joueurDe(s, jeton);
   confier(s, j, true);
   if (s.partie) s.partie.ids = s.partie.ids.map((id) => (id === j.id ? null : id));
-  if (s.ring) s.ring = s.ring.map((p) => (p.joueur === j.id ? { ...p, joueur: null, nom: null } : p));
+  if (s.ring) s.ring = s.ring.map((p) => (p.joueur === j.id ? { ...p, joueur: null, nom: null, couleur: null } : p));
   s.joueurs.delete(j.id);
   s.ecouteurs.delete(j.id);
   if (!s.joueurs.size) return fermer(code);
@@ -343,16 +345,17 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   }
   // Les places sont tirées au sort : pas toujours les mêmes voisins.
   const ordre = persos.map((_, k) => ({ k, h: randomInt(1e9) })).sort((a, b) => a.h - b.h).map((x) => x.k);
-  const ring = ordre.map((k) => ({ perso: persos[k], joueur: ids[k], nom: joueurs[k]?.nom ?? null }));
+  const ring = ordre.map((k) => ({ perso: persos[k], joueur: ids[k], nom: joueurs[k]?.nom ?? null, couleur: joueurs[k]?.couleur ?? null }));
   for (const j of joueurs) Object.assign(j, { tenu: { ...VIDE }, envoi: 0, appuis: [0, 0], enAttente: [false, false] });
   s.ring = ring;
   s.resultat = null;
   s.numero++;
   s.phase = "combat";
   s.partie = {
-    melee: creer({ ids: ring.map((p) => p.perso), joueurs: joueurs.map((j) => j.perso), niveau: NIVEAU }),
+    melee: creer({ ids: ring.map((p) => p.perso), joueurs: ring.flatMap((p, k) => (p.joueur ? [k] : [])), niveau: NIVEAU }),
     ids: ring.map((p) => p.joueur),
     noms: ring.map((p) => p.nom),
+    couleurs: ring.map((p) => p.couleur),
     debutLe: maintenant,
     dernier: maintenant,
     reste: 0,
@@ -440,7 +443,7 @@ function finir(s: Salon) {
   arreterHorloge(s);
   if (!p?.melee.vainqueur) return;
   const ordre = [p.melee.vainqueur, ...p.melee.ordre];
-  s.resultat = ordre.map((f) => ({ perso: f.id, joueur: p.ids[f.k], nom: p.noms[f.k], sortis: f.sortis, kg: f.kg }));
+  s.resultat = ordre.map((f) => ({ perso: f.id, joueur: p.ids[f.k], nom: p.noms[f.k], couleur: p.couleurs[f.k], sortis: f.sortis, kg: f.kg }));
   const gagnant = s.joueurs.get(p.ids[p.melee.vainqueur.k] ?? "");
   if (gagnant) gagnant.ceintures++;
   s.phase = "fin";

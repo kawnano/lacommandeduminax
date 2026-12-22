@@ -38,7 +38,7 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
 
   function quandFin(m: Melee) {
     const v = m.vainqueur!;
-    const f = m.lutteurs.find((x) => x.id === moi)!;
+    const f = m.lutteurs[0];
     const gagne = v === f;
     jouerSon(gagne ? "gagne" : "perdu");
     setScore((s) => ({ combats: s.combats + 1, ceintures: s.ceintures + (gagne ? 1 : 0) }));
@@ -130,7 +130,7 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
 
       {enCombat && (
         <>
-          <Hud moi={moi} scene={scene} />
+          <Hud moi={0} scene={scene} />
           {tactile && !tableau?.public && !passe && tableau?.moi !== "dehors" && <Commandes moteur={moteur} tableau={tableau} />}
           {!pause && <ConseilJeu conseil={tableau?.conseil ?? null} tactile={tactile} />}
           {tableau?.public && !passe && (

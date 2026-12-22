@@ -40,7 +40,7 @@ describe("Le poids lourd : les règles", () => {
 
   it("sortir quelqu'un fait grossir, et une charge tenue pousse plus fort", () => {
     const pousser = (tenue: number) => {
-      const m = creer({ ids: ["gorille", "nain"], joueurs: ["gorille", "nain"], hasard: graine(1) });
+      const m = creer({ ids: ["gorille", "nain"], joueurs: [0, 1], hasard: graine(1) });
       const [a, b] = m.lutteurs;
       Object.assign(a, { x: 0, z: 1.6, angle: Math.PI });
       Object.assign(b, { x: 0, z: 0 });
@@ -58,7 +58,7 @@ describe("Le poids lourd : les règles", () => {
     expect(pousser(0.9)).toBeGreaterThan(pousser(0.1));
     expect(pousser(0.1)).toBeGreaterThan(0);
 
-    const m = creer({ ids: ["gorille", "nain", "ours"], joueurs: ["gorille", "nain", "ours"] });
+    const m = creer({ ids: ["gorille", "nain", "ours"], joueurs: [0, 1, 2] });
     const [a, b] = m.lutteurs;
     Object.assign(b, { x: 7, dernier: a, dernierT: 4 });
     for (let i = 0; i < 60; i++) avancer(m, PAS);
@@ -67,8 +67,22 @@ describe("Le poids lourd : les règles", () => {
     expect(a.sortis).toBe(1);
   });
 
+  it("deux fois la même figurine : chacune ses commandes, l'une peut sortir l'autre", () => {
+    const m = creer({ ids: ["chat", "chat", "chat"], joueurs: [0, 2] });
+    expect(m.lutteurs.map((f) => [f.k, f.id, !!f.ia])).toEqual([
+      [0, "chat", false],
+      [1, "chat", true],
+      [2, "chat", false],
+    ]);
+    const [a, , c] = m.lutteurs;
+    Object.assign(c, { x: 7, dernier: a, dernierT: 4 });
+    for (let i = 0; i < 60; i++) avancer(m, PAS);
+    expect(c.etat).toBe("dehors");
+    expect(a).toMatchObject({ etat: "libre", sortis: 1 });
+  });
+
   it("l'ordinateur prend la place d'un joueur et la rend", () => {
-    const m = creer({ ids: ["chat", "ours"], joueurs: ["chat"] });
+    const m = creer({ ids: ["chat", "ours"], joueurs: [0] });
     const [chat] = m.lutteurs;
     expect(chat.ia).toBeNull();
     piloter(m, chat, true);

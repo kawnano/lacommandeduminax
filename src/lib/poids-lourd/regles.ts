@@ -170,8 +170,8 @@ const ecartAngle = (a: number, b: number) => {
   return d;
 };
 
-/** Un nouveau combat : les lutteurs en rond sur le ring. Ceux de `joueurs` attendent leurs commandes, les autres sont joués par l'ordinateur. */
-export function creer({ ids, joueurs = [], niveau = 0.6, hasard = Math.random }: { ids: IdLutteur[]; joueurs?: IdLutteur[]; niveau?: number; hasard?: () => number }): Melee {
+/** Un nouveau combat : les lutteurs en rond sur le ring. Ceux de `joueurs` (leur numéro dans `ids`) attendent leurs commandes, les autres sont joués par l'ordinateur. La même figurine peut être là deux fois : un lutteur se reconnaît à son numéro `k`. */
+export function creer({ ids, joueurs = [], niveau = 0.6, hasard = Math.random }: { ids: IdLutteur[]; joueurs?: number[]; niveau?: number; hasard?: () => number }): Melee {
   const m: Melee = {
     t: 0,
     hasard,
@@ -235,7 +235,7 @@ export function creer({ ids, joueurs = [], niveau = 0.6, hasard = Math.random }:
       portee: 0,
       ent: { x: 0, z: 0, frappe: false, saisir: false },
       av: { frappe: false, saisir: false },
-      ia: joueurs.includes(id) ? null : cerveau(F, hasard),
+      ia: joueurs.includes(k) ? null : cerveau(F, hasard),
     });
   });
   return m;

@@ -22,16 +22,18 @@ export type PhasePoids = "attente" | "combat" | "fin";
 export type JoueurPoidsVue = {
   id: string;
   nom: string;
-  /** La figurine du compte (son portrait) ; `perso` : celle qu'il prend sur le ring, une seule de chaque. */
+  /** La figurine du compte (son portrait) ; `perso` : celle qu'il prend sur le ring, la même qu'un ami s'il veut. */
   figurine: string;
   perso: IdLutteur;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   enLigne: boolean;
   hote: boolean;
   /** Les ceintures gagnées dans ce salon. */
   ceintures: number;
 };
-/** Une place sur le ring : la figurine, et le joueur (null : l'ordinateur). */
-export type PlaceRing = { perso: IdLutteur; joueur: string | null; nom: string | null };
+/** Une place sur le ring : la figurine, et le joueur avec sa couleur (null : l'ordinateur). */
+export type PlaceRing = { perso: IdLutteur; joueur: string | null; nom: string | null; couleur: number | null };
 export type LigneResultat = PlaceRing & { sortis: number; kg: number };
 
 /** Ce que reçoit chacun hors du combat (et à son début et à sa fin). */
@@ -163,7 +165,7 @@ function melangeAngle(a: number, b: number, u: number) {
  * de chaque figurine), rempli entre deux images reçues.
  */
 export function creerSuivi(ids: IdLutteur[]) {
-  const vu = creer({ ids, joueurs: ids });
+  const vu = creer({ ids, joueurs: ids.map((_, k) => k) });
   const images: ImageMelee[] = [];
   let ecart: number | null = null;
   let attente: Evenement[] = [];
