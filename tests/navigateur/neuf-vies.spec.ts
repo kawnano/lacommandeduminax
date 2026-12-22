@@ -38,7 +38,14 @@ async function sansDefiler(page: Page, etape: string) {
   expect(l.large, `${etape} : l'écran défile de côté`).toBeLessThanOrEqual(0);
 }
 
-test("l'affiche mène au jeu : la ville se dessine, la démo grimpe, « Comment jouer » s'ouvre", async ({ page }) => {
+test("l'affiche mène au jeu : la ville se dessine, « Comment jouer » s'ouvre", async ({ page }) => {
+  // La toile garde son image, pour la relire quand on veut.
+  await page.addInitScript(() => {
+    const d = HTMLCanvasElement.prototype.getContext as (type: string, o?: object) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, o?: object) {
+      return d.call(this, type, { ...o, preserveDrawingBuffer: true });
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
   await page.goto("/jeux");
   await ouvrirJeuAccueil(page, "neuf");
   await expect(page).toHaveURL(/\/jeux\/neuf-vies$/);
@@ -46,20 +53,25 @@ test("l'affiche mène au jeu : la ville se dessine, la démo grimpe, « Comment 
   await pret(page);
   await sansDefiler(page, "accueil du jeu");
   await sansDefilementHorizontal(page, "/jeux/neuf-vies");
-
-  // Sans carte graphique (ici), la démo reste sur une image ; `?ville3d` la garde animée.
-  await page.goto("/jeux/neuf-vies?ville3d");
-  await pret(page);
   // La ville est vraiment dessinée : l'image a beaucoup de couleurs, pas un aplat.
-  const image = await page.locator(".nv-toile").evaluate((c: HTMLCanvasElement) => new Promise<number>((r) => requestAnimationFrame(() => r(c.toDataURL("image/png").length))));
-  expect(image).toBeGreaterThan(20_000);
-  await expect(page.locator(".nv-demo .j-legende")).toBeVisible({ timeout: 25_000 });
+  expect(await page.locator(".nv-toile").evaluate((c: HTMLCanvasElement) => c.toDataURL("image/png").length)).toBeGreaterThan(20_000);
 
   await page.getByRole("button", { name: "Comment jouer" }).click();
   const aide = page.getByRole("dialog", { name: "Comment jouer" });
   await expect(aide.getByText("Les stores te renvoient très haut")).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
   await expect(aide).toBeHidden();
+});
+
+test("la démo grimpe toute seule et dit ce qu'elle fait", async ({ page }) => {
+  await sansDessin(page);
+  // Sans carte graphique (ici), l'accueil reste sur une image ; `?ville3d` garde la démo animée.
+  await page.goto("/jeux/neuf-vies?ville3d");
+  await page.clock.runFor(500);
+  await pret(page);
+  const legende = page.locator(".nv-demo .j-legende");
+  for (let i = 0; i < 40 && !(await legende.isVisible()); i++) await page.clock.runFor(500);
+  await expect(legende).toBeVisible();
 });
 
 test("sans compte : on grimpe, la pause arrête la brume, le record reste sur l'appareil", async ({ page }) => {
