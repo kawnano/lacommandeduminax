@@ -24,7 +24,7 @@ const ECHELLE = 0.9, CENTRE = 1.15 / ECHELLE, COUPE = -1.5, K = 0.8 / ECHELLE;
 // celles qui mesurent moins de 1 ou qui sont minces (numéro, lacets, rayures).
 const TOLERANCE = 0.035, MAX_ARETE = 0.35, NETTETE = 2, COULEUR = 4, FINESSE = 1;
 // Les matières vont jusqu'à 41 (le compagnon du randonneur numérote les siennes à partir de 30) : on les passe toutes.
-const MATIERES = 48, PASSES = 256;
+const MATIERES = 48, PASSES = 1024;
 
 // Le format des fichiers est celui des têtes du logo (emballer, dans cuire.mjs) : on reprend la même fonction.
 const source = fs.readFileSync(path.join(ici, "cuire.mjs"), "utf8");

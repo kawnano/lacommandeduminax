@@ -119,6 +119,18 @@ function lisser(F, v, tours) {
   }
   return v;
 }
+// La lumière cuite, moyennée entre points voisins qui regardent du même côté.
+function unir(F, N, L, tours) {
+  for (let t = 0; t < tours; t++) {
+    const somme = L.map((l) => Float32Array.from(l)), poids = new Float32Array(N.length / 4).fill(1);
+    for (let f = 0; f < F.length; f += 3) for (let a = 0; a < 3; a++) {
+      const i = F[f + a], j = F[f + ((a + 1) % 3)], w = Math.max(0, (N[i * 4] * N[j * 4] + N[i * 4 + 1] * N[j * 4 + 1] + N[i * 4 + 2] * N[j * 4 + 2] - 0.6) / 0.4) * 0.5;
+      if (!(w > 0)) continue;
+      poids[i] += w; poids[j] += w; L.forEach((l, k) => { for (let q = 0; q < 4; q++) { somme[k][i * 4 + q] += w * l[j * 4 + q]; somme[k][j * 4 + q] += w * l[i * 4 + q]; } });
+    }
+    L.forEach((l, k) => { for (let i = 0; i < l.length; i++) l[i] = somme[k][i] / poids[i >> 2]; });
+  }
+}
 // Range les triangles de proche en proche : des numéros voisins se compressent bien.
 function suite(tris) {
   const par = new Map(), fait = new Uint8Array(tris.length), age = new Map(), r = []; let top = 0;
@@ -166,5 +178,7 @@ async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes,
   const vus = []; for (let f = 0; f < tri.length; f += 3) { const t = tri.slice(f, f + 3); if (!t.every((i) => P[i * 4 + 3] < -0.006 || L[0][i * 4] / passes < 0.0002 || !valide(i))) vus.push(t); }
   const ordre = new Map(), T = []; for (const t of suite(vus)) for (const i of t) { if (!ordre.has(i)) ordre.set(i, ordre.size); T.push(ordre.get(i)); }
   const S = [...ordre.keys()]; deborder(T.map((i) => S[i]), P, L, 4);
+  // Le tirage laisse du grain, qui fait des taches sur les grandes surfaces lisses : chaque point prend un peu de la lumière de ses voisins, sans franchir une arête.
+  if (finesse) unir(T.map((i) => S[i]), N, L, 3);
   return { triangles: T, sommets: S.map((i) => [(P[i * 4]) / k, (P[i * 4 + 1] - by) / k, (tranches.has(i) ? 0 : Math.max(0, P[i * 4 + 2] - coupe)) / k, N[i * 4], N[i * 4 + 1], N[i * 4 + 2], C[i * 4], C[i * 4 + 1], C[i * 4 + 2], N[i * 4 + 3], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((j) => L[j >> 2][i * 4 + (j & 3)] / passes)]) };
 }

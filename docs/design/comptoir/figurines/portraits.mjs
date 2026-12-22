@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { debruiter } from "./debruiter.mjs";
 import { avecNoel, habiller, suffixeNoel } from "./noel.mjs";
 
 const ici = import.meta.dirname, racine = path.join(ici, "../../../.."), sortie = path.join(racine, "public/bande/portraits");
@@ -27,7 +28,7 @@ const source = fs.readFileSync(path.join(ici, "cuire.mjs"), "utf8");
 const tete = new Function("fs", "path", "ici", source.slice(source.indexOf("function tete"), source.indexOf("/** Range le modèle")) + "; return tete;")(fs, path, ici);
 
 const RENDU = 768; // dessinée plus grande, puis réduite : plus nette, moins de grain
-const PASSES = 192;
+const PASSES = 96; // puis le grain est retiré (debruiter.mjs)
 const ZOOM = 4;
 const COTE = 0.78; // côté du carré, en part du rendu, pour une tête d'échelle 1 dans `boule`
 const MARGE = 0.03; // marge minimale de chaque côté, si une tête est plus grande que le carré
@@ -66,7 +67,7 @@ async function dessiner(b, zoom, { compagnon = false, passes = PASSES } = {}) {
   const f = path.join(bruts, `${b.id}-${createHash("sha256").update(JSON.stringify(opts)).digest("hex").slice(0, 12)}.png`);
   if (fs.existsSync(f)) return fs.readFileSync(f);
   const url = await page.evaluate((a) => globalThis.rendreTete(a), opts);
-  const png = Buffer.from(url.split(",")[1], "base64");
+  const png = await debruiter(Buffer.from(url.split(",")[1], "base64"));
   fs.mkdirSync(bruts, { recursive: true });
   fs.writeFileSync(f, png);
   return png;
