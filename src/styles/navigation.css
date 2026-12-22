@@ -15,9 +15,10 @@
   .menu,.bouton-menu,.bienvenue,.lien-profil-nom,.edition-roi,.carte-edition>.jouet{display:none}
   .carte-compte{display:contents}
   .haut{position:sticky;top:0;gap:var(--e1);min-height:4rem;padding-block:var(--e2);background:var(--fond)}
-  .haut .logo{margin-right:auto;font-size:1rem;white-space:nowrap}
-  .haut .logo-bande{width:3rem}
-  .haut:has(.bienvenue) .logo{font-size:.9375rem}.haut .carte-compte>.bouton.second{min-height:var(--cible);padding-inline:var(--e3);font-size:var(--t-petit)}
+  /* La tête qui tourne suffit : le nom du site reste écrit pour les lecteurs d'écran (le PO, 22/12). */
+  .haut .logo{margin-right:auto}.haut .logo>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .haut .logo-bande{width:3.25rem}
+  .haut .carte-compte>.bouton.second{min-height:var(--cible);padding-inline:var(--e3);font-size:var(--t-petit)}
   .barre.fixe{
     position:fixed;z-index:20;left:50%;bottom:calc(var(--e2) + env(safe-area-inset-bottom));translate:-50% 0;width:min(calc(100% - 1rem),30rem);
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px;border-radius:28px;background:var(--carte);box-shadow:var(--ombre-menu),inset 0 2px var(--carte-filet)
@@ -36,7 +37,7 @@
   body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){--bas-menu:0px}
   body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut{position:relative}
 }
-@media (max-width:22rem){.barre.fixe>a{font-size:.6875rem}.barre.fixe .jouet{width:40px;height:40px}.haut .logo{font-size:.875rem}.haut .logo-bande{width:2.5rem}.haut:has(.bienvenue) .bouton-inviter{display:none}
+@media (max-width:22rem){.barre.fixe>a{font-size:.6875rem}.barre.fixe .jouet{width:40px;height:40px}.haut .logo-bande{width:2.75rem}
   .haut:has(.bienvenue)~main .affiche-entree .bouton.texte,.carte-edition .etiquette-edition{display:none}
   :is(.accueil,.editions) .temps{column-gap:var(--e2)}:is(.accueil,.editions) .temps b{font-size:var(--t-mini)}
 }
@@ -87,7 +88,8 @@
   :root[data-menu=replie] .menu a:is(:hover,:focus-visible)>span{opacity:1}
   :root[data-menu=replie] .carte-compte{grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px}
   :root[data-menu=replie] .carte-compte>*{grid-column:1!important;grid-row:auto!important}
-  :root[data-menu=replie] .carte-compte>.lien-profil{order:-1;justify-content:center;padding:5px}
+  :root[data-menu=replie] .carte-compte>.solde-menu{order:-1}
+  :root[data-menu=replie] .carte-compte>.lien-profil{order:-2;justify-content:center;padding:5px}
   :root[data-menu=replie] :is(.lien-profil-nom,.bienvenue-tetes img+img,.carte-compte>.bouton.second){display:none}
   /* Sans compte, une figurine suffit : la toucher mène à « Choisir ma figurine ». */
   :root[data-menu=replie] .bienvenue{position:relative}:root[data-menu=replie] .bienvenue .bouton{position:absolute;inset:0;min-height:0;opacity:0}
