@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: deux pistes en maquette, en attente du choix du PO
+statut: en attente du PO (trois présentations écartées, rien à construire)
 dépend de: —
 branche: claude/project-thread-wgqmm2
 ---
@@ -12,4 +12,6 @@ Proposition, comparaison et notes de construction : `docs/design/questions-jungl
 
 La première version (un écran par thème) a été écartée par le PO le 22/12 ; pistes A et B le même jour.
 
-Reste : le choix du PO, puis la construction par `dev-front`. Aucune question ni aucune réponse n'est touchée.
+Le 22/12, le PO a aussi écarté les pistes A et B (« Aucune des deux »). L'écran actuel reste.
+
+Reste : savoir ce qui gêne le PO, ou fermer le chantier.
