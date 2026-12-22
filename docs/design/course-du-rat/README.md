@@ -25,7 +25,7 @@ Sur le site : `/jeux/course-du-rat` (carte « La course du rat » dans Jeux et s
 - **Toujours un passage** : chaque rangée laisse au moins un couloir libre, et à pleine vitesse ce couloir est voisin du précédent.
 - **Pendant la course** : en haut, le magot, le prochain à dépasser (sa figurine et son score) et les billets. « Tu passes devant… » s'affiche quand on dépasse quelqu'un, « Le contrôleur te rattrape » après un faux pas.
 - **Fin** : magot, billets, durée, rang, les deux voisins au classement, tampon « Record » si c'est le meilleur score de la personne. Une action principale : « Rejouer ».
-- **Les égouts (3D)** : une plaque ouverte, signalée par des flèches jaunes, arrive vers 11 s, puis toutes les 26 s. On passe dessus en courant (pas en sautant) : le rat plonge et le contrôleur perd sa trace. En bas, 14 s de tunnel avec des obstacles louches et des billets qui valent double, puis un jet d'eau qui le remonte dans la rue (la plaque saute).
+- **Les égouts (3D)** : une plaque ouverte, signalée par des flèches jaunes, arrive vers 20 s, puis toutes les 32 s (le PO, 22/12 21 h : « mettre les égouts un peu plus loin »). On passe dessus en courant (pas en sautant) : le rat plonge et le contrôleur perd sa trace. En bas, 14 s de tunnel avec des obstacles louches et des billets qui valent double, puis un jet d'eau qui le remonte dans la rue (la plaque saute).
   | Objet des égouts | Que faire |
   |---|---|
   | Table de bonneteau (basse) | sauter |

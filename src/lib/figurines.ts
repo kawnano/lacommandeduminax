@@ -94,6 +94,8 @@ export function srcSetFigurine(id: string): string {
 const nette = (src: string, double: string) => ({ src, srcSet: `${src} 1x, ${double} 2x` });
 /** La figurine en pied (3 de large pour 4 de haut). */
 export const enPied = (id: string) => nette(imageBande(`/bande/entiere/${id}.webp`), imageBande(`/bande/entiere/${id}-2x.webp`));
+/** Un compagnon du Bazar (docs/design/comptoir/figurines/compagnons.mjs), au même cadre que les figurines en pied. */
+export const imageCompagnon = (id: string) => nette(imageBande(`/bande/compagnons/${id}.webp`), imageBande(`/bande/compagnons/${id}-2x.webp`));
 /** La tête et le haut du corps, sur un carré. */
 export const teteNette = (id: string) => nette(imageBande(`/bande/tetes/${id}.webp`), imageBande(`/bande/tetes/${id}-2x.webp`));
 /** Le portrait affiché à sa taille réelle ou presque. */

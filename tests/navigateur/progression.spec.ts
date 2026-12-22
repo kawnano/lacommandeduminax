@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { adresseAuHasard, creerCompte } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirPorte } from "./aide";
 
 /**
  * La commande du jour (src/lib/progression.ts) : le ticket de l'accueil, le niveau dans le menu, et l'annonce des gains au retour d'un jeu.
@@ -87,7 +87,7 @@ test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour"
 
   // Sur ordinateur, l'objet s'essaie à côté ; au téléphone, dans une feuille.
   const fiche = isMobile ? page.getByRole("dialog") : page.getByRole("region", { name: "Ma figurine" });
-  await page.getByRole("button", { name: /^Mini-ours/ }).click();
+  await page.getByRole("button", { name: /^Le Fantôme/ }).click();
   await expect(fiche.locator(".scene-ami")).toBeVisible();
   await expect(fiche).toContainText("Il te restera 25 Minax");
   await fiche.getByRole("button", { name: /^Acheter/ }).click();
@@ -97,9 +97,9 @@ test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour"
 
   await page.reload();
   await expect(page.getByRole("status", { name: "Tu as 25 Minax" })).toBeVisible();
-  const ours = page.getByRole("button", { name: /Mini-ours/ });
-  await expect(ours).toContainText("Équipé");
-  await ours.click();
+  const fantome = page.getByRole("button", { name: /Le Fantôme/ });
+  await expect(fantome).toContainText("Équipé");
+  await fantome.click();
   await fiche.getByRole("button", { name: "Retirer" }).click();
   await expect(fiche.getByRole("button", { name: "Équiper" })).toBeVisible();
   await expect(fiche.getByRole("button", { name: "Équiper" })).toBeEnabled();
@@ -110,6 +110,50 @@ test("le Bazar : essayer, acheter, porter, retirer, et retrouver tout au retour"
   await expect(fiche).toContainText("Il te manque 95 Minax");
   await expect(fiche.getByRole("button", { name: /^Acheter/ })).toHaveCount(0);
   await expect(fiche.getByRole("link")).toBeVisible();
+});
+
+test("L'IA est offerte au Randonneur, et repart quand il change de figurine", async ({ page, isMobile }) => {
+  await creerCompte(page, "randonneur");
+  await page.goto("/profil");
+  await ouvrirPorte(page, "Ma tenue");
+  await page.getByRole("button", { name: "Le Randonneur" }).click();
+  await expect(page.getByRole("button", { name: "Le Randonneur" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/bazar");
+  const ia = page.getByRole("button", { name: /L'IA/ });
+  await expect(ia).toContainText("Offerte");
+  await expect(ia).toContainText("Équipé");
+  await ia.click();
+  const fiche = isMobile ? page.getByRole("dialog") : page.getByRole("region", { name: "Ma figurine" });
+  await expect(fiche).toContainText("Offerte avec Le Randonneur");
+  await expect(fiche.getByRole("button", { name: /Acheter|Retirer/ })).toHaveCount(0);
+  // Elle est déjà dans l'image du Randonneur : pas une deuxième fois à côté.
+  await expect(page.locator(".scene-ami")).toHaveCount(0);
+
+  await page.goto("/profil");
+  await ouvrirPorte(page, "Ma tenue");
+  await page.getByRole("button", { name: "Le Nain" }).click();
+  await expect(page.getByRole("button", { name: "Le Nain" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".loge .scene-ami")).toHaveCount(0);
+  await page.goto("/bazar");
+  await expect(page.getByRole("button", { name: /^L'IA/ })).toContainText("200");
+});
+
+test("le Bazar : la vitrine reste à sa place, quel que soit le rayon ou l'objet", async ({ page, isMobile }) => {
+  test.skip(isMobile, "au téléphone, l'objet s'essaie dans une feuille");
+  await creerCompte(page, "vitrine");
+  // Bas, l'étal dépasse l'écran sur « Tout » mais pas sur un seul rayon ; le grand écran centre la page.
+  for (const [width, height] of [[1470, 832], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/bazar");
+    const vitrine = page.getByRole("region", { name: "Ma figurine" });
+    const place = await vitrine.boundingBox();
+    for (const rayon of ["Compagnons", "Auras", "Tout"]) {
+      await page.getByRole("button", { name: rayon, exact: true }).click();
+      expect(await vitrine.boundingBox(), `${width} px, ${rayon}`).toEqual(place);
+    }
+    await page.locator(".carte-objet").first().click();
+    expect(await vitrine.boundingBox(), `${width} px, un objet choisi`).toEqual(place);
+  }
 });
 
 test("sans compte : le Bazar n'est pas dans le menu, et sa page propose de se connecter", async ({ page }) => {

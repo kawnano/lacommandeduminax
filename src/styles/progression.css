@@ -212,8 +212,11 @@
 @media (min-width:48rem) and (max-width:68.74rem){.bazar-feuille[open]{grid-template-columns:1fr 1fr}.bazar-feuille .bazar-info{align-content:center}}
 @media (min-width:68.75rem){
   .page:has(.bazar:not([style*="display: none"]):not([style*="display: none"] *)){max-width:86rem;padding-inline:1.625rem 2.125rem}
+  /* La vitrine ne bouge pas quand on change de rayon : la place de la barre de défilement est toujours gardée, et elle se colle à la hauteur
+     où elle est déjà posée (le haut de la page). Plus bas, elle descendrait dès que l'étal est plus long qu'elle. */
+  html:has(.bazar:not([style*="display: none"]):not([style*="display: none"] *)){scrollbar-gutter:stable}
   .bazar{grid-template-columns:minmax(20.625rem,35%) minmax(0,1fr);align-items:start}
-  .bazar-heros{position:sticky;top:1.5rem;display:flex;flex-direction:column;height:min(calc(100dvh - 3rem),47rem);border-radius:28px;background:var(--or);color:var(--or-texte);box-shadow:var(--ombre-objet);overflow:hidden}
+  .bazar-heros{position:sticky;top:1rem;display:flex;flex-direction:column;height:min(calc(100dvh - 3rem),47rem);border-radius:28px;background:var(--or);color:var(--or-texte);box-shadow:var(--ombre-objet);overflow:hidden}
   .bazar-heros .scene{flex:1}
   .bazar-heros .bazar-info{position:relative;min-height:12.25rem;align-content:start;padding:18px 26px 26px}
   .bazar-heros .gain-xp{min-height:0;margin:8px 0 0}

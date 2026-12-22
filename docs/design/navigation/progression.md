@@ -51,7 +51,10 @@ Le PO : « il faudra aussi changer le layout du profil vu qu'on rajoute pas mal 
 - Réglages dans `src/lib/progression.ts` : les changer ne demande aucune migration.
 
 ## Le Bazar, tel que construit (22/12)
-- Neuf objets qui vont avec toutes les figurines : cinq compagnons (75 à 200 Minax) et quatre auras (100 à 160). Aucun ne change quoi que ce soit dans un jeu.
+- Treize objets qui vont avec toutes les figurines : neuf compagnons (75 à 200 Minax) et quatre auras (100 à 160). Aucun ne change quoi que ce soit dans un jeu.
+- Les compagnons sont des personnages à part, jamais des figurines que l'on peut choisir : le Fantôme, la Pirate, l'Astronaute, la Sorcière, le Cow-boy, le Dragon, le Ninja, la Sirène (`docs/decisions/validees/2026-12-22-compagnons-a-part.md`).
+- Seule L'IA est les deux. Elle est offerte au Randonneur : elle vole déjà à côté de lui dans son image, donc on ne la dessine pas une deuxième fois. Qui change de figurine sans l'avoir achetée la perd ; les autres peuvent l'acheter.
+- Sur ordinateur, la vitrine garde la même place et la même taille quel que soit le rayon ou l'objet.
 - Un objet acheté est porté tout de suite. Un par rayon. Trop cher : le bouton mène au prochain défi.
 - Les lunettes et les poses attendent : elles se calculent figurine par figurine, et la question des lunettes de l'atelier reste ouverte.
 
