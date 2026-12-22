@@ -2,17 +2,6 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Presence } from "../../src/lib/presence";
 import { creerCompte, nouvelAppareil } from "./aide";
 
-// DIAGNOSTIC TEMPORAIRE : ce que montre chaque page ouverte quand un test échoue.
-test.afterEach(async ({ browser }, info) => {
-  if (info.status === info.expectedStatus) return;
-  info.setTimeout(info.timeout + 30_000);
-  for (const ctx of browser.contexts())
-    for (const p of ctx.pages()) {
-      const texte = await Promise.race([p.locator("body").innerText().catch((e: unknown) => String(e)), new Promise<string>((r) => setTimeout(() => r("(pas de réponse)"), 5000))]);
-      console.log(`DIAG ${p.url()} : ${texte.replace(/\s+/g, " ").slice(0, 400)}`);
-    }
-});
-
 /**
  * Les parties en cours (docs/design/parties-en-cours/README.md) : un membre ouvre un salon, ses amis le voient dans le carrousel de
  * l'accueil et dans Jeux, et y entrent en touchant l'affiche. D'autres tests ouvrent des salons en même temps : chaque test ne regarde que le sien.

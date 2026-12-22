@@ -90,8 +90,27 @@ test("les personnages à gagner : en ombre avec leur objectif, puis jouables une
   await expect(page.locator(".lu-moi")).toContainText("Le Rat");
 });
 
+test("un match lancé dès la fin du chargement démarre (la démo de l'accueil ne reprend pas la main)", async ({ page }) => {
+  // Le clic arrive avant que la page ait fini de poser son décor : avant la correction, la démo de l'accueil repartait
+  // par-dessus le match et le tableau restait figé à 0-0, 1:00 (4 fois sur 4). Le clic est fait dans la page, à l'instant
+  // où l'écran de chargement s'en va.
+  await page.addInitScript(() => {
+    new MutationObserver((_, o) => {
+      if (!document.querySelector(".lu-jeu") || document.querySelector(".lu-chargement")) return;
+      const bouton = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Match rapide");
+      if (!bouton) return;
+      o.disconnect();
+      bouton.click();
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await page.goto("/jeux/lucarne");
+  const tableau = page.locator(".lu-hud");
+  await expect(tableau).toContainText("1:00", { timeout: 30_000 });
+  await expect(tableau).not.toContainText("1:00", { timeout: 20_000 });
+});
+
 test("un match rapide va jusqu'au bout", async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(240_000);
   // Un écran de téléphone : moins de pixels à dessiner sans carte graphique, le match garde son rythme.
   await page.setViewportSize({ width: 390, height: 664 });
   await ouvrir(page);
@@ -105,43 +124,12 @@ test("un match rapide va jusqu'au bout", async ({ page }) => {
   const tableau = page.locator(".lu-hud");
   let dernier = await tableau.innerText();
   let depuis = Date.now();
-  // DIAGNOSTIC TEMPORAIRE
-  const releve: string[] = [];
-  page.on("pageerror", (e) => releve.push(`ERREUR ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && releve.push(`CONSOLE ${m.text().slice(0, 200)}`));
-  await page.evaluate(() => {
-    const w = window as unknown as { __img: number; __long: number };
-    w.__img = 0;
-    w.__long = 0;
-    const f = () => {
-      w.__img++;
-      requestAnimationFrame(f);
-    };
-    requestAnimationFrame(f);
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.__long += e.duration))).observe({ type: "longtask" });
-  });
-  const t0 = Date.now();
-  test.info().setTimeout(test.info().timeout + 10_000);
-  try {
-    while (!(await fin.isVisible())) {
-      await page.waitForTimeout(2000);
-      const d = Date.now();
-      const m = await page
-        .evaluate(() => {
-          const w = window as unknown as { __img: number; __long: number };
-          const r = `${w.__img} img, ${Math.round(w.__long)} ms longs`;
-          w.__img = 0;
-          w.__long = 0;
-          return r;
-        })
-        .catch(() => "?");
-      const maintenant = await tableau.innerText({ timeout: 1000 }).catch(() => dernier);
-      releve.push(`${Math.round((d - t0) / 1000)} s : ${m} (réponse ${Date.now() - d} ms) ${maintenant.replace(/\s+/g, " ")}`);
-      if (maintenant !== dernier) [dernier, depuis] = [maintenant, Date.now()];
-      expect(Date.now() - depuis, `le match n'avance plus : ${dernier.replace(/\s+/g, " ")}`).toBeLessThan(45_000);
-    }
-  } finally {
-    console.log(`DIAGLU\n${releve.join("\n")}`);
+  while (!(await fin.isVisible())) {
+    await page.waitForTimeout(2000);
+    // Le tableau disparaît à la fin du match : on ne l'attend pas.
+    const maintenant = await tableau.innerText({ timeout: 1000 }).catch(() => dernier);
+    if (maintenant !== dernier) [dernier, depuis] = [maintenant, Date.now()];
+    expect(Date.now() - depuis, `le match n'avance plus : ${dernier.replace(/\s+/g, " ")}`).toBeLessThan(45_000);
   }
   await expect(fin.getByRole("heading")).toHaveText(/Gagné|Perdu/);
   await sansDefiler(page, "fin du match");
