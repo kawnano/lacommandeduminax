@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front)
-statut: en cours
+statut: terminé
 dépend de: rien
 branche: claude/project-thread-ex76tp
 ---

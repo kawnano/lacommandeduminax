@@ -1,0 +1,127 @@
+diff --git a/src/components/poids-lourd/SalonPoidsLourd.tsx b/src/components/poids-lourd/SalonPoidsLourd.tsx
+index 627723f..f72a356 100644
+--- a/src/components/poids-lourd/SalonPoidsLourd.tsx
++++ b/src/components/poids-lourd/SalonPoidsLourd.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { M as MQ } from "./maquette";
+ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { useCallback, useEffect, useRef, useState } from "react";
+@@ -248,7 +249,7 @@ function Place({ j, toi }: { j: JoueurPoidsVue; toi: boolean }) {
+   return (
+     <li data-toi={toi || undefined} data-hors={!j.enLigne || undefined}>
+       <Tete id={j.perso} />
+-      <b>{toi ? "Toi" : j.nom}</b>
++      <b className="jq-nom" style={{ "--jq": MQ().couleurs[j.perso] } as React.CSSProperties}>{toi ? "Toi" : j.nom}</b>
+       {j.ceintures > 0 && <small>{j.ceintures === 1 ? "1 ceinture" : `${j.ceintures} ceintures`}</small>}
+     </li>
+   );
+diff --git a/src/components/poids-lourd/commun.tsx b/src/components/poids-lourd/commun.tsx
+index 488146b..bf85924 100644
+--- a/src/components/poids-lourd/commun.tsx
++++ b/src/components/poids-lourd/commun.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
++import { M } from "./maquette";
+ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+ import { Gestes, Touche, type Commande } from "@/components/jeux/aide";
+ import { FicheJeu } from "@/components/jeux/fiche";
+@@ -16,7 +17,7 @@ import { COULEURS } from "./scene";
+ export const portrait = (id: IdLutteur) => portraitFigurine(id, 128, habitDeSaison());
+ 
+ export function Tete({ id, nom }: { id: IdLutteur; nom?: string }) {
+-  return <img className="pl-tete" src={portrait(id)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} />;
++  return <img className="pl-tete" src={portrait((M().alias[id] ?? id) as IdLutteur)} alt={nom ?? FICHES[id].nom} width={128} height={128} draggable={false} style={{ "--jq": M().couleurs[id] } as React.CSSProperties} />;
+ }
+ 
+ const suivreToucher = (rappel: () => void) => {
+@@ -172,7 +173,7 @@ export function Hud({ moi, scene, noms = {} }: { moi: IdLutteur | null; scene: P
+   return (
+     <div className="pl-hud">
+       {Object.entries(noms).map(([id, nom]) => (
+-        <span key={id} className="pl-pseudo" data-pseudo={id} data-toi={id === moi || undefined}>
++        <span key={id} className="pl-pseudo" data-pseudo={id} data-toi={id === moi || undefined} style={{ "--jq": M().couleurs[id] } as React.CSSProperties}>
+           {nom}
+         </span>
+       ))}
+@@ -180,6 +181,7 @@ export function Hud({ moi, scene, noms = {} }: { moi: IdLutteur | null; scene: P
+         {t?.rang.map((f) => (
+           <li key={f.id} data-id={f.id} data-toi={f.id === moi || undefined} data-lourd={f.id === t.lourd || undefined} data-sorti={f.dehors || undefined} style={{ ["--c" as string]: COULEURS[f.id] }}>
+             <Tete id={f.id} nom={`${noms[f.id] ?? FICHES[f.id].nom}${f.dehors ? ", sorti" : ""}`} />
++            <i className="jq" style={{ "--jq": M().couleurs[f.id] } as React.CSSProperties}>{M().sigles[f.id]}</i>
+             <span key={f.kg}>{f.kg}</span>
+           </li>
+         ))}
+@@ -196,12 +198,14 @@ export function Hud({ moi, scene, noms = {} }: { moi: IdLutteur | null; scene: P
+             {s.par && (
+               <>
+                 <Tete id={s.par} />
++                <i className="jq" style={{ "--jq": M().couleurs[s.par] } as React.CSSProperties}>{M().sigles[s.par]}</i>
+                 <Fleche />
+               </>
+             )}
+             <span className="pl-sorti">
+               <Tete id={s.f} />
+             </span>
++            <i className="jq" style={{ "--jq": M().couleurs[s.f] } as React.CSSProperties}>{M().sigles[s.f]}</i>
+             {!s.par && "Dehors"}
+           </li>
+         ))}
+@@ -429,6 +433,7 @@ export function Ordre({ lignes }: { lignes: { id: IdLutteur; nom?: string | null
+       {lignes.map((l, i) => (
+         <li key={l.id} data-toi={l.toi || undefined}>
+           <Tete id={l.id} nom={l.nom ?? FICHES[l.id].nom} />
++          <i className="jq" style={{ "--jq": M().couleurs[l.id] } as React.CSSProperties}>{M().sigles[l.id]}</i>
+           {i + 1}
+         </li>
+       ))}
+diff --git a/src/components/poids-lourd/scene.ts b/src/components/poids-lourd/scene.ts
+index d83696e..f6d55d3 100644
+--- a/src/components/poids-lourd/scene.ts
++++ b/src/components/poids-lourd/scene.ts
+@@ -3,6 +3,7 @@
+  * figurines par-dessus. WebGL écrit à la main, aucune bibliothèque. La scène ne décide de rien : elle dessine une `Melee`
+  * (src/lib/poids-lourd/regles.ts), jouée ici ou reçue du serveur.
+  */
++import { M as MQ } from "./maquette";
+ import { creerFigurines, hauteurFigurine, programme, type PosePerspective } from "@/components/jeux/figurines-perspective";
+ import type { Modele } from "@/components/jeux/figurines3d";
+ import { PROPORTIONS } from "@/lib/figurines-animees";
+@@ -570,9 +571,9 @@ export function creerScene(toile: HTMLCanvasElement) {
+   // --- Comment chaque figurine se tient, selon ce qui lui arrive ---
+   function poser3d(f: Lutteur, m: Melee, dt: number, fin: boolean): PosePerspective | null {
+     const v = tenue(f),
+-      mo = S.modeles[f.id];
++      mo = S.modeles[(MQ().alias[f.id] ?? f.id) as IdLutteur];
+     if (!mo) return null;
+-    const prop = PROPORTIONS[f.id];
++    const prop = PROPORTIONS[(MQ().alias[f.id] ?? f.id) as IdLutteur];
+     v.gros += (f.gros - v.gros) * Math.min(1, dt * 6);
+     const taille = f.F.taille * v.gros * (1 + 0.12 * Math.max(0, f.gros - v.gros) * 4),
+       H = hauteurFigurine(mo, prop, taille);
+@@ -641,8 +642,8 @@ export function creerScene(toile: HTMLCanvasElement) {
+         break;
+       case "leve": {
+         const a = f.par!,
+-          ma = S.modeles[a.id],
+-          Ha = ma ? hauteurFigurine(ma, PROPORTIONS[a.id], a.F.taille * tenue(a).gros) : 1.6;
++          ma = S.modeles[(MQ().alias[a.id] ?? a.id) as IdLutteur],
++          Ha = ma ? hauteurFigurine(ma, PROPORTIONS[(MQ().alias[a.id] ?? a.id) as IdLutteur], a.F.taille * tenue(a).gros) : 1.6;
+         tan = 1.5;
+         lac = a.angle + Math.PI / 2;
+         rou = Math.sin(T * 13) * 0.14;
+@@ -919,8 +920,8 @@ export function creerScene(toile: HTMLCanvasElement) {
+         if (f.etat === "dehors" || f.etat === "chute" || f.par || f.y > 0.6) continue;
+         const moi = f.id === o.joueur,
+           r = f.r * (moi ? 1.5 + Math.sin(S.t * 5) * 0.06 : 1.22),
+-          c = moi ? P.jaune : hex(COULEURS[f.id]);
+-        dessinerMaille(M.cercle, suite(translation(f.x, 0.02, f.z), echelle(r, 1, r)), { luit: true, alpha: moi ? 0.95 : 0.6, teinte: c });
++          c = MQ().actif ? hex(MQ().couleurs[f.id]) : moi ? P.jaune : hex(COULEURS[f.id]);
++        dessinerMaille(M.cercle, suite(translation(f.x, 0.02, f.z), echelle(r, 1, r)), { luit: true, alpha: moi || MQ().actif ? 0.95 : 0.6, teinte: c });
+         if (f.etat === "arme") {
+           const L = (1.1 + 2.3 * f.c) * (f.chaise ? 1.2 : 1);
+           dessinerMaille(M.fleche, suite(translation(f.x, 0.025, f.z), tourY(f.angle), translation(0, 0, f.r * 1.4), echelle(1, 1, L)), {

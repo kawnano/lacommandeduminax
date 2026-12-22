@@ -108,7 +108,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
   // La course finie : le record sur l'appareil, ou le score envoyé au classement.
   const quandFin = useEffectEvent((f: FinDeCourse) => {
     const record = f.magot > monRecord;
-    setFin({ ...f, record, envoi: connecte ? "en-cours" : "sans-compte" });
+    setFin({ ...f, record: record && monRecord > 0, envoi: connecte ? "en-cours" : "sans-compte" });
     setEcran("fin");
     if (!connecte) {
       if (record) changerMemo({ record: f.magot });
@@ -326,7 +326,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             )}
             {fin.envoi === "refuse" && (
               <p className="cr-compte" role="alert">
-                Score non gardé. Réessaie plus tard.
+                Ce score n&apos;a pas été gardé.
               </p>
             )}
             <div className="cr-actions">

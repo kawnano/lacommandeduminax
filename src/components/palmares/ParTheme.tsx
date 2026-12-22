@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { Piste } from "@/components/jungles/Piste";
+import { SonArrivee } from "@/components/son/SonArrivee";
 import { Icone } from "@/components/ui/Icone";
 
 /**
@@ -48,6 +49,7 @@ export function ParTheme({ groupes }: { groupes: { theme: string; contenu: React
       onTouchStart={(e) => (toucher.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() })}
       onTouchEnd={finGlisse}
     >
+      <SonArrivee effet="gagnants" />
       <Piste
         themes={groupes.map((g, k) => ({ nom: g.theme, numero: k, indices: [0] }))}
         actuel={ici}

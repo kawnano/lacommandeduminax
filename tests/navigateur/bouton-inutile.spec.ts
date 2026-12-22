@@ -37,6 +37,8 @@ test("au téléphone, il est posé sur le menu, à l'accueil seulement", async (
   await expect(bouton(page)).toBeInViewport({ ratio: 1 });
   await sansDefilementHorizontal(page, "/");
   await page.goto("/jeux/classements");
+  // Le menu s'affiche tout de suite, puis son exemplaire définitif (onglet en cours marqué) prend sa place : on attend l'échange.
+  await expect(page.locator(".barre.fixe")).toHaveCount(1);
   await expect(page.locator(".barre.fixe")).toBeVisible();
   await expect(bouton(page)).toBeHidden();
 });

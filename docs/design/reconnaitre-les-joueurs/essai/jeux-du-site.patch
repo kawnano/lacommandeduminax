@@ -1,0 +1,669 @@
+diff --git a/src/components/balance/Cadran.tsx b/src/components/balance/Cadran.tsx
+index f0014ac..9cd81d4 100644
+--- a/src/components/balance/Cadran.tsx
++++ b/src/components/balance/Cadran.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des membres, petites images fixes servies par notre serveur */
++import { marque, Sigle, teinte } from "@/components/jeux/marque";
+ import { useRef, type PointerEvent as EvenementPointeur } from "react";
+ import { ZONES } from "@/lib/balance";
+ import { portraitFigurine } from "@/lib/figurines";
+@@ -41,7 +42,7 @@ const TRAITS = (() => {
+   return d;
+ })();
+ 
+-export type TeteCadran = { id: string; figurine: string; nom: string; position: number; points?: number | null; moi?: boolean; pose?: boolean };
++export type TeteCadran = { id: string; figurine: string; nom: string; position: number; points?: number | null; moi?: boolean; pose?: boolean; joueurs?: { id: string; nom: string; figurine?: string }[] };
+ 
+ export function Cadran({
+   cible,
+@@ -89,6 +90,27 @@ export function Cadran({
+           [cible + (ZONES[2] + ZONES[3]) / 2, "2"],
+         ] as const).filter(([v]) => v >= 1 && v <= 99);
+ 
++  // Maquette : les têtes glissent le long du bord pour ne jamais se cacher ; un trait garde la vraie position.
++  const ordre = [...tetes].sort((a, b) => a.position - b.position);
++  const places = ordre.map((t) => t.position);
++  const ecart = Math.min(cible === undefined || cible === null ? 8 : 10.5, 104 / Math.max(1, ordre.length - 1));
++  for (let k = 0; k < 200; k++) {
++    let bouge = false;
++    for (let i = 1; i < places.length; i++) {
++      const manque = ecart - (places[i] - places[i - 1]);
++      if (manque > 0.05) {
++        places[i - 1] -= manque / 2;
++        places[i] += manque / 2;
++        bouge = true;
++      }
++    }
++    if (places.length) {
++      places[0] = Math.max(-2, places[0]);
++      places[places.length - 1] = Math.min(102, places[places.length - 1]);
++    }
++    if (!bouge) break;
++  }
++  const rangs = new Map(ordre.map((t, i) => [t.id, places[i]]));
+   return (
+     <div
+       ref={ref}
+@@ -124,10 +146,22 @@ export function Cadran({
+         )}
+         <path className="bl-traits" d={TRAITS} />
+         {aiguille !== null && <line className="bl-aiguille" x1={CX} y1={CY} x2={f(ax)} y2={f(ay)} />}
++        {tetes.map((t) => {
++          if (!t.joueurs) return null;
++          const [x1, y1] = point(R - 8, t.position);
++          const [x2, y2] = point(R + 13, rangs.get(t.id) ?? t.position);
++          const c = marque(t.joueurs, t.id).couleur;
++          return (
++            <g key={t.id} className="jq-pin" stroke={c} fill={c}>
++              <line x1={f(x1)} y1={f(y1)} x2={f(x2)} y2={f(y2)} strokeWidth={5} strokeLinecap="round" />
++            </g>
++          );
++        })}
+         <circle className="bl-pivot" cx={CX} cy={CY} r={10} />
+       </svg>
+       {tetes.map((t) => {
+         const [x, y] = point(R_TETES, t.position);
++        const [x2, y2] = point(R_TETES + 4, rangs.get(t.id) ?? t.position);
+         return (
+           <span
+             key={t.id}
+@@ -135,9 +169,10 @@ export function Cadran({
+             data-moi={t.moi ? "" : undefined}
+             data-pose={t.pose ? "" : undefined}
+             data-mille={t.points === 4 ? "" : undefined}
+-            style={{ left: `${(x / L) * 100}%`, top: `${(y / H) * 100}%` }}
++            style={{ left: `${(x / L) * 100}%`, top: `${(y / H) * 100}%`, "--x": `${(x2 / L) * 100}%`, "--y": `${(y2 / H) * 100}%` } as React.CSSProperties}
+           >
+-            <img src={portraitFigurine(t.figurine, 128)} alt={t.nom} draggable={false} />
++            <img src={portraitFigurine(t.figurine, 128)} alt={t.nom} draggable={false} style={teinte(t.joueurs ?? [], t.id)} />
++            {t.joueurs && <Sigle joueurs={t.joueurs} id={t.id} moi={t.moi ? t.id : undefined} plus={t.points ? `+${t.points}` : t.points === 0 ? "0" : undefined} />}
+             {t.points !== undefined && t.points !== null && <b data-n={t.points}>{t.points ? `+${t.points}` : "0"}</b>}
+           </span>
+         );
+diff --git a/src/components/balance/Salon.tsx b/src/components/balance/Salon.tsx
+index fde951f..b60224d 100644
+--- a/src/components/balance/Salon.tsx
++++ b/src/components/balance/Salon.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
++import { Sigle, teinte } from "@/components/jeux/marque";
+ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+@@ -369,7 +370,8 @@ function Joueurs({ vue }: { vue: VueSalon }) {
+             data-hors={j.enLigne ? undefined : ""}
+             aria-label={`${j.nom} : ${j.score}`}
+           >
+-            <img src={portraitFigurine(j.figurine, 128)} alt="" />
++            <img src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(vue.joueurs, j.id)} />
++            <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+             <b>{j.score}</b>
+             {j.pose && (
+               <i className="bl-pose" aria-hidden="true">
+@@ -384,10 +386,15 @@ function Joueurs({ vue }: { vue: VueSalon }) {
+   );
+ }
+ 
+-function Bulle({ indice, balance, noms }: { indice: Indice | null; balance: JoueurVue | undefined; noms: Record<string, string> }) {
++function Bulle({ indice, balance, noms, joueurs }: { joueurs: JoueurVue[]; indice: Indice | null; balance: JoueurVue | undefined; noms: Record<string, string> }) {
+   return (
+     <div className="bl-bulle-ligne">
+-      {balance && <img className="bl-balance" src={portraitFigurine(balance.figurine, 128)} alt={balance.nom} />}
++      {balance && (
++        <span className="jq-tete">
++          <img className="bl-balance" src={portraitFigurine(balance.figurine, 128)} alt={balance.nom} style={teinte(joueurs, balance.id)} />
++          <span className="jq-nom jq-neuf" style={teinte(joueurs, balance.id)}>{balance.nom}</span>
++        </span>
++      )}
+       <div className="bl-bulle" data-vide={indice ? undefined : ""}>
+         {!indice && <span className="bl-points-attente" aria-label="La balance réfléchit" />}
+         {indice?.genre === "mot" && <span>{indice.texte}</span>}
+@@ -418,7 +425,7 @@ function Bouts({ vue }: { vue: VueSalon }) {
+   );
+ }
+ 
+-type Historique = { numero: number; gauche: string; droite: string; indice: Indice | null; balance: string; gagnant: string | null };
++type Historique = { numero: number; gauche: string; droite: string; indice: Indice | null; balance: string; gagnant: string | null; ids: [string | undefined, string | undefined] };
+ 
+ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number> }) {
+   const m = vue.manche!;
+@@ -433,7 +440,7 @@ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste)
+   if (vue.phase === "revele" && !historique.some((x) => x.numero === m.numero)) {
+     const meilleur = vue.joueurs.filter((j) => m.devins.includes(j.id) && (j.points ?? 0) > 0).sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0];
+     setHistorique((h) =>
+-      [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: balance?.figurine ?? FIGURINE_BASE, gagnant: meilleur?.figurine ?? null }, ...h].slice(0, 4),
++      [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: balance?.figurine ?? FIGURINE_BASE, gagnant: meilleur?.figurine ?? null, ids: [balance?.id, meilleur?.id] as [string | undefined, string | undefined] }, ...h].slice(0, 4),
+     );
+   }
+ 
+@@ -449,10 +456,18 @@ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste)
+               {h.gauche} · {h.droite}
+             </p>
+             <span>
+-              <img src={portraitFigurine(h.balance, 128)} alt="" />
++              <span className="jq-tete">
++                <img src={portraitFigurine(h.balance, 128)} alt="" style={teinte(vue.joueurs, h.ids[0])} />
++                <Sigle joueurs={vue.joueurs} id={h.ids[0]} moi={vue.moi} />
++              </span>
+               <b>{h.indice?.genre === "mot" ? h.indice.texte : h.indice?.genre === "membre" ? (noms[h.indice.figurine] ?? h.indice.figurine) : (h.indice?.titre ?? "")}</b>
+             </span>
+-            {h.gagnant && <img className="bl-gagnant" src={portraitFigurine(h.gagnant, 128)} alt="" />}
++            {h.gagnant && (
++              <span className="jq-tete">
++                <img className="bl-gagnant" src={portraitFigurine(h.gagnant, 128)} alt="" style={teinte(vue.joueurs, h.ids[1])} />
++                <Sigle joueurs={vue.joueurs} id={h.ids[1]} moi={vue.moi} />
++              </span>
++            )}
+           </div>
+         ))}
+       </aside>
+@@ -470,7 +485,7 @@ function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste)
+ 
+ const tetesDe = (vue: VueSalon, sauf?: string): TeteCadran[] =>
+   vue.joueurs.flatMap((j) =>
+-    j.position === null || j.id === sauf ? [] : [{ id: j.id, figurine: j.figurine, nom: j.nom, position: j.position, points: j.points, moi: j.id === vue.moi }],
++    j.position === null || j.id === sauf ? [] : [{ id: j.id, figurine: j.figurine, nom: j.nom, position: j.position, points: j.points, moi: j.id === vue.moi, joueurs: vue.joueurs }],
+   );
+ 
+ /** La balance donne son indice : elle seule voit la cible. */
+@@ -622,13 +637,13 @@ function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir
+     else attente.current = setTimeout(envoyer, 120);
+   };
+ 
+-  const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, position: pos, moi: true, pose }], [vue, moi, pos, pose]);
++  const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, position: pos, moi: true, pose, joueurs: vue.joueurs }], [vue, moi, pos, pose]);
+   const restants = m.devins.filter((d) => !vue.joueurs.find((j) => j.id === d)?.pose).length;
+ 
+   return (
+     <>
+       <div className="bl-milieu">
+-        <Bulle indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
++        <Bulle joueurs={vue.joueurs} indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
+         <div className="bl-zone">
+           <Cadran cible={null} tetes={tetes} aiguille={pos} onBouger={pose ? undefined : bouger} libelle="Le cadran : fais glisser ta tête" />
+         </div>
+@@ -678,7 +693,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
+   return (
+     <>
+       <div className="bl-milieu">
+-        <Bulle indice={m.indice} balance={balance} noms={noms} />
++        <Bulle joueurs={vue.joueurs} indice={m.indice} balance={balance} noms={noms} />
+         <div className="bl-zone">
+           <Cadran
+             cible={m.cible}
+@@ -695,7 +710,10 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
+             ) : mille.length ? (
+               <span className="bl-mille">
+                 {mille.map((j) => (
+-                  <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
++                  <span key={j.id} className="jq-tete">
++                    <img src={portraitFigurine(j.figurine, 128)} alt={j.nom} style={teinte(vue.joueurs, j.id)} />
++                    <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
++                  </span>
+                 ))}
+                 <span className="bl-tampon">Dans le mille</span>
+               </span>
+@@ -704,8 +722,9 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
+             )}
+             {!m.passee && balance && ptsBalance !== null && (
+               <span className="bl-gain-balance">
+-                <img src={portraitFigurine(balance.figurine, 128)} alt="" />
+-                La balance <b>+{ptsBalance}</b>
++                <img src={portraitFigurine(balance.figurine, 128)} alt="" style={teinte(vue.joueurs, balance.id)} />
++                <span className="jq-sans">La balance</span>
++                <span className="jq-nom jq-neuf" style={teinte(vue.joueurs, balance.id)}>{balance.nom}</span> <b>+{ptsBalance}</b>
+               </span>
+             )}
+           </div>
+@@ -737,8 +756,8 @@ function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; a
+           <p className="bl-statut">
+             {vue.phase === "indice" ? (
+               <>
+-                <img src={portraitFigurine(balance?.figurine ?? FIGURINE_BASE, 128)} alt="" />
+-                {balance?.nom} cherche
++                <img src={portraitFigurine(balance?.figurine ?? FIGURINE_BASE, 128)} alt="" style={teinte(vue.joueurs, balance?.id)} />
++                <span className="jq-nom" style={teinte(vue.joueurs, balance?.id)}>{balance?.nom}</span> cherche
+               </>
+             ) : (
+               <>
+@@ -787,9 +806,9 @@ function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse
+               {rang === 1 && FIGURINES.includes(j.figurine) ? (
+                 <img className="bl-podium-corps" src={imageBande(`/bande/animateur/${j.figurine}-l.webp`)} alt="" />
+               ) : (
+-                <img src={portraitFigurine(j.figurine, 256)} alt="" />
++                <img src={portraitFigurine(j.figurine, 256)} alt="" style={teinte(vue.joueurs, j.id)} />
+               )}
+-              <span>{j.nom}</span>
++              <span className="jq-nom" style={teinte(vue.joueurs, j.id)}>{j.nom}</span>
+               <b>{j.score}</b>
+               <i>{rang}</i>
+             </li>
+@@ -800,8 +819,8 @@ function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse
+         <ol className="bl-suite" start={4}>
+           {reste.map((j) => (
+             <li key={j.id}>
+-              <img src={portraitFigurine(j.figurine, 128)} alt="" />
+-              <span>{j.nom}</span>
++              <img src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(vue.joueurs, j.id)} />
++              <span className="jq-large"><span className="jq-nom" style={teinte(vue.joueurs, j.id)}>{j.nom}</span></span>
+               <b>{j.score}</b>
+             </li>
+           ))}
+diff --git a/src/components/etage/PartieEtage.tsx b/src/components/etage/PartieEtage.tsx
+index e1ca995..8127652 100644
+--- a/src/components/etage/PartieEtage.tsx
++++ b/src/components/etage/PartieEtage.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
++import { Sigle, teinte } from "@/components/jeux/marque";
+ import { useEffect, useId, useRef, useState } from "react";
+ import { portraitFigurine } from "@/lib/figurines";
+ import { DESCENDRE, GAINS, NB_ETAGES, etageSur, gainA, nombreEtage, type Joker, type JoueurEtageVue, type VueEtage } from "@/lib/etage";
+@@ -212,7 +213,10 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
+                 <span className="de-txt">{c}</span>
+                 <span className="de-pions">
+                   {qui.map((j) => (
+-                    <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} />
++                    <span key={j.id} className="jq-tete jq-pion">
++                      <img src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++                      <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
++                    </span>
+                   ))}
+                 </span>
+                 <span className="de-tag" aria-hidden="true">
+@@ -240,7 +244,10 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
+               Descendre avec <b>{nombreEtage(gainA(juste ? vue.etage - 1 : vue.etage))}</b>
+               <span className="de-pions">
+                 {tetesDe(DESCENDRE).map((j) => (
+-                  <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} />
++                  <span key={j.id} className="jq-tete jq-pion">
++                    <img src={portraitFigurine(j.figurine, 128)} alt={nom(j, vue.moi)} width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++                    <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
++                  </span>
+                 ))}
+               </span>
+             </button>
+@@ -274,7 +281,8 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
+               aria-label={`${nom(j, vue.moi)}${j.id === vue.capitaine ? ", capitaine" : ""}${j.aVote ? ", a voté" : ""}${j.id === vue.confiance ? ", vote double" : ""}`}
+             >
+               <span className="de-t">
+-                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
++                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++                <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+                 <span className="de-a-vote">
+                   <svg className="ic" viewBox="0 0 24 24">
+                     <path d="M5 12l5 5 9-10" />
+@@ -288,7 +296,7 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
+                 </span>
+                 <span className="de-x2">x2</span>
+               </span>
+-              <span className="de-nom">{nom(j, vue.moi)}</span>
++              <span className="de-nom jq-nom" style={teinte(vue.joueurs, j.id)}>{nom(j, vue.moi)}</span>
+             </li>
+           ))}
+         </ul>
+@@ -435,8 +443,8 @@ function FeuilleJoker({
+         <div className="de-j-choix" role="radiogroup" aria-label="Le joueur de confiance">
+           {vue.joueurs.map((j) => (
+             <button key={j.id} type="button" role="radio" aria-checked={cible === j.id} onClick={() => setCible(j.id)}>
+-              <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
+-              <span>{nom(j, vue.moi)}</span>
++              <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++              <span className="jq-nom" style={teinte(vue.joueurs, j.id)}>{nom(j, vue.moi)}</span>
+             </button>
+           ))}
+         </div>
+diff --git a/src/components/etage/SalonEtage.tsx b/src/components/etage/SalonEtage.tsx
+index 445b934..0f0232a 100644
+--- a/src/components/etage/SalonEtage.tsx
++++ b/src/components/etage/SalonEtage.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
++import { Sigle, teinte } from "@/components/jeux/marque";
+ import Link from "next/link";
+ import { useCallback, useEffect, useRef, useState } from "react";
+ import { portraitFigurine } from "@/lib/figurines";
+@@ -222,12 +223,13 @@ function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
+         </li>
+         {vue.joueurs.map((j) => (
+           <li key={j.id} data-top={j.justes === meilleur && meilleur > 0 ? "" : undefined}>
+-            <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
++            <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++            <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+             <b>{j.justes}</b>
+             <span className="de-barre" aria-hidden="true">
+               <i style={{ width: `${(j.justes / total) * 100}%` }} />
+             </span>
+-            <span>{j.id === vue.moi ? "Toi" : j.nom}</span>
++            <span className="jq-nom" style={teinte(vue.joueurs, j.id)}>{j.id === vue.moi ? "Toi" : j.nom}</span>
+           </li>
+         ))}
+       </ul>
+diff --git a/src/components/file/PartieFile.tsx b/src/components/file/PartieFile.tsx
+index fb6c7c8..6a9914e 100644
+--- a/src/components/file/PartieFile.tsx
++++ b/src/components/file/PartieFile.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
++import { Sigle, teinte } from "@/components/jeux/marque";
+ import { useState } from "react";
+ import { LONGUEUR_REPONSE, NOMS_PAQUETS, RYTHME_APPEL_MS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
+ import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+@@ -215,7 +216,7 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean;
+           )}
+           <ul className="lf-statuts" aria-label="Réponses validées">
+             {joueurs.map((j) => (
+-              <Statut key={j.id} j={j} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
++              <Statut key={j.id} vue={vue} j={j} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
+             ))}
+           </ul>
+         </div>
+@@ -237,10 +238,11 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean;
+   );
+ }
+ 
+-function Statut({ j, reponse, noms }: { j: JoueurFileVue; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
++function Statut({ vue, j, reponse, noms }: { vue: VueFile; j: JoueurFileVue; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
+   return (
+     <li data-ok={j.valide ? "" : undefined} data-hors={j.enLigne ? undefined : ""} aria-label={`${j.nom}${j.valide ? " : validé" : ""}`}>
+-      <img src={portraitFigurine(j.figurine, 128)} alt="" />
++      <img src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(vue.joueurs, j.id)} />
++      <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+       {j.valide && (
+         <i className="lf-pop">
+           <Coche />
+@@ -296,10 +298,12 @@ function File({ vue, agir, noms, decalage, appeles, fini }: Props & { appeles: n
+           return (
+             <li key={id} className="lf-rang" data-moi={estMoi ? "" : undefined} data-nul={nuls.has(id) ? "" : undefined} data-hors={j.enLigne ? undefined : ""}>
+               <span className="lf-tete">
+-                <img src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
++                <img src={portraitFigurine(j.figurine, 128)} alt={j.nom} style={teinte(vue.joueurs, j.id)} />
++                <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
+               </span>
+               <div className="lf-rep">
+                 {r.oral ? <span className="lf-rep-texte">{j.nom}</span> : <Reponse reponse={m.reponses[id]} noms={noms} />}
++                {!r.oral && <span className="jq-nom jq-neuf jq-ordi" style={teinte(vue.joueurs, j.id)}>{estMoi ? "Toi" : j.nom}</span>}
+                 {nuls.has(id) && <span className="lf-nul">Nul</span>}
+               </div>
+               {appel ? (
+diff --git a/src/components/file/SalonFile.tsx b/src/components/file/SalonFile.tsx
+index 9d897e4..1bbd53e 100644
+--- a/src/components/file/SalonFile.tsx
++++ b/src/components/file/SalonFile.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des membres */
++import { teinte } from "@/components/jeux/marque";
+ import Link from "next/link";
+ import { useCallback, useEffect, useRef, useState } from "react";
+ import {
+@@ -372,13 +373,19 @@ function Fin({ vue, agir }: { vue: VueFile; agir: Agir }) {
+         <div className="lf-pire">
+           <span className="lf-pire-tetes">
+             {f.pires.slice(0, 3).map((p) => (
+-              <img key={p.nom} src={portraitFigurine(p.figurine, 128)} alt="" />
++              <img key={p.nom} src={portraitFigurine(p.figurine, 128)} alt="" style={teinte(vue.joueurs, vue.joueurs.find((j) => j.nom === p.nom)?.id)} />
+             ))}
+           </span>
+           <span>
+             <small>Le Nul du soir</small>
+             <b>
+-              {f.pires.map((p) => p.nom).join(", ")} · {f.fois} fois
++              <span className="jq-sans">{f.pires.map((p) => p.nom).join(", ")} ·</span>
++              {f.pires.map((p) => (
++                <span key={p.nom} className="jq-nom jq-neuf" style={teinte(vue.joueurs, vue.joueurs.find((j) => j.nom === p.nom)?.id)}>
++                  {p.nom}
++                </span>
++              ))}{" "}
++              {f.fois} fois
+             </b>
+           </span>
+         </div>
+diff --git a/src/components/jeux/salon.tsx b/src/components/jeux/salon.tsx
+index a120648..a9356c8 100644
+--- a/src/components/jeux/salon.tsx
++++ b/src/components/jeux/salon.tsx
+@@ -6,6 +6,7 @@
+  * Accueil → Qui es-tu ? (sans compte seulement) → Salon → Partie → Fin. Les mêmes écrans, aux mêmes places, dans tous
+  * les jeux ; chacun garde ses couleurs (classe du jeu sur la racine). Sur ordinateur, la démo du jeu reste à droite.
+  */
++import { teinte } from "@/components/jeux/marque";
+ import { useEffect, useState, type ReactNode } from "react";
+ import { Icone } from "@/components/ui/Icone";
+ import { MessageErreur } from "@/components/ui/Erreur";
+@@ -140,8 +141,8 @@ export function Places({ joueurs, max, moi }: { joueurs: JoueurSalon[]; max: num
+     <ul className="j-places" aria-label="Joueurs">
+       {joueurs.map((j) => (
+         <li key={j.id} data-hors={j.enLigne === false ? "" : undefined} data-hote={j.hote ? "" : undefined} data-moi={j.id === moi ? "" : undefined}>
+-          <img src={portraitFigurine(j.figurine, 128)} alt="" />
+-          <span>{j.nom}</span>
++          <img src={portraitFigurine(j.figurine, 128)} alt="" style={teinte(joueurs, j.id)} />
++          <span className="jq-nom" style={teinte(joueurs, j.id)}>{j.nom}</span>
+         </li>
+       ))}
+       {Array.from({ length: libres }, (_, i) => (
+diff --git a/src/components/lucarne/DuelLucarne.tsx b/src/components/lucarne/DuelLucarne.tsx
+index 67bb264..cf2e79f 100644
+--- a/src/components/lucarne/DuelLucarne.tsx
++++ b/src/components/lucarne/DuelLucarne.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
++import { COULEURS_JOUEURS } from "@/components/jeux/marque";
+ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { useCallback, useEffect, useRef, useState } from "react";
+@@ -276,7 +277,7 @@ function Rejoindre({ code, compteurs, onRejoint, onFerme }: { code: string; comp
+   );
+ }
+ 
+-function Place({ j, etiquette }: { j: JoueurLucarneVue | null; etiquette: string }) {
++function Place({ j, etiquette, k }: { j: JoueurLucarneVue | null; etiquette: string; k: number }) {
+   if (!j)
+     return (
+       <div>
+@@ -287,8 +288,8 @@ function Place({ j, etiquette }: { j: JoueurLucarneVue | null; etiquette: string
+     );
+   return (
+     <div className={j.enLigne ? undefined : "lu-hors"}>
+-      <img className="lu-portrait" src={portrait(j.perso)} alt={PAR_ID[j.perso].nom} />
+-      <b>{etiquette}</b>
++      <img className="lu-portrait" src={portrait(j.perso)} alt={PAR_ID[j.perso].nom} style={{ "--jq": COULEURS_JOUEURS[k] } as React.CSSProperties} />
++      <b className="jq-nom" style={{ "--jq": COULEURS_JOUEURS[k] } as React.CSSProperties}>{etiquette}</b>
+       <small>{j.victoires === 1 ? "1 victoire" : `${j.victoires} victoires`}</small>
+     </div>
+   );
+@@ -345,9 +346,9 @@ function Salon({
+           <>
+             <div className="lu-carte lu-salon">
+               <div className="lu-places">
+-                <Place j={moi} etiquette="Toi" />
++                <Place j={moi} etiquette="Toi" k={vue.joueurs.findIndex((x) => x.id === moi.id)} />
+                 <span className="lu-vs">VS</span>
+-                <Place j={autre} etiquette={autre?.nom ?? ""} />
++                <Place j={autre} etiquette={autre?.nom ?? ""} k={vue.joueurs.findIndex((x) => x.id !== moi.id)} />
+               </div>
+               {!autre && (
+                 <button type="button" className="lu-bouton lu-discret" onClick={partager}>
+diff --git a/src/components/lucarne/commun.tsx b/src/components/lucarne/commun.tsx
+index 6cdb9a9..053b1ad 100644
+--- a/src/components/lucarne/commun.tsx
++++ b/src/components/lucarne/commun.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
++import { COULEURS_JOUEURS } from "@/components/jeux/marque";
+ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+ import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
+ import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
+@@ -144,14 +145,15 @@ const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
+ 
+ /** Le haut du match : les deux joueurs, leur jauge de pouvoir, le score et le temps. */
+ export function Hud({ tableau, gauche, droite, children }: { tableau: Tableau | null; gauche: { perso: IdFigurine; nom: string }; droite: { perso: IdFigurine; nom: string }; children?: ReactNode }) {
++  if (typeof window !== "undefined") (window as unknown as { __noms: string[] }).__noms = [gauche.nom, droite.nom];
+   const t = tableau ?? { buts: [0, 0], secondes: 60, butEnOr: false, jauges: [0, 0] };
+   return (
+     <div className="lu-hud">
+       {[gauche, droite].map((j, k) => (
+         <div key={k} className="lu-joueur" data-cote={k ? "droite" : "gauche"}>
+-          <img className="lu-portrait" src={portrait(j.perso)} alt="" />
++          <img className="lu-portrait" src={portrait(j.perso)} alt="" style={{ "--jq": COULEURS_JOUEURS[k] } as React.CSSProperties} />
+           <div>
+-            <div className="lu-nom">{j.nom}</div>
++            <div className="lu-nom"><span className="jq-nom" style={{ "--jq": COULEURS_JOUEURS[k] } as React.CSSProperties}>{j.nom}</span></div>
+             <div className="lu-jauge" data-pleine={t.jauges[k] >= 1}>
+               <i style={{ width: `${t.jauges[k] * 100}%` }} />
+             </div>
+diff --git a/src/components/lucarne/scene.ts b/src/components/lucarne/scene.ts
+index fbed5ba..3092de1 100644
+--- a/src/components/lucarne/scene.ts
++++ b/src/components/lucarne/scene.ts
+@@ -736,6 +736,18 @@ export function creerScene(toiles: Toiles) {
+     // Le sol : ombres, tour, valise, galerie du nain, ondes du séisme, traînées de vitesse.
+     for (const p of m.joueurs) if (p.glaceT > 0 && p.exclu <= 0) glace(cf, p, t);
+     for (const p of m.joueurs) if (p.exclu <= 0) ombre(cf, p.x, p.y, 0.7 * p.echelle);
++    const noms = document.documentElement.dataset.marques === "oui" ? (window as unknown as { __noms?: string[] }).__noms : undefined;
++    if (noms)
++      m.joueurs.forEach((p, k) => {
++        if (p.exclu > 0) return;
++        cf.beginPath();
++        cf.ellipse(p.x, 0.02, 0.95 * p.echelle, 0.24 * p.echelle, 0, 0, 7);
++        cf.fillStyle = ["#4aa3ff66", "#ff9a2e66"][k];
++        cf.fill();
++        cf.lineWidth = 0.1;
++        cf.strokeStyle = ["#4aa3ff", "#ff9a2e"][k];
++        cf.stroke();
++      });
+     for (const b of m.ballons) if (b.mode !== "galerie") ombre(cf, b.x, b.y, b.r * 1.1);
+     if (m.tour) tour(cf, m.tour);
+     if (m.valise) valise(cf, m.valise, t);
+@@ -828,6 +840,33 @@ export function creerScene(toiles: Toiles) {
+     }
+     if (m.neige > 0) neige(cd, m.neige, t, o.calme);
+     if (m.fee) petiteFee(cd, m.fee.x, m.fee.y + Math.sin(m.fee.t * 20) * 0.05, 1.1, Math.min(1, m.fee.t / 0.18), m.fee.cote);
++    if (noms)
++      m.joueurs.forEach((p, k) => {
++        if (p.exclu > 0 || p.bulle) return;
++        const h = cercles(p)[0];
++        const taille = Math.max(13, vue.ppu * 0.3);
++        const mot = noms[k];
++        cd.save();
++        cd.setTransform(vue.dpr, 0, 0, vue.dpr, 0, 0);
++        cd.font = `600 ${taille}px Geologica, sans-serif`;
++        const l = cd.measureText(mot).width + taille * 1.1;
++        const x = ecranX(h.x) + sx;
++        const y = ecranY(h.y + h.r + 0.62) + sy;
++        cd.fillStyle = ["#4aa3ff", "#ff9a2e"][k];
++        cd.beginPath();
++        cd.roundRect(x - l / 2, y - taille * 0.75, l, taille * 1.5, taille * 0.45);
++        cd.fill();
++        cd.beginPath();
++        cd.moveTo(x - taille * 0.35, y + taille * 0.7);
++        cd.lineTo(x + taille * 0.35, y + taille * 0.7);
++        cd.lineTo(x, y + taille * 1.15);
++        cd.fill();
++        cd.fillStyle = "#16191b";
++        cd.textAlign = "center";
++        cd.textBaseline = "middle";
++        cd.fillText(mot, x, y + taille * 0.06);
++        cd.restore();
++      });
+     // Textes du monde (« Transfert », « Raté »), bulles, annonces.
+     for (const x of textes) texteEcran(cd, x.mot, ecranX(x.x) + sx, ecranY(x.y + x.t * 0.8) + sy, Math.max(18, vue.ppu * 0.5), x.couleur, { alpha: Math.min(1, (x.vie - x.t) * 3) });
+     for (const p of m.joueurs)
+diff --git a/src/components/nain/PartieNain.tsx b/src/components/nain/PartieNain.tsx
+index 704dabe..bd35a15 100644
+--- a/src/components/nain/PartieNain.tsx
++++ b/src/components/nain/PartieNain.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des joueurs */
++import { Sigle, teinte } from "@/components/jeux/marque";
+ import { useEffect, useState } from "react";
+ import { portraitFigurine } from "@/lib/figurines";
+ import type { JoueurNainVue, VueNain } from "@/lib/nain";
+@@ -110,8 +111,8 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir;
+       </div>
+ 
+       <div className="nn-joueurs">
+-        <Joueur joueur={moi} moi index={index} revele={revele} enQuestion={vue.phase === "question"} />
+-        {autre && <Joueur joueur={autre} index={index} revele={revele} enQuestion={vue.phase === "question"} />}
++        <Joueur vue={vue} joueur={moi} moi index={index} revele={revele} enQuestion={vue.phase === "question"} />
++        {autre && <Joueur vue={vue} joueur={autre} index={index} revele={revele} enQuestion={vue.phase === "question"} />}
+       </div>
+ 
+       <Nain texte={texte} humeur={humeur} cle={cleLigne} />
+@@ -143,7 +144,10 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir;
+               {qui.length > 0 && (
+                 <span className="nn-qui">
+                   {qui.map((j) => (
+-                    <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.id === vue.moi ? "Toi" : j.nom} width={128} height={128} />
++                    <span key={j.id} className="jq-tete jq-pion">
++                      <img src={portraitFigurine(j.figurine, 128)} alt={j.id === vue.moi ? "Toi" : j.nom} width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++                      <Sigle joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
++                    </span>
+                   ))}
+                 </span>
+               )}
+@@ -155,12 +159,12 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir;
+   );
+ }
+ 
+-function Joueur({ joueur, moi, index, revele, enQuestion }: { joueur: JoueurNainVue; moi?: boolean; index: number; revele: boolean; enQuestion: boolean }) {
++function Joueur({ vue, joueur, moi, index, revele, enQuestion }: { vue: { joueurs: JoueurNainVue[] }; joueur: JoueurNainVue; moi?: boolean; index: number; revele: boolean; enQuestion: boolean }) {
+   const r = joueur.resultats[index];
+   return (
+     <div className="nn-joueur" data-moi={moi ? "" : undefined} data-hors={joueur.enLigne ? undefined : ""}>
+       <span className="nn-joueur-tete">
+-        <img src={portraitFigurine(joueur.figurine, 128)} alt="" width={128} height={128} />
++        <img src={portraitFigurine(joueur.figurine, 128)} alt="" width={128} height={128} style={teinte(vue.joueurs, joueur.id)} />
+         {enQuestion && joueur.repondu && (
+           <span className="nn-repondu" role="img" aria-label="A répondu">
+             <svg viewBox="0 0 16 16" aria-hidden="true">
+@@ -169,7 +173,7 @@ function Joueur({ joueur, moi, index, revele, enQuestion }: { joueur: JoueurNain
+           </span>
+         )}
+       </span>
+-      <span className="nn-joueur-nom">{moi ? "Toi" : joueur.nom}</span>
++      <span className="nn-joueur-nom"><span className="jq-nom" style={teinte(vue.joueurs, joueur.id)}>{moi ? "Toi" : joueur.nom}</span></span>
+       <b className="nn-joueur-score" aria-label={`${nombre(joueur.score)} points`}>
+         {nombre(joueur.score)}
+       </b>
+diff --git a/src/components/nain/SalonNain.tsx b/src/components/nain/SalonNain.tsx
+index 91c3fb5..537cae0 100644
+--- a/src/components/nain/SalonNain.tsx
++++ b/src/components/nain/SalonNain.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ /* eslint-disable @next/next/no-img-element -- portraits des membres */
++import { teinte } from "@/components/jeux/marque";
+ import Link from "next/link";
+ import { useCallback, useEffect, useRef, useState } from "react";
+ import { portraitFigurine } from "@/lib/figurines";
+@@ -244,8 +245,8 @@ function Fin({ vue, agir }: { vue: VueNain; agir: Agir }) {
+                 <span className="nn-vainqueur" aria-hidden={gagnant !== j.id}>
+                   Vainqueur
+                 </span>
+-                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} />
+-                <span className="nn-bloc-nom">{i === 0 ? "Toi" : j.nom}</span>
++                <img src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={teinte(vue.joueurs, j.id)} />
++                <span className="nn-bloc-nom jq-nom" style={teinte(vue.joueurs, j.id)}>{i === 0 ? "Toi" : j.nom}</span>
+                 <b className="nn-bloc-score">{nombre(j.score)}</b>
+                 <small>{stat(j)}</small>
+               </div>

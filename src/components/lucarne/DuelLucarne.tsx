@@ -12,8 +12,10 @@ import { LONGUEUR_PSEUDO } from "@/lib/balance";
 import { creerManette, creerSuivi, type GesteLucarne, type JoueurLucarneVue, type MessageLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
 import { estDebloque, type Compteurs } from "@/lib/lucarne/objectifs";
 import { estIdFigurine, IDS_DE_BASE, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
+import { teinteJoueur } from "@/lib/joueurs";
 import type { Resultat } from "@/lib/types";
 import { BoutonAide } from "@/components/jeux/aide";
+import { Nom, teinte } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
@@ -86,10 +88,14 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
     if (etat !== "pret" || !m || !vue) return;
     if (vue.phase === "match" && vue.duel && cote >= 0) {
       const perso = (id: string) => vue.joueurs.find((j) => j.id === id)?.perso ?? "nain";
+      const marque = (id: string) => {
+        const j = vue.joueurs.find((x) => x.id === id);
+        return { nom: id === vue.moi ? "Toi" : (j?.nom ?? ""), couleur: teinteJoueur(j?.couleur ?? 0) };
+      };
       const s = creerSuivi(perso(vue.duel[0]), perso(vue.duel[1]));
       suivi.current = s;
       const manette = creerManette((e) => void envoyer(code, { type: "entree", ...e }));
-      m.suivre({ match: (t) => s.match(t), evenements: () => s.evenements() }, cote as 0 | 1, manette);
+      m.suivre({ match: (t) => s.match(t), evenements: () => s.evenements() }, cote as 0 | 1, manette, [marque(vue.duel[0]), marque(vue.duel[1])]);
     } else if (vue.phase === "attente" || (vue.phase === "fin" && !suivi.current)) {
       suivi.current = null;
       m.menu();
@@ -152,8 +158,10 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   const gauche = vue?.duel ? vue.joueurs.find((j) => j.id === vue.duel![0]) : null;
   const droite = vue?.duel ? vue.joueurs.find((j) => j.id === vue.duel![1]) : null;
 
+  const nomVu = (j: JoueurLucarneVue) => (j.id === vue?.moi ? "Toi" : j.nom);
+
   let panneau: React.ReactNode = null;
-  if (ferme) panneau = <Ferme />;
+  if (ferme) panneau = <Ferme entre={vue !== null} />;
   else if (!rejoint) panneau = compte ? null : <Rejoindre code={code} compteurs={compteurs} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (vue && moi && (vue.phase === "attente" || vue.phase === "fin"))
     panneau = <Salon vue={vue} moi={moi} autre={autre} agir={agir} partager={partager} copie={copie} cote={cote} compteurs={compteurs} />;
@@ -164,7 +172,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
 
       {enMatch && gauche && droite && (
         <>
-          <Hud tableau={tableau} gauche={{ perso: gauche.perso, nom: gauche.nom }} droite={{ perso: droite.perso, nom: droite.nom }}>
+          <Hud tableau={tableau} gauche={{ perso: gauche.perso, nom: nomVu(gauche), couleur: gauche.couleur }} droite={{ perso: droite.perso, nom: nomVu(droite), couleur: droite.couleur }}>
             <div className="lu-hud-boutons">
               {/* En duel, le match continue pendant qu'on règle : il se joue à deux. */}
               <BoutonReglages className="lu-rond" clavier="lucarne" />
@@ -205,13 +213,16 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   );
 }
 
-function Ferme() {
+function Ferme({ entre }: { entre: boolean }) {
   return (
     <section className="lu-ecran lu-centre" aria-label="Duel terminé">
       <div className="lu-carte lu-boite">
-        <h2>Ce duel est terminé</h2>
+        <h2>{entre ? "Le duel est fini" : "Ce code n'existe plus"}</h2>
         <Link href="/jeux/lucarne" className="lu-bouton lu-principal">
-          La lucarne
+          Nouveau duel
+        </Link>
+        <Link href="/jeux" className="lu-bouton">
+          Tous les jeux
         </Link>
       </div>
     </section>
@@ -287,8 +298,8 @@ function Place({ j, etiquette }: { j: JoueurLucarneVue | null; etiquette: string
     );
   return (
     <div className={j.enLigne ? undefined : "lu-hors"}>
-      <img className="lu-portrait" src={portrait(j.perso)} alt={PAR_ID[j.perso].nom} />
-      <b>{etiquette}</b>
+      <img className="lu-portrait mq-portrait" src={portrait(j.perso)} alt={PAR_ID[j.perso].nom} style={teinte(j.couleur)} />
+      <Nom couleur={j.couleur}>{etiquette}</Nom>
       <small>{j.victoires === 1 ? "1 victoire" : `${j.victoires} victoires`}</small>
     </div>
   );

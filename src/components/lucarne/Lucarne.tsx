@@ -275,7 +275,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             </button>
             <div className="lu-rang2">
               <button type="button" className="lu-bouton lu-discret" onClick={() => allerA("accueil")}>
-                Abandonner
+                Quitter
               </button>
               <BoutonReglages className="lu-rond" clavier="lucarne" />
             </div>
@@ -317,6 +317,10 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
           <header>
             <h1>La lucarne</h1>
             <p className="lu-accroche">Foot à grosses têtes, un contre un.</p>
+            <p className="lu-tourner">
+              <i aria-hidden="true" />
+              Tourne ton téléphone, le terrain est plus grand.
+            </p>
           </header>
           <div className="lu-demo">{legende && <LegendeDemo key={legende.n} doigt={LEGENDES[legende.g].doigt} texte={LEGENDES[legende.g].texte} />}</div>
           <div className="lu-bas">
@@ -356,8 +360,13 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
       )}
 
       {ecran === "choix" && (
-        <section className="lu-ecran lu-voile lu-panneau" aria-label="Ta figurine">
-          <h2>Ta figurine</h2>
+        <section className="lu-ecran lu-voile lu-panneau lu-choix" aria-label="Ta figurine">
+          <div className="lu-retour">
+            <button type="button" className="lu-rond" aria-label="Retour" onClick={() => setEcran("accueil")}>
+              <Icone nom="gauche" />
+            </button>
+            <h2>Ta figurine</h2>
+          </div>
           <div className="lu-bas">
             <Fiche id={choix} compteurs={compteurs} />
             <Grille choisie={choix} choisir={setChoix} compteurs={compteurs} />
@@ -527,7 +536,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
                 </em>
               </p>
             )}
-            {fin.envoi === "refuse" && <p className="lu-petit">Score pas enregistré au classement.</p>}
+            {fin.envoi === "refuse" && <p className="lu-petit">Ce score n&apos;a pas été gardé.</p>}
             <button
               type="button"
               className="lu-bouton lu-principal"

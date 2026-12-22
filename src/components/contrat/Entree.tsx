@@ -65,6 +65,7 @@ export function EntreeContrat({ nbMissions, habit, registre }: { nbMissions: num
               Demander un contrat
             </button>
           )}
+          {nbMissions === 0 && <p className="petit doux text-center">Rien pour toi dans la pile. Écris le prochain.</p>}
           <MessageErreur texte={erreur} />
           {registre && <BoutonRegistre>{registre}</BoutonRegistre>}
         </>

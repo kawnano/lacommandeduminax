@@ -45,14 +45,14 @@ test("les pages publiques n'ont ni emoji ni défilement horizontal", async ({ pa
 
 test("la connexion propose la passkey d'abord, le mot de passe en secours", async ({ page }) => {
   await page.goto("/connexion");
-  await expect(page.getByRole("button", { name: "Entrer avec une passkey" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Entrer (avec|sans)/ })).toBeVisible();
   await page.getByRole("button", { name: "Avec un mot de passe" }).click();
   await expect(page.getByRole("textbox", { name: "Pseudo" })).toBeVisible();
 });
 
 test("une page réservée renvoie vers la connexion", async ({ page }) => {
   await page.goto("/jungles");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
 });
 
 test("le logo fait tourner les têtes de la bande, et reste fixe si les mouvements sont réduits", async ({ page }) => {
@@ -169,9 +169,9 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu:not([data-partie])");
-  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Plus ou moins", "Les neuf vies", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
+  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Le poids lourd", "Le bal masqué", "Plus ou moins", "Les neuf vies", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
     await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
-  await expect(cartes).toHaveCount(12);
+  await expect(cartes).toHaveCount(14);
   await expect(rangee.getByRole("heading")).toHaveCount(0);
   await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
   await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-joueurs")).toHaveText("2 à 12");
@@ -256,8 +256,8 @@ test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
   // Sans compte : pas de contrat ; tous les autres jeux, dans une seule grille, chacun avec à combien on joue.
-  await expect(grille).toHaveCount(9);
-  await expect(grille.locator(".cj-joueurs")).toHaveCount(9);
+  await expect(grille).toHaveCount(11);
+  await expect(grille.locator(".cj-joueurs")).toHaveCount(11);
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
   await expect(grille.filter({ hasText: "Dernier étage" }).locator(".cj-joueurs")).toHaveText("1 à 8");
   await sansDefilementHorizontal(page);

@@ -104,8 +104,8 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   await page.goto("/historique");
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
-  // Passer par « J'ai un compte » et revenir garde la page demandée.
-  await page.getByRole("link", { name: "J'ai un compte" }).click();
+  // Passer par « Se connecter » et revenir garde la page demandée.
+  await page.getByRole("link", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion\?suite=%2Fhistorique$/);
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
@@ -122,7 +122,7 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   const autre = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` } });
   const p = await autre.newPage();
   await p.goto("/profil");
-  await p.getByRole("link", { name: "Se connecter" }).click();
+  await p.locator("main").getByRole("link", { name: "Se connecter" }).click();
   await expect(p).toHaveURL(/\/connexion\?suite=%2Fprofil$/);
   await p.getByRole("button", { name: "Avec un mot de passe" }).click();
   await p.getByRole("textbox", { name: "Pseudo" }).fill(pseudo);

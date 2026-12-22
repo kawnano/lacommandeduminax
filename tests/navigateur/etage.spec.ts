@@ -48,7 +48,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await monter(invite, "Invité");
-  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await expect(hote.getByRole("list", { name: "Joueurs" }).getByRole("listitem")).toHaveCount(2);
 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
@@ -86,6 +86,8 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   for (const p of [hote, invite]) {
     await expect(p.locator(".de-choix button[data-groupe]").filter({ visible: true })).toHaveText(/^B/);
     await expect(p.locator(".de-choix .de-pions img").filter({ visible: true })).toHaveCount(2);
+    // Chaque vote garde sa petite figurine, avec le nom de son joueur.
+    await expect(p.locator(".de-choix .de-pions .mq-sigle").filter({ visible: true, hasText: "TOI" })).toHaveCount(1);
   }
   await expect(hote.locator(".de-choix button[data-juste]").filter({ visible: true })).toHaveCount(1, { timeout: 5000 });
   await sansDefiler(hote, "révélation");
@@ -104,7 +106,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
     await expect(p.getByRole("list", { name: "Bonnes réponses" })).toBeVisible({ timeout: 8000 });
     await sansDefiler(p, "fin");
   }
-  await expect(invite.getByText("Hôte du test relance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await hote.getByRole("button", { name: "Rejouer" }).click();
   await expect(reponses(invite).first()).toBeEnabled({ timeout: 6000 });
 });
