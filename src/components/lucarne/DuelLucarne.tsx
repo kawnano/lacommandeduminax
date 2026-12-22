@@ -14,6 +14,7 @@ import { estDebloque, type Compteurs } from "@/lib/lucarne/objectifs";
 import { estIdFigurine, IDS_DE_BASE, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import type { Resultat } from "@/lib/types";
 import { BoutonAide } from "@/components/jeux/aide";
+import { SurAccueil } from "@/components/jeux/salon";
 import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
@@ -353,6 +354,7 @@ function Salon({
                   {copie ? "Lien copié" : "Inviter"}
                 </button>
               )}
+              {!autre && <SurAccueil code={vue.code} hote={moi.hote} className="lu-reglage" />}
             </div>
             <button type="button" className="lu-carte lu-moi lu-moi-bouton" onClick={() => setChoix(true)}>
               <img className="lu-portrait" src={teteJoueur(moi.perso)} alt="" />

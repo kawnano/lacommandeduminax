@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { portraitFigurine } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, type JoueurSalon } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, SurAccueil, type JoueurSalon } from "@/components/jeux/salon";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
@@ -187,6 +187,7 @@ function Lobby({ vue, agir }: { vue: VueNain; agir: Agir }) {
               ))}
             </div>
           </div>
+          <SurAccueil code={vue.code} hote={hote} className="nn-reglage" />
         </div>
         <button type="button" className="bouton second" onClick={() => setReglages(false)}>
           OK

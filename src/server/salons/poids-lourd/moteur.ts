@@ -1,10 +1,11 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { emballer, IMAGES_PAR_SECONDE, INTRO, libre, MAX_LUTTEURS, RECHARGE, type EntreeEnvoyee, type JoueurPoidsVue, type LigneResultat, type PhasePoids, type PlaceRing, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
-import { avancer, creer, estLutteur, lancerObjet, PAS, piloter, type Entree, type Evenement, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
+import { avancer, creer, enJeu, estLutteur, lancerObjet, PAS, piloter, type Entree, type Evenement, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 
 /**
@@ -182,6 +183,12 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("poids", existe);
+// Arrivé en plein combat, on regarde et on joue le suivant.
+declarerParties("poids", MAX_LUTTEURS, () => etat().salons, (s) => ({
+  enCours: s.phase === "combat",
+  ou: s.partie ? `${s.partie.melee.lutteurs.filter(enJeu).length} debout` : undefined,
+  accepte: true,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);

@@ -26,7 +26,7 @@ import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { DemoFile } from "./DemoFile";
 
 type Compte = { nom: string; figurine: string } | null;
@@ -258,6 +258,7 @@ function Reglages({ vue, agir, hote, onCarte, onFermer }: { vue: VueFile; agir: 
             Cachées jusqu&apos;à ce que tous valident
           </button>
         )}
+        <SurAccueil code={vue.code} hote={hote} className="lf-reglage" />
       </div>
       <div className="bl-bas">
         <button type="button" className="bouton second large" onClick={onFermer}>

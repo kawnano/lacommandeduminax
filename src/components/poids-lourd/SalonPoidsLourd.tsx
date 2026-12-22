@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
+import { SurAccueil } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
@@ -316,6 +317,7 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
             {moi.hote ? (
               <>
                 <Nombres titre="Sur le ring" valeurs={TAILLES} choisi={vue.taille} choisir={(n) => void agir({ type: "taille", taille: n as Taille })} />
+                <SurAccueil code={vue.code} hote={moi.hote} className="pl-nombre pl-sur-accueil" />
                 <button type="button" className="pl-bouton pl-action" disabled={enLigne < 2} onClick={() => void agir({ type: "lancer" })}>
                   {enLigne < 2 ? "En attente d'un ami" : r ? "Revanche" : "Lancer le combat"}
                 </button>
