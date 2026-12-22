@@ -41,6 +41,8 @@ export const partieJoueur = pgTable(
     place: smallint("place").notNull(),
     /** Vide pour un joueur sans compte. */
     compteId: uuid("compte_id").references(() => compte.id, { onDelete: "set null" }),
+    /** Sans compte : l'empreinte du jeton de l'appareil (src/server/salons/joueur.ts), pour rendre ses parties à qui crée son compte. Vide sinon. */
+    appareil: text("appareil"),
     /** Le nom affiché dans la partie (pseudo pour un joueur sans compte). */
     nom: text("nom").notNull(),
     figurine: text("figurine"),
@@ -49,7 +51,7 @@ export const partieJoueur = pgTable(
     rang: smallint("rang"),
     gagnant: boolean("gagnant"),
   },
-  (t) => [primaryKey({ columns: [t.partieId, t.place] }), index("partie_joueur_compte").on(t.compteId)],
+  (t) => [primaryKey({ columns: [t.partieId, t.place] }), index("partie_joueur_compte").on(t.compteId), index("partie_joueur_appareil").on(t.appareil).where(sql`${t.appareil} is not null`)],
 );
 
 /** Temps passé sur le site par un compte, par jour (heure de Paris) et par partie du site. */

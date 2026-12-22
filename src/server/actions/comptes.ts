@@ -10,6 +10,7 @@ import { fermerSession, jetonDuCookie, ouvrirSession } from "@/server/auth/sessi
 import { modeSimulation } from "@/server/mode";
 import { echec, ok } from "@/server/resultat";
 import { enregistrerFigurinePerso } from "@/server/figurine-perso";
+import { reprendreAppareil } from "@/server/progression/visiteur";
 import { schemaId, schemaMotDePasse, schemaPseudo, verifier } from "@/server/schemas";
 import { exigerSimulationAutorisee } from "@/server/simulation/garde";
 import * as simulation from "@/server/simulation/moteur";
@@ -35,7 +36,9 @@ export async function sInscrire(entree: { pseudo: string; motDePasse: string; pi
     return r;
   }
   const r = await comptes.inscrireAvecMotDePasse(e.donnees, await adresseIp());
-  return r.ok ? moiApresConnexion(r.donnees.compteId) : r;
+  if (!r.ok) return r;
+  await reprendreAppareil(r.donnees.compteId);
+  return moiApresConnexion(r.donnees.compteId);
 }
 
 /** `identifiant` : le pseudo, tel que la personne le tape (majuscules et accents acceptés). */

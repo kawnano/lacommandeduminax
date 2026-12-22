@@ -39,7 +39,7 @@ async function journee(compteId: Id, jour: string, maintenant: Date): Promise<Jo
  * Écrit des gains, chacun une seule fois, et met les totaux à jour. La ligne du compte est verrouillée : deux parties finies
  * en même temps ne se marchent pas dessus. Un niveau passé donne son cadeau dans la même transaction.
  */
-async function crediter(tx: Transaction, compteId: Id, lignes: Ligne[]): Promise<void> {
+export async function crediter(tx: Transaction, compteId: Id, lignes: Ligne[]): Promise<void> {
   await tx.insert(progression).values({ compteId }).onConflictDoNothing();
   const [avant] = await tx.select().from(progression).where(eq(progression.compteId, compteId)).for("update");
   let { xp, minax } = avant;

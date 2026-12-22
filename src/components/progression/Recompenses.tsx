@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Tenue } from "@/lib/bazar";
 import { portraitFigurine } from "@/lib/figurines";
@@ -9,11 +8,9 @@ import { jouerEffet } from "@/components/son/effets";
 import { gainsVus } from "@/server/progression/actions";
 import { avancement, Jauge } from "./Niveau";
 import { poserCommande, useCommande } from "./magasin";
+import { useRelecture } from "./relire";
 import { Scene } from "./Scene";
 import { Fait } from "./Vignette";
-
-/** Pas pendant un jeu ni un salon : l'annonce attend que l'on en sorte. */
-const enJeu = (chemin: string) => /^\/(jouer|jeux\/(?!classements))/.test(chemin);
 
 type Lot = { gains: GainDTO[]; progression: ProgressionDTO; tenue: Tenue };
 
@@ -22,40 +19,15 @@ type Lot = { gains: GainDTO[]; progression: ProgressionDTO; tenue: Tenue };
  * une feuille quand la commande est complète ou qu'un niveau est passé. Chaque gain n'est annoncé qu'une fois (le serveur s'en souvient).
  */
 export function Recompenses({ initiale, figurine }: { initiale: CommandeDTO; figurine: string }) {
-  const chemin = usePathname();
-  const jeu = enJeu(chemin);
   const c = useCommande(initiale);
+  const jeu = useRelecture<CommandeDTO>(poserCommande);
   const [lot, setLot] = useState<Lot | null>(null);
   const annonces = useRef(new Set<string>());
-  const premiere = useRef(true);
 
   useEffect(() => {
     poserCommande(initiale);
   }, [initiale]);
   useEffect(() => () => poserCommande(null), []);
-
-  useEffect(() => {
-    if (jeu) return;
-    let vivant = true;
-    const lire = async () => {
-      if (document.hidden) return;
-      try {
-        const r = await fetch("/api/progression", { cache: "no-store" });
-        const lue = r.ok ? ((await r.json()) as CommandeDTO | null) : null;
-        if (vivant && lue) poserCommande(lue);
-      } catch {
-        /* réseau coupé : on relira à la prochaine page */
-      }
-    };
-    // La première page arrive avec sa commande.
-    if (premiere.current) premiere.current = false;
-    else void lire();
-    document.addEventListener("visibilitychange", lire);
-    return () => {
-      vivant = false;
-      document.removeEventListener("visibilitychange", lire);
-    };
-  }, [chemin, jeu]);
 
   useEffect(() => {
     if (jeu || lot) return;

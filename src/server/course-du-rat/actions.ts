@@ -7,6 +7,7 @@ import { enResultat, ErreurAcces, exigerSession } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
 import { noterPartie } from "@/server/activite/service";
+import { jetonAppareilOuNouveau } from "@/server/salons/joueur";
 import { verifier } from "@/server/schemas";
 import * as service from "./service";
 
@@ -28,7 +29,7 @@ export async function enregistrerCourse(course: { magot: number; billets: number
 }
 
 /** La course dans l'historique des parties (src/server/activite/). */
-function partieCourse(c: { magot: number; billets: number; duree: number }, joueur: { compteId: string | null; nom: string }, record: boolean | null) {
+function partieCourse(c: { magot: number; billets: number; duree: number }, joueur: { compteId: string | null; appareil?: string; nom: string }, record: boolean | null) {
   const fin = new Date();
   return {
     jeu: "course" as const,
@@ -39,10 +40,10 @@ function partieCourse(c: { magot: number; billets: number; duree: number }, joue
   };
 }
 
-/** Une course finie sans compte : seulement notée dans l'historique des parties (le record reste sur l'appareil). */
+/** Une course finie sans compte : notée dans l'historique des parties, avec l'appareil pour la retrouver à l'inscription (le record reste sur l'appareil). */
 export async function noterCourseSansCompte(course: { magot: number; billets: number; duree: number }): Promise<void> {
   const e = verifier(schemaCourse, course);
   if (!e.ok || !scorePlausible(e.donnees)) return;
   if (!consommer(`course:visiteur:${await adresseIp()}`, 120, 3_600_000)) return;
-  noterPartie(partieCourse(e.donnees, { compteId: null, nom: "Sans compte" }, null));
+  noterPartie(partieCourse(e.donnees, { compteId: null, appareil: await jetonAppareilOuNouveau(), nom: "Sans compte" }, null));
 }

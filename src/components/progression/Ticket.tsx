@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { aPortee } from "@/lib/bazar";
-import { BONUS_COMMANDE, prochain, type CommandeDTO, type DefiDTO } from "@/lib/progression";
+import { BONUS_COMMANDE, defiVisiteur, prochain, type CommandeDTO, type DefiDTO, type VisiteurDTO } from "@/lib/progression";
 import { Icone } from "@/components/ui/Icone";
 import { Dessin } from "@/components/bazar/Dessin";
+import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
+import { LienEntree } from "@/components/comptes/LienEntree";
 import { Jouet } from "@/components/site/Jouet";
-import { useCommande } from "./magasin";
+import { useCommande, useVisiteur } from "./magasin";
 import { Ballon, Fait, Minax, Vignette } from "./Vignette";
 
 const TITRE = "La commande du jour";
@@ -161,6 +163,75 @@ export function TicketTelephone({ initiale }: { initiale: CommandeDTO }) {
           <Bonus finie={c.finie} />
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Sans compte : le défi à faire, puis l'XP qui attend. Une seule ligne au téléphone ; sur ordinateur, les autres défis au-dessus. */
+function LigneVisiteur({ v }: { v: VisiteurDTO }) {
+  const suivant = defiVisiteur(v);
+  if (v.aGarder || !suivant)
+    return (
+      <div className="ticket-suivant ticket-fixe">
+        <span className="vignette-defi" data-teinte="tous" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- portrait servi par notre serveur */}
+          <img src={portraitFigurine(FIGURINE_BASE, 128)} alt="" width={96} height={96} />
+        </span>
+        <span>
+          <b>{v.aGarder} XP à garder</b>
+          <small>Avec ton compte</small>
+        </span>
+        <LienEntree vers="/inscription" className="bouton sombre petit">
+          Garder
+        </LienEntree>
+      </div>
+    );
+  return (
+    <div className="ticket-suivant ticket-fixe">
+      <Vignette defi={suivant} />
+      <span>
+        <b>{suivant.nom}</b>
+        <small>Sans compte · +{suivant.xp} XP</small>
+      </span>
+      <Jouer defi={suivant} />
+    </div>
+  );
+}
+
+export function TicketVisiteurTelephone({ initiale }: { initiale: VisiteurDTO }) {
+  return (
+    <section className="ticket ticket-telephone" aria-label={TITRE}>
+      <LigneVisiteur v={useVisiteur(initiale)} />
+    </section>
+  );
+}
+
+export function TicketVisiteurOrdinateur({ initiale }: { initiale: VisiteurDTO }) {
+  const v = useVisiteur(initiale);
+  const titre = useId();
+  const suivant = v.aGarder ? null : defiVisiteur(v);
+  return (
+    <section className="ticket ticket-ordinateur" aria-labelledby={titre}>
+      <header>
+        <Jouet nom="liste" />
+        <h2 id={titre}>{TITRE}</h2>
+      </header>
+      <ul>
+        {v.defis
+          .filter((d) => d !== suivant)
+          .map((d) => (
+            <li key={d.id}>
+              <Vignette defi={d} />
+              {d.fait && <Fait />}
+              <span>
+                <b>{d.court}</b>
+                <small>+{d.xp} XP</small>
+              </span>
+            </li>
+          ))}
+      </ul>
+      <LigneVisiteur v={v} />
+      <Bonus finie={false} />
     </section>
   );
 }

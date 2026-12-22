@@ -652,7 +652,7 @@ function noterFin(s: Salon) {
       patience: s.patience,
       nulsParJoueur: joueurs.map((j) => j.nuls),
     },
-    joueurs: joueurs.map((j) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, gagnant: s.issue ? gagne : null })),
+    joueurs: joueurs.map((j) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, gagnant: s.issue ? gagne : null })),
   });
   s.debutLe = null;
 }

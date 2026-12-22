@@ -471,9 +471,9 @@ function noterFin(s: Salon, parti?: Joueur) {
       ...(parti ? { abandon: true } : {}),
     },
     joueurs: joueurs.map((j) => {
-      if (j === parti) return { compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang: joueurs.length, gagnant: false };
+      if (j === parti) return { compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.score, rang: joueurs.length, gagnant: false };
       const rang = r[restants.indexOf(j)];
-      return { compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang, gagnant: rang === 1 };
+      return { compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.score, rang, gagnant: rang === 1 };
     }),
   });
   s.debutLe = null;

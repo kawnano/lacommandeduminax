@@ -6,6 +6,7 @@ import { consommer } from "@/server/auth/limiteur";
 import { adresseIp, origineAcceptee } from "@/server/auth/requete";
 import { ouvrirSession } from "@/server/auth/sessions";
 import { modeSimulation } from "@/server/mode";
+import { reprendreAppareil } from "@/server/progression/visiteur";
 import { echec, ok } from "@/server/resultat";
 
 /**
@@ -50,6 +51,7 @@ async function traiter(etape: Etape, corps: unknown): Promise<Resultat<unknown>>
   if (etape === "inscription" || etape === "connexion") {
     const r = etape === "inscription" ? await passkeys.finInscription(defiId, reponse, nom) : await passkeys.finConnexion(defiId, reponse);
     if (!r.ok) return r;
+    if (etape === "inscription") await reprendreAppareil(r.donnees.compteId);
     await ouvrirSession(r.donnees.compteId);
     return ok(null);
   }
