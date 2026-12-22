@@ -27,18 +27,20 @@ function decalage(i: number, pos: number, n: number) {
 
 /**
  * La place d'une affiche selon son décalage : au milieu, en grand et nette ; à gauche et à droite, plus petite, tournée vers le milieu,
- * floue et derrière ; au-delà, cachée derrière ses voisines (jamais hors de l'écran).
+ * floue et derrière ; au-delà, cachée derrière ses voisines (jamais hors de l'écran). Sur un grand écran, une deuxième voisine se montre
+ * de chaque côté : `--vus` et `--loin` (grands-ecrans.css), et `data-deuxieme` ci-dessous.
  */
 function place(o: number): CSSProperties {
   const a = Math.abs(o);
   const proche = Math.min(a, 1);
   const cote = Math.max(-1, Math.min(1, o));
+  const suite = Math.max(-1, Math.min(1, o - cote));
   return {
-    transform: `translateX(calc(${cote * 100}% * var(--pas, ${PAS}))) rotateY(${-cote * 16}deg) scale(${1 - 0.2 * proche - 0.12 * Math.max(0, Math.min(a, 2) - 1)})`,
+    transform: `translateX(calc(${cote * 100}% * var(--pas, ${PAS}) + ${suite * 100}% * var(--loin, 0))) rotateY(${-cote * 16}deg) scale(${1 - 0.2 * proche - 0.12 * Math.max(0, Math.min(a, 2) - 1)})`,
     filter: a < 0.02 ? undefined : `blur(${(proche * 3 + Math.max(0, a - 1) * 2).toFixed(2)}px) brightness(${(1 - 0.18 * proche).toFixed(3)})`,
-    opacity: Math.max(0, Math.min(1, 2 - a)),
+    opacity: `clamp(0, var(--vus, 2) - ${a}, 1)`,
     zIndex: 10 - Math.round(a * 3),
-    visibility: a >= 2 ? "hidden" : undefined,
+    visibility: a >= 3 ? "hidden" : undefined,
   };
 }
 
@@ -85,7 +87,7 @@ function Cercle({ fiches, moi, children }: { fiches: Fiche[]; moi: string; child
 
   // Une partie s'ouvre ou se ferme : l'affiche du milieu ne bouge pas. Rien ne change sous le doigt.
   if (!glisse) {
-    const suite = ranger(cles, milieu, fiches, (i) => Math.abs(decalage(i, pos, n)) >= 2);
+    const suite = ranger(cles, milieu, fiches, (i) => Math.abs(decalage(i, pos, n)) >= 3);
     if (suite.length !== cles.length || suite.some((c, i) => c !== cles[i])) {
       const ajoutee = suite.find((c) => !cles.includes(c));
       setCles(suite);
@@ -228,6 +230,7 @@ function Cercle({ fiches, moi, children }: { fiches: Fiche[]; moi: string; child
             style={place(o)}
             data-neuve={cle === neuve || undefined}
             data-centre={centre || undefined}
+            data-deuxieme={(Math.abs(o) >= 2 && Math.abs(o) < 3) || undefined}
             // Une voisine touchée vient au milieu (elle ne s'ouvre pas) ; le focus clavier fait de même.
             onClickCapture={(e) => {
               if (centre) return;

@@ -1,0 +1,84 @@
+/* Les grands écrans (dès 1600 px de large et 800 px de haut), docs/design/grands-ecrans/.
+   La règle : la place en plus sert à montrer plus (plus d'affiches, plus de colonnes, de plus grandes images), pas à tout grossir.
+   Une page garde une largeur lisible, son contenu remplit la hauteur ou s'y centre, et les textes ne grandissent que d'un cran.
+   Les feuilles des jeux, du profil et de la Tierlist sont chargées hors des couches : leurs réglages de grand écran sont chez elles. */
+
+/* Les textes : 16 px jusqu'à un écran de 1920 x 1080, 18 en 2560 x 1440, 21 au plus en 3840 x 2160. La hauteur compte
+   autant que la largeur : un écran très large mais bas garde la taille d'un écran normal. */
+@media (min-width:120rem) and (min-height:67.5rem){
+  :root{font-size:clamp(100%,calc(100% + (min(100vw,177.8vh) - 120rem)*.0031),131.25%)}
+}
+
+@media (min-width:100rem) and (min-height:50rem){
+  :root{--large:min(112rem,100%)}
+  .page:has(:is(.accueil,.editions,.jeux,.classements,.bazar):not([style*="display: none"]):not([style*="display: none"] *)){max-width:var(--large)}
+
+  /* Accueil : l'affiche ne s'étire plus en colonne vide, et le cercle des jeux montre cinq affiches au lieu de trois. */
+  main:has(>.accueil:not([style*="display: none"])),main:has(>.editions:not([style*="display: none"])){align-content:center!important}
+  .accueil:has(.rangee-jeux){height:min(calc(100dvh - 3rem),62rem);grid-template-columns:minmax(0,.8fr) minmax(0,1fr);column-gap:2rem}
+  .accueil:has(.rangee-jeux) .affiche[data-perso]{padding:2.75rem 2.25rem 2.25rem 2.75rem;grid-template-columns:minmax(0,1fr) 58%}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .affiche-nom{font-size:min(11.6cqi,6rem)}
+  .accueil:has(.rangee-jeux) .affiche[data-perso] .perso{max-width:min(calc((min(100dvh,65rem) - 23rem)*.75),100%)}
+  .carrousel-jeux{--vus:3;--loin:.42}
+  .carrousel-jeux>li[data-deuxieme]{visibility:visible}
+  .rangee-jeux{gap:2rem}
+  .accueil:has(.rangee-jeux) .carrousel-jeux,.accueil:has(.rangee-jeux .ticket) .carrousel-jeux{--pas:.6;--l:min(36cqi,calc((min(100dvh,65rem) - 23rem)*.72))}
+
+  /* The Jungles : les éditions remplissent la hauteur, le roi et le trophée grandissent avec elles. */
+  .editions-grille{min-height:min(calc(100dvh - 3rem),56rem);gap:1.5rem}
+  .editions .affiche{padding:3.25rem 3.5rem}
+  .editions .affiche .affiche-nom{font-size:clamp(4.2rem,4.6vw,6rem)}
+  .editions .affiche .affiche-annee{font-size:2.4rem}
+  .editions .affiche .temps{row-gap:1.75rem}
+  .edition-roi{height:min(66%,36rem)}
+  .carte-edition{padding:2.5rem}
+  .carte-edition>.jouet{width:min(82%,17rem)}
+
+  /* Jeux : assez de colonnes pour deux rangées, visibles d'un coup. */
+  .grille-jeux{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.25rem}
+  .grille-jeux:has(>:nth-child(11)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .classements-grille{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .classements-grille:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  /* Les éditions passées : de vraies affiches, à la taille de celles des jeux, au milieu de la page. */
+  .page:has(.affiches-passees:not([style*="display: none"]):not([style*="display: none"] *)){max-width:80rem;align-content:center!important}
+  .affiches-passees{grid-template-columns:repeat(auto-fit,minmax(24rem,26rem));justify-content:center;gap:2rem}
+  .page:has(>.affiches-passees)>.titre{text-align:center}
+  .affiche-passee{padding:2rem;gap:1.25rem}
+  .affiche-passee .affiche-nom{font-size:4.25rem}
+  .affiche-passee-voir{margin-top:6rem}
+
+  /* Ces pages tiennent dans l'écran : elles se posent au milieu plutôt que de laisser tout le vide en bas. */
+  .page:has(:is(.grille-jeux,.bazar,.ct-ecrire-page):not([style*="display: none"]):not([style*="display: none"] *)){align-content:center!important}
+
+  /* Bazar : la vitrine plus haute, plus d'objets par rangée. */
+  .bazar{grid-template-columns:minmax(26rem,32%) minmax(0,1fr);gap:2rem}
+  .bazar-heros{height:min(calc(100dvh - 3rem),58rem)}
+  .bazar-etal ul{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .carte-objet-image{height:clamp(11rem,22dvh,17rem)}
+
+  /* L'accueil d'un jeu : le texte et la démo se rapprochent au milieu, au lieu de rester chacun à un bord. La démo grandit (CadreDemo). */
+  .j-accueil{grid-template-columns:minmax(0,30rem) minmax(0,1fr);column-gap:4rem;padding-inline:max(4.5rem,(100vw - 90rem)/2)}
+  .j-accueil-texte{gap:.75rem;margin-bottom:2rem}
+  .j-accueil-titre{font-size:4rem}
+  .j-accueil-actions{max-width:26rem}
+  .j-accueil-phrase{font-size:1.3125rem}
+  .j-accueil-demo .j-cadre-demo{inset:5rem 0 4rem}
+  .j-salon-avec-demo{grid-template-columns:minmax(0,30rem) minmax(0,1fr);padding:max(2rem,(100dvh - 56rem)/2) max(2.5rem,(100vw - 92rem)/2)}
+}
+
+/* Les gagnants : deux ou trois questions côte à côte au lieu d'une seule colonne au milieu de l'écran. */
+@media (min-width:80rem){
+  .page:has(.resultats:not([style*="display: none"]):not([style*="display: none"] *)){max-width:72rem}
+  .resultats{grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 4rem;align-items:start}
+}
+@media (min-width:110rem){
+  .page:has(.resultats:not([style*="display: none"]):not([style*="display: none"] *)){max-width:100rem}
+  .resultats:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Connexion : dès la tablette, le bloc se tient au milieu, « Créer mon compte » juste dessous plutôt qu'au bas de l'écran. */
+@media (min-width:48rem) and (min-height:40rem){
+  .ecran-compte:not(:has(.inscription)){justify-content:center}
+  .ecran-compte:not(:has(.inscription)) .bas{margin-top:0}
+}

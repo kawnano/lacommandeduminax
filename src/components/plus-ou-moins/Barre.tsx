@@ -62,7 +62,8 @@ export function Barre({ pose, presse, disques, kilos }: Pick<Vue, "pose" | "pres
 }
 
 function Tige({ h, l: largeur, auSol, disques, kilos }: { h: number; l: number; auSol: boolean; disques: Poids[]; kilos: number }) {
-  const l = Math.min(largeur - 6, h * 2.5, 960);
+  // Jamais plus courte que l'écart entre les poings : sur un écran 4K, le Gorille dépasse les 960 px.
+  const l = Math.min(largeur - 6, h * 2.5, Math.max(960, h * 1.3));
   const m = l / 2;
   const d0 = h * POING.bord;
   // Beaucoup de disques : ils se serrent pour tenir sur la barre.

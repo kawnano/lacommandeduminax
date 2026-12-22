@@ -267,3 +267,11 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
   .lf-d-dos,.lf-d-k2,.lf-d-k3{opacity:0}
   .lf-d-nul{rotate:-12deg}
 }
+
+/* Grand écran (docs/design/grands-ecrans/) : la partie garde une hauteur de lecture et se tient au milieu, la colonne du jeu s'élargit. */
+@media (min-width:100rem) and (min-height:50rem){
+  .lf-partie{max-height:52rem;align-self:center;grid-template-columns:18rem minmax(0,40rem) 20rem;column-gap:4rem}
+  .lf-partie .lf-carte{padding:1.25rem 1.5rem 1.125rem}
+  .lf-carte h1{font-size:1.75rem}
+  .lf-ticket{min-height:9rem;max-height:14rem}
+}
