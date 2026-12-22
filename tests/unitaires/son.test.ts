@@ -60,7 +60,7 @@ describe("réglages du son", () => {
 });
 
 describe("sons du salon de La balance", () => {
-  const joueur = (id: string, pose = false): JoueurVue => ({ id, nom: id, figurine: "nain", enLigne: true, hote: false, score: 0, pose, position: null, points: null });
+  const joueur = (id: string, pose = false): JoueurVue => ({ id, nom: id, figurine: "nain", couleur: 0, enLigne: true, hote: false, score: 0, pose, position: null, points: null });
   const vue = (phase: VueSalon["phase"], joueurs: JoueurVue[], numero = 1): VueSalon =>
     ({
       code: "ABCD",

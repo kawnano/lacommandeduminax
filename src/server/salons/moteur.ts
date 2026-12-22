@@ -17,6 +17,7 @@ import {
   type Reglages,
   type VueSalon,
 } from "@/lib/balance";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../activite/service";
 import { codeLibre, declarerCodes } from "./codes";
@@ -46,6 +47,8 @@ type Joueur = Identite & {
   id: string;
   /** Empreinte du jeton de l'appareil (cookie) : c'est lui qui reconnaît le joueur. */
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   horsLigneDepuis: number | null;
@@ -175,6 +178,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueSalon {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     score: j.score,
@@ -308,7 +312,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   }
   if (s.joueurs.size >= MAX_JOUEURS) throw new ErreurSalon("INTERDIT", `Salon complet (${MAX_JOUEURS} joueurs).`);
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, horsLigneDepuis: null, score: 0 });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, horsLigneDepuis: null, score: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;

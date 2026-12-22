@@ -114,8 +114,8 @@ export async function deballer(brut: ArrayBuffer): Promise<Deballe> {
 
 type V3 = [number, number, number];
 
-/** La lumière du studio en harmoniques sphériques ; dessous, le gazon renvoie un peu de vert. */
-export function lumiere() {
+/** La lumière du studio en harmoniques sphériques ; dessous, le sol renvoie un peu de sa couleur (par défaut, le vert du gazon). */
+export function lumiere(sol: V3 = [0.45, 0.62, 0.42]) {
   const norme = (a: V3): V3 => {
     const l = Math.hypot(...a);
     return [a[0] / l, a[1] / l, a[2] / l];
@@ -139,7 +139,7 @@ export function lumiere() {
     const a = i * 2.399963;
     const d: V3 = [r * Math.cos(a), y, r * Math.sin(a)];
     const t = pente(-0.2, 0.9, y);
-    const c: V3 = y < 0 ? [0.45, 0.62, 0.42] : [0.5 + 0.36 * t, 0.52 + 0.36 * t, 0.55 + 0.37 * t];
+    const c: V3 = y < 0 ? [...sol] : [0.5 + 0.36 * t, 0.52 + 0.36 * t, 0.55 + 0.37 * t];
     if (y >= 0)
       for (const [nn, l, h, force] of sources) {
         const k = sca(d, nn);

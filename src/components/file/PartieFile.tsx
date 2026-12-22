@@ -1,53 +1,57 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
-import { useState } from "react";
-import { LONGUEUR_REPONSE, NOMS_PAQUETS, RYTHME_APPEL_MS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
-import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { useEffect, useEffectEvent, useState } from "react";
+import { LONGUEUR_REPONSE, NOMS_PAQUETS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
+import { FIGURINES, portraitFigurine } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
+import { Tete } from "@/components/jeux/marque";
 import { ChercherOeuvre } from "@/components/balance/Salon";
-import { Affiche, Bas, Coche, Haut, Membre, Micro, Minuteur, Mot, Oeil, Quitter, Reponse, Sonnette, useMaintenant, type Agir, type Decalage } from "./commun";
+import { Affiche, Bas, Boulon, Coche, Haut, Membre, Micro, Minuteur, Mot, Oeil, Quitter, Reponse, useMaintenant, type Agir, type Decalage } from "./commun";
+import { deroule, retournes } from "./grandhuit/horloge";
 import { useSonsAppel } from "./sons";
 
 type Props = { vue: VueFile; agir: Agir; noms: Record<string, string>; decalage: Decalage };
 
-/** L'appel en cours : combien de tickets retournés, et s'il est fini (l'écran appelle un ticket après l'autre). */
-function useAppel(vue: VueFile, decalage: Decalage) {
+/** L'appel : les tickets se retournent un par un, les nuls sont marqués, le train descend (en 3D), puis le résultat. */
+type MomentAppel = "appel" | "nuls" | "descente" | "verdict";
+
+function useAppel(vue: VueFile, decalage: Decalage, descend: boolean): { appeles: number; moment: MomentAppel } {
   const m = vue.manche!;
-  const n = m.file.length;
   const appelLe = m.appelLe;
-  const maintenant = useMaintenant(appelLe !== null, decalage, 150);
-  if (appelLe === null) return { appeles: 0, fini: false };
-  const appeles = Math.max(0, Math.min(n, Math.floor((maintenant - appelLe) / RYTHME_APPEL_MS) + 1));
-  return { appeles, fini: maintenant >= appelLe + RYTHME_APPEL_MS * (n - 1) + 700 };
+  const maintenant = useMaintenant(appelLe !== null, decalage, 100);
+  if (appelLe === null) return { appeles: 0, moment: "appel" };
+  const t = (maintenant - appelLe) / 1000;
+  const d = deroule(m.file.length, m.nuls?.length ?? 0, descend);
+  const moment = t >= d.verdict ? "verdict" : d.depart !== null && t >= d.depart ? "descente" : t >= d.fini ? "nuls" : "appel";
+  return { appeles: retournes(t, m.file.length), moment };
 }
 
-const texteNuls = (n: number) => (n ? (n > 1 ? `${n} nuls` : "1 nul") : "Service parfait");
+const texteNuls = (n: number) => (n ? (n > 1 ? `${n} nuls` : "1 nul") : "Tour parfait");
 
 /**
- * La partie : en haut la manche, la patience du comptoir et mon ticket ; la carte ; le milieu selon le moment
- * (écrire sa réponse, se ranger, l'appel) ; en bas le minuteur et une seule action. Mêmes places sur téléphone et ordinateur.
+ * La partie : en haut la manche, les boulons et mon ticket ; la carte ; le milieu selon le moment (écrire sa réponse, se ranger,
+ * l'appel) ; en bas le minuteur et une seule action. `relief` : le milieu est laissé libre, le train du grand huit s'y voit ;
+ * sinon la file s'y dessine à plat. Dans les deux cas, le 1 est en bas et le plus grand en haut.
  */
-export function PartieFile({ vue, agir, noms, decalage }: Props) {
+export function PartieFile({ vue, agir, noms, decalage, relief, descend, vu, voir }: Props & { relief: boolean; descend: boolean; vu: boolean; voir: () => void }) {
   const m = vue.manche!;
-  const [vuPour, setVuPour] = useState<number | null>(null);
-  const vu = vuPour === m.numero;
-  const voir = () => setVuPour(vu ? null : m.numero);
-  const appel = useAppel(vue, decalage);
-  const fini = vue.phase === "appel" && appel.fini;
-  useSonsAppel(appel.appeles, fini);
+  const { appeles, moment } = useAppel(vue, decalage, descend);
+  const appel = vue.phase === "appel";
+  const marques = appel && moment !== "appel";
+  const verdict = appel && moment === "verdict";
+  useSonsAppel(appeles, marques);
   const nuls = m.nuls?.length ?? 0;
-  const derniereAppelee = vue.phase === "appel" && appel.appeles > 0 ? m.tickets?.[m.file[appel.appeles - 1]] : null;
-  const bulle =
-    vue.phase === "ranger" ? "Pas de numéro" : vue.phase === "appel" ? (fini ? texteNuls(nuls) : derniereAppelee ? `Numéro ${derniereAppelee}` : "Au suivant") : null;
+  // Les boulons ne tombent qu'une fois les nuls marqués : avant, le compte dirait le résultat.
+  const boulons = appel && !marques ? Math.min(vue.reglages.patience, vue.patience + nuls) : vue.patience;
 
   return (
-    <div className="bl-ecran lf-partie" data-phase={vue.phase}>
-      <HautPartie vue={vue} agir={agir} vu={vu} voir={voir} />
+    <div className="bl-ecran lf-partie" data-phase={vue.phase} data-moment={appel ? moment : undefined}>
+      <HautPartie vue={vue} agir={agir} vu={vu} voir={voir} boulons={boulons} />
       <div className="lf-carte">
         <p>{NOMS_PAQUETS[m.carte.paquet]}</p>
         <h1>{m.carte.question}</h1>
-        {fini && (
+        {verdict && !relief && (
           <span className="lf-tampon" data-nul={nuls ? "" : undefined}>
             {texteNuls(nuls)}
           </span>
@@ -56,41 +60,32 @@ export function PartieFile({ vue, agir, noms, decalage }: Props) {
       <aside className="lf-manches" aria-label="Manches jouées">
         <ol>
           {vue.historique
-            .filter((h) => !(vue.phase === "appel" && !fini && h.numero === m.numero))
+            .filter((h) => !(appel && !verdict && h.numero === m.numero))
             .map((h) => (
               <li key={h.numero} data-nul={h.nuls ? "" : undefined}>
                 <p>{h.question}</p>
                 <b>{h.nuls ? texteNuls(h.nuls) : "Parfait"}</b>
               </li>
             ))}
-          {!(vue.phase === "appel" && fini) && (
-            <li data-encours="">
-              <p>{m.carte.question}</p>
-              <b>En cours</b>
-            </li>
-          )}
         </ol>
       </aside>
-      <figure className="lf-patron" aria-hidden="true">
-        {bulle && (
-          <p key={bulle} className="lf-bulle">
-            {bulle}
-          </p>
-        )}
-        {FIGURINES.includes("gobelin") && <img src={imageBande("/bande/animateur/gobelin-l.webp")} alt="" />}
-      </figure>
+      {relief && <div className="lf-libre" />}
+      {relief && verdict && (
+        <p className="lf-annonce" data-quai={descend ? undefined : ""} role="status">
+          {texteNuls(nuls)}
+        </p>
+      )}
       {vue.phase === "ecrire" ? (
         <Ecrire key={m.numero} vue={vue} agir={agir} noms={noms} decalage={decalage} vu={vu} voir={voir} />
       ) : (
-        <File vue={vue} agir={agir} noms={noms} decalage={decalage} appeles={appel.appeles} fini={fini} />
+        <File vue={vue} agir={agir} noms={noms} decalage={decalage} relief={relief} appeles={appeles} marques={marques} verdict={verdict} />
       )}
     </div>
   );
 }
 
-function HautPartie({ vue, agir, vu, voir }: { vue: VueFile; agir: Agir; vu: boolean; voir: () => void }) {
+function HautPartie({ vue, agir, vu, voir, boulons }: { vue: VueFile; agir: Agir; vu: boolean; voir: () => void; boulons: number }) {
   const m = vue.manche!;
-  const total = Math.max(vue.reglages.patience, vue.patience);
   return (
     <div className="bl-haut lf-haut">
       <span className="lf-haut-gauche">
@@ -99,9 +94,9 @@ function HautPartie({ vue, agir, vu, voir }: { vue: VueFile; agir: Agir; vu: boo
           {m.numero}/{m.total}
         </span>
       </span>
-      <span className="lf-patience" role="img" aria-label={`Patience ${vue.patience} sur ${vue.reglages.patience}`}>
-        {Array.from({ length: total }, (_, i) => (
-          <Sonnette key={i} pleine={i < vue.patience} />
+      <span className="lf-patience" role="img" aria-label={`Boulons ${boulons} sur ${vue.reglages.patience}`}>
+        {Array.from({ length: vue.reglages.patience }, (_, i) => (
+          <Boulon key={i} tombe={i >= boulons} />
         ))}
       </span>
       {m.ticket !== null ? (
@@ -152,11 +147,11 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
         }}
       >
         <div className="lf-echelle" aria-hidden={!vu}>
-          <b className="lf-borne">1</b>
-          <p>{m.carte.bas}</p>
-          <div className="lf-rail">{vu && m.ticket !== null && <i className="lf-pop" style={{ top: `${repere(m.ticket, r.plage)}%` }} />}</div>
-          <p>{m.carte.haut}</p>
           <b className="lf-borne">{r.plage}</b>
+          <p>{m.carte.haut}</p>
+          <div className="lf-rail">{vu && m.ticket !== null && <i className="lf-pop" style={{ bottom: `${repere(m.ticket, r.plage)}%` }} />}</div>
+          <p>{m.carte.bas}</p>
+          <b className="lf-borne">1</b>
         </div>
         <div className="lf-saisie">
           {joue ? (
@@ -215,7 +210,7 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
           )}
           <ul className="lf-statuts" aria-label="Réponses validées">
             {joueurs.map((j) => (
-              <Statut key={j.id} j={j} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
+              <Statut key={j.id} j={j} vue={vue} reponse={j.id === vue.moi ? undefined : m.reponses[j.id]} noms={noms} />
             ))}
           </ul>
         </div>
@@ -237,10 +232,10 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
   );
 }
 
-function Statut({ j, reponse, noms }: { j: JoueurFileVue; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
+function Statut({ j, vue, reponse, noms }: { j: JoueurFileVue; vue: VueFile; reponse: ReponseFile | null | undefined; noms: Record<string, string> }) {
   return (
     <li data-ok={j.valide ? "" : undefined} data-hors={j.enLigne ? undefined : ""} aria-label={`${j.nom}${j.valide ? " : validé" : ""}`}>
-      <img src={portraitFigurine(j.figurine, 128)} alt="" />
+      <Tete joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
       {j.valide && (
         <i className="lf-pop">
           <Coche />
@@ -267,7 +262,7 @@ function Passer({ vue, agir }: { vue: VueFile; agir: Agir }) {
 
 // --- La file : se ranger, puis l'appel --------------------------------------------------------
 
-function File({ vue, agir, noms, decalage, appeles, fini }: Props & { appeles: number; fini: boolean }) {
+function File({ vue, agir, noms, decalage, relief, appeles, marques, verdict }: Props & { relief: boolean; appeles: number; marques: boolean; verdict: boolean }) {
   const m = vue.manche!;
   const r = vue.reglages;
   const appel = vue.phase === "appel";
@@ -276,68 +271,94 @@ function File({ vue, agir, noms, decalage, appeles, fini }: Props & { appeles: n
   const hote = !!moi?.hote;
   const [suite, setSuite] = useState(false);
   const derniere = vue.patience <= 0 || m.numero >= m.total;
-  const nuls = new Set(fini ? (m.nuls ?? []) : []);
+  const nuls = new Set(marques ? (m.nuls ?? []) : []);
   const prets = vue.joueurs.filter((j) => j.joue && j.pret).length;
   const derniereAppelee = appeles > 0 ? m.tickets?.[m.file[appeles - 1]] : null;
+  const place = m.file.indexOf(vue.moi);
+  const dernierePlace = m.file.length - 1;
+  const seRange = !appel && joue;
+
+  // Au clavier : les flèches bougent mon wagon, Entrée dit que je suis bien placé.
+  const touche = useEffectEvent((e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest("input,textarea,dialog,[role=radiogroup]")) return;
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const sens = e.key === "ArrowUp" ? 1 : -1;
+      if (place + sens >= 0 && place + sens <= dernierePlace) void agir({ type: "bouger", sens });
+    } else if (e.key === "Enter" && !e.repeat && !(e.target as Element).closest("button,a")) void agir({ type: "pret", pret: !moi?.pret });
+  });
+  useEffect(() => {
+    if (!seRange) return;
+    const ecouter = (e: KeyboardEvent) => touche(e);
+    addEventListener("keydown", ecouter);
+    return () => removeEventListener("keydown", ecouter);
+  }, [seRange]);
+
+  const fleches = (
+    <span className="lf-fleches">
+      <button type="button" aria-label={`Monter, vers ${r.plage}`} disabled={place === dernierePlace} onClick={() => void agir({ type: "bouger", sens: 1 })}>
+        <Haut />
+      </button>
+      <button type="button" aria-label="Descendre, vers 1" disabled={place === 0} onClick={() => void agir({ type: "bouger", sens: -1 })}>
+        <Bas />
+      </button>
+    </span>
+  );
 
   return (
     <>
-      <ol className="lf-file" style={{ "--n": m.file.length } as React.CSSProperties} data-serre={m.file.length > 6 ? "" : undefined} aria-label="La file, du comptoir à la fin">
-        <li className="lf-borne-ligne" aria-hidden="true">
-          <b className="lf-borne">1</b>
-          <p>{m.carte.bas}</p>
-        </li>
-        {m.file.map((id, i) => {
-          const j = vue.joueurs.find((x) => x.id === id);
-          if (!j) return null;
-          const estMoi = id === vue.moi;
-          const ticket = m.tickets?.[id];
-          const retourne = appel && i < appeles;
-          return (
-            <li key={id} className="lf-rang" data-moi={estMoi ? "" : undefined} data-nul={nuls.has(id) ? "" : undefined} data-hors={j.enLigne ? undefined : ""}>
-              <span className="lf-tete">
-                <img src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
-              </span>
-              <div className="lf-rep">
-                {r.oral ? <span className="lf-rep-texte">{j.nom}</span> : <Reponse reponse={m.reponses[id]} noms={noms} />}
-                {nuls.has(id) && <span className="lf-nul">Nul</span>}
-              </div>
-              {appel ? (
-                <span className="lf-ticket-rang" data-retourne={retourne ? "" : undefined}>
-                  {retourne ? ticket : "?"}
-                </span>
-              ) : estMoi ? (
-                <span className="lf-fleches">
-                  <button type="button" aria-label="Avancer dans la file" disabled={i === 0} onClick={() => void agir({ type: "bouger", sens: -1 })}>
-                    <Haut />
-                  </button>
-                  <button type="button" aria-label="Reculer dans la file" disabled={i === m.file.length - 1} onClick={() => void agir({ type: "bouger", sens: 1 })}>
-                    <Bas />
-                  </button>
-                </span>
-              ) : (
-                <span className="lf-pret" data-pret={j.pret ? "" : undefined} role={j.pret ? "img" : undefined} aria-label={j.pret ? "Bien placé" : undefined}>
-                  {j.pret && <Coche />}
-                </span>
-              )}
-            </li>
-          );
-        })}
+      <ol
+        className="lf-file"
+        style={{ "--n": m.file.length } as React.CSSProperties}
+        data-serre={m.file.length > 6 ? "" : undefined}
+        aria-label={`La file, de ${r.plage} en haut à 1 en bas`}
+      >
         <li className="lf-borne-ligne" aria-hidden="true">
           <b className="lf-borne">{r.plage}</b>
           <p>{m.carte.haut}</p>
         </li>
+        {m.file
+          .map((id, i) => ({ id, i }))
+          .reverse()
+          .map(({ id, i }) => {
+            const j = vue.joueurs.find((x) => x.id === id);
+            if (!j) return null;
+            const estMoi = id === vue.moi;
+            const ticket = m.tickets?.[id];
+            const retourne = appel && i < appeles;
+            return (
+              <li key={id} className="lf-rang" data-moi={estMoi ? "" : undefined} data-nul={nuls.has(id) ? "" : undefined} data-hors={j.enLigne ? undefined : ""}>
+                <span className="lf-tete">
+                  <Tete joueurs={vue.joueurs} id={id} moi={vue.moi} />
+                </span>
+                <div className="lf-rep">
+                  {r.oral ? <span className="lf-rep-texte">{j.nom}</span> : <Reponse reponse={m.reponses[id]} noms={noms} />}
+                  {nuls.has(id) && <span className="lf-nul">Nul</span>}
+                </div>
+                {appel ? (
+                  <span className="lf-ticket-rang" data-retourne={retourne ? "" : undefined}>
+                    {retourne ? ticket : "?"}
+                  </span>
+                ) : estMoi && !relief ? (
+                  fleches
+                ) : (
+                  <span className="lf-pret" data-pret={j.pret ? "" : undefined} role={j.pret ? "img" : undefined} aria-label={j.pret ? "Bien placé" : undefined}>
+                    {j.pret && <Coche />}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        <li className="lf-borne-ligne" aria-hidden="true">
+          <b className="lf-borne">1</b>
+          <p>{m.carte.bas}</p>
+        </li>
       </ol>
       <div className="bl-bas">
+        {!appel && <Minuteur finLe={m.finLe} duree={r.tempsRanger} decalage={decalage} />}
+        {seRange && relief && fleches}
         {appel ? (
-          <span className="lf-cloche" aria-hidden="true">
-            <Sonnette pleine />
-          </span>
-        ) : (
-          <Minuteur finLe={m.finLe} duree={r.tempsRanger} decalage={decalage} />
-        )}
-        {appel ? (
-          fini ? (
+          verdict ? (
             hote ? (
               <button
                 type="button"
@@ -364,7 +385,7 @@ function File({ vue, agir, noms, decalage, appeles, fini }: Props & { appeles: n
           )
         ) : joue ? (
           <button type="button" className={moi?.pret ? "bouton second large" : "bouton large"} aria-pressed={!!moi?.pret} onClick={() => void agir({ type: "pret", pret: !moi?.pret })}>
-            {moi?.pret ? "Je bouge encore" : "Je suis bien placé"}
+            {moi?.pret ? "Je rebouge" : "Bien placé"}
           </button>
         ) : (
           <p className="bl-statut">

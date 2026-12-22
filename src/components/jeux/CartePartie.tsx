@@ -77,7 +77,7 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
       {jeu === "etage" && <span className="cp-cabine" />}
       {jeu === "balance" && (
         <>
-          <span className="cj-comptoir" />
+          <span className="cj-bureau" />
           <svg className="cj-cadran" viewBox="0 0 120 80">
             <path className="cj-cadran-pied" d="M44 66h32l10 12H34z" />
             <path className="cj-cadran-face" d="M6 66a54 54 0 0 1 108 0z" />
