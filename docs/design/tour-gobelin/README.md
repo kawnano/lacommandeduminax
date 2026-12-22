@@ -25,8 +25,16 @@ Dans la maquette :
 Ensuite, hors maquette, une couche à la fois, chacune avec un seul bouton en plus quand elle arrive :
 7. Les exploits (≈ 30 min) : de petits trophées (100 touchers, 50 piocheurs…), chacun +1 % de production.
 8. La tour (≈ 1 h) : chaque métier débloqué ajoute son étage à la tour du Roi, derrière le filon ; paliers ×2 à 25, 50 et 100 recrues d'un même métier.
-9. La tour neuve (≈ 2 à 3 h, 1 milliard gagné) : on repart de zéro avec des couronnes, +1 % de production chacune, pour toujours.
-10. Les décrets du Roi : on dépense les couronnes dans un petit arbre (toucher, pioches, pépites, absence).
+9. La tour neuve (≈ 2 à 3 h, 1 milliard gagné) : on repart de zéro avec des couronnes, +1 % de production chacune, pour toujours. **Dans la maquette depuis le 22/12.**
+10. Les décrets du Roi : on dépense les couronnes dans un petit arbre (toucher, pioches, pépites, absence). **Dans la maquette depuis le 22/12.**
+
+### La tour neuve et les décrets (maquette)
+- Le bouton du trône (couronne, en haut à gauche) apparaît à 1 milliard d'or gagné depuis le début ; une pastille dit combien de couronnes on gagnerait.
+- Couronnes totales = racine cubique de l'or gagné depuis le début, en milliards (1 milliard : 1 ; 8 milliards : 2 ; 1 000 milliards : 10). Chaque couronne : +1 % de production, pour toujours (+2 % avec « Couronne lourde »). Les couronnes servent aussi à payer les décrets, sans perdre leur bonus.
+- L'écran du trône montre la tour (un étage par métier recruté, avec le nombre de recrues) et la tour neuve en pointillés, les couronnes à gagner, la jauge jusqu'à la prochaine, et le bouton « Bâtir la tour neuve » (deux touches pour confirmer).
+- On repart de zéro : or, gobelins, améliorations. On garde couronnes, décrets, exploits de mémoire (métiers déjà vus).
+- Décrets (arbre à 4 rangs) : Doigts bénis (1, toucher ×3) ; Recrues fidèles (3, 10 piocheurs au départ), Pluie de pépites (3, pépite 2× plus souvent), Longue absence (5, 24 h au lieu de 8) ; Marchands du Roi (10, recrues −10 %), Frénésie tenace (10, pépite 2× plus longue et frénésie 60 s) ; Métiers connus (25, métiers déjà vus dévoilés), Couronne lourde (50).
+- Boutons de maquette : « sauter loin » (or gagné ×10, au moins 1 milliard) et « tout effacer ».
 11. Les gobelins nommés : un œuf à chaque tour neuve, un gobelin unique qu'on nomme chef d'un métier.
 12. Les expéditions : un lieu au début, un bouton, un minuteur.
 13. Le classement de la semaine : la plus haute tour.
