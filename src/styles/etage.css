@@ -167,8 +167,12 @@
 .de-choix[data-etat=revele] :is(button,.de-d-choix)[data-juste] .de-lettre{background:rgb(255 255 255 / .3);color:#06210f}
 .de-choix[data-etat=revele] :is(button,.de-d-choix)[data-faux]{background:#ffe3d8;box-shadow:inset 0 0 0 3px var(--faux),0 3px 0 #b8432a}
 .de-choix[data-etat=revele] :is(button,.de-d-choix)[data-faux] .de-lettre{background:var(--faux);color:var(--encre)}
-.de-pions{display:flex;padding-left:7px}
-.de-pions img{width:24px;height:24px;margin-left:-7px;border-radius:50%;background:var(--ivoire-creux);box-shadow:0 0 0 2px var(--ivoire);animation:de-pop .3s var(--courbe)}
+.de-pions{--mq-bord:var(--ivoire);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 3px;max-width:9.5rem;font-family:var(--police)}
+/* Six votes ou plus : quatre par rang, la réponse garde sa place. */
+.de-pions:has(:nth-child(6)){max-width:7.75rem}
+.de-pions .mq-tete{width:26px;margin-inline:.5px}
+.de-pions .mq-sigle{margin-top:-6px;padding:2px 3px 1px;font-size:.625rem;letter-spacing:0}
+.de-pions img{border-radius:50%;background:var(--ivoire-creux);box-shadow:0 0 0 2px var(--ivoire);animation:de-pop .3s var(--courbe)}
 .de-choix :is(button,.de-d-choix)[data-juste] .de-pions img{box-shadow:0 0 0 2px var(--juste)}
 
 .de-sous{display:flex;align-items:center;justify-content:center;min-height:42px}
@@ -197,12 +201,16 @@
 /* Le bas : les joueurs et les jokers */
 .de-bas{grid-area:bas;display:grid;gap:8px}
 .de-joueurs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px}
-.de-joueurs li{position:relative;display:grid;justify-items:center;gap:2px}
+.de-joueurs li{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:2px}
 .de-t{position:relative;width:min(44px,100%);aspect-ratio:1}
 .de-t img{display:block;width:100%;height:100%;border-radius:50%;background:var(--velours-clair);box-shadow:0 0 0 2px rgb(214 173 87 / .3);transition:box-shadow .2s,opacity .2s}
 .de-joueurs li[data-moi] img{box-shadow:0 0 0 2.5px var(--laiton)}
 .de-joueurs li[data-hors] img{opacity:.35;filter:grayscale(1)}
-.de-nom{display:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-mini);font-weight:var(--fort);color:var(--texte-doux)}
+.de-joueurs,.de-fin-joueurs{font-family:var(--police)}
+.de-joueurs{--mq-bord:var(--velours)}
+/* Six joueurs ou plus au téléphone : les trois lettres au pied de la tête ; sinon, le pseudo en entier. */
+.de-joueurs[data-serre] .de-nom.mq-nom,.de-joueurs:not([data-serre]) .mq-sigle{display:none}
+.de-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-mini);font-weight:var(--fort);color:var(--texte-doux)}
 .de-a-vote,.de-cle,.de-x2{position:absolute;display:none;box-shadow:0 0 0 2px var(--velours)}
 .de-a-vote{right:-4px;bottom:-2px;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--juste);color:#06210f}
 .de-a-vote .ic{width:13px;height:13px;stroke-width:3.2}
@@ -259,9 +267,11 @@
 .de-gain-fin .de-piece{width:.62em;height:.62em}
 .de-tampon{align-self:flex-start;margin-left:4px;padding:.35em .7em;border-radius:10px;background:var(--velours-fonce);color:var(--ivoire);font:400 1rem/1 var(--de-titre);box-shadow:inset 0 0 0 2px var(--laiton);rotate:9deg;animation:de-tamponne .45s var(--courbe) .3s both}
 .de-fin-joueurs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px;width:100%;padding:12px 10px}
-.de-fin-joueurs li{display:grid;justify-items:center;gap:6px;font-size:var(--t-mini);font-weight:var(--fort);line-height:1.1;color:var(--encre-douce)}
+.de-fin-joueurs li{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;font-size:var(--t-mini);font-weight:var(--fort);line-height:1.1;color:var(--encre-douce)}
 .de-fin-joueurs li span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.de-fin-joueurs img{width:min(48px,100%);aspect-ratio:1;height:auto;border-radius:50%;background:var(--ivoire-creux)}
+.de-fin-joueurs{--mq-bord:var(--ivoire)}
+.de-fin-joueurs .mq-tete{width:min(48px,100%)}
+.de-fin-joueurs[data-serre] .de-nom.mq-nom,.de-fin-joueurs:not([data-serre]) .mq-sigle{display:none}
 .de-fin-joueurs b{font:800 1.5rem/1 var(--de-chiffres);color:var(--encre)}
 .de-fin-joueurs li[data-top] img{box-shadow:0 0 0 3px var(--laiton)}
 .de-barre{width:70%;height:5px;overflow:hidden;border-radius:3px;background:var(--ivoire-creux)}
@@ -304,7 +314,12 @@
   .de-bas{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px}
   .de-joueurs{display:flex;flex-wrap:wrap;gap:14px}
   .de-t{width:52px}
-  .de-nom{display:block;max-width:5.5rem}
+  .de-choix .de-pions{gap:3px 6px;max-width:15rem}
+  .de-choix .de-pions:has(:nth-child(6)){max-width:10.75rem}
+  .de-choix .de-pions .mq-tete{width:36px}
+  .de-choix .de-pions .mq-sigle{font-size:.75rem}
+  .de-joueurs[data-serre] .de-nom.mq-nom,.de-joueurs .de-nom.mq-nom{display:block;max-width:6.5rem}
+  .de-joueurs[data-serre] .mq-sigle{display:none}
   .de-jokers{display:flex}
   .de-jokers button{gap:7px;padding:0 14px;font-size:var(--t-petit)}
   .de-feuille{width:26rem}
@@ -326,7 +341,7 @@
 .de-d-question .de-enonce{min-height:2.5em;font-size:1.25rem;margin:0}
 .de-d .de-choix{gap:8px}
 .de-d-choix{min-height:54px}
-.de-d .de-pions img{animation:de-d-vote .35s var(--courbe) backwards}
+.de-d .de-pions img{width:24px;height:24px;animation:de-d-vote .35s var(--courbe) backwards}
 .de-d-temps{display:grid;justify-items:center;margin-top:6px}
 .de-d-temps span{display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--ivoire);color:var(--encre);font:400 1rem/1 var(--de-titre);box-shadow:var(--de-ombre);animation:j-legende .3s var(--courbe) both}
 .de-d-temps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--velours);color:var(--laiton-clair);font:800 .875rem/1 var(--de-chiffres)}

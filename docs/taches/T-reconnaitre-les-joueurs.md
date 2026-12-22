@@ -1,7 +1,7 @@
 ---
 responsable: claude (designer, puis dev-front)
-statut: maquette à valider par le PO
-dépend de: la validation du PO ; les nouveaux univers de La balance, La file et Le nain touchent les mêmes écrans
+statut: en cours (règle commune, Dernier étage et La lucarne construits ; les autres jeux après leur chantier)
+dépend de: les nouveaux univers de La balance, La file et Le nain touchent les mêmes écrans
 branche: claude/project-thread-iwm315
 ---
 # Reconnaître chaque joueur en partie
@@ -10,6 +10,7 @@ Une couleur et une étiquette par joueur, communes à tous les jeux à plusieurs
 
 ## Fini quand
 - [x] Une maquette sur de vrais écrans de tous les jeux à plusieurs, au téléphone et sur ordinateur.
-- [ ] L'avis du PO.
-- [ ] La règle construite dans `src/components/jeux/marque.tsx` et branchée dans chaque jeu.
-- [ ] Le poids lourd accepte deux fois la même figurine, si le PO dit oui.
+- [x] L'avis du PO (22/12 : oui partout, en gardant la petite figurine).
+- [x] La règle construite (`src/lib/joueurs.ts`, `src/components/jeux/marque.tsx`), branchée dans le salon, Dernier étage et La lucarne.
+- [ ] Branchée dans La balance, La file, Le nain, Le poids lourd et Le bal masqué, après la fusion de leurs chantiers.
+- [ ] Le poids lourd accepte deux fois la même figurine (accord du PO).
