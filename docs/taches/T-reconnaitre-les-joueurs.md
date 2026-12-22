@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, puis dev-front)
-statut: en cours (règle commune, Dernier étage, La lucarne et Le poids lourd construits ; reste Le nain, les autres par leur chantier)
+statut: en cours (règle commune, Dernier étage, La lucarne, Le poids lourd et Le nain construits ; les autres par leur chantier)
 dépend de: les nouveaux univers de La balance, La file et Le nain touchent les mêmes écrans
 branche: claude/project-thread-iwm315
 ---
@@ -12,6 +12,6 @@ Une couleur et une étiquette par joueur, communes à tous les jeux à plusieurs
 - [x] Une maquette sur de vrais écrans de tous les jeux à plusieurs, au téléphone et sur ordinateur.
 - [x] L'avis du PO (22/12 : oui partout, en gardant la petite figurine).
 - [x] La règle construite (`src/lib/joueurs.ts`, `src/components/jeux/marque.tsx`), branchée dans le salon, Dernier étage, La lucarne et Le poids lourd.
-- [ ] Branchée dans Le nain.
+- [x] Branchée dans Le nain.
 - [ ] Branchée dans La balance, La file et Le bal masqué, par leurs propres chantiers.
 - [x] Le poids lourd accepte deux fois la même figurine (accord du PO).
