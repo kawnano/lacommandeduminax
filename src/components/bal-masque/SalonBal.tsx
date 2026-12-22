@@ -87,9 +87,12 @@ export function SalonBal({ code, compte, present, ferme: dejaFerme }: { code: st
       {ferme ? (
         <section className="bm-ecran bm-centre" aria-label="Salon fermé">
           <div className="bm-carton-menu">
-            <h2>Ce salon est fermé</h2>
+            <h2>{vue ? "La partie est finie" : "Ce code n'existe plus"}</h2>
             <Link href="/jeux/bal-masque" className="bm-bouton bm-rouge">
-              Le bal masqué
+              Nouveau salon
+            </Link>
+            <Link href="/jeux" className="bm-bouton">
+              Tous les jeux
             </Link>
           </div>
         </section>
@@ -190,7 +193,7 @@ function Salon({ vue, moi, agir }: { vue: VueBal; moi: JoueurBalVue; agir: Agir 
       {enLigne < 2 ? "En attente d'un ami" : fini ? "Rejouer" : "Lancer la partie"}
     </button>
   ) : (
-    <p className="bm-attente">{hote?.nom ?? "L'hôte"} lance la partie</p>
+    <p className="bm-attente">{hote ? `En attente de ${hote.nom}` : "En attente de la partie"}</p>
   );
 
   if (panneau === "resultat" && vue.partie?.fin)

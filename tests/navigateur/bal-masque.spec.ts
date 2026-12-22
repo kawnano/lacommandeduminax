@@ -146,7 +146,7 @@ test("à distance : l'un crée le salon, l'autre rejoint par le lien, chacun a s
   await expect(autre).toHaveURL(new RegExp(`/jeux/bal-masque/${code}$`));
   await autre.getByPlaceholder("Ton pseudo").fill("Invité");
   await autre.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(autre.getByText("Hôte lance la partie")).toBeVisible();
+  await expect(autre.getByText("En attente de Hôte")).toBeVisible();
   // Chacun sa figurine : celle de l'autre n'est plus à prendre.
   await autre.getByRole("button", { name: "Figurine" }).click();
   await expect(autre.getByRole("radio", { name: "L'Ours, déjà prise" })).toBeDisabled();
