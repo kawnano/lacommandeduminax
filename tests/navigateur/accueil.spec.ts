@@ -248,7 +248,9 @@ test("sans compte, sur ordinateur : l'affiche des Jungles, seule sur la page, ga
   for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/jungles");
-    const affiche = (await page.locator(".editions .affiche").boundingBox())!;
+    const cadre = page.locator(".editions .affiche");
+    await expect(cadre).toBeVisible();
+    const affiche = (await cadre.boundingBox())!;
     // Trop large, la scène ne montre plus que le haut du rideau : les figurines sortent du cadre.
     expect(affiche.width / affiche.height, `${width} x ${height}`).toBeLessThan(1.1);
     await sansDefilementHorizontal(page);
