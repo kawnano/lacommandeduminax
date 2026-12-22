@@ -112,6 +112,26 @@ export const FICHES: Record<IdJeu, Fiche> = {
     ],
   },
 
+  bal: {
+    joueurs: "Seul, ou à distance jusqu'à 9",
+    seul: true,
+    but: { image: <Picto nom="masque" />, texte: "Démasquer l'intrus, ou ne pas te faire prendre" },
+    etapes: [
+      { image: <Carte titre="Ton mot" gauche="Kebab" droite="Tacos" />, texte: "Le même mot pour tous, sauf l'intrus. Parfois, il n'a rien" },
+      { image: <Bulle>Broche</Bulle>, texte: "Deux tours\u00a0: un mot chacun, sans en dire trop" },
+      {
+        image: (
+          <Ligne serre>
+            <Tete f="chat" />
+            <Gros action>?</Gros>
+          </Ligne>
+        ),
+        texte: "Votez. L'intrus tombe, vous gagnez",
+      },
+      { image: <Gros petit>+1 tour</Gros>, texte: "Vous hésitez\u00a0? Votez encore un tour" },
+    ],
+  },
+
   neuf: {
     joueurs: "Seul",
     seul: true,

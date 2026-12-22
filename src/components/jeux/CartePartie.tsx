@@ -12,7 +12,7 @@ import type { IdJeu } from "./cartes";
 import { IconeJoueurs } from "./IconeJoueurs";
 import { nomsPartie, occupants, type Fiche } from "./parties";
 
-const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne", poids: "Le poids lourd" };
+const NOMS: Record<JeuSalon, string> = { balance: "La balance", file: "La file", etage: "Dernier étage", nain: "Le nain et les 5 questions", lucarne: "La lucarne", poids: "Le poids lourd", bal: "Le bal masqué" };
 /** Le temps que ta tête tombe à sa place, avant d'ouvrir le salon. */
 const CHUTE_MS = 1000;
 /** Au plus tant de têtes dans le décor, plus la place vide ; au-delà, la dernière devient « +3 ». */
@@ -30,7 +30,7 @@ const CABINE: Record<number, Place[]> = {
   6: [[27, 43, 24], [50, 40, 24], [73, 43, 24], [27, 67, 25], [51, 68, 25], [75, 68, 24]],
 };
 
-/** Les places sur le ring du Poids lourd, du fond au bord ; la dernière est la libre. */
+/** Les places sur le ring du Poids lourd et dans la salle du Bal masqué, du fond au bord ; la dernière est la libre. */
 const RING: Record<number, Place[]> = {
   2: [[31, 53, 36], [70, 56, 36]],
   3: [[50, 43, 29], [25, 58, 31], [75, 59, 31]],
@@ -57,6 +57,7 @@ function places(jeu: JeuSalon, n: number): Place[] {
     case "lucarne":
       return [[24, 64, 42], [77, 66, 42]];
     case "poids":
+    case "bal":
       return RING[n];
   }
 }
@@ -128,6 +129,7 @@ function Decor({ partie, moi }: { partie: PartieEnCours; moi: string }) {
           </span>
         </>
       )}
+      {jeu === "bal" && <img className="cj-salle" src="/jeux/bal-masque/salle.webp" alt="" width={480} height={640} decoding="async" draggable={false} />}
       {tetes.map((j, i) => (
         <img key={i} className="cp-tete" src={portraitFigurine(j.figurine, 128)} alt="" width={128} height={128} style={style(ou[i], i)} draggable={false} />
       ))}
