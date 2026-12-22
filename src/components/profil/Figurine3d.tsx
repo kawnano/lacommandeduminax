@@ -9,6 +9,7 @@ import {
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
+import { rythme3d } from "@/components/site/rythme3d";
 import { A_CHOISIR, portraitFigurine } from "@/lib/figurines";
 
 /** Toutes les figurines qu'on peut prendre : la base d'abord, puis les membres et les spéciales. Plusieurs comptes peuvent avoir la même. */
@@ -234,8 +235,11 @@ export function Figurine3d({
     let debut = 0;
     let dernier = "";
     const adoucir = (x: number) => 1 - (1 - x) ** 3;
+    const rythme = rythme3d();
     function image(t: number) {
       boucle = requestAnimationFrame(image);
+      rythme.image(t);
+      let respire = false;
       const scene = scene3d.current?.toile === c ? scene3d.current.scene : null;
       const m = modele.current;
       if (!scene || !m || !visible) return;
@@ -261,13 +265,17 @@ export function Figurine3d({
           let ecart = cible - e.angle;
           ecart -= Math.round(ecart / (2 * Math.PI)) * 2 * Math.PI;
           e.angle += ecart * 0.04;
+          respire = true;
         }
       }
       const cle = `${largeur}:${e.angle.toFixed(4)}:${numero.current}`;
       if (cle === dernier) return;
+      // Sur un appareil qui peine, la respiration attend son tour (rythme3d.ts) ; un nouveau modèle ou une autre taille, non.
+      if (respire && dernier.startsWith(`${largeur}:`) && dernier.endsWith(`:${numero.current}`) && !rythme.respirer(t)) return;
       dernier = cle;
       scene.effacer(largeur, hauteur);
       scene.dessiner(m, -e.angle, 1);
+      rythme.dessine(t);
     }
     boucle = requestAnimationFrame(image);
     const vue = new IntersectionObserver(([v]) => (visible = v.isIntersecting));
