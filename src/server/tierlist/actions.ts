@@ -4,12 +4,14 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { CarteDTO, ChangementCartes, Places, TierlistEntree } from "@/lib/tierlist";
 import type { Id, Resultat } from "@/lib/types";
-import { enResultat, ErreurAcces, exigerSession } from "@/server/acces";
+import { enResultat, ErreurAcces, exigerAdminSite, exigerSession } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
 import { noterProgres } from "@/server/progression/service";
 import { verifier } from "@/server/schemas";
+import { importer, schemaImport } from "./import";
 import { compteOuVisiteur } from "./lecture";
+import { envoyerSurDiscord } from "./discord";
 import * as service from "./service";
 
 /** Créer une tierlist : avec ou sans compte (décision du 17/12). Limité contre les abus. */
@@ -53,6 +55,18 @@ export async function classerTierlist(id: string, places: Places, aveugle: boole
   return r;
 }
 
+/** Envoyer l'image de son classement dans le salon Discord : un compte seulement, le site est ouvert à tous. */
+export async function partagerSurDiscord(id: string, code: string): Promise<Resultat<null>> {
+  const e = verifier(z.object({ id: z.string().max(40), code: z.string().max(120) }), { id, code });
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    const moi = await exigerSession();
+    if (!consommer(`tierlist:discord:${moi.id}`, 10, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup d'envois d'un coup. Réessaie dans une heure.");
+    await envoyerSurDiscord(e.donnees.id, e.donnees.code, moi);
+    return null;
+  });
+}
+
 /** Retirer une tierlist : son auteur ou l'admin. */
 export async function retirerTierlist(id: string): Promise<Resultat<null>> {
   const e = verifier(z.string().max(40), id);
@@ -60,5 +74,24 @@ export async function retirerTierlist(id: string): Promise<Resultat<null>> {
   return enResultat(async () => {
     await service.retirer(e.donnees, await exigerSession());
     return null;
+  });
+}
+
+/** Importer d'anciennes tierlists depuis un fichier privé (voir import.ts) : l'admin seulement. */
+export async function importerTierlists(contenu: string): Promise<Resultat<{ creees: number; misesAJour: number }>> {
+  return enResultat(async () => {
+    exigerAdminSite(await exigerSession());
+    let brut: unknown;
+    try {
+      brut = JSON.parse(contenu);
+    } catch {
+      throw new ErreurAcces("INVALIDE", "Ce fichier n'est pas un import de tierlists.");
+    }
+    const e = schemaImport.safeParse(brut);
+    if (!e.success) {
+      const p = e.error.issues[0];
+      throw new ErreurAcces("INVALIDE", `Import refusé, rien n'a changé (${p.path.join(".") || "fichier"} : ${p.message}).`);
+    }
+    return importer(e.data);
   });
 }

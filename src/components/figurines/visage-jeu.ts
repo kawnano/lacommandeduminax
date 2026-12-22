@@ -9,7 +9,7 @@ import corps from "@/components/accueil/corps.json";
 import { logiciel } from "@/components/jeux/carte-graphique";
 import { creerJeu, etatDe, traits, type Jeu, type NomExpression } from "@/lib/expressions";
 import { deballer } from "@/components/jeux/figurines3d";
-import { VISAGES } from "@/lib/visages";
+import { VISAGES, type Visage } from "@/lib/visages";
 import { creerVisage3dDoucement, type Maillage } from "./visage3d";
 
 /** L'adresse du modèle sans traits d'une figurine, avec sa tenue (par exemple "-noel"). */
@@ -35,15 +35,16 @@ const DOUBLES = 8;
 /** Quand chaque visage a été montré pour la dernière fois : ceux de l'écran se partagent le temps. */
 const vus = new Map<object, number>();
 
+/** `id` : une figurine du site, ou le visage d'une tête assemblée (figurine rapide). */
 export const preparerVisage =
-  (id: string, calme = matchMedia("(prefers-reduced-motion: reduce)").matches): Preparateur =>
+  (id: string | Visage, calme = matchMedia("(prefers-reduced-motion: reduce)").matches): Preparateur =>
   async (m) => {
-    const visage = VISAGES[id as keyof typeof VISAGES];
+    const visage = typeof id === "string" ? VISAGES[id as keyof typeof VISAGES] : id;
     if (!visage) return null;
     const pret = await creerVisage3dDoucement(m, visage);
     pret.modeler(traits(visage, etatDe({})));
     const jeux = new Map<number | string, Jeu>();
-    const graine = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 17;
+    const graine = typeof id !== "string" ? Math.floor(Math.random() * 17) : [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 17;
     const cle = {};
     let gl: WebGL2RenderingContext | null = null;
     let tampons: readonly (WebGLBuffer | null)[] = [];
@@ -86,16 +87,27 @@ export const preparerVisage =
 /**
  * Lit le modèle d'une figurine et prépare son visage. Sans carte graphique, chaque point du visage coûte à chaque image : on prend
  * alors la même figurine avec son visage au repos (`?visages` dans l'adresse de la page garde les visages, pour les captures).
+ * `source` : l'adresse du modèle, ou de quoi l'assembler.
  */
-export async function ouvrirModele(gl: WebGL2RenderingContext, adresse: string, preparer?: Preparateur, signal?: AbortSignal): Promise<{ m: Maillage; visage?: VisageJeu }> {
+export async function ouvrirModele(gl: WebGL2RenderingContext, source: string | ((signal?: AbortSignal) => Promise<Maillage>), preparer?: Preparateur, signal?: AbortSignal): Promise<{ m: Maillage; visage?: VisageJeu }> {
+  if (typeof source !== "string") return habiller(await source(signal), preparer, signal);
+  let adresse = source;
   const entiere = /^\/bande\/visages\/(?=[^/]+$)/; // les têtes seules n'ont pas de version au visage fixe
   if (preparer && entiere.test(adresse) && logiciel(gl) && !new URLSearchParams(location.search).has("visages")) {
     adresse = adresse.replace(entiere, "/bande/corps/");
     preparer = undefined;
   }
+  return habiller(await lireModele(adresse, signal), preparer, signal);
+}
+
+/** Lit un `.corps`. */
+export async function lireModele(adresse: string, signal?: AbortSignal): Promise<Maillage> {
   const r = await fetch(adresse, { signal });
   if (!r.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-  const lu = await deballer(await r.arrayBuffer());
+  return deballer(await r.arrayBuffer());
+}
+
+async function habiller(lu: Maillage, preparer?: Preparateur, signal?: AbortSignal): Promise<{ m: Maillage; visage?: VisageJeu }> {
   const visage = (await preparer?.(lu)) ?? undefined;
   signal?.throwIfAborted();
   return { m: visage?.maillage ?? lu, visage };

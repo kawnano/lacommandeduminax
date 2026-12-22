@@ -6,6 +6,7 @@ import { enResultat, ErreurAcces } from "@/server/acces";
 import { jetonDuCookie } from "@/server/auth/sessions";
 import { modeSimulation } from "@/server/mode";
 import { compteDepuisJeton, type CompteConnecte } from "@/server/session";
+import { salonBranche } from "./discord";
 import * as service from "./service";
 
 /**
@@ -39,6 +40,6 @@ export async function pageTierlist(id: string): Promise<Resultat<PageTierlistDTO
   await connection();
   return enResultat(async () => {
     const moi = await compteOuVisiteur();
-    return service.page(id, moi, moi ? await service.figurineDe(moi.id) : null);
+    return { ...(await service.page(id, moi, moi ? await service.figurineDe(moi.id) : null)), discord: moi !== null && salonBranche() };
   });
 }

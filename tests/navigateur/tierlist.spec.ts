@@ -264,6 +264,37 @@ test("quelqu'un d'autre : une figurine, un nom, à la création puis en cours de
   for (const n of ["Le cousin", "La voisine", "La prof"]) await expect(ardoise.locator(".tl-nom", { hasText: n })).toBeVisible();
 });
 
+test("quelqu'un d'autre : sa figurine créée en quelques touches, la même partout", async ({ page }) => {
+  await page.goto("/tierlist/creer");
+  const creer = page.getByRole("radio", { name: "Créer sa figurine" });
+  await expect(page.getByRole("radiogroup", { name: "Peau" })).toHaveCount(0);
+  await creer.click();
+  await expect(creer).toBeChecked();
+  await page.getByRole("radiogroup", { name: "Peau" }).getByRole("radio", { name: "Foncée", exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Cheveux" }).getByRole("radio", { name: "Couettes" }).click();
+  await page.getByRole("radiogroup", { name: "Couleur des cheveux" }).getByRole("radio", { name: "Roux" }).click();
+  await page.getByRole("button", { name: "Lunettes" }).click();
+  // La barbe remplace la moustache.
+  await page.getByRole("button", { name: "Moustache" }).click();
+  await page.getByRole("button", { name: "Barbe" }).click();
+  await expect(page.getByRole("button", { name: "Moustache" })).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Barbe" }).click();
+  const apercu = page.locator(".tl-rapide-tete img");
+  await expect(apercu).toHaveAttribute("src", /rapide\/56401-/);
+  await expect.poll(() => apercu.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("textbox", { name: "Son nom" }).fill("Mamie");
+  await page.getByRole("textbox", { name: "Son nom" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Retirer Mamie" }).locator("img")).toHaveAttribute("src", /rapide\/56401-/);
+  // Rien ne déborde de l'écran du téléphone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByLabel("Titre").fill("La famille");
+  await page.getByRole("button", { name: "Publier 10 cartes" }).click();
+  await expect(page).toHaveURL(/jouer=1$/);
+  await classer(page, [0, 1, 2, 3, 4, 0, 1, 2, 3, 0]);
+  await expect(page.getByRole("region", { name: "Tierlist" }).locator('img[src*="rapide/56401"]')).toBeVisible();
+});
+
 test("l'accueil : une démo, une action, les règles derrière « ? », la liste à part", async ({ page }) => {
   await page.goto("/tierlist");
   await expect(page.getByRole("heading", { name: "Tierlist", level: 1 })).toBeVisible();

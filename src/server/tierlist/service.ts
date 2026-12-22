@@ -4,13 +4,13 @@ import { and, asc, count, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { z } from "zod";
 import {
   FIGURINES_BANDE,
-  FIGURINES_PERSONNE,
   JEUX_DE_LIGNES,
   LONGUEUR_NOM,
   LONGUEUR_TITRE,
   MAX_CARTES,
   MIN_CARTES,
   TEINTES_MOTS,
+  estFigurinePersonne,
   familleDe,
   type CarteDTO,
   type ClassementDTO,
@@ -23,7 +23,7 @@ import {
 import { figurineActuelle, figurineDuNom, surnomDe } from "@/lib/bande";
 import { FIGURINE_BASE, lirePerso } from "@/lib/figurines";
 import type { Id } from "@/lib/types";
-import { carteTierlist, classementTierlist, compte, oeuvre, tierlist } from "../../../db/schema";
+import { carteTierlist, classementImporte, classementTierlist, compte, oeuvre, tierlist } from "../../../db/schema";
 import { ErreurAcces } from "../acces";
 import type { CompteConnecte } from "../session";
 import { adresseAcceptee } from "../catalogue/adresses";
@@ -55,7 +55,7 @@ const schemaCarte = z.discriminatedUnion("genre", [
   z.object({ genre: z.literal("bande"), figurine: z.string().refine((f) => FIGURINES_BANDE.includes(f)) }),
   z.object({ genre: z.literal("oeuvre"), cle: z.string().min(3).max(300).refine(estCleCatalogue) }),
   z.object({ genre: z.literal("mot"), titre: schemaTitre.pipe(z.string().max(40)) }),
-  z.object({ genre: z.literal("personne"), figurine: z.string().refine((f) => FIGURINES_PERSONNE.includes(f)), titre: schemaTitre.pipe(z.string().max(LONGUEUR_NOM)) }),
+  z.object({ genre: z.literal("personne"), figurine: z.string().refine(estFigurinePersonne), titre: schemaTitre.pipe(z.string().max(LONGUEUR_NOM)) }),
 ]);
 
 export const schemaTierlist = z.object({
@@ -77,7 +77,7 @@ type LigneCarte = typeof carteTierlist.$inferSelect & { image: string | null; ty
 
 function carteDTO(c: LigneCarte): CarteDTO {
   const figurine = c.genre === "bande" ? figurineActuelle(prenomsBande(), c.figurine) : null;
-  const choisie = c.genre === "personne" ? (FIGURINES_PERSONNE.includes(c.figurine ?? "") ? c.figurine : FIGURINE_BASE) : figurine;
+  const choisie = c.genre === "personne" ? (estFigurinePersonne(c.figurine) ? c.figurine : FIGURINE_BASE) : figurine;
   return {
     id: c.id,
     genre: c.genre,
@@ -213,12 +213,14 @@ export async function modifierCartes(id: string, changement: z.infer<typeof sche
 
 async function nombres(ids: Id[]): Promise<Map<Id, number>> {
   if (!ids.length) return new Map();
-  const lignes = await db()
-    .select({ id: classementTierlist.tierlistId, n: count() })
-    .from(classementTierlist)
-    .where(inArray(classementTierlist.tierlistId, ids))
-    .groupBy(classementTierlist.tierlistId);
-  return new Map(lignes.map((l) => [l.id, l.n]));
+  const [comptes, importes] = await Promise.all(
+    [classementTierlist, classementImporte].map((table) =>
+      db().select({ id: table.tierlistId, n: count() }).from(table).where(inArray(table.tierlistId, ids)).groupBy(table.tierlistId),
+    ),
+  );
+  const total = new Map(comptes.map((l) => [l.id, l.n]));
+  for (const l of importes) total.set(l.id, (total.get(l.id) ?? 0) + l.n);
+  return total;
 }
 
 const colonnesTierlist = {
@@ -229,15 +231,26 @@ const colonnesTierlist = {
   auteurId: compte.id,
   auteurNom: compte.nomAffiche,
   auteurFigurine: compte.figurine,
+  importeId: classementImporte.id,
+  importeNom: classementImporte.nom,
+  importeFigurine: classementImporte.figurine,
 };
+type LigneTierlist = { auteurId: Id | null; auteurNom: string | null; auteurFigurine: string | null; importeId: Id | null; importeNom: string | null; importeFigurine: string | null };
 
-/** Les tierlists encore en ligne, les plus récentes d'abord (100 au plus). `avant` : pour charger la suite. `auteurId` : seulement les siennes. */
+/** Le compte qui l'a créée, ou l'ami qui l'avait faite ailleurs (tierlist importée). */
+function auteurDe(l: LigneTierlist): PersonneDTO | null {
+  if (l.auteurId) return personne({ id: l.auteurId, nom: l.auteurNom!, figurine: l.auteurFigurine });
+  return l.importeId ? personne({ id: l.importeId, nom: l.importeNom!, figurine: l.importeFigurine }) : null;
+}
+
+/** Les tierlists encore en ligne, les plus récentes d'abord (100 au plus) ; sans compte, pas les réservées. `avant` : pour charger la suite. `auteurId` : seulement les siennes. */
 export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Promise<ResumeTierlistDTO[]> {
   const lignes = await db()
     .select(colonnesTierlist)
     .from(tierlist)
     .leftJoin(compte, eq(compte.id, tierlist.auteurId))
-    .where(and(isNull(tierlist.retireeLe), avant ? lt(tierlist.creeLe, avant) : undefined, auteurId ? eq(tierlist.auteurId, auteurId) : undefined))
+    .leftJoin(classementImporte, eq(classementImporte.tierlistId, tierlist.id))
+    .where(and(isNull(tierlist.retireeLe), moiId ? undefined : eq(tierlist.reservee, false), avant ? lt(tierlist.creeLe, avant) : undefined, auteurId ? eq(tierlist.auteurId, auteurId) : undefined))
     .orderBy(desc(tierlist.creeLe))
     .limit(100);
   const ids = lignes.map((l) => l.id);
@@ -247,7 +260,7 @@ export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Pro
     return {
       id: l.id,
       titre: l.titre,
-      auteur: l.auteurId ? personne({ id: l.auteurId, nom: l.auteurNom!, figurine: l.auteurFigurine }) : null,
+      auteur: auteurDe(l),
       creeLe: l.creeLe.toISOString(),
       nbClassements: nb.get(l.id) ?? 0,
       apercu: siennes.slice(0, 6).map(carteDTO),
@@ -258,14 +271,15 @@ export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Pro
   });
 }
 
-/** Une tierlist en ligne, ou INTROUVABLE. */
-export async function lire(id: string): Promise<TierlistDTO & { auteurId: Id | null }> {
+/** Une tierlist en ligne, ou INTROUVABLE. `connecte` : lue par un compte, qui voit aussi les réservées. */
+export async function lire(id: string, connecte = false): Promise<TierlistDTO & { auteurId: Id | null }> {
   if (!estUuid(id)) throw new ErreurAcces("INTROUVABLE", "Tierlist introuvable.");
   const [l] = await db()
     .select(colonnesTierlist)
     .from(tierlist)
     .leftJoin(compte, eq(compte.id, tierlist.auteurId))
-    .where(and(eq(tierlist.id, id), isNull(tierlist.retireeLe)));
+    .leftJoin(classementImporte, eq(classementImporte.tierlistId, tierlist.id))
+    .where(and(eq(tierlist.id, id), isNull(tierlist.retireeLe), connecte ? undefined : eq(tierlist.reservee, false)));
   if (!l) throw new ErreurAcces("INTROUVABLE", "Tierlist introuvable.");
   const [cartes, nb] = await Promise.all([cartesDe([id]), nombres([id])]);
   return {
@@ -273,7 +287,7 @@ export async function lire(id: string): Promise<TierlistDTO & { auteurId: Id | n
     titre: l.titre,
     lignes: l.lignes,
     auteurId: l.auteurId,
-    auteur: l.auteurId ? personne({ id: l.auteurId, nom: l.auteurNom!, figurine: l.auteurFigurine }) : null,
+    auteur: auteurDe(l),
     creeLe: l.creeLe.toISOString(),
     cartes: cartes.map(carteDTO),
     nbClassements: nb.get(l.id) ?? 0,
@@ -281,10 +295,11 @@ export async function lire(id: string): Promise<TierlistDTO & { auteurId: Id | n
 }
 
 /** La page d'une tierlist. Sans compte : la tierlist seule. Avec un compte : son classement et ceux des autres. */
-export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null): Promise<PageTierlistDTO> {
-  const { auteurId, ...t } = await lire(id);
+export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null): Promise<Omit<PageTierlistDTO, "discord">> {
+  const { auteurId, ...t } = await lire(id, moi !== null);
   const sansAuteur = !auteurId;
   if (!moi) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [] };
+  const importes = await db().select().from(classementImporte).where(eq(classementImporte.tierlistId, id)).orderBy(asc(classementImporte.faitLe));
   const lignes = await db()
     .select({ compteId: classementTierlist.compteId, places: classementTierlist.places, aveugle: classementTierlist.aveugle, nom: compte.nomAffiche, figurine: compte.figurine, identifiant: compte.identifiant })
     .from(classementTierlist)
@@ -292,9 +307,10 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
     .where(and(eq(classementTierlist.tierlistId, id), isNull(compte.desactiveLe)))
     .orderBy(asc(classementTierlist.majLe));
   const valides = new Set(t.cartes.map((c) => c.id));
+  const lisibles = (places: Places): Places => Object.fromEntries(Object.entries(places).filter(([k, v]) => valides.has(k) && v < t.lignes.length));
   const enDTO = (l: (typeof lignes)[number]): ClassementDTO => ({
     personne: personne({ id: l.compteId, nom: l.nom, figurine: l.figurine, identifiant: l.identifiant }),
-    places: Object.fromEntries(Object.entries(l.places).filter(([k, v]) => valides.has(k) && v < t.lignes.length)),
+    places: lisibles(l.places),
     aveugle: l.aveugle,
   });
   const mien = lignes.find((l) => l.compteId === moi.id);
@@ -305,7 +321,10 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
     peutModifier: moi.adminSite || auteurId === moi.id,
     sansAuteur,
     monClassement: mien ? enDTO(mien) : null,
-    autres: lignes.filter((l) => l.compteId !== moi.id).map(enDTO),
+    autres: [
+      ...importes.map((l) => ({ personne: personne({ id: l.id, nom: l.nom, figurine: l.figurine }), places: lisibles(l.places), aveugle: false })),
+      ...lignes.filter((l) => l.compteId !== moi.id).map(enDTO),
+    ],
   };
 }
 
@@ -313,7 +332,7 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
 
 /** Garde (ou remplace) le classement d'un compte. Les cartes inconnues et les lignes hors limites sont refusées. */
 export async function classer(id: string, compteId: Id, places: Places, aveugle: boolean): Promise<void> {
-  const t = await lire(id);
+  const t = await lire(id, true);
   const valides = new Set(t.cartes.map((c) => c.id));
   for (const [carte, ligne] of Object.entries(places)) {
     if (!valides.has(carte) || ligne >= t.lignes.length) throw new ErreurAcces("INVALIDE", "Classement invalide.");
@@ -332,7 +351,7 @@ async function contratsDuSite(verifier: () => Promise<void>) {
 
 /** Retire une tierlist : son auteur ou l'admin du site. */
 export async function retirer(id: string, moi: CompteConnecte): Promise<void> {
-  const t = await lire(id);
+  const t = await lire(id, true);
   if (!moi.adminSite && t.auteurId !== moi.id) throw new ErreurAcces("INTERDIT", "Seul son auteur ou l'admin peut la retirer.");
   await db().update(tierlist).set({ retireeLe: new Date() }).where(eq(tierlist.id, id));
 }

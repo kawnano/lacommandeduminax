@@ -13,7 +13,7 @@ button.tl-lettre{align-self:stretch;min-height:var(--cible);border-radius:4px}
 @media (hover:hover){.tl-rang.actif:hover{background:rgb(243 241 231/.08)}}
 .tl-lettre{font-size:1.875rem;font-weight:var(--fort);letter-spacing:var(--serre);text-align:center;line-height:1;overflow-wrap:anywhere}
 .tl-lettre.mot{font-size:var(--t-mini);letter-spacing:0;line-height:1.1;padding:0 2px}
-.tl-rang[data-n="0"] .tl-lettre{color:#f5d67a}.tl-rang[data-n="1"] .tl-lettre{color:#f2b9a6}.tl-rang[data-n="2"] .tl-lettre{color:#bfe0c2}.tl-rang[data-n="3"] .tl-lettre{color:#b8d1ea}.tl-rang[data-n="4"] .tl-lettre{color:#a9b2af}
+.tl-rang[data-n="0"] .tl-lettre{color:#f5d67a}.tl-rang[data-n="1"] .tl-lettre{color:#f2b9a6}.tl-rang[data-n="2"] .tl-lettre{color:#bfe0c2}.tl-rang[data-n="3"] .tl-lettre{color:#b8d1ea}.tl-rang[data-n="4"] .tl-lettre{color:#a9b2af}.tl-rang[data-n="5"] .tl-lettre{color:#e6d3f2}
 .tl-cartes{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;min-height:3rem;align-items:center}
 .tl-vignette{position:relative;width:46px;height:46px;flex:none;border-radius:5px;display:block}
 .tl-vignette img{width:100%;height:100%;object-fit:cover;border-radius:5px}

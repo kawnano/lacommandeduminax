@@ -3,12 +3,15 @@
  * qui commente. Elle ne décide de rien : l'écran (../Jeu.tsx) dit où va chaque carte, elle l'y emmène. Suite de la maquette
  * docs/design/univers/classe/.
  */
-import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu";
+import { adresseVisage, lireModele, preparerVisage } from "@/components/figurines/visage-jeu";
+import type { Maillage } from "@/components/figurines/visage3d";
 import { hauteurDe, type FigurineDeFace, type ModeleDeFace } from "@/components/jeux/de-face/figurines";
 import { creerDeFace, placer, type Image, type ImageDeFace, type ObjetDeFace, type Rond, type Volume } from "@/components/jeux/de-face/moteur";
 import { Maille, type P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
-import { FIGURINE_BASE } from "@/lib/figurines";
+import { lireRapide } from "@/lib/figurine-rapide";
+import { assembler, morceauxDe, visageRapide } from "@/lib/figurine-rapide-modele";
+import { FIGURINE_BASE, imageBande } from "@/lib/figurines";
 import { PROPORTIONS, PROPORTIONS_BASE, estAnimable } from "@/lib/figurines-animees";
 import { aUneTete, TEINTES_MOTS, type CarteDTO } from "@/lib/tierlist";
 import { canevas, construireDecor, ecrireAuMilieu, ENCRE, LIGNES, type Decor, type Plan } from "./decor";
@@ -27,7 +30,7 @@ const OEIL: P3 = [0, 3, RECUL];
 const Z = { attend: 0.1, rang: 0.3, suit: 0.9, main: 0.6 };
 const VOL_S = 0.36;
 
-const teteDeFigurine = (f: string | null) => (f && TETES.includes(f) ? f : FIGURINE_BASE);
+const teteDeFigurine = (f: string | null) => (f && (TETES.includes(f) || lireRapide(f)) ? f : FIGURINE_BASE);
 const melange = (a: number, b: number, t: number) => a + (b - a) * t;
 const lisse = (u: number) => u * u * (3 - 2 * u);
 const vers = (k: number, dt: number) => 1 - Math.exp(-k * dt);
@@ -212,12 +215,25 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
     M.geste = 1.1;
   }
 
+  /** Les morceaux des figurines rapides, lus une fois : plusieurs personnes ont la même coupe. */
+  const morceaux = new Map<string, Promise<Maillage>>();
+  const morceau = (nom: string) => {
+    let m = morceaux.get(nom);
+    if (!m) morceaux.set(nom, (m = lireModele(imageBande(`/bande/visages/rapides/${nom}.corps`), arret.signal)));
+    return m;
+  };
+  function tete(f: string) {
+    const r = lireRapide(f);
+    if (!r) return m3.charger(adresseVisage(`tetes/${f}`), { arret: arret.signal, visage: preparerVisage(f) });
+    return m3.charger(async () => assembler(r, await Promise.all(morceauxDe(r).map(morceau))), { arret: arret.signal, visage: preparerVisage(visageRapide(r)) });
+  }
+
   async function charger(figurines: (string | null)[]) {
     const manquent = [...new Set(figurines.map(teteDeFigurine))].filter((f) => !modeles.has(f));
     for (const f of manquent) modeles.set(f, null);
     await Promise.all([
       ...manquent.map((f) =>
-        m3.charger(adresseVisage(`tetes/${f}`), { arret: arret.signal, visage: preparerVisage(f) }).then(
+        tete(f).then(
           (m) => void modeles.set(f, m),
           () => {}, // Sa place reste vide : la partie continue.
         ),

@@ -16,7 +16,7 @@ describe("textes du contrat", () => {
 });
 
 describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
-  const { and, eq, inArray, like } = await import("drizzle-orm");
+  const { and, eq, inArray, like, sql } = await import("drizzle-orm");
   const schema = await import("../../../db/schema");
   const { db, fermerBase } = await import("@/server/db");
   const { creerSession } = await import("@/server/auth/sessions");
@@ -35,7 +35,8 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
   const [ana, ben, cleo, dan, eve] = [await compteDeTest("ana", "gorille"), await compteDeTest("ben"), await compteDeTest("cleo"), await compteDeTest("dan"), await compteDeTest("eve")];
   const T0 = new Date(Math.floor(Date.now() / 1000) * 1000);
   const plus = (h: number) => new Date(T0.getTime() + h * 3_600_000);
-  const sien = async (tueur: string) => (await db().select().from(schema.contrat).where(eq(schema.contrat.tueurId, tueur)).orderBy(schema.contrat.creeLe)).at(-1)!;
+  /** Son dernier contrat. Un contrat rendu et son remplaçant naissent à la même heure : le remplaçant compte. */
+  const sien = async (tueur: string) => (await db().select().from(schema.contrat).where(eq(schema.contrat.tueurId, tueur)).orderBy(schema.contrat.creeLe, sql`${schema.contrat.etat} <> 'annule'`)).at(-1)!;
   /** Force la mission et la cible d'un contrat tiré (le tirage est au hasard dans une base partagée). */
   const viser = (id: string, cible: string, valeurs: Partial<typeof schema.contrat.$inferInsert> = {}) =>
     db()

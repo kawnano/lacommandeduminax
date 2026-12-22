@@ -23,6 +23,10 @@ export const tierlist = pgTable(
     auteurId: uuid("auteur_id").references(() => compte.id, { onDelete: "set null" }),
     /** Créée sans compte : empreinte (SHA-256) de la clé gardée sur l'appareil qui l'a créée, pour la modifier ensuite. */
     cleEdition: text("cle_edition"),
+    /** Importée (ancienne tierlist faite ailleurs) : sa clé d'origine, pour la réimporter sans doublon. */
+    origine: text("origine").unique("tierlist_origine_unique"),
+    /** Visible seulement avec un compte. */
+    reservee: boolean("reservee").notNull().default(false),
     /** Retirée par l'admin ou son auteur : plus listée ni jouable. */
     retireeLe: horodatage("retiree_le"),
     creeLe: horodatage("cree_le").notNull().defaultNow(),
@@ -69,4 +73,25 @@ export const classementTierlist = pgTable(
     majLe: horodatage("maj_le").notNull().defaultNow(),
   },
   (t) => [uniqueIndex("classement_tierlist_unique").on(t.tierlistId, t.compteId), index("classement_tierlist_compte").on(t.compteId)],
+);
+
+/**
+ * Le classement d'une tierlist importée, fait ailleurs par un ami : il n'a pas forcément de compte.
+ * Il garde son nom d'alors et la figurine du membre ; il s'ajoute aux classements des comptes. Un seul par tierlist : son auteur.
+ */
+export const classementImporte = pgTable(
+  "classement_importe",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tierlistId: uuid("tierlist_id")
+      .notNull()
+      .references(() => tierlist.id, { onDelete: "cascade" }),
+    nom: text("nom").notNull(),
+    /** Id de la figurine (`bande.json`), vide si ce n'est pas un membre. */
+    figurine: text("figurine"),
+    /** Comme `classement_tierlist.places`. */
+    places: jsonb("places").$type<Record<string, number>>().notNull(),
+    faitLe: horodatage("fait_le").notNull(),
+  },
+  (t) => [uniqueIndex("classement_importe_unique").on(t.tierlistId), check("classement_importe_nom_longueur", sql`char_length(${t.nom}) between 1 and 40`)],
 );
