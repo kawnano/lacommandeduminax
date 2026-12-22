@@ -27,9 +27,11 @@ import {
   type ReglagesEtage,
   type VueEtage,
 } from "@/lib/etage";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 import type { QuestionEtage } from "./questions";
 
@@ -53,6 +55,8 @@ export class ErreurEtage extends Error {
 type Joueur = Identite & {
   id: string;
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   justes: number;
@@ -194,6 +198,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueEtage {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     aVote: !!q && enQuestion && q.votes.has(j.id),
@@ -308,6 +313,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("etage", existe);
+declarerParties("etage", MAX_JOUEURS_ETAGE, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.question ? `Étage ${s.question.etage}` : undefined,
+  accepte: true,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);
@@ -326,7 +336,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   }
   if (s.joueurs.size >= MAX_JOUEURS_ETAGE) throw new ErreurEtage("INTERDIT", "La cabine est pleine.");
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, justes: 0 });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, justes: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;
@@ -474,14 +484,19 @@ function poser(s: Salon, debutLe: number, service = false) {
   s.posees += 1;
   s.phase = "question";
   apres(s, finLe - Date.now() + MARGE_MINUTEUR_MS, () => fermerVote(s));
-  // Les portes s'ouvrent : chacun reçoit l'énoncé et les choix.
-  const ouvre = setTimeout(
+  ouvrirPortes(s, debutLe);
+}
+
+/** Les portes s'ouvrent : chacun reçoit l'énoncé et les choix. Un minuteur peut sonner une milliseconde trop tôt : on le relance, sinon l'énoncé partirait vide. */
+function ouvrirPortes(s: Salon, debutLe: number) {
+  setTimeout(
     () => {
-      if (etat().salons.get(s.code) === s && s.phase === "question" && s.question?.debutLe === debutLe) diffuser(s);
+      if (etat().salons.get(s.code) !== s || s.phase !== "question" || s.question?.debutLe !== debutLe) return;
+      if (Date.now() < debutLe) ouvrirPortes(s, debutLe);
+      else diffuser(s);
     },
-    Math.max(0, debutLe - Date.now()),
-  );
-  ouvre.unref?.();
+    Math.max(1, debutLe - Date.now()),
+  ).unref?.();
 }
 
 /** Tous ceux qui sont là ont voté : la cabine verrouille un peu après (on peut encore changer d'avis). Sinon, à la fin du chrono. */
@@ -605,7 +620,7 @@ function noterFin(s: Salon, abandon = false) {
       unanimes: s.unanimes,
       jokers: s.jokersUtilises,
     },
-    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.justes, rang: r[i], gagnant: gagne })),
+    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.justes, rang: r[i], gagnant: gagne })),
   });
   s.debutLe = null;
 }

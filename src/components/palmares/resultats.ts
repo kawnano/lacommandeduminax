@@ -1,9 +1,14 @@
 import type { LigneClassementDTO, PalmaresDTO, ResultatQuestionDTO } from "@/lib/types";
 
-/** Les résultats rangés par thème, dans l'ordre de l'édition. */
+/** Une question à laquelle personne n'a répondu n'a rien à montrer. */
+function aDesResultats(r: ResultatQuestionDTO): boolean {
+  return Boolean(r.classement?.length || r.totaux?.length || r.reponses?.length) || (r.moyenne !== undefined && r.nbReponses > 0);
+}
+
+/** Les résultats rangés par thème, dans l'ordre de l'édition, sans les questions restées vides. */
 export function parTheme(p: PalmaresDTO): { theme: string; resultats: ResultatQuestionDTO[] }[] {
   const groupes: { theme: string; resultats: ResultatQuestionDTO[] }[] = [];
-  for (const r of p.resultats) {
+  for (const r of p.resultats.filter(aDesResultats)) {
     const dernier = groupes.at(-1);
     if (dernier && dernier.theme === r.question.theme) dernier.resultats.push(r);
     else groupes.push({ theme: r.question.theme, resultats: [r] });

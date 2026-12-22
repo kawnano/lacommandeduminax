@@ -1,18 +1,19 @@
 // Le logo : transforme les têtes de la bande en modèles 3D légers pour le site.
-// node cuire.mjs [id…]   (macOS, pour la carte graphique ; ailleurs, rendu logiciel plus lent, CHEMIN_CHROMIUM=/chemin/vers/chromium au besoin)
+// node cuire.mjs [id…]   NOEL=1 : avec le bonnet de Noël (noel.mjs), dans <id>-noel.tete   (macOS, pour la carte graphique ; ailleurs, rendu logiciel plus lent, CHEMIN_CHROMIUM=/chemin/vers/chromium au besoin)
 import { chromium } from "@playwright/test";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { avecNoel, habiller, suffixeNoel } from "./noel.mjs";
 
 const ici = import.meta.dirname, racine = path.join(ici, "../../../.."), sortie = path.join(racine, "public/bande");
 const bande = JSON.parse(fs.readFileSync(path.join(ici, "bande.json"), "utf8"));
 const seuls = process.argv.slice(2);
 
 /** Ne garde que la tête d'un personnage : entre //@tete et //@corps. */
-function tete(id) {
-  const src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8"), debut = src.indexOf("H map(vec3 p){"), fin = src.indexOf("return h;}", debut) + 10, corps = src.slice(debut, fin).split("\n");
+function tete(id, src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8")) {
+  const debut = src.indexOf("H map(vec3 p){"), fin = src.indexOf("return h;}", debut) + 10, corps = src.slice(debut, fin).split("\n");
   let garde = false;
   const lignes = corps.slice(1).filter((l) => ((garde = l.includes("//@tete") || (garde && !l.includes("//@corps"))), garde));
   if (!garde) lignes.push(corps.at(-1));
@@ -30,7 +31,7 @@ function emballer({ sommets, triangles }) {
       const neuves = faux.map((i) => { const v = voisins[i].map((j) => sommets[j][k]).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b) / v.length : tour === 19 ? 0 : NaN; });
       faux.forEach((i, n) => { sommets[i][k] = neuves[n]; });
     }
-  const n = sommets.length, e = Math.max(...sommets.flatMap((s) => s.slice(0, 3).map(Math.abs))), l = Math.max(...sommets.flatMap((s) => s.slice(10).map(Math.abs)));
+  const n = sommets.length, plusGrand = (de, a) => sommets.reduce((g, s) => Math.max(g, ...s.slice(de, a).map(Math.abs)), 0), e = plusGrand(0, 3), l = plusGrand(10);
   const b = [], tete = Buffer.alloc(16); tete.writeUInt32LE(n, 0); tete.writeUInt32LE(triangles.length, 4); tete.writeFloatLE(e, 8); tete.writeFloatLE(l, 12); b.push(tete);
   // Un point nouveau se devine à partir des points déjà connus de son triangle : on ne note que l'écart.
   const parents = new Int32Array(n * 2).fill(-1);
@@ -58,11 +59,11 @@ await page.addScriptTag({ path: path.join(ici, "cuisson.js") });
 fs.mkdirSync(sortie, { recursive: true });
 for (const b of bande) {
   if (seuls.length && !seuls.includes(b.id)) continue;
-  const t = Date.now(), r = await page.evaluate((o) => globalThis.cuireTete(o), { id: b.id, src: tete(b.id), boule: b.boule ?? [1.42, 0, 1], tolerance: b.precision ?? 0.0085, maxArete: 0.13, nettete: 4.5, passes: 1024 }), o = emballer(r);
-  fs.writeFileSync(path.join(sortie, `${b.id}.tete`), o);
+  const t = Date.now(), r = await page.evaluate((o) => globalThis.cuireTete(o), { id: b.id, src: avecNoel() ? tete(b.id, habiller(b.id)) : tete(b.id), boule: b.boule ?? [1.42, 0, 1], tolerance: b.precision ?? 0.0085, maxArete: 0.13, nettete: 4.5, passes: 1024 }), o = emballer(r);
+  fs.writeFileSync(path.join(sortie, `${b.id}${suffixeNoel()}.tete`), o);
   console.log(b.nom, r.sommets.length, "points,", r.triangles.length / 3, "triangles,", Math.round(o.length / 1024), "Ko,", Math.round((Date.now() - t) / 1000), "s");
 }
 await nav.close();
 const empreinte = createHash("sha256");
-for (const b of bande) { const f = path.join(sortie, `${b.id}.tete`); if (fs.existsSync(f)) empreinte.update(fs.readFileSync(f)); }
+for (const b of bande) for (const s of ["", "-noel"]) { const f = path.join(sortie, `${b.id}${s}.tete`); if (fs.existsSync(f)) empreinte.update(fs.readFileSync(f)); }
 fs.writeFileSync(path.join(racine, "src/components/site/bande.json"), JSON.stringify({ version: empreinte.digest("hex").slice(0, 8), ids: bande.map((b) => b.id) }) + "\n");

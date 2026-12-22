@@ -13,12 +13,14 @@ button.tl-lettre{align-self:stretch;min-height:var(--cible);border-radius:4px}
 @media (hover:hover){.tl-rang.actif:hover{background:rgb(243 241 231/.08)}}
 .tl-lettre{font-size:1.875rem;font-weight:var(--fort);letter-spacing:var(--serre);text-align:center;line-height:1;overflow-wrap:anywhere}
 .tl-lettre.mot{font-size:var(--t-mini);letter-spacing:0;line-height:1.1;padding:0 2px}
-.tl-rang[data-n="0"] .tl-lettre{color:#f5d67a}.tl-rang[data-n="1"] .tl-lettre{color:#f2b9a6}.tl-rang[data-n="2"] .tl-lettre{color:#bfe0c2}.tl-rang[data-n="3"] .tl-lettre{color:#b8d1ea}.tl-rang[data-n="4"] .tl-lettre{color:#a9b2af}
+.tl-rang[data-n="0"] .tl-lettre{color:#f5d67a}.tl-rang[data-n="1"] .tl-lettre{color:#f2b9a6}.tl-rang[data-n="2"] .tl-lettre{color:#bfe0c2}.tl-rang[data-n="3"] .tl-lettre{color:#b8d1ea}.tl-rang[data-n="4"] .tl-lettre{color:#a9b2af}.tl-rang[data-n="5"] .tl-lettre{color:#e6d3f2}
 .tl-cartes{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;min-height:3rem;align-items:center}
 .tl-vignette{position:relative;width:46px;height:46px;flex:none;border-radius:5px;display:block}
 .tl-vignette img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 .tl-vignette.est-tete img{filter:drop-shadow(0 3px 3px rgb(0 0 0/.35))}
 button.tl-vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-offset:2px}
+/* Une personne ajoutée : son nom sous sa tête, car deux personnes peuvent porter la même figurine. */
+.tl-nom{position:absolute;left:50%;bottom:-4px;translate:-50% 0;z-index:1;max-width:calc(100% + 6px);padding:1px 5px 2px;border-radius:5px;background:#f3f1e7;color:#26302f;font-size:.625rem;font-weight:var(--fort);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.4);pointer-events:none}
 .tl-pastille{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--craie);color:var(--ardoise);font-size:11px;font-weight:var(--fort);display:grid;place-items:center;font-style:normal}
 .tl-mot{container-type:size;width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:var(--fort);line-height:1.05;padding:6%;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 /* Une carte sans image : son titre en gros au milieu (règle du PO pour tout le site). --t vient de la longueur du titre. */
@@ -47,9 +49,62 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 
 /* Ordinateur : les écrans de la Tierlist prennent la largeur (64rem au lieu de 44). */
 @media (min-width:60rem){
-  .tl-large{--l:min(64rem,calc(100vw - 2*var(--marge) - 1rem));width:var(--l);margin-inline:calc((100% - var(--l))/2)}
+  .tl-large{--l:min(64rem,calc(100vw - var(--colonne) - 2*var(--marge) - 1rem));width:var(--l);margin-inline:calc((100% - var(--l))/2)}
   .tl-large .tl-planches{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tl-large .tl-du-jour{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--e6)}
   .tl-large .tl-du-jour>*{grid-column:1}
   .tl-large .tl-du-jour>.bouton{grid-column:2;grid-row:1/span 3;width:auto;min-width:14rem}
+}
+
+/* L'accueil (docs/design/accueil-jeux/) : la démo joue une tierlist, une carte à la fois. */
+.tl-accueil .j-accueil-actions{gap:var(--e2)}
+.tl-accueil-quoi{margin:0;font-size:var(--t-petit);color:var(--texte-doux);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-accueil-liens{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2)}
+.tl-accueil-attente{visibility:hidden}
+@media (min-width:900px) and (min-height:560px){.tl-accueil-quoi{text-align:left}.tl-accueil-liens{justify-content:flex-start}}
+
+/* La démo : 8 s, quatre cartes (à 0, 20, 40 et 60 %), l'image à partager à la fin. */
+.tl-d{font-family:var(--police)}
+.tl-d-an{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
+.tl-d-ardoise{position:absolute;left:0;right:0;top:140px;height:310px;padding:10px 12px 10px 6px;border-radius:18px;background:#243034;background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.06),transparent 55%);box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224}
+.tl-d-rang{display:grid;grid-template-columns:48px 1fr;align-items:center;height:58px;border-top:2px dashed rgb(243 241 231/.16);border-radius:4px}
+.tl-d-rang:first-child{border-top:0}
+.tl-d-rang b{text-align:center;font-size:30px;font-weight:var(--fort);line-height:1}
+.tl-d-rang[data-n="0"] b{color:#f5d67a}.tl-d-rang[data-n="1"] b{color:#f2b9a6}.tl-d-rang[data-n="2"] b{color:#bfe0c2}.tl-d-rang[data-n="3"] b{color:#b8d1ea}.tl-d-rang[data-n="4"] b{color:#a9b2af}
+.tl-d-carte{position:absolute;left:64px;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0/.35));background:radial-gradient(40% 40% at 50% 50%,#3a4a51 calc(100% - 1px),#0000 100%)}
+.tl-d-nom{position:absolute;left:0;right:0;top:112px;text-align:center;font-weight:var(--fort);font-size:17px;color:var(--texte)}
+.tl-d-doigt{position:absolute;left:236px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.72);border:3px solid #fff;box-shadow:0 0 0 8px rgb(255 255 255/.25),0 6px 16px rgb(0 0 0/.3);animation-name:tl-d-doigt}
+.tl-d-legendes{position:absolute;left:0;right:0;top:460px;display:grid;justify-items:center}
+.tl-d-legendes>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:999px;background:var(--surface);color:var(--texte);box-shadow:0 10px 24px -10px rgb(26 38 44/.5);font:400 15px/1 Bungee,var(--police);white-space:nowrap}
+.tl-d-legendes .j-geste{width:26px;height:26px}
+.tl-d-l1{animation-name:tl-d-l1}.tl-d-l2{animation-name:tl-d-l2}
+.tl-d-carte-0{animation-name:tl-d-carte-0}.tl-d-nom-0{animation-name:tl-d-nom-0}.tl-d-carte-1{animation-name:tl-d-carte-1}.tl-d-nom-1{animation-name:tl-d-nom-1}.tl-d-carte-2{animation-name:tl-d-carte-2}.tl-d-nom-2{animation-name:tl-d-nom-2}.tl-d-carte-3{animation-name:tl-d-carte-3}.tl-d-nom-3{animation-name:tl-d-nom-3}
+.tl-d-rang-0{animation-name:tl-d-rang-0}.tl-d-rang-2{animation-name:tl-d-rang-2}.tl-d-rang-1{animation-name:tl-d-rang-1}.tl-d-rang-4{animation-name:tl-d-rang-4}
+.tl-d-noel,:root[data-periode=noel] .tl-d-hors-saison{display:none}:root[data-periode=noel] .tl-d-noel{display:block}
+/* Les cartes partent à .01 et non à 0 : peintes dès le premier affichage (invisibles), elles ne deviennent pas, en apparaissant pendant la démo, le « plus grand élément » mesuré tard (vitesse des pages). */
+@keyframes tl-d-carte-0{0%{opacity:.01;translate:83px -124px;scale:2.2}2%,10%{opacity:1;translate:83px -124px;scale:2.2}14%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-0{0%{opacity:0}2%,10%{opacity:1}12%,100%{opacity:0}}
+@keyframes tl-d-rang-0{0%,10%{background:transparent}11%{background:rgb(243 241 231/.16)}16%,100%{background:transparent}}
+@keyframes tl-d-carte-1{0%,20%{opacity:.01;translate:83px -240px;scale:2.2}22%,30%{opacity:1;translate:83px -240px;scale:2.2}34%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-1{0%,20%{opacity:0}22%,30%{opacity:1}32%,100%{opacity:0}}
+@keyframes tl-d-rang-2{0%,30%{background:transparent}31%{background:rgb(243 241 231/.16)}36%,100%{background:transparent}}
+@keyframes tl-d-carte-2{0%,40%{opacity:.01;translate:83px -182px;scale:2.2}42%,50%{opacity:1;translate:83px -182px;scale:2.2}54%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-2{0%,40%{opacity:0}42%,50%{opacity:1}52%,100%{opacity:0}}
+@keyframes tl-d-rang-1{0%,50%{background:transparent}51%{background:rgb(243 241 231/.16)}56%,100%{background:transparent}}
+@keyframes tl-d-carte-3{0%,60%{opacity:.01;translate:83px -356px;scale:2.2}62%,70%{opacity:1;translate:83px -356px;scale:2.2}74%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-3{0%,60%{opacity:0}62%,70%{opacity:1}72%,100%{opacity:0}}
+@keyframes tl-d-rang-4{0%,70%{background:transparent}71%{background:rgb(243 241 231/.16)}76%,100%{background:transparent}}
+@keyframes tl-d-doigt{0%{opacity:0;translate:0 179px}5%{opacity:0;translate:0 179px;scale:1}7%{opacity:1;translate:0 179px;scale:1}10%{opacity:1;translate:0 179px;scale:.75}12%{opacity:0;translate:0 179px;scale:1}25%{opacity:0;translate:0 295px;scale:1}27%{opacity:1;translate:0 295px;scale:1}30%{opacity:1;translate:0 295px;scale:.75}32%{opacity:0;translate:0 295px;scale:1}45%{opacity:0;translate:0 237px;scale:1}47%{opacity:1;translate:0 237px;scale:1}50%{opacity:1;translate:0 237px;scale:.75}52%{opacity:0;translate:0 237px;scale:1}65%{opacity:0;translate:0 411px;scale:1}67%{opacity:1;translate:0 411px;scale:1}70%{opacity:1;translate:0 411px;scale:.75}72%{opacity:0;translate:0 411px;scale:1}100%{opacity:0;translate:0 411px}}
+@keyframes tl-d-l1{0%,2%{opacity:0;translate:0 8px}5%,72%{opacity:1;translate:0 0}75%,100%{opacity:0}}
+@keyframes tl-d-l2{0%,76%{opacity:0;translate:0 8px}79%,95%{opacity:1;translate:0 0}98%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  /* La démo s'arrête sur la fin : la tierlist faite, prête à partager. */
+  .tl-d-an{animation:none!important}
+  .tl-d-doigt,.tl-d-nom,.tl-d-l1{opacity:0}
+}
+
+/* Grand écran (la règle : grands-ecrans.css) : plus de tierlists par rangée. */
+@media (min-width:100rem) and (min-height:50rem){
+  .tl-large{--l:min(92rem,calc(100vw - var(--colonne) - 2*var(--marge) - 1rem))}
+  .tl-large .tl-planches{grid-template-columns:repeat(6,minmax(0,1fr))}
 }

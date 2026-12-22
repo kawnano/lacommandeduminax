@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>La lucarne · maquette jouable</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de foot en un contre un vu de côté, avec des figurines 3D à grosse tête qui ont chacune un pouvoir. On joue contre l'ordinateur sur un city de nuit, au téléphone ou au clavier, et on monte un tournoi. Genre foot à grosses têtes, arcade, sport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{--nuit:#0b1030;--nuit2:#161c46;--jaune:#ffd23f;--orange:#ff7a2f;--rose:#ff5fa2;--bleu:#1fb5a8;--blanc:#f6f4ff;--doux:#b9bde0;--panneau:rgba(13,17,48,.86);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nuit);color:var(--blanc);font:500 16px/1.35 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+#jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#jeu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1,h2,.score,.titre{font-family:Bungee,Rubik,sans-serif;font-weight:400;letter-spacing:.01em}
+
+/* Les écrans par-dessus la scène */
+.ecran{position:absolute;inset:0;display:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
+.ecran.actif{display:grid}
+.voile{background:linear-gradient(180deg,rgba(11,16,48,.82) 0%,rgba(11,16,48,.2) 34%,rgba(11,16,48,.25) 55%,rgba(11,16,48,.92) 100%)}
+.carte{background:var(--panneau);border-radius:22px;padding:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bouton{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 20px;border-radius:16px;background:var(--blanc);color:var(--nuit);font-weight:800;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s}
+.bouton:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.bouton.principal{background:var(--jaune);font-size:20px;min-height:62px}
+.bouton.discret{background:rgba(255,255,255,.12);color:var(--blanc);box-shadow:none}
+.bouton[disabled]{opacity:.45;cursor:default}
+.petit{font-size:13px;color:var(--doux)}
+.portrait{width:44px;height:44px;border-radius:50%;background:#2a3170;flex:none;object-fit:cover}
+
+/* Accueil */
+#e-accueil{grid-template-rows:auto 1fr auto;gap:12px}
+#e-accueil h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:.95;color:var(--jaune);text-shadow:0 4px 0 #b4471d,0 8px 24px rgba(0,0,0,.5)}
+#e-accueil .accroche{margin:6px 0 0;font-size:17px;color:var(--blanc)}
+.bas{display:grid;gap:10px;align-content:end;max-width:30rem;width:100%;justify-self:center}
+.moi{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.moi .portrait{width:56px;height:56px}
+.moi b{display:block;font-size:18px}.moi span{font-size:14px;color:var(--doux)}
+.moi .changer{margin-left:auto;font-size:14px;font-weight:700;color:var(--jaune);padding:10px 4px}
+.rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rang .bouton{font-size:14px;padding:10px 6px;min-height:48px}
+
+/* Choix de la figurine */
+#e-choix{grid-template-rows:auto 1fr auto;gap:10px}
+#e-choix h2,#e-tournoi h2,#e-classement h2,#e-duel h2{margin:0;font-size:26px}
+.grille{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.grille .verrou img{filter:brightness(0) opacity(.55)}
+.grille .verrou{position:relative;background:#1b2050}
+.grille .verrou::after{content:"";position:absolute;right:6%;bottom:6%;width:34%;height:34%;border-radius:50%;background:#ffd23f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%230b1030'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%230b1030' stroke-width='1.6'/%3E%3C/svg%3E") center/70% no-repeat}
+.objectif{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:4px;padding:10px;border-radius:12px;background:rgba(255,210,63,.1)}
+.objectif .cadenas{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%23ffd23f'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%23ffd23f' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.objectif strong{display:block;font-size:15px}.objectif small{display:block;color:var(--doux);font-size:12px}
+.objectif em{font-style:normal;font-family:Bungee,Rubik,sans-serif;color:var(--jaune)}
+.objectif i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.objectif i::after{content:"";display:block;height:100%;width:var(--v);background:var(--jaune);border-radius:4px}
+#c-ok:disabled{opacity:.45;cursor:default}
+.lien-maquette{justify-self:center;font-size:12px;color:var(--doux);padding:6px}
+#f-nouveau{display:grid;gap:8px;justify-items:center;padding:12px;border-radius:14px;background:rgba(255,210,63,.14);box-shadow:inset 0 0 0 2px var(--jaune)}
+#f-nouveau[hidden]{display:none}
+#f-nouveau>span{font-family:Bungee,Rubik,sans-serif;color:var(--jaune);font-size:18px}
+#f-nouveau div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#f-nouveau figure{margin:0;display:grid;justify-items:center;gap:4px;animation:sortie .6s cubic-bezier(.3,1.6,.5,1) both}
+#f-nouveau .portrait{width:72px;height:72px}
+#f-objectif{display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px;color:var(--doux)}
+#f-objectif:empty{display:none}
+#f-objectif .portrait{width:34px;height:34px;filter:brightness(0) opacity(.6)}
+#f-objectif em{font-style:normal;color:var(--jaune);font-weight:800}
+@keyframes sortie{from{transform:scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){#f-nouveau figure{animation:none}}
+.grille button{aspect-ratio:1;border-radius:50%;padding:0;background:#2a3170;overflow:hidden;box-shadow:0 0 0 2px transparent;transition:transform .1s}
+.grille button img{width:100%;height:100%;display:block}
+.grille button[aria-pressed=true]{box-shadow:0 0 0 3px var(--jaune);transform:scale(1.08)}
+.fiche{display:grid;gap:6px}
+.fiche b{font-size:22px;font-family:Bungee,Rubik,sans-serif;font-weight:400}
+.fiche .pv{color:var(--jaune);font-weight:800;font-size:17px}
+.fiche p{margin:0;color:var(--blanc)}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px;color:var(--doux);margin-top:4px}
+.stats i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.stats i::after{content:"";display:block;height:100%;width:var(--v);background:var(--bleu);border-radius:4px}
+
+/* Tournoi */
+#e-tournoi{grid-template-rows:auto 1fr auto;gap:10px}
+.echelle{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
+.echelle div{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--doux)}
+.echelle img{width:100%;max-width:56px;aspect-ratio:1;border-radius:50%;background:#2a3170;filter:grayscale(.2) brightness(.7)}
+.echelle .battu img{filter:none;box-shadow:0 0 0 3px var(--bleu)}
+.echelle .battu span{color:var(--bleu);font-weight:800}
+.echelle .suivant img{filter:none;box-shadow:0 0 0 3px var(--jaune);transform:scale(1.1)}
+.echelle .suivant span{color:var(--jaune);font-weight:800}
+.adversaire{display:flex;gap:12px;align-items:center}
+.adversaire .portrait{width:64px;height:64px}
+.adversaire b{font-size:20px;display:block}
+.points{font-family:Bungee,Rubik,sans-serif;color:var(--jaune);font-size:22px}
+
+/* Fin de match */
+#e-fin{place-items:center}
+#e-fin .carte{text-align:center;display:grid;gap:12px;max-width:24rem;width:100%}
+#e-fin h2{margin:0;font-size:44px;line-height:1}
+#e-fin .gagne{color:var(--jaune)}#e-fin .perdu{color:var(--rose)}
+.duo{display:flex;justify-content:center;align-items:center;gap:14px;font-family:Bungee,Rubik,sans-serif;font-size:34px}
+.duo .portrait{width:54px;height:54px}
+
+/* Classement */
+#e-classement{grid-template-rows:auto 1fr auto;gap:10px}
+.liste{display:grid;gap:6px;align-content:start;overflow:hidden}
+.liste div{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.06)}
+.liste .toi{background:rgba(255,210,63,.18);box-shadow:inset 0 0 0 2px var(--jaune)}
+.liste em{font-style:normal;font-family:Bungee,Rubik,sans-serif;color:var(--doux)}
+.liste img{width:40px;height:40px;border-radius:50%;background:#2a3170}
+.liste strong{font-family:Bungee,Rubik,sans-serif;font-weight:400;color:var(--jaune)}
+
+/* Duel */
+#e-duel{grid-template-rows:auto 1fr auto;gap:10px}
+.salon{display:grid;gap:12px;align-content:center;justify-items:center;text-align:center}
+.code{font-family:Bungee,Rubik,sans-serif;font-size:46px;letter-spacing:.12em;color:var(--jaune);background:rgba(0,0,0,.35);border-radius:18px;padding:6px 20px}
+.places{display:flex;gap:22px;align-items:center}
+.places div{display:grid;justify-items:center;gap:6px;font-size:14px}
+.places .portrait{width:64px;height:64px}
+.vide{width:64px;height:64px;border-radius:50%;border:3px dashed rgba(255,255,255,.35)}
+
+/* Pendant le match */
+#hud{position:absolute;left:0;right:0;top:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}
+#hud.actif{display:grid}
+.joueur{display:flex;align-items:center;gap:8px;min-width:0}
+.joueur.droite{flex-direction:row-reverse;text-align:right}
+.joueur .nom{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jauge{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px;width:min(26vw,170px)}
+.jauge i{display:block;height:100%;width:0;background:var(--jaune);border-radius:4px}
+.droite .jauge{margin-left:auto}.droite .jauge i{margin-left:auto}
+.jauge.pleine i{background:var(--blanc);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{background:var(--jaune)}}
+.tableau{display:grid;justify-items:center;background:rgba(5,8,30,.75);border-radius:16px;padding:4px 14px 6px}
+.score{font-size:30px;line-height:1.1}
+.temps{font-weight:800;font-size:14px;color:var(--doux)}
+.temps.or{color:var(--jaune)}
+#pause{position:absolute;top:max(8px,env(safe-area-inset-top));right:50%;transform:translateX(50%) translateY(64px);z-index:4;display:none;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;font-size:13px}
+#pause.actif{display:block}
+.aide{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:var(--doux);display:none;z-index:3;pointer-events:none}
+.aide.actif{display:block}
+kbd{font:inherit;font-weight:800;color:var(--blanc);background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px}
+
+/* Commandes au toucher */
+#commandes{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:end;padding:10px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));z-index:3}
+#commandes.actif{display:flex}
+.pave{display:flex;gap:12px;align-items:end}
+.touche{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.touche svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.touche.appui{background:rgba(255,255,255,.34)}
+.touche.saut{width:88px;height:88px;background:rgba(31,181,168,.5)}
+.touche.frappe{background:rgba(255,122,47,.55)}
+.touche.pouvoir{width:66px;height:66px;position:relative;background:rgba(0,0,0,.35);padding:5px}
+.touche.pouvoir img{width:100%;height:100%;border-radius:50%;filter:grayscale(1) brightness(.6)}
+.touche.pouvoir svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--jaune);stroke-width:6;transform:rotate(-90deg)}
+.touche.pouvoir.pret img{filter:none}
+.touche.pouvoir.pret{animation:pret .6s infinite alternate}
+@keyframes pret{to{box-shadow:0 0 0 6px rgba(255,210,63,.5)}}
+.pave.droit{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;align-items:center;justify-items:center}
+.pave.droit .pouvoir{grid-column:1;grid-row:1}
+.pave.droit .frappe{grid-column:1;grid-row:2}
+.pave.droit .saut{grid-column:2;grid-row:1/3}
+.paysage #commandes{background:none}
+.paysage .touche{width:64px;height:64px;background:rgba(255,255,255,.14)}
+.paysage .touche.saut{width:72px;height:72px}
+.paysage .touche.pouvoir{width:56px;height:56px}
+
+/* Son */
+#son{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:6;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;font-size:13px}
+.en-match #son{top:auto;bottom:auto;transform:translateY(64px);right:max(12px,env(safe-area-inset-right))}
+#chargement{position:absolute;inset:0;display:grid;place-items:center;z-index:9;background:var(--nuit);font-family:Bungee,Rubik,sans-serif;color:var(--jaune);font-size:22px}
+#chargement[hidden]{display:none}
+
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  #e-accueil{grid-template-columns:minmax(0,26rem) 1fr;grid-template-rows:auto 1fr auto}
+  #e-accueil header{grid-column:1}
+  #e-accueil .bas{grid-column:1;grid-row:3;justify-self:start}
+  .voile{background:linear-gradient(90deg,rgba(11,16,48,.9) 0%,rgba(11,16,48,.55) 32%,rgba(11,16,48,0) 60%)}
+  #e-choix,#e-tournoi,#e-classement,#e-duel{grid-template-columns:minmax(0,30rem) 1fr}
+  #e-choix>*,#e-tournoi>*,#e-classement>*,#e-duel>*{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){.bouton,.grille button{transition:none}.touche.pouvoir.pret,.jauge.pleine i{animation:none}}
+</style>
+</head>
+<body>
+<div id="jeu">
+  <canvas id="fond"></canvas>
+  <canvas id="gl"></canvas>
+  <canvas id="devant"></canvas>
+
+  <div id="hud" aria-live="off">
+    <div class="joueur gauche"><img class="portrait" id="h-pa" alt=""><div><div class="nom" id="h-na"></div><div class="jauge" id="h-ja"><i></i></div></div></div>
+    <div class="tableau"><div class="score" id="h-score">0 - 0</div><div class="temps" id="h-temps">1:00</div></div>
+    <div class="joueur droite"><img class="portrait" id="h-pb" alt=""><div><div class="nom" id="h-nb"></div><div class="jauge" id="h-jb"><i></i></div></div></div>
+  </div>
+  <button id="pause" type="button">Pause</button>
+  <p class="aide" id="aide"><kbd>←</kbd> <kbd>→</kbd> bouger · <kbd>↑</kbd> sauter · <kbd>Espace</kbd> frapper · <kbd>Entrée</kbd> pouvoir</p>
+
+  <div id="commandes">
+    <div class="pave">
+      <button class="touche" data-t="g" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="touche" data-t="d" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pave droit">
+      <button class="touche pouvoir" data-t="pouvoir" aria-label="Pouvoir"><img id="c-pouvoir" alt=""><svg viewBox="0 0 36 36"><circle id="c-anneau" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg></button>
+      <button class="touche frappe" data-t="frappe" aria-label="Frapper"><svg viewBox="0 0 24 24"><path d="M6 4v9l-2 4h9l4-2h3"/><circle cx="19" cy="9" r="2.6"/></svg></button>
+      <button class="touche saut" data-t="saut" aria-label="Sauter"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </div>
+
+  <section class="ecran voile actif" id="e-accueil" aria-label="Accueil">
+    <header>
+      <h1>La lucarne</h1>
+      <p class="accroche">Foot à grosses têtes, un contre un.</p>
+    </header>
+    <div></div>
+    <div class="bas">
+      <div class="carte moi">
+        <img class="portrait" id="a-portrait" alt="">
+        <div><b id="a-nom"></b><span id="a-pouvoir"></span></div>
+        <button class="changer" id="a-changer" type="button">Changer</button>
+      </div>
+      <button class="bouton principal" id="a-jouer" type="button">Jouer le tournoi</button>
+      <div class="rang">
+        <button class="bouton discret" id="a-rapide" type="button">Match rapide</button>
+        <button class="bouton discret" id="a-duel" type="button">Duel</button>
+        <button class="bouton discret" id="a-classement" type="button">Classement</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="ecran voile" id="e-choix" aria-label="Choisir sa figurine">
+    <h2>Ta figurine</h2>
+    <div></div>
+    <div class="bas">
+      <div class="carte fiche" id="c-fiche"></div>
+      <div class="grille" id="c-grille"></div>
+      <button class="bouton principal" id="c-ok" type="button">C'est parti</button>
+      <button class="lien-maquette" id="c-tout" type="button">Maquette : tout débloquer</button>
+    </div>
+  </section>
+
+  <section class="ecran voile" id="e-tournoi" aria-label="Tournoi">
+    <div>
+      <h2>Le tournoi du city</h2>
+      <div class="echelle" id="t-echelle"></div>
+    </div>
+    <div></div>
+    <div class="bas">
+      <div class="carte adversaire" id="t-adv"></div>
+      <button class="bouton principal" id="t-jouer" type="button">Jouer</button>
+      <button class="bouton discret" id="t-retour" type="button">Retour</button>
+    </div>
+  </section>
+
+  <section class="ecran" id="e-fin" aria-label="Fin du match" style="background:rgba(11,16,48,.55)">
+    <div class="carte">
+      <h2 id="f-titre"></h2>
+      <div class="duo" id="f-duo"></div>
+      <div class="points" id="f-points"></div>
+      <div id="f-nouveau" hidden></div>
+      <div id="f-objectif"></div>
+      <button class="bouton principal" id="f-suite" type="button"></button>
+      <button class="bouton discret" id="f-menu" type="button">Menu</button>
+    </div>
+  </section>
+
+  <section class="ecran voile" id="e-classement" aria-label="Classement">
+    <div><h2>Classement</h2><p class="petit">Meilleur tournoi de chacun. Exemple.</p></div>
+    <div class="liste" id="l-liste"></div>
+    <button class="bouton discret" id="l-retour" type="button">Retour</button>
+  </section>
+
+  <section class="ecran voile" id="e-duel" aria-label="Duel en direct">
+    <div><h2>Duel en direct</h2><p class="petit">Chacun sur son téléphone, par un salon.</p></div>
+    <div class="salon carte">
+      <div class="code">K7QX</div>
+      <div class="places"><div><img class="portrait" id="d-moi" alt=""><span>Toi</span></div><div class="score">VS</div><div><span class="vide"></span><span>En attente</span></div></div>
+      <button class="bouton" type="button" disabled>Lancer</button>
+      <p class="petit">Sur le site seulement : le salon envoie le code, l'autre rejoint, le match part.</p>
+    </div>
+    <button class="bouton discret" id="d-retour" type="button">Retour</button>
+  </section>
+
+  <button id="son" type="button" aria-pressed="true">Son</button>
+  <div id="chargement">La lucarne</div>
+</div>
+<script src="modeles.js"></script>
+<script src="reglages-figurines.js"></script>
+<script src="jeu.js"></script>
+<script src="decor.js"></script>
+<script src="rendu3d.js"></script>
+<script src="son.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

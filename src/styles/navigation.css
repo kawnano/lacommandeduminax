@@ -1,0 +1,118 @@
+/* Le menu du site (docs/design/navigation/progression.md) : les mêmes entrées partout, deux façons de s'en servir.
+   Ordinateur (dès 1100 px) : une colonne illustrée à gauche, avec la carte jaune du compte. Téléphone et tablette : une ligne en haut, le menu au pouce.
+   `--colonne` et `--bas-menu` disent aux pages la place prise à gauche et en bas ; zéro sur les écrans sans menu. */
+:root{--colonne:0px;--bas-menu:0px}
+.jouet{display:block;object-fit:contain;filter:drop-shadow(0 4px 3px rgb(53 40 18 / .2));transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.haut{z-index:20}
+.haut .rond .jouet{width:30px;height:30px}
+.lien-profil-nom b,.lien-profil-nom small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.edition-en-cours{position:relative;display:grid;min-width:0}
+
+/* ----- Téléphone et tablette ----- */
+@media (max-width:68.74rem){
+  body:has(>.haut:not([style*="display: none"])){--bas-menu:calc(5.75rem + env(safe-area-inset-bottom))}
+  .menu,.bouton-menu,.bienvenue,.lien-profil-nom{display:none}
+  .carte-compte{display:contents}
+  .haut{position:sticky;top:0;gap:var(--e1);min-height:4rem;padding-block:var(--e2);background:var(--fond)}
+  /* La tête qui tourne suffit : le nom du site reste écrit pour les lecteurs d'écran (le PO, 22/12). */
+  .haut .logo{margin-right:auto}.haut .logo>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .haut .logo-bande{width:3.25rem}
+  .haut .carte-compte>.bouton.second{min-height:var(--cible);padding-inline:var(--e3);font-size:var(--t-petit)}
+  .barre.fixe{
+    position:fixed;z-index:20;left:50%;bottom:calc(var(--e2) + env(safe-area-inset-bottom));translate:-50% 0;width:min(calc(100% - 1rem),30rem);
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px;border-radius:28px;background:var(--carte);box-shadow:var(--ombre-menu),inset 0 2px var(--carte-filet)
+  }
+  .barre.fixe>a{position:relative;display:grid;justify-items:center;align-content:end;gap:1px;min-height:4.375rem;padding-bottom:7px;border-radius:22px;font-size:var(--t-mini);font-weight:var(--fort);letter-spacing:-.03em;white-space:nowrap}
+  .barre.fixe .jouet{width:46px;height:46px}
+  .barre.fixe [aria-current]{background:var(--or-ici);box-shadow:inset 0 -3px rgb(199 152 56 / .23)}
+  .barre.fixe [aria-current] .jouet{transform:translateY(-6px) scale(1.16) rotate(-5deg)}
+  /* Le bas de la page s'efface derrière le menu. */
+  .haut::after{content:"";position:fixed;z-index:-1;inset:auto 0 0;height:calc(var(--bas-menu)*1.08);background:linear-gradient(transparent,var(--fond) 45%);pointer-events:none}
+  body:has(>.haut:not([style*="display: none"])) main{padding-bottom:calc(var(--bas-menu) + 1rem)}
+  body:has(>.haut:not([style*="display: none"])) .bas-questions{bottom:var(--bas-menu)}
+  /* L'atelier de la figurine a sa propre barre du bas. */
+  body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *)){--bas-menu:0px}
+  /* Pendant les questions, rien d'autre que la question : pas de menu, et l'en-tête ne suit pas. */
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){--bas-menu:0px}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut{position:relative}
+}
+@media (max-width:22rem){.barre.fixe>a{font-size:.6875rem}.barre.fixe .jouet{width:40px;height:40px}.haut .logo-bande{width:2.75rem}
+  .haut:has(.bienvenue)~main .affiche-entree .bouton.texte,.carte-edition .etiquette-edition{display:none}
+  :is(.accueil,.editions) .temps{column-gap:var(--e2)}:is(.accueil,.editions) .temps b{font-size:var(--t-mini)}
+}
+
+/* ----- Ordinateur ----- */
+@media (min-width:68.75rem){
+  body:has(>.haut:not([style*="display: none"])){--colonne:16.625rem;padding-left:var(--colonne)}
+  .barre.fixe{display:none}
+  .haut{
+    position:fixed;inset:14px auto 14px 14px;width:14.75rem;min-height:0;margin:0;padding:var(--e4) 14px 14px;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    border-radius:28px;background:var(--carte);box-shadow:var(--ombre-carte),inset 0 2px var(--carte-filet);overflow:hidden auto;scrollbar-width:none
+  }
+  .haut .logo{margin:0;letter-spacing:-.03em}
+  .menu{display:grid;gap:var(--e1);margin:clamp(8px,2.6dvh,26px) 0 auto}
+  .menu a{display:flex;align-items:center;gap:var(--e3);min-height:clamp(60px,9.4dvh,82px);padding:2px var(--e3) 2px var(--e2);border-radius:22px;font-size:1.0625rem;font-weight:var(--fort);white-space:nowrap;transition:background var(--vite)}
+  .menu .jouet{width:clamp(54px,8.6dvh,74px);height:clamp(54px,8.6dvh,74px)}
+  .menu a:hover{background:var(--carte-survol)}.menu a:hover .jouet{transform:rotate(-7deg) scale(1.12)}
+  .menu [aria-current],.menu [aria-current]:hover{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px rgb(199 152 56 / .23)}
+  /* La carte du compte : le profil sur sa ligne, puis les outils. */
+  .carte-compte{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--e2) var(--e1);min-height:7.75rem;margin-top:var(--e3);padding:10px;border-radius:22px;background:var(--or);color:var(--or-texte)}
+  .carte-compte>.bouton-inviter{grid-column:2;grid-row:2}.carte-compte>.bouton-reglages{grid-column:3;grid-row:2}
+  .carte-compte .rond{background:transparent;color:inherit;box-shadow:none}
+  .carte-compte .rond:hover,.carte-compte .rond[aria-expanded=true]{background:var(--or-ici);box-shadow:inset 0 -3px var(--or-bord)}
+  .carte-compte .signe-muet{box-shadow:0 0 0 2px var(--or)}
+  .carte-compte>.lien-profil{grid-column:1/-1;grid-row:1;display:flex;justify-content:flex-start;gap:var(--e3);width:100%;height:auto;min-width:0;padding:6px;border-radius:16px;text-align:left}
+  .carte-compte>.lien-profil:hover,.carte-compte>.lien-profil[aria-current]{background:color-mix(in srgb,var(--or-ici) 50%,var(--or-clair))}
+  .carte-compte .lien-profil .tete{flex:none;background:var(--or-clair);box-shadow:0 0 0 3px var(--carte-filet)}
+  .lien-profil-nom{flex:1;min-width:0;line-height:1.25}.lien-profil-nom b{font-weight:var(--fort)}.lien-profil-nom small{font-size:var(--t-petit);color:var(--or-texte-doux)}
+  /* Sans compte : quelques figurines et l'invitation à choisir la sienne. */
+  .bienvenue{grid-column:1/-1;grid-row:1;display:grid;justify-items:center;gap:10px}
+  .bienvenue-tetes{display:flex}.bienvenue-tetes img{width:44px;height:44px;border-radius:50%;background:var(--or-clair);box-shadow:0 0 0 3px var(--or)}.bienvenue-tetes img+img{margin-left:-7px}
+  .bienvenue .bouton{width:100%;min-height:46px;padding-inline:var(--e2);font-size:.9375rem;white-space:nowrap}
+  .carte-compte>.bouton.second{grid-column:1;grid-row:2;min-height:var(--cible);padding-inline:0;white-space:nowrap;box-shadow:none;color:var(--or-texte);font-size:var(--t-mini);margin-right:-6px}
+  .carte-compte>.bouton.second:hover{background:var(--or-ici)}
+  /* Replier : un petit bouton posé sur le bord de la colonne. Repliée, il reste les illustrations ; le nom vient au survol et au clavier. */
+  .bouton-menu{position:fixed;z-index:1;top:22px;left:calc(var(--colonne) - 38px);display:grid;place-items:center;width:var(--cible);height:var(--cible)}
+  .bouton-menu>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--carte);box-shadow:var(--ombre-carte),0 0 0 1px rgb(20 30 36 / .1);transition:transform var(--vite)}
+  .bouton-menu .ic{width:14px;height:14px}.bouton-menu:hover>span{transform:scale(1.14)}
+  :root[data-menu=replie] .bouton-menu .ic{transform:rotate(180deg)}
+  :root[data-menu=replie] body:has(>.haut:not([style*="display: none"])){--colonne:7.75rem}
+  :root[data-menu=replie] .haut{width:5.875rem;padding:var(--e4) 12px 12px}
+  :root[data-menu=replie] .haut .logo{justify-content:center}:root[data-menu=replie] .haut .logo>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :root[data-menu=replie] .menu a{position:relative;justify-content:center;padding:2px}
+  :root[data-menu=replie] .menu a>span{
+    position:absolute;z-index:2;left:calc(100% + 18px);top:50%;translate:0 -50%;padding:.5rem .875rem;border-radius:999px;background:var(--plaque);color:var(--sur-plaque);
+    font-size:var(--t-petit);opacity:0;pointer-events:none;transition:opacity var(--vite)
+  }
+  :root[data-menu=replie] .menu a:is(:hover,:focus-visible)>span{opacity:1}
+  :root[data-menu=replie] .carte-compte{grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px}
+  :root[data-menu=replie] .carte-compte>*{grid-column:1!important;grid-row:auto!important}
+  :root[data-menu=replie] .carte-compte>.solde-menu{order:-1}
+  :root[data-menu=replie] .carte-compte>.lien-profil{order:-2;justify-content:center;padding:5px}
+  :root[data-menu=replie] :is(.lien-profil-nom,.bienvenue-tetes img+img,.carte-compte>.bouton.second){display:none}
+  /* Sans compte, une figurine suffit : la toucher mène à « Choisir ma figurine ». */
+  :root[data-menu=replie] .bienvenue{position:relative}:root[data-menu=replie] .bienvenue .bouton{position:absolute;inset:0;min-height:0;opacity:0}
+  :root[data-menu=replie] .bienvenue:focus-within .bienvenue-tetes img{outline:3px solid var(--contour,currentColor);outline-offset:3px}
+  @media (min-height:37.5rem){:root[data-menu=replie] .haut{overflow:visible}}
+  main.contenu{padding-top:1.5rem;padding-bottom:1.5rem}
+  .scene-saison{left:var(--colonne)!important}
+
+  /* Accueil : The Jungles sur toute la hauteur, les jeux à droite. */
+  .page:has(:is(.accueil,.editions,.jeux,.classements):not([style*="display: none"]):not([style*="display: none"] *)){max-width:86rem;padding-inline:1.625rem 2.125rem}
+  .accueil:has(.rangee-jeux){margin-bottom:0;height:calc(100dvh - 3rem);min-height:38.5rem;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:1.5rem;align-items:stretch}
+  .rangee-jeux{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:1.25rem;min-height:0}
+  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(60cqi,calc((100dvh - 12rem)*.6));--pas:.5}
+  .accueil .avance span{white-space:nowrap}.accueil .avance progress{width:0;min-width:0}
+
+  /* The Jungles et Jeux prennent la largeur. */
+  .editions-grille{min-height:min(calc(100dvh - 3rem),52rem)}
+  /* Un visiteur n'a que l'édition en cours : la carte reste basse, le roi y tient toute la place. */
+  .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,1fr);min-height:27rem}
+  .carte-edition{grid-template-rows:auto auto minmax(0,1fr) auto}
+  .editions .affiche{align-content:start;column-gap:1.75rem;padding:2.375rem 2.5rem}
+  .editions .affiche .affiche-nom{font-size:clamp(2.2rem,calc(6.4vw - 2.4rem),4.2rem)}
+  .jeux .grille-jeux{gap:1.125rem}
+}
+@media (min-width:68.75rem) and (max-width:77.49rem){.accueil:has(.rangee-jeux) .avance progress{display:none}.editions .avance{max-width:9.875rem}}
+@media (prefers-reduced-motion:reduce){.jouet{transition:none}}

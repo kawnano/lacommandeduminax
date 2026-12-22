@@ -45,14 +45,14 @@ test("les pages publiques n'ont ni emoji ni défilement horizontal", async ({ pa
 
 test("la connexion propose la passkey d'abord, le mot de passe en secours", async ({ page }) => {
   await page.goto("/connexion");
-  await expect(page.getByRole("button", { name: "Entrer avec une passkey" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Entrer (avec|sans)/ })).toBeVisible();
   await page.getByRole("button", { name: "Avec un mot de passe" }).click();
   await expect(page.getByRole("textbox", { name: "Pseudo" })).toBeVisible();
 });
 
 test("une page réservée renvoie vers la connexion", async ({ page }) => {
   await page.goto("/jungles");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
 });
 
 test("le logo fait tourner les têtes de la bande, et reste fixe si les mouvements sont réduits", async ({ page }) => {
@@ -88,11 +88,12 @@ test("visiteur : une seule action rouge, créer son compte ; se connecter en sec
   // Les trois temps des awards sont montrés avant même d'avoir un compte.
   await expect(page.getByRole("list", { name: "Les étapes" }).getByRole("listitem")).toHaveCount(3);
 
-  // Les deux sur une ligne : au téléphone, le bouton rouge prend la place qui reste à côté de « Se connecter ».
+  // Les deux sur une ligne : dans une colonne étroite (téléphone, affiche à gauche des jeux sur ordinateur),
+  // le bouton rouge prend la place qui reste à côté de « Se connecter » ; dans une large, il garde sa taille.
   const colonne = await page.locator(".affiche-actions").evaluate((m) => m.clientWidth);
   const [b, c] = [(await creer.boundingBox())!, (await connecter.boundingBox())!];
   expect(Math.abs(b.y + b.height / 2 - (c.y + c.height / 2))).toBeLessThan(4);
-  if (isMobile) expect(b.width + c.width).toBeGreaterThanOrEqual(colonne * 0.85);
+  if (isMobile || colonne < 480) expect(b.width + c.width).toBeGreaterThanOrEqual(colonne * 0.85);
   else expect(b.width).toBeLessThan(colonne / 2);
 
   await creer.click();
@@ -102,57 +103,52 @@ test("visiteur : une seule action rouge, créer son compte ; se connecter en sec
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
-test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre", async ({ page }) => {
+test("une figurine de l'affiche dit sa phrase, un toucher en fait parler une autre", async ({ page }) => {
   await page.goto("/");
-  const perso = page.locator(".affiche .perso");
-  const phrase = perso.locator(".phrase span");
-  // Le modèle 3D (ou sa photo, sans 3D sur l'appareil) apparaît une fois chargé, avec une phrase de phrases.json.
-  await expect(perso).toHaveClass(/prete/);
-  // Entière et cadrée : la figurine et sa bulle tiennent dans l'affiche (rien de coupé par ses bords).
-  const affiche = (await page.locator(".affiche").boundingBox())!;
-  for (const morceau of [perso.locator(".perso-bouton"), phrase]) {
-    const b = (await morceau.boundingBox())!;
-    expect(b.x).toBeGreaterThanOrEqual(affiche.x);
-    expect(b.y).toBeGreaterThanOrEqual(affiche.y);
-    expect(b.x + b.width).toBeLessThanOrEqual(affiche.x + affiche.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(affiche.y + affiche.height);
-  }
+  const affiche = page.locator(".affiche");
+  const bulle = affiche.locator(".gs-bulle");
   const textes = phrases.map((p) => p.phrase);
-  const avant = await phrase.innerText();
+  await expect(bulle).toHaveCount(1);
+  // La scène est chargée (la bonne forme pour cet écran), et la bulle tient dans l'affiche.
+  await expect.poll(() => affiche.locator(".gs-scene img").evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const cadre = (await affiche.boundingBox())!;
+  const b = (await bulle.boundingBox())!;
+  expect(b.x).toBeGreaterThanOrEqual(cadre.x);
+  expect(b.y).toBeGreaterThanOrEqual(cadre.y);
+  expect(b.x + b.width).toBeLessThanOrEqual(cadre.x + cadre.width);
+  expect(b.y + b.height).toBeLessThanOrEqual(cadre.y + cadre.height);
+  const avant = (await bulle.textContent())!;
   expect(textes).toContain(avant);
-  await page.getByRole("button", { name: "Une autre phrase" }).click();
-  await expect(perso).toHaveClass(/prete/);
-  await expect.poll(() => phrase.innerText()).not.toBe(avant);
-  expect(textes).toContain(await phrase.innerText());
+  const parler = page.getByRole("button", { name: "Une autre phrase" });
+  const zone = (await parler.boundingBox())!;
+  await parler.click({ position: { x: zone.width / 2, y: zone.height / 2 } });
+  await expect.poll(() => bulle.textContent()).not.toBe(avant);
+  expect(textes).toContain(await bulle.textContent());
   await sansDefilementHorizontal(page);
 });
 
-test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours", async ({ page }) => {
+test("retour sur l'accueil : la scène et les phrases sont toujours là", async ({ page }) => {
   await creerCompte(page, "retour");
   await page.goto("/");
-  const perso = page.locator(".affiche .perso");
-  await expect(perso).toHaveClass(/prete/);
-  await expect(perso.locator("canvas")).toHaveCount(1);
-  // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre : la 3D doit repartir.
+  const affiche = page.locator(".affiche").filter({ visible: true });
+  await expect(affiche.locator(".gs-bulle")).toHaveCount(1);
+  // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   for (const ailleurs of ["The Jungles", "Jeux"]) {
     await menu.getByRole("link", { name: ailleurs }).click();
     await expect(page).not.toHaveURL(/\/$/);
     await page.getByRole("link", { name: "La Commande du Minax" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(perso).toHaveClass(/prete/);
-    await expect(perso.locator("img")).toHaveCount(0);
-    await expect(perso.locator("canvas")).toHaveCount(1);
+    await expect(affiche.locator(".gs-scene img")).toBeVisible();
+    await page.getByRole("button", { name: "Une autre phrase" }).click();
+    await expect(affiche.locator(".gs-bulle")).toHaveCount(1);
   }
-  // Le navigateur reprend la 3D (Safari le fait avec les pages cachées) : une toile neuve repart, pas la photo de secours.
-  await perso.locator("canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
-  await expect(perso.locator("img")).toHaveCount(0);
-  await expect.poll(() => perso.locator("canvas").evaluate((c) => !(c as HTMLCanvasElement).getContext("webgl2")?.isContextLost())).toBe(true);
-  await expect(perso).toHaveClass(/prete/);
 });
 
 test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async ({ page, isMobile }) => {
   const pseudo = await creerCompte(page, "accueil");
+  // Les parties que d'autres tests ouvrent en même temps peuvent être dans le carrousel : elles n'y bougent plus, et ne comptent pas comme des jeux.
+  await page.route("**/api/presence*", (r) => r.abort());
   await page.goto("/");
   // Pas de « Salut » : le pseudo est sur le rond du profil, l'affiche prend toute la place.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La Commande du Minax");
@@ -162,18 +158,24 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   // 2025 n'est plus sur l'affiche : il a sa carte dans l'onglet The Jungles.
   await expect(page.getByRole("link", { name: "Revoir 2025" })).toHaveCount(0);
 
-  // Les jeux : une carte par jeu au même format, le contrat (membres), La balance, la Tierlist, La file, La course du rat, puis « Tous les jeux ».
+  // Les jeux : une affiche par jeu (le PO, 19/12), qui dit à combien on joue ; le contrat pour les membres ; Inviter et Tout voir au bout.
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
-  const cartes = rangee.locator(".carte-jeu");
-  for (const nom of ["Le contrat", "La balance", "Tierlist", "La file", "La course du rat", "Tous les jeux"]) await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  const cartes = rangee.locator(".carte-jeu:not([data-partie])");
+  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "Le poids lourd", "Le bal masqué", "Plus ou moins", "Les neuf vies", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
+    await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  await expect(cartes).toHaveCount(14);
+  await expect(rangee.getByRole("heading")).toHaveCount(0);
+  await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
+  await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-joueurs")).toHaveText("2 à 12");
+  await expect(cartes.and(page.locator("[data-jeu=file]")).locator(".cj-direct")).toHaveText("En direct");
   await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
 
-  // Le menu : 3 onglets, en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
+  // Le menu : 4 entrées (le Bazar : avec un compte), en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   await expect(menu).toHaveCount(1);
   await expect(menu).toHaveClass(isMobile ? /barre/ : /menu/);
-  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux"]);
+  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux", "Bazar"]);
   await expect(menu.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
 
   // L'essentiel tient sans défiler : l'affiche et la rangée de cartes sont dans l'écran.
@@ -184,15 +186,41 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   }
   await sansDefilementHorizontal(page);
 
-  // Le numéro de l'édition : un tampon rond « II » sur le coin du titre, qui reste dans l'affiche (choix A du PO).
+  // Le numéro de l'édition : un tampon rond « II » au coin bas droit du titre, qui reste dans l'affiche (le PO, 22/12).
   const tampon = page.locator(".affiche .nom-edition-tampon");
   await expect(tampon).toHaveText("II");
   const [t, a] = [(await tampon.boundingBox())!, (await page.locator(".affiche").boundingBox())!];
   expect(t.x + t.width).toBeLessThanOrEqual(a.x + a.width);
   expect(t.y).toBeGreaterThanOrEqual(a.y);
+  const titre = (await page.locator(".affiche .affiche-nom").boundingBox())!;
+  expect(t.x, "à droite du titre").toBeGreaterThan(titre.x + titre.width * 0.75);
+  expect(t.y + t.height / 2, "en bas du titre").toBeGreaterThan(titre.y + titre.height * 0.6);
 
-  // Une carte mène à son jeu.
-  await cartes.filter({ hasText: "Tierlist" }).click();
+  // Le carrousel tourne en cercle (le PO, 21/12) : une seule affiche au milieu, nette ; ses deux voisines floues ; les autres cachées.
+  // Après la dernière vient la première, sans retour en arrière. (Mouvements réduits : il ne tourne pas seul pendant le test.)
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const centre = rangee.locator("li[data-centre]");
+  await expect(centre).toHaveCount(1);
+  await expect(rangee.locator("li:not([data-centre])").filter({ visible: true })).toHaveCount(2);
+  const auMilieu = () => rangee.locator(".carrousel-jeux").evaluate((u) => [...u.children].findIndex((li) => li.hasAttribute("data-centre")));
+  const premier = await auMilieu();
+  const nombre = await rangee.locator(".carrousel-jeux > li").count();
+  const cercle = rangee.locator(".carrousel-jeux");
+  for (let i = 0; i < nombre; i++) {
+    await cercle.evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
+  }
+  await expect.poll(auMilieu).toBe(premier);
+  // Toucher une voisine l'amène au milieu, sans l'ouvrir.
+  const droite = (await centre.boundingBox())!;
+  await page.mouse.click(droite.x + droite.width + 24, droite.y + droite.height / 2);
+  await expect.poll(auMilieu).not.toBe(premier);
+  await expect(page).toHaveURL(/\/$/);
+
+  // L'affiche du milieu mène à son jeu.
+  await rangee.locator(".carte-jeu[data-jeu=tierlist]").evaluate((c) => c.closest("li")!.setAttribute("data-cible", ""));
+  for (let i = 0; i < nombre && !(await rangee.locator("li[data-centre][data-cible]").count()); i++)
+    await rangee.locator(".carrousel-jeux").evaluate((u) => u.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+  await centre.locator(".carte-jeu").click();
   await expect(page).toHaveURL(/\/tierlist$/);
   await expect(menu.getByRole("link", { name: "Jeux" })).toHaveAttribute("aria-current", "page");
 });
@@ -204,14 +232,17 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
   // Pas de gros titre : l'onglet allumé suffit (le PO, 18/12) ; le titre reste pour les lecteurs d'écran.
   await expect(page.getByRole("heading", { level: 1, name: "The Jungles" })).toHaveClass(/cache/);
-  // L'édition en cours : la même affiche que l'accueil, sans figurine, avec son action.
+  // L'édition en cours : la même affiche que l'accueil, sans les phrases, avec son action.
   await expect(page.locator(".editions .affiche")).toBeVisible();
-  await expect(page.locator(".editions .affiche .perso")).toHaveCount(0);
+  await expect(page.locator(".editions .affiche .gs-bulle")).toHaveCount(0);
   // 2025 : sa carte, terminée, avec les gagnants et le récap. La 1re édition n'a pas de tampon (le PO, 17/12).
   const carte = page.locator(".carte-edition").filter({ hasText: "2025" });
   await expect(carte).toBeVisible();
   await expect(carte.getByText("Terminée")).toBeVisible();
   await expect(carte.locator(".nom-edition-tampon")).toHaveCount(0);
+  // L'année reste sous le titre, pas au milieu de la carte.
+  const [titre, annee] = [(await carte.locator(".affiche-nom").boundingBox())!, (await carte.locator(".affiche-annee").boundingBox())!];
+  expect(annee.y - (titre.y + titre.height)).toBeLessThan(40);
   await expect(carte.getByRole("link", { name: "Le récap" })).toHaveAttribute("href", /^\/recap\/bande\//);
   await sansDefilementHorizontal(page);
   await carte.getByRole("link", { name: "Les gagnants" }).click();
@@ -219,12 +250,29 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
 });
 
-test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une partie", async ({ page }) => {
+test("sans compte, sur ordinateur : l'affiche des Jungles, seule sur la page, garde la forme de la scène", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/jungles");
+    const cadre = page.locator(".editions .affiche");
+    await expect(cadre).toBeVisible();
+    const affiche = (await cadre.boundingBox())!;
+    // Trop large, la scène ne montre plus que le haut du rideau : les figurines sortent du cadre.
+    expect(affiche.width / affiche.height, `${width} x ${height}`).toBeLessThan(1.1);
+    await sansDefilementHorizontal(page);
+  }
+});
+
+test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes les affiches", async ({ page }) => {
   await page.goto("/jeux");
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
-  // Sans compte : pas de contrat ; La balance, la Tierlist, La file et La course du rat ouvertes.
+  // Sans compte : pas de contrat ; tous les autres jeux, dans une seule grille, chacun avec à combien on joue.
+  await expect(grille).toHaveCount(11);
+  await expect(grille.locator(".cj-joueurs")).toHaveCount(11);
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
+  await expect(grille.filter({ hasText: "Dernier étage" }).locator(".cj-joueurs")).toHaveText("1 à 8");
+  await sansDefilementHorizontal(page);
   await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
   await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("href", "/jouer/file");
   await expect(grille.filter({ hasText: "La course du rat" })).toHaveAttribute("href", "/jeux/course-du-rat");
@@ -234,4 +282,38 @@ test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une part
   await expect(rejoindre).toBeEnabled();
   await rejoindre.click();
   await expect(page).toHaveURL(/\/jouer\/ABCD$/);
+});
+
+test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un", async ({ page }) => {
+  await page.goto("/jeux");
+  await page.getByRole("link", { name: "Classements" }).click();
+  await expect(page).toHaveURL(/\/jeux\/classements$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Classements" })).toBeVisible();
+  for (const [titre, lien] of [
+    ["La course du rat", "/jeux/course-du-rat"],
+    ["La lucarne", "/jeux/lucarne"],
+    ["Plus ou moins", "/jeux/plus-ou-moins"],
+    ["Les neuf vies", "/jeux/neuf-vies"],
+  ]) {
+    const tableau = page.getByRole("region", { name: titre });
+    await expect(tableau).toBeVisible();
+    await expect(tableau.getByRole("link", { name: "Jouer" })).toHaveAttribute("href", lien);
+    await expect(tableau.getByText("Classement indisponible")).toHaveCount(0);
+  }
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: "Retour aux jeux" }).click();
+  await expect(page).toHaveURL(/\/jeux$/);
+});
+
+test("Tout voir passe au centre puis ouvre la grille", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".affiche .gs-bulle")).toHaveCount(1);
+  const catalogue = page.getByRole("region", { name: "Jeux" }).getByRole("link", { name: "Tout voir" });
+  await catalogue.click();
+  await expect(page.locator("li[data-centre] [data-jeu=catalogue]")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await catalogue.click();
+  await expect(page).toHaveURL(/\/jeux$/);
+  await expect(page.locator(".grille-jeux")).toBeVisible();
 });

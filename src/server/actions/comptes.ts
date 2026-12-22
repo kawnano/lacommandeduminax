@@ -7,9 +7,11 @@ import { enResultat, exigerAdminSite, exigerOrganisateur, exigerSession } from "
 import * as comptes from "@/server/auth/comptes";
 import { adresseIp } from "@/server/auth/requete";
 import { fermerSession, jetonDuCookie, ouvrirSession } from "@/server/auth/sessions";
+import { changerVisibilite } from "@/server/en-ligne";
 import { modeSimulation } from "@/server/mode";
 import { echec, ok } from "@/server/resultat";
 import { enregistrerFigurinePerso } from "@/server/figurine-perso";
+import { reprendreAppareil } from "@/server/progression/visiteur";
 import { schemaId, schemaMotDePasse, schemaPseudo, verifier } from "@/server/schemas";
 import { exigerSimulationAutorisee } from "@/server/simulation/garde";
 import * as simulation from "@/server/simulation/moteur";
@@ -35,7 +37,16 @@ export async function sInscrire(entree: { pseudo: string; motDePasse: string; pi
     return r;
   }
   const r = await comptes.inscrireAvecMotDePasse(e.donnees, await adresseIp());
-  return r.ok ? moiApresConnexion(r.donnees.compteId) : r;
+  if (!r.ok) return r;
+  await reprendreAppareil(r.donnees.compteId);
+  return moiApresConnexion(r.donnees.compteId);
+}
+
+/** Le pseudo est-il libre ? Pour le dire pendant qu'on l'écrit. Trop de questions d'affilée : on ne répond plus, l'inscription vérifiera. */
+export async function pseudoLibre(pseudo: string): Promise<boolean> {
+  const e = verifier(schemaPseudo, pseudo);
+  if (!e.ok || modeSimulation()) return true;
+  return comptes.pseudoLibre(e.donnees, await adresseIp());
 }
 
 /** `identifiant` : le pseudo, tel que la personne le tape (majuscules et accents acceptés). */
@@ -70,6 +81,16 @@ export async function modifierProfil(entree: { nomAffiche: string }): Promise<Re
   const r = await enResultat(async () => comptes.modifierNom((await exigerSession()).id, e.donnees.nomAffiche));
   if (r.ok) refresh();
   return r.ok ? r.donnees : r;
+}
+
+/** Le réglage « Visible en ligne » : éteint, on n'apparaît plus comme connecté et on ne voit plus les autres. */
+export async function reglerVisibilite(visible: boolean): Promise<Resultat<null>> {
+  const e = verifier(z.boolean(), visible);
+  if (!e.ok) return e;
+  if (modeSimulation()) return ok(null);
+  const r = await enResultat(async () => changerVisibilite((await exigerSession()).id, e.donnees));
+  if (r.ok) refresh();
+  return r.ok ? ok(null) : r;
 }
 
 /** Sa figurine (id de `bande.json`, ou « base ») : chacun choisit, à l'inscription puis dans son profil. */

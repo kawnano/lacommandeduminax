@@ -2,6 +2,9 @@
    Le reste vient de composants.css (Le comptoir), repris tel quel.
    Règle : une seule surface par écran, le comptoir. Pas de carte, pas de carte dans une carte. */
 
+/* Rien n'élargit la page : une question qui arrive en glissant ou une bulle près du bord faisait reculer tout l'écran au
+   téléphone, et sortir la barre du bas. (`clip` et non `hidden` : ce qui colle en haut ou en bas continue de coller.) */
+html,body{overflow-x:clip}
 .page{width:100%;max-width:44rem;margin-inline:auto;padding-inline:var(--marge)}
 .etroit{max-width:var(--lecture)}
 .pile{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
@@ -14,7 +17,7 @@
 
 /* Œuvre sans image : la place de la pochette, avec l'initiale */
 .pochette-vide{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:var(--r-image);margin-bottom:var(--e3);background:var(--creux);font-size:var(--t-section);font-weight:var(--fort);color:var(--texte-doux)}
-.oeuvre[aria-pressed=true] .pochette-vide{outline:4px solid var(--texte);outline-offset:3px}
+.oeuvre[aria-pressed=true] .pochette-vide{outline:4px solid var(--or-trait);outline-offset:3px}
 .oeuvre .coche b{font-size:var(--t-petit);line-height:1}
 .oeuvre[aria-disabled=true]{opacity:.45;cursor:default}
 .oeuvre[aria-pressed=true] .coche{box-shadow:0 0 0 2px var(--surface)}
@@ -24,7 +27,8 @@
 
 /* Infobulle : la bulle du comptoir, posée au-dessus du « ? » */
 .infobulle{position:relative;display:inline-flex;vertical-align:middle}
-.infobulle .bulle{position:absolute;bottom:calc(100% + var(--e2));left:50%;transform:translateX(-50%);width:max-content;max-width:min(18rem,calc(100vw - 2rem));z-index:30;font-weight:var(--normal);letter-spacing:0;line-height:1.35}
+.infobulle .bulle{position:absolute;bottom:calc(100% + var(--e2));left:50%;transform:translateX(calc(-50% + var(--decale,0px)));width:max-content;max-width:min(18rem,calc(100vw - 2rem));z-index:30;font-weight:var(--normal);letter-spacing:0;line-height:1.35}
+.infobulle .bulle::after{translate:calc(var(--decale,0px)*-1) 0}
 .infobulle .rond{color:var(--texte-doux)}
 
 /* Le haut du site. Au téléphone : le logo et le compte, le menu est en bas. */
@@ -34,16 +38,11 @@
 .logo-bande>canvas{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;opacity:0;transition:opacity var(--pose) var(--courbe)}
 .logo-bande>canvas[data-pret]{opacity:1}.logo-bande:has([data-pret])>svg{opacity:0}
 .haut .logo{gap:var(--e2);margin-left:calc(var(--e2)*-1)}
-.haut .menu{margin-left:auto;margin-right:var(--e5)}
-.barre.onglets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-top:1px solid var(--creux)}
-.barre.onglets>a{padding-top:var(--e2)}
+@media (max-width:21rem){.haut .logo{gap:var(--e1)}}
 /* Un mot très long (pseudo de 30 lettres dans « Salut … ») passe à la ligne au lieu d'élargir la page. */
 .titre,.titre-question,.section{overflow-wrap:break-word}
-/* Marge du bas des pages ; au téléphone, elle laisse aussi la place du menu du bas (règle suivante). */
+/* Marge du bas des pages ; avec le menu du bas, elle lui laisse aussi sa place (navigation.css). */
 main.contenu{padding-bottom:2.5rem}
-@media (max-width:47.99rem){
-  body:has(.barre.fixe) main{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-}
 /* Pendant les questions, rien d'autre que la question : le menu du téléphone se retire. */
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .barre.fixe{display:none}
 
@@ -101,12 +100,14 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 .ecran-compte .grand-logo{width:6rem;margin-left:-.75rem}
 .ecran-compte .bas{margin-top:auto;display:grid;gap:var(--e3)}
 
+/* Une adresse qui n'existe pas (src/app/not-found.tsx) */
+.introuvable{display:grid;justify-items:center;align-content:center;gap:var(--e3);min-height:100svh;padding-block:var(--e5);text-align:center}
+.introuvable img{width:auto;height:min(46svh,22rem)}
+.introuvable .bouton{margin-top:var(--e3)}
+
 /* Zones qui reçoivent le focus par programme (changement de question) : pas de cadre. */
 [tabindex="-1"]:focus-visible{outline:none}
 .pastille:disabled{opacity:.45;cursor:default}
-@media (max-width:47.99rem){
-  body:has(.barre.fixe):not(:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *))) .bas-questions{bottom:calc(4rem + env(safe-area-inset-bottom))}
-}
 @media (min-width:48rem){.page .grille{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--e5) var(--e4)}}
 .tete.xl{width:4.5rem;height:4.5rem;font-size:var(--t-section)}
 .pastille-figurine{position:absolute;right:-2px;bottom:-2px;z-index:1;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--fond)}
@@ -152,12 +153,12 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .figurine{display:grid;justify-items:center;width:100%;gap:var(--e1);font-size:var(--t-petit);transition:transform var(--pose) var(--courbe)}
 .figurine .tete.avatar{width:min(72%,6rem);height:auto;aspect-ratio:1;transition:box-shadow var(--vite)}
 .figurine:active{transform:scale(.94)}
-.figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--texte)}
+.figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
 .figurine:disabled{opacity:.6}
 @media (prefers-reduced-motion:reduce){.figurine{transition:none}}
 .figurines.serrees{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--e3) var(--e2)}
 .figurines.serrees .figurine .tete.avatar{width:min(82%,4rem)}
-.figurines.serrees .figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--texte)}
+.figurines.serrees .figurine[aria-pressed=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--or-trait)}
 
 /* Admin, participation : une tête par personne dans un anneau qui se remplit avec ses réponses. */
 .participation{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--e4) var(--e3)}
@@ -171,6 +172,6 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .tete.avatar.grande.tamponne::after{font-size:.625rem;border-width:2px}
 .tete.avatar.xl.tamponne::after{font-size:.875rem;border-width:2px}
 /* Visiteur au téléphone : logo, Réglages et Connexion tiennent sur une ligne, chaque bouton à 44 px. */
-@media (max-width:47.99rem){.haut>.rond{flex:none}.haut .bouton-reglages~.bouton.second{padding-inline:var(--e4)}}
+@media (max-width:47.99rem){.haut .rond{flex:none}.haut .bouton-reglages~.bouton.second{padding-inline:var(--e4)}}
 /* Un bouton calé à gauche ou au centre d'une pile en grille (les classes self-* ne jouent que dans une colonne flex). */
 .bouton.self-start{justify-self:start}.bouton.self-center{justify-self:center}

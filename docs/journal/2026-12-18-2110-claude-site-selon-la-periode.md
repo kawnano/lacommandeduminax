@@ -1,0 +1,5 @@
+# Le site selon la période : maquette du thème de Noël
+- Qui : claude (designer, dev-front) · Tâche : `docs/taches/T-periodes.md` · PR : brouillon
+- Fait : calendrier des périodes et script du `<head>`, décor de Noël (guirlande, neige qui tombe, neige posée, bonnet), couleurs de Noël en clair et en sombre, musique de Noël plus basse que celle du site. Maquette pour le PO (artifact « Le site à Noël ») faite avec des captures de cette branche.
+- Fichiers : `src/components/site/periode.ts`, `src/components/site/Decor.tsx`, `src/styles/periodes.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/(site)/layout.tsx`, `src/components/site/EnTete.tsx`, `src/components/son/musique.ts`, `src/components/son/ambiances.ts`.
+- Pour reprendre : rien n'est à fusionner avant l'avis du PO. Voir une période : `?periode=noel` (ou `nouvel-an`, `aucune`, `auto`). Vu en passant, sans rapport : à 390 px, sur l'écran Jeux, la tête de la carte du nain chevauche son titre sur trois lignes (déjà le cas sans décor).

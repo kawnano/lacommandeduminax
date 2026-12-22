@@ -17,9 +17,11 @@ import {
   type Reglages,
   type VueSalon,
 } from "@/lib/balance";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie, rangs } from "../activite/service";
 import { codeLibre, declarerCodes } from "./codes";
+import { declarerParties } from "./parties";
 
 /**
  * Les salons de La balance (docs/briefs/la-balance.md), tenus dans la mémoire du serveur.
@@ -45,6 +47,8 @@ type Joueur = Identite & {
   id: string;
   /** Empreinte du jeton de l'appareil (cookie) : c'est lui qui reconnaît le joueur. */
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   horsLigneDepuis: number | null;
@@ -174,6 +178,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueSalon {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     score: j.score,
@@ -283,6 +288,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("balance", existe);
+declarerParties("balance", MAX_JOUEURS, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.manche ? `Manche ${s.manche.numero}` : undefined,
+  accepte: true,
+}));
 
 /** Le joueur de cet appareil dans ce salon, s'il l'a déjà rejoint. */
 export function joueurPresent(code: string, jeton: string): boolean {
@@ -302,7 +312,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   }
   if (s.joueurs.size >= MAX_JOUEURS) throw new ErreurSalon("INTERDIT", `Salon complet (${MAX_JOUEURS} joueurs).`);
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, horsLigneDepuis: null, score: 0 });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, horsLigneDepuis: null, score: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;
@@ -510,7 +520,7 @@ function noterFin(s: Salon, interrompue: boolean) {
     debut: new Date(s.debutLe),
     reglages: { ...s.reglages },
     resultat: { manches: s.manche?.numero ?? 0, prevues: s.ordre.length, ...(interrompue ? { interrompue } : {}) },
-    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang: r[i], gagnant: r[i] === 1 })),
+    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, score: j.score, rang: r[i], gagnant: r[i] === 1 })),
   });
   s.debutLe = null;
 }

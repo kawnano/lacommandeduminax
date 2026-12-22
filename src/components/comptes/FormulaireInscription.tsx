@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
-import { choisirFigurine, sInscrire } from "@/server/actions/comptes";
+import { choisirFigurine, pseudoLibre, sInscrire } from "@/server/actions/comptes";
 import { FIGURINE_BASE } from "@/lib/figurines";
 import { SceneFigurine } from "./SceneFigurine";
 import { rechargerVers } from "@/components/rechargerVers";
@@ -52,6 +52,19 @@ export function FormulaireInscription() {
     const p = champPseudo.current?.value.trim();
     if (p) setSurLeTicket(p);
   }, []);
+
+  // « Ce pseudo est déjà pris » pendant qu'on l'écrit, sans secouer ni prendre la main : une question par pause de la saisie.
+  const attente = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(attente.current), []);
+  function verifierSiLibre() {
+    clearTimeout(attente.current);
+    const p = pseudo();
+    if (p.length < 2) return;
+    attente.current = setTimeout(async () => {
+      const libre = await pseudoLibre(p).catch(() => true);
+      if (!libre && pseudo() === p) setErreurPseudo("Ce pseudo est déjà pris.");
+    }, 450);
+  }
 
   function signalerPseudo(message: string) {
     setErreurPseudo(message);
@@ -117,7 +130,7 @@ export function FormulaireInscription() {
   return (
     <div className="inscription">
       <LienEntree vers="/connexion" className="bouton second petit ins-compte">
-        J&apos;ai un compte
+        Se connecter
       </LienEntree>
 
       <div className="ins-gauche">
@@ -156,6 +169,7 @@ export function FormulaireInscription() {
               onInput={(e) => {
                 setSurLeTicket(e.currentTarget.value.trim());
                 if (erreurPseudo) setErreurPseudo(null);
+                verifierSiLibre();
               }}
               onKeyDown={toucheDuPseudo}
             />

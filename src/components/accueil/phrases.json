@@ -1,4 +1,4 @@
 [
-  { "membre": "gobelin", "phrase": "Est-ce que t'as une tour ?" },
-  { "membre": "chat", "phrase": "Habiboo" }
+  { "membre": "gobelin", "phrase": "Est-ce que t'as une tour ?", "expression": "malicieux" },
+  { "membre": "chat", "phrase": "Habiboo", "expression": "content" }
 ]

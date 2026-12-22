@@ -1,18 +1,23 @@
 import "@/styles/profil.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Profil } from "@/components/comptes/Profil";
-import { MesRecaps } from "@/components/recap/MesRecaps";
-import { MesTierlists } from "@/components/tierlist/MesTierlists";
+import { Loge } from "@/components/profil/Loge";
+import { Souvenirs } from "@/components/profil/Souvenirs";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { monTampon } from "@/server/contrat/lecture";
 import { nomsBande } from "@/server/lecture/bande";
 import { maFigurinePerso, moi } from "@/server/lecture/comptes";
+import { exploits } from "@/server/progression/exploits";
+import { commandeDuJour } from "@/server/progression/lecture";
+import { statistiques } from "@/server/progression/statistiques";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
-/** Le profil (maquette validée par le PO le 18/12, docs/design/profil/) : la figurine en vitrine, mes récaps, mes tierlists, mon compte. */
+/**
+ * Le profil (docs/design/navigation/progression.md) : une loge, la figurine en grand et une porte à la fois. La connexion, l'administration et
+ * la sortie sont en bas des Réglages (src/components/comptes/ReglagesCompte.tsx).
+ */
 export default function PageProfil() {
   return (
     <Suspense fallback={<Chargement />}>
@@ -24,17 +29,21 @@ export default function PageProfil() {
 async function Contenu() {
   const [m, noms] = await Promise.all([moi(), nomsBande()]);
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
-  const [tampon, perso] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId)]);
-  // L'administration n'est pas dans le menu (trois onglets pour tous, le PO, 18/12) : elle est ici, pour qui y a droit.
-  const admin = m.adminSite || m.role !== "membre";
+  const [tampon, perso, commande, faits, chiffres] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId), commandeDuJour(m.compteId), exploits(m.compteId), statistiques(m.compteId)]);
   return (
-    <Profil moi={m} perso={perso} noms={noms} tampon={tampon} admin={admin}>
-      <Suspense fallback={null}>
-        <MesRecaps figurine={m.figurine} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <MesTierlists />
-      </Suspense>
-    </Profil>
+    <Loge
+      moi={m}
+      perso={perso}
+      noms={noms}
+      tampon={tampon}
+      commande={commande}
+      exploits={faits}
+      statistiques={chiffres}
+      souvenirs={
+        <Suspense fallback={<Chargement lignes={1} />}>
+          <Souvenirs figurine={m.figurine} />
+        </Suspense>
+      }
+    />
   );
 }

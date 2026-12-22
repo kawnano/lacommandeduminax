@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La file · accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+.an{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
+.pile{display:grid}.pile>*{grid-area:1/1}
+.tk{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;font:400 20px/1 Bungee;padding-top:3px;box-sizing:border-box;background:radial-gradient(circle at 0 50%,transparent 7px,var(--p) 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,var(--p) 7.5px) right/51% 100% no-repeat}
+@keyframes lf-scene{0%{opacity:0}2%,96%{opacity:1}99%,100%{opacity:0}}
+@keyframes k1{0%,2%{opacity:0;transform:scale(.8)}4%,29%{opacity:1;transform:scale(1)}31%,100%{opacity:0;transform:scale(1)}}
+@keyframes k2{0%,34%{opacity:0;transform:scale(.8)}36%,57%{opacity:1;transform:scale(1)}59%,100%{opacity:0;transform:scale(1)}}
+@keyframes k3{0%,61%{opacity:0;transform:scale(.8)}63%,95%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes dos-nain{0%,10%{opacity:1;transform:scaleX(1)}11%,28%{opacity:0;transform:scaleX(.2)}29%,84%{opacity:1;transform:scaleX(1)}85%,100%{opacity:0;transform:scaleX(.2)}}
+@keyframes face-nain{0%,10%{opacity:0;transform:scaleX(.2)}11%,28%{opacity:1;transform:scaleX(1)}29%,84%{opacity:0;transform:scaleX(.2)}85%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes dos-gob{0%,74%{opacity:1;transform:scaleX(1)}75%,100%{opacity:0;transform:scaleX(.2)}}
+@keyframes face-gob{0%,74%{opacity:0;transform:scaleX(.2)}75%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes dos-par{0%,79%{opacity:1;transform:scaleX(1)}80%,100%{opacity:0;transform:scaleX(.2)}}
+@keyframes face-par{0%,79%{opacity:0;transform:scaleX(.2)}80%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes bulle-1{0%,38%{opacity:0;transform:scale(.6)}39.5%,100%{opacity:1;transform:scale(1)}}
+@keyframes bulle-2{0%,43%{opacity:0;transform:scale(.6)}44.5%,100%{opacity:1;transform:scale(1)}}
+@keyframes bulle-3{0%,48%{opacity:0;transform:scale(.6)}49.5%,100%{opacity:1;transform:scale(1)}}
+@keyframes rang-par{0%,63%{transform:translateY(0)}69%,100%{transform:translateY(96px)}}
+@keyframes rang-nain{0%,65%{transform:translateY(0)}70%,100%{transform:translateY(96px)}}
+@keyframes rang-gob{0%,62%{transform:translateY(0)}68%,100%{transform:translateY(-192px)}}
+@keyframes nul{0%,88%{opacity:0;transform:rotate(-12deg) scale(2.2)}89.5%,100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes feuille{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+.an{animation:none!important}
+.dos{opacity:0!important}
+.pile{display:flex;flex-direction:column;gap:8px;align-items:center}
+.pile>*{opacity:1!important;transform:none!important}
+}
+</style>
+</helmet>
+<div ref="{{ racine }}" style="width:390px;height:844px;position:relative;overflow:hidden;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#16191b">
+
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between">
+    <button type="button" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <button type="button" aria-label="Comment jouer" onClick="{{ ouvrirAide }}" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;font:400 20px/1 Bungee;color:#16191b;cursor:pointer">?</button>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;top:60px;display:grid;justify-items:center;gap:8px;text-align:center">
+    <h1 style="margin:0;font:400 44px/1 Bungee">La file</h1>
+    <p style="margin:0;font-weight:600;font-size:17px">En équipe. Sans dire son numéro.</p>
+  </div>
+
+  <!-- La démo : une manche en trois temps, qui tourne toute seule -->
+  <div class="an" aria-hidden="true" style="position:absolute;left:18px;right:18px;top:160px;height:520px;animation-name:lf-scene">
+    <div style="padding:14px 16px 12px;border-radius:18px;background:#f6f8f8;box-shadow:0 2px 0 #d3dadd;display:grid;gap:10px">
+      <b style="font:400 18px/1.1 Bungee">Le repas</b>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#525c61">
+        <span style="white-space:nowrap"><b style="color:#16191b">1</b> Repas de pauvre</span>
+        <span style="flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#d3dadd,#16191b)"></span>
+        <span style="white-space:nowrap">Repas de roi <b style="color:#16191b">100</b></span>
+      </div>
+    </div>
+
+    <div class="pile" style="position:absolute;left:0;right:0;top:104px;justify-items:center">
+      <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:#16191b;color:#fff;animation-name:k1"><span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c62a1b;font:400 13px/1 Bungee;padding-top:2px;box-sizing:border-box">1</span><span style="font:400 15px/1 Bungee">Un ticket secret chacun</span></div>
+      <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:#16191b;color:#fff;animation-name:k2"><span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c62a1b;font:400 13px/1 Bungee;padding-top:2px;box-sizing:border-box">2</span><span style="font:400 15px/1 Bungee">Une réponse qui colle</span></div>
+      <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:#16191b;color:#fff;animation-name:k3"><span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c62a1b;font:400 13px/1 Bungee;padding-top:2px;box-sizing:border-box">3</span><span style="font:400 15px/1 Bungee">Rangez-vous sans le dire</span></div>
+    </div>
+
+    <div style="position:absolute;left:0;right:0;top:166px;display:flex;align-items:center;gap:8px;font:400 12px/1 Bungee;color:#525c61;letter-spacing:.06em"><span style="padding:6px 10px 4px;border-radius:6px;background:#16191b;color:#e4e8ea">Comptoir</span><span style="flex:1;border-top:2px dashed #78858d"></span></div>
+
+    <div style="position:absolute;left:0;right:0;top:204px;height:280px">
+      <!-- Le Parrain : Homard (97) -->
+      <div class="an" style="position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;gap:10px;animation-name:rang-par">
+        <img src="/_blob/de8faee80662e0e13b6f9a1787ba47c7" alt="" style="width:56px;height:56px;border-radius:50%;background:#d3dadd;flex:none">
+        <span class="an" style="flex:1;padding:12px 14px;border-radius:14px;background:#f6f8f8;font-weight:600;font-size:16px;transform-origin:0 50%;animation-name:bulle-2">Homard</span>
+        <span style="position:relative;width:66px;height:42px;flex:none">
+          <span class="an dos tk" style="--p:#16191b;color:#e4e8ea;animation-name:dos-par">?</span>
+          <span class="an tk" style="--p:#f6f8f8;color:#16191b;box-shadow:inset 0 0 0 2px #16191b;animation-name:face-par">97</span>
+        </span>
+        <span class="an" style="position:absolute;right:58px;top:18px;padding:6px 10px 3px;border:3px solid #c62a1b;border-radius:8px;color:#c62a1b;font:400 22px/1 Bungee;background:rgb(246 248 248/.85);animation-name:nul;transform:rotate(-12deg)">Nul</span>
+      </div>
+      <!-- Le Nain : Raclette (83), son ticket est le tien -->
+      <div class="an" style="position:absolute;left:0;right:0;top:96px;height:84px;display:flex;align-items:center;gap:10px;animation-name:rang-nain">
+        <img src="/_blob/5bf6040d63b04b383f5129a7a3dc7cc7" alt="" style="width:56px;height:56px;border-radius:50%;background:#d3dadd;flex:none;box-shadow:0 0 0 3px #c62a1b">
+        <span class="an" style="flex:1;padding:12px 14px;border-radius:14px;background:#f6f8f8;font-weight:600;font-size:16px;transform-origin:0 50%;animation-name:bulle-1">Raclette</span>
+        <span style="position:relative;width:66px;height:42px;flex:none">
+          <span class="an dos tk" style="--p:#16191b;color:#e4e8ea;animation-name:dos-nain">?</span>
+          <span class="an tk" style="--p:#f6f8f8;color:#16191b;box-shadow:inset 0 0 0 2px #16191b;animation-name:face-nain">83</span>
+        </span>
+      </div>
+      <!-- Le Gobelin : Pâtes au beurre (12) -->
+      <div class="an" style="position:absolute;left:0;right:0;top:192px;height:84px;display:flex;align-items:center;gap:10px;animation-name:rang-gob">
+        <img src="/_blob/7a2979a1ae410561d857764695e7af13" alt="" style="width:56px;height:56px;border-radius:50%;background:#d3dadd;flex:none">
+        <span class="an" style="flex:1;padding:12px 14px;border-radius:14px;background:#f6f8f8;font-weight:600;font-size:16px;transform-origin:0 50%;animation-name:bulle-3">Pâtes au beurre</span>
+        <span style="position:relative;width:66px;height:42px;flex:none">
+          <span class="an dos tk" style="--p:#16191b;color:#e4e8ea;animation-name:dos-gob">?</span>
+          <span class="an tk" style="--p:#f6f8f8;color:#16191b;box-shadow:inset 0 0 0 2px #16191b;animation-name:face-gob">12</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Une action -->
+  <div style="position:absolute;left:18px;right:18px;bottom:28px;display:grid;gap:12px;justify-items:center">
+    <button type="button" style="width:100%;height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;box-shadow:0 10px 24px -10px rgb(198 42 27/.7);cursor:pointer">Créer un salon</button>
+    <sc-if value="{{ sansCode }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ montrerCode }}" style="min-height:44px;padding:0 18px;border:0;border-radius:999px;background:rgb(22 25 27/.08);font:600 15px/1 Geologica;color:#16191b;cursor:pointer">J'ai un code</button>
+    </sc-if>
+    <sc-if value="{{ avecCode }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:10px;width:100%">
+        <label style="flex:1"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Code du salon</span><input placeholder="Code" maxlength="4" style="width:100%;height:48px;box-sizing:border-box;border:2px solid #78858d;border-radius:12px;background:#f6f8f8;font:400 22px/1 Bungee;letter-spacing:.12em;text-align:center;text-transform:uppercase;color:#16191b"></label>
+        <button type="button" style="height:48px;padding:0 18px;border:0;border-radius:999px;background:#16191b;color:#fff;font:600 15px/1 Geologica;cursor:pointer">Rejoindre</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- Comment jouer : derrière le « ? » -->
+  <sc-if value="{{ aide }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgb(22 25 27/.48)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="lf-aide" style="position:absolute;left:0;right:0;bottom:0;padding:22px 20px 24px;border-radius:24px 24px 0 0;background:#f6f8f8;display:grid;gap:16px;animation:feuille .26s cubic-bezier(.2,.8,.3,1)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="lf-aide" style="margin:0;font:400 22px/1 Bungee">Comment jouer</h2>
+        <button type="button" aria-label="Fermer" onClick="{{ fermerAide }}" style="width:44px;height:44px;border:0;border-radius:50%;background:#e4e8ea;display:grid;place-items:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#16191b" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      </div>
+      <ol style="margin:0;padding:0;list-style:none;display:grid;gap:10px">
+        <sc-for list="{{ etapes }}" as="e" hint-placeholder-count="4">
+          <li style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#e4e8ea"><span style="display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#16191b;color:#fff;font:400 14px/1 Bungee;padding-top:2px;box-sizing:border-box">{{ e.n }}</span><span style="font-size:15px;line-height:1.3"><b style="font-weight:600">{{ e.titre }}</b> {{ e.detail }}</span></li>
+        </sc-for>
+      </ol>
+      <p style="margin:0;font-size:14px;line-height:1.4;color:#525c61">3 à 12 joueurs, à distance. Chaque Nul coûte une patience.</p>
+      <button type="button" style="height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;cursor:pointer">Créer un salon</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { aide: false, code: false }; }
+  componentDidMount() {
+    // Les animations de la démo partent ensemble, même si l'écran s'affiche par morceaux.
+    this.minuteurs = [0, 400, 1500, 4000].map((t) => setTimeout(() => this.synchroniser(), t));
+  }
+  componentWillUnmount() { (this.minuteurs || []).forEach(clearTimeout); }
+  synchroniser() {
+    const el = this.el;
+    if (!el || !el.getAnimations || !document.timeline) return;
+    const t = document.timeline.currentTime;
+    const depart = t - (t % 10000);
+    el.getAnimations({ subtree: true }).forEach((a) => {
+      const duree = a.effect && a.effect.getTiming ? a.effect.getTiming().duration : 0;
+      if (duree === 10000) a.startTime = depart;
+    });
+  }
+  renderVals() {
+    return {
+      racine: (el) => { this.el = el; },
+      aide: this.state.aide, sansCode: !this.state.code, avecCode: this.state.code,
+      etapes: [
+        { n: '1', titre: 'Une carte', detail: 'et ses deux bouts, de 1 à 100.' },
+        { n: '2', titre: 'Ton ticket', detail: 'secret. Touche pour le voir.' },
+        { n: '3', titre: 'Ta réponse', detail: 'colle à ton numéro.' },
+        { n: '4', titre: 'La file', detail: 'du plus petit au plus grand. Puis le comptoir appelle.' },
+      ],
+      ouvrirAide: () => this.setState({ aide: true }),
+      fermerAide: () => this.setState({ aide: false }),
+      montrerCode: () => this.setState({ code: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

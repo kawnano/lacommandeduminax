@@ -141,6 +141,83 @@
       "when": 1797628966684,
       "tag": "0019_figurine_perso",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797639944469,
+      "tag": "0020_lucarne",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797679485203,
+      "tag": "0021_lucarne_objectifs",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797898352804,
+      "tag": "0022_progression",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797899777551,
+      "tag": "0023_bazar",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797919604045,
+      "tag": "0024_visiteur",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797924318900,
+      "tag": "0025_plus_ou_moins",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797934120583,
+      "tag": "0026_en_ligne",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797936478472,
+      "tag": "0027_neuf_vies",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797967373628,
+      "tag": "0028_carte_personne",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797974408385,
+      "tag": "0029_compagnons_a_part",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797975658951,
+      "tag": "0030_tierlists_importees",
+      "breakpoints": true
     }
   ]
 }

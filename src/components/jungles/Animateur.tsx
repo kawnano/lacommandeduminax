@@ -2,20 +2,17 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import phrases from "@/components/accueil/phrases.json";
-import { FIGURINES, imageBande } from "@/lib/figurines";
+import { imageBande } from "@/lib/figurines";
+import { decorDuTheme, imageSoir } from "./decors";
 
 /**
  * L'animateur du thème (choix du PO, 17/12, maquette « le comptoir » v5) : une figurine de la bande par thème,
  * en entier, face à nous, jamais dans une case ni découpée.
  * Ordinateur (« scene ») : debout au-dessus de l'assiette, sa bulle au-dessus de la tête.
  * Téléphone (« titre ») : petite, à côté du titre ; sa bulle n'apparaît que quand elle réagit.
+ * Derrière elle, le décor de son thème (docs/design/jungles-habillage/README.md).
  * Elle dit une phrase, réagit quand on ajoute ou retire un choix, et laisse la place à la suivante à chaque thème.
  */
-
-/** La figurine qui anime un thème : une par thème, dans l'ordre de la bande. */
-export function animateurDuTheme(rang: number): string {
-  return FIGURINES[((rang % FIGURINES.length) + FIGURINES.length) % FIGURINES.length];
-}
 
 /** Son image en pied : grande (ordinateur) ou petite (téléphone). */
 export function imageAnimateur(id: string, taille: "l" | "s"): string {
@@ -62,12 +59,15 @@ type Props = {
   choix: number;
   /** Le titre du dernier choix ajouté, s'il y en a un. */
   dernier?: string | null;
-  /** « scene » : au-dessus de l'assiette sur ordinateur. « titre » : à côté du titre sur téléphone. */
+  /** « scene » : au-dessus de l'assiette sur ordinateur. « titre » : à côté du titre sur téléphone.
+   * (Classes animateur-scene et animateur-titre : .scene et .titre sont prises ailleurs, la scène dorée des figurines et les titres.) */
   variante: "scene" | "titre";
+  /** Une phrase fixe à la place de ses relances (les nommés). */
+  phrase?: string;
 };
 
-export function Animateur({ rang, theme, cle, choix, dernier, variante }: Props) {
-  const membre = animateurDuTheme(rang);
+export function Animateur({ rang, theme, cle, choix, dernier, variante, phrase }: Props) {
+  const { id: decor, figurine: membre } = decorDuTheme(theme, rang);
   const [reaction, setReaction] = useState<string | null>(null);
   const [saut, setSaut] = useState(0);
   const image = useRef<HTMLImageElement>(null);
@@ -109,13 +109,15 @@ export function Animateur({ rang, theme, cle, choix, dernier, variante }: Props)
     return () => window.clearTimeout(t);
   }, [choix, cle, dernier, membre, theme]);
 
-  const bulle = reaction ?? relance(membre, cle);
+  const bulle = reaction ?? phrase ?? relance(membre, cle);
   const grande = variante === "scene";
   return (
-    <div className={`animateur ${variante}`} style={{ "--tete": HAUT_TETE[membre] ?? 0.15 } as CSSProperties} aria-hidden="true">
+    <div className={`animateur animateur-${variante}`} style={{ "--tete": HAUT_TETE[membre] ?? 0.15 } as CSSProperties} aria-hidden="true">
       <p key={`${bulle}-${saut}`} className={`animateur-bulle${reaction ? " reagit" : ""}`}>
         {bulle}
       </p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- décor du thème, déjà réduit, servi par notre serveur */}
+      <img key={decor} className="decor" src={imageSoir(decor)} alt="" width={900} height={900} loading="lazy" decoding="async" />
       {/* eslint-disable-next-line @next/next/no-img-element -- image fixe servie par notre serveur, une seule par thème */}
       <img
         key={membre}

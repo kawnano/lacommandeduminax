@@ -7,11 +7,13 @@
  * Figurine personnalisée (l'atelier, 18/12) : son id est `perso.<compte>.<empreinte>` ; `portraitFigurine` et `imageFigurine`
  * donnent alors le portrait que le compte a enregistré (servi par /api/figurines/). Les écrans ne changent pas.
  * Ailleurs (images de la bande en pied, animateurs…), une figurine personnalisée compte comme la base (`figurineDeLaBande`).
+ * Figurine rapide (Tierlist, 22/12) : son id est `rapide.<cinq chiffres>` et dit tout d'elle (src/lib/figurine-rapide.ts) ; le serveur
+ * dessine son portrait. Seules les cartes de Tierlist en portent.
  * Voir docs/architecture/avatar-figurine.md.
  */
 import type { ImageRef } from "./types";
 import bande from "../components/site/bande.json";
-import { figurineActuelle, figurineDuNom, type Prenoms } from "./bande";
+import { figurineActuelle, figurineDuNom, SPECIALES, type Prenoms } from "./bande";
 
 /** Les figurines de la bande (une par membre). */
 export const FIGURINES: readonly string[] = bande.ids;
@@ -19,9 +21,15 @@ export const FIGURINES: readonly string[] = bande.ids;
 /** La figurine de base : celle de tous les inscrits qui ne sont pas dans la bande. */
 export const FIGURINE_BASE = "base";
 
-/** Une figurine qu'un compte peut prendre : un membre de la bande, ou la base. */
+/** Les figurines spéciales (des personnages tout faits, hors des membres : src/lib/bande.ts). */
+export { SPECIALES };
+
+/** Toutes les figurines toutes faites qu'on peut prendre, dans l'ordre des écrans de choix : la base, les membres, les spéciales. */
+export const A_CHOISIR: readonly string[] = [FIGURINE_BASE, ...FIGURINES, ...SPECIALES];
+
+/** Une figurine qu'un compte peut prendre : un membre de la bande, une spéciale, ou la base. */
 export function estFigurine(id: string): boolean {
-  return id === FIGURINE_BASE || FIGURINES.includes(id);
+  return A_CHOISIR.includes(id);
 }
 
 /**
@@ -59,17 +67,39 @@ export function figurineDeLaBande(id: string): string {
   return lirePerso(id) ? FIGURINE_BASE : id;
 }
 
-/** Le portrait rond d'une figurine, à une taille (128, 256 ou 512 px de côté). La tête peut dépasser du rond par le haut. */
-export function portraitFigurine(id: string, taille: Taille = 256): string {
+/** Les figurines qui n'ont pas de version de saison : le Père Noël de La lucarne porte déjà son bonnet. */
+export const sansHabit = (id: string) => id === "pere-noel";
+
+/**
+ * Le portrait rond d'une figurine, à une taille (128, 256 ou 512 px de côté). La tête peut dépasser du rond par le haut.
+ * `habit` : la version de saison (« -noel », le bonnet), quand le serveur sait déjà que la page la montrera
+ * (sinon src/components/site/HabitsDeSaison.tsx la pose dans le navigateur).
+ */
+export function portraitFigurine(id: string, taille: Taille = 256, habit: "" | "-noel" = ""): string {
   const p = lirePerso(id);
   if (p) return `/api/figurines/${p.compteId}/${p.empreinte}-${taille}.webp`;
-  return imageBande(`/bande/portraits/${id}-${taille}.webp`);
+  if (id.startsWith("rapide.")) return imageBande(`/api/figurines/rapide/${id.slice(7)}-${taille}.webp`);
+  return imageBande(`/bande/portraits/${id}${sansHabit(id) ? "" : habit}-${taille}.webp`);
 }
 
 /** Les trois tailles du portrait, pour `srcSet` : le navigateur prend la plus petite qui reste nette. */
 export function srcSetFigurine(id: string): string {
   return TAILLES.map((t) => `${portraitFigurine(id, t)} ${t}w`).join(", ");
 }
+
+/**
+ * Une image et sa version deux fois plus grande, à étaler sur un `<img>` : les écrans fins (Retina, téléphones) prennent la grande, les autres
+ * gardent la légère. À utiliser dès qu'une image s'affiche plus grande que la moitié de son fichier, sinon elle est floue sur ces écrans.
+ */
+const nette = (src: string, double: string) => ({ src, srcSet: `${src} 1x, ${double} 2x` });
+/** La figurine en pied (3 de large pour 4 de haut). */
+export const enPied = (id: string) => nette(imageBande(`/bande/entiere/${id}.webp`), imageBande(`/bande/entiere/${id}-2x.webp`));
+/** Un compagnon du Bazar (docs/design/comptoir/figurines/compagnons.mjs), au même cadre que les figurines en pied. */
+export const imageCompagnon = (id: string) => nette(imageBande(`/bande/compagnons/${id}.webp`), imageBande(`/bande/compagnons/${id}-2x.webp`));
+/** La tête et le haut du corps, sur un carré. */
+export const teteNette = (id: string) => nette(imageBande(`/bande/tetes/${id}.webp`), imageBande(`/bande/tetes/${id}-2x.webp`));
+/** Le portrait affiché à sa taille réelle ou presque. */
+export const portraitNet = (id: string, taille: 128 | 256, habit: "" | "-noel" = "") => nette(portraitFigurine(id, taille, habit), portraitFigurine(id, taille === 128 ? 256 : 512, habit));
 
 /** Le portrait d'une figurine, comme une image : grand (512) et vignette (256). */
 export function imageFigurine(id: string): ImageRef {

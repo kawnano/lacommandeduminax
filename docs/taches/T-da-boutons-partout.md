@@ -2,8 +2,8 @@
 responsable: claude (designer, dev-front)
 statut: en relecture
 dépend de: T-da-design-system
-branche: claude/project-thread-sab17o
-pr: 53
+branche: claude/boutons-da-179792114531376
+pr: 53, 107, (troisième passage en cours)
 ---
 # Une vraie DA pour tous les boutons, sélections et suggestions
 
@@ -19,3 +19,12 @@ Fini quand :
 - sélections (pastilles, segments, œuvres choisies) et suggestions de recherche suivent les mêmes règles ;
 - captures avant/après à 390 px et sur ordinateur, clair et sombre ;
 - lint, types, tests unitaires et navigateur passent.
+
+## Deuxième passage (22/12)
+Demande du PO : réglages en jeu, invitation, tous les boutons. PR #107 : Inviter illustré, Fermer commun, La lucarne, Retour de l'atelier.
+
+## Troisième passage (22/12) : le style du menu partout
+Le PO : « quand je parle de la DA je parle des boutons de navigations très stylisés et très visuels ». Maquette validée (« Oui, applique partout ») : `docs/design/boutons/`, décision `docs/decisions/validees/2026-12-22-boutons-style-du-menu.md`.
+- Morceau 1 : la famille commune (`composants.css`, `tokens.css`) en relief, cartes posées, or pour le choix ; sections aux couleurs propres (contrat, Dernier étage, papier) ; Bazar, Classements, Rejoindre, La fiche du jeu.
+- Morceau 2 : choix en or partout (segments des salons, délais du contrat, paquets, modes et modèles de la Tierlist, tuiles de l'atelier, membres choisis), anneau d'or (`--or-trait`) autour des têtes, œuvres et vignettes choisies, interrupteurs d'or, touches en petites cartes.
+- Morceau 3 : boutons propres aux jeux en relief (La lucarne : blanc, jaune, verre ; La course du rat ; ronds des salons et des jeux ; Dernier étage en velours) et la manette 3D sur « Créer un salon » et « Ouvrir une cabine ».

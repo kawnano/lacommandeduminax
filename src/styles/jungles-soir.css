@@ -1,0 +1,286 @@
+/* The Jungles, l'habillage « le grand soir » (validé par le PO le 22/12/2026, docs/design/jungles-habillage/README.md).
+   Une soirée de cérémonie au théâtre : la scène sur l'affiche, un ton et un décor par thème aux questions et aux nommés.
+   La disposition des écrans reste celle d'accueil.css et de jungles.css : cette feuille ne pose que l'habillage.
+   Chargée hors des calques : elle passe devant les feuilles du site (sombre, petits et grands écrans compris). */
+
+/* ---------- Un décor et un ton par thème : data-decor sur .questionnaire (src/components/jungles/decors.ts). Sans thème (mes réponses, la fin) : la nuit de l'affiche ---------- */
+body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#10174a;--d-fonce:#0b1036;--d-clair:#4a5fb4}
+body:has(.questionnaire[data-decor=annee]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#9a5c00;--d-fonce:#5f3600;--d-clair:#d99a3a}
+body:has(.questionnaire[data-decor=musique]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#40308c;--d-fonce:#291c62;--d-clair:#8570d8}
+body:has(.questionnaire[data-decor=series]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#0b5a5a;--d-fonce:#063c3e;--d-clair:#35a09b}
+body:has(.questionnaire[data-decor=anime]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#a63264;--d-fonce:#6d1a40;--d-clair:#e07aa4}
+body:has(.questionnaire[data-decor=cinema]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#5c1f3c;--d-fonce:#3b1026;--d-clair:#a8507a}
+body:has(.questionnaire[data-decor=jeux]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#0f49a8;--d-fonce:#0a2f74;--d-clair:#4f86e6}
+body:has(.questionnaire[data-decor=culture]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#0f6a30;--d-fonce:#07461e;--d-clair:#4fae6c}
+body:has(.questionnaire[data-decor=top]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#3d2611;--d-fonce:#241406;--d-clair:#96683a}
+body:has(.questionnaire[data-decor=demain]:not([style*="display: none"]):not([style*="display: none"] *)){--d-fond:#14245c;--d-fonce:#0b1538;--d-clair:#4a5fb4}
+
+body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] *)){--fond:var(--d-fond);background:var(--d-fond);transition:background-color .5s}
+@media (max-width:47.99rem){body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] *)) .haut{background:var(--d-fond);transition:background-color .5s}}
+.grand-soir{
+  --fond:var(--d-fond);--surface:color-mix(in srgb,var(--d-fond) 78%,#fff6e0);--creux:color-mix(in srgb,var(--d-fond) 70%,#000);
+  --texte:#fff6e0;--texte-doux:color-mix(in srgb,#fff6e0 80%,var(--d-fond));--trait:color-mix(in srgb,#fff6e0 45%,var(--d-fond));
+  --or-ici:#ffd23f;--or-texte:#2a1c02;--or-trait:#ffd23f;color:var(--texte)
+}
+.grand-soir :is(.saisie,.animateur-bulle,.tuile-coche,.commande-assiette .retirer){--texte:#1d1708;--texte-doux:#6b5a33;--surface:#fff6e0;--trait:transparent;--fond:#fff6e0;color:#1d1708}
+
+/* Les boutons posés sur la page : crème, en clair comme en sombre. */
+.grand-soir :is(.rond,.bouton.second){--carte:#fff6e0;--carte-filet:#fff;--bord-carte:#dcc48c;color:#1d1708}
+.grand-soir h1.titre{font-family:Bungee,var(--police);font-weight:400;letter-spacing:-.01em;line-height:1;font-size:clamp(1.75rem,1.2rem + 2vw,3rem)}
+
+/* Le décor : derrière la figurine, toujours calé sur ses pieds, il se fond dans la couleur de la page. */
+.grand-soir .animateur .decor{position:absolute;z-index:-1;left:50%;bottom:0;width:calc(var(--h)*var(--ampleur,1.72));aspect-ratio:1;max-width:none;height:auto;translate:-50% 28.6%;
+  --m:linear-gradient(#000 74%,transparent 90%),radial-gradient(closest-side,#000 70%,transparent 99%);-webkit-mask:var(--m);mask:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect;animation:decor-arrive .6s var(--courbe) both}
+@keyframes decor-arrive{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.grand-soir .animateur::after{content:"";position:absolute;z-index:0;left:50%;bottom:-1%;width:calc(var(--h)*.46);height:calc(var(--h)*.075);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .5),transparent)}
+.grand-soir .animateur img:not(.decor){z-index:1}
+.grand-soir .animateur-bulle{box-shadow:0 12px 22px -8px rgb(0 0 0 / .5)}
+.grand-soir .animateur-bulle::after{box-shadow:none}
+
+/* Le titre en lettres d'enseigne. */
+.grand-soir .questionnaire .titre-question{font-family:Bungee,var(--police);font-weight:400;letter-spacing:-.01em;line-height:1;color:#fff6e0;text-shadow:0 .055em 0 var(--d-fonce),0 .16em .3em rgb(0 0 0 / .3);text-wrap:balance}
+.grand-soir .etiquette{background:color-mix(in srgb,var(--d-fonce) 72%,transparent);color:#fff6e0}
+.grand-soir .etiquette.an-dernier{background:none;box-shadow:inset 0 0 0 1.5px var(--trait)}
+.grand-soir .etiquette.an-dernier b{color:#ffd23f}
+
+/* La piste : des médaillons. Fait : or. En cours : allumé. */
+.grand-soir .piste button.theme-ic{color:#fff6e0;background:var(--d-fonce);box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff6e0 22%,var(--d-fond))}
+.grand-soir .piste button.theme-ic.fini{background:linear-gradient(#ffe07a,#eaa91e);color:#2a1c02;box-shadow:inset 0 2px rgb(255 255 255 / .5),inset 0 -3px #b97b0c,0 5px 10px -5px rgb(0 0 0 / .5)}
+.grand-soir .piste button.theme-ic.ici{background:#fff6e0;color:#1d1708;box-shadow:0 0 0 3px var(--d-fond),0 0 0 6px #ffd23f,0 0 26px 4px rgb(255 210 63 / .55)}
+.grand-soir .piste button.theme-ic.ici::after{background:#ffd23f;bottom:-17px}
+.grand-soir .segments>button>i{background:var(--d-fonce);box-shadow:none}
+.grand-soir .segments>button.faite>i{background:#ffd23f}
+.grand-soir .segments>button.ici>i{background:#fff6e0;box-shadow:0 0 12px rgb(255 246 224 / .7)}
+
+/* Les réponses simples : notes, choix, photo. */
+.grand-soir .pastille{--carte:#fff6e0;--carte-filet:#fff;--bord-carte:#dcc48c;color:#1d1708;font-weight:var(--fort)}
+.grand-soir :is(.pastille[aria-pressed=true],.pastille[aria-checked=true]){background:linear-gradient(#ffe07a,#eaa91e);color:#2a1c02;box-shadow:inset 0 -4px #b97b0c,0 0 0 3px #fff6e0,0 0 26px rgb(255 210 63 / .5)}
+.grand-soir .depot{border-color:color-mix(in srgb,#fff6e0 60%,transparent);border-radius:var(--r-relief);background:color-mix(in srgb,var(--d-fonce) 45%,transparent)}
+.grand-soir .questionnaire .titre-question.long{font-size:clamp(1.0625rem,5vw,2.5rem)}
+
+/* La recherche et les affiches. */
+.grand-soir .questionnaire form:has(.saisie){background:none}
+.grand-soir .infobulle .rond{color:var(--texte-doux)}
+.grand-soir .saisie{border-radius:var(--r-relief);box-shadow:inset 0 -4px #e5d3a4,0 14px 26px -14px rgb(0 0 0 / .6)}
+.grand-soir .saisie:focus-within{box-shadow:inset 0 0 0 3px #ffd23f,0 14px 26px -14px rgb(0 0 0 / .6)}
+.grand-soir .tuile-image{border-radius:12px;box-shadow:0 0 0 3px #fff6e0,0 16px 22px -12px rgb(0 0 0 / .65)}
+.grand-soir .tuile-image.forme-rond{border-radius:50%}
+.grand-soir .tuile[aria-pressed=true] .tuile-image{box-shadow:0 0 0 5px #ffd23f,0 0 30px 2px rgb(255 210 63 / .5)}
+.grand-soir .tuile[aria-pressed=true] .tuile-image::after{display:none}
+.grand-soir .tuile-coche{background:#fff6e0;box-shadow:0 3px 8px rgb(0 0 0 / .4)}
+.grand-soir .tuile[aria-pressed=true] .tuile-coche{background:linear-gradient(#ffe07a,#eaa91e);box-shadow:0 0 0 3px #fff6e0,0 4px 10px rgb(0 0 0 / .4)}
+.grand-soir .tuile-nb{background:#1d1708;color:#ffd23f}
+.grand-soir .bouton-extrait{background:rgb(0 0 0 / .62)}
+.grand-soir .place.vide{border-color:color-mix(in srgb,#fff6e0 70%,transparent);color:#fff6e0;background:color-mix(in srgb,var(--d-fonce) 55%,transparent);border-radius:10px}
+.grand-soir .place .visuel{border-radius:9px;box-shadow:0 0 0 2.5px #fff6e0,0 12px 18px -6px rgb(0 0 0 / .6)}
+.grand-soir .ta-commande .place .retirer{background:#1d1708;color:#fff6e0;box-shadow:0 0 0 2px #fff6e0}
+.grand-soir .bas-questions .rond{background:#fff6e0;color:#1d1708;box-shadow:inset 0 -4px #dcc48c,0 12px 22px -12px rgb(0 0 0 / .6)}
+.grand-soir .bas-questions .rond:disabled{background:color-mix(in srgb,var(--d-fonce) 70%,transparent);color:var(--trait);box-shadow:none}
+.grand-soir .bas-questions .bouton:not(.second){box-shadow:inset 0 2px rgb(255 255 255 / .3),inset 0 -4px var(--bord-action),0 14px 26px -12px rgb(0 0 0 / .7)}
+.grand-soir .bas-questions .bouton.second{background:color-mix(in srgb,var(--d-fonce) 82%,#fff6e0);color:#fff6e0;box-shadow:inset 0 2px rgb(255 255 255 / .16),inset 0 -4px rgb(0 0 0 / .3)}
+
+/* Téléphone : la barre du bas est le bord de la scène, avec sa rampe d'ampoules. */
+@media (max-width:63.99rem){
+  .grand-soir .animateur-titre{--h:9.25rem;--ampleur:1.85;width:7rem;margin-bottom:.25rem}
+  .grand-soir .animateur-titre .decor{--m:linear-gradient(#000 78%,transparent 88%),radial-gradient(closest-side,#000 66%,transparent 99%)}
+  .grand-soir .questionnaire .titre-question{font-size:clamp(1.375rem,6.6vw,2.25rem);position:relative;z-index:1}
+  .grand-soir .questionnaire .tete-question{align-items:center}
+  .grand-soir .question-corps .etiquettes,.grand-soir .question-corps form,.grand-soir .question-corps .mur{position:relative;z-index:1}
+  .grand-soir .ta-commande{border-image:linear-gradient(#ffd98a 0 3px,var(--d-fonce) 3px) fill 0 / 0 / 0 100vw}
+  .grand-soir .ta-commande::before{content:"";position:absolute;inset:-4px 0 auto;height:11px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fffbe6 0 2.6px,#ffd06a 3.4px 4.2px,rgb(255 200 90 / .35) 5px,transparent 6px) 50% 0/26px 11px repeat-x}
+}
+/* Ordinateur : la figurine et son décor prennent la colonne de droite. */
+@media (min-width:64rem){
+  .grand-soir .questionnaire{grid-template-columns:minmax(0,1fr) 25rem}
+  .grand-soir .questionnaire .titre-question{font-size:clamp(2.25rem,1.2rem + 2.1vw,3.5rem)}
+  .grand-soir .questionnaire .titre-question.long{font-size:clamp(1.875rem,1rem + 1.6vw,2.625rem)}
+  .grand-soir .animateur-scene{margin-top:3.25rem;margin-bottom:-.25rem}
+  .grand-soir .commande-assiette,.grand-soir .ta-commande .bas-questions{position:relative;z-index:1}
+  .grand-soir .ta-commande .service.plateau{margin-top:.25rem}
+  .grand-soir .question-corps{position:relative;z-index:1}
+}
+
+/* ---------- Les nommés : même décor, même figurine, chaque nommé dans son cadre d'or ---------- */
+.gs-nommes .question-corps>section{display:grid;gap:var(--e3)}
+.gs-nommes h1{font-family:Bungee,var(--police);font-weight:400;font-size:1rem;color:#ffd76a}
+.gs-nommes h3{display:flex;align-items:center;gap:.75rem;font-family:Bungee,var(--police);font-weight:400;font-size:1.125rem;color:#ffd76a}
+.gs-nommes h3::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffd76a,transparent)}
+.gs-nommes .tuile-image{box-shadow:inset 0 0 0 1px #6b4204,0 0 0 2px #fff0b4,0 0 0 6px #e0a22a,0 0 0 7.5px #8a5607,0 18px 22px -10px rgb(0 0 0 / .7);border-radius:7px}
+.gs-nommes .mur{gap:1.5rem 1.375rem;padding:.5rem}
+.gs-nommes .tuile b{margin-top:.875rem}
+.gs-nommes .avancement>div{width:100%;max-width:40rem}
+/* Pas d'assiette ici : le bouton se pose sous l'estrade. */
+@media (min-width:64rem){.gs-nommes .ta-commande .bas-questions{margin-top:5.5rem}}
+
+@media (max-width:63.99rem){.grand-soir .gs-nommes .ta-commande{grid-template-columns:minmax(0,1fr)}.gs-nommes .ta-commande .bas-questions{grid-column:1}}
+
+/* ---------- L'écran de fin ---------- */
+.gs-fin{--texte:#fff6e0;position:relative;padding-top:0;background:#0c1238;color:#fff6e0;box-shadow:0 30px 60px -20px rgb(0 0 0 / .6)}
+.gs-fin>:is(h1,p){color:#fff6e0}
+.gs-fin>h1{font-family:Bungee,var(--police);font-weight:400;letter-spacing:-.01em;color:#ffd76a;text-wrap:balance}
+.gs-fin-scene{position:relative;align-self:stretch;margin:0 calc(var(--e4)*-1) -1rem;aspect-ratio:1/.72;overflow:hidden}
+.gs-fin-scene>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.gs-fin-scene::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#0c1238)}
+.gs-fin-scene .enseigne{position:absolute;left:50%;top:7%;width:52%;translate:-50% 0;filter:drop-shadow(0 8px 12px rgb(4 6 30 / .6))}
+.gs-fin>.bouton.second,.gs-fin>.bouton.texte{color:#fff6e0}
+.gs-fin>.bouton.second{color:#1d1708;background:#fff6e0}
+
+/* ---------- L'affiche : la scène en fond, le titre en ampoules en haut, les trois temps et l'action en bas ---------- */
+.gs-affiche{
+  --fond:#0c1238;--surface:#fff6e0;--creux:rgb(255 246 224 / .2);--texte:#fff6e0;--texte-doux:#d9d3e6;--trait:rgb(255 246 224 / .55);
+  container-type:inline-size;grid-template:auto minmax(var(--gens,12rem),1fr) auto auto/minmax(0,1fr);row-gap:var(--e3);align-content:stretch;background:#0c1238;color:#fff6e0
+}
+.gs-affiche::before{display:none}
+/* L'image remplit le cadre par la largeur ou par la hauteur : --l est sa largeur réelle, et la bulle se pose dessus. */
+.gs-scene,.gs-voix{position:absolute;inset:0;container-type:size;overflow:hidden;border-radius:inherit}
+.gs-scene{z-index:-1}
+.gs-voix{z-index:1;pointer-events:none;overflow:visible}
+.gs-scene img{position:absolute;left:0;top:var(--monte,0px);width:100%;height:auto;aspect-ratio:1/.86;max-width:none;object-fit:cover;object-position:50% 0}
+.gs-scene::after{content:"";position:absolute;inset:auto 0 0;height:calc(100% - 74cqw);background:linear-gradient(transparent,#0c1030 3.25rem)}
+.gs-parler{position:absolute;inset:0;z-index:0;border:0;border-radius:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gs-parler:focus-visible{outline:3px solid #ffd23f;outline-offset:-5px}
+.gs-affiche>:is(.affiche-texte,.temps,.affiche-actions){position:relative;z-index:1;pointer-events:none}
+.gs-affiche .affiche-actions>:is(a,div){pointer-events:auto}
+.gs-bulle{position:absolute;left:max(4.25rem,calc(50% + (var(--x) - .5)*var(--l,100cqw)));top:calc(var(--y)*var(--l,100cqw) + var(--monte,0px) - 8px);translate:-50% -100%;width:max-content;max-width:10rem;padding:.4rem .75rem;border-radius:16px;background:#fff6e0;color:#1d1708;font-weight:600;font-size:.875rem;line-height:1.15;text-align:center;text-wrap:balance;box-shadow:0 10px 18px -8px rgb(0 0 0 / .7);animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both}
+.gs-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;translate:-50% 0;rotate:45deg;background:inherit}
+/* Le haut de la tête de chacun dans l'image en largeur, en part de sa largeur. */
+.gs-bulle[data-membre=gobelin]{--x:.31;--y:.43}
+.gs-bulle[data-membre=chat]{--x:.165;--y:.434}
+
+.gs-affiche>.affiche-texte{display:grid;grid-column:1;grid-row:1;justify-items:center;gap:0}
+.gs-affiche .nom-edition{display:grid;justify-items:center;gap:0;width:min(78%,24rem);position:relative}
+.gs-affiche .affiche-nom{width:100%;text-align:center}
+.gs-affiche .affiche-nom:has(.enseigne){font-size:0;line-height:0}
+.gs-affiche .enseigne{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgb(4 6 30 / .6))}
+.gs-affiche .nom-edition-fin:has(.nom-edition-tampon){position:static;margin:0}
+/* Le numéro : un tampon au coin bas droit du titre, sous l'année (le PO, 22/12). Il mord à peine sur la dernière lettre. */
+.gs-affiche .nom-edition-tampon{top:auto;right:-1.6em;bottom:-.95em;width:2.6em;height:2.6em;background:#c62a1b;color:#fff6e0;font-size:clamp(.8125rem,.7rem + .4vw,1.0625rem);line-height:1;box-shadow:0 0 0 2.5px #ffd98a,0 6px 12px -4px rgb(0 0 0 / .7);rotate:10deg}
+.gs-affiche .nom-edition-tampon span{font-size:1em;letter-spacing:0;translate:none}
+.gs-affiche .affiche-annee{position:absolute;right:0;top:2%;margin:0;background:#fff6e0;color:#1d1708;font-size:clamp(1.05rem,.8rem + 1vw,1.75rem);rotate:6deg;box-shadow:0 6px 14px -6px rgb(0 0 0 / .7)}
+.gs-affiche .etiquette-edition{position:absolute;left:0;top:0;z-index:2;background:#fff6e0;color:#1d1708;box-shadow:0 6px 14px -6px rgb(0 0 0 / .6)}
+.gs-affiche .temps{grid-column:1;grid-row:3;grid-template-columns:repeat(3,auto);justify-content:space-between;align-self:end}
+.gs-affiche .temps::before{display:none}
+.gs-affiche .temps li{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:.5rem}
+.gs-affiche .temps b{text-shadow:0 1px 3px rgb(0 0 0 / .6)}
+.gs-affiche .temps span{white-space:nowrap}
+.gs-affiche .temps [data-etat=ici] i{background:linear-gradient(#ffe07a,#eaa91e);color:#2a1c02;box-shadow:0 0 0 4px rgb(255 210 63 / .28),0 0 22px rgb(255 210 63 / .55)}
+.gs-affiche .temps [data-etat=apres] i{background:#161c48}
+.gs-affiche .affiche-actions{grid-column:1;grid-row:4;width:100%}
+.gs-affiche progress{--texte:#ffd23f}
+
+/* L'action et l'avancement côte à côte, comme sur l'accueil. */
+@media (min-width:48rem){
+  .editions .gs-affiche .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,22rem);align-items:center;column-gap:var(--e5)}
+  .editions .gs-affiche .affiche-actions:has(.avance) .affiche-quand{grid-column:1/-1}
+  .editions .gs-affiche .affiche-actions:has(.avance) .avance{grid-column:2;grid-row:2}
+  .editions .gs-affiche .affiche-actions:has(.avance) .bouton{grid-column:1;grid-row:2}
+}
+@media (max-width:47.99rem){
+  .gs-affiche{padding:1.25rem 1rem 1rem}
+  .gs-affiche .nom-edition-tampon{right:-1.95em;bottom:-.8em}
+  .gs-bulle{left:max(5.75rem,calc(50% + (var(--x) - .5)*100cqw));max-width:none;white-space:nowrap;font-size:.75rem;padding:.3rem .6rem;animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both,bulle-part .3s 3.4s forwards}
+  .editions .gs-affiche{--gens:41vw;padding-top:3.75rem}
+  .editions .gs-affiche .nom-edition{width:66%}
+  .editions .gs-affiche .etiquette-edition{top:-2.75rem}
+  .accueil .gs-affiche{--gens:32vw;--monte:-16cqw;padding-top:.75rem;row-gap:.5rem}
+  .accueil .gs-affiche .nom-edition{width:58%}
+  .accueil .gs-scene::after{height:calc(100% - 51cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2.25rem,#0c1030 4rem)}
+}
+@media (max-width:47.99rem) and (min-height:50.01rem){.accueil:has(.gs-affiche) .carrousel-jeux{--l:8.75rem}}
+/* Téléphone court (iPhone dans Safari) : la scène vue de plus loin, pour que l'affiche, le ticket et les jeux tiennent sans défiler. */
+@media (max-width:47.99rem) and (max-height:50rem){
+  .accueil .gs-affiche{--gens:23vw;--monte:-14cqw;padding:.625rem 1rem .75rem;row-gap:.375rem}
+  .accueil .gs-affiche .nom-edition{width:45%}
+  .accueil .gs-affiche .affiche-annee{font-size:.875rem}
+  .accueil .gs-affiche .nom-edition-tampon{right:-2.1em;bottom:-.65em;font-size:.6875rem}
+  .accueil .gs-scene img{aspect-ratio:1/.7}
+  .accueil .gs-scene::after{height:calc(100% - 43cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2rem,#0c1030 3.25rem)}
+  .accueil .gs-affiche .affiche-actions{gap:.25rem}
+  .accueil .gs-bulle[data-membre=gobelin]{--x:.33;--y:.376}
+  .accueil .gs-bulle[data-membre=chat]{--x:.23;--y:.4}
+}
+/* Très petit téléphone : le numéro et l'année laissent lire le titre, les trois temps tiennent sur la ligne. */
+@media (max-width:22.99rem){
+  .gs-affiche .affiche-annee{font-size:.8125rem}
+  .gs-affiche .nom-edition-tampon,.accueil .gs-affiche .nom-edition-tampon{font-size:.625rem}
+  .gs-affiche .temps{gap:2px}
+  .gs-affiche .temps li{column-gap:.25rem}
+  .gs-affiche .temps b{font-size:.75rem}
+  .gs-affiche .temps i{width:1.375rem;height:1.375rem;font-size:.75rem}
+}
+/* Tablette : la scène en large, au-dessus des trois temps. */
+@media (min-width:48rem) and (max-width:68.74rem){
+  .gs-affiche{--gens:min(44vw,27rem);--monte:-9cqw;padding:2.5rem 2rem 1.75rem}
+  .gs-scene::after{height:calc(100% - 66cqw);background:linear-gradient(transparent,#0c1030 5rem)}
+  .gs-affiche .nom-edition{width:44%}
+  .gs-affiche .etiquette-edition{top:-1.25rem}
+}
+@media (min-width:64rem) and (max-width:68.74rem){.editions .gs-affiche{--gens:26vw}}
+/* Ordinateur : la scène en hauteur, l'affiche entière est le théâtre. */
+@media (min-width:68.75rem){
+  .gs-affiche{padding:4.75rem 2rem 1.75rem}
+  .gs-scene,.gs-voix{--l:max(100cqw,79.5cqh);--monte:-6cqh}
+  .gs-scene img{height:106%;aspect-ratio:auto}
+  .gs-scene::after{height:36%;background:linear-gradient(transparent,rgb(12 14 44 / .8) 42%,#0c1030 82%)}
+  .gs-affiche .etiquette-edition{top:-3.75rem}
+  .gs-bulle[data-membre=gobelin]{--x:.29;--y:.707}
+  .gs-bulle[data-membre=chat]{--x:.145;--y:.753}
+}
+/* Sans compte, l'affiche est seule sur la page : elle garde la forme qu'elle a à côté de l'édition finie, au milieu. */
+@media (min-width:68.75rem){
+  .editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,calc(min(100dvh - 3rem,52rem)*.78));justify-content:center;min-height:min(calc(100dvh - 3rem),52rem)}
+}
+@media (min-width:100rem){.editions-grille:not(:has(.carte-edition)){grid-template-columns:minmax(0,54rem);min-height:min(calc(100dvh - 3rem),56rem)}}
+/* Très grand écran : sur la page The Jungles, l'affiche est plus large que haute, la scène aussi. */
+@media (min-width:100rem){
+  .editions :is(.gs-scene,.gs-voix){--l:100cqw;--monte:0px}
+  .editions .gs-scene img{height:auto;aspect-ratio:1/.86}
+  .editions .gs-scene::after{height:calc(100% - 67cqw);background:linear-gradient(transparent,#0c1030 6rem)}
+}
+/* Tablette couchée : sur l'accueil, l'affiche est à gauche des jeux et tient au-dessus du menu. */
+@media (min-width:58rem) and (max-width:68.74rem) and (max-height:56rem){
+  .accueil .gs-affiche{--gens:clamp(9rem,calc(100dvh - 34rem),27rem)}
+  .accueil .gs-affiche .nom-edition{width:52%}
+  .accueil .gs-affiche .temps span{display:none}
+  .accueil .gs-affiche .temps b{align-self:center}
+  .accueil .gs-affiche .temps i{grid-row:auto}
+}
+/* Téléphone couché : le titre et l'action à gauche, la scène à droite. */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  :is(.accueil,.editions) .gs-affiche{--gens:0rem;--monte:-20cqw;padding:1rem calc(50% + .5rem) 1rem 1.25rem;row-gap:.625rem}
+  .gs-scene,.gs-voix{left:50%}
+  .gs-scene{border-radius:0}
+  .gs-scene::after,.accueil .gs-scene::after{inset:0 auto 0 0;width:5rem;height:auto;background:linear-gradient(90deg,#0c1238,transparent)}
+  .gs-affiche .nom-edition,:is(.editions,.accueil) .gs-affiche .nom-edition{width:min(100%,13rem)}
+  .editions .gs-affiche .etiquette-edition{top:0;left:calc(100% + 1rem);white-space:nowrap}
+  .gs-affiche .temps span{display:none}
+  .gs-affiche .temps b{align-self:center}
+  .gs-affiche .temps i{grid-row:auto}
+  .gs-affiche .affiche-annee{font-size:.9375rem}
+  .gs-affiche .nom-edition-tampon{font-size:.75rem}
+  .gs-affiche .affiche-actions .bouton.large{min-width:0}
+  .accueil:has(.gs-affiche){grid-template-columns:minmax(0,1fr)}
+  .accueil:has(.gs-affiche)>:is(.gs-affiche,.ticket,.rangee-jeux){grid-area:auto}
+}
+/* Une affiche étroite (petit ordinateur, tablette couchée) : les trois temps sans leur détail. */
+@container (width < 29rem){
+  .gs-affiche .temps span{display:none}
+  .gs-affiche .temps b{align-self:center}
+  .gs-affiche .temps i{grid-row:auto}
+}
+@keyframes bulle-part{to{opacity:0;visibility:hidden}}
+
+/* La carte d'une édition finie : le rideau est retombé, la coupe reste sous le projecteur. */
+.gs-finie{--texte:#fff6e0;--fond:#0c1238;position:relative;isolation:isolate;overflow:hidden;background:#0c1238;color:#fff6e0}
+/* L'image de fond sort de la grille : le titre et l'année gardent leurs lignes. */
+.gs-finie>picture{position:absolute;z-index:-1;inset:0}
+.gs-finie .gs-fond{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;max-width:none}
+.gs-finie::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgb(12 14 44 / .25),transparent 40%,rgb(12 14 44 / .75))}
+.gs-finie .affiche-nom{color:#ffd76a;text-shadow:0 .05em 0 #8a4a06,0 .16em .3em rgb(0 0 0 / .5)}
+.gs-finie .affiche-annee{background:#fff6e0;color:#1d1708}
+.gs-finie .etiquette-edition{background:rgb(255 246 224 / .92);color:#1d1708}
+.gs-finie .bouton.second{background:#fff6e0;color:#1d1708;box-shadow:inset 0 2px #fff,inset 0 -4px #dcc48c,0 12px 22px -12px rgb(0 0 0 / .7)}
+
+@media (min-width:68.75rem){.gs-finie .gs-fond{top:-17%;height:117%}}
+
+@media (prefers-reduced-motion:reduce){.grand-soir .animateur .decor,.gs-bulle{animation:none}}

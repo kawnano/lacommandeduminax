@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte } from "./aide";
+import { adresseAuHasard, creerCompte, ouvrirReglages } from "./aide";
 
 // L'apparence : Clair, Sombre ou Automatique (par défaut), réglée sur l'appareil, avec ou sans compte.
 // Le bon thème est posé avant le premier affichage : pas d'éclair clair quand on est en sombre.
@@ -49,10 +49,10 @@ test("sans compte : le choix se fait dans les réglages du haut et reste sur l'a
   await expect(theme(page)).toHaveAttribute("data-theme", "clair");
 });
 
-test("avec un compte : le choix est aussi dans les réglages du profil", async ({ page }) => {
+test("avec un compte : le choix est aussi dans les réglages, depuis le profil", async ({ page }) => {
   await creerCompte(page, "apparence");
   await page.goto("/profil");
-  const reglages = () => page.getByRole("main").getByRole("button", { name: /^Réglages/ }).click();
+  const reglages = () => ouvrirReglages(page);
   const choix = page.getByRole("dialog", { name: "Réglages" }).getByRole("radiogroup", { name: "Apparence" });
   await reglages();
   await expect(choix.getByRole("radio", { name: "Automatique" })).toHaveAttribute("aria-checked", "true");
@@ -61,13 +61,13 @@ test("avec un compte : le choix est aussi dans les réglages du profil", async (
   await expect(theme(page)).toHaveAttribute("data-apparence", "sombre");
   await page.getByRole("dialog", { name: "Réglages" }).getByRole("button", { name: "Fermer" }).click();
 
-  // Sur les pages des Jungles, le jaune passe à la nuit ; la navigation garde le thème.
+  // Aux questions des Jungles, la page prend le ton du thème (ici « Ton année »), le même en clair et en sombre ; la navigation garde l'apparence.
   await page.getByRole("link", { name: "The Jungles" }).first().click();
   await expect(page).toHaveURL(/\/jungles$/);
   await page.locator(".editions .affiche-actions a.bouton.large").click();
   await expect(page).toHaveURL(/\/jungles\?q=/);
   await expect(theme(page)).toHaveAttribute("data-theme", "sombre");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(35, 29, 14)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(154, 92, 0)");
 
   await page.goto("/profil");
   await reglages();

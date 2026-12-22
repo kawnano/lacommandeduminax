@@ -1,0 +1,2 @@
+ALTER TABLE "partie_joueur" ADD COLUMN "appareil" text;--> statement-breakpoint
+CREATE INDEX "partie_joueur_appareil" ON "partie_joueur" USING btree ("appareil") WHERE "partie_joueur"."appareil" is not null;

@@ -36,7 +36,7 @@ export function Coin({ agir }: { agir?: Agir }) {
   const router = useRouter();
   return (
     <span className="bl-coin">
-      <BoutonReglages className="bl-rond" />
+      <BoutonReglages className="bl-rond" clavier="quiz" />
       <button
         type="button"
         className="bl-rond"
@@ -52,53 +52,15 @@ export function Coin({ agir }: { agir?: Agir }) {
   );
 }
 
-/** Le titre du jeu, le 5 dans un tampon rond comme les numéros d'édition. */
-export function TitreNain({ petit }: { petit?: boolean }) {
+/** Le titre du jeu, le 5 dans un tampon rond comme les numéros d'édition. `balise` : span quand il est déjà dans un titre. */
+export function TitreNain({ balise: Balise = "h1" }: { balise?: "h1" | "span" }) {
   return (
-    <h1 className="nn-titre" data-petit={petit ? "" : undefined}>
+    <Balise className="nn-titre">
       <span>Le nain</span>
       <span className="nn-titre-bas">
         et les <span className="nn-tampon">5</span> questions
       </span>
-    </h1>
-  );
-}
-
-/** Les trois règles, en images : cinq questions, le chrono, les points de la vitesse. */
-export function Regles({ temps }: { temps: number }) {
-  return (
-    <ul className="nn-regles">
-      <li>
-        <span className="nn-vis nn-vis-cinq" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <b>5 questions</b>
-        <small>4 choix chacune</small>
-      </li>
-      <li>
-        <span className="nn-vis nn-vis-chrono" aria-hidden="true">
-          <span>{temps}</span>
-        </span>
-        <b>{temps} secondes</b>
-        <small>au plus</small>
-      </li>
-      <li>
-        <span className="nn-vis nn-vis-points" aria-hidden="true">
-          <i />
-          <i />
-          <span>
-            <em>{"1\u202f000"}</em>
-            <em>500</em>
-          </span>
-        </span>
-        <b>Juste et vite</b>
-        <small>plus de points</small>
-      </li>
-    </ul>
+    </Balise>
   );
 }
 

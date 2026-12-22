@@ -5,7 +5,7 @@
 ## Ce qui bloque une PR : la vitesse ressentie sur téléphone
 Décision du 17/12/2026 (`docs/decisions/validees/2026-12-17-vitesse-plutot-que-poids.md`) : le plafond de poids en Ko ne bloque plus, la vitesse ressentie le remplace. Tout est simulé automatiquement à chaque PR, sans téléphone ni action du PO.
 
-Première visite, rien en cache, écran de 390 px, téléphone moyen simulé : processeur 4 fois plus lent, 4G lente (1,6 Mb/s, 150 ms d'aller-retour). Chaque page publique et connectée est mesurée deux fois ; on garde la meilleure mesure (les machines de GitHub sont partagées).
+Première visite, rien en cache, écran de 390 px (la page et l'écran du téléphone simulé : sinon Chromium se croit sur un écran d'ordinateur et télécharge aussi ses images), téléphone moyen simulé : processeur 4 fois plus lent, 4G lente (1,6 Mb/s, 150 ms d'aller-retour). Chaque page publique et connectée est mesurée deux fois ; on garde la meilleure mesure (les machines de GitHub sont partagées).
 
 | | Plafond | Mesuré le 17/12 en CI |
 |---|---|---|
@@ -14,6 +14,8 @@ Première visite, rien en cache, écran de 390 px, téléphone moyen simulé : p
 | Réagit vite au toucher (temps de blocage, TBT) | 300 ms | 80 à 250 ms |
 
 Le temps de blocage est compté jusqu'à la fin du chargement : la page doit être prête à répondre quand elle s'affiche. Ensuite, le logo et la figurine 3D de l'accueil se dessinent en continu ; le navigateur de test les dessine sans carte graphique, ce qui gonfle la mesure bien au-delà d'un vrai téléphone. Ce blocage d'après est imprimé pour information (17/12 en local : environ 200 ms sur les pages, 500 à 600 ms sur l'accueil avec la figurine).
+
+**Une page mesurée est seule** (22/12/2026). Le test des pages connectées laissait ouvert l'onglet où il avait créé son compte : la figurine 3D de l'accueil y tournait sans carte graphique et prenait le processeur des pages mesurées. Sur 25 passages de GitHub, toutes les pages connectées bloquaient 20 à 240 ms de plus que les pages publiques, jusqu'à dépasser 300 ms sur les machines lentes. Rejoué en local, sur 2 processeurs : accueil public 94 et 108 ms, connecté avec l'onglet ouvert 177 et 237 ms, sans lui 112 et 99 ms. L'onglet est maintenant vidé avant de mesurer ; le plafond n'a pas changé.
 
 Les seuils sont réglés par Claude, qui prévient le PO quand il les change.
 

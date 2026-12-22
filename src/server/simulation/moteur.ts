@@ -358,6 +358,7 @@ export function moi(): MoiDTO | null {
     role: c.adminSite ? "proprietaire" : "membre",
     adminSite: c.adminSite,
     aMotDePasse: true,
+    visibleEnLigne: true,
     passkeys: [],
     derniereReinitialisation: null,
   };

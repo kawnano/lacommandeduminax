@@ -1,0 +1,159 @@
+/* Le site selon la période (src/components/site/periode.ts) : `html[data-periode=…]`, posé avant l'affichage.
+   Le décor (src/components/site/Decor.tsx) est toujours dans la page et ne s'affiche que dans sa période.
+   Mêmes règles qu'au comptoir : le rouge du bouton reste la seule couleur pour agir, le contenu reste au centre,
+   le décor ne gêne ni la lecture ni le toucher (aucun clic, derrière ou au bord du contenu). */
+
+.guirlande,.neige{display:none}
+
+/* ------------------------------------------------------------------ Noël */
+:root[data-periode=noel]{
+  --fond:#e1e8eb;
+  --neige:#ffffff;
+  --neige-ombre:rgb(120 146 160 / .45);
+  --flocon:rgb(255 255 255 / .95);
+  --fil:#2c3539;
+  --douille:#5b6468;
+  --ampoule-rouge:#d8392b;--ampoule-or:#f2bf3d;--ampoule-vert:#2f9a57;--ampoule-bleu:#3f8fe0;
+  --halo-force:.38;
+}
+:root[data-periode=noel][data-theme=sombre]{
+  --fond:#0f171a;
+  --surface:#1b2427;
+  --neige:#e8f0f4;
+  --neige-ombre:rgb(0 0 0 / .55);
+  --flocon:rgb(226 238 245 / .3);
+  --fil:#4c5a60;
+  --douille:#7c878c;
+  --ampoule-rouge:#ff5a48;--ampoule-or:#ffd25c;--ampoule-vert:#4fd282;--ampoule-bleu:#68b2ff;
+  --halo-force:.9;
+}
+
+/* La guirlande : en haut de l'écran, derrière le logo et les boutons. Le haut du site garde sa hauteur
+   (les écrans de questions tiennent sans défiler sur un ordinateur portable bas, test propositions.spec.ts). */
+:root[data-periode=noel] .guirlande{display:flex;position:absolute;z-index:-1;inset:0 0 auto;height:34px;overflow:hidden;pointer-events:none;justify-content:center}
+.guirlande>svg{flex:none;overflow:visible;width:112px;height:34px}
+/* Remontée et un peu plus petite là où le nom du site est dessous : les ampoules pendent au-dessus des lettres, jamais dessus. */
+:root[data-periode=noel] .haut .guirlande{top:-9px}
+.haut .guirlande>svg{width:92px;height:28px}
+.guirlande .fil{fill:none;stroke:var(--fil);stroke-width:1.4}
+.guirlande .douille{fill:var(--douille)}
+.guirlande .reflet{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;opacity:.65}
+.guirlande .rouge .verre{fill:var(--ampoule-rouge)}.halo-rouge{stop-color:var(--ampoule-rouge)}
+.guirlande .or .verre{fill:var(--ampoule-or)}.halo-or{stop-color:var(--ampoule-or)}
+.guirlande .vert .verre{fill:var(--ampoule-vert)}.halo-vert{stop-color:var(--ampoule-vert)}
+.guirlande .bleu .verre{fill:var(--ampoule-bleu)}.halo-bleu{stop-color:var(--ampoule-bleu)}
+.guirlande .halo{opacity:var(--halo-force)}
+/* Chaque ampoule s'éteint à moitié puis se rallume, à son rythme (décalage posé par le composant). */
+.guirlande .ampoule{animation:scintille 3.6s ease-in-out infinite}
+.guirlande .ampoule .halo{animation:halo 3.6s ease-in-out infinite;animation-delay:inherit}
+@keyframes scintille{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes halo{0%,100%{opacity:var(--halo-force)}50%{opacity:0}}
+
+/* La neige qui tombe : derrière tout le contenu (sous le fond des cartes), deux voiles de flocons. */
+:root[data-periode=noel] .neige{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.neige::before,.neige::after{content:"";position:absolute;left:0;right:0;will-change:transform}
+.neige::before{
+  top:-180px;bottom:0;
+  background-image:
+    radial-gradient(circle at 20px 30px,var(--flocon) 1.4px,transparent 2.2px),
+    radial-gradient(circle at 110px 70px,var(--flocon) 1.2px,transparent 2px),
+    radial-gradient(circle at 60px 120px,var(--flocon) 1.6px,transparent 2.4px),
+    radial-gradient(circle at 150px 150px,var(--flocon) 1.1px,transparent 1.9px),
+    radial-gradient(circle at 165px 15px,var(--flocon) 1.3px,transparent 2.1px);
+  background-size:180px 180px;
+  animation:tombe-petite 18s linear infinite
+}
+.neige::after{
+  top:-260px;bottom:0;
+  background-image:
+    radial-gradient(circle at 40px 50px,var(--flocon) 2.2px,transparent 3.2px),
+    radial-gradient(circle at 190px 140px,var(--flocon) 2px,transparent 3px),
+    radial-gradient(circle at 120px 220px,var(--flocon) 2.6px,transparent 3.6px);
+  background-size:260px 260px;
+  animation:tombe-grande 14s linear infinite
+}
+@keyframes tombe-petite{to{transform:translate3d(0,180px,0)}}
+@keyframes tombe-grande{to{transform:translate3d(0,260px,0)}}
+
+/* La neige posée : un bourrelet sur le haut de l'affiche, des cartes de jeux et du menu du téléphone. */
+:root[data-periode=noel] :is(.affiche,.carte-jeu)::after{
+  content:"";position:absolute;z-index:-1;inset:0 0 auto;height:22px;pointer-events:none;
+  border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;
+  background:var(--neige-cap) repeat-x 0 0/88px 22px
+}
+:root[data-periode=noel] .carte-jeu::after{height:16px;background-size:64px 16px}
+:root[data-periode=noel] .carte-jeu{isolation:isolate}
+:root[data-periode=noel] .barre.onglets.fixe::before{
+  content:"";position:absolute;inset:-9px 22px auto;height:14px;pointer-events:none;
+  background:var(--neige-cap) repeat-x 0 0/56px 14px
+}
+:root[data-periode=noel]{
+  --neige-cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 22'%3E%3Cpath fill='rgb(120 146 160 / .45)' transform='translate(0 2.5)' d='M0 0H88V8C84 11 80 11 78 9C75 13 71 16 68 13C66 10 60 11 56 11C52 11 48 15 44 12C40 10 34 11 30 11C26 11 22 14 18 12C14 10 10 10 7 11C4 12 2 10 0 8Z'/%3E%3Cpath fill='%23fff' d='M0 0H88V8C84 11 80 11 78 9C75 13 71 16 68 13C66 10 60 11 56 11C52 11 48 15 44 12C40 10 34 11 30 11C26 11 22 14 18 12C14 10 10 10 7 11C4 12 2 10 0 8Z'/%3E%3C/svg%3E");
+}
+:root[data-periode=noel][data-theme=sombre]{
+  --neige-cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 22'%3E%3Cpath fill='rgb(0 0 0 / .5)' transform='translate(0 2.5)' d='M0 0H88V8C84 11 80 11 78 9C75 13 71 16 68 13C66 10 60 11 56 11C52 11 48 15 44 12C40 10 34 11 30 11C26 11 22 14 18 12C14 10 10 10 7 11C4 12 2 10 0 8Z'/%3E%3Cpath fill='%23e8f0f4' d='M0 0H88V8C84 11 80 11 78 9C75 13 71 16 68 13C66 10 60 11 56 11C52 11 48 15 44 12C40 10 34 11 30 11C26 11 22 14 18 12C14 10 10 10 7 11C4 12 2 10 0 8Z'/%3E%3C/svg%3E");
+}
+
+/* Le bonnet des têtes (logo, comptes, figurines) est dans les modèles 3D eux-mêmes : HabitsDeSaison.tsx, habitDeSaison(). */
+
+@media (prefers-reduced-motion:reduce){
+  .guirlande .ampoule,.guirlande .ampoule .halo,.neige::before,.neige::after{animation:none}
+}
+
+/* La scène du bas des pages : un banc de neige, un sapin, des cadeaux, un bonhomme de neige, le Père Noël. */
+.scene-saison{display:none}
+:root[data-periode=noel] .scene-saison{
+  display:block;position:absolute;z-index:-1;inset:auto 0 0;height:128px;pointer-events:none;overflow-x:clip;
+  --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(120 146 160 / .28)' d='M0 14C40 6 80 6 120 12S200 22 250 12 340 2 400 10V40H0Z'/%3E%3Cpath fill='%23fff' d='M0 18C40 10 80 10 120 16S200 26 250 16 340 6 400 14V40H0Z'/%3E%3C/svg%3E")
+}
+:root[data-periode=noel][data-theme=sombre] .scene-saison{
+  --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(0 0 0 / .35)' d='M0 14C40 6 80 6 120 12S200 22 250 12 340 2 400 10V40H0Z'/%3E%3Cpath fill='%23dbe5ea' d='M0 18C40 10 80 10 120 16S200 26 250 16 340 6 400 14V40H0Z'/%3E%3C/svg%3E")
+}
+:root[data-periode=noel] .scene-saison::before{content:"";position:absolute;inset:auto 0 0;height:34px;background:var(--sol) no-repeat bottom/100% 100%}
+.scene-saison img{position:absolute;bottom:12px;width:auto;user-select:none}
+.scene-saison .sapin{left:3%;height:116px;bottom:10px}
+.scene-saison .cadeaux{left:calc(3% + 66px);height:46px}
+.scene-saison .bonhomme{right:calc(6% + 84px);height:76px;bottom:16px}
+.scene-saison .pere-noel{right:5%;height:94px;bottom:12px}
+.scene-saison .petit-sapin{display:none}
+:root[data-theme=sombre] .scene-saison img{filter:brightness(.88)}
+@media (min-width:48rem){
+  :root[data-periode=noel] .scene-saison{height:140px}
+  :root[data-periode=noel] .scene-saison::before{height:44px}
+  .scene-saison .sapin{left:2%;height:124px;bottom:12px}
+  .scene-saison .cadeaux{left:calc(2% + 72px);height:50px;bottom:16px}
+  .scene-saison .petit-sapin{display:block;left:calc(2% + 156px);height:76px;bottom:22px}
+  .scene-saison .bonhomme{right:calc(2% + 92px);height:80px;bottom:20px}
+  .scene-saison .pere-noel{right:2%;height:100px;bottom:16px}
+}
+/* La scène est posée au bas de la page, derrière le contenu : elle n'allonge jamais une page qui tient dans l'écran.
+   Au téléphone, elle se pose juste au-dessus du menu du bas, et le bas des pages lui laisse sa place.
+   Pendant les questions, rien d'autre que la question.
+   La place est choisie par PlacerScene.tsx (data-scene) : « fond », « cache » ou « pied ». */
+:root[data-periode=noel] body{position:relative}
+:root[data-periode=noel]:not([data-scene=fond],[data-scene=pied]) .scene-saison{visibility:hidden}
+:root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 140px)}
+@media (max-width:68.74rem){
+  :root[data-periode=noel][data-scene=pied] body:has(>.haut:not([style*="display: none"])) main{padding-bottom:calc(var(--bas-menu) + 1rem + 128px)}
+  :root[data-periode=noel] body:has(>.haut:not([style*="display: none"])) .scene-saison{bottom:calc(var(--bas-menu) - 10px)}
+}
+body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .scene-saison{display:none!important}
+
+/* Les objets de Noël, posés un peu partout (le PO, 18/12 : « utilise-les un peu plus partout »).
+   Des images de fond : téléchargées seulement pendant la période, sans toucher aux écrans. */
+:root[data-periode=noel]{
+  --sapin:url("/decor/noel/sapin.webp");--cadeaux:url("/decor/noel/cadeaux.webp");
+  --bonhomme:url("/decor/noel/bonhomme.webp");--pere-noel:url("/decor/noel/pere-noel.webp");
+}
+/* Sur tablette, à côté du nom du site : un sapin et ses cadeaux. */
+@media (min-width:48rem) and (max-width:68.74rem){
+  :root[data-periode=noel] .haut .logo::after{
+    content:"";flex:none;width:76px;height:54px;margin-left:var(--e2);pointer-events:none;
+    background:var(--cadeaux) right bottom 2px/auto 24px no-repeat,var(--sapin) left bottom/auto 54px no-repeat
+  }
+}
+/* Dans la loge du profil, le sapin et les cadeaux sont au pied de la figurine, à l'opposé du compagnon. */
+:root[data-periode=noel] .loge .scene::after{
+  content:"";position:absolute;left:calc(50% - var(--h)*.52);bottom:calc(var(--h)*.02);width:calc(var(--h)*.36);height:calc(var(--h)*.36);pointer-events:none;
+  background:var(--cadeaux) right bottom/auto 38% no-repeat,var(--sapin) left bottom/auto 100% no-repeat
+}

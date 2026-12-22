@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-/** Empreinte des images de la bande (portraits, figurines, têtes, danse, animateur) : leurs adresses changent (?v=) quand l'une d'elles change. */
+/** Empreinte des images de la bande (portraits, figurines, têtes, danse, animateur, compagnons, têtes des figurines rapides) : leurs adresses changent (?v=) quand l'une d'elles change. */
 function versionBande(): string {
   const h = createHash("sha256");
-  for (const dossier of ["portraits", "figurines", "tetes", "danse", "animateur", "entiere", "tours"]) {
+  for (const dossier of ["portraits", "figurines", "tetes", "danse", "animateur", "entiere", "tours", "compagnons", "visages/rapides"]) {
     const d = path.join(process.cwd(), "public/bande", dossier);
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).sort()) h.update(f).update(fs.readFileSync(path.join(d, f)));

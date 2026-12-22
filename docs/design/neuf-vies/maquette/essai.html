@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Essai de la scène</title><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="modeles.js"></script><script src="moteur3d.js"></script><script src="briques.js"></script><script src="parcours.js"></script><script src="jeu.js"></script><script src="ville.js"></script><script src="scene.js"></script>
+<script>
+// Pour juger la scène sans jouer : ?graine=3&t=20 montre la partie du pilote après 20 secondes.
+const q=new URLSearchParams(location.search),c=document.getElementById("c");
+window.pret=(async()=>{const s=window.s=Scene9.creer(c);s.taille(innerWidth*devicePixelRatio,innerHeight*devicePixelRatio);c.style.width=innerWidth+"px";
+ await Promise.all(["chat","ours","parrain","nain","gobelin"].map(s.charger));const p=window.p=new Jeu9.Partie(+(q.get("graine")||1),{demo:true});s.nouvelle(p,[]);
+ window.aller=(t)=>{while(p.t<t){p.pas(1/120,{x:0,saut:false});for(const e of p.evts)s.evenement(e);p.evts=[]}const t0=performance.now();for(let i=0;i<3;i++)s.rendre(i<2?.016:.016,{fixe:i<2});const px=new Uint8Array(4);s.gl.readPixels(0,0,1,1,s.gl.RGBA,s.gl.UNSIGNED_BYTE,px);return [p.haut,p.vies,Math.round(performance.now()-t0),s.gl.getError()]};
+})();
+</script></html>

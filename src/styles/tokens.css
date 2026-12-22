@@ -29,6 +29,33 @@
   --jaune-trait:#8d7430;
   /* La lumière d'un projecteur derrière une figurine posée sur le jaune */
   --jaune-lumiere:rgb(255 248 222 / .9);
+  /* Le menu et la progression : l'or de la carte du compte, la plaque des niveaux, les cartes posées sur le comptoir. */
+  --or:#f3d37a;
+  --or-clair:#fff4c6;
+  --or-ici:#f5d77e;
+  --or-texte:#221a0a;
+  --or-texte-doux:#56431b;
+  --plaque:#211a09;
+  --sur-plaque:#fce095;
+  --carte:#fafbfb;
+  --carte-survol:#e6ebed;
+  --carte-filet:#fff;
+  /* Le ticket de la commande du jour et ses vignettes. */
+  --papier:#fffdf6;
+  --pointille:#d7d5cb;
+  --tampon:#bc3728;
+  --en-ligne:#1fa34a;
+  --vert-fond:#d9efe4;
+  --vert-texte:#166039;
+  --force-teinte:100%;
+  --ombre-carte:0 12px 35px -14px rgb(25 36 49 / .25);
+  --ombre-menu:0 8px 28px rgb(35 50 56 / .25);
+  /* Le relief des boutons : le bord plus sombre dessous, sur lequel ils s'enfoncent. */
+  --bord-action:#8f1d10;
+  --bord-carte:#c9d1d5;
+  --or-bord:rgb(199 152 56 / .35);
+  --or-trait:#ad8128;  /* l'anneau d'or autour de ce qui est choisi (tête, vignette) */
+  --ombre-action:0 12px 24px -12px rgb(198 42 27 / .75);
   /* Lettres */
   --police:Geologica,ui-sans-serif,system-ui,sans-serif;
   --t-mini:.8125rem;   /* 13 : menu du téléphone */
@@ -52,6 +79,7 @@
   --r-feuille:24px;
   --r-bouton:999px;
   --cible:44px;
+  --r-relief:18px;     /* boutons en relief, comme le menu */
   --h-bouton:52px;
   --filet:2px;
   /* Ombres : la lumière vient d'en haut à gauche, comme sur les figurines */
@@ -86,6 +114,30 @@
   --jaune-texte-doux:#c8b27a;
   --jaune-trait:#8c7638;
   --jaune-lumiere:rgb(241 214 140 / .2);
+  --or:#33290f;
+  --or-clair:#c39c42a6;
+  --or-ici:#4b3e1c;
+  --or-texte:#f6e2a8;
+  --or-texte-doux:#cdb67e;
+  --plaque:#f3d37a;
+  --sur-plaque:#221a0a;
+  --carte:#1f2528;
+  --carte-survol:#2c3437;
+  --carte-filet:#ffffff14;
+  --papier:#262621;
+  --pointille:#56554a;
+  --tampon:#ff8471;
+  --en-ligne:#3ddc73;
+  --vert-fond:#1f3a2d;
+  --vert-texte:#83d9aa;
+  --force-teinte:66%;
+  --ombre-carte:0 12px 35px -14px rgb(0 0 0 / .6);
+  --ombre-menu:0 8px 28px rgb(0 0 0 / .5);
+  --bord-action:#86200f;
+  --bord-carte:#0c0f10;
+  --or-bord:rgb(0 0 0 / .35);
+  --or-trait:#e0b95c;
+  --ombre-action:0 12px 24px -12px rgb(0 0 0 / .7);
   --ombre-objet:26px 26px 44px -18px rgb(0 0 0 / .6),0 2px 3px rgb(0 0 0 / .4);
   --ombre-feuille:0 24px 60px -12px rgb(0 0 0 / .7);
   --ombre-douce:rgb(0 0 0 / .5);

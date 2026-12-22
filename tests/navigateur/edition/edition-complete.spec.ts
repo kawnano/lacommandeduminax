@@ -1,6 +1,6 @@
 import postgres from "postgres";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, lancerEtape, nommerAdmin, npm, sansDefilementHorizontal, simulerCatalogue, simulerExtraits } from "../aide";
+import { adresseAuHasard, creerCompte, lancerEtape, nommerAdmin, npm, sansDefilementHorizontal, simulerCatalogue, simulerExtraits, ouvrirPorte } from "../aide";
 import { cartesPropres } from "../cartes-aide";
 
 // Une édition jouée de bout en bout, sur une base neuve (suite « edition », lancée à part) :
@@ -183,7 +183,9 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
     await expect(terminer).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await terminer.click();
-  await expect(tel.getByRole("heading", { level: 1, name: "Ton vote est enregistré." })).toBeVisible();
+  // Des questions passées : c'est dit d'abord, avec le bouton pour y retourner.
+  await expect(tel.getByRole("heading", { level: 1, name: /^\d+ questions sans réponse$/ })).toBeVisible();
+  await expect(tel.getByRole("button", { name: "Y répondre" })).toBeVisible();
   await expect(tel.getByRole("link", { name: "Voir mes cartes" })).toBeVisible();
 
   // L'admin voit qui a voté, pas pour qui.
@@ -269,7 +271,7 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
 
   // Mon récap, complété après la cérémonie : « Toi et les autres » arrive face cachée, les cartes se téléchargent.
   await ami.goto("/profil");
-  await ami.getByRole("link", { name: /Mon récap/ }).click();
+  await (await ouvrirPorte(ami, "Souvenirs")).getByRole("link", { name: /Mon récap/ }).click();
   await expect(ami.getByRole("heading", { name: "Mon récap The Jungles 2026" })).toBeAttached();
   await expect(ami.getByText("Mon récap, complété après la cérémonie")).toBeVisible();
   await expect(ami.locator("[data-carte='autres']")).toBeAttached();
@@ -284,7 +286,7 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
 test("6. récap après la cérémonie : « Toi et les autres » face cachée, Partager grisé, une touche la retourne", async () => {
   const ami = amis[0].page;
   await ami.goto("/profil");
-  await ami.getByRole("link", { name: /Mon récap/ }).click();
+  await (await ouvrirPorte(ami, "Souvenirs")).getByRole("link", { name: /Mon récap/ }).click();
   const main = ami.getByRole("navigation", { name: "Les cartes" });
   await main.getByRole("button", { name: /Toi et les autres/ }).click();
   const autres = ami.locator("[data-carte='autres']");
@@ -305,7 +307,7 @@ test("6. récap après la cérémonie : « Toi et les autres » face cachée, Pa
   // Au téléphone (390 px), avec les marques Gagnant et Nommé : chaque carte reste propre.
   const tel = amis[2].page;
   await tel.goto("/profil");
-  await tel.getByRole("link", { name: /Mon récap/ }).click();
+  await (await ouvrirPorte(tel, "Souvenirs")).getByRole("link", { name: /Mon récap/ }).click();
   await expect(tel.locator("[data-carte]").first()).toBeAttached();
   await sansDefilementHorizontal(tel, "récap après la cérémonie, 390 px");
   const boutons = tel.getByRole("navigation", { name: "Les cartes" }).getByRole("button");

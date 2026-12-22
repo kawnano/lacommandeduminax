@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import "@/styles/lucarne.css";
+import { Lucarne } from "@/components/lucarne/Lucarne";
+import { classementLucarne, compteursLucarne } from "@/server/lucarne/lecture";
+import { modeSimulation } from "@/server/mode";
+import { identiteDuCompte } from "@/server/salons/joueur";
+
+export const metadata: Metadata = { title: "La lucarne", description: "Foot à grosses têtes, un contre un." };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1030" };
+
+/** La lucarne : plein écran, sans le haut du site, jouable sans compte (le PO, 19/12). */
+export default function PageLucarne() {
+  return (
+    <main className="lu-page">
+      <Suspense fallback={<div className="lu-jeu" aria-busy="true" />}>
+        <Jeu />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Jeu() {
+  const [r, compte, c] = await Promise.all([classementLucarne(), modeSimulation() ? null : identiteDuCompte().catch(() => null), compteursLucarne()]);
+  return <Lucarne classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} figurineCompte={compte?.figurine ?? null} compteursCompte={c.ok ? c.donnees : null} />;
+}

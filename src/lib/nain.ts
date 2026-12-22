@@ -47,6 +47,8 @@ export type JoueurNainVue = {
   id: string;
   nom: string;
   figurine: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   enLigne: boolean;
   hote: boolean;
   score: number;
@@ -94,11 +96,8 @@ export type GesteNain =
   | { type: "lancer" }
   | { type: "repondre"; choix: number };
 
-/** Ceux qu'on peut défier : un compte vu sur le site il y a moins d'une minute. */
-export type MembreEnLigne = { id: string; nom: string; figurine: string };
 /** Un défi reçu : le salon où l'on t'attend. */
 export type DefiRecu = { code: string; nom: string; figurine: string };
-export type Presence = { enLigne: MembreEnLigne[]; defis: DefiRecu[] };
 
 /** Le vainqueur : l'id, ou null en cas d'égalité. */
 export function vainqueur(joueurs: Pick<JoueurNainVue, "id" | "score">[]): string | null {

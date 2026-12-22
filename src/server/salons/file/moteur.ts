@@ -23,8 +23,10 @@ import {
   type ReponseFile,
   type VueFile,
 } from "@/lib/file";
+import { couleurLibre } from "@/lib/joueurs";
 import type { CodeErreur } from "@/lib/types";
 import { codeLibre, declarerCodes } from "../codes";
+import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
 
 /**
@@ -46,6 +48,8 @@ export class ErreurFile extends Error {
 type Joueur = Identite & {
   id: string;
   jeton: string;
+  /** Sa couleur dans tout le salon (src/lib/joueurs.ts). */
+  couleur: number;
   connexions: number;
   enLigne: boolean;
   /** Combien de fois « nul » dans la partie. */
@@ -186,6 +190,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueFile {
     id: j.id,
     nom: j.nom,
     figurine: j.figurine,
+    couleur: j.couleur,
     enLigne: j.enLigne,
     hote: j.id === s.hoteId,
     joue: !!m && m.joueurs.includes(j.id),
@@ -224,7 +229,7 @@ function vue(s: Salon, pour: Joueur, maintenant = Date.now()): VueFile {
             parfaits: s.historique.filter((h) => !h.nuls).length,
             nuls,
             manches: s.historique.length,
-            pires: pire ? [...s.joueurs.values()].filter((j) => j.nuls === pire).map((j) => ({ figurine: j.figurine, nom: j.nom })) : [],
+            pires: pire ? [...s.joueurs.values()].filter((j) => j.nuls === pire).map((j) => ({ figurine: j.figurine, nom: j.nom, couleur: j.couleur })) : [],
             fois: pire,
           }
         : null,
@@ -315,6 +320,11 @@ export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
 declarerCodes("file", existe);
+declarerParties("file", MAX_JOUEURS, () => etat().salons, (s) => ({
+  enCours: s.phase !== "attente" && s.phase !== "fin",
+  ou: s.manche ? `Manche ${s.manche.numero}` : undefined,
+  accepte: true,
+}));
 
 export function joueurPresent(code: string, jeton: string): boolean {
   const s = etat().salons.get(code);
@@ -333,7 +343,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   }
   if (s.joueurs.size >= MAX_JOUEURS) throw new ErreurFile("INTERDIT", `Salon complet (${MAX_JOUEURS} joueurs).`);
   const id = `j${randomInt(1e9).toString(36)}${s.joueurs.size}`;
-  s.joueurs.set(id, { ...identite, id, jeton, connexions: 0, enLigne: true, nuls: 0 });
+  s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, nuls: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
   return id;
@@ -560,7 +570,7 @@ function versAppel(s: Salon) {
     const j = s.joueurs.get(id);
     if (j) j.nuls += 1;
   }
-  // Chaque nul coûte une patience ; un service parfait en rend une (jamais plus qu'au départ).
+  // Chaque nul coûte une patience ; un tour parfait en rend une (jamais plus qu'au départ).
   s.patience = m.nuls.length ? Math.max(0, s.patience - m.nuls.length) : Math.min(s.reglages.patience, s.patience + 1);
   s.historique = [...s.historique, { numero: m.numero, question: m.carte.question, nuls: m.nuls.length }];
 }
@@ -580,7 +590,7 @@ export function repondre(code: string, jeton: string, reponse: ReponseFile | nul
   diffuser(s);
 }
 
-/** Avancer (-1, vers le comptoir) ou reculer (+1) d'une place : on échange avec son voisin. */
+/** Descendre (-1, vers le 1) ou monter (+1, vers le plus grand) d'une place : on échange avec son voisin. */
 export function bouger(code: string, jeton: string, sens: -1 | 1) {
   const s = salonDe(code);
   const j = joueurDe(s, jeton);
@@ -622,7 +632,7 @@ export function suivante(code: string, jeton: string, maintenant = Date.now()) {
   exigerPhase(s, "appel");
   const m = s.manche!;
   // Pas avant la fin de l'appel (les tickets se retournent un par un).
-  if (m.appelLe && maintenant < m.appelLe + RYTHME_APPEL_MS * (m.file.length - 1)) throw new ErreurFile("MAUVAISE_PHASE", "Le comptoir appelle encore.");
+  if (m.appelLe && maintenant < m.appelLe + RYTHME_APPEL_MS * (m.file.length - 1)) throw new ErreurFile("MAUVAISE_PHASE", "L'appel n'est pas fini.");
   if (s.patience <= 0 || m.numero >= s.reglages.manches) {
     s.phase = "fin";
     s.issue = s.patience <= 0 ? "ferme" : "termine";
@@ -636,7 +646,7 @@ export function suivante(code: string, jeton: string, maintenant = Date.now()) {
   diffuser(s);
 }
 
-/** La partie dans l'historique (src/server/activite/) : une seule écriture, sans faire attendre le salon. Jeu en équipe : gagné si le comptoir n'a pas fermé. */
+/** La partie dans l'historique (src/server/activite/) : une seule écriture, sans faire attendre le salon. Jeu en équipe : gagné si le manège n'a pas fermé. */
 function noterFin(s: Salon) {
   if (s.debutLe === null) return;
   const joueurs = [...s.joueurs.values()];
@@ -652,7 +662,7 @@ function noterFin(s: Salon) {
       patience: s.patience,
       nulsParJoueur: joueurs.map((j) => j.nuls),
     },
-    joueurs: joueurs.map((j) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, gagnant: s.issue ? gagne : null })),
+    joueurs: joueurs.map((j) => ({ compteId: j.compteId, appareil: j.jeton, nom: j.nom, figurine: j.figurine, gagnant: s.issue ? gagne : null })),
   });
   s.debutLe = null;
 }

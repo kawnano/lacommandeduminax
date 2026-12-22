@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La lucarne · accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+.an{animation-duration:7s;animation-iteration-count:infinite;animation-timing-function:linear}
+.pile{display:grid}.pile>*{grid-area:1/1}
+@keyframes lu-balle{0%{opacity:0;transform:translate(197px,107px)}2%{opacity:1;transform:translate(197px,120px);animation-timing-function:cubic-bezier(.5,0,1,.6)}15%{transform:translate(137px,322px);animation-timing-function:cubic-bezier(0,.5,.5,1)}24%{transform:translate(222px,210px);animation-timing-function:cubic-bezier(.5,0,1,.6)}33%{transform:translate(287px,534px);animation-timing-function:cubic-bezier(0,.5,.5,1)}38%{transform:translate(240px,470px);animation-timing-function:cubic-bezier(.5,0,1,.6)}43%{transform:translate(172px,534px)}47%{transform:translate(290px,505px)}50%{transform:translate(340px,478px);animation-timing-function:cubic-bezier(0,.5,.5,1)}54%{transform:translate(270px,430px);animation-timing-function:cubic-bezier(.5,0,1,.6)}58%,72%{transform:translate(172px,534px)}79%,95%{opacity:1;transform:translate(358px,486px)}96%,100%{opacity:0;transform:translate(358px,486px)}}
+@keyframes lu-tourne{to{transform:rotate(360deg)}}
+@keyframes lu-feu{0%,71%{opacity:0}72%,80%{opacity:1}82%,100%{opacity:0}}
+@keyframes lu-nain-x{0%{transform:translateX(0)}10%,95%{transform:translateX(40px)}100%{transform:translateX(0)}}
+@keyframes lu-nain-y{0%,9%{transform:translateY(0) rotate(0)}15%{transform:translateY(-95px) rotate(0)}21%,43%{transform:translateY(0) rotate(0)}45%{transform:translateY(0) rotate(-14deg)}48%,71%{transform:translateY(0) rotate(0)}73%{transform:translateY(0) rotate(-16deg)}77%,100%{transform:translateY(0) rotate(0)}}
+@keyframes lu-ours{0%,44%{transform:translateY(0) rotate(0)}48%{transform:translateY(-80px) rotate(0)}52%,74%{transform:translateY(0) rotate(0)}79%{transform:translate(24px,-60px) rotate(200deg)}86%{transform:translate(30px,0) rotate(360deg)}96%,100%{transform:translate(0,0) rotate(360deg)}}
+@keyframes lu-jauge{0%{transform:scaleX(.1)}62%,72%{transform:scaleX(1)}74%,100%{transform:scaleX(0)}}
+@keyframes lu-aura{0%,61%{opacity:0;transform:scale(.8)}64%{opacity:1;transform:scale(1.1)}67%{opacity:.7;transform:scale(1)}70%{opacity:1;transform:scale(1.1)}73%,100%{opacity:0;transform:scale(1.3)}}
+@keyframes lu-but{0%,79%{opacity:0;transform:scale(2.4) rotate(-6deg)}81%,94%{opacity:1;transform:scale(1) rotate(-6deg)}96%,100%{opacity:0;transform:scale(1) rotate(-6deg)}}
+@keyframes l1{0%,3%{opacity:0;transform:scale(.8)}5%,29%{opacity:1;transform:scale(1)}31%,100%{opacity:0;transform:scale(1)}}
+@keyframes l2{0%,37%{opacity:0;transform:scale(.8)}39%,57%{opacity:1;transform:scale(1)}59%,100%{opacity:0;transform:scale(1)}}
+@keyframes l3{0%,60%{opacity:0;transform:scale(.8)}62%,92%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(1)}}
+@keyframes feuille{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+.an,.tourne{animation:none!important}
+.feu,.aura,.but{display:none}
+.pile{display:flex;flex-direction:column;gap:8px;align-items:center}
+.pile>*{opacity:1!important;transform:none!important}
+}
+</style>
+</helmet>
+<div ref="{{ racine }}" style="width:390px;height:844px;position:relative;overflow:hidden;background:#0b1030;font-family:Geologica,system-ui,sans-serif;color:#f6f4ff">
+
+  <!-- Le stade de quartier, la nuit : la démo joue toute seule -->
+  <div aria-hidden="true" style="position:absolute;inset:0">
+    <div style="position:absolute;left:-10px;top:130px;width:120px;height:380px;background:#151b48"></div>
+    <div style="position:absolute;left:120px;top:190px;width:150px;height:320px;background:#121842"></div>
+    <div style="position:absolute;left:280px;top:110px;width:130px;height:400px;background:#161d4c"></div>
+    <div style="position:absolute;left:0;right:0;top:140px;height:330px;background:repeating-linear-gradient(90deg,transparent 0 14px,#f2c66b 14px 24px,transparent 24px 34px,#7fa8e0 34px 44px,transparent 44px 62px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 12px,transparent 12px 30px);mask:repeating-linear-gradient(180deg,#000 0 12px,transparent 12px 30px);opacity:.75"></div>
+    <div style="position:absolute;left:0;right:0;top:300px;height:180px;background:repeating-linear-gradient(45deg,rgb(185 189 224/.18) 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,rgb(185 189 224/.18) 0 1px,transparent 1px 14px)"></div>
+    <div style="position:absolute;left:0;right:0;top:470px;height:46px;display:flex">
+      <span style="flex:1;background:#ffd23f"></span><span style="flex:1.3;background:#7b5cf0"></span><span style="flex:1;background:#1fb5a8"></span><span style="flex:1.2;background:#ff5fa2"></span><span style="flex:1;background:#ff8a3d"></span>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:516px;bottom:0;background:repeating-linear-gradient(90deg,#2f9a4c 0 48px,#2a8c45 48px 96px)"></div>
+    <div style="position:absolute;left:0;right:0;top:560px;height:3px;background:rgb(255 255 255/.7)"></div>
+    <div style="position:absolute;left:120px;top:590px;width:150px;height:60px;border:3px solid rgb(255 255 255/.6);border-radius:50%"></div>
+    <!-- les buts -->
+    <div style="position:absolute;left:-6px;top:428px;width:44px;height:132px;border:5px solid #f6f4ff;border-left:0;background:repeating-linear-gradient(90deg,rgb(255 255 255/.3) 0 1px,transparent 1px 8px),repeating-linear-gradient(0deg,rgb(255 255 255/.3) 0 1px,transparent 1px 8px)"></div>
+    <div style="position:absolute;right:-6px;top:428px;width:44px;height:132px;border:5px solid #f6f4ff;border-right:0;background:repeating-linear-gradient(90deg,rgb(255 255 255/.3) 0 1px,transparent 1px 8px),repeating-linear-gradient(0deg,rgb(255 255 255/.3) 0 1px,transparent 1px 8px)"></div>
+
+    <!-- le Nain (toi) -->
+    <div class="an" style="position:absolute;left:62px;top:384px;width:96px;height:176px;animation-name:lu-nain-x">
+      <div class="an" style="position:absolute;inset:0;transform-origin:50% 100%;animation-name:lu-nain-y">
+        <div class="an aura" style="position:absolute;left:-14px;top:30px;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,rgb(255 210 63/.65),rgb(255 210 63/0) 68%);animation-name:lu-aura;opacity:0"></div>
+        <div style="position:absolute;left:18px;top:28px;width:60px;height:7px;border-radius:4px;background:rgb(255 255 255/.2);overflow:hidden"><div class="an" style="width:100%;height:100%;background:#ffd23f;transform-origin:0 50%;animation-name:lu-jauge"></div></div>
+        <div style="position:absolute;left:30px;bottom:12px;width:36px;height:34px;border-radius:10px 10px 6px 6px;background:#3a6fd8"></div>
+        <div style="position:absolute;left:28px;bottom:0;width:18px;height:12px;border-radius:6px;background:#16191b"></div><div style="position:absolute;left:52px;bottom:0;width:18px;height:12px;border-radius:6px;background:#16191b"></div>
+        <img src="/_blob/5bf6040d63b04b383f5129a7a3dc7cc7" alt="" style="position:absolute;left:2px;top:44px;width:92px;height:92px">
+      </div>
+    </div>
+    <!-- l'Ours -->
+    <div style="position:absolute;left:226px;top:384px;width:96px;height:176px">
+      <div class="an" style="position:absolute;inset:0;transform-origin:50% 70%;animation-name:lu-ours">
+        <div style="position:absolute;left:30px;bottom:12px;width:36px;height:34px;border-radius:10px 10px 6px 6px;background:#c62a1b"></div>
+        <div style="position:absolute;left:28px;bottom:0;width:18px;height:12px;border-radius:6px;background:#16191b"></div><div style="position:absolute;left:52px;bottom:0;width:18px;height:12px;border-radius:6px;background:#16191b"></div>
+        <img src="/_blob/e24b82c707d1a9e3e60308c543da1a41" alt="" style="position:absolute;left:2px;top:44px;width:92px;height:92px;transform:scaleX(-1)">
+      </div>
+    </div>
+    <!-- le ballon -->
+    <div class="an" style="position:absolute;left:0;top:0;width:26px;height:26px;animation-name:lu-balle">
+      <div class="an feu" style="position:absolute;right:14px;top:-4px;width:90px;height:34px;border-radius:20px;background:linear-gradient(90deg,rgb(255 138 61/0),#ff8a3d 60%,#ffd23f);filter:blur(2px);opacity:0;animation-name:lu-feu"></div>
+      <svg class="tourne" width="26" height="26" viewBox="0 0 26 26" style="position:absolute;inset:0;animation:lu-tourne .6s linear infinite"><circle cx="13" cy="13" r="12" fill="#f6f4ff" stroke="#16191b" stroke-width="1.5"/><path d="M13 8l4 3-1.5 5h-5L9 11z" fill="#16191b"/><path d="M13 1v7M22 9l-5 2M19 23l-3.5-7M7 23l3.5-7M4 9l5 2" stroke="#16191b" stroke-width="1.2"/></svg>
+    </div>
+    <div class="an but" style="position:absolute;left:0;right:0;top:250px;text-align:center;font:400 64px/1 Bungee;color:#ffd23f;text-shadow:0 5px 0 #c14a00,0 0 30px rgb(255 210 63/.5);opacity:0;animation-name:lu-but">But !</div>
+  </div>
+
+  <!-- Les gestes, au moment où le Nain les fait -->
+  <div class="pile" style="position:absolute;left:0;right:0;top:186px;justify-items:center" aria-hidden="true">
+    <div class="an" style="display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:rgb(13 17 48/.9);box-shadow:0 0 0 2px rgb(255 255 255/.12);animation-name:l1"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1fb5a8"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><span style="font:400 15px/1 Bungee">Saute, fais une tête</span></div>
+    <div class="an" style="display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:rgb(13 17 48/.9);box-shadow:0 0 0 2px rgb(255 255 255/.12);animation-name:l2"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ff8a3d"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="8" cy="8" r="5.5"/></svg></span><span style="font:400 15px/1 Bungee">Frappe</span></div>
+    <div class="an" style="display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:rgb(13 17 48/.9);box-shadow:0 0 0 2px rgb(255 255 255/.12);animation-name:l3"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffd23f"><svg width="16" height="16" viewBox="0 0 16 16" fill="#0b1030"><path d="M9.5 1L3 9h4l-1 6 7-9H9z"/></svg></span><span style="font:400 15px/1 Bungee">Jauge pleine : pouvoir</span></div>
+  </div>
+
+  <!-- Le haut -->
+  <div style="position:absolute;left:16px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:flex-start">
+    <div style="display:grid;gap:6px;padding-top:30px">
+      <h1 style="margin:0;font:400 40px/1 Bungee;color:#ffd23f;text-shadow:0 4px 0 #c14a00">La lucarne</h1>
+      <p style="margin:0;font-weight:600;font-size:16px">Foot à grosses têtes, un contre un.</p>
+    </div>
+    <button type="button" aria-label="Comment jouer" onClick="{{ ouvrirAide }}" style="width:44px;height:44px;flex:none;border:0;border-radius:50%;background:rgb(255 255 255/.14);font:400 20px/1 Bungee;color:#f6f4ff;cursor:pointer">?</button>
+  </div>
+
+  <!-- Une action, le reste en petit -->
+  <div style="position:absolute;left:16px;right:16px;bottom:22px;display:grid;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;background:rgb(13 17 48/.86)">
+      <img src="/_blob/5bf6040d63b04b383f5129a7a3dc7cc7" alt="" style="width:52px;height:52px;border-radius:50%;background:#2b3270">
+      <div style="flex:1;display:grid;gap:3px"><b style="font-weight:600;font-size:17px">Le Nain</b><span style="font-size:14px;color:#b9bde0">La galerie</span></div>
+      <button type="button" style="min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#ffd23f;font:600 15px/1 Geologica;cursor:pointer">Changer</button>
+    </div>
+    <button type="button" style="height:60px;border:0;border-radius:16px;background:#ffd23f;color:#0b1030;font:600 20px/1 Geologica;box-shadow:0 4px 0 rgb(0 0 0/.35);cursor:pointer">Jouer le tournoi</button>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <button type="button" style="height:48px;border:0;border-radius:14px;background:rgb(13 17 48/.72);color:#f6f4ff;font:600 14px/1 Geologica;cursor:pointer">Match rapide</button>
+      <button type="button" style="height:48px;border:0;border-radius:14px;background:rgb(13 17 48/.72);color:#f6f4ff;font:600 14px/1 Geologica;cursor:pointer">Duel</button>
+      <button type="button" style="height:48px;border:0;border-radius:14px;background:rgb(13 17 48/.72);color:#f6f4ff;font:600 14px/1 Geologica;cursor:pointer">Classement</button>
+    </div>
+  </div>
+
+  <!-- Comment jouer : derrière le « ? » et dans Pause -->
+  <sc-if value="{{ aide }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgb(11 16 48/.6)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="lu-aide" style="position:absolute;left:0;right:0;bottom:0;padding:22px 20px 24px;border-radius:24px 24px 0 0;background:#141a46;display:grid;gap:16px;animation:feuille .26s cubic-bezier(.2,.8,.3,1)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="lu-aide" style="margin:0;font:400 22px/1 Bungee;color:#ffd23f">Comment jouer</h2>
+        <button type="button" aria-label="Fermer" onClick="{{ fermerAide }}" style="width:44px;height:44px;border:0;border-radius:50%;background:rgb(255 255 255/.12);display:grid;place-items:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#f6f4ff" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <sc-for list="{{ commandes }}" as="c" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgb(255 255 255/.07)">
+            <span style="display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;box-sizing:border-box;border-radius:{{c.rayon}};background:{{c.fond}};color:{{c.encre}};font:400 {{c.taille}}/1 Bungee;flex:none">{{ c.touche }}</span>
+            <span style="font-weight:600;font-size:15px">{{ c.action }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.4;color:#b9bde0">Chaque figurine a son pouvoir. La jauge se remplit en jouant.</p>
+      <button type="button" style="height:60px;border:0;border-radius:16px;background:#ffd23f;color:#0b1030;font:600 20px/1 Geologica;cursor:pointer">Jouer le tournoi</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"appareil":{"editor":"enum","options":["téléphone","ordinateur"],"default":"téléphone"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { aide: false }; }
+  componentDidMount() {
+    // Les animations de la démo partent ensemble, même si l'écran s'affiche par morceaux.
+    this.minuteurs = [0, 400, 1500, 4000].map((t) => setTimeout(() => this.synchroniser(), t));
+  }
+  componentWillUnmount() { (this.minuteurs || []).forEach(clearTimeout); }
+  synchroniser() {
+    const el = this.el;
+    if (!el || !el.getAnimations || !document.timeline) return;
+    const t = document.timeline.currentTime;
+    const depart = t - (t % 7000);
+    el.getAnimations({ subtree: true }).forEach((a) => {
+      const duree = a.effect && a.effect.getTiming ? a.effect.getTiming().duration : 0;
+      if (duree === 7000) a.startTime = depart;
+    });
+  }
+  renderVals() {
+    const tel = (this.props.appareil ?? 'téléphone') === 'téléphone';
+    const rond = '50%', carre = '10px';
+    const commandes = tel
+      ? [
+          { touche: '← →', taille: '15px', action: 'Bouger', fond: 'rgb(255 255 255/.16)', encre: '#f6f4ff', rayon: '999px' },
+          { touche: '↑', taille: '20px', action: 'Sauter', fond: '#1fb5a8', encre: '#fff', rayon: rond },
+          { touche: '●', taille: '16px', action: 'Frapper', fond: '#ff8a3d', encre: '#fff', rayon: rond },
+          { touche: '★', taille: '18px', action: 'Pouvoir', fond: '#ffd23f', encre: '#0b1030', rayon: rond },
+        ]
+      : [
+          { touche: '← →', taille: '15px', action: 'Bouger', fond: '#f6f4ff', encre: '#0b1030', rayon: carre },
+          { touche: '↑', taille: '20px', action: 'Sauter', fond: '#f6f4ff', encre: '#0b1030', rayon: carre },
+          { touche: 'Espace', taille: '12px', action: 'Frapper', fond: '#f6f4ff', encre: '#0b1030', rayon: carre },
+          { touche: 'Entrée', taille: '12px', action: 'Pouvoir', fond: '#f6f4ff', encre: '#0b1030', rayon: carre },
+        ];
+    return {
+      racine: (el) => { this.el = el; },
+      aide: this.state.aide, commandes,
+      ouvrirAide: () => this.setState({ aide: true }),
+      fermerAide: () => this.setState({ aide: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

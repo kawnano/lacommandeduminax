@@ -33,30 +33,29 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
 .at-etape h2{margin:0;font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre)}
 .at-etape span{color:var(--texte-doux);font-size:var(--t-petit)}
 .at-points{display:flex;flex-wrap:wrap;margin:calc(var(--e3) * -1) 0 0 -10px}
-.at-points button{position:relative;width:30px;height:var(--cible)}
-.at-points button::after{content:"";position:absolute;left:10px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--texte) 22%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
-.at-points button[aria-current=step]{width:42px}
-.at-points button[aria-current=step]::after{width:22px;border-radius:5px;background:var(--texte)}
+.at-points button{position:relative;flex:1 0 30px;max-width:44px;height:var(--cible)}
+.at-points button::after{content:"";position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--texte) 22%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
+.at-points button[aria-current=step]{flex-basis:42px}
+.at-points button[aria-current=step]::after{left:calc(50% - 11px);width:22px;border-radius:5px;background:var(--texte)}
 .at-rangee{display:grid;gap:var(--e2)}
 .at-rangee h3{margin:0;font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .at-choix{display:flex;gap:var(--e2);overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px;scroll-snap-type:x proximity}
 .at-choix::-webkit-scrollbar{display:none}
 .at-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
-.at-tuile{flex:none;display:grid;justify-items:center;gap:2px;width:84px;padding:6px 4px 8px;border-radius:var(--r-champ);background:var(--surface);scroll-snap-align:start;transition:box-shadow var(--vite),transform var(--vite)}
+.at-tuile{flex:none;display:grid;justify-items:center;gap:2px;width:84px;padding:6px 4px 8px;border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);scroll-snap-align:start;transition:box-shadow var(--vite),transform var(--vite)}
 .at-segments .at-tuile{width:auto}
-.at-tuile:active{transform:scale(.96)}
+.at-tuile:active{transform:translateY(2px)}
 .at-tuile canvas{width:72px;height:72px;border-radius:50%;background:var(--creux)}
 .at-tuile.corps canvas{height:96px;border-radius:var(--r-champ)}
 .at-tuile span{font-size:var(--t-mini);line-height:1.2}
-.at-tuile[aria-pressed=true]{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.at-tuile[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .at-pots{display:flex;flex-wrap:wrap;gap:var(--e2)}
 .at-pot{position:relative;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--c);box-shadow:inset 0 -5px 8px rgb(0 0 0/.22),inset 0 0 0 1px rgb(0 0 0/.12);transition:transform var(--vite)}
 .at-pot::after{content:"";position:absolute;left:24%;top:16%;width:30%;height:22%;border-radius:50%;background:rgb(255 255 255/.45);filter:blur(1px)}
 .at-pot:active{transform:scale(.92)}
-.at-pot[aria-pressed=true]{outline:var(--filet) solid var(--texte);outline-offset:3px}
+.at-pot[aria-pressed=true]{outline:3px solid var(--or-trait);outline-offset:3px}
 .at-pots.grands .at-pot{width:52px;height:52px}
 .at-actions{position:sticky;bottom:0;z-index:2;display:flex;gap:var(--e3);justify-content:center;padding:var(--e4) 0 calc(var(--e4) + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--fond) 14px)}
-.at-actions .bouton.second{background:var(--fond)}
 .at-actions .bouton .ic{width:20px;height:20px}
 .at-sans3d{display:grid;justify-items:center;gap:var(--e4);padding:var(--e6) var(--e4);text-align:center;color:var(--texte-doux)}
 
@@ -67,3 +66,10 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
   .at-actions{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.at-scene.saute canvas{animation:none}.at-points button::after{transition:none}}
+
+/* Grand écran (la règle : grands-ecrans.css) : la vitrine plus haute, les choix plus larges. */
+@media (min-width:100rem) and (min-height:50rem){
+  .page:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *)){max-width:92rem}
+  .at-scene{height:min(44rem,68svh);max-width:36rem}
+  .at-segments .at-tuile canvas{width:7rem;height:7rem}.at-segments .at-tuile.corps canvas{height:10rem}
+}

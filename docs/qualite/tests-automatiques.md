@@ -11,6 +11,8 @@ Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur,
 | Inscription et connexion par mot de passe, pseudo pris, mauvais mot de passe, saisie avant la fin du chargement (PR 44), retour à la page demandée (PR 79) | `compte.spec.ts` |
 | Profil : figurine, vraie photo réduite par le serveur, fichier refusé, retirer, nom affiché (déjà pris), mot de passe | `profil.spec.ts` |
 | Accueil visiteur et membre, logo, une seule action rouge | `accueil.spec.ts` |
+| Parties en cours : l'affiche arrive chez les amis, on entre en un toucher, partie cachée, duel lancé | `parties.spec.ts` |
+| Qui est en ligne : deux membres se voient, défier, rejoindre sa partie, « Visible en ligne » éteint puis rallumé, Inviter au bas de la liste | `en-ligne.spec.ts`, `partage.spec.ts` |
 | Propositions : piste des thèmes, adresse et retour arrière, note qui avance seule, mot, choix multiples, idées de l'équipe, 3 choix au plus, retirer, recherche dans les catalogues (simulés), titre libre, YouTube (vidéos et chaînes), cloche, mouvements réduits, écran Merci, Mes réponses, avancement sur l'accueil | `propositions.spec.ts` |
 | Extraits musicaux : bouton lecture sur les idées (PR 72), barre de lecture, couper, son coupé en changeant de question | `propositions.spec.ts` |
 | Saisie avant la fin du chargement dans les questions (PR 48) | `questionnaire.spec.ts` |
@@ -36,7 +38,9 @@ Tout en parallèle, environ 2 min 30 :
 - lint et types, tests unitaires, image Docker ;
 - suite principale sur ordinateur (Chromium), coupée en 3 morceaux joués en même temps ;
 - édition complète, d'un bloc, sur sa propre base ;
-- Safari (iPhone), en 3 morceaux, seulement sur `main` (avant la préproduction), qui signale sans bloquer et doit être vert avant la production. Pas sur chaque PR : les minutes de GitHub Actions sont comptées (2 000 par mois pour un dépôt privé, épuisées le 17/12).
+- Safari (iPhone), en 3 morceaux, seulement sur `main` (vérification « Safari sur main », `safari.yml`, à part de la préproduction pour ne pas la retarder), qui signale sans bloquer et doit être vert avant la production. Ce contrôle est fait par Claude sur la version livrée avant de la donner au PO : ni `deploy/production.sh` ni la Tour de contrôle ne lisent les résultats de GitHub. Pas sur chaque PR : les minutes de GitHub Actions sont comptées (2 000 par mois pour un dépôt privé, épuisées le 17/12).
+
+Deux fichiers tournent dans le job de l'édition complète, après elle, chacun seul sur la machine (19/12) : les mesures de vitesse (`budgets.spec.ts`), qu'un test lancé à côté faussait, puis l'atelier de la figurine (`atelier.spec.ts`), dont les dessins sans carte graphique occupent tout le processeur.
 
 La suite principale part d'une base où un projet « preparation » a importé les éditions, créé un administrateur et ouvert les propositions de 2026 (`preparation.setup.ts`). L'édition complète fait passer toutes les étapes : elle a besoin de sa propre base.
 

@@ -3,14 +3,17 @@
  * Les modèles (`public/bande/<id>.tete`) viennent de docs/design/comptoir/figurines/cuire.mjs : chaque point porte
  * sa couleur et la lumière qu'il reçoit dans chaque direction (ombres comprises), donc l'éclairage reste juste quand la tête tourne.
  */
+import type { Cadrage, creerVisage3d, creerVisage3dDoucement, VisagePret } from "@/components/figurines/visage3d";
+import type { Visage } from "@/lib/visages";
+
 const SOMMET = `#version 300 es
-layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in float l2;
-uniform float angle,taille,echelle,portee;uniform vec3 L[9];uniform vec3 cam;out vec3 N,D,W;out vec4 C;out float V;
+layout(location=0)in vec3 p;layout(location=1)in vec2 n;layout(location=2)in vec4 c;layout(location=3)in vec4 l0;layout(location=4)in vec4 l1;layout(location=5)in vec2 l2;
+uniform float angle,taille,echelle,portee;uniform vec3 L[9];uniform vec3 cam;out vec3 N,D,W;out vec4 C;out float V,J;
 void main(){
  float s=sin(angle),k=cos(angle);mat3 r=mat3(k,0,-s,0,1,0,s,0,k);
  vec3 o=vec3(n,1.-abs(n.x)-abs(n.y));if(o.z<0.)o.xy=(1.-abs(o.yx))*vec2(o.x<0.?-1.:1.,o.y<0.?-1.:1.);
  N=r*normalize(o);W=r*p*echelle*taille;C=vec4(c.rgb*c.rgb,c.a*2.);
- float h[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2);D=vec3(0);for(int i=0;i<9;i++)D+=h[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
+ float h[9]=float[9](l0.x,l0.y,l0.z,l0.w,l1.x,l1.y,l1.z,l1.w,l2.x);J=l2.y;D=vec3(0);for(int i=0;i<9;i++)D+=h[i]*portee*L[i];V=clamp(l0.x*portee*3.5449,0.,1.);
  vec3 q=W-vec3(0,cam.x,7.5);float a=.0466,ca=cos(a),sa=sin(a);q=vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
  gl_Position=vec4(q.xy*cam.y*vec2(1./cam.z,1.),(-q.z-7.5)*.5*-q.z,-q.z);
 }`;
@@ -21,19 +24,19 @@ vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86
  c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
  c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}`;
 const PIXEL = `#version 300 es
-precision highp float;in vec3 N,D,W;in vec4 C;in float V;out vec4 s;${ENV}
-void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,.35,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
+precision highp float;in vec3 N,D,W;in vec4 C;in float V,J;out vec4 s;${ENV}
+void main(){if(J<0.)discard;vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,.35,7.5));float g=C.a,f=.04+.96*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 c;
  if(g>1.)c=C.rgb*env(reflect(v,n),2.-g)*mix(.3,1.,V);
  else{f*=mix(.35,1.,g);c=C.rgb*max(gl_FrontFacing?D:vec3(1.),0.)*(1.-f)+f*env(reflect(v,n),(1.-g)*.55)*V;}
  c*=.56;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);if(!gl_FrontFacing)c*=.85;s=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1);}`;
 
 export type Scene = NonNullable<ReturnType<typeof creerScene>>;
-export type Tete = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number };
+export type Tete = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; visage?: { pret: VisagePret; tampons: (WebGLBuffer | null)[] } };
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Relit un modèle : des colonnes d'octets qui notent l'écart d'un point au suivant. */
-async function deballer(reponse: Response): Promise<{ n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array }> {
+export async function deballer(reponse: Response): Promise<{ n: number; echelle: number; portee: number; indices: Uint16Array; points: Int16Array; reste: Int8Array; couleurs: Uint8Array }> {
   const o = new Uint8Array(await new Response(reponse.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   const vue = new DataView(o.buffer);
   const n = vue.getUint32(0, true);
@@ -145,7 +148,11 @@ function tourner(L: Float32Array, a: number, R: Float32Array): Float32Array {
 export type Cadre = { hauteur: number; zoom: number };
 const CADRE_TETE: Cadre = { hauteur: 0.35, zoom: 8.5 };
 
-export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) {
+/**
+ * `visages` : le module du visage qui bouge (`creerVisage3d` de src/components/figurines/visage3d.ts), donné par l'écran qui en a besoin ;
+ * le logo ne le télécharge pas. On charge alors un modèle avec son visage, et on le dessine avec les traits d'une expression.
+ */
+export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, visages?: typeof creerVisage3dDoucement | typeof creerVisage3d) {
   const gl = toile.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   if (!gl || typeof DecompressionStream === "undefined") return null;
   const prog = gl.createProgram();
@@ -164,33 +171,39 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
   gl.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, 1);
   const L = lumiere();
   const R = new Float32Array(27);
+  let aspect = 1;
 
-  async function charger(adresse: string, signal?: AbortSignal): Promise<Tete> {
+  async function charger(adresse: string, signal?: AbortSignal, visage?: Visage, cadrage?: Cadrage): Promise<Tete> {
     const reponse = await fetch(adresse, { signal });
     if (!reponse.ok) throw new Error(`Modèle introuvable : ${adresse}`);
-    const m = await deballer(reponse);
+    const lu = await deballer(reponse);
+    const pret = visage && visages ? await visages(lu, visage, cadrage) : null;
+    if (signal?.aborted) throw new Error("Chargement abandonné");
+    const m = pret ?? lu;
     const vao = gl!.createVertexArray();
     gl!.bindVertexArray(vao);
     const tampon = (donnees: BufferSource, cible: number = gl!.ARRAY_BUFFER) => {
-      gl!.bindBuffer(cible, gl!.createBuffer());
-      gl!.bufferData(cible, donnees, gl!.STATIC_DRAW);
+      const b = gl!.createBuffer();
+      gl!.bindBuffer(cible, b);
+      gl!.bufferData(cible, donnees, pret && cible === gl!.ARRAY_BUFFER ? gl!.DYNAMIC_DRAW : gl!.STATIC_DRAW);
+      return b;
     };
     const champ = (i: number, nb: number, type: number, normalise: boolean, pas: number, debut: number) => {
       gl!.enableVertexAttribArray(i);
       gl!.vertexAttribPointer(i, nb, type, normalise, pas, debut);
     };
-    tampon(m.points as BufferSource);
+    const points = tampon(m.points as BufferSource);
     champ(0, 3, gl!.SHORT, false, 8, 0);
-    tampon(m.reste as BufferSource);
+    const reste = tampon(m.reste as BufferSource);
     champ(1, 2, gl!.BYTE, true, 12, 0);
     champ(3, 4, gl!.BYTE, true, 12, 2);
     champ(4, 4, gl!.BYTE, true, 12, 6);
-    champ(5, 1, gl!.BYTE, true, 12, 10);
-    tampon(m.couleurs as BufferSource);
+    champ(5, 2, gl!.BYTE, true, 12, 10); // le deuxième nombre, négatif, efface la peau à l'intérieur de la bouche (visage3d.ts)
+    const couleurs = tampon(m.couleurs as BufferSource);
     champ(2, 4, gl!.UNSIGNED_BYTE, true, 4, 0);
     tampon(m.indices as BufferSource, gl!.ELEMENT_ARRAY_BUFFER);
     gl!.bindVertexArray(null);
-    return { vao, nb: m.indices.length, echelle: m.echelle / 2047, portee: (m.portee * 127) / 63 };
+    return { vao, nb: m.indices.length, echelle: m.echelle / 2047, portee: (m.portee * 127) / 63, visage: pret ? { pret, tampons: [points, reste, couleurs] } : undefined };
   }
 
   /** Vide la toile, à `cote` pixels de large et `hauteur` de haut (carrée par défaut). */
@@ -199,13 +212,18 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
       toile.width = cote;
       toile.height = hauteur;
     }
-    gl!.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, cote / hauteur);
+    aspect = cote / hauteur;
+    gl!.useProgram(prog);
+    gl!.uniform3f(ou.cam, cadre.hauteur, cadre.zoom, aspect);
     gl!.viewport(0, 0, cote, hauteur);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
   }
 
-  function dessiner(t: Tete, angle: number, taille: number) {
+  /** `traits` : l'expression du moment (src/lib/expressions.ts), pour un modèle chargé avec son visage. */
+  function dessiner(t: Tete, angle: number, taille: number, traits?: Float32Array) {
+    if (t.visage && traits) modeler(t.visage, traits);
+    gl!.useProgram(prog);
     gl!.uniform1f(ou.angle, angle);
     gl!.uniform1f(ou.taille, taille);
     gl!.uniform1f(ou.echelle, t.echelle);
@@ -213,6 +231,17 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
     gl!.uniform3fv(ou.L, tourner(L, angle, R));
     gl!.bindVertexArray(t.vao);
     gl!.drawElements(gl!.TRIANGLES, t.nb, gl!.UNSIGNED_SHORT, 0);
+  }
+
+  /** Donne au visage son expression, et renvoie à la carte graphique les points qui ont bougé. */
+  function modeler({ pret, tampons }: NonNullable<Tete["visage"]>, traits: Float32Array) {
+    const a = pret.modeler(traits), b = pret.mobiles;
+    if (a < 0) return;
+    ([[pret.points, 4], [pret.reste, 12], [pret.couleurs, 4]] as const).forEach(([d, pas], i) => {
+      const morceau = d.subarray(a * pas, b * pas);
+      gl!.bindBuffer(gl!.ARRAY_BUFFER, tampons[i]);
+      gl!.bufferSubData(gl!.ARRAY_BUFFER, a * pas * d.BYTES_PER_ELEMENT, morceau as BufferSource);
+    });
   }
 
   return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { connecteEnTantQue } from "./aide";
+import { expect } from "@playwright/test";
+import { connecteEnTantQue, ouvrirReglages, test } from "./aide";
 
 // Chaque test se présente avec sa propre adresse (comme un appareil différent derrière Caddy) :
 // la limite de 5 inscriptions par heure et par adresse reste active, mais les tests ne se gênent pas.
@@ -24,9 +24,9 @@ test("inscription avec un mot de passe, profil, puis déconnexion", async ({ pag
 
   await page.getByRole("link", { name: /Mon profil/ }).click();
   await expect(page.getByRole("heading", { name: "Mon profil" })).toBeVisible();
-  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
-
-  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  const reglages = await ouvrirReglages(page);
+  await expect(reglages.getByText(`@${pseudo}`)).toBeVisible();
+  await reglages.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Créer mon compte" })).toBeVisible();
 });
 
@@ -104,8 +104,8 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   await page.goto("/historique");
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
-  // Passer par « J'ai un compte » et revenir garde la page demandée.
-  await page.getByRole("link", { name: "J'ai un compte" }).click();
+  // Passer par « Se connecter » et revenir garde la page demandée.
+  await page.getByRole("link", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion\?suite=%2Fhistorique$/);
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
@@ -122,7 +122,7 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   const autre = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.8.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` } });
   const p = await autre.newPage();
   await p.goto("/profil");
-  await p.getByRole("link", { name: "Se connecter" }).click();
+  await p.locator("main").getByRole("link", { name: "Se connecter" }).click();
   await expect(p).toHaveURL(/\/connexion\?suite=%2Fprofil$/);
   await p.getByRole("button", { name: "Avec un mot de passe" }).click();
   await p.getByRole("textbox", { name: "Pseudo" }).fill(pseudo);

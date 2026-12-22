@@ -1,0 +1,235 @@
+/* La progression (docs/design/navigation/progression.md) : la commande du jour, le niveau dans le menu, et ce que l'on vient de gagner. */
+
+/* Un défi en image : le jeu où il se fait, sur son carré de couleur. */
+.vignette-defi{--teinte:#f8e5aa;display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--teinte) var(--force-teinte),#101416);overflow:hidden}
+.vignette-defi[data-teinte=lucarne]{--teinte:#b3deca}.vignette-defi[data-teinte=course]{--teinte:#f2c4b4}.vignette-defi[data-teinte=etage]{--teinte:#d6c5ed}.vignette-defi[data-teinte=tierlist]{--teinte:#c5d7f2}.vignette-defi[data-teinte=plus]{--teinte:#b9e4dc}.vignette-defi[data-teinte=neuf]{--teinte:#c9cdf5}
+.vignette-defi img{width:88%;height:88%;object-fit:contain}.vignette-defi svg{width:76%}.vignette-defi .piece{font-size:1.125rem}
+.defi-fait{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--vert-fond);color:var(--vert-texte)}
+.defi-fait .ic{width:20px;height:20px;stroke-width:3}
+.defi-buts{display:inline-flex;gap:5px}.defi-buts i{width:20px;height:20px;opacity:.28;filter:grayscale(1)}.defi-buts [data-ok]{opacity:1;filter:none}.defi-buts svg{display:block;width:100%}
+.defi-compte{font-size:var(--t-petit);white-space:nowrap}
+.vignette-objet{--h:46px;grid-template-rows:100%;position:relative;isolation:isolate;container-type:size}.vignette-objet img{height:100%}
+.solde{display:inline-flex;align-items:center;gap:6px;min-height:var(--cible);padding:0 13px 0 7px;border-radius:var(--r-bouton);background:var(--papier);color:var(--texte);font:400 1.0625rem/1 Bungee,var(--police);box-shadow:0 2px 4px rgb(52 56 59 / .12)}
+.solde .piece{font-size:.9375rem}
+.minax{display:inline-flex;align-items:center;gap:7px;font-weight:var(--fort);white-space:nowrap}
+.piece{display:inline-grid;place-items:center;flex:none;width:1.65em;height:1.65em;border:.13em solid #ffda62;border-radius:50%;background:linear-gradient(145deg,#ffe997,#f7bb2e 70%);box-shadow:inset 0 .1em .08em #ce8105,0 .12em #b87508;color:#8a4d00;font:400 .8125rem/1 Bungee,var(--police)}
+.jauge{display:block;height:12px;border-radius:20px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.jauge>i{display:block;height:100%;border-radius:20px;background:currentColor;transition:width .7s cubic-bezier(.3,.8,.3,1)}
+
+/* ----- Dans le menu ----- */
+.lien-profil{position:relative}
+.niveau{position:absolute;right:-8px;bottom:-7px;min-width:1.5rem;padding:4px 5px 3px;border-radius:20px;background:var(--plaque);color:var(--sur-plaque);font:400 .75rem/1.1 Bungee,var(--police);text-align:center}
+.lien-profil-nom .jauge{height:8px;margin-top:5px}
+.rappel{display:grid;grid-auto-flow:column;place-items:center;min-width:34px;height:26px;padding:0 9px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font-size:var(--t-mini);font-style:normal;letter-spacing:0}
+@media (max-width:68.74rem){.barre.fixe .rappel{position:absolute;top:2px;left:calc(50% + 6px);min-width:0;height:20px;padding:0 6px;font-size:.6875rem}}
+/* Un contrat attend une réponse : un point rouge sur Jeux. */
+.appel-contrat{width:14px;height:14px;border-radius:50%;background:var(--action);box-shadow:0 0 0 2px var(--carte)}
+@media (max-width:68.74rem){.barre.fixe .appel-contrat{position:absolute;top:4px;left:calc(50% + 14px)}}
+@media (min-width:68.75rem){
+  .menu :is(.rappel,.appel-contrat){margin-left:auto}
+  :root[data-menu=replie] .menu .appel-contrat{position:absolute;right:2px;top:4px}
+  .carte-compte .lien-profil .niveau{right:auto;left:calc(6px + 3rem - 14px);bottom:2px}
+  :root[data-menu=replie] .menu .rappel{position:absolute;right:-4px;top:2px;min-width:0;height:22px;padding:0 7px;font-size:var(--t-mini)}
+  :root[data-menu=replie] .carte-compte .lien-profil .niveau{left:auto;right:0;bottom:0}
+}
+
+/* Le Bazar demande un compte : un visiteur ne le voit pas dans le menu. */
+.haut:has(.bienvenue) [data-compte]{display:none}
+/* Au téléphone, le haut porte les amis en ligne, puis les Minax et le portrait dans une même pastille ; les Réglages juste avant (le PO, 22/12 : le son et le mode sombre depuis partout). Dans le profil, ils prennent la place du portrait. */
+@media (max-width:68.74rem){
+  .haut .bouton-en-ligne{margin-right:var(--e1)}
+  body:not(:has(.loge:not([style*="display: none"] *))) .haut .solde-menu{margin-right:calc(-1*var(--cible) - var(--e1));padding-right:calc(var(--cible) + 10px)}
+  .barre.fixe>a{font-size:.75rem}
+  .haut:has(.solde-menu) .logo{order:-2}.haut:has(.solde-menu) .bouton-reglages{order:-1}
+  body:has(.loge:not([style*="display: none"] *)) .haut .bouton-reglages{order:0}
+  body:has(.loge:not([style*="display: none"] *)) .haut :is(.bouton-inviter,.lien-profil){display:none}
+}
+@media (min-width:68.75rem){
+  .carte-compte>.solde-menu{grid-column:1;grid-row:2;justify-self:start}
+  :root[data-menu=replie] .carte-compte>.solde-menu{justify-self:center;gap:4px;padding:0 8px 0 4px;font-size:.8125rem}:root[data-menu=replie] .solde-menu .piece{font-size:.6875rem}
+}
+
+/* L'étiquette du défi, sur l'affiche de son jeu. */
+.cj-defi{position:absolute;z-index:3;left:6cqi;top:23cqi;max-width:88cqi;padding:.3em .8em;border-radius:var(--r-bouton);background:#ffdc77;color:#18160e;font-size:clamp(.75rem,6.4cqi,.9375rem);font-weight:var(--fort);line-height:1.3;white-space:nowrap;rotate:-4deg}
+
+/* ----- Le ticket ----- */
+.ticket{position:relative;min-width:0;border-radius:22px;background:var(--papier);box-shadow:var(--ombre-objet)}
+.ticket b{display:block;font-weight:var(--fort)}
+.ticket small{display:block;font-size:var(--t-mini);color:var(--texte-doux)}
+.ticket li{display:flex;align-items:center}
+.ticket-tampon{flex:none;padding:5px 11px 3px;border:2px solid currentColor;border-radius:10px;color:var(--tampon);font:400 1.25rem/1.1 Bungee,var(--police);white-space:nowrap;rotate:6deg}
+.ticket-bonus{position:relative;display:flex;justify-content:space-between;align-items:center;gap:var(--e2);border-top:2px dashed var(--pointille);font-size:.9375rem}
+.ticket-bonus::before,.ticket-bonus::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--fond)}
+.ticket-bonus::before{left:-10px}.ticket-bonus::after{right:-10px}
+.ticket-suivant{display:flex;align-items:center}
+.ticket-suivant .bouton{flex:none;white-space:nowrap}
+
+@media (max-width:68.74rem){
+  .ticket-ordinateur{display:none}
+  .ticket-suivant{gap:6px;padding:7px 10px 7px 7px}
+  .ticket-suivant>button{display:flex;flex:1;align-items:center;gap:10px;min-width:0;min-height:50px;border-radius:16px;text-align:left}
+  .ticket-suivant>button>span:nth-child(2){min-width:0}
+  .ticket-fixe{gap:10px}.ticket-fixe>span:nth-child(2){flex:1;min-width:0}.ticket-fixe small{display:block;color:var(--texte-doux)}
+  .ticket-suivant b{overflow:hidden;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-suivant small{font-size:.75rem;white-space:nowrap}
+  .ticket-suivant>button>.ic{flex:none;width:18px;height:18px;margin-left:auto;color:var(--texte-doux);rotate:90deg;transition:rotate var(--pose)}
+  .ticket[data-ouvert] .ticket-suivant>button>.ic{rotate:-90deg}
+  .ticket-reste{display:grid;grid-template-rows:0fr;overflow:clip;overflow-clip-margin:12px;transition:grid-template-rows .3s var(--courbe)}
+  .ticket-reste>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility .3s}
+  .ticket[data-ouvert] .ticket-reste{grid-template-rows:1fr}.ticket[data-ouvert] .ticket-reste>div{visibility:visible}
+  .ticket-reste li{gap:11px;min-height:58px;margin:0 14px;border-top:1px solid color-mix(in srgb,var(--pointille) 55%,transparent);font-size:.9375rem}
+  .ticket-reste li>:nth-child(3){margin-left:auto}.ticket-reste .vignette-defi{width:42px;height:42px}
+  .ticket-bonus{padding:13px 14px 14px}
+}
+/* Un téléphone dans son navigateur (390 x 664 utiles) : l'affiche, le ticket et les jeux tiennent sans défiler. La date reste dans The Jungles. */
+@media (max-width:47.99rem) and (max-height:50rem){
+  .accueil:has(.rangee-jeux):has(.ticket){margin-bottom:-1rem}
+  .accueil:has(.ticket) .affiche-quand{display:none}
+  .accueil:has(.ticket) .carrousel-jeux{--l:min(44vw,clamp(7.75rem,(100dvh - 31.5rem)*.75 - (100vw - 24.375rem)*.3,12rem))}
+  .accueil:has(.ticket) .carte-jeu-etat{font-size:min(var(--t-mini),8cqi);white-space:nowrap}
+}
+@media (min-width:48rem) and (max-width:68.74rem) and (max-height:67rem){.accueil:has(.ticket) .carrousel-jeux{--l:12.25rem}}
+/* Une tablette couchée : l'affiche à gauche sur la hauteur, le ticket et les jeux à droite, au-dessus du menu. */
+@media (min-width:58rem) and (max-width:68.74rem) and (max-height:56rem){
+  .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:var(--e5);row-gap:var(--e4)}
+  .accueil:has(.rangee-jeux)>.affiche{grid-row:1/3}
+  .accueil:has(.rangee-jeux):not(:has(.ticket))>.rangee-jeux{grid-row:1/3;align-self:center}
+  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:min(15rem,calc((100dvh - 23rem)*.7));margin-bottom:0}
+}
+@media (max-width:22.5rem){.ticket-telephone .ticket-suivant .vignette-defi{display:none}.ticket-telephone .ticket-suivant{padding-left:14px}.ticket-telephone .ticket-suivant b{font-size:.9375rem}}
+@media (min-width:68.75rem){
+  .ticket-telephone{display:none}
+  .ticket-ordinateur{padding:14px 18px 0}
+  .ticket-ordinateur header{display:flex;align-items:center;gap:var(--e3)}
+  .ticket-ordinateur header .jouet{width:52px;height:52px;margin:-4px 0}
+  .ticket-ordinateur h2{flex:1;font:400 clamp(1rem,1.5vw,1.375rem)/1.05 Bungee,var(--police)}
+  .ticket-ordinateur ul{display:flex;gap:10px;margin:12px 0 10px}
+  .ticket-ordinateur li{position:relative;flex:1;min-width:0;gap:10px;min-height:46px}
+  .ticket-ordinateur li>span:last-child{min-width:0}
+  .ticket-ordinateur li b{overflow:hidden;font-size:clamp(.84375rem,1.05vw,.9375rem);line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-ordinateur li .vignette-defi{width:46px;height:46px}
+  .ticket-ordinateur li .defi-fait{position:absolute;left:30px;bottom:-5px;width:22px;height:22px;box-shadow:0 0 0 3px var(--papier)}.ticket-ordinateur li .defi-fait .ic{width:13px;height:13px}
+  .ticket-ordinateur .ticket-suivant{gap:var(--e3);padding:8px 10px 8px 8px;border-radius:18px;background:var(--vert-fond)}
+  .ticket-ordinateur .ticket-suivant>span:nth-child(2){flex:1;min-width:0}
+  .ticket-ordinateur .ticket-suivant b{line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ticket-ordinateur .ticket-suivant .defi-compte{color:var(--vert-texte)}
+  .ticket-ordinateur .ticket-suivant .defi-buts{display:flex;margin-top:3px}.ticket-ordinateur .ticket-suivant .defi-buts i{width:18px;height:18px}
+  .ticket-ordinateur .ticket-suivant strong{font-size:.9375rem;font-weight:var(--fort);color:var(--vert-texte);white-space:nowrap}
+  .ticket-ordinateur .ticket-bonus{margin:14px -18px 0;padding:12px 18px}
+  /* Le carrousel cède la place au ticket ; les deux tiennent dans la hauteur de l'écran. */
+  .rangee-jeux:has(.ticket){grid-template-rows:minmax(0,1fr) auto;align-items:center}
+  .accueil:has(.rangee-jeux .ticket) .carrousel-jeux{--l:min(60cqi,calc((100dvh - 21.875rem)*.72))}
+}
+@media (min-width:68.75rem) and (max-width:77.49rem){.ticket-ordinateur .ticket-suivant strong{display:none}.ticket-ordinateur ul:has(li:nth-child(3)) li>span:last-child{display:none}}
+
+/* ----- Ce que l'on vient de gagner ----- */
+.gain-mot{position:fixed;z-index:30;left:50%;bottom:calc(var(--bas-menu) + 14px);translate:-50% 0;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 2rem);padding:8px 20px 8px 8px;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);font-size:.9375rem;pointer-events:none;animation:gain-monte .4s var(--courbe)}
+/* Sur ordinateur, à côté de la carte du compte, là où la barre d'XP avance. */
+@media (min-width:68.75rem){.gain-mot{left:calc(var(--colonne) + 6px);bottom:22px;translate:none}}
+.gain-mot b{font-weight:var(--fort);white-space:nowrap}
+@keyframes gain-monte{from{opacity:0;transform:translateY(1rem)}}
+
+.gain{max-width:35rem;margin:auto auto 0;padding:0 0 env(safe-area-inset-bottom);overflow:hidden auto}
+.gain[open]{animation:gain-feuille .34s cubic-bezier(.2,.9,.3,1)}
+@keyframes gain-feuille{from{opacity:.4;transform:translateY(50%)}}
+/* La figurine sur son socle, dans la lumière : ce qu'elle porte se règle ici. */
+.scene{position:relative;isolation:isolate;container-type:size;background:radial-gradient(ellipse at 50% 65%,var(--or-clair),transparent 69%) var(--or);overflow:hidden}
+.scene::before{content:"";position:absolute;z-index:-1;left:50%;top:60%;width:160%;min-width:110cqh;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgb(255 246 195 / .3) 0 9deg,transparent 9deg 24deg);mask-image:radial-gradient(#000 20%,transparent 56%);animation:scene-rayons 90s linear infinite}
+[data-theme=sombre] .scene::before{opacity:.25}
+@keyframes scene-rayons{to{rotate:1turn}}
+.scene{--h:min(94cqh,118cqw)}
+.scene-figurine{position:absolute;left:50%;bottom:4%;height:var(--h);width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 10px 6px rgb(106 66 21 / .25));transform-origin:50% 94%}
+/* Le Nain est dessiné plus petit que les autres dans son image. */
+.scene-figurine[src*="/nain."]{height:calc(var(--h)*1.3);bottom:2%}
+.scene-figurine[data-portrait]{height:calc(var(--h)*.84);bottom:8%}
+.scene-socle{position:absolute;left:50%;bottom:3%;width:min(66%,calc(var(--h)*.72));height:calc(var(--h)*.12);translate:-50% 0;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
+.scene-ami{position:absolute;right:max(1cqw,calc(50% - var(--h)*.56));bottom:2%;height:calc(var(--h)*.42);width:auto;filter:drop-shadow(0 5px 4px rgb(81 54 0 / .25));animation:scene-arrive .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes scene-arrive{from{transform:translateY(12px) scale(.7);opacity:0}}
+.gain[data-fini] .scene-figurine,[data-fete] .scene-figurine{animation:gain-saute .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes gain-saute{0%{transform:scale(1.04,.94)}35%{transform:translateY(-7%) scale(.98,1.04)}70%{transform:scale(1.03,.96)}100%{transform:none}}
+/* Les auras : un anneau de lumière autour de la figurine, dessiné sans image. */
+.aura{--a:#fff8d6;--b:#fff;position:absolute;left:50%;bottom:calc(var(--h)*.1);height:calc(var(--h)*.86);aspect-ratio:.84;translate:-50% 0;rotate:10deg;border:max(2px,1.2cqh) solid var(--a);border-radius:50%;box-shadow:0 0 5cqh 1.4cqh var(--b),inset 0 0 6cqh 1.6cqh color-mix(in srgb,var(--b) 70%,transparent);animation:aura-souffle 3.4s ease-in-out infinite}
+.aura::before,.aura::after{content:"";position:absolute;width:26%;aspect-ratio:1;background:var(--a);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.aura::before{right:0;top:0}.aura::after{left:2%;bottom:8%;width:18%}
+.aura[data-aura=boreale]{--a:#a5fff4;--b:#5fe9d6}
+.aura[data-aura=braise]{--a:#ffb36b;--b:#f2572b}
+.aura[data-aura=gyrophare]{--a:#eaf0ff;--b:#3f7bff;animation:aura-gyrophare 1.8s ease-in-out infinite}
+@keyframes aura-souffle{50%{opacity:.72;scale:1.03}}
+@keyframes aura-gyrophare{0%,40%{--b:#3f7bff}50%,90%{--b:#ff3b4e}100%{--b:#3f7bff}}
+@property --b{syntax:"<color>";inherits:true;initial-value:#fff}
+.gain>.scene{height:clamp(150px,calc(92dvh - 25rem),44dvh)}
+.gain-texte{display:grid;align-content:center;gap:12px;padding:20px 20px 22px}
+.gain-texte>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
+.gain-texte h2{margin-top:-8px;font:400 1.875rem/1.05 Bungee,var(--police)}
+.gain-texte p:not(.gain-xp){line-height:1.45}.gain-actions{display:grid;gap:var(--e2)}
+.gain-xp{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:var(--fort)}
+.gain-texte ul{display:grid;gap:var(--e2);min-height:3.125rem}
+.gain-texte li{display:flex;align-items:center;gap:var(--e3)}
+.gain-texte li b{display:block;font-weight:var(--fort)}.gain-texte li small{display:block;font-size:var(--t-petit);color:var(--texte-doux)}
+.gain:not([data-fini]) .gain-texte li{visibility:hidden}.gain[data-fini] .gain-texte li{animation:gain-monte .4s ease-out both}.gain[data-fini] .gain-texte li:nth-child(2){animation-delay:.12s}
+.confetti{position:absolute;top:-14px;z-index:6;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:gain-pluie 2s ease-in both}
+@keyframes gain-pluie{to{transform:translateY(100dvh) rotate(500deg)}}
+@media (min-width:48rem){
+  .gain{width:min(53.75rem,90vw);max-width:none;margin:auto}
+  .gain[open]{display:grid;grid-template-columns:1fr 1fr;animation-name:gain-apparait}
+  @keyframes gain-apparait{from{opacity:0;transform:scale(.93) translateY(12px)}}
+  .gain>.scene{height:min(29.375rem,80dvh)}
+  .gain-texte{gap:16px;padding:34px}
+}
+/* ----- Le Bazar ----- */
+.bazar{display:grid;gap:26px;min-width:0}
+.bazar-heros{display:none}
+.bazar-etal{display:grid;gap:14px;align-content:start;min-width:0}
+.bazar-etal header{display:flex;align-items:center;gap:10px}
+.bazar-etal header .jouet{width:70px;height:70px}
+.bazar-etal h1{flex:1;font:400 clamp(1.6875rem,2.6vw,2.25rem)/1 Bungee,var(--police)}
+.bazar-rayons{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.bazar-rayons button{min-height:var(--cible);padding:0 1rem 2px;border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);font-size:.9375rem;font-weight:var(--fort);transition:background var(--vite),transform var(--vite)}
+.bazar-rayons button:active{transform:translateY(2px)}@media (hover:hover){.bazar-rayons button:not([aria-pressed=true]):hover{background:var(--carte-survol)}}
+.bazar-rayons [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+.bazar-etal section{display:grid;gap:10px}.bazar-etal section+section{margin-top:var(--e3)}
+.bazar-etal ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,46%),1fr));gap:12px}
+.carte-objet{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:12px;border-radius:19px;background:var(--carte);text-align:left;overflow:hidden;box-shadow:0 2px 3px rgb(21 39 57 / .05),0 9px 18px -12px rgb(31 52 61 / .25);transition:transform .18s,box-shadow .18s;font-size:.9375rem;line-height:1.25}
+.carte-objet>b{padding:11px 13px 3px;font-weight:var(--fort)}.carte-objet>small,.carte-objet>.minax{padding:0 13px}.carte-objet>small{font-size:var(--t-petit);color:var(--texte-doux)}
+.carte-objet .minax[data-cher]{color:var(--texte-doux)}.carte-objet .minax[data-cher] .piece{opacity:.55}
+.carte-objet-image{--h:min(84cqh,96cqw);position:relative;isolation:isolate;container-type:size;display:grid;grid-template-rows:100%;place-items:center;height:clamp(104px,31vw,150px);width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,rgb(255 255 255 / .4),transparent 65%),color-mix(in srgb,var(--teinte) var(--force-teinte),#101416)}
+.carte-objet-image img{width:auto;height:96%;filter:drop-shadow(0 8px 5px rgb(57 40 16 / .2));transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.carte-objet-image .aura{height:74%;bottom:13%;aspect-ratio:1}
+.carte-objet[aria-pressed=true]{outline:4px solid var(--or-trait);outline-offset:-1px}
+.carte-objet-porte{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;background:rgb(23 27 27 / .9);color:#fff;font-size:.75rem;font-weight:var(--fort);line-height:1.2}
+.carte-objet-porte .ic{width:13px;height:13px;stroke-width:3}
+@media (hover:hover){.carte-objet:hover{transform:translateY(-4px);box-shadow:0 14px 22px -12px rgb(31 52 61 / .4)}.carte-objet:hover img{transform:scale(1.08) rotate(3deg)}}
+.bazar-info{display:grid;gap:6px;padding:20px 20px 22px}
+.bazar-info h2{font:400 1.625rem/1.1 Bungee,var(--police)}
+.bazar-sur{font-size:var(--t-mini);font-weight:var(--fort);opacity:.8}
+.bazar-info>p:not(.gain-xp){min-height:1.4em;font-size:.9375rem;line-height:1.4}
+.bazar-info .bouton{margin-top:10px}
+.bazar-info .bouton .piece{font-size:.8125rem}.bazar-info .bouton small{font-size:var(--t-petit);font-weight:var(--normal);opacity:.8}
+.bazar-feuille{position:fixed}
+.bazar-feuille>.scene{height:min(80vw,44dvh)}
+.bazar-fermer{position:absolute;z-index:3;top:10px;right:10px;background:color-mix(in srgb,var(--carte) 88%,transparent)}
+@media (max-width:22.5rem){.bazar-rayons button{padding:0 .75rem;font-size:var(--t-petit)}.bazar-etal h1{font-size:1.375rem}.bazar-etal header .jouet{width:56px;height:56px}}
+@media (min-width:48rem) and (max-width:68.74rem){.bazar-feuille[open]{grid-template-columns:1fr 1fr}.bazar-feuille .bazar-info{align-content:center}}
+@media (min-width:68.75rem){
+  .page:has(.bazar:not([style*="display: none"]):not([style*="display: none"] *)){max-width:86rem;padding-inline:1.625rem 2.125rem}
+  /* La vitrine ne bouge pas quand on change de rayon : la place de la barre de défilement est toujours gardée, et elle se colle à la hauteur
+     où elle est déjà posée (le haut de la page). Plus bas, elle descendrait dès que l'étal est plus long qu'elle. */
+  html:has(.bazar:not([style*="display: none"]):not([style*="display: none"] *)){scrollbar-gutter:stable}
+  .bazar{grid-template-columns:minmax(20.625rem,35%) minmax(0,1fr);align-items:start}
+  .bazar-heros{position:sticky;top:1rem;display:flex;flex-direction:column;height:min(calc(100dvh - 3rem),47rem);border-radius:28px;background:var(--or);color:var(--or-texte);box-shadow:var(--ombre-objet);overflow:hidden}
+  .bazar-heros .scene{flex:1}
+  .bazar-heros .bazar-info{position:relative;min-height:12.25rem;align-content:start;padding:18px 26px 26px}
+  .bazar-heros .gain-xp{min-height:0;margin:8px 0 0}
+  .bazar-heros .bazar-info>.rond{position:absolute;top:10px;right:14px}
+  .bazar-niveau,.bazar-essai{position:absolute;z-index:4;top:18px;left:18px;padding:6px 14px 5px;border-radius:50px;background:var(--plaque);color:var(--sur-plaque);font:400 1rem/1.2 Bungee,var(--police);rotate:-5deg}
+  .bazar-essai{left:auto;right:18px;rotate:4deg;background:#fff9df;color:#221a0a;box-shadow:0 2px 5px rgb(106 66 21 / .2)}
+  .bazar-etal{gap:18px}.bazar-etal header{gap:14px;margin-bottom:-6px}.bazar-etal header .jouet{width:84px;height:84px}
+  .bazar-etal ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.carte-objet-image{height:clamp(130px,21dvh,190px)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .carte-objet,.carte-objet-image img{transition:none}
+  .confetti{display:none}
+  .gain[open],.gain-mot,.scene::before,.scene-ami,.aura,.gain[data-fini] .scene-figurine,[data-fete] .scene-figurine,.gain[data-fini] .gain-texte li{animation:none}
+  .jauge>i,.ticket-reste,.ticket-reste>div,.ticket-suivant>button>.ic{transition:none}
+}

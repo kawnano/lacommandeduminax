@@ -9,9 +9,25 @@ Copyright 2011 Eduardo Tunni (https://github.com/googlefonts/limelight)
 
 big-shoulders-800.woff2 (chiffres de Dernier étage)
 Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+berkshire-swash.woff2 (titres des Neuf vies)
+Copyright (c) 2012 Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved Font Name "Berkshire Swash"
+Fichier latin repris du paquet npm @fontsource/berkshire-swash (5.3.1).
+
 Fichiers latins repris des paquets npm @fontsource/limelight et @fontsource/big-shoulders-display (5.3.1).
+
+bowlby-one.woff2 (titres du Poids lourd)
+Copyright (c) 2011 by vernon adams
+Fichier latin repris du paquet npm @fontsource/bowlby-one.
+
+rozha-one.woff2 (titres du Bal masqué)
+Copyright (c) 2014 Indian Type Foundry (https://github.com/itfoundry/rozha)
+Fichier latin repris du paquet npm @fontsource/rozha-one (5.3.1).
 
 Ces polices sont sous licence SIL Open Font License, Version 1.1.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is available with a FAQ at: https://scripts.sil.org/OFL
 Fichiers réduits au jeu de caractères latin pour La Commande du Minax.
+
+grenze-gotisch-800.woff2 (titres du nain et les 5 questions)
+Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
+Fichier latin repris du paquet npm @fontsource/grenze-gotisch.

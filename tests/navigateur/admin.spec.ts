@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, seConnecter } from "./aide";
+import { expect } from "@playwright/test";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, seConnecter, ouvrirReglages, test } from "./aide";
 
 // L'admin (le PO) : réservé à l'administrateur, étapes et dates de l'édition, participation,
 // retrait d'une proposition hors sujet, comptes (lien de récupération, organisateur, désactivation).
@@ -11,7 +11,7 @@ test("un membre simple n'a ni le lien ni la page admin", async ({ page }) => {
   await creerCompte(page, "simple");
   await expect(page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true }).getByRole("link", { name: "Admin" })).toHaveCount(0);
   await page.goto("/profil");
-  await expect(page.locator("main").getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await expect((await ouvrirReglages(page)).getByRole("link", { name: "Admin" })).toHaveCount(0);
   await page.goto("/admin");
   await expect(page.getByText("Réservé à l'organisation.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Annoncer les nommés" })).toHaveCount(0);
@@ -19,14 +19,14 @@ test("un membre simple n'a ni le lien ni la page admin", async ({ page }) => {
   await expect(page.locator("main").getByRole("link", { name: "Retour à l'accueil" })).toBeVisible();
 });
 
-test("étapes, dates affichées à tous, participation", async ({ browser }) => {
+test("étapes, dates affichées à tous, participation", async ({ browser, isMobile }) => {
   const { contexte, page } = await pageAdmin(browser);
   const membre = await nouvelAppareil(browser);
   const pseudo = await creerCompte(membre.page, "participe");
 
-  // L'admin n'est plus un onglet : on y entre par le profil.
+  // L'admin n'est plus un onglet : on y entre par les Réglages.
   await page.goto("/profil");
-  await page.locator("main").getByRole("link", { name: "Admin" }).click();
+  await (await ouvrirReglages(page)).getByRole("link", { name: "Admin" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Étapes de l'édition" }).getByRole("listitem")).toHaveCount(6);
@@ -51,7 +51,8 @@ test("étapes, dates affichées à tous, participation", async ({ browser }) => 
   await feuille.getByLabel("Lien de la cérémonie").fill("https://discord.gg/exemple");
   await feuille.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuille).toBeHidden();
-  await membre.page.goto("/");
+  // Au téléphone, l'accueil laisse la place aux jeux : la consigne datée est sur la page The Jungles (accueil.css, maquette du 19/12).
+  await membre.page.goto(isMobile ? "/jungles" : "/");
   await expect(membre.page.getByText("Propose tes candidats jusqu'au samedi 26 décembre, 21 h.")).toBeVisible();
 
   await membre.contexte.close();
@@ -105,7 +106,7 @@ test("comptes : lien de récupération utilisé par l'ami, organisateur, désact
   await appareil.page.getByLabel("Encore une fois").fill("mot de passe retrouvé");
   await appareil.page.getByRole("button", { name: "Changer et me connecter" }).click();
   await expect(appareil.page).toHaveURL(/\/profil$/);
-  await expect(appareil.page.getByText(/Mot de passe réinitialisé le .* avec un lien de/)).toBeVisible();
+  await expect((await ouvrirReglages(appareil.page)).getByText(/Mot de passe réinitialisé le .* avec un lien de/)).toBeVisible();
   // Le lien ne sert qu'une fois.
   const encore = await nouvelAppareil(browser);
   await encore.page.goto(new URL(lien).pathname + new URL(lien).hash);

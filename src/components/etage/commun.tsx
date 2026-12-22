@@ -36,7 +36,7 @@ export function Coin({ agir }: { agir?: Agir }) {
   const router = useRouter();
   return (
     <span className="bl-coin de-coin">
-      <BoutonReglages className="bl-rond" />
+      <BoutonReglages className="bl-rond" clavier="quiz" />
       <button
         type="button"
         className="bl-rond"
@@ -52,6 +52,9 @@ export function Coin({ agir }: { agir?: Agir }) {
   );
 }
 
+/* Arrondi au centième : le serveur et le navigateur ne calculent pas les cosinus au même dernier chiffre. */
+const arrondi = (n: number) => Math.round(n * 100) / 100;
+
 /** Le cadran d'étage au-dessus des portes : l'aiguille avance d'un cran par étage ; les étages de sécurité ont un cran plus long. */
 export function Cadran({ etage, surs, chute }: { etage: number; surs: readonly number[]; chute?: boolean }) {
   const tics = Array.from({ length: NB_ETAGES + 1 }, (_, i) => {
@@ -65,10 +68,10 @@ export function Cadran({ etage, surs, chute }: { etage: number; surs: readonly n
         className="de-tic"
         data-ok={i <= etage && etage > 0 ? "" : undefined}
         data-sur={long ? "" : undefined}
-        x1={56 + r1 * Math.cos(a)}
-        y1={54 - r1 * Math.sin(a)}
-        x2={56 + r2 * Math.cos(a)}
-        y2={54 - r2 * Math.sin(a)}
+        x1={arrondi(56 + r1 * Math.cos(a))}
+        y1={arrondi(54 - r1 * Math.sin(a))}
+        x2={arrondi(56 + r2 * Math.cos(a))}
+        y2={arrondi(54 - r2 * Math.sin(a))}
       />
     );
   });

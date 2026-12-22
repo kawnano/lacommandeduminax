@@ -59,6 +59,15 @@ export async function identifiantLibre(identifiant: string): Promise<boolean> {
   return !lignes.some((l) => l.identifiant === identifiant || identifiantDepuisPseudo(l.nomAffiche) === identifiant);
 }
 
+const PSEUDOS_ESSAYES = 60;
+
+/** La même question, posée pendant la saisie : limitée par adresse, et « libre » au-delà (l'inscription vérifie de toute façon). */
+export async function pseudoLibre(pseudo: string, ip: string): Promise<boolean> {
+  const identifiant = identifiantDepuisPseudo(nettoyerNom(pseudo));
+  if (!identifiantValide(identifiant) || !consommer(`pseudo:${ip}`, PSEUDOS_ESSAYES, 600_000)) return true;
+  return identifiantLibre(identifiant);
+}
+
 /** Crée le compte et l'ajoute à la communauté. `id` permet de fixer l'id (inscription par passkey). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Transaction = PgTransaction<any, any, any>;
@@ -161,7 +170,7 @@ function noterEchecIp(cle: string): boolean {
 export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
   const base = db();
   const [[ligne], cles, role] = await Promise.all([
-    base.select({ motDePasseHash: compte.motDePasseHash, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
+    base.select({ motDePasseHash: compte.motDePasseHash, visibleEnLigne: compte.visibleEnLigne, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
     base.select({ id: passkey.id, nom: passkey.nom, creeLe: passkey.creeLe }).from(passkey).where(eq(passkey.compteId, c.id)).orderBy(asc(passkey.creeLe)),
     roleCommunaute(c.id),
   ]);
@@ -174,6 +183,7 @@ export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
     role: role ?? "membre",
     adminSite: c.adminSite,
     aMotDePasse: Boolean(ligne?.motDePasseHash),
+    visibleEnLigne: ligne?.visibleEnLigne ?? true,
     passkeys: cles.map((p) => ({ id: p.id, nom: p.nom, creeLe: p.creeLe.toISOString() })),
   };
 }

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { suivrePeriode } from "@/components/site/periode";
 import { ambiancePour } from "./ambiances";
 import { jouerEffet, type Effet } from "./effets";
 import { attenuer, deverrouiller } from "./moteur";
@@ -30,6 +31,8 @@ export function Son() {
 
   useEffect(() => {
     choisirAmbiance(ambiancePour(chemin));
+    // Le décor de saison coupé ou remis (Réglages) : la musique du comptoir suit.
+    return suivrePeriode(() => choisirAmbiance(ambiancePour(chemin)));
   }, [chemin]);
 
   useEffect(() => {

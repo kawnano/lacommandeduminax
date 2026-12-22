@@ -14,12 +14,15 @@ import {
   accepterContrat,
   demanderContrat,
   envoyerPreuve,
+  rendreContrat,
 } from "@/server/contrat/actions";
 import { envoyerFichier } from "@/components/envoiFichier";
+import { BoutonAide } from "@/components/jeux/aide";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { Carte, type Delai, type Tampon } from "./Carte";
 import { useAgir } from "./agir";
+import { AideContrat } from "./Entree";
 
 const TAMPONS: Partial<Record<MonContratDTO["etat"], Tampon>> = {
   rempli: "rempli",
@@ -123,13 +126,38 @@ function FeuillePreuve({
   );
 }
 
+/** Rendre un contrat qu'on ne veut pas faire : en deux touchers, une seule fois. */
+function Rendre({ id }: { id: string }) {
+  const { agir, erreur, occupe } = useAgir();
+  const [sur, setSur] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="bouton texte"
+        aria-busy={occupe("rendre")}
+        onClick={() =>
+          sur ? agir("rendre", () => rendreContrat(id)) : setSur(true)
+        }
+      >
+        {sur ? "Oui, un autre" : "Rendre le contrat"}
+      </button>
+      {sur && !erreur && <p className="petit doux">Une seule fois.</p>}
+      <MessageErreur texte={erreur} />
+    </>
+  );
+}
+
 /** Le bureau du parrain : l'affiche quand on n'a rien, sinon son contrat (lu par soi seul), et l'unique action rouge du moment. */
 export function Bureau({
   contrat,
   nbMissions,
+  habit = "",
 }: {
   contrat: MonContratDTO | null;
   nbMissions: number;
+  /** La version de saison de la tête du parrain (src/lib/figurines.ts). */
+  habit?: "" | "-noel";
 }) {
   const { agir, erreur, occupe } = useAgir();
   const feuille = useRef<HTMLDialogElement>(null);
@@ -145,7 +173,7 @@ export function Bureau({
       <div className="ct-entete">
         <img
           className="ct-parrain"
-          src={portraitFigurine("parrain", affiche ? 512 : 128)}
+          src={portraitFigurine("parrain", affiche ? 512 : 128, habit)}
           alt=""
           width={affiche ? 512 : 128}
           height={affiche ? 512 : 128}
@@ -153,6 +181,9 @@ export function Bureau({
         <h1 id="ct-titre" className="ct-titre">
           Le contrat
         </h1>
+        <BoutonAide className="rond ct-aide">
+          <AideContrat nbMissions={nbMissions} />
+        </BoutonAide>
       </div>
       <div className="ct-table">
         {contrat ? (
@@ -214,9 +245,12 @@ export function Bureau({
           </button>
         )}
         {!fini && (
-          <Link href="/contrat/ecrire" className="bouton texte ct-ecrire">
-            <Icone nom="crayon" /> Écrire un contrat
-          </Link>
+          <div className="ct-suite">
+            <Link href="/contrat/ecrire" className="bouton texte">
+              <Icone nom="crayon" /> Écrire un contrat
+            </Link>
+            {(contrat.etat === "propose" || contrat.etat === "en_cours") && !contrat.remplace && <Rendre key={contrat.id} id={contrat.id} />}
+          </div>
         )}
       </div>
       {contrat?.etat === "en_cours" && contrat.sorte === "vraie_vie" && (

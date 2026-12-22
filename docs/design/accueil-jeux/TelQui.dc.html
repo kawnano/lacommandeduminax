@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Qui es-tu ?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:14px 18px 28px;display:flex;flex-direction:column;gap:22px;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#16191b">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button type="button" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><span style="font:400 13px/1 Bungee;letter-spacing:.08em;color:#525c61">La file</span><button type="button" aria-label="Comment jouer" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer;font:400 20px/1 Bungee;color:#16191b">?</button></div>
+<h1 style="margin:18px 0 0;font:400 34px/1 Bungee;text-align:center">Qui es-tu ?</h1>
+<label style="display:grid;gap:8px"><span style="font-weight:600;font-size:15px">Ton pseudo</span><input value="Nono" style="height:52px;box-sizing:border-box;padding:0 16px;border:2px solid #16191b;border-radius:12px;background:#f6f8f8;font:600 18px/1 Geologica;color:#16191b"></label>
+<div style="display:grid;gap:10px"><span style="font-weight:600;font-size:15px">Ta figurine</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;justify-items:center"><button type="button" aria-label="nain" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;box-shadow:0 0 0 3px #c62a1b"><img src="/_blob/5bf6040d63b04b383f5129a7a3dc7cc7" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="gobelin" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/7a2979a1ae410561d857764695e7af13" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="gorille" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/07246a04af472c7b76609f52cd82f4a9" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="parrain" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/de8faee80662e0e13b6f9a1787ba47c7" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="chat" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/f5e628b4448dbc46870615c3c2845069" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="ours" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/e24b82c707d1a9e3e60308c543da1a41" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="randonneur" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/7e63df3e96494ecccd1af8af76704535" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="durag" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/e55aa1b999c8c6f880d7dfd5157ca47c" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button><button type="button" aria-label="coureur" style="padding:0;border:0;background:none;cursor:pointer;border-radius:50%;"><img src="/_blob/34fd255f3c7280ce2b12fc557031b401" alt="" style="width:58px;height:58px;border-radius:50%;background:#d3dadd;"></button></div></div>
+<div style="flex:1"></div>
+<p style="margin:0;text-align:center;font-size:14px;color:#525c61">Avec un compte, cette étape saute.</p>
+<button type="button" style="height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;box-shadow:0 10px 24px -10px rgb(198 42 27/.7);cursor:pointer">Entrer dans le salon</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

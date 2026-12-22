@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0;background:#1b2a4a"><canvas id="c" style="width:1800px;height:500px"></canvas>
+<script src="modeles.js"></script><script src="rendu3d.js"></script><script src="reglages-figurines.js"></script><script>
+const REG = window.REG || {};
+(async()=>{ const q=new URLSearchParams(location.search);
+ const c=document.getElementById('c'); const r=Rendu3D.creer(c);
+ const ids=(new URLSearchParams(location.search).get('ids')||Object.keys(MODELES).join(',')).split(','); const ms={};
+ for(const i of ids) ms[i]=await r.charger(MODELES[i].corps);
+ window.ms=ms;
+ const pose=q.get('pose')||'repos'; const reg=JSON.parse(q.get('reg')||'{}');
+ const z=+(q.get("z")||1);r.effacer(1800,500,{x:9.45/z,y:2.4/z,hx:9.45/z,hy:2.625/z});
+ ids.forEach((id,k)=>{
+   const g=Object.assign({},REGLAGES[id],reg[id]||{});
+   r.dessiner({modele:ms[id],reglage:g,x:0.9+k*2.1,y:0.3,angle:+q.get('a')||1.1,jA:pose==='frappe'?1.4:pose==='marche'?0.5:0,jB:pose==='marche'?-0.5:0,taille:1,regard:0});
+ });
+ document.title='pret';
+})();
+</script></body></html>

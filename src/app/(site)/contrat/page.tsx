@@ -5,9 +5,11 @@ import type { PageContratDTO, PersonneContrat } from "@/lib/contrat";
 import { AReconnaitre, ATrancher } from "@/components/contrat/Affaire";
 import { Bureau } from "@/components/contrat/Bureau";
 import { Mission } from "@/components/contrat/Carte";
+import { EntreeContrat } from "@/components/contrat/Entree";
 import { Avatar } from "@/components/ui/Avatar";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
+import { habitDuJour } from "@/components/site/periode";
 import { pageContrat } from "@/server/contrat/lecture";
 
 export const metadata: Metadata = { title: "Le contrat" };
@@ -120,6 +122,12 @@ async function Contenu() {
   if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
   const d = r.donnees;
   const urgent = d.aReconnaitre.length + d.aTrancher.length > 0;
+  const habit = habitDuJour();
+  // Sans contrat et sans rien qui presse : l'accueil du jeu (docs/design/accueil-jeux/), le registre replié dedans.
+  if (!d.contrat && !urgent) {
+    const registre = d.surMoi.length > 0 || d.tableau.tueurs.length > 0 || d.fil.length > 0 || d.admin;
+    return <EntreeContrat nbMissions={d.nbMissions} habit={habit} registre={registre ? <Registre d={d} /> : null} />;
+  }
   return (
     <div className="ct">
       {urgent && (
@@ -137,7 +145,8 @@ async function Contenu() {
           ))}
         </section>
       )}
-      <Bureau contrat={d.contrat} nbMissions={d.nbMissions} />
+      {/* La grande tête du parrain arrive avec la page, déjà habillée pour la saison (sinon elle changerait sous les yeux). */}
+      <Bureau contrat={d.contrat} nbMissions={d.nbMissions} habit={habit} />
       <Registre d={d} />
     </div>
   );

@@ -37,3 +37,6 @@ Le PO : « l'écharpe est bizarre », « la sélection et les étapes […] nive
 - « Je préfère le pas à pas » : disposition A gardée, la bascule est retirée de la maquette.
 - « La silhouette je la mets au début » : Silhouette devient la 1re étape.
 - « La couleur de la barbe et les cheveux peut-être différente » : la barbe (et la moustache) a sa propre couleur ; les sourcils suivent les cheveux.
+
+## Les têtes rapides de la Tierlist (22/12)
+`tetes-rapides.mjs` tire de la tête de l'atelier les morceaux des figurines créées dans une tierlist (`public/bande/visages/rapides/`). Si la tête ou les cheveux de l'atelier changent, il faut le relancer.

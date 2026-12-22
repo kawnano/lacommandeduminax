@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Sonnette } from "@/components/ui/Icone";
 import bande from "./bande.json";
+import { habitDeSaison, suivrePeriode } from "./periode";
+import { rythme3d } from "./rythme3d";
 import type { Scene, Tete } from "./tetes3d";
 
 const DEMI_TOUR = 2800; // durée, en ms, pour passer d'un visage au suivant
@@ -16,6 +18,7 @@ const RELANCES = [400, 1500, 5000, 15000, 60000]; // attente, en ms, avant de re
  * L'icône de l'onglet suit, un visage à la fois (Safari garde l'icône fixe).
  * La page arrive avec la sonnette, sans image : le moteur et les têtes ne se chargent qu'une fois la page finie,
  * une par une, la suivante pendant que la précédente tourne. Sans 3D sur l'appareil, la sonnette reste.
+ * À Noël, les têtes portent le bonnet (modèles <id>-noel.tete) ; si on coupe le décor, le logo repart sans.
  */
 export function LogoBande({ className }: { className?: string }) {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -49,6 +52,11 @@ export function LogoBande({ className }: { className?: string }) {
     let avant = 0;
     let montree = 0; // heure à laquelle la première tête est apparue
     let boucle = 0;
+    let dernier = ""; // ce qui est à l'écran : rien à redessiner tant que rien ne bouge
+    // Sur un appareil qui peine, le tour se dessine moins souvent (rythme3d.ts) : il garde sa vitesse, la page garde la main.
+    const rythme = rythme3d();
+    const habit = habitDeSaison();
+    const sansHabit = new Set<number>(); // têtes sans version de saison : celle de tous les jours
 
     /** La tête si elle est arrivée ; sinon la demande (une nouvelle fois après un échec). */
     function prete(i: number): Tete | null {
@@ -56,18 +64,27 @@ export function LogoBande({ className }: { className?: string }) {
       const t = tetes.get(n);
       if (t !== undefined || !scene) return t ?? null;
       tetes.set(n, null);
-      scene.charger(`/bande/${ids[n]}.tete?v=${version}`, arret.signal).then(
+      scene.charger(`/bande/${ids[n]}${sansHabit.has(n) ? "" : habit}.tete?v=${version}`, arret.signal).then(
         (tete) => {
           tetes.set(n, tete);
           if (calme.matches) lancer();
         },
-        () => window.setTimeout(() => tetes.delete(n), 5000),
+        () => {
+          if (habit && !sansHabit.has(n)) {
+            sansHabit.add(n);
+            tetes.delete(n);
+          } else window.setTimeout(() => tetes.delete(n), 5000);
+        },
       );
       return null;
     }
 
-    function poser(tete: Tete, suivante: Tete | null) {
+    function poser(tete: Tete, suivante: Tete | null, t: number) {
       if (scene!.perdue()) return perdue();
+      const cle = `${c!.clientWidth}:${personne}:${avance}:${suivante ? 1 : 0}`;
+      if (cle === dernier) return;
+      dernier = cle;
+      rythme.dessine(t);
       // Lent de face, vif de profil : on a le temps de reconnaître chacun.
       const angle = Math.PI * (avance - (0.45 * Math.sin(2 * Math.PI * avance)) / (2 * Math.PI));
       scene!.effacer(Math.round(c!.clientWidth * Math.min(devicePixelRatio || 1, 3)));
@@ -80,6 +97,7 @@ export function LogoBande({ className }: { className?: string }) {
       // Perdue sans prévenir (cela arrive avec Safari) : même chose que l'évènement.
       if (scene?.perdue()) return perdue();
       boucle = requestAnimationFrame(image);
+      rythme.image(t);
       const ecart = Math.min(t - avant, 100);
       avant = t;
       const tete = prete(personne);
@@ -89,10 +107,10 @@ export function LogoBande({ className }: { className?: string }) {
       // Tant que la suivante n'est pas là, on attend de face.
       const suivante = t - montree < DE_FACE ? null : prete(personne + 1);
       if (suivante) avance += ecart / DEMI_TOUR;
-      if (avance < 1) return poser(tete, suivante);
+      if (avance < 1) return rythme.respirer(t) ? poser(tete, suivante, t) : undefined;
       avance = 0;
       personne = (personne + 1) % ids.length;
-      poser(suivante!, null);
+      poser(suivante!, null, t);
       iconeOnglet(c!);
     }
 
@@ -105,7 +123,8 @@ export function LogoBande({ className }: { className?: string }) {
       // Mouvements réduits : une tête, de face, qui ne bouge pas.
       avance = 0;
       const tete = prete(personne);
-      if (tete) poser(tete, null);
+      dernier = "";
+      if (tete) poser(tete, null, performance.now());
     }
 
     // Safari et les téléphones reprennent parfois la carte graphique (trop de 3D ouvertes, onglet mis de côté) :
@@ -150,7 +169,9 @@ export function LogoBande({ className }: { className?: string }) {
     }
     document.addEventListener("visibilitychange", retour);
     window.addEventListener("pageshow", retour);
+    const arreter = suivrePeriode(() => setEssai((n) => n + 1));
     return () => {
+      arreter();
       document.removeEventListener("visibilitychange", retour);
       window.removeEventListener("pageshow", retour);
     };

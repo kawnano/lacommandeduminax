@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le salon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:14px 18px 28px;display:flex;flex-direction:column;gap:24px;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#16191b">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button type="button" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><span style="font:400 13px/1 Bungee;letter-spacing:.08em;color:#525c61">La file</span><button type="button" aria-label="Comment jouer" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer;font:400 20px/1 Bungee;color:#16191b">?</button></div>
+<div style="display:grid;justify-items:center;gap:12px">
+<span style="font:400 13px/1 Bungee;letter-spacing:.08em;color:#525c61">Salon</span>
+<span style="font:400 64px/.9 Bungee;letter-spacing:.06em">FVCN</span>
+<button type="button" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:2px solid #16191b;border-radius:999px;background:transparent;font:600 16px/1 Geologica;color:#16191b;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#16191b" stroke-width="2.2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>Inviter</button>
+</div>
+<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><div style="display:grid;justify-items:center;gap:6px;width:72px"><img src="/_blob/5bf6040d63b04b383f5129a7a3dc7cc7" alt="" style="width:60px;height:60px;border-radius:50%;background:#d3dadd;box-shadow:0 0 0 3px #16191b"><span style="font-weight:600;font-size:14px">Nono</span></div><div style="display:grid;justify-items:center;gap:6px;width:72px"><img src="/_blob/7a2979a1ae410561d857764695e7af13" alt="" style="width:60px;height:60px;border-radius:50%;background:#d3dadd;"><span style="font-weight:600;font-size:14px">Gob</span></div><div style="display:grid;justify-items:center;gap:6px;width:72px"><img src="/_blob/de8faee80662e0e13b6f9a1787ba47c7" alt="" style="width:60px;height:60px;border-radius:50%;background:#d3dadd;"><span style="font-weight:600;font-size:14px">Don</span></div><div style="display:grid;justify-items:center;gap:6px;width:72px"><span style="width:60px;height:60px;border-radius:50%;border:2px dashed #78858d;box-sizing:border-box"></span><span style="font-size:14px;color:#525c61">Libre</span></div></div>
+<button type="button" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:0;border-radius:16px;background:#f6f8f8;font:600 16px/1 Geologica;color:#16191b;cursor:pointer;text-align:left"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M15 6h2M3 14h3M9 14h8"/><circle cx="13.5" cy="6" r="2"/><circle cx="7.5" cy="14" r="2"/></svg><span style="flex:1">5 manches · 1 à 100 · 3 patiences</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg></button>
+<div style="flex:1"></div>
+<div style="display:grid;gap:10px;justify-items:center"><button type="button" style="height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;box-shadow:0 10px 24px -10px rgb(198 42 27/.7);cursor:pointer;width:100%">Lancer la partie</button><span style="font-size:14px;color:#525c61">Les autres voient « En attente du lancement ».</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

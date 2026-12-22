@@ -6,8 +6,8 @@ import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 /**
- * Un seul champ pour rejoindre n'importe quel jeu en direct avec le code reçu (sur Discord, par exemple).
- * Aujourd'hui les salons de La balance ; les prochains jeux en direct passeront par le même salon.
+ * Un seul champ pour rejoindre n'importe quel jeu en direct avec le code reçu (sur Discord, par exemple), tout en haut de Jeux.
+ * Le bouton « Rejoindre » est dans le champ (le PO, 19/12 : le code doit rester extrêmement facile d'accès).
  */
 export function RejoindrePartie() {
   const router = useRouter();
@@ -26,7 +26,6 @@ export function RejoindrePartie() {
         <span className="cache">Code d&apos;une partie</span>
         <input
           ref={champ}
-          className="saisie"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="Code d'une partie"
@@ -36,7 +35,7 @@ export function RejoindrePartie() {
           spellCheck={false}
         />
       </label>
-      <button type="submit" className="bouton second" disabled={!lu}>
+      <button type="submit" disabled={!lu}>
         Rejoindre
       </button>
     </form>

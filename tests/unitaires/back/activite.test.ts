@@ -2,6 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { MAX_SECONDES_PAR_ENVOI, zoneDe } from "@/lib/activite";
+import { jourParis } from "@/lib/jour";
 import { avecBase } from "./outils-base";
 
 const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
@@ -16,6 +17,7 @@ describe("activité : règles", () => {
     expect(zoneDe("/jouer/AB12")).toBe("jeux");
     expect(zoneDe("/jeux/course-du-rat")).toBe("jeux");
     expect(zoneDe("/jungles/2026/question/3")).toBe("jungles");
+    expect(zoneDe("/bazar")).toBe("bazar");
     expect(zoneDe("/connexion")).toBe("compte");
     expect(zoneDe("/inconnu")).toBe("autre");
   });
@@ -27,7 +29,7 @@ describe("activité : règles", () => {
   });
 
   it("additionne le temps en mémoire sans dépasser la limite par envoi", async () => {
-    const { ajouterTemps, _enAttente, jourParis } = await import("@/server/activite/service");
+    const { ajouterTemps, _enAttente } = await import("@/server/activite/service");
     const t = new Date("2026-12-18T23:30:00Z"); // déjà le 19 à Paris
     expect(jourParis(t)).toBe("2026-12-19");
     expect(ajouterTemps("c-regles", { accueil: 60, jeux: 60, profil: 5 }, t)).toBe(MAX_SECONDES_PAR_ENVOI);
@@ -97,7 +99,7 @@ describe.skipIf(!avecBase)("activité (base réelle)", async () => {
   });
 
   it("écrit le temps passé d'un coup, et l'ajoute à celui du jour", async () => {
-    const jour = service.jourParis(new Date());
+    const jour = jourParis(new Date());
     service.ajouterTemps(ana.id, { accueil: 40, jeux: 20 });
     service.ajouterTemps(ben.id, { jungles: 60 });
     expect(await service.ecrireTemps()).toBe(3);

@@ -1,0 +1,225 @@
+/* Le kit commun des jeux (docs/design/accueil-jeux/) : « ? », feuille « Comment jouer », gestes, indices, légendes de démo.
+   Chaque jeu garde ses couleurs : il peut régler --j-titre (police des titres), --j-encre (texte sur les pastilles) et --j-pastille. */
+
+/* Le « ? » */
+.j-bouton-aide span{font:400 1.25rem/1 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort))}
+
+/* La feuille */
+.j-aide{display:grid;gap:var(--e5);overscroll-behavior:contain;touch-action:auto;-webkit-user-select:text;user-select:text}
+.j-aide[open]{animation:j-monte var(--pose) var(--courbe)}
+.j-aide header{margin:0}
+.j-aide-titre{margin:0;font:400 1.375rem/1.05 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort));letter-spacing:var(--ajuste)}
+.j-fermer{background:var(--creux);color:var(--texte)}
+.j-aide-corps{display:grid;gap:var(--e5)}
+.j-aide-corps>p{margin:0;color:var(--texte-doux);line-height:1.45}
+.j-aide-corps .bouton{width:100%}
+@keyframes j-monte{from{translate:0 40px;opacity:0}}
+
+/* Les gestes et les touches */
+.j-gestes{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.j-gestes li{display:grid;justify-items:center;align-content:start;gap:6px;padding:14px 6px 12px;border-radius:16px;background:var(--fond);text-align:center;font-size:var(--t-mini);color:var(--texte-doux)}
+.j-gestes b{color:var(--texte);font-weight:var(--fort);font-size:var(--t-petit)}
+.j-geste-quoi{display:flex;gap:4px;align-items:center;justify-content:center;min-height:44px;flex-wrap:wrap}
+.j-geste{width:44px;height:44px;fill:none;stroke:var(--action);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.j-touche{display:inline-grid;place-items:center;min-width:2.25rem;height:2.25rem;padding:0 7px;border-radius:9px;background:var(--surface);border:2px solid var(--texte);box-shadow:0 3px 0 var(--texte);font:var(--fort) var(--t-petit)/1 var(--police);color:var(--texte)}
+
+/* La légende d'une démo : une pastille claire, le geste en rouge */
+.j-legende{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 10px;border-radius:999px;background:var(--j-pastille,var(--surface));color:var(--j-encre,var(--texte));box-shadow:0 10px 24px -10px rgb(26 38 44/.5);font:400 1rem/1.1 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort));white-space:nowrap;animation:j-legende .3s var(--courbe) both}
+.j-legende .j-geste{width:26px;height:26px}
+@keyframes j-legende{from{opacity:0;translate:0 8px}}
+
+/* L'indice de première partie : un doigt qui glisse (ou la touche) et le mot */
+.j-indice{display:grid;justify-items:center;gap:10px;pointer-events:none;animation:j-legende .25s var(--courbe) both}
+.j-indice .j-touche{min-width:3.4rem;height:3.1rem;font-size:1.5rem;animation:j-appui .8s infinite}
+.j-indice-mot{padding:9px 14px 7px;border-radius:999px;background:var(--j-encre-indice,#16191b);color:#fff;font:400 1.125rem/1 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort));white-space:nowrap}
+.j-doigt{width:46px;height:46px;border-radius:50%;background:rgb(255 255 255/.72);border:3px solid #fff;box-shadow:0 0 0 8px rgb(255 255 255/.25),0 6px 16px rgb(0 0 0/.3)}
+.j-indice[data-doigt=haut] .j-doigt{animation:j-doigt-haut 1s ease-out infinite}
+.j-indice[data-doigt=bas] .j-doigt{animation:j-doigt-bas 1s ease-out infinite}
+.j-indice[data-doigt=gauche] .j-doigt{animation:j-doigt-gauche 1s ease-out infinite}
+.j-indice[data-doigt=droite] .j-doigt{animation:j-doigt-droite 1s ease-out infinite}
+.j-indice[data-doigt=toucher] .j-doigt{animation:j-doigt-toucher 1s ease-out infinite}
+@keyframes j-doigt-haut{0%{translate:0 24px;opacity:0}20%{opacity:1}80%{translate:0 -24px;opacity:1}100%{translate:0 -30px;opacity:0}}
+@keyframes j-doigt-bas{0%{translate:0 -24px;opacity:0}20%{opacity:1}80%{translate:0 24px;opacity:1}100%{translate:0 30px;opacity:0}}
+@keyframes j-doigt-gauche{0%{translate:24px 0;opacity:0}20%{opacity:1}80%{translate:-24px 0;opacity:1}100%{translate:-30px 0;opacity:0}}
+@keyframes j-doigt-droite{0%{translate:-24px 0;opacity:0}20%{opacity:1}80%{translate:24px 0;opacity:1}100%{translate:30px 0;opacity:0}}
+@keyframes j-doigt-toucher{0%,100%{scale:1}50%{scale:.8}}
+@keyframes j-appui{0%,100%{translate:0 0;box-shadow:0 3px 0 var(--texte)}50%{translate:0 3px;box-shadow:0 0 0 var(--texte)}}
+
+@media (prefers-reduced-motion:reduce){.j-aide[open],.j-legende,.j-indice,.j-indice *{animation:none!important}}
+
+/* L'accueil d'un jeu : plein écran, la démo au milieu, une action en bas (au téléphone) */
+.j-accueil{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) var(--marge) calc(env(safe-area-inset-bottom) + 20px);background:var(--fond);color:var(--texte);overflow:hidden;overscroll-behavior:contain}
+.j-coin{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.j-coin>*{pointer-events:auto}
+.j-coin-d{display:flex;gap:8px}
+.j-rond{background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),0 6px 14px -8px rgb(0 0 0/.35)}
+.j-accueil-texte{display:grid;justify-items:center;gap:6px;margin-top:52px;text-align:center}
+.j-accueil-titre{margin:0;font:400 clamp(2.4rem,1.9rem + 2.4vw,3.2rem)/.95 var(--j-titre,Bungee,var(--police));font-weight:var(--j-titre-graisse,400);letter-spacing:.01em}
+.j-accueil-phrase{margin:0;font-weight:var(--fort);font-size:var(--t-sous-titre)}
+.j-accueil-demo{flex:1;min-height:0;width:100%;position:relative}
+.j-cadre-demo{position:absolute;inset:16px 0;overflow:visible}
+.j-demo{position:absolute;left:50%;top:50%;translate:-50% -50%;transform-origin:50% 50%}
+.j-accueil-actions{display:grid;justify-items:center;gap:12px;width:min(100%,24rem)}
+.j-accueil-actions>.bouton:first-child{width:100%}
+.j-code-form{display:flex;gap:10px;width:100%}
+.j-code-form label{flex:1}
+.j-code-form .saisie{width:100%;text-align:center;font:400 1.375rem/1 Bungee,var(--police);letter-spacing:.12em;text-transform:uppercase}
+@media (min-width:900px) and (min-height:560px){
+  .j-accueil{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(32px,5vw,80px);padding:calc(env(safe-area-inset-top) + 24px) clamp(32px,5vw,72px) 40px;align-items:start}
+  .j-coin{top:20px;left:24px;right:24px}
+  .j-accueil-texte{grid-column:1;grid-row:2;justify-items:start;text-align:left;margin:0 0 20px}
+  .j-accueil-titre{font-size:3.25rem}
+  .j-accueil-phrase{font-size:1.125rem}
+  .j-accueil-actions{grid-column:1;grid-row:3;justify-items:start;width:100%}
+  .j-accueil-demo{grid-column:2;grid-row:1/-1;height:100%}
+  .j-accueil-demo .j-cadre-demo{inset:56px 0 40px}
+}
+
+/* Les règles en étapes numérotées */
+.j-etapes{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.j-etapes li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--fond)}
+.j-etapes li>span{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .875rem/1 Bungee,var(--police);padding-top:2px}
+.j-etapes p{margin:0;font-size:.9375rem;line-height:1.3}
+.j-etapes b{font-weight:var(--fort)}
+
+/* Le parcours en salon : Qui es-tu ?, le salon, la fin. Plein écran, rien ne défile ; la démo à droite sur ordinateur. */
+.j-qui-form{display:contents}
+.j-salon{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) var(--marge) calc(env(safe-area-inset-bottom) + 16px);background:var(--fond);color:var(--texte);overflow:hidden;overscroll-behavior:contain}
+.j-salon-demo{display:none}
+.j-cadre-demo{pointer-events:none}
+.j-salon-col{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--e4);width:100%;max-width:28rem;height:100%;min-height:0}
+.j-salon-haut{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:var(--cible)}
+.j-salon-jeu,.j-salon-etiquette{font:400 .8125rem/1 Bungee,var(--police);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
+.j-salon-milieu{display:flex;flex-direction:column;justify-content:center;gap:var(--e5);min-height:0;overflow:auto}
+.j-salon-bas{display:flex;align-items:center;gap:var(--e3);min-height:var(--h-bouton)}
+.j-salon-bas .bouton.large{flex:1}
+.j-salon-titre{margin:0;font:400 clamp(2rem,1.6rem + 2vw,2.6rem)/1 var(--j-titre,Bungee,var(--police));font-weight:var(--j-titre-graisse,400);text-align:center}
+.j-statut{flex:1;display:flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--h-bouton);margin:0;border-radius:var(--r-bouton);background:var(--creux);font-weight:var(--fort);color:var(--texte-doux)}
+.j-points{display:inline-flex}
+.j-points::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:12px 0 currentColor,24px 0 currentColor;margin-right:24px;animation:j-points 1s steps(3) infinite}
+@keyframes j-points{0%{opacity:.35}50%{opacity:1}}
+
+/* Qui es-tu ? */
+.j-qui{display:grid;gap:var(--e4)}
+.j-qui-pseudo .saisie{width:100%}
+.j-figurines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--e3);padding:6px}
+.j-figurines button{aspect-ratio:1;border-radius:50%;padding:0}
+.j-figurines img{width:100%;height:100%;border-radius:50%;background:var(--surface);transition:transform var(--vite)}
+.j-figurines button[aria-checked=true] img{box-shadow:0 0 0 4px var(--texte);transform:scale(1.06)}
+.j-figurines button:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.j-note{margin:0;text-align:center;font-size:var(--t-petit);color:var(--texte-doux)}
+
+/* Le salon */
+.j-code-salon{display:grid;justify-items:center;gap:var(--e2)}
+.j-code-salon h1{margin:0;font:400 clamp(3.25rem,2.6rem + 4vw,4.5rem)/.95 Bungee,var(--police);letter-spacing:.08em}
+.j-places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3) var(--e2);margin:0;padding:0;list-style:none}
+.j-places li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0}
+.j-places img,.j-places i{width:3.5rem;height:3.5rem;border-radius:50%}
+.j-places img{background:var(--surface);box-shadow:0 2px 0 var(--creux);animation:j-pop var(--pose) var(--courbe)}
+.j-places i{border:var(--filet) dashed var(--trait)}
+.j-places span{max-width:100%;font-size:var(--t-petit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j-places li[data-libre] span{color:var(--texte-doux)}
+.j-places li[data-hote] span{font-weight:var(--fort)}
+.j-places li[data-hote] img{box-shadow:0 0 0 3px var(--texte)}
+.j-places li[data-hors] img{opacity:.35;filter:grayscale(1)}
+@keyframes j-pop{from{scale:.6;opacity:0}}
+.j-ligne-reglages{display:flex;align-items:center;gap:var(--e3);min-height:3.5rem;padding:0 var(--e4);border-radius:16px;background:var(--surface);font-weight:var(--fort);text-align:left;color:var(--texte)}
+.j-ligne-reglages-texte{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e2);flex-wrap:wrap}
+.j-ligne-reglages .ic{width:20px;height:20px;flex:none}
+.j-ligne-reglages:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+
+/* La fin */
+.j-bilan{display:grid;justify-items:center;gap:var(--e4);text-align:center}
+.j-tampon{margin:0;max-width:10ch;padding:12px 18px 6px;border:4px solid var(--succes);border-radius:14px;color:var(--succes);font:400 clamp(1.75rem,1.4rem + 2vw,2.4rem)/1.05 Bungee,var(--police);rotate:-8deg;animation:j-tampon .4s var(--courbe) both}
+.j-tampon[data-ferme]{border-color:var(--alerte);color:var(--alerte)}
+@keyframes j-tampon{from{opacity:0;scale:1.8}}
+.j-chiffre{margin:0;display:grid;justify-items:center;gap:4px;font:400 clamp(3rem,2.4rem + 3vw,4rem)/1 Bungee,var(--police)}
+.j-chiffre small{font:var(--fort) var(--t-petit)/1.2 var(--police);color:var(--texte-doux)}
+.j-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--e2);width:100%;margin:0}
+.j-stats div{display:grid;justify-items:center;align-content:start;gap:6px;padding:14px 8px;border-radius:18px;background:var(--surface)}
+.j-stats dd{margin:0;font:400 1.75rem/1 Bungee,var(--police)}
+.j-stats dt{font-size:var(--t-mini);color:var(--texte-doux)}
+.j-stats div[data-rouge] dd{color:var(--alerte)}
+
+/* Ordinateur : le salon dans une colonne, la démo du jeu à droite */
+@media (min-width:900px) and (min-height:560px){
+  .j-salon{padding:24px 40px 32px}
+  .j-salon-avec-demo{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:clamp(32px,5vw,72px);justify-content:stretch}
+  .j-salon-avec-demo .j-salon-col{max-width:none;padding:24px 28px;border-radius:var(--r-feuille);background:color-mix(in srgb,var(--surface) 60%,transparent)}
+  .j-salon-demo{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:18px;min-height:0;padding-top:12px}
+  .j-salon-demo .j-cadre-demo{position:relative;inset:auto;width:100%;height:100%}
+  .j-places img,.j-places i{width:4rem;height:4rem}
+}
+@media (prefers-reduced-motion:reduce){.j-places img,.j-tampon,.j-points::before{animation:none!important}}
+
+/* La fiche d'un jeu (le PO, 21/12 ; src/components/jeux/fiche.tsx) : le but en grand, puis 3 ou 4 vignettes numérotées
+   avec quelques mots, et à combien on joue. Les couleurs sont celles du jeu (feuille « Comment jouer »). */
+.jf{container-type:inline-size;display:grid;gap:14px}
+.jf-vis{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;padding:8px;border-radius:16px;background:var(--fond);color:var(--texte)}
+.jf-but{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--fond)}
+.jf-but .jf-vis{aspect-ratio:1;background:var(--surface)}
+.jf-but p{margin:0;display:grid;gap:4px}
+.jf-but small{font-size:var(--t-mini);font-weight:var(--fort);text-transform:uppercase;letter-spacing:.08em;color:var(--texte-doux)}
+.jf-but p>b{font-size:1.0625rem;line-height:1.25;font-weight:var(--fort);text-wrap:balance}
+.jf-etapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:0;padding:0;list-style:none}
+@container (min-width:30rem){.jf-etapes{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}}
+.jf-etapes li{display:grid;justify-items:center;align-content:start;gap:7px;text-align:center}
+.jf-etapes li>b{font-size:var(--t-petit);line-height:1.25;font-weight:var(--fort);text-wrap:balance}
+.jf-num{position:absolute;top:-6px;left:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .8125rem/1 Bungee,var(--police);font-style:normal;padding-top:2px;box-shadow:0 0 0 3px var(--surface)}
+.jf-joueurs{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
+.jf-ic{width:22px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* Les petits dessins */
+.jf-ligne{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.jf-ligne[data-colonne]{flex-direction:column;gap:4px}
+.jf-ligne[data-serre]{gap:3px}
+.jf-tete{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface);box-shadow:0 0 0 2px var(--surface)}
+.jf-tete[data-taille=s]{width:30px;height:30px}
+.jf-tete[data-taille=l]{width:62px;height:62px}
+.jf-gros{font:400 1.875rem/1 Bungee,var(--police);color:var(--texte);white-space:nowrap}
+.jf-gros[data-petit]{font-size:1.375rem;opacity:.7}
+.jf-gros[data-action]{color:var(--action)}
+.jf-bulle{position:relative;max-width:100%;padding:6px 10px;border-radius:12px;background:var(--surface);box-shadow:0 6px 14px -8px rgb(0 0 0/.4);font-size:.8125rem;font-weight:var(--fort);line-height:1.15;text-align:center}
+.jf-bulle::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:12px;height:8px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.jf-tampon{display:inline-block;padding:3px 8px 1px;border:3px solid var(--action);border-radius:8px;color:var(--action);font:400 1.125rem/1.1 Bungee,var(--police);rotate:-12deg}
+.jf-carte{display:grid;gap:6px;width:min(100%,8.5rem);padding:8px 9px;border-radius:10px;background:var(--surface);box-shadow:0 6px 14px -8px rgb(0 0 0/.4);font-size:var(--t-mini);font-weight:var(--fort)}
+.jf-carte>span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--texte) 10%,transparent),color-mix(in srgb,var(--action) 35%,transparent))}
+.jf-carte i{font:400 .875rem/1 Bungee,var(--police);font-style:normal}
+.jf-ticket{display:grid;justify-items:center;padding:4px 9px 3px;border-radius:6px;background:var(--surface);border:2px dashed color-mix(in srgb,var(--texte) 35%,transparent);line-height:1}
+.jf-ticket small{font-size:.625rem;font-weight:var(--fort);color:var(--texte-doux)}
+.jf-ticket b{font:400 1.375rem/1 Bungee,var(--police)}
+.jf-ligne[data-serre] .jf-ticket{padding:3px 4px 2px}
+.jf-ligne[data-serre] .jf-ticket b{font-size:1rem}
+.jf-cadran{width:min(100%,6.5rem);overflow:visible}
+.jf-cadran-face{fill:var(--surface);stroke:var(--texte);stroke-width:3}
+.jf-cadran-zone{fill:var(--action);opacity:.85}
+.jf-cadran-aiguille{stroke:var(--texte);stroke-width:4;stroke-linecap:round}
+.jf-cadran-pivot{fill:var(--texte)}
+.jf-choix{display:grid;grid-template-columns:repeat(2,2rem);gap:5px}
+.jf-choix i{display:grid;place-items:center;height:1.75rem;border-radius:7px;background:var(--surface);font:400 .875rem/1 Bungee,var(--police);font-style:normal;padding-top:2px}
+.jf-choix i[data-bon]{background:var(--action);color:var(--surface)}
+.jf-chrono{position:relative;display:grid;place-items:center;width:3.25rem;height:3.25rem}
+.jf-chrono svg{position:absolute;inset:0;fill:var(--surface);stroke:var(--texte);stroke-width:2.6;stroke-linecap:round}
+.jf-chrono b{position:relative;top:3px;font:400 1rem/1 Bungee,var(--police)}
+.jf-fleche,.jf-picto{width:3rem;height:3rem;fill:none;stroke:var(--action);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.jf-picto{stroke:var(--texte);stroke-width:2.4}
+.jf-toits{width:min(100%,4.5rem);height:auto;aspect-ratio:1;border-radius:14px;background:#242b6b}
+.jf-toits-trait{fill:none;stroke:#ffc65e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.jf-vis .j-geste{width:3.25rem;height:3.25rem}
+.jf-etages{display:flex;align-items:flex-end;gap:2px;height:3.5rem}
+.jf-etages i{width:5px;border-radius:2px;background:color-mix(in srgb,var(--texte) 22%,transparent)}
+.jf-etages i[data-ok]{background:var(--action)}
+.jf-rangs{display:grid;gap:3px;width:100%}
+.jf-rangs>span{display:flex;align-items:center;gap:3px;min-height:32px;padding:1px;border-radius:7px;background:color-mix(in srgb,var(--texte) 8%,transparent)}
+.jf-rangs b{display:grid;place-items:center;width:24px;align-self:stretch;border-radius:6px;background:var(--texte);color:var(--fond);font:400 .875rem/1 Bungee,var(--police)}
+.jf-ballon svg{display:block;width:2.5rem;height:2.5rem}
+.jf-ballon[data-cage]{padding:6px 10px 2px;border:3px solid var(--texte);border-bottom:0;border-radius:4px 4px 0 0}
+.jf-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
+.jf-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* « La fiche du jeu », sous la phrase de l'accueil : une petite pastille, pas un bouton rouge. */
+.j-voir-fiche{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:2.25rem;margin-top:4px;padding:0 14px 0 5px;border:0;border-radius:14px;background:color-mix(in srgb,var(--texte) 10%,transparent);box-shadow:inset 0 -3px color-mix(in srgb,var(--texte) 10%,transparent);color:var(--texte);font:inherit;font-size:var(--t-petit);font-weight:var(--fort);cursor:pointer;transition:background var(--vite)}
+/* La zone de toucher fait 44 px de haut sans grossir la pastille. */
+.j-voir-fiche::before{content:"";position:absolute;inset:-4px 0}
+.j-voir-fiche span{display:grid;place-items:center;width:1.625rem;height:1.625rem;border-radius:50%;background:var(--texte);color:var(--fond);font:400 .875rem/1 var(--j-titre,Bungee),var(--police);font-weight:var(--j-titre-graisse,400)}
+.j-voir-fiche:active{background:color-mix(in srgb,var(--texte) 18%,transparent);box-shadow:none;transform:translateY(2px)}
+@media (hover:hover){.j-voir-fiche:hover{background:color-mix(in srgb,var(--texte) 16%,transparent)}}

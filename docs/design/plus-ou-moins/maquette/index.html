@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plus ou moins</title>
+<meta name="claude:search" content="Maquette jouable du jeu Plus ou moins, un jeu solo de comparaison façon « higher or lower ». Deux cartes : on dit si la seconde vaut plus ou moins que la première (habitants, prix de transferts, hauteurs, recettes, durée, note ou budget de films, saisons de séries, tempo de chansons). Chaque bonne réponse ajoute des disques à la barre que soulève un gorille en 3D, dans une salle de sport turquoise ; à la première erreur, il lâche tout.">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+<div id="app" data-phase="accueil">
+  <header class="haut">
+    <button id="quitter" class="rond" type="button" aria-label="Quitter la partie"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p id="kilos" aria-live="polite"><b>20</b> kg</p>
+    <div class="droite">
+      <button id="aide" class="rond aide" type="button" aria-label="Comment jouer" aria-haspopup="dialog">?</button>
+      <button id="reglages" class="rond" type="button" aria-label="Réglages" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M15 5.5v5M4 16h3M11 16h9M9 13.5v5"/></svg></button>
+    </div>
+  </header>
+
+  <div id="titre">
+    <h1><span>Plus</span><i>ou</i><span>moins</span></h1>
+    <p>Une bonne réponse, des disques en plus.</p>
+  </div>
+
+  <div id="scene">
+    <svg class="rayon" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div id="porteur" data-pose="tient">
+      <svg id="barre" aria-hidden="true"></svg>
+      <img class="p-tient" src="img/gorille-tient.webp" alt="Le Gorille tient la barre au-dessus de sa tête" draggable="false">
+      <img class="p-force" src="img/gorille-force.webp" alt="" draggable="false">
+      <img class="p-lache" src="img/gorille-lache.webp" alt="" draggable="false">
+    </div>
+    <p id="bulle" aria-live="polite" hidden></p>
+    <p id="abattre"><img alt=""><span><small></small><b></b></span></p>
+    <p id="gain" aria-hidden="true"></p>
+  </div>
+
+  <p id="question" aria-live="polite"></p>
+
+  <div id="cartes">
+    <article class="carte" id="ca"></article>
+    <article class="carte" id="cb"></article>
+    <div id="chrono" role="timer" aria-label="Temps restant"><svg viewBox="0 0 52 52"><circle class="piste" cx="26" cy="26" r="22"/><circle class="reste" cx="26" cy="26" r="22" pathLength="100"/></svg><b>10</b></div>
+  </div>
+
+  <div id="choix">
+    <button id="plus" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20V5M5 11.5l7-7 7 7"/></svg><span>Plus</span></button>
+    <button id="moins" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v15M5 12.5l7 7 7-7"/></svg><span>Moins</span></button>
+  </div>
+
+  <div id="depart">
+    <div id="themes" role="radiogroup" aria-label="Sujet"></div>
+    <button id="jouer" class="bouton" type="button">Soulever</button>
+  </div>
+
+  <section id="fin" aria-label="Résultat">
+    <div class="bilan"><p id="tampon"></p><p id="total"><b></b> kg</p></div>
+    <p id="faute"></p>
+    <ol id="rangs"></ol>
+    <div class="deux"><button id="changer" class="bouton second" type="button">Autre sujet</button><button id="rejouer" class="bouton" type="button">Rejouer</button></div>
+  </section>
+</div>
+
+<dialog id="f-aide" class="feuille" aria-labelledby="t-aide"><form method="dialog">
+  <div class="tete-f"><h2 id="t-aide">Comment jouer</h2><button class="rond" value="x" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ol class="etapes">
+    <li><span class="vis"><i class="mini">330 m</i><i class="mini q">?</i></span><b>La seconde carte vaut plus ou moins ? La question change à chaque fois</b></li>
+    <li><span class="vis disques"><i style="--c:#f4f3ee;--h:22px"></i><i style="--c:#3da35d;--h:30px"></i><i style="--c:#f2b92c;--h:38px"></i><i style="--c:#2f6fd0;--h:46px"></i></span><b>Plus c'est serré, plus les disques sont lourds</b></li>
+    <li><span class="vis"><i class="dix">10</i></span><b>Dix secondes, ou une erreur, et il lâche tout</b></li>
+  </ol>
+  <p class="touches"><kbd>↑</kbd> plus <kbd>↓</kbd> moins</p>
+</form></dialog>
+
+<dialog id="f-reglages" class="feuille" aria-labelledby="t-reglages"><form method="dialog">
+  <div class="tete-f"><h2 id="t-reglages">Réglages</h2><button class="rond" value="x" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="reglage" for="r-effets">Effets<input id="r-effets" type="range" min="0" max="100" step="5"></label>
+  <div class="reglage"><span id="l-app">Apparence</span><div class="segments" id="apparence" role="group" aria-labelledby="l-app"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>
+</form></dialog>
+
+<script src="dessins.js"></script>
+<script src="contenu.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

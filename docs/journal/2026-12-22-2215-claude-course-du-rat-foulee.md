@@ -1,0 +1,3 @@
+# Course du rat : foulée du rat et égouts plus loin
+
+Fait, après le retour du PO (« le modèle est un peu bizarre quand tu cours », « les égouts un peu plus loin ») : `figurines-articulees.ts` gagne `torse` et `penche` dans les angles d'un squelette (tout le corps tourne et penche d'un bloc depuis les pieds, la tête compense ; essayé d'abord sur le buste seul : le short se déchirait entre buste et cuisses). Foulée du RAT plus ample (talons haut derrière, bras pliés qui balancent, rebond à chaque appui), poids d'un pied sur l'autre dans `poseRat`. `R.premierePlaque` 20, `R.entrePlaques` 32. Vidéo : `/mnt/project-files/captures/course-du-rat/jeu3d/jeu-egouts-v2.mp4` (vraies durées).

@@ -5,6 +5,10 @@ import { Son } from "@/components/son/Son";
 import { TempsPasse } from "@/components/site/TempsPasse";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
+import { SCRIPT_MENU } from "@/components/site/menu";
+import { SCRIPT_PERIODE } from "@/components/site/periode";
+import { HabitsDeSaison } from "@/components/site/HabitsDeSaison";
+import { FermerFeuillesCachees } from "@/components/site/FermerFeuillesCachees";
 
 const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre nous.";
 
@@ -33,12 +37,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Clair, sombre ou automatique, posé avant le premier affichage (src/components/site/apparence.ts). */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APPARENCE }} />
+        {/* Noël, Nouvel An… : la période du jour à Paris, posée avant le premier affichage (src/components/site/periode.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PERIODE }} />
+        {/* Le menu de l'ordinateur, entier ou replié, posé avant le premier affichage (src/components/site/menu.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MENU }} />
         {/* La police du comptoir arrive avec la page : pas d'affichage provisoire dans une autre police. */}
         <link rel="preload" href="/polices/geologica-400.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/polices/geologica-600.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body className="flex min-h-full flex-col">
         <ReposerApparence />
+        <HabitsDeSaison />
         {/* Le son du site (musique, effets) : l'adresse de la page choisit l'ambiance. */}
         <Suspense fallback={null}>
           <Son />
@@ -46,6 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Temps passé sur le site, pour les comptes : un petit envoi par minute, page visible seulement. */}
         <Suspense fallback={null}>
           <TempsPasse />
+        </Suspense>
+        {/* Une feuille restée ouverte sur la page quittée ne bloque pas la suivante. */}
+        <Suspense fallback={null}>
+          <FermerFeuillesCachees />
         </Suspense>
         {children}
       </body>

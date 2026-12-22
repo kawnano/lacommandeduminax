@@ -20,7 +20,12 @@ export type Effet =
   | "compte" // un chiffre du compte à rebours
   | "cloche" // la sonnette, en grand (une cloche qui se lève)
   | "revele" // on découvre la réponse
-  | "victoire"; // le gagnant
+  | "victoire" // le gagnant
+  | "niveau" // un niveau de plus
+  | "caisse" // un achat au Bazar : les pièces, puis le tiroir
+  | "gagnants" // on arrive sur les gagnants d'une édition
+  | "disque" // un disque de fonte qui glisse sur la barre
+  | "fracas"; // la barre et ses disques qui tombent
 
 type Voies = NonNullable<ReturnType<typeof voiesAudio>>;
 type Note = { forme?: OscillatorType; vers?: number; attaque?: number; echo?: number };
@@ -151,6 +156,38 @@ export function jouerEffet(effet: Effet) {
       sonnette(v, t, 0.13);
       sonnette(v, t + 0.16, 0.13);
       for (const f of ACCORD) note(v, f, t + 0.3, 1.8, 0.05, { forme: "triangle", attaque: 0.02, echo: 0.4 });
+      break;
+    case "niveau":
+      // Quatre marches montées vite, et l'accord qui reste.
+      ACCORD.forEach((f, i) => note(v, f, t + i * 0.085, 0.22, 0.08, { forme: "triangle", echo: 0.2 }));
+      for (const f of ACCORD) note(v, f * 1.5, t + 0.36, 1.1, 0.035, { forme: "triangle", attaque: 0.01, echo: 0.4 });
+      break;
+    case "caisse":
+      [2489, 2960, 3322].forEach((f, i) => note(v, f, t + i * 0.055, 0.16, 0.05, { forme: "triangle", attaque: 0.001, echo: 0.2 }));
+      note(v, 190, t + 0.2, 0.12, 0.2, { vers: 110 });
+      sonnette(v, t + 0.22, 0.08, 0.9);
+      break;
+    case "gagnants":
+      // Une petite fanfare : deux appels courts, puis la note tenue.
+      [
+        [392, 0, 0.13],
+        [392, 0.15, 0.13],
+        [523.25, 0.3, 0.9],
+      ].forEach(([f, d, duree]) => {
+        note(v, f, t + d, duree, 0.05, { forme: "sawtooth", attaque: 0.015, echo: 0.3 });
+        note(v, f * 1.26, t + d, duree, 0.04, { forme: "triangle", attaque: 0.015, echo: 0.3 });
+      });
+      break;
+    case "disque":
+      // Des harmoniques désaccordées, comme une plaque de fonte.
+      [1, 2.76, 5.4, 8.9].forEach((m, i) => note(v, 270 * m, t, 0.5 / (i + 1), 0.11 / (i + 1), { attaque: 0.002, echo: 0.15 }));
+      break;
+    case "fracas":
+      // Elle rebondit deux fois.
+      [0, 0.42, 0.6].forEach((r, i) => {
+        note(v, 62, t + r, 0.35, 0.34 / (i + 1), { forme: "triangle" });
+        for (const f of [210, 583, 1130]) note(v, f, t + r, 0.5, 0.06 / (i + 1), { attaque: 0.002, echo: 0.2 });
+      });
       break;
   }
 }

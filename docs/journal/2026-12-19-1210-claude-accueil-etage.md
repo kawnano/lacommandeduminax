@@ -1,0 +1,6 @@
+# Accueil des jeux : Dernier étage
+- Qui : claude (dev-front, testeur) · Tâche : T-accueil-jeux · PR : à venir (branche claude/project-thread-jmrv97)
+- Fait : accueil de Dernier étage avec le cadre commun et une démo d'une montée (cadran qui avance, question, votes des figurines, « 3/5 », bonne réponse, « Ça monte ») faite avec les vrais éléments du jeu ; règles en images derrière le « ? » ; « J'ai un code » replié. Salon et fin passés aux écrans communs (réglages Temps et Jokers dans une feuille, « Monter » à la place commune, Bilan avec tampon Sommet/Descendus/Chute et le gain). Couleurs de la cabine étendues à l'accueil, au salon et aux feuilles communs. Cadran : coordonnées arrondies (écart serveur/navigateur qui faisait une alerte d'hydratation).
+- Fichiers : src/components/etage/{EntreeEtage,SalonEtage,DemoEtage,commun}.tsx, src/styles/etage.css, src/components/jeux/{aide,accueil}.tsx (classe du jeu sur la feuille « Comment jouer »), tests/navigateur/etage.spec.ts.
+- Choix pris sans le PO : l'arche de l'ancien accueil n'est plus affichée (remplacée par la démo) ; à la fin, « Rejouer » au lieu de « Remonter » pour suivre le parcours commun.
+- Pour reprendre : La balance et Le nain, Le contrat et la Tierlist sont dans deux fils dédiés ; La lucarne proposée à son fil.

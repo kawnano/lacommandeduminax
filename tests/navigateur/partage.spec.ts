@@ -32,8 +32,14 @@ test("Inviter, sur ordinateur : l'aperçu, le lien à copier et le code à scann
   test.skip(browserName !== "chromium" || !!test.info().project.use.isMobile, "la fenêtre est celle de l'ordinateur");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  // La carte Inviter du carrousel des jeux, et l'accueil tient toujours dans l'écran.
-  await page.locator(".carrousel-jeux [data-jeu=inviter]").click();
+  // À gauche de Tout voir, un premier clic amène Inviter au milieu,
+  // le second l'ouvre. L'accueil tient toujours dans l'écran.
+  await page.locator(".carrousel-jeux [data-jeu=catalogue]").click();
+  const inviter = page.locator(".carrousel-jeux [data-jeu=inviter]");
+  await inviter.click();
+  await expect(page.locator(".carrousel-jeux li[data-centre] [data-jeu=inviter]")).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
+  await inviter.click();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   const fenetre = page.getByRole("dialog", { name: "Inviter" });
   await expect(fenetre).toBeVisible();
@@ -63,18 +69,35 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
 });
 
-test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
-  for (const qui of ["visiteur", "membre"]) {
-    if (qui === "membre") await creerCompte(page, "inviter");
-    await page.goto("/jeux");
-    const haut = page.locator("header.haut");
-    const inviter = haut.getByRole("button", { name: "Inviter des amis" });
-    const reglages = haut.getByRole("button", { name: "Réglages" });
-    await expect(inviter, qui).toBeVisible();
-    const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
-    expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), qui).toBe(true);
-  }
-  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
+test("visiteur : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+  await page.goto("/jeux");
+  const haut = page.locator("header.haut");
+  const inviter = haut.getByRole("button", { name: "Inviter des amis" });
+  await expect(inviter).toBeVisible();
+  const [a, b] = [await inviter.boundingBox(), await haut.getByRole("button", { name: "Réglages" }).boundingBox()];
+  expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await inviter.click();
   if (!test.info().project.use.isMobile) await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
+});
+
+test("membre : le même bouton ouvre les amis en ligne, et Inviter est au bas de la liste", async ({ page, isMobile }) => {
+  await creerCompte(page, "inviter");
+  await page.goto("/jeux");
+  const haut = page.locator("header.haut");
+  const amis = haut.getByRole("button", { name: /en ligne$/ });
+  await expect(amis).toBeVisible();
+  // Les Réglages restent en haut de chaque page, téléphone compris (le PO, 22/12 : le son et le mode sombre depuis partout,
+  // docs/decisions/validees/2026-12-22-suite-du-bilan.md).
+  await expect(haut.getByRole("button", { name: "Réglages" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await amis.click();
+  const liste = page.getByRole("dialog", { name: "En ligne" });
+  await liste.getByRole("button", { name: "Inviter des amis" }).click();
+  if (!isMobile) {
+    await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
+    // Fermer l'invitation ramène à la liste.
+    await page.getByRole("dialog", { name: "Inviter" }).getByRole("button", { name: "Fermer" }).click();
+    await expect(liste).toBeVisible();
+  }
 });

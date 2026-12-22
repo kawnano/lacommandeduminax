@@ -1,78 +1,57 @@
-/* eslint-disable @next/next/no-img-element -- portraits et pochettes déjà à la bonne taille */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { FIGURINES_BANDE, type Famille } from "@/lib/tierlist";
-import { Planche, personnes } from "@/components/tierlist/Planche";
-import { portrait } from "@/components/tierlist/portrait";
-import { Chargement } from "@/components/ui/Chargement";
-import { Erreur } from "@/components/ui/Erreur";
-import { Icone } from "@/components/ui/Icone";
+import { EntreeTierlist } from "@/components/tierlist/Entree";
+import { personnes } from "@/components/tierlist/Planche";
 import { listeTierlists } from "@/server/tierlist/lecture";
 
 export const metadata: Metadata = { title: "Tierlist" };
 
-const ORDRE: (Famille | "Les tiennes")[] = ["Les tiennes", "Les membres", "Musique", "Animes", "Jeux", "Films", "Livres", "En vrac"];
-
-export default function PageTierlists() {
+/** L'accueil de la Tierlist : la démo et le titre tout de suite, les actions quand les tierlists sont lues. */
+export default function PageTierlist() {
   return (
-    <>
-      <h1 className="titre tl-large">Tierlist</h1>
-      <Suspense fallback={<Chargement lignes={6} />}>
-        <Liste />
-      </Suspense>
-    </>
+    <EntreeTierlist
+      actions={
+        <Suspense fallback={<span className="bouton large tl-accueil-attente" aria-hidden="true" />}>
+          <Actions />
+        </Suspense>
+      }
+    />
   );
 }
 
-async function Liste() {
+/** « Classer » la tierlist des membres quand il y en a une, sinon « Créer une tierlist » ; le reste en petit. */
+async function Actions() {
   const r = await listeTierlists();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
-  const { tierlists } = r.donnees;
-  const duJour = tierlists.find((t) => t.famille === "Les membres");
-  const autres = tierlists.filter((t) => t !== duJour);
-  const rayons = ORDRE.map((f) => ({ f, liste: autres.filter((t) => (f === "Les tiennes" ? t.deMoi : !t.deMoi && t.famille === f)) })).filter((x) => x.liste.length);
-  return (
-    <div className="pile tl-large">
-      {duJour ? (
-        <section className="tl-du-jour" aria-labelledby="tl-jour">
-          <h2 id="tl-jour">{duJour.titre}</h2>
-          <div className="tl-foule" aria-hidden="true">
-            {FIGURINES_BANDE.map((f) => (
-              <img key={f} className="tl-tete" {...portrait(f)} sizes="38px" alt="" width={38} height={38} />
-            ))}
-          </div>
-          <p className="doux petit">{personnes(duJour.nbClassements)}</p>
-          <Link href={`/tierlist/${duJour.id}`} className="bouton large">
-            Classer
-          </Link>
-        </section>
-      ) : (
-        <section className="tl-du-jour">
-          <h2>Classe tes amis, tes sons, tes animes, ta food</h2>
-          <p className="doux">De S à D, puis partage l&apos;image.</p>
-          <Link href="/tierlist/creer" className="bouton large">
-            Créer une tierlist
-          </Link>
-        </section>
-      )}
-      {rayons.map(({ f, liste }) => (
-        <section key={f} className="tl-rayon" aria-labelledby={`tl-${f}`}>
-          <h2 id={`tl-${f}`} className="section">
-            {f}
-          </h2>
-          <div className="tl-planches">
-            {liste.map((t) => (
-              <Planche key={t.id} t={t} />
-            ))}
-          </div>
-        </section>
-      ))}
-      {duJour && (
-        <Link href="/tierlist/creer" className="bouton second large">
-          <Icone nom="plus" /> Créer une tierlist
+  const duJour = r.ok ? r.donnees.tierlists.find((t) => t.famille === "Les membres") : undefined;
+  const toutes = (
+    <Link href="/tierlist/toutes" className="bouton texte petit">
+      Toutes les tierlists
+    </Link>
+  );
+  if (!duJour)
+    return (
+      <>
+        <Link href="/tierlist/creer" className="bouton large">
+          Créer une tierlist
         </Link>
-      )}
-    </div>
+        <div className="tl-accueil-liens">{toutes}</div>
+      </>
+    );
+  return (
+    <>
+      <Link href={`/tierlist/${duJour.id}`} className="bouton large">
+        Classer
+      </Link>
+      <p className="tl-accueil-quoi">
+        {duJour.titre} · {personnes(duJour.nbClassements)}
+      </p>
+      <div className="tl-accueil-liens">
+        <Link href="/tierlist/creer" className="bouton texte petit">
+          Créer une tierlist
+        </Link>
+        {toutes}
+      </div>
+    </>
   );
 }

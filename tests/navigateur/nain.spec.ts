@@ -1,19 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * Le nain et les 5 questions (docs/design/nain-5-questions/README.md) : un duel en direct entre deux appareils.
  * Sans compte par le lien, puis entre deux membres avec « Défier ». Jouer se fait sans jamais défiler.
  */
 
-async function sansDefiler(page: Page, etape: string) {
-  const debord = await page.locator(".bl-plein").filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
+async function sansDefiler(page: Page, etape: string, ecran = ".bl-plein") {
+  const debord = await page.locator(ecran).filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
   expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function entrer(page: Page, pseudo: string) {
   await page.getByPlaceholder("Ton pseudo").fill(pseudo);
-  await page.getByRole("button", { name: "Rejoindre" }).click();
+  await page.getByRole("button", { name: "Entrer dans le salon" }).click();
 }
 
 const reponses = (p: Page) => p.getByRole("group", { name: "Réponses" }).getByRole("button");
@@ -24,10 +24,16 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
-  await hote.locator(".carte-jeu[data-jeu=nain]").click();
+  await ouvrirJeuAccueil(hote, "nain");
   await expect(hote).toHaveURL(/\/jouer\/nain$/);
   await expect(hote.getByRole("heading", { name: /Le nain/ })).toBeVisible();
-  await sansDefiler(hote, "accueil");
+  await sansDefiler(hote, "accueil", ".j-accueil");
+  // Les règles et la commande pour répondre sont derrière le « ? ».
+  await hote.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(hote.getByRole("dialog", { name: "Comment jouer" })).toContainText("5 questions");
+  const aide = hote.getByRole("dialog", { name: "Comment jouer" });
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toBeHidden();
   await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
@@ -40,12 +46,17 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   await invite.goto(lien);
   await entrer(invite, "Invité");
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
-  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
 
-  // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
+  // Les réglages de l'hôte (dans la feuille) arrivent chez l'invité, qui ne peut pas les changer.
+  await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "10 s" }).click();
+  await hote.getByRole("button", { name: "OK" }).click();
+  await expect(hote.getByRole("button", { name: "Réglages de la partie" })).toContainText("10 s");
+  await invite.getByRole("button", { name: "Réglages de la partie" }).click();
   await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "10 s" })).toHaveAttribute("aria-checked", "true");
   await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "20 s" })).toBeDisabled();
+  await invite.getByRole("button", { name: "OK" }).click();
   await hote.getByRole("button", { name: "Lancer la partie" }).click();
 
   for (let n = 1; n <= 5; n++) {
@@ -67,10 +78,10 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   }
 
   for (const p of [hote, invite]) {
-    await expect(p.getByRole("heading", { name: /^(Gagné|Perdu|Égalité)$/ })).toBeVisible({ timeout: 8000 });
+    await expect(p.locator(".j-tampon").filter({ visible: true })).toHaveText(/^(Gagné|Perdu|Égalité)$/, { timeout: 8000 });
     await sansDefiler(p, "fin");
   }
-  await expect(invite.getByText("Hôte du test lance la revanche")).toBeVisible();
+  await expect(invite.getByText("En attente de Hôte du test")).toBeVisible();
   await hote.getByRole("button", { name: "Revanche" }).click();
   await expect(invite.getByRole("list", { name: "Question 1 sur 5" })).toBeVisible();
 });
@@ -87,12 +98,13 @@ test("défier un membre en ligne : il reçoit le défi et rejoint le duel", asyn
   await a.getByRole("radiogroup", { name: "En ligne maintenant" }).getByRole("radio", { name: pseudoB }).click();
   await a.getByRole("button", { name: `Défier ${pseudoB}` }).click();
   await expect(a).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
-  await expect(a.getByText("Invité", { exact: true })).toBeVisible();
+  // Le défié garde sa place dans le salon, grisée, en attendant qu'il arrive.
+  await expect(a.getByRole("list", { name: "Joueurs" }).getByText(pseudoB)).toBeVisible();
 
   await b.goto("/jeux");
   const defi = b.getByRole("status").filter({ hasText: "te défie" });
   await expect(defi).toContainText(pseudoA);
   await defi.getByRole("link", { name: "Jouer" }).click();
-  await expect(b.getByText(`${pseudoA} lance`)).toBeVisible();
+  await expect(b.getByText(`En attente de ${pseudoA}`)).toBeVisible();
   await expect(a.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
 });

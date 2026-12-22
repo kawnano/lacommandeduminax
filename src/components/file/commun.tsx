@@ -53,7 +53,7 @@ export function Minuteur({ finLe, duree, decalage }: { finLe: number | null; dur
   );
 }
 
-// --- Dessins (trait du comptoir, grille de 24) -------------------------------------------------
+// --- Dessins (au trait, grille de 24) -------------------------------------------------
 
 type Svg = { className?: string };
 const trait = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -102,11 +102,10 @@ export const Affiche = ({ className }: Svg) => (
     <path d="M5 15l4-4 4 4 2-2 4 4" />
   </svg>
 );
-/** La sonnette du comptoir : une patience. Pleine ou vide. */
-export const Sonnette = ({ pleine, className }: Svg & { pleine?: boolean }) => (
-  <svg className={className} viewBox="0 0 28 24" aria-hidden="true" data-pleine={pleine ? "" : undefined}>
-    <path d="M4 19a10 10 0 0 1 20 0z" fill={pleine ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-    <path d="M2 21h24M14 9V6M11.5 5.5h5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+/** Un boulon du manège : la patience de l'équipe. Tombé, il n'en reste que la trace. */
+export const Boulon = ({ tombe }: { tombe?: boolean }) => (
+  <svg className="lf-boulon" viewBox="0 0 24 24" aria-hidden="true" data-tombe={tombe ? "" : undefined}>
+    <path fillRule="evenodd" d="M12 1.8 20.8 6.9v10.2L12 22.2 3.2 17.1V6.9zM12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8z" />
   </svg>
 );
 

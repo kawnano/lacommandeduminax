@@ -1,18 +1,21 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- portraits des joueurs */
-import { useEffect, useState } from "react";
-import { portraitFigurine } from "@/lib/figurines";
-import type { JoueurNainVue, VueNain } from "@/lib/nain";
-import { jouerEffet } from "@/components/son/effets";
-import { Coin, nombre, useMaintenant, type Agir, type Decalage } from "./commun";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Tete } from "@/components/jeux/marque";
+import type { VueNain } from "@/lib/nain";
+import { actionAppuyee } from "@/components/jeux/touches";
+import { Coin, useMaintenant, type Agir, type Decalage } from "./commun";
+import { Galerie } from "./Galerie";
 import { ligne } from "./lignes";
-import { Nain, type Humeur } from "./Nain";
-import { useTicFinal } from "./sons";
+import type { Humeur } from "./Nain";
+import { sonnerNain, useTicFinal } from "./sons";
 
 const LETTRES = ["A", "B", "C", "D"];
+/** Au-delà de tant de lettres, la question ou la réponse s'écrit plus petit : la place ne bouge jamais. */
+const LONGUE = 85;
+const CHOIX_LONG = 26;
 
-/** Une question du duel : le chrono, les quatre choix, le nain qui commente, puis la bonne réponse et les points. */
+/** Une question du duel : la mèche qui brûle, les quatre dalles, le Nain qui commente, puis la bonne réponse et les points. */
 export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; decalage: Decalage }) {
   const q = vue.question;
   const maintenant = useMaintenant(vue.phase === "question", decalage);
@@ -40,7 +43,7 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
 
   const repondre = (i: number) => {
     if (!peutRepondre) return;
-    jouerEffet("pose");
+    sonnerNain("reponse");
     setEnvoi(i);
     void agir({ type: "repondre", choix: i }).then((r) => {
       if (!r.ok) setEnvoi(null);
@@ -49,10 +52,8 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, [role=dialog]")) return;
-      const k = e.key.toUpperCase();
-      const i = "1234".includes(k) ? Number(k) - 1 : LETTRES.indexOf(k);
-      if (i >= 0 && e.key.length === 1) repondre(i);
+      const i = actionAppuyee("quiz", e);
+      if (i !== null) repondre(Number(i));
     };
     addEventListener("keydown", touche);
     return () => removeEventListener("keydown", touche);
@@ -74,10 +75,10 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
     if (r?.juste && a?.juste) {
       const plusVite = (r.ms ?? 0) <= (a.ms ?? 0);
       texte = ligne(plusVite ? "deuxToiVite" : "deuxAdvVite", cle, adv);
-      humeur = plusVite ? "tourne" : "parle";
+      humeur = plusVite ? "content" : "parle";
     } else if (r?.juste) {
       texte = ligne("toiSeul", cle, adv);
-      humeur = "tourne";
+      humeur = "content";
     } else if (a?.juste) {
       texte = ligne(r?.choix === null ? "trop" : "advSeul", cle, adv);
       humeur = "boude";
@@ -104,39 +105,35 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
       <div className="bl-haut">
         <ol className="nn-progres" aria-label={`Question ${q.numero} sur ${q.total}`}>
           {Array.from({ length: q.total }, (_, i) => (
-            <li key={i} data-etat={i < index || (i === index && revele) ? (moi.resultats[i]?.juste ? "juste" : "faux") : i === index ? "en-cours" : undefined} />
+            <li key={i} data-resultat={i < index || (i === index && revele) ? (moi.resultats[i]?.juste ? "juste" : "faux") : i === index ? "en-cours" : undefined} />
           ))}
         </ol>
         <Coin agir={agir} />
       </div>
 
-      <div className="nn-joueurs">
-        <Joueur joueur={moi} moi index={index} revele={revele} enQuestion={vue.phase === "question"} />
-        {autre && <Joueur joueur={autre} index={index} revele={revele} enQuestion={vue.phase === "question"} />}
-      </div>
+      <Galerie vue={vue} texte={texte} humeur={humeur} cle={cleLigne} revele={revele ? index : undefined} scores />
 
-      <Nain texte={texte} humeur={humeur} cle={cleLigne} />
-
-      <div className="nn-question" data-double={q.double ? "" : undefined}>
-        <Chrono fraction={ouverte ? restant / duree : avant ? 1 : 0} secondes={secondes ?? (avant ? Math.round(duree / 1000) : 0)} urgent={peutRepondre && (secondes ?? 9) <= 3} />
-        <p className="nn-numero">
-          Question {q.numero}
-          {q.double && <span className="nn-double">Compte double</span>}
-        </p>
-        <h2 className="nn-texte">{decompte !== null ? "" : q.texte}</h2>
-        {decompte !== null && (
+      <div className="nn-question" data-long={q.texte.length > LONGUE ? "" : undefined}>
+        {q.double && <span className="nn-double">Compte double</span>}
+        {decompte !== null ? (
           <span className="nn-decompte" key={decompte} aria-live="assertive">
             {decompte}
           </span>
+        ) : (
+          <h2 className="nn-texte" key={avant ? "avant" : q.numero}>
+            {avant ? "" : q.texte}
+          </h2>
         )}
       </div>
+
+      <Meche fraction={ouverte ? restant / duree : avant ? 1 : 0} secondes={secondes ?? (avant ? Math.round(duree / 1000) : 0)} urgent={peutRepondre && (secondes ?? 9) <= 3} muette={revele || avant} />
 
       <div className="nn-choix" role="group" aria-label="Réponses" data-son="aucun">
         {q.choix.map((c, i) => {
           const etat = revele ? (i === q.juste ? "juste" : i === monChoix ? "faux" : "eteint") : i === monChoix ? "choisi" : monChoix !== null || !ouverte ? "eteint" : undefined;
           const qui = revele && q.choixDe ? vue.joueurs.filter((j) => q.choixDe?.[j.id] === i) : [];
           return (
-            <button key={i} type="button" className="nn-reponse" data-etat={etat} aria-pressed={i === monChoix} disabled={!peutRepondre && !revele} aria-disabled={revele || undefined} onClick={() => repondre(i)}>
+            <button key={i} type="button" className="nn-reponse" data-etat={etat} data-long={c.length > CHOIX_LONG ? "" : undefined} aria-pressed={i === monChoix} disabled={!peutRepondre && !revele} aria-disabled={revele || undefined} onClick={() => repondre(i)}>
               <span className="nn-lettre" aria-hidden="true">
                 {LETTRES[i]}
               </span>
@@ -144,7 +141,7 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
               {qui.length > 0 && (
                 <span className="nn-qui">
                   {qui.map((j) => (
-                    <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.id === vue.moi ? "Toi" : j.nom} width={128} height={128} />
+                    <Tete key={j.id} joueurs={vue.joueurs} id={j.id} moi={vue.moi} />
                   ))}
                 </span>
               )}
@@ -156,42 +153,14 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
   );
 }
 
-function Joueur({ joueur, moi, index, revele, enQuestion }: { joueur: JoueurNainVue; moi?: boolean; index: number; revele: boolean; enQuestion: boolean }) {
-  const r = joueur.resultats[index];
+/** Le temps qui reste : une mèche qui se consume, et les secondes au bout. En volume, la mine dessine la corde et la flamme. */
+function Meche({ fraction, secondes, urgent, muette }: { fraction: number; secondes: number; urgent: boolean; muette: boolean }) {
   return (
-    <div className="nn-joueur" data-moi={moi ? "" : undefined} data-hors={joueur.enLigne ? undefined : ""}>
-      <span className="nn-joueur-tete">
-        <img src={portraitFigurine(joueur.figurine, 128)} alt="" width={128} height={128} />
-        {enQuestion && joueur.repondu && (
-          <span className="nn-repondu" role="img" aria-label="A répondu">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.5 8.5l3 3 6-7" />
-            </svg>
-          </span>
-        )}
+    <div className="nn-temps" data-urgent={urgent ? "" : undefined} role="timer" aria-label={`${secondes} secondes`}>
+      <span className="nn-meche" style={{ "--reste": Math.max(0, Math.min(1, fraction)) } as CSSProperties}>
+        <i />
       </span>
-      <span className="nn-joueur-nom">{moi ? "Toi" : joueur.nom}</span>
-      <b className="nn-joueur-score" aria-label={`${nombre(joueur.score)} points`}>
-        {nombre(joueur.score)}
-      </b>
-      {revele && r && (
-        <span className="nn-gain" data-juste={r.juste ? "" : undefined} key={index}>
-          {r.juste ? `+${nombre(r.points)}` : "0"}
-        </span>
-      )}
+      <b aria-hidden="true">{muette ? "" : secondes}</b>
     </div>
-  );
-}
-
-function Chrono({ fraction, secondes, urgent }: { fraction: number; secondes: number; urgent: boolean }) {
-  const c = 2 * Math.PI * 20;
-  return (
-    <span className="nn-chrono" data-urgent={urgent ? "" : undefined} role="timer" aria-label={`${secondes} secondes`}>
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" className="nn-chrono-fond" />
-        <circle cx="24" cy="24" r="20" className="nn-chrono-reste" strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(1, fraction)))} />
-      </svg>
-      <span aria-hidden="true">{secondes}</span>
-    </span>
   );
 }

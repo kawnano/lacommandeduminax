@@ -1,51 +1,42 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
+import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { CreerSalon } from "./CreerSalon";
-import { MiniCadran } from "./MiniCadran";
-import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
+import { DemoBalance } from "./DemoBalance";
 
-/** L'entrée de La balance : créer un salon (action principale) ou taper le code reçu sur Discord. */
+/** L'aide de La balance : sa fiche (src/components/jeux/fiches.tsx). */
+export function AideBalance() {
+  return <FicheJeu fiche={FICHES.balance} />;
+}
+
+/** L'accueil de La balance : une manche se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
 export function Entree() {
-  const router = useRouter();
-  const [code, setCode] = useState("");
-  const champ = useSaisieRattrapee<HTMLInputElement>(code, (t) => setCode(t.toUpperCase()));
   const [erreur, setErreur] = useState<string | null>(null);
-  const lu = lireCode(code);
+  const bouton = <CreerSalon className="bouton large" echec={setErreur} />;
   return (
-    <div className="bl-entree">
-      <MiniCadran className="bl-entree-cadran" />
-      <h1 className="bl-titre">La balance</h1>
-      <CreerSalon className="bouton large" echec={setErreur} />
-      <form
-        className="bl-rejoindre-code"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (lu) router.push(`/jouer/${lu}`);
-        }}
-      >
-        <label>
-          <span className="cache">Code du salon</span>
-          <input
-            ref={champ}
-            className="saisie"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="Code"
-            maxLength={LONGUEUR_CODE + 3}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </label>
-        <button type="submit" className="bouton second" disabled={!lu}>
-          Rejoindre
-        </button>
-      </form>
-      <MessageErreur texte={erreur} />
-    </div>
+    <AccueilJeu
+      className="bp bl-accueil"
+      classeFeuille="bp"
+      titre="La balance"
+      phrase="Une cible cachée. Un seul indice."
+      demo={<DemoBalance />}
+      aide={
+        <>
+          <AideBalance />
+          {bouton}
+        </>
+      }
+      action={bouton}
+      second={
+        <>
+          <JaiUnCode>{() => <SaisieCode />}</JaiUnCode>
+          <MessageErreur texte={erreur} />
+        </>
+      }
+    />
   );
 }

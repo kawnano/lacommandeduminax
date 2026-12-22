@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fin de partie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+@keyframes tampon{from{transform:rotate(-8deg) scale(2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:14px 18px 28px;display:flex;flex-direction:column;gap:20px;background:#e4e8ea;font-family:Geologica,system-ui,sans-serif;color:#16191b">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button type="button" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button><span style="font:400 13px/1 Bungee;letter-spacing:.08em;color:#525c61">La file</span><button type="button" aria-label="Comment jouer" style="width:44px;height:44px;border:0;border-radius:50%;background:#f6f8f8;display:grid;place-items:center;cursor:pointer;font:400 20px/1 Bungee;color:#16191b">?</button></div>
+<div style="display:grid;justify-items:center;gap:14px;margin-top:30px;text-align:center">
+<span style="padding:10px 18px 6px;border:4px solid #c62a1b;border-radius:12px;color:#c62a1b;font:400 28px/1 Bungee;transform:rotate(-8deg);animation:tampon .4s cubic-bezier(.2,.8,.3,1)">Service terminé</span>
+<span style="font:400 72px/1 Bungee;margin-top:10px">4 / 5</span>
+<span style="font-weight:600;font-size:17px">services parfaits</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center">
+<div style="padding:14px 6px;border-radius:16px;background:#f6f8f8;display:grid;gap:6px"><b style="font:400 22px/1 Bungee">1</b><span style="font-size:13px;color:#525c61">Nul</span></div>
+<div style="padding:14px 6px;border-radius:16px;background:#f6f8f8;display:grid;gap:6px"><b style="font:400 22px/1 Bungee">2</b><span style="font-size:13px;color:#525c61">patiences</span></div>
+<div style="padding:14px 6px;border-radius:16px;background:#f6f8f8;display:grid;justify-items:center;gap:6px"><img src="/_blob/de8faee80662e0e13b6f9a1787ba47c7" alt="" style="width:28px;height:28px;border-radius:50%;background:#d3dadd;"><span style="font-size:13px;color:#525c61">le Nul du soir</span></div>
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;gap:12px"><button type="button" style="height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;box-shadow:0 10px 24px -10px rgb(198 42 27/.7);cursor:pointer">Rejouer</button><button type="button" style="height:52px;border:2px solid #16191b;border-radius:999px;background:transparent;color:#16191b;font:600 16px/1 Geologica;cursor:pointer">Quitter le salon</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

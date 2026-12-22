@@ -1,21 +1,20 @@
-import { expect, test, type Page } from "@playwright/test";
-import { nouvelAppareil } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { debordementDuJeu, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
  * La file (docs/design/la-file/README.md) : un salon en direct entre deux appareils, sans compte.
  * Créer depuis Jeux, rejoindre par le lien, régler, écrire une carte, lancer, voir son ticket, répondre (mot, œuvre),
- * se ranger, l'appel du comptoir, puis la fin. Jouer se fait sans jamais défiler (le PO, 17/12).
+ * se ranger, l'appel, puis la fin. Sans carte graphique, la partie se joue à plat ; le grand huit en 3D a son essai à la fin. Jouer se fait sans jamais défiler (le PO, 17/12).
  */
 
 async function sansDefiler(page: Page, etape: string) {
-  const debord = await page.locator(".bl-plein").evaluate((e) => e.scrollHeight - e.clientHeight);
-  expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
+  expect(await debordementDuJeu(page), `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function entrer(page: Page, pseudo: string, figurine?: string) {
   await page.getByPlaceholder("Ton pseudo").fill(pseudo);
   if (figurine) await page.getByRole("radio", { name: figurine }).click();
-  await page.getByRole("button", { name: "Rejoindre" }).click();
+  await page.getByRole("button", { name: "Entrer dans le salon" }).click();
 }
 
 /** Mon ticket, lu dans le haut (on le retourne d'abord). */
@@ -29,10 +28,10 @@ async function monTicket(page: Page) {
 test("une partie à deux, en direct, sans compte", async ({ browser, page }) => {
   // Trois manches complètes à deux appareils : plus long que les 30 s par défaut sur les machines de GitHub.
   test.setTimeout(120_000);
-  const hote = (await nouvelAppareil(browser)).page;
+  const hote = (await nouvelAppareil(browser, { aPlat: "file" })).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
-  await hote.locator(".carte-jeu[data-jeu=file]").click();
+  await ouvrirJeuAccueil(hote, "file");
   await expect(hote).toHaveURL(/\/jouer\/file$/);
   await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
@@ -41,7 +40,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await expect(hote.getByRole("button", { name: "En attente des joueurs" })).toBeDisabled();
   await sansDefiler(hote, "salon");
 
-  const invite = (await nouvelAppareil(browser)).page;
+  const invite = (await nouvelAppareil(browser, { aPlat: "file" })).page;
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await entrer(invite, "Invité", "gobelin");
@@ -50,7 +49,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
   await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Manches" }).getByRole("radio", { name: "3", exact: true }).click();
-  await hote.getByRole("radiogroup", { name: "Patience" }).getByRole("radio", { name: "1", exact: true }).click();
+  await hote.getByRole("radiogroup", { name: "Boulons" }).getByRole("radio", { name: "1", exact: true }).click();
   await hote.getByRole("radiogroup", { name: "Tickets" }).getByRole("radio", { name: "1 à 10", exact: true }).click();
   await sansDefiler(hote, "réglages");
   await invite.getByRole("button", { name: "Réglages de la partie" }).click();
@@ -101,20 +100,19 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
     await expect(p.getByRole("list", { name: /La file/ }).getByText("Le Roi lion")).toBeVisible();
     await sansDefiler(p, "ranger");
   }
-  const premier = await hote.locator(".lf-rang").first().getAttribute("data-moi");
-  // L'hôte se met à sa place : devant si son ticket est le plus petit.
-  const hoteDevant = premier === "";
-  if (tHote < tInvite && !hoteDevant) await hote.getByRole("button", { name: "Avancer dans la file" }).click();
-  if (tHote > tInvite && hoteDevant) await hote.getByRole("button", { name: "Reculer dans la file" }).click();
-  await expect(invite.locator(".lf-rang").nth(tHote < tInvite ? 1 : 0)).toHaveAttribute("data-moi", "");
-  await invite.getByRole("button", { name: "Je suis bien placé" }).click();
+  // Le plus grand est en haut, le plus petit en bas : l'hôte se met à sa place.
+  const hoteEnBas = (await hote.locator(".lf-rang").last().getAttribute("data-moi")) === "";
+  if (tHote < tInvite && !hoteEnBas) await hote.getByRole("button", { name: "Descendre, vers 1" }).click();
+  if (tHote > tInvite && hoteEnBas) await hote.getByRole("button", { name: "Monter, vers 10" }).click();
+  await expect(invite.locator(".lf-rang").nth(tHote < tInvite ? 0 : 1)).toHaveAttribute("data-moi", "");
+  await invite.getByRole("button", { name: "Bien placé" }).click();
   await expect(hote.getByRole("img", { name: "Bien placé" })).toBeVisible();
-  await hote.getByRole("button", { name: "Je suis bien placé" }).click();
-  await expect(hote.getByRole("button", { name: "Je bouge encore" }).or(hote.locator(".lf-ticket-rang"))).not.toHaveCount(0);
+  await hote.getByRole("button", { name: "Bien placé" }).click();
+  await expect(hote.getByRole("button", { name: "Je rebouge" }).or(hote.locator(".lf-ticket-rang"))).not.toHaveCount(0);
 
-  // L'appel : les tickets se retournent un par un ; file rangée = service parfait, la manche suivante pour l'hôte.
+  // L'appel : les tickets se retournent un par un ; file rangée = tour parfait, la manche suivante pour l'hôte.
   for (const p of [hote, invite]) {
-    await expect(p.locator(".lf-tampon")).toHaveText("Service parfait", { timeout: 10_000 });
+    await expect(p.locator(".lf-tampon")).toHaveText("Tour parfait", { timeout: 10_000 });
     await expect(p.locator(".lf-ticket-rang[data-retourne]")).toHaveCount(2);
     await sansDefiler(p, "appel");
   }
@@ -122,8 +120,10 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await hote.getByRole("button", { name: "Manche suivante" }).click();
 
   // Les manches suivantes : l'hôte n'attend pas (« Ne plus attendre ») ; une file mal rangée coûte la seule patience.
-  for (let manche = 2; manche <= 3 && !(await hote.locator(".lf-fin").isVisible()); manche++) {
-    await expect(hote.getByText(`${manche}/3`)).toBeVisible();
+  for (let manche = 2; manche <= 3; manche++) {
+    // La manche suivante, ou la fin si la patience est épuisée.
+    await expect(hote.getByText(`${manche}/3`).or(hote.locator(".lf-fin-salon")).first()).toBeVisible();
+    if (await hote.locator(".lf-fin-salon").isVisible()) break;
     await hote.getByRole("button", { name: "Ne plus attendre" }).click();
     await expect(hote.locator(".lf-file")).toBeVisible();
     await hote.getByRole("button", { name: "Ne plus attendre" }).click();
@@ -131,11 +131,11 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   }
 
   // La fin : un tampon, les chiffres de l'équipe, une pastille par manche ; l'hôte revient au salon.
-  await expect(hote.locator(".lf-gros-tampon")).toHaveText(/Comptoir fermé|Service terminé/);
-  await expect(invite.locator(".lf-gros-tampon")).toBeVisible();
+  await expect(hote.locator(".lf-fin-salon .j-tampon")).toHaveText(/Manège fermé|Terminus/);
+  await expect(invite.locator(".j-tampon")).toBeVisible();
   await expect(invite.locator(".lf-pastilles li").first()).toHaveAttribute("aria-label", "Manche 1 : parfaite");
   await sansDefiler(invite, "fin");
-  await hote.getByRole("button", { name: "Salon", exact: true }).click();
+  await hote.getByRole("button", { name: "Changer les réglages" }).click();
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeVisible();
 });
 
@@ -151,4 +151,34 @@ test("un code de La file mène à son salon, depuis le champ de Jeux", async ({ 
   await expect(page).toHaveURL(new RegExp(`/jouer/${code}$`));
   await expect(page.getByPlaceholder("Ton pseudo")).toBeVisible();
   await expect(page).toHaveTitle(/La file/);
+});
+
+test("le grand huit s'affiche, et on range son wagon avec les flèches", async ({ browser, page }) => {
+  // La 3D est dessinée par le processeur sur les machines sans carte graphique (« ?file3d » la force).
+  test.setTimeout(90_000);
+  const erreurs: string[] = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto("/jouer/file");
+  await page.getByRole("button", { name: "Créer un salon" }).click();
+  await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  const lien = new URL(page.url()).pathname;
+  await page.goto(`${lien}?file3d`);
+  await entrer(page, "Hôte");
+  const invite = (await nouvelAppareil(browser)).page;
+  await invite.goto(lien);
+  await entrer(invite, "Invité", "gobelin");
+  await page.getByRole("button", { name: "Lancer la partie" }).click();
+  await expect(page.locator(".lf[data-relief] canvas.lf-toile")).toBeVisible({ timeout: 30_000 });
+  await sansDefiler(page, "écrire, en 3D");
+  await page.getByRole("button", { name: "Ne plus attendre" }).click();
+  const liste = page.getByRole("list", { name: /La file/ });
+  await expect(liste.getByRole("listitem")).toHaveCount(2);
+  const enHaut = async () => (await page.locator(".lf-rang").first().getAttribute("data-moi")) === "";
+  const avant = await enHaut();
+  await page.getByRole("button", { name: avant ? "Descendre, vers 1" : "Monter, vers 100" }).click();
+  await expect.poll(enHaut).toBe(!avant);
+  await page.keyboard.press(avant ? "ArrowUp" : "ArrowDown");
+  await expect.poll(enHaut).toBe(avant);
+  await sansDefiler(page, "ranger, en 3D");
+  expect(erreurs).toEqual([]);
 });

@@ -4,7 +4,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { TEINTES_MOTS, type CarteDTO, type Places, type TierlistDTO } from "@/lib/tierlist";
+import { aUneTete, LONGUEUR_NOM, TEINTES_MOTS, type CarteDTO, type Places, type TierlistDTO } from "@/lib/tierlist";
+import { lireRapide } from "@/lib/figurine-rapide";
+import { portraitRapide } from "@/server/figurine-rapide";
 import { imageAServir } from "@/server/catalogue/images";
 import { texteSur } from "@/server/palmares/texte";
 
@@ -33,7 +35,7 @@ async function enPng(octets: Uint8Array | Buffer): Promise<string | null> {
 }
 
 /** Le portrait d'un membre posé sur son rond d'ardoise claire, comme sur le site (rond centré, rayon 40 %). */
-async function portraitSurRond(octets: Buffer): Promise<string | null> {
+async function portraitSurRond(octets: Uint8Array): Promise<string | null> {
   const c = CARTE * 2;
   const rond = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}"><circle cx="${c * 0.5}" cy="${c * 0.5}" r="${c * 0.4}" fill="#3a4a51"/></svg>`);
   try {
@@ -46,7 +48,12 @@ async function portraitSurRond(octets: Buffer): Promise<string | null> {
 }
 
 async function visuel(c: CarteDTO): Promise<string | null> {
-  if (c.genre === "bande" && c.figurine && /^[a-z]+$/.test(c.figurine)) {
+  const rapide = aUneTete(c) ? lireRapide(c.figurine) : null;
+  if (rapide) {
+    const portrait = await portraitRapide(rapide, 256).catch(() => null);
+    return portrait ? portraitSurRond(portrait) : null;
+  }
+  if (aUneTete(c) && c.figurine && /^[a-z]+$/.test(c.figurine)) {
     const brut = await readFile(path.join(process.cwd(), "public", "bande", "portraits", `${c.figurine}-256.webp`)).catch(() => null);
     return brut ? portraitSurRond(brut) : null;
   }
@@ -80,12 +87,17 @@ export async function imageTierlist(t: TierlistDTO, places: Places, signature: s
                   const src = images.get(c.id);
                   const [fond, texte] = TEINTES_MOTS[c.teinte] ?? TEINTES_MOTS[0];
                   return (
-                    <div key={c.id} style={{ display: "flex", width: CARTE, height: CARTE, marginRight: ECART, marginBottom: ECART }}>
+                    <div key={c.id} style={{ position: "relative", display: "flex", width: CARTE, height: CARTE, marginRight: ECART, marginBottom: ECART }}>
                       {src ? (
-                        <img alt="" src={src} width={CARTE} height={CARTE} style={{ borderRadius: c.genre === "bande" ? 0 : 10, objectFit: c.genre === "bande" ? "contain" : "cover" }} />
+                        <img alt="" src={src} width={CARTE} height={CARTE} style={{ borderRadius: aUneTete(c) ? 0 : 10, objectFit: aUneTete(c) ? "contain" : "cover" }} />
                       ) : (
                         <div style={{ display: "flex", width: CARTE, height: CARTE, borderRadius: 10, background: fond, color: texte, alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: c.titre.length <= 5 ? 40 : c.titre.length <= 9 ? 30 : c.titre.length <= 16 ? 24 : 19, fontWeight: 700, padding: 8, lineHeight: 1.05 }}>
                           {texteSur(c.titre, 28)}
+                        </div>
+                      )}
+                      {src && c.genre === "personne" && (
+                        <div style={{ position: "absolute", left: -12, right: -12, bottom: -8, display: "flex", justifyContent: "center" }}>
+                          <div style={{ display: "flex", padding: "2px 9px 3px", borderRadius: 8, background: S.craie, color: S.fond, fontSize: c.titre.length <= 9 ? 19 : c.titre.length <= 14 ? 16 : 13, whiteSpace: "nowrap", lineHeight: 1.15 }}>{texteSur(c.titre, LONGUEUR_NOM)}</div>
                         </div>
                       )}
                     </div>

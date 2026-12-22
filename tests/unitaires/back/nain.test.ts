@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pointsReponse, vainqueur, type VueNain } from "@/lib/nain";
 import * as balance from "@/server/salons/moteur";
 import * as m from "@/server/salons/nain/moteur";
-import * as presence from "@/server/salons/nain/presence";
+import * as presence from "@/server/presence/memoire";
 import { QUESTIONS_NAIN } from "@/server/salons/nain/questions";
 import type { QuestionNain } from "@/server/salons/nain/questions";
 
@@ -66,6 +66,19 @@ describe("moteur du nain", () => {
     d.arrive();
     expect(() => m.rejoindre(d.code, "jeton-c", qui("Trois"))).toThrow(/complet/);
     expect(d.vues.get("b")!.joueurs.find((j) => j.hote)?.id).toBe(d.a);
+    expect(new Set(d.vues.get("b")!.joueurs.map((j) => j.couleur)).size).toBe(2);
+  });
+
+  it("un minuteur en avance d'une milliseconde ne laisse pas la question vide", () => {
+    const d = duel();
+    d.arrive();
+    m.lancer(d.code, "jeton-a");
+    const reel = Date.now.bind(Date);
+    const decale = vi.spyOn(Date, "now").mockImplementation(() => reel() - 1);
+    vi.advanceTimersByTime(3000);
+    decale.mockRestore();
+    vi.advanceTimersByTime(5);
+    expect(d.vues.get("b")!.question!.texte).not.toBe("");
   });
 
   it("il faut un adversaire, et seul l'hôte lance", () => {
@@ -180,8 +193,8 @@ describe("présence", () => {
   afterEach(() => presence._oublierTout());
   it("liste ceux vus depuis moins d'une minute, sauf soi", () => {
     const t = 1_000_000;
-    presence.signaler({ id: "a", nom: "A", figurine: "nain" }, t);
-    presence.signaler({ id: "b", nom: "B", figurine: "chat" }, t + 30_000);
+    presence.signaler({ id: "a", nom: "A", figurine: "nain", jeu: null }, t);
+    presence.signaler({ id: "b", nom: "B", figurine: "chat", jeu: null }, t + 30_000);
     expect(presence.enLigne("a", t + 40_000).map((x) => x.id)).toEqual(["b"]);
     expect(presence.enLigne("c", t + 70_000).map((x) => x.id)).toEqual(["b"]);
     expect(presence.membreEnLigne("a", t + 70_000)).toBeNull();

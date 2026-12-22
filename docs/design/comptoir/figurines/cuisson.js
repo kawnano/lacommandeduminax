@@ -110,6 +110,27 @@ function deborder(F, P, L, tours) {
     for (const [i, s] of somme) { L.forEach((l, k) => { for (let q = 0; q < 4; q++) l[i * 4 + q] = s[k * 4 + q] / s[L.length * 4]; }); connu[i] = 1; }
   }
 }
+// Chaque point prend la moyenne de ses voisins et de lui-même.
+function lisser(F, v, tours) {
+  for (let t = 0; t < tours; t++) {
+    const somme = Float32Array.from(v), n = new Float32Array(v.length).fill(1);
+    for (let f = 0; f < F.length; f += 3) for (let a = 0; a < 3; a++) { const i = F[f + a], j = F[f + ((a + 1) % 3)]; somme[i] += v[j]; n[i]++; somme[j] += v[i]; n[j]++; }
+    v = somme.map((x, i) => x / n[i]);
+  }
+  return v;
+}
+// La lumière cuite, moyennée entre points voisins qui regardent du même côté.
+function unir(F, N, L, tours) {
+  for (let t = 0; t < tours; t++) {
+    const somme = L.map((l) => Float32Array.from(l)), poids = new Float32Array(N.length / 4).fill(1);
+    for (let f = 0; f < F.length; f += 3) for (let a = 0; a < 3; a++) {
+      const i = F[f + a], j = F[f + ((a + 1) % 3)], w = Math.max(0, (N[i * 4] * N[j * 4] + N[i * 4 + 1] * N[j * 4 + 1] + N[i * 4 + 2] * N[j * 4 + 2] - 0.6) / 0.4) * 0.5;
+      if (!(w > 0)) continue;
+      poids[i] += w; poids[j] += w; L.forEach((l, k) => { for (let q = 0; q < 4; q++) { somme[k][i * 4 + q] += w * l[j * 4 + q]; somme[k][j * 4 + q] += w * l[i * 4 + q]; } });
+    }
+    L.forEach((l, k) => { for (let i = 0; i < l.length; i++) l[i] = somme[k][i] / poids[i >> 2]; });
+  }
+}
 // Range les triangles de proche en proche : des numéros voisins se compressent bien.
 function suite(tris) {
   const par = new Map(), fait = new Uint8Array(tris.length), age = new Map(), r = []; let top = 0;
@@ -122,21 +143,26 @@ function suite(tris) {
   }
   return r;
 }
-async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes, couleur = 0, matieres = 20 }) {
+async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes, couleur = 0, matieres = 20, finesse = 0 }) {
   const [by, coupe, k] = boule, bz = coupe - 0.05, R = 1.3 / Math.min(k, 1), pos = [], mats = [], tri = [], tranches = new Set();
   for (let m = 1; m <= matieres; m++) {
     const n0 = 88, pas0 = (2 * R) / (n0 - 1), o0 = [-R, by - R, bz - 2 * pas0], d0 = grille(id, src, bz, m, o0, [n0, n0, n0], pas0), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (let z = 0, i = 0; z < n0; z++) for (let y = 0; y < n0; y++) for (let x = 0; x < n0; x++, i++) if (d0[i] < pas0) { [x, y, z].forEach((v, j) => { const c = o0[j] + v * pas0; lo[j] = Math.min(lo[j], c); hi[j] = Math.max(hi[j], c); }); }
     if (lo[0] > hi[0]) continue;
     const taille = Math.max(...hi.map((h, j) => h - lo[j])) + 2 * pas0, pas = Math.min(0.006, Math.max(0.0025, taille / 100)), o = lo.map((v) => v - pas0 - pas), n = hi.map((h, j) => Math.ceil((h + pas0 - o[j]) / pas) + 3);
-    const s = surface(grille(id, src, bz, m, o, n, pas), n, o, pas); if (!s.F.length) continue;
+    const g = grille(id, src, bz, m, o, n, pas), s = surface(g, n, o, pas); if (!s.F.length) continue;
     // L'ombre sert à garder des points là où elle change : sous les sourcils, autour des lunettes.
     const ns = s.V.length / 3, ws = 1024, hs = Math.ceil(ns / ws), e = new Float32Array(ws * hs * 4); for (let i = 0; i < ns; i++) e.set([s.V[i * 3], s.V[i * 3 + 1], s.V[i * 3 + 2], m], i * 4);
-    const r0 = eclairer(id, src, bz, e, ws, hs, 160); deborder(s.F, r0.P, [r0.L[0]], 40);
-    const ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / 160 / 0.2821;
+    // C'est l'étape la plus longue : avec `finesse`, on calcule quatre fois moins de rayons et on lisse le grain entre voisins.
+    const essais = finesse ? 40 : 160, r0 = eclairer(id, src, bz, e, ws, hs, essais); deborder(s.F, r0.P, [r0.L[0]], 40);
+    let ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / essais / 0.2821;
+    if (finesse) ombre = lisser(s.F, ombre, 4);
     // La couleur aussi (avec `couleur`) : un col, des rayures ou un numéro de maillot ne sont faits que de couleur, sans relief à garder.
     const teinte = new Float32Array(ns * 3); if (couleur) for (let i = 0; i < ns; i++) for (let j = 0; j < 3; j++) teinte[i * 3 + j] = Math.sqrt(Math.max(0, r0.C[i * 4 + j]));
-    const { V, F } = simplifier(s, tolerance, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
+    // Avec `finesse`, une pièce petite (boucle, lacets) ou mince (numéro, rayures, biais) est moins simplifiée qu'une grande : sinon elle fond.
+    let juste = tolerance;
+    if (finesse) { let dedans = 0; for (const v of g) if (v < 0) dedans++; juste *= Math.min(1, Math.max(0.3, Math.min(taille / finesse, (dedans * pas) / ns / 0.045))); }
+    const { V, F } = simplifier(s, juste, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
     // Le modèle déborde un peu derrière : on le tranche net, sinon le bord de la face est dentelé.
     const point = (v) => { if (!neuf.has(v)) { neuf.set(v, pos.length / 3); pos.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); mats.push(m); } return neuf.get(v); };
     const bord = (a, b) => { const c = Math.min(a, b) + "/" + Math.max(a, b); if (!neuf.has(c)) { const t = (coupe - V[a * 3 + 2]) / (V[b * 3 + 2] - V[a * 3 + 2]); neuf.set(c, pos.length / 3); tranches.add(pos.length / 3); pos.push(V[a * 3] + (V[b * 3] - V[a * 3]) * t, V[a * 3 + 1] + (V[b * 3 + 1] - V[a * 3 + 1]) * t, coupe); mats.push(m); } return neuf.get(c); };
@@ -149,8 +175,25 @@ async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes,
   const { P, N, C, L } = eclairer(id, src, bz, entree, w, h, passes);
   // Retire ce qui est caché à l'intérieur de la tête, puis renumérote dans l'ordre des triangles.
   const valide = (i) => Math.hypot(N[i * 4], N[i * 4 + 1], N[i * 4 + 2]) > 0.11; for (let i = 0; i < nv; i++) if (!valide(i)) N[i * 4 + 2] = 0.1;
-  const vus = []; for (let f = 0; f < tri.length; f += 3) { const t = tri.slice(f, f + 3); if (!t.every((i) => P[i * 4 + 3] < -0.006 || L[0][i * 4] / passes < 0.0002 || !valide(i))) vus.push(t); }
+  const cache = (i) => P[i * 4 + 3] < -0.006 || L[0][i * 4] / passes < 0.0002 || !valide(i);
+  const vus = [], douteux = []; for (let f = 0; f < tri.length; f += 3) { const t = tri.slice(f, f + 3); (t.every(cache) ? douteux : vus).push(t); }
+  // Un grand triangle peut avoir ses trois coins cachés et son milieu bien visible (un mollet entre le short et la chaussette) :
+  // on regarde aussi en vingt-cinq endroits de sa surface avant de le jeter, et ses coins prennent la lumière de l'endroit visible.
+  if (douteux.length) {
+    const lieux = []; for (let i = 0; i < 6; i++) for (let j = 0; j <= 6 - i; j++) if (j < 6 && i + j) lieux.push([i / 6, j / 6, (6 - i - j) / 6]);
+    const nq = douteux.length * lieux.length, wq = 512, hq = Math.ceil(nq / wq), e = new Float32Array(wq * hq * 4), essais = 64;
+    douteux.forEach((t, f) => lieux.forEach((b, j) => e.set([0, 1, 2].map((k) => t.reduce((s, i, c) => s + pos[i * 3 + k] * b[c], 0)).concat(mats[t[0]]), (f * lieux.length + j) * 4)));
+    const q = eclairer(id, src, bz, e, wq, hq, essais);
+    douteux.forEach((t, f) => {
+      const ici = lieux.map((_, j) => f * lieux.length + j).filter((i) => q.P[i * 4 + 3] > -0.003 && q.L[0][i * 4] / essais > 0.001);
+      if (!ici.length) return;
+      vus.push(t);
+      for (const i of t) { P[i * 4 + 3] = 0; for (let l = 0; l < 3; l++) for (let k = 0; k < 4; k++) L[l][i * 4 + k] = (ici.reduce((s, x) => s + q.L[l][x * 4 + k], 0) / ici.length / essais) * passes; }
+    });
+  }
   const ordre = new Map(), T = []; for (const t of suite(vus)) for (const i of t) { if (!ordre.has(i)) ordre.set(i, ordre.size); T.push(ordre.get(i)); }
   const S = [...ordre.keys()]; deborder(T.map((i) => S[i]), P, L, 4);
+  // Le tirage laisse du grain, qui fait des taches sur les grandes surfaces lisses : chaque point prend un peu de la lumière de ses voisins, sans franchir une arête.
+  if (finesse) unir(T.map((i) => S[i]), N, L, 3);
   return { triangles: T, sommets: S.map((i) => [(P[i * 4]) / k, (P[i * 4 + 1] - by) / k, (tranches.has(i) ? 0 : Math.max(0, P[i * 4 + 2] - coupe)) / k, N[i * 4], N[i * 4 + 1], N[i * 4 + 2], C[i * 4], C[i * 4 + 1], C[i * 4 + 2], N[i * 4 + 3], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((j) => L[j >> 2][i * 4 + (j & 3)] / passes)]) };
 }

@@ -1,3 +1,4 @@
+import { periodeAffichee } from "@/components/site/periode";
 import type { Ambiance } from "./musique";
 
 /**
@@ -15,6 +16,14 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jouer\/etage(\/|$)/.test(chemin)) return "etage";
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
+  if (/^\/jeux\/lucarne(\/|$)/.test(chemin)) return "lucarne";
+  if (/^\/jeux\/neuf-vies(\/|$)/.test(chemin)) return "neuf-vies";
+  // Plus ou moins : le silence, tant que le PO n'a pas écouté sa musique sur la planche.
+  if (/^\/jeux\/plus-ou-moins(\/|$)/.test(chemin)) return null;
+  if (/^\/jeux\/poids-lourd(\/|$)/.test(chemin)) return "poids-lourd";
+  // Le bal masqué : pareil, sa valse attend l'écoute du PO.
+  if (/^\/jeux\/bal-masque(\/|$)/.test(chemin)) return null;
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";
-  return "comptoir";
+  // Le reste du site suit la période : à Noël, le comptoir joue sa version de Noël.
+  return periodeAffichee() === "noel" ? "noel" : "comptoir";
 }

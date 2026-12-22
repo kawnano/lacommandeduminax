@@ -32,23 +32,6 @@
 .affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
 .affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
 
-/* La figurine : un membre de la bande en 3D, entier, posé debout, qui lâche sa phrase dans une bulle au-dessus de lui.
-   La bulle a sa place réservée : elle ne cache jamais la tête, la figurine n'est jamais coupée. */
-.perso{position:relative;z-index:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:end;width:100%}
-.perso-bouton{grid-row:2;position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
-.perso-bouton:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
-.perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--pose)}
-/* La photo de secours (appareil sans 3D) est un buste : en médaillon, posée en bas, jamais agrandie en gros plan. */
-.perso img{inset:auto 15% 0;width:70%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--creux)}
-.perso.prete canvas,.perso.prete img{opacity:1}
-
-/* La phrase : une bulle juste au-dessus de la tête, sa pointe vers la figurine (au milieu de sa toile).
-   Au téléphone, la colonne est étroite : la bulle s'aligne à droite et déborde vers la gauche, la pointe reste sur la tête. */
-.phrase{grid-row:1;justify-self:end;min-height:2.5rem;width:max-content;max-width:min(15rem,70vw);display:flex;align-items:flex-end;margin-bottom:-.6rem;pointer-events:none}
-.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;text-wrap:balance;transform-origin:50% 100%;animation:bulle .4s var(--courbe) .2s both}
-.phrase>span::after{content:"";position:absolute;right:clamp(.75rem,calc(50cqi - .55rem),calc(100% - 1.85rem));bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
-@keyframes bulle{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-
 /* Les trois temps : proposer, voter, cérémonie. Au téléphone, en ligne ; sur ordinateur, l'un sous l'autre avec leur détail. */
 .temps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
 .temps::before{content:"";position:absolute;left:1rem;right:16%;top:1rem;height:var(--filet);background:var(--creux)}
@@ -68,35 +51,14 @@
 .affiche-entree .bouton.large{flex:1 1 9rem;width:auto}
 .affiche-quand{font-size:var(--t-petit);color:var(--texte-doux);text-align:center;text-wrap:balance}
 
-/* L'affiche avec sa figurine (accueil) : au téléphone, le titre à gauche, la figurine à droite, puis les temps et l'action. */
-.affiche[data-perso]{grid-template-columns:minmax(0,1fr) 40%;column-gap:var(--e2);row-gap:var(--e3);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
-.affiche[data-perso] .affiche-actions{gap:var(--e2)}
-.affiche[data-perso] .affiche-texte,.affiche[data-perso] .nom-edition{display:contents}
-.affiche[data-perso] .affiche-nom{grid-column:1;grid-row:1;align-self:end}
-.affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;align-self:start;margin-top:var(--e1)}
-.affiche[data-perso] .perso{grid-column:2;grid-row:1/span 2;align-self:end}
-.affiche[data-perso] .temps,.affiche[data-perso] .affiche-actions{grid-column:1/-1}
-.affiche[data-perso] .affiche-nom{font-size:clamp(2rem,1.2rem + 3vw,2.6rem)}
 
 
 /* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */
 @media (min-width:48rem){
-  .page:has(:is(.accueil,.editions,.jeux):not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
+  .page:has(:is(.accueil,.editions,.jeux,.classements):not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
 
   .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
-  .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:var(--e3);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .affiche[data-perso] .affiche-nom{align-self:start}
-  .affiche[data-perso] .affiche-annee{margin-bottom:var(--e4)}
   .affiche::before{right:-4rem;top:50%;transform:translateY(-50%);width:26rem}
-  .affiche[data-perso]{container-type:inline-size}
-  .affiche[data-perso] .affiche-nom{font-size:clamp(2.4rem,9.5cqi,4.25rem)}
-  .affiche[data-perso] .perso{grid-column:2;grid-row:1/-1;align-self:end;justify-self:center;max-width:24rem;margin:0}
-  .affiche[data-perso] .temps{grid-column:1;grid-row:3;align-self:center}
-  .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4}
-  .affiche[data-perso] .affiche-actions{align-self:end}
-  .phrase{justify-self:center;max-width:14rem}
-  .phrase>span::after{right:calc(50% - .55rem)}
-  .phrase>span{font-size:var(--t-texte)}
 
   .temps{grid-template-columns:minmax(0,1fr);gap:var(--e3)}
   .temps::before{left:1.0625rem;right:auto;top:1.125rem;bottom:1.125rem;width:var(--filet);height:auto}
@@ -136,82 +98,198 @@
 /* L'étiquette d'une édition sur la page The Jungles : « En cours », « Terminée ». */
 .etiquette-edition{justify-self:start;align-self:start;padding:.2rem .65rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-size:var(--t-petit);font-weight:var(--fort);line-height:1.3}
 
-/* Le carrousel des jeux de l'accueil : le titre, « Tout voir », puis les cartes qu'on fait glisser du doigt. */
-.rangee-jeux{display:grid;gap:var(--e1);min-width:0}
-.rangee-jeux-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
-.rangee-jeux-tete h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste)}
-.rangee-jeux-tout{display:inline-flex;align-items:center;gap:var(--e1);min-height:2.25rem;padding:0 var(--e2) 0 var(--e4);border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte);transition:background var(--vite)}.rangee-jeux-tout::before{content:"";position:absolute;inset:-6px 0}.rangee-jeux-tout{position:relative}.rangee-jeux-tout:active{background:color-mix(in srgb,currentColor 18%,transparent)}
-.rangee-jeux-tout .ic{width:16px;height:16px}
-@media (hover:hover){.rangee-jeux-tout:hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
-.carrousel-jeux{display:flex;gap:var(--e3);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--marge);margin-inline:calc(var(--marge)*-1);padding:var(--e1) var(--marge) var(--e4);scrollbar-width:none}
-.carrousel-jeux::-webkit-scrollbar{display:none}
-.carrousel-jeux>li{flex:none;scroll-snap-align:start}
+/* Une seule affiche nette. Les voisines floues sont les commandes du cercle. */
+.rangee-jeux{min-width:0;container-type:inline-size}
+.cj-mosaique{display:grid;grid-template-columns:1fr 1fr;gap:4cqi;margin:12cqi}
+.cj-mosaique img{width:100%;height:auto;border-radius:6cqi;background:#f5d987;rotate:-5deg}
+.cj-mosaique img:nth-child(2){background:#a4bddc;rotate:6deg}
+.cj-mosaique img:nth-child(3){background:#ed9e89;rotate:4deg}
+.cj-mosaique img:nth-child(4){background:#a2c8b2;rotate:-4deg}
+.carrousel-jeux{--l:12rem;position:relative;height:calc(var(--l)*4/3);margin:var(--e1) calc(var(--marge)*-1) var(--e5);perspective:60rem;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.carrousel-jeux>li{position:absolute;top:0;left:50%;width:var(--l);margin-left:calc(var(--l)/-2);transition:transform .7s var(--courbe),filter .7s var(--courbe),opacity .5s ease;will-change:transform}
+.carrousel-jeux[data-glisse]>li{transition:none}
+.carrousel-jeux>li[data-deuxieme]{visibility:hidden}
+.carrousel-jeux .carte-jeu{-webkit-user-drag:none}
+.carrousel-jeux>li:not([data-centre]) .carte-jeu{box-shadow:none}
+@media (hover:hover){.carrousel-jeux>li:not([data-centre]) a.carte-jeu:hover{transform:none}}
 
-/* La carte d'un jeu : la même partout. Chaque jeu garde sa matière ; le rouge reste à l'action principale de l'écran. */
+/* L'affiche d'un jeu : la même partout, au format 3:4, dans l'univers du jeu. Tout se règle en largeur d'affiche (cqi), du carrousel
+   du téléphone à la grille de l'ordinateur. En haut, à combien on joue ; en bas, le nom, une ligne, l'état. Pas de rouge. */
 .carte-jeu{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
-  width:8.75rem;height:9.25rem;padding:var(--e3);border-radius:20px;
-  background:var(--surface);color:var(--texte);box-shadow:var(--ombre-objet);
-  transition:transform var(--pose) var(--courbe);-webkit-tap-highlight-color:transparent
+  --fond-affiche:#1f2427;--encre:#f3f1e7;--titre:var(--encre);--voile:rgb(20 24 26 / .92);
+  position:relative;display:block;width:100%;aspect-ratio:3/4;container-type:inline-size;overflow:hidden;isolation:isolate;
+  border-radius:clamp(14px,7cqi,24px);background:var(--fond-affiche);color:var(--encre);text-align:left;
+  box-shadow:var(--ombre-objet);transition:transform var(--pose) var(--courbe);-webkit-tap-highlight-color:transparent
 }
-a.carte-jeu:active{transform:scale(.96)}
-@media (hover:hover){a.carte-jeu:hover{transform:translateY(-3px) rotate(-.5deg)}}
+a.carte-jeu:active{transform:scale(.97)}
+@media (hover:hover){a.carte-jeu:hover{transform:translateY(-4px) rotate(-.6deg)}}
 .carte-jeu:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
-.carte-jeu-dessin{flex:1;display:flex;align-items:center;width:100%;min-height:0}
-.carte-jeu-nom{font-family:Bungee,var(--police);font-weight:400;font-size:.9375rem;line-height:1.05;letter-spacing:.01em}
-.carte-jeu-accroche{margin-top:var(--e1);font-size:.8125rem;line-height:1.25;opacity:.82}
-.carte-jeu-etat{display:inline-flex;align-items:center;gap:.35rem;margin-top:.3rem;font-size:.8125rem;line-height:1.2;opacity:.88}
-.carte-jeu-etat[data-a-toi]{opacity:1;font-weight:var(--fort)}
-.carte-jeu-etat[data-a-toi]::before{content:"";flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--jaune-creux);box-shadow:0 0 0 2px color-mix(in srgb,var(--jaune-creux) 30%,transparent)}
-/* La grande carte (écran Jeux) : l'accroche en plus, l'état sur une pastille. */
-.carte-jeu[data-taille=grande]{width:100%;height:11rem;padding:var(--e4)}
-.carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:var(--t-sous-titre)}
-.carte-jeu[data-taille=grande] .carte-jeu-etat{margin-top:var(--e2);padding:.2rem .6rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-weight:var(--fort);opacity:1}
+.cj-decor{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.cj-decor img{position:absolute;max-width:none;user-select:none}
+.carte-jeu::before{content:"";position:absolute;inset:auto 0 0;height:44%;z-index:-1;background:linear-gradient(transparent,var(--voile));pointer-events:none}
+.cj-haut{position:absolute;left:5.5%;right:5.5%;top:5%;display:flex;align-items:center;justify-content:space-between;gap:2cqi}
+.cj-joueurs{display:inline-flex;align-items:center;gap:1.8cqi;padding:2cqi 4cqi 2cqi 3cqi;border-radius:var(--r-bouton);background:var(--encre);color:var(--fond-affiche);box-shadow:0 3px 8px -2px rgb(0 0 0 / .35);font-size:max(.75rem,5.8cqi);font-weight:var(--fort);line-height:1.05;white-space:nowrap}
+.cj-ic{width:max(13px,6cqi);height:max(13px,6cqi);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.cj-ic-large{width:max(15px,7cqi)}
+.cj-direct{display:inline-flex;align-items:center;gap:1.4cqi;font-size:max(.6875rem,4.8cqi);font-weight:var(--fort);white-space:nowrap}
+.cj-direct::before{content:"";width:max(7px,2.4cqi);aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1cqi rgb(255 210 63 / .25);animation:cj-pouls 1.6s ease-in-out infinite}
+.cj-bas{position:absolute;left:7%;right:7%;bottom:6%;display:grid;gap:1.6cqi;justify-items:start}
+.carte-jeu-nom{font-family:Bungee,var(--police);font-weight:400;font-size:var(--taille-nom,11cqi);line-height:1;letter-spacing:.01em;color:var(--titre);text-wrap:balance}
+.carte-jeu-accroche{font-size:max(.75rem,5cqi);line-height:1.2;opacity:.9}
+.carte-jeu-etat{margin-top:1cqi;padding:1cqi 3cqi;border-radius:var(--r-bouton);background:color-mix(in srgb,var(--encre) 18%,transparent);font-size:max(.6875rem,4.4cqi);font-weight:var(--fort);line-height:1.3}
+.carte-jeu-etat[data-a-toi]{background:#ffd23f;color:#1d1708}
+@keyframes cj-pouls{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* Le contrat : le parrain dans l'ombre, en haut à gauche. */
-.carte-jeu[data-jeu=contrat]{background:#1f2427;color:#f1ebdb;background-image:radial-gradient(ellipse 90% 70% at 20% -10%,rgb(255 226 160 / .16),transparent 70%)}
-.cj-parrain{width:4rem;height:4rem;margin:-.4rem 0 0 -.4rem;object-fit:contain;filter:drop-shadow(0 8px 10px rgb(0 0 0 / .5))}
-/* La balance de comptoir, dont l'aiguille hésite. */
-.cj-cadran{width:4.5rem;overflow:visible}
-.cj-cadran-face{fill:var(--fond);stroke:currentColor;stroke-width:6;stroke-linejoin:round}
-.cj-cadran-pied{fill:var(--trait)}
-.cj-cadran-zone{fill:var(--jaune-creux)}
-.cj-cadran-aiguille{stroke:currentColor;stroke-width:5;stroke-linecap:round;transform-origin:60px 64px;animation:cj-hesite 5s var(--courbe) .6s infinite}
-.cj-cadran-pivot{fill:currentColor}
-@keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:4deg}62%{rotate:-10deg}}
+/* Le contrat : la cible épinglée, le parrain dans la lumière. */
+.carte-jeu[data-jeu=contrat]{--fond-affiche:#1f2427;--encre:#ece2c6;--voile:rgb(20 24 26 / .92);background-image:radial-gradient(ellipse 70% 60% at 62% -8%,rgb(255 226 160 / .32),transparent 70%)}
+.cj-polaroid{position:absolute;left:8%;top:19%;width:36%;padding:2.4cqi 2.4cqi 6cqi;background:#fbf8f0;rotate:-7deg;box-shadow:0 8px 14px -6px rgb(0 0 0 / .6)}
+.cj-polaroid img{position:static;display:block;width:100%;height:auto;aspect-ratio:1;background:#d9cba6}
+.cj-polaroid b{position:absolute;left:50%;bottom:-3cqi;translate:-50% 0;rotate:-10deg;padding:.4cqi 2cqi;border:.7cqi solid #a41e15;border-radius:1.4cqi;background:rgb(251 248 240 / .85);color:#a41e15;font:400 4.6cqi/1.2 Bungee,var(--police);text-transform:uppercase}
+.cj-parrain{right:-10%;bottom:22%;height:66%;width:auto;filter:drop-shadow(0 16px 18px rgb(0 0 0 / .55))}
+/* La balance au poste de police : la toise au mur, le détecteur sur le bureau. */
+.carte-jeu[data-jeu=balance]{--fond-affiche:#d3e4d5;--encre:#1d2b3f;--voile:rgb(222 160 100 / .96);background-image:repeating-linear-gradient(180deg,transparent 0 8.4cqi,rgb(45 97 88 / .55) 8.4cqi 9.4cqi)}
+.cj-bureau{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#d79a5e 0 3cqi,#8f4f29 3cqi 4.6cqi,#c27e45 4.6cqi);box-shadow:0 -11cqi 0 #3a8272,0 -12.4cqi 0 #23443f}
+.cj-cadran{position:absolute;left:10%;top:19%;width:80%;overflow:visible}
+.cj-cadran-pied{fill:#27406b}
+.cj-cadran-face{fill:#fdf6e3;stroke:#27406b;stroke-width:6;stroke-linejoin:round}
+.cj-cadran-zone{fill:#1f9d55}
+.cj-cadran-traits{stroke:#1c2f50;stroke-width:3;stroke-linecap:round}
+.cj-cadran-aiguille{stroke:#e2342b;stroke-width:5;stroke-linecap:round}
+.cj-aiguille-balance{transform-origin:50% 80%;animation:cj-hesite 5s var(--courbe) .6s infinite}
+.cj-cadran-pivot{fill:#1c2f50}
+@keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:6deg}62%{rotate:-12deg}}
+.cj-bout{top:48%;width:19%;height:auto;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .3))}
+.cj-bout-g{left:4%;rotate:-8deg}.cj-bout-d{right:4%;rotate:8deg}
 /* La Tierlist sur son ardoise de comptoir, cadre en bois. */
-.carte-jeu[data-jeu=tierlist]{background:#243034;color:#f3f1e7;box-shadow:var(--ombre-objet),inset 0 0 0 5px #5b4a36,inset 0 0 0 7px #3e3224;padding-inline:calc(var(--e3) + 3px)}
-.cj-ardoise{display:flex;align-items:flex-end;gap:var(--e2)}
-.cj-rangs{display:grid;font-family:Bungee,var(--police);font-size:.8125rem;line-height:1.05}
-.cj-rangs b{font-weight:400}
-.cj-rangs b:nth-child(1){color:#f5d67a}.cj-rangs b:nth-child(2){color:#f2b9a6}.cj-rangs b:nth-child(3){color:#bfe0c2}
-.cj-tetes{display:flex;padding-left:10px}
-.cj-tetes img{width:2.125rem;height:2.125rem;margin-left:-10px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .3))}
-/* La file, pas encore ouverte : son ticket en pointillés. */
-.carte-jeu[data-bientot]{background:none;box-shadow:none;border:var(--filet) dashed var(--trait);color:var(--texte-doux)}
-.carte-jeu[data-jeu=course]{background:#2c353a;color:#f3f1e7;background-image:linear-gradient(90deg,transparent 46%,rgb(244 246 246 / .18) 46% 54%,transparent 54%);background-size:100% 100%}
-.cj-ticket{display:grid;place-items:center;width:4rem;height:2.5rem;border:2px dashed currentColor;border-radius:6px;font-family:Bungee,var(--police);font-size:1.125rem;rotate:-6deg}
-/* Dernier étage : velours bordeaux, le cadran en laiton au-dessus des portes. */
-.carte-jeu[data-jeu=etage]{background:#3b0c16;color:#f8efdc;background-image:repeating-linear-gradient(90deg,transparent 0 30px,rgb(214 173 87 / .08) 30px 32px)}
-.cj-etage{width:4.5rem;overflow:visible}
-.cj-etage-face{fill:#26060d;stroke:#d6ad57;stroke-width:5;stroke-linejoin:round}
-.cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round;transform-origin:56px 54px;animation:cj-monte 6s var(--courbe) .6s infinite}
+.carte-jeu[data-jeu=tierlist]{--fond-affiche:#243034;--encre:#f3f1e7;--voile:rgb(36 48 52 / .96);box-shadow:var(--ombre-objet),inset 0 0 0 3cqi #5b4a36,inset 0 0 0 3.8cqi #3e3224}
+.cj-ardoise{position:absolute;left:10%;right:10%;top:17%;display:grid;gap:2cqi;font:400 9cqi/1 Bungee,var(--police)}
+.cj-ardoise>span{display:flex;align-items:center;gap:3cqi;padding-bottom:2cqi;border-bottom:.5cqi solid rgb(243 241 231 / .22)}
+.cj-ardoise>span:last-child{border:0;padding:0}
+.cj-ardoise b{width:9cqi;font-weight:400}
+.cj-ardoise>span:nth-child(1) b{color:#f5d67a}.cj-ardoise>span:nth-child(2) b{color:#f2b9a6}.cj-ardoise>span:nth-child(3) b{color:#bfe0c2}.cj-ardoise>span:nth-child(4) b{color:#b6c4d6}
+.cj-ardoise img{position:static;width:14cqi;height:auto}
+.cj-ardoise>span:last-child img{opacity:.8}
+/* La file : le parc au coucher du soleil, le train du grand huit qui grimpe, et le ticket tamponné « Nul ». */
+.carte-jeu[data-jeu=file]{--fond-affiche:#4a2a55;--encre:#fff8ea;--voile:rgb(58 36 64 / .96);background-image:linear-gradient(180deg,#8d5a9c 0,#ef8f7d 44%,#ffcf8a 72%)}
+.cj-ticket{--papier:#ffe08a;position:absolute;left:22%;top:19%;width:56%;padding:5cqi 0 4cqi;display:grid;justify-items:center;rotate:-7deg;color:#2a2214;filter:drop-shadow(0 10px 10px rgb(0 0 0 / .35));background:radial-gradient(circle at 0 50%,transparent 4cqi,var(--papier) 4.2cqi) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4cqi,var(--papier) 4.2cqi) right/51% 100% no-repeat}
+.cj-ticket small{font-size:3.6cqi;letter-spacing:.2em;text-transform:uppercase}
+.cj-ticket b{font:400 19cqi/1 Bungee,var(--police)}
+.cj-ticket i{position:absolute;right:5%;bottom:8%;rotate:16deg;padding:0 2cqi;border:.8cqi solid #b03a26;border-radius:1.4cqi;color:#b03a26;font:400 6cqi/1.3 Bungee,var(--police);text-transform:uppercase}
+.cj-queue{position:absolute;inset:auto -12% 25%;height:36%;rotate:-9deg}
+.cj-queue img{bottom:12%;width:auto;height:88%}
+.cj-q1{left:7%}.cj-q2{left:28%}.cj-q3{left:51%}.cj-q4{left:71%}
+/* Les wagons et le rail, devant les figurines */
+.cj-queue::before{content:"";position:absolute;z-index:1;inset:auto 0 13%;height:36%;background:linear-gradient(#ff8a3d 0 0) 11% 0/18% 100% no-repeat,linear-gradient(#8f5be0 0 0) 37% 0/18% 100% no-repeat,linear-gradient(#1fb6b0 0 0) 63% 0/18% 100% no-repeat,linear-gradient(#f2c230 0 0) 89% 0/18% 100% no-repeat;filter:drop-shadow(0 -1cqi 0 #fff3d6)}
+.cj-queue::after{content:"";position:absolute;inset:auto 0 0;height:13%;border-block:1.6cqi solid #e84a6f;background:repeating-linear-gradient(90deg,#e84a6f 0 1.4cqi,transparent 1.4cqi 6cqi)}
+/* Le nain et les 5 questions : sous les projecteurs, cinq lampes, des points d'interrogation. */
+.carte-jeu[data-jeu=nain]{--fond-affiche:#13403d;--encre:#f4f0e2;--titre:#ffd56b;--voile:rgb(10 40 38 / .95);--taille-nom:8.4cqi;background-image:radial-gradient(ellipse 46% 56% at 50% 46%,rgb(255 236 170 / .38),transparent 70%),radial-gradient(ellipse 60% 9% at 50% 70%,rgb(0 0 0 / .35),transparent 70%)}
+.cj-lampes{position:absolute;inset:20% 0 auto;display:flex;justify-content:center;gap:2.6cqi}
+.cj-lampes i{width:6cqi;aspect-ratio:1;border-radius:50%;background:rgb(255 255 255 / .16)}
+.cj-lampes i[data-allumee]{background:#ffd56b;box-shadow:0 0 3cqi #ffd56b}
+.cj-lampes i[data-clignote]{animation:cj-pouls 1.6s ease-in-out infinite}
+.cj-question{position:absolute;font:400 15cqi/1 Bungee,var(--police);color:#ffd56b}
+.cj-question-1{left:8%;top:36%;rotate:-10deg}.cj-question-2{right:9%;top:30%;rotate:12deg;font-size:11cqi;opacity:.7}
+.cj-nain{left:50%;translate:-50% 0;bottom:25%;height:56%;width:auto;filter:drop-shadow(0 10px 10px rgb(0 0 0 / .45))}
+/* Dernier étage : velours bordeaux, le cadran en laiton au-dessus des portes de l'ascenseur. */
+.carte-jeu[data-jeu=etage]{--fond-affiche:#3b0c16;--encre:#f8efdc;--titre:#f2d690;--voile:rgb(38 6 13 / .95);--taille-nom:12.5cqi;background-image:repeating-linear-gradient(90deg,transparent 0 9cqi,rgb(214 173 87 / .1) 9cqi 9.6cqi)}
+.carte-jeu[data-jeu=etage] .carte-jeu-nom{font-family:Limelight,var(--police)}
+.cj-etage{position:absolute;left:16%;top:16%;width:68%;overflow:visible}
+.cj-etage-face{fill:#26060d;stroke:#d6ad57;stroke-width:4;stroke-linejoin:round}
+.cj-etage-traits{stroke:#f2d690;stroke-width:2.4;stroke-linecap:round}
+.cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round}
+.cj-aiguille-etage{transform-origin:50% 87.5%;animation:cj-monte 6s var(--courbe) .6s infinite}
 .cj-etage-pivot{fill:#d6ad57}
-@keyframes cj-monte{0%,100%{rotate:-84deg}30%{rotate:-36deg}55%{rotate:12deg}80%{rotate:84deg}90%{rotate:84deg}}
-/* La dernière carte : tous les jeux. */
-.carte-jeu[data-jeu=tous]{background:none;box-shadow:none;border:var(--filet) solid var(--trait)}
-.carte-jeu[data-jeu=tous] .carte-jeu-nom{font-family:var(--police);font-weight:var(--fort);letter-spacing:var(--ajuste)}
-.carte-jeu[data-jeu=tous] .ic{width:2.25rem;height:2.25rem;stroke-width:1.6}
+@keyframes cj-monte{0%,100%{rotate:-80deg}30%{rotate:-30deg}55%{rotate:14deg}80%,90%{rotate:80deg}}
+.cj-portes{position:absolute;left:18%;right:18%;top:42%;bottom:30%;display:flex;gap:1cqi;padding:2cqi 2cqi 0;border:1cqi solid #d6ad57;border-bottom:0;border-radius:3cqi 3cqi 0 0}
+.cj-portes i{flex:1;background:linear-gradient(90deg,#57162a,#3b0c16);box-shadow:inset 0 0 0 .6cqi rgb(214 173 87 / .5)}
+.cj-portes i+i{background:linear-gradient(270deg,#57162a,#3b0c16)}
+/* La course du rat : la ville la nuit, la route, les lettres des impôts, le rat qui court. */
+.carte-jeu[data-jeu=course]{--fond-affiche:#1c2730;--encre:#f3f1e7;--titre:#ffd23f;--voile:rgb(28 39 48 / .95);--taille-nom:10.5cqi}
+.cj-ville{position:absolute;inset:10% 0 auto;height:34%;display:flex;align-items:flex-end;gap:2cqi;padding:0 2cqi}
+.cj-ville i{flex:1;height:62%;background:#2f3d48 radial-gradient(#f5d67a 30%,transparent 32%) 0 0/6cqi 7cqi}
+.cj-ville i:nth-child(2){flex:1.3;height:100%;background-color:#36454f}.cj-ville i:nth-child(3){flex:.9;height:48%}.cj-ville i:nth-child(4){flex:1.2;height:80%;background:#36454f}
+.cj-route{position:absolute;left:-30%;right:-30%;bottom:0;height:58%;background:#3a464d;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.cj-route::after{content:"";position:absolute;left:49%;width:2%;bottom:62%;height:38%;background:repeating-linear-gradient(#f3f1e7 0 5cqi,transparent 5cqi 10cqi);opacity:.6}
+.cj-lettre{position:absolute;padding:1.2cqi 2cqi;background:#f6f1e4;color:#a41e15;font:400 3.4cqi/1.2 Bungee,var(--police);text-transform:uppercase;box-shadow:0 4px 6px rgb(0 0 0 / .4)}
+.cj-lettre-1{left:10%;top:40%;rotate:-14deg}.cj-lettre-2{right:8%;top:30%;rotate:18deg;font-size:3cqi}
+.cj-coureur{left:50%;translate:-50% 0;bottom:24%;height:50%;width:auto;filter:drop-shadow(0 14px 10px rgb(0 0 0 / .5));animation:cj-court .5s ease-in-out infinite alternate}
+@keyframes cj-court{to{translate:-50% -3%}}
+/* La lucarne : le stade la nuit, les projecteurs, le but, deux grosses têtes et le ballon. */
+.carte-jeu[data-jeu=lucarne]{--fond-affiche:#0b1030;--encre:#f6f4ff;--titre:#ffd23f;--voile:rgb(11 16 48 / .95);--taille-nom:12cqi;background-image:radial-gradient(circle at 10% 6%,rgb(255 244 200 / .5),transparent 22%),radial-gradient(circle at 90% 6%,rgb(255 244 200 / .5),transparent 22%),radial-gradient(ellipse 90% 40% at 50% 100%,#2e7d4f,transparent 72%)}
+.cj-but{position:absolute;left:30%;right:30%;top:24%;height:20%;border:1.2cqi solid #f6f4ff;border-bottom:0;background:repeating-linear-gradient(45deg,rgb(246 244 255 / .18) 0 1cqi,transparent 1cqi 4cqi)}
+.cj-joueur{bottom:25%;height:44%;width:auto;filter:drop-shadow(0 10px 10px rgb(0 0 0 / .5))}
+.cj-joueur-g{left:-6%}.cj-joueur-d{right:-6%;transform:scaleX(-1)}
+.cj-ballon{position:absolute;left:41%;top:38%;width:18%;overflow:visible;animation:cj-rebond 2.2s var(--courbe) infinite}
+.cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
+.cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -14%}}
+/* Le poids lourd : le ring sous les projecteurs, l'Ours au milieu, le Roi gobelin par-dessus les cordes. */
+.carte-jeu[data-jeu=poids]{--fond-affiche:#220b2a;--encre:#fff4e0;--titre:#ffcf33;--voile:rgb(34 11 42 / .95);--taille-nom:12cqi;background-image:radial-gradient(circle at 20% 0,rgb(255 207 130 / .5),transparent 34%),radial-gradient(circle at 80% 0,rgb(255 140 190 / .4),transparent 34%)}
+.cj-ring{position:absolute;left:-12%;right:-12%;top:47%;height:24%;background:linear-gradient(#5cc4b9,#2f8c83 80%,#e23a28 80%);clip-path:polygon(16% 0,84% 0,100% 80%,100% 100%,0 100%,0 80%)}
+.cj-lutteur{left:50%;translate:-60% 0;bottom:34%;height:49%;width:auto;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5))}
+.cj-ejecte{right:-3%;top:13%;height:31%;width:auto;rotate:64deg;filter:drop-shadow(0 12px 10px rgb(0 0 0 / .5));animation:cj-ejecte 2.4s var(--courbe) infinite}
+.cj-cordes{position:absolute;left:0;right:0;top:50%;height:13%;display:grid;align-content:space-between}
+.cj-cordes i{height:1.7cqi;background:#fff4e0;box-shadow:0 3px 4px rgb(0 0 0 / .35)}.cj-cordes i:nth-child(2){background:#ffcf33}.cj-cordes i:nth-child(3){background:#e23a28}
+@keyframes cj-ejecte{0%,55%,100%{translate:0 0}28%{translate:5% -9%;rotate:78deg}}
+/* Plus ou moins : la salle de sport, le Gorille et sa barre chargée. */
+.carte-jeu[data-jeu=plus]{--fond-affiche:#1b2c2e;--encre:#eef6f4;--titre:#ffd23f;--voile:rgb(20 34 36 / .95);--taille-nom:12cqi;background-image:linear-gradient(#7fd0c4 0 66%,#5fb8ab 66% 67.5%,transparent 67.5%)}
+.cj-rayon{position:absolute;left:14%;width:72%;top:17%;aspect-ratio:1;border-radius:50%;background:#a3e0d6}
+.cj-souleve{left:50%;translate:-50% 0;bottom:27%;width:104%;height:auto;transform-origin:50% 95%;animation:cj-souleve 2.6s ease-in-out infinite}
+@keyframes cj-souleve{0%,55%,100%{transform:none}70%{transform:scale(1.03,.95)}85%{transform:scale(.99,1.02)}}
+/* Les neuf vies : la vieille ville du jeu, la nuit, et le Chat qui saute devant. */
+@font-face{font-family:Limelight;src:url(/polices/limelight.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Berkshire Swash";src:url(/polices/berkshire-swash.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=neuf]{--fond-affiche:#1a1c55;--encre:#f6f1ff;--titre:#fff3cf;--voile:rgb(17 20 62 / .97);--taille-nom:15cqi}
+.carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Berkshire Swash",Georgia,serif;text-shadow:0 .4cqi 0 #a03a52}
+.cj-toits{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 56%,transparent 84%);mask-image:linear-gradient(#000 56%,transparent 84%)}
+.cj-grimpeur{left:57%;translate:-50% 0;bottom:23%;height:52%;width:auto;rotate:6deg;filter:drop-shadow(0 12px 12px rgb(10 12 46 / .6));animation:cj-bondit 1.5s cubic-bezier(.3,0,.3,1) infinite alternate}
+@keyframes cj-bondit{to{translate:-50% -7%;rotate:-3deg}}
+/* Le bal masqué : la salle du jeu, les masques sous le lustre. */
+@font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
+.carte-jeu[data-jeu=bal]{--fond-affiche:#0a231e;--encre:#f8edd6;--titre:#f8edd6;--voile:rgb(10 35 30 / .97);--taille-nom:14.5cqi}
+.carte-jeu[data-jeu=bal] .carte-jeu-nom{font-family:"Rozha One",Georgia,serif;text-shadow:0 .4cqi 0 #b07f17}
+.cj-salle{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%);mask-image:linear-gradient(#000 50%,rgb(0 0 0 / .12) 76%)}
+/* Sur l'affiche d'une partie en cours, le nom monte et le lustre passe derrière « On attend » : la salle s'éteint un peu. */
+.carte-partie .cj-salle{-webkit-mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%);mask-image:linear-gradient(rgb(0 0 0 / .4),rgb(0 0 0 / .85) 24%,rgb(0 0 0 / .85) 34%,rgb(0 0 0 / .12) 62%)}
+/* Inviter, en dernier dans le carrousel : sur le comptoir. */
+.carte-jeu[data-jeu=inviter]{--fond-affiche:var(--surface);--encre:var(--texte);--voile:transparent}
 
-/* L'écran Jeux : le titre et le champ du code, puis toutes les cartes. */
-.jeux{display:grid;gap:var(--e4)}
-.jeux-tete{display:grid;gap:var(--e3)}
-.rejoindre-partie{display:flex;gap:var(--e2)}
+/* L'écran Jeux : en haut, le code d'une partie et les classements ; puis toutes les affiches dans une seule grille. */
+.jeux{display:grid;gap:var(--e5)}
+.jeux-barre{display:flex;align-items:center;gap:var(--e2)}
+.rejoindre-partie{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e2);height:3.75rem;padding:0 .375rem 0 var(--e4);border:var(--filet) solid var(--trait);border-radius:var(--r-bouton);background:var(--surface);transition:border-color var(--vite)}
+.rejoindre-partie:focus-within{border-color:var(--texte)}
 .rejoindre-partie label{flex:1;min-width:0}
-.rejoindre-partie .saisie{width:100%;letter-spacing:.08em}
-.rejoindre-partie .saisie::placeholder{letter-spacing:0}
-.rejoindre-partie .bouton{flex:none;padding-inline:var(--e5)}
-.grille-jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
+.rejoindre-partie input{width:100%;height:2.75rem;border:0;outline:0;background:none;color:var(--texte);font:inherit;font-size:1.0625rem;letter-spacing:.08em}
+.rejoindre-partie input::placeholder{color:var(--texte-doux);letter-spacing:0;opacity:1}
+.rejoindre-partie button{flex:none;height:var(--cible);padding:0 var(--e4);border:0;border-radius:14px;background:var(--texte);color:var(--fond);box-shadow:inset 0 2px color-mix(in srgb,var(--fond) 25%,transparent),inset 0 -3px color-mix(in srgb,var(--texte) 60%,#000);font:inherit;font-weight:var(--fort);cursor:pointer;transition:opacity var(--vite)}
+.rejoindre-partie button:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default}.rejoindre-partie button:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.jeux-classements{flex:none;display:inline-grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:50%;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte);transition:transform var(--vite),background var(--vite),box-shadow var(--vite);font-weight:var(--fort)}
+.jeux-classements .ic{width:24px;height:24px}
+.jeux-classements span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.jeux-classements:active{transform:translateY(3px);box-shadow:inset 0 2px var(--carte-filet),inset 0 -1px var(--bord-carte)}
+@media (hover:hover){.jeux-classements:hover{background:var(--carte-survol)}}
+.grille-jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e4) var(--e3)}
+
+/* Les classements : un tableau par jeu, les trois premiers en avant, ma ligne en jaune. */
+.classements{display:grid;gap:var(--e5)}
+.classements-tete{display:flex;align-items:center;gap:var(--e3)}
+.classements-grille{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
+.classement{display:grid;gap:var(--e3);align-content:start;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
+.classement-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
+.classement-tete h2{font:400 1.25rem/1.1 Bungee,var(--police)}
+.classement-tete p{font-size:var(--t-petit);color:var(--texte-doux)}
+.classement-vide{color:var(--texte-doux)}
+.classement-lignes{display:grid}
+.classement-lignes li{display:grid;grid-template-columns:2rem 2.5rem minmax(0,1fr) auto;align-items:center;gap:var(--e3);padding:var(--e2) var(--e2);border-top:1px solid var(--creux)}
+.classement-lignes li:first-child{border-top:0}
+.classement-lignes li[data-toi]{border-radius:var(--r-champ);background:color-mix(in srgb,var(--jaune) 60%,transparent);border-color:transparent}
+.classement-rang{font:400 1rem/1 Bungee,var(--police);color:var(--texte-doux);text-align:center}
+.classement-lignes li[data-podium] .classement-rang{color:var(--texte)}
+.classement-lignes img,.classement-initiale{width:2.5rem;height:2.5rem;object-fit:contain}
+.classement-initiale{display:grid;place-items:center;border-radius:50%;background:var(--creux);font-style:normal;font-weight:var(--fort)}
+.classement-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--fort)}
+.classement-score{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* La page The Jungles : une carte par édition. L'édition en cours en grand, les éditions finies dessous (à côté sur ordinateur). */
 .editions{display:grid;gap:var(--e4)}
@@ -234,29 +312,35 @@ a.carte-jeu:active{transform:scale(.96)}
    et celles d'avant) tiennent au-dessus du menu du bas. Les trois temps passent sur une ligne, la figurine rapetisse. */
 @media (max-width:47.99rem){
   .accueil:has(.rangee-jeux),.editions{gap:var(--e3)}
-  .rangee-jeux-tete{height:2rem}
-  .rangee-jeux-tout{min-height:2rem}
-  .carte-jeu[data-taille=petite]{height:8.5rem}
-  .carrousel-jeux{padding-bottom:var(--e2)}
+  .carrousel-jeux{margin-bottom:var(--e1)}
   .carte-edition{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--e4) var(--e4) var(--e4) var(--e5)}
   .carte-edition .etiquette-edition{grid-column:2;grid-row:1;align-self:center}
   .carte-edition .nom-edition{grid-column:1;grid-row:1}
   .carte-edition-actions{grid-column:1/-1}
   :is(.accueil,.editions) .affiche{row-gap:var(--e2);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
-  .accueil:has(.rangee-jeux){margin-top:calc(var(--e3)*-1)}
-  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 26%;column-gap:var(--e1)}
-  .accueil .affiche[data-perso] .affiche-nom{font-size:2rem}
-  .accueil .affiche[data-perso] .perso{margin-top:-.25rem}
+  /* Le bas de la page garde la place du menu ; la rangée des jeux s'arrête juste au-dessus : rien ne défile. */
+  .accueil:has(.rangee-jeux){margin-top:calc(var(--e4)*-1);margin-bottom:-1.75rem}
+  .accueil:has(.rangee-jeux){gap:clamp(10px,calc(10dvh - 56px),28px)}
+  .accueil .nom-edition-tampon{top:-.1em}
+  .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .accueil .affiche-actions .affiche-quand{grid-column:1/-1;justify-self:start;text-align:left;text-wrap:pretty}
+  .accueil .affiche-actions .avance{grid-column:2;grid-row:2;gap:6px;font-size:.75rem}
+  .accueil .affiche-actions:has(.avance) .bouton{grid-column:1;grid-row:2;padding-inline:12px;font-size:.875rem}
+  .accueil .avance progress{min-width:0}
+  .carrousel-jeux{--l:min(44vw,clamp(9rem,60dvh - 15rem,12rem));margin-top:0}
   .editions .affiche .affiche-nom{font-size:2rem}
   .editions .affiche .affiche-annee{font-size:1.25rem}
   :is(.accueil,.editions) .affiche-actions{gap:var(--e2)}
   :is(.accueil,.editions) .affiche-actions .bouton.large{min-height:var(--cible)}
   :is(.accueil,.editions) .affiche-quand{font-size:var(--t-mini);line-height:1.25}
   :is(.accueil,.editions) .temps::before{display:none}
+  .editions .temps{grid-template-columns:repeat(3,auto);justify-content:space-between}
   :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
-  .accueil .phrase{max-width:calc(100vw - 9rem)}
-  .accueil .phrase>span{padding:var(--e1) var(--e2);font-size:.8125rem}
+  @container (width < 285px){
+    .accueil .affiche-annee{font-size:1rem}
+    .accueil .affiche-actions .avance progress{display:none}
+  }
   .affiche-entree{flex-wrap:nowrap;justify-content:space-between}
   .affiche-entree .bouton.large{flex:1 1 auto;padding-inline:var(--e4)}
   .affiche-entree .bouton.texte{flex:none;padding-inline:var(--e1)}
@@ -265,28 +349,17 @@ a.carte-jeu:active{transform:scale(.96)}
 /* Tablette et ordinateur : plus de cartes par ligne, la page The Jungles en deux colonnes. */
 @media (min-width:48rem){
   .grille-jeux{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e5)}
-  .jeux-tete{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-  .rejoindre-partie{width:24rem}
+  .jeux-barre{gap:var(--e3)}
+  .rejoindre-partie{flex:0 1 26rem}
+  .jeux-classements{width:auto;gap:var(--e2);grid-auto-flow:column;padding:0 var(--e5) 3px var(--e4);border-radius:var(--r-relief);margin-left:auto}
+  .jeux-classements span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .classements-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Ordinateur : la rangée des jeux finit l'écran (son propre retrait garde l'ombre des cartes) ; la marge du bas de page ferait défiler pour rien. */
   .accueil:has(.rangee-jeux){margin-bottom:-2.5rem}
-  .carte-jeu[data-taille=grande]{height:17rem;padding:var(--e5)}
-  .carte-jeu[data-taille=grande] .carte-jeu-dessin{justify-content:center}
-  .carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:1.5rem}
-  .carte-jeu[data-taille=grande] .carte-jeu-accroche{font-size:var(--t-texte)}
-  .carte-jeu[data-taille=grande] :is(.cj-parrain){width:8rem;height:8rem;margin:0}
-  .carte-jeu[data-taille=grande] .cj-cadran,.carte-jeu[data-taille=grande] .cj-etage{width:9rem}
-  .carte-jeu[data-taille=grande] .cj-tetes img{width:3.5rem;height:3.5rem;margin-left:-16px}
-  .carte-jeu[data-taille=grande] .cj-rangs{font-size:1.25rem}
-  .carte-jeu[data-taille=grande] .cj-ticket{width:7rem;height:4.5rem;font-size:2rem;border-width:3px}
-  .carte-jeu[data-taille=petite]{width:13.25rem;height:10.25rem;padding:var(--e4) var(--e5)}
-  .carte-jeu[data-taille=petite] .carte-jeu-nom{font-size:1.125rem}
-  .carte-jeu[data-jeu=tierlist][data-taille=petite]{padding-inline:calc(var(--e5) + 3px)}
-  .carrousel-jeux{gap:var(--e4);margin-inline:calc(var(--e3)*-1);padding-inline:var(--e3);scroll-padding-inline:var(--e3)}
+  .carrousel-jeux{--l:15rem;margin-inline:0;margin-bottom:3rem}
   /* L'accueil sur ordinateur : l'affiche en une bande, les trois temps en ligne, l'action et l'avancement côte à côte ;
      le carrousel reste dans l'écran dessous. */
   .accueil:has(.rangee-jeux){gap:var(--e5)}
-  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,15rem);grid-template-rows:auto auto 1fr auto;padding:var(--e7) var(--e6) var(--e6) var(--e7)}
-  .accueil .affiche[data-perso] .perso{max-width:12rem}
   :is(.accueil,.editions) .temps{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:var(--e6)}
   :is(.accueil,.editions) .temps::before{display:none}
   .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,22rem);align-items:center;column-gap:var(--e5)}
@@ -310,8 +383,20 @@ a.carte-jeu:active{transform:scale(.96)}
   .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
   .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
 }
+@media (min-width:68.75rem){
+  /* L'accueil sur ordinateur (le PO, 21/12 : « plus d'accent sur The Jungles ») : l'affiche des Jungles en grand à gauche, le titre
+     et la figurine en vedette ; à droite, les jeux qui tournent, un seul au milieu. */
+  .accueil:has(.rangee-jeux){grid-template-columns:minmax(0,.92fr) minmax(0,1fr);column-gap:3%;align-items:center}
+  .accueil:has(.rangee-jeux) .affiche::before{right:-2rem;width:30rem}
+  .accueil:has(.rangee-jeux) .carrousel-jeux{--l:44cqi;margin:0}
+  @container (width < 480px){
+    .affiche-entree{flex-wrap:nowrap}
+    .affiche-entree .bouton.large{min-width:0;flex:1;padding-inline:var(--e3)}
+    .affiche-entree .bouton.texte{padding-inline:var(--e2)}
+  }
+}
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-cadran-aiguille{animation:none;transition:none}
-  .carte-jeu{transition:none}
+  .cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-souleve,.cj-ejecte,.cj-grimpeur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .carte-jeu,.carrousel-jeux>li{transition:none}
 }

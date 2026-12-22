@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La course du rat · ordinateur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Bungee;src:url(/_blob/17862b95e9dffeea7745f0972b0251bf) format("woff2")}
+@font-face{font-family:Geologica;src:url(/_blob/f59aa5a874fcd3deb7388cada81b962a) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(/_blob/cab9140f61ea3bd3226926d839de87e0) format("woff2");font-weight:600}
+body{margin:0}
+.cr-run{background:url(/_blob/76a75e54e0f15b5df260158892ff49fe) 0 0/1056px 209px no-repeat;animation:cr-pas .56s steps(8) infinite}
+.an{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes cr-pas{to{background-position:-1056px 0}}
+@keyframes cr-tirets{to{background-position:0 -240px}}
+@keyframes cr-mur{to{background-position-x:-1800px}}
+@keyframes cr-murm{to{background-position-x:-1800px;-webkit-mask-position-x:-1800px;mask-position-x:-1800px}}
+@keyframes cr-facture{0%,7.5%{opacity:0;transform:translateZ(-3000px)}9%,25.8%{opacity:1}25%{transform:translateZ(0)}25.9%,100%{opacity:0;transform:translateZ(150px)}}
+@keyframes cr-peage{0%,35%{opacity:0;transform:translateZ(-3000px)}36.5%,53.3%{opacity:1}52.5%{transform:translateZ(0)}53.4%,100%{opacity:0;transform:translateZ(150px)}}
+@keyframes cr-fourgon{0%,62.5%{opacity:0;transform:translateZ(-3000px)}64%,80.8%{opacity:1}80%{transform:translateZ(0)}80.9%,100%{opacity:0;transform:translateZ(150px)}}
+@keyframes cr-billet{0%,64.5%{opacity:0;transform:translate3d(-117px,0,-3000px)}66%,81.9%{opacity:1}82%,100%{opacity:0;transform:translate3d(-117px,0,0)}}
+.cr-mur{position:absolute;top:150px;width:4250px;height:540px;transform-origin:0 50%;transform:translateZ(250px) rotateY(90deg);background:repeating-linear-gradient(90deg,#efd2ad 0 520px,#7d8a90 520px 528px,#e8b7a5 528px 900px,#7d8a90 900px 908px,#cfe0d8 908px 1400px,#7d8a90 1400px 1408px,#f1e3b5 1408px 1800px);animation:cr-mur .84s linear infinite}
+.cr-fen{position:absolute;left:0;right:0;top:40px;height:290px;background:repeating-linear-gradient(90deg,transparent 0 40px,#51646c 40px 80px,transparent 80px 90px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 50px,transparent 50px 84px);mask:repeating-linear-gradient(180deg,#000 0 50px,transparent 50px 84px);animation:cr-mur .84s linear infinite}
+.cr-store{position:absolute;left:0;right:0;top:358px;height:30px;background:repeating-linear-gradient(90deg,#c62a1b 0 25px,#fbfbf8 25px 50px);-webkit-mask:repeating-linear-gradient(90deg,#000 0 300px,transparent 300px 450px);mask:repeating-linear-gradient(90deg,#000 0 300px,transparent 300px 450px);animation:cr-murm .84s linear infinite}
+.cr-vitrine{position:absolute;left:0;right:0;top:400px;bottom:0;background:repeating-linear-gradient(90deg,#3c4a50 0 200px,transparent 200px 300px);animation:cr-mur .84s linear infinite}
+@keyframes cr-gain{0%,81.5%{opacity:0;transform:translateY(0)}82.5%{opacity:1;transform:translateY(0)}90%{opacity:1;transform:translateY(-40px)}91%,100%{opacity:0;transform:translateY(-40px)}}
+@keyframes cr-couloir{0%,73.5%{transform:translateX(0)}76%,92%{transform:translateX(-117px)}95%,100%{transform:translateX(0)}}
+@keyframes cr-haut{0%,21.5%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}25.5%{transform:translateY(-120px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}29.5%,100%{transform:translateY(0)}}
+@keyframes v-course{0%,21.4%{opacity:1}21.5%,29.4%{opacity:0}29.5%,49.3%{opacity:1}49.4%,57.4%{opacity:0}57.5%,73.4%{opacity:1}73.5%,76.4%{opacity:0}76.5%,100%{opacity:1}}
+@keyframes v-saut{0%,21.4%{opacity:0}21.5%,29.4%{opacity:1}29.5%,100%{opacity:0}}
+@keyframes v-glisse{0%,49.3%{opacity:0}49.4%,57.4%{opacity:1}57.5%,100%{opacity:0}}
+@keyframes v-gauche{0%,73.4%{opacity:0}73.5%,76.4%{opacity:1}76.5%,100%{opacity:0}}
+@keyframes c1{0%,12%{opacity:0;transform:scale(.8)}13.5%,29%{opacity:1;transform:scale(1)}31%,100%{opacity:0;transform:scale(1)}}
+@keyframes c2{0%,39%{opacity:0;transform:scale(.8)}40.5%,56%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(1)}}
+@keyframes c3{0%,66%{opacity:0;transform:scale(.8)}67.5%,86%{opacity:1;transform:scale(1)}88%,100%{opacity:0;transform:scale(1)}}
+@keyframes doigt-h{0%{transform:translateY(30px);opacity:0}20%{opacity:1}80%{transform:translateY(-50px);opacity:1}100%{transform:translateY(-50px);opacity:0}}
+@keyframes doigt-b{0%{transform:translateY(-30px);opacity:0}20%{opacity:1}80%{transform:translateY(50px);opacity:1}100%{transform:translateY(50px);opacity:0}}
+@keyframes doigt-g{0%{transform:translateX(40px);opacity:0}20%{opacity:1}80%{transform:translateX(-50px);opacity:1}100%{transform:translateX(-50px);opacity:0}}
+@keyframes touche{0%,100%{transform:translateY(0);box-shadow:0 4px 0 #16191b}45%,60%{transform:translateY(3px);box-shadow:0 1px 0 #16191b}}
+@keyframes feuille{from{transform:translateY(40px);opacity:0}}
+.pile{display:grid}.pile>*{grid-area:1/1}
+@media (prefers-reduced-motion:reduce){
+.cr-run,.an,.tirets,.doigt,.kbd,.cr-mur,.cr-mur *{animation:none!important}
+.obst,.pose-alt,.gain{display:none}
+.pile{display:flex;flex-direction:column;gap:8px;align-items:center}
+.pile>*{opacity:1!important;transform:none!important}
+}
+</style>
+</helmet>
+<div ref="{{ racine }}" style="width:1280px;height:800px;position:relative;overflow:hidden;background:linear-gradient(#cddbe1,#eef1ee 38%);font-family:Geologica,system-ui,sans-serif;color:#16191b">
+
+  <!-- La rue, vue de derrière le rat : la démo joue toute seule -->
+  <div aria-hidden="true" style="position:absolute;inset:0">
+    <div style="position:absolute;inset:0;perspective:300px;perspective-origin:640px 330px">
+      <div style="position:absolute;inset:0;transform-style:preserve-3d">
+        <div style="position:absolute;left:-560px;width:2400px;top:690px;height:4250px;transform-origin:50% 0;transform:translateZ(250px) rotateX(-90deg);background:linear-gradient(90deg,#d6d9d5 0 1005px,#b9bdb8 1005px 1010px,#8b949a 1010px 1390px,#b9bdb8 1390px 1395px,#d6d9d5 1395px)">
+          <div class="tirets" style="position:absolute;top:0;bottom:0;left:1138px;width:6px;background:repeating-linear-gradient(180deg,#f3f5f5 0 110px,transparent 110px 240px);animation:cr-tirets .112s linear infinite"></div>
+          <div class="tirets" style="position:absolute;top:0;bottom:0;left:1255px;width:6px;background:repeating-linear-gradient(180deg,#f3f5f5 0 110px,transparent 110px 240px);animation:cr-tirets .112s linear infinite"></div>
+        </div>
+        <div class="cr-mur" style="left:120px"><div class="cr-fen"></div><div class="cr-store"></div><div class="cr-vitrine"></div></div>
+        <div class="cr-mur" style="left:1160px"><div class="cr-fen"></div><div class="cr-store"></div><div class="cr-vitrine"></div></div>
+        <!-- obstacles : facture (sauter), péage (glisser), fourgon (changer de couloir), billet -->
+        <div class="obst an" style="position:absolute;left:608px;top:608px;width:64px;height:82px;animation-name:cr-facture">
+          <div style="position:absolute;inset:0 0 10px;background:#fbfbf8;border-radius:4px;box-shadow:0 3px 0 #b9c0c3;transform:rotate(-4deg)"><div style="margin:12px 10px 0;height:5px;background:#c9cfd2;border-radius:3px"></div><div style="margin:6px 10px 0;height:5px;width:30px;background:#c9cfd2;border-radius:3px"></div><div style="margin:10px 6px 0;padding:3px 0 1px;border:2px solid #c62a1b;color:#c62a1b;font:400 8px/1.2 Bungee;text-align:center;transform:rotate(-8deg)">À PAYER</div></div>
+        </div>
+        <div class="obst an" style="position:absolute;left:560px;top:594px;width:160px;height:96px;animation-name:cr-peage">
+          <div style="position:absolute;left:4px;bottom:0;width:12px;height:96px;background:#3c4a50;border-radius:3px"></div><div style="position:absolute;right:4px;bottom:0;width:12px;height:96px;background:#3c4a50;border-radius:3px"></div>
+          <div style="position:absolute;left:0;right:0;top:8px;height:20px;border-radius:4px;background:repeating-linear-gradient(-45deg,#c62a1b 0 14px,#fbfbf8 14px 28px);box-shadow:0 3px 0 rgb(0 0 0/.2)"></div>
+        </div>
+        <div class="obst an" style="position:absolute;left:575px;top:572px;width:130px;height:118px;animation-name:cr-fourgon">
+          <div style="position:absolute;inset:0 0 10px;border-radius:14px 14px 6px 6px;background:#41545c"></div>
+          <div style="position:absolute;left:12px;right:12px;top:10px;height:34px;border-radius:6px;background:#9fb4bd"></div>
+          <div style="position:absolute;left:0;right:0;top:56px;color:#f1d68c;font:400 16px/1.2 Bungee;text-align:center">IMPÔTS</div>
+          <div style="position:absolute;left:10px;bottom:0;width:26px;height:18px;border-radius:6px;background:#16191b"></div><div style="position:absolute;right:10px;bottom:0;width:26px;height:18px;border-radius:6px;background:#16191b"></div>
+        </div>
+        <div class="obst an" style="position:absolute;left:616px;top:600px;width:48px;height:30px;animation-name:cr-billet">
+          <div style="position:absolute;inset:0;box-sizing:border-box;border-radius:4px;background:#8fc79a;border:2px solid #2f7d4f;display:grid;place-items:center;font:400 12px/1.2 Bungee;color:#1f5a37">10</div>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;inset:0;background:radial-gradient(140px 60px at 640px 330px,#eef1ee 30%,transparent)"></div>
+
+    <!-- le rat -->
+    <div class="an" style="position:absolute;left:574px;top:481px;width:132px;height:209px;animation-name:cr-couloir">
+      <div class="an" style="position:absolute;inset:0;animation-name:cr-haut">
+        <div style="position:absolute;left:30px;right:30px;bottom:-6px;height:14px;border-radius:50%;background:rgb(22 25 27/.25)"></div>
+        <div class="an" style="position:absolute;inset:0;animation-name:v-course"><div class="cr-run" style="width:132px;height:209px"></div></div>
+        <img class="an pose-alt" src="/_blob/121cb606676f30e2b33f2d07ebb2ae07" alt="" style="position:absolute;inset:0;width:132px;height:209px;opacity:0;animation-name:v-saut">
+        <img class="an pose-alt" src="/_blob/e50845bf74294fdcacabbff00799d7c4" alt="" style="position:absolute;inset:0;width:132px;height:209px;opacity:0;animation-name:v-glisse">
+        <img class="an pose-alt" src="/_blob/a8a1dbdc43932bb3240ed5ef25e02570" alt="" style="position:absolute;inset:0;width:132px;height:209px;opacity:0;animation-name:v-gauche">
+        <div class="an gain" style="position:absolute;left:0;right:0;top:-28px;text-align:center;font:400 20px/1 Bungee;color:#2f7d4f;opacity:0;animation-name:cr-gain;text-shadow:0 2px 0 #fff">+10 €</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Les gestes, en deux ou trois mots, au moment où le rat les fait -->
+  <div class="pile" style="position:absolute;left:0;right:0;top:150px;justify-items:center;opacity:1" aria-hidden="true">
+    <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 10px;border-radius:999px;background:#f6f8f8;box-shadow:0 10px 24px -10px rgb(26 38 44/.5);animation-name:c1"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#c62a1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21V5M7 11l6-6 6 6"/></svg><span style="font:400 16px/1 Bungee">Saute les factures</span></div>
+    <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 10px;border-radius:999px;background:#f6f8f8;box-shadow:0 10px 24px -10px rgb(26 38 44/.5);animation-name:c2"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#c62a1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5v16M7 15l6 6 6-6"/></svg><span style="font:400 16px/1 Bungee">Glisse sous le péage</span></div>
+    <div class="an" style="display:flex;align-items:center;gap:8px;padding:9px 16px 7px 10px;border-radius:999px;background:#f6f8f8;box-shadow:0 10px 24px -10px rgb(26 38 44/.5);animation-name:c3"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#c62a1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13H5M11 7l-6 6 6 6"/></svg><span style="font:400 16px/1 Bungee">Évite le fourgon</span></div>
+  </div>
+
+  <!-- Accueil sur ordinateur : la rue en grand, le titre et l'action à gauche -->
+  <div style="position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between">
+    <button type="button" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:50%;background:rgb(246 248 248/.85);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#16191b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <button type="button" aria-label="Comment jouer" style="width:44px;height:44px;border:0;border-radius:50%;background:rgb(246 248 248/.85);font:400 20px/1 Bungee;color:#16191b;cursor:pointer">?</button>
+  </div>
+  <div style="position:absolute;left:48px;bottom:48px;width:360px;padding:28px;box-sizing:border-box;border-radius:24px;background:rgb(246 248 248/.92);box-shadow:0 24px 60px -12px rgb(26 38 44/.4);display:grid;gap:16px">
+    <h1 style="margin:0;font:400 48px/.95 Bungee;letter-spacing:-.01em">La course<br>du rat</h1>
+    <p style="margin:0;font-weight:600;font-size:18px">Fuis le fisc.</p>
+    <button type="button" style="height:56px;border:0;border-radius:999px;background:#c62a1b;color:#fff;font:600 18px/1 Geologica;box-shadow:0 10px 24px -10px rgb(198 42 27/.7);cursor:pointer">Courir</button>
+    <button type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border:0;border-radius:999px;background:#e4e8ea;font:400 14px/1 Geologica;color:#16191b;cursor:pointer;justify-self:start"><img src="/_blob/7a2979a1ae410561d857764695e7af13" alt="" style="width:32px;height:32px;border-radius:50%;background:#d3dadd"><span>À battre : <b style="font-weight:600">Gobelin</b> · 3 120 €</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ecran: 'accueil' }; }
+  componentDidMount() {
+    // Les animations de la démo partent ensemble, même si l'écran s'affiche par morceaux.
+    this.minuteurs = [0, 400, 1500, 4000].map((t) => setTimeout(() => this.synchroniser(), t));
+  }
+  componentWillUnmount() { (this.minuteurs || []).forEach(clearTimeout); }
+  synchroniser() {
+    const el = this.el;
+    if (!el || !el.getAnimations || !document.timeline) return;
+    const t = document.timeline.currentTime;
+    const depart = t - (t % 8000);
+    el.getAnimations({ subtree: true }).forEach((a) => {
+      const duree = a.effect && a.effect.getTiming ? a.effect.getTiming().duration : 0;
+      if (duree === 8000) a.startTime = depart;
+    });
+  }
+  renderVals() {
+    const tel = (this.props.appareil ?? 'téléphone') === 'téléphone';
+    const e = this.state.ecran;
+    const gestes = tel
+      ? [{ touche: '↑', taille: '22px', action: 'Sauter', detail: 'glisse vers le haut' }, { touche: '↓', taille: '22px', action: 'Glisser', detail: 'glisse vers le bas' }, { touche: '← →', taille: '18px', action: 'Couloir', detail: 'glisse sur le côté' }]
+      : [{ touche: '↑', taille: '22px', action: 'Sauter', detail: 'ou Espace' }, { touche: '↓', taille: '22px', action: 'Glisser', detail: 'flèche du bas' }, { touche: '← →', taille: '18px', action: 'Couloir', detail: 'P pour la pause' }];
+    return {
+      racine: (el) => { this.el = el; },
+      accueil: e !== 'partie', partie: e === 'partie', aide: e === 'aide',
+      legendes: 1,
+      estTel: tel, estClavier: !tel, gestes,
+      ouvrirAide: () => this.setState({ ecran: 'aide' }),
+      fermerAide: () => this.setState({ ecran: 'accueil' }),
+      courir: () => this.setState({ ecran: 'partie' }),
+      quitter: () => this.setState({ ecran: 'accueil' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

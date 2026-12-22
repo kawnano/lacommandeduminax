@@ -1,14 +1,17 @@
-import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, sansDefilementHorizontal } from "./aide";
+import { expect as attendre, test, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte, sansDefilementHorizontal, ouvrirPorte } from "./aide";
 
 // L'atelier de la figurine (maquette choisie par le PO le 18/12, docs/design/atelier/) : on part de la figurine neutre,
 // on la peint étape par étape, on l'enregistre ; elle devient l'avatar du compte et se modifie ensuite depuis le profil.
 
 // Au format téléphone, mouvements réduits : la figurine est dessinée sans glissement de caméra. Sur les machines de GitHub,
 // sans carte graphique, c'est le processeur qui dessine : on lui épargne les grandes toiles et les images de transition.
+// Le premier dessin compile la figurine : sans carte graphique, il fige la page plusieurs secondes. On attend donc plus longtemps.
+const expect = attendre.configure({ timeout: 30_000 });
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() }, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
-const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/ }).locator("img");
+/** Le portrait du haut du site (caché au téléphone sur le profil, où la figurine est déjà en grand). */
+const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/, includeHidden: true }).locator("img");
 const rangee = (page: Page, nom: string) => page.getByRole("group", { name: nom, exact: true });
 
 test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page }) => {
@@ -16,7 +19,7 @@ test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page
   test.setTimeout(240_000);
   await creerCompte(page, "atelier");
   await page.goto("/profil");
-  await page.getByRole("link", { name: "Créer ma figurine" }).click();
+  await (await ouvrirPorte(page, "Ma tenue")).getByRole("link", { name: "Créer la mienne" }).click();
   await expect(page).toHaveURL(/\/profil\/figurine$/);
   await expect(page.getByRole("heading", { level: 1, name: "Ma figurine" })).toBeVisible();
 
@@ -56,7 +59,10 @@ test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page
   expect(image.headers()["content-type"]).toBe("image/webp");
 
   // La modifier : l'atelier rouvre avec ses choix ; sans changement, rien à enregistrer.
-  await page.getByRole("link", { name: "Modifier ma figurine" }).click();
+  // Le profil est resté là où on l'a quitté : sur « Ma tenue », avec la nouvelle figurine portée.
+  const tenue = page.getByRole("region", { name: "Ma tenue" });
+  await expect(tenue.getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "La mienne" })).toHaveAttribute("aria-pressed", "true");
+  await tenue.getByRole("link", { name: "Modifier la mienne" }).click();
   await page.getByRole("button", { name: "Visage" }).click();
   await expect(rangee(page, "Barbe").getByRole("button", { name: "Longue" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Bas" }).click();

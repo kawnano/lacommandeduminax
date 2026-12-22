@@ -32,32 +32,38 @@ type Rangee =
 const R = {
   taille: { titre: "Taille", forme: "taille", vue: "tuileCorps" },
   carrure: { titre: "Carrure", forme: "carrure", vue: "tuileCorps" },
+  corps: { titre: "Corps", forme: "corps", vue: "tuileCorps" },
   peau: { titre: "Peau", couleur: "peau", grands: true },
   coupe: { titre: "Coupe", forme: "cheveux", vue: "tuileTete" },
   couleurCheveux: { titre: "Couleur", couleur: "couleurCheveux", si: (a) => a.cheveux !== "aucun" },
   barbe: { titre: "Barbe", forme: "barbe", vue: "tuileTete" },
   couleurBarbe: { titre: "Couleur de la barbe", couleur: "couleurBarbe", si: (a) => a.barbe !== "aucune" },
   lunettes: { titre: "Lunettes", forme: "lunettes", vue: "tuileTete" },
+  sourcils: { titre: "Sourcils", forme: "sourcils", vue: "tuileTete" },
+  cils: { titre: "Cils", forme: "cils", vue: "tuileTete" },
+  levres: { titre: "Lèvres", forme: "levres", vue: "tuileTete" },
   coiffe: { titre: "Sur la tête", forme: "coiffe", vue: "tuileTete" },
   couleurCoiffe: { titre: "Sa couleur", couleur: "couleurCoiffe", si: (a) => a.coiffe !== "rien" },
   cou: { titre: "Au cou", forme: "cou", vue: "tuileBuste" },
-  couleurCou: { titre: "Couleur de l’écharpe", couleur: "couleurCou", si: (a) => a.cou === "echarpe" },
+  couleurCou: { titre: "Couleur de l'écharpe", couleur: "couleurCou", si: (a) => a.cou === "echarpe" },
+  oreilles: { titre: "Aux oreilles", forme: "oreilles", vue: "tuileTete" },
   haut: { titre: "Haut", forme: "haut", vue: "tuileBuste" },
   couleurHaut: { titre: "Couleur du haut", couleur: "couleurHaut" },
-  bas: { titre: "Pantalon", couleur: "couleurBas" },
+  bas: { titre: "Bas", forme: "bas", vue: "tuileCorps", si: (a) => a.haut !== "robe" },
+  couleurBas: { titre: "Couleur du bas", couleur: "couleurBas", si: (a) => a.haut !== "robe" },
   baskets: { titre: "Baskets", couleur: "couleurBaskets" },
 } satisfies Record<string, Rangee>;
 
 /** Les étapes, dans l'ordre voulu par le PO (la silhouette d'abord, 18/12). */
 const ETAPES: { nom: string; cadrage: NomCadrage; rangees: Rangee[] }[] = [
-  { nom: "Silhouette", cadrage: "entiere", rangees: [R.taille, R.carrure] },
+  { nom: "Silhouette", cadrage: "entiere", rangees: [R.taille, R.carrure, R.corps] },
   { nom: "Peau", cadrage: "buste", rangees: [R.peau] },
   { nom: "Cheveux", cadrage: "tete", rangees: [R.coupe, R.couleurCheveux] },
-  { nom: "Visage", cadrage: "tete", rangees: [R.barbe, R.couleurBarbe, R.lunettes] },
+  { nom: "Visage", cadrage: "tete", rangees: [R.sourcils, R.cils, R.levres, R.barbe, R.couleurBarbe, R.lunettes] },
   { nom: "Sur la tête", cadrage: "tete", rangees: [R.coiffe, R.couleurCoiffe] },
-  { nom: "Au cou", cadrage: "buste", rangees: [R.cou, R.couleurCou] },
+  { nom: "Bijoux", cadrage: "buste", rangees: [R.oreilles, R.cou, R.couleurCou] },
   { nom: "Haut", cadrage: "buste", rangees: [R.haut, R.couleurHaut] },
-  { nom: "Bas", cadrage: "jambes", rangees: [R.bas, R.baskets] },
+  { nom: "Bas", cadrage: "jambes", rangees: [R.bas, R.couleurBas, R.baskets] },
 ];
 
 const ANGLE_TUILE = -0.5;
@@ -103,15 +109,23 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
   }
   function auHasard() {
     const couleur = (k: Couleur) => tirer(COULEURS[k]).id;
+    // Une fois sur deux, une figurine plutôt féminine : courbes, maquillage, coiffures longues ou attachées.
+    const f = Math.random() < 0.5;
     changer({
       taille: tirer(["petit", "moyen", "moyen", "grand"] as const),
       carrure: tirer(["mince", "normale", "normale", "costaud"] as const),
-      cheveux: tirer(FORMES.cheveux),
-      barbe: tirer(["aucune", "aucune", "moustache", "courte", "longue"] as const),
+      corps: f ? "courbes" : "droit",
+      cheveux: f ? tirer(["longs", "chignon", "queue", "couettes", "carre", "frange", "boucles"] as const) : tirer(["aucun", "ras", "courts", "courts", "boucles", "longs"] as const),
+      barbe: f ? "aucune" : tirer(["aucune", "aucune", "moustache", "courte", "longue"] as const),
       lunettes: tirer(["aucune", "aucune", "rondes", "carrees", "soleil"] as const),
-      coiffe: tirer(["rien", "rien", "casquette", "bonnet", "bandeau"] as const),
+      sourcils: f ? "fins" : tirer(["epais", "epais", "fins"] as const),
+      cils: f ? "avec" : "sans",
+      levres: f ? tirer(["naturelles", "rose", "rouge", "prune"] as const) : "naturelles",
+      coiffe: tirer(f ? (["rien", "rien", "noeud", "bandeau", "bonnet"] as const) : (["rien", "rien", "casquette", "bonnet", "bandeau"] as const)),
       cou: tirer(["rien", "rien", "chaine", "echarpe"] as const),
-      haut: tirer(FORMES.haut),
+      oreilles: f ? tirer(["rien", "anneaux", "perles"] as const) : "rien",
+      haut: f ? tirer(FORMES.haut) : tirer(["tshirt", "capuche"] as const),
+      bas: f ? tirer(FORMES.bas) : tirer(["pantalon", "pantalon", "short"] as const),
       peau: couleur("peau"),
       couleurCheveux: tirer(COULEURS.couleurCheveux.slice(0, 7)).id,
       couleurBarbe: tirer(COULEURS.couleurBarbe.slice(0, 7)).id,
@@ -178,6 +192,13 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     }
     function boucle() {
       image = requestAnimationFrame(boucle);
+      const compile = m!.etat();
+      if (compile === "echec") {
+        cancelAnimationFrame(image);
+        setSans3d(true);
+        return;
+      }
+      if (compile !== "pret") return;
       let bouge = approcher();
       if (!v.tenu && Math.abs(v.vitesse) > 0.0005) {
         v.angle += v.vitesse;
@@ -237,8 +258,12 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     let k = 0;
     const suite = () => {
       const m = moteur.current;
+      if (m && m.etat() === "attente") {
+        image = requestAnimationFrame(suite);
+        return;
+      }
       const t = tuiles[k++];
-      if (!m || !t) return;
+      if (!m || !t || m.etat() !== "pret") return;
       const forme = t.dataset.forme as Forme;
       const vueTuile = t.dataset.vue as "tuileTete" | "tuileBuste" | "tuileCorps";
       const corps = vueTuile === "tuileCorps";

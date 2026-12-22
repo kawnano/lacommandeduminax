@@ -24,6 +24,13 @@ describe("atelier : l'apparence acceptée", () => {
     expect(schemaApparence.safeParse(sansBarbe).success).toBe(false);
   });
 
+  it("accepte une figurine enregistrée avant les choix du 19/12 (corps, sourcils, cils, lèvres, oreilles, bas)", () => {
+    const ancienne: Partial<typeof APPARENCE_NEUTRE> = { ...APPARENCE_NEUTRE, barbe: "courte" };
+    for (const k of ["corps", "sourcils", "cils", "levres", "oreilles", "bas"] as const) delete ancienne[k];
+    const r = schemaApparence.safeParse(ancienne);
+    expect(r.success && r.data).toEqual({ ...APPARENCE_NEUTRE, barbe: "courte" });
+  });
+
   it("donne la même empreinte à deux apparences identiques, une autre dès qu'un choix change", () => {
     const e = empreinte(APPARENCE_NEUTRE);
     expect(e).toMatch(/^[0-9a-f]{8}$/);

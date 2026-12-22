@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { A_CHOISIR, FIGURINE_BASE, enPied, imageBande, portraitFigurine } from "@/lib/figurines";
 import { surnomDe } from "@/lib/bande";
 import { Icone } from "@/components/ui/Icone";
 
-/** Toutes les figurines qu'on peut prendre : la neutre d'abord, puis celles du groupe. Plusieurs comptes peuvent avoir la même. */
-const TOUTES = [FIGURINE_BASE, ...FIGURINES];
+/** Toutes les figurines qu'on peut prendre : la neutre d'abord, puis celles du groupe et les spéciales. Plusieurs comptes peuvent avoir la même. */
+const TOUTES = A_CHOISIR;
 const nomFigurine = (f: string) => (f === FIGURINE_BASE ? "Figurine neutre" : surnomDe(f));
 
-const entiere = (f: string) => imageBande(`/bande/entiere/${f}.webp`);
 const imagesDuTour = (f: string) => imageBande(`/bande/tours/${f}.webp`);
 /** Le tour sur elle-même : 12 vues (6 × 2 dans l'image), en un peu plus d'une demi-seconde. */
 const VUES = 12;
@@ -106,7 +105,7 @@ export function SceneFigurine({
     const b = r?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (r && b && r.scrollWidth > r.clientWidth) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: mouvementsReduits() ? "auto" : "smooth" });
     // Les figurines d'à côté, en entier, prêtes pour la flèche suivante.
-    for (const d of [1, -1]) new Image().src = entiere(TOUTES[(index + d + TOUTES.length) % TOUTES.length]);
+    for (const d of [1, -1]) Object.assign(new Image(), { srcset: enPied(TOUTES[(index + d + TOUTES.length) % TOUTES.length]).srcSet });
   }, [index]);
 
   useEffect(() => {
@@ -142,7 +141,7 @@ export function SceneFigurine({
         </button>
         <div ref={figure} className={`ins-fig${vue ? " tourne" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- images déjà réduites, servies par notre serveur */}
-          <img src={entiere(choisie)} alt={nom} width={480} height={640} fetchPriority="high" draggable={false} />
+          <img {...enPied(choisie)} alt={nom} width={480} height={640} fetchPriority="high" draggable={false} />
           {vue && (
             <div
               className="ins-tour"

@@ -32,3 +32,5 @@ npm-debug.log*
 
 # Sessions préparées par les tests navigateur
 /tests/.etat
+
+docs/design/course-du-rat/egouts/dist/

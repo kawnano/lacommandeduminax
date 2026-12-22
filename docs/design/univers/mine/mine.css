@@ -1,0 +1,69 @@
+/* La mine, en sobre : fond uni, grands caractères, dalles claires. L'action est l'orange de la mèche. */
+@font-face{font-family:"Grenze Gotisch";src:url(polices/grenze-gotisch-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:dark;--nuit:#1d100c;--clair:#fff1d6;--action:#ffb52e;--sur-action:#2c1604;--bord-action:#b96a0e;--carte:#5a3b27;--sur-carte:#fff1d6;--filet:rgb(255 220 170/.22);--bord-carte:#36210f;--feuille:#3b2618;--sur-feuille:#fff1d6;--pastille:#ffb52e;--sur-pastille:#2c1604;--titre:800 30px "Grenze Gotisch",Georgia,serif;--h:calc(env(safe-area-inset-bottom) + 14px)}
+.ecran{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px var(--h);visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+#app[data-ecran=accueil] #accueil,#app[data-ecran=jeu] #jeu,#app[data-ecran=fin] #fin{visibility:visible;opacity:1;transition:opacity .25s}
+#app[data-chute] .ecran{pointer-events:none}#app[data-chute] .ecran>:not(.haut){opacity:0;transition:opacity .12s}
+.ecran>*{transition:opacity .25s}
+.galerie{flex:1 1 0;min-height:0}
+
+/* Accueil */
+.colonne{display:contents}
+.titre{order:1;font:var(--titre);text-align:center;line-height:.9;color:#ffd98a;margin-top:6px}
+.titre span{display:block;font-size:clamp(54px,17vw,84px)}.titre small{display:block;font-size:clamp(25px,7.6vw,38px);color:var(--clair);margin-top:4px}.titre b{color:var(--action)}
+#accueil .galerie{order:2;margin:20px 0 34px}
+.defier{order:3;display:grid;gap:10px}
+.defier>p{font-weight:600;font-size:15px;text-align:center;color:var(--clair)}
+.membres{display:flex;justify-content:center;gap:6px;margin-bottom:4px}
+.membres button{display:grid;justify-items:center;gap:2px;padding:4px 2px 5px;width:80px;border-radius:16px;font-size:14px;font-weight:600}
+.membres img{width:48px;height:48px}.membres button[aria-checked=true]{background:var(--action);color:var(--sur-action);box-shadow:inset 0 -3px var(--bord-action)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Partie : la question d'abord */
+.etages{display:flex;gap:6px;align-items:center}
+.etages li{width:24px;height:24px;border-radius:8px;rotate:45deg;scale:.68;background:rgb(0 0 0/.28);transition:.25s}
+.etages li[data-e=ici]{box-shadow:inset 0 0 0 4px var(--clair);scale:.84}.etages li[data-e=juste]{background:var(--c,#ffb52e)}.etages li[data-e=faux]{background:#b3aca2}
+#jeu .galerie{min-height:136px;max-height:300px;margin-top:8px}
+.panneau{flex:none;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;min-height:clamp(84px,14dvh,130px);padding:0 4px;margin-top:32px}
+.panneau p{font-weight:600;font-size:clamp(21px,5.9vw,25px);line-height:1.22;text-wrap:balance;color:#fff}
+#double{order:-1;font-style:normal;font-weight:600;font-size:14px;padding:3px 12px;border-radius:10px;background:var(--action);color:var(--sur-action)}
+.temps{flex:none;display:flex;align-items:center;gap:12px;height:34px;margin-bottom:12px}.meche{flex:1;height:14px}
+#secondes{width:34px;text-align:right;font-size:20px;font-variant-numeric:tabular-nums;color:#fff}#secondes[data-vite]{color:var(--action)}
+.dalles{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dalles button{position:relative;display:grid;place-items:center;text-align:center;height:clamp(82px,14.5dvh,126px);padding:8px 14px;border-radius:14px;font-weight:600;font-size:18px;line-height:1.15;color:#2b1c12;transition:color .2s}
+.dalles button:disabled{cursor:default}
+.dalles kbd{display:none}
+.dalles em{font-style:normal;text-wrap:balance}
+.dalles [data-e=choisi]{box-shadow:0 0 0 4px var(--action)}
+.dalles [data-e=eteint]{color:rgb(255 255 255/.85)}.dalles [data-e=faux]{color:#fff}
+.dalles [data-e=juste] em{animation:revele .5s}@keyframes revele{0%,55%{opacity:0}100%{opacity:1}}
+.dalles .qui{position:absolute;right:6px;bottom:-8px;display:flex}.dalles .qui img{width:36px;height:36px;margin-left:-8px;animation:surgit .3s}
+.score{position:fixed;left:0;top:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap;line-height:1.1;pointer-events:none;color:#fff}
+.score small{font-size:15px;font-weight:600}#s-toi small{color:#ffcd5c}#s-adv small{color:#8fe6de}.score b{font-size:18px;font-variant-numeric:tabular-nums}
+.gain{position:fixed;left:0;top:0;font-weight:600;font-size:24px;color:#fff;pointer-events:none;opacity:0}
+.gain.monte{animation:gagne 1.6s cubic-bezier(.2,.8,.3,1)}@keyframes gagne{0%{opacity:0;margin-top:20px}20%,75%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-12px}}
+
+/* Fin */
+.verdict{font:var(--titre);font-size:clamp(72px,22vw,120px);line-height:.9;text-align:center;color:#ffd98a}
+#fin .galerie{flex:1 1 0;min-height:150px;max-height:330px;margin:16px 0 20px}
+.resultat{display:grid;gap:10px}
+.lignes{display:grid;gap:8px;margin-bottom:6px}.lignes div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 14px 6px 8px;border-radius:16px;background:rgb(0 0 0/.2)}.lignes div[data-1]{background:#fff1d6;color:#2c1604}.lignes img{width:44px;height:44px}.lignes b{font-size:22px;font-variant-numeric:tabular-nums}.lignes small{display:block;font-size:14px;opacity:.85}
+
+@media (max-width:759px) and (max-height:640px){.titre{margin-top:-34px}.titre span{font-size:46px}.titre small{font-size:22px}.defier>p{display:none}#accueil .galerie{margin-block:4px 30px}#jeu .galerie{min-height:128px}.panneau{min-height:74px;margin-top:28px}.verdict{font-size:56px;margin-top:-20px}#fin .galerie{min-height:130px}}
+
+/* Ordinateur */
+@media (min-width:760px){
+  .ecran{padding:20px 28px 34px;align-items:center}.haut{width:100%}
+  .galerie{width:min(100%,760px)}
+  .titre{margin-top:-16px}.titre span{font-size:clamp(80px,14dvh,120px)}.titre small{font-size:clamp(34px,6dvh,50px)}
+  .defier{width:min(100%,460px)}.membres{gap:12px}
+  #jeu .galerie{min-height:180px;max-height:290px}
+  .panneau{width:min(100%,820px);min-height:clamp(84px,14dvh,150px);margin-top:38px}.panneau p{font-size:clamp(26px,4.4dvh,36px)}
+  .temps,.dalles{width:min(100%,760px)}.temps{margin-bottom:18px}#secondes{font-size:24px;width:40px}
+  .dalles{gap:16px}.dalles button{height:clamp(78px,13dvh,116px);font-size:21px}
+  .dalles kbd{display:block;position:absolute;left:18px;top:50%;translate:0 -50%;font:600 16px/1 Geologica,sans-serif;opacity:.5}
+  .dalles .qui img{width:42px;height:42px}
+  .score small{font-size:18px}.score b{font-size:23px}.gain{font-size:30px}.bulle{font-size:16px;max-width:300px}
+  .resultat{width:min(100%,520px)}
+}
+@media (hover:hover){#jeu .dalles button:not(:disabled):hover{box-shadow:0 0 0 3px rgb(255 255 255/.7)}}

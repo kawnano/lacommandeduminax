@@ -16,7 +16,7 @@ describe("textes du contrat", () => {
 });
 
 describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
-  const { and, eq, inArray, like } = await import("drizzle-orm");
+  const { and, eq, inArray, like, sql } = await import("drizzle-orm");
   const schema = await import("../../../db/schema");
   const { db, fermerBase } = await import("@/server/db");
   const { creerSession } = await import("@/server/auth/sessions");
@@ -35,7 +35,8 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
   const [ana, ben, cleo, dan, eve] = [await compteDeTest("ana", "gorille"), await compteDeTest("ben"), await compteDeTest("cleo"), await compteDeTest("dan"), await compteDeTest("eve")];
   const T0 = new Date(Math.floor(Date.now() / 1000) * 1000);
   const plus = (h: number) => new Date(T0.getTime() + h * 3_600_000);
-  const sien = async (tueur: string) => (await db().select().from(schema.contrat).where(eq(schema.contrat.tueurId, tueur)).orderBy(schema.contrat.creeLe)).at(-1)!;
+  /** Son dernier contrat. Un contrat rendu et son remplaçant naissent à la même heure : le remplaçant compte. */
+  const sien = async (tueur: string) => (await db().select().from(schema.contrat).where(eq(schema.contrat.tueurId, tueur)).orderBy(schema.contrat.creeLe, sql`${schema.contrat.etat} <> 'annule'`)).at(-1)!;
   /** Force la mission et la cible d'un contrat tiré (le tirage est au hasard dans une base partagée). */
   const viser = (id: string, cible: string, valeurs: Partial<typeof schema.contrat.$inferInsert> = {}) =>
     db()
@@ -224,5 +225,38 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     expect(visee.jours).toBe(3);
     await service.accepter(dan, c.id, plus(601));
     expect((await sien(dan)).echeance!.getTime()).toBe(plus(601 + 72).getTime());
+  });
+
+  it("rendre un contrat : une fois, un autre arrive, la cible n'en sait rien", async () => {
+    const t = plus(600);
+    await db().update(schema.contrat).set({ etat: "annule", resoluLe: t }).where(eq(schema.contrat.tueurId, dan));
+    await service.demander(dan, t);
+    const c = await sien(dan);
+    await viser(c.id, ben);
+    // Quelqu'un d'autre ne peut pas le rendre à sa place.
+    await expect(service.rendre(cleo, c.id, t)).rejects.toMatchObject({ code: "INVALIDE" });
+    await service.accepter(dan, c.id, t);
+    await service.rendre(dan, c.id, plus(601));
+    const nouveau = await sien(dan);
+    expect(nouveau).toMatchObject({ etat: "propose", remplaceId: c.id });
+    expect(nouveau.missionId).not.toBe(c.missionId);
+    expect((await service.page(ben, false, plus(601))).surMoi.some((x) => x.id === c.id)).toBe(false);
+    await expect(service.rendre(dan, nouveau.id, plus(601))).rejects.toMatchObject({ code: "INVALIDE" });
+  });
+
+  it("la pastille du menu : la cible doit répondre, puis ceux qui n'ont pas voté", async () => {
+    const t = plus(650);
+    await db().update(schema.contrat).set({ etat: "annule", resoluLe: t }).where(inArray(schema.contrat.etat, ["propose", "en_cours", "preuve", "vote"]));
+    await service.demander(dan, t);
+    const c = await sien(dan);
+    await viser(c.id, ben);
+    await service.accepter(dan, c.id, t);
+    expect(await service.appelle(ben)).toBe(false);
+    await service.envoyerPreuve(dan, c.id, { texte: "", fichierId: null }, t);
+    expect([await service.appelle(ben), await service.appelle(dan), await service.appelle(cleo)]).toEqual([true, false, false]);
+    await service.reconnaitre(ben, c.id, false, t);
+    expect([await service.appelle(ben), await service.appelle(dan), await service.appelle(cleo)]).toEqual([false, false, true]);
+    await service.voter(cleo, c.id, true, t);
+    expect(await service.appelle(cleo)).toBe(false);
   });
 });

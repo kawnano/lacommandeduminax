@@ -85,6 +85,29 @@ describe("moteur de Dernier étage", () => {
     expect(c2.v().joueurs).toHaveLength(2);
   });
 
+  it("un minuteur en avance d'une milliseconde ne laisse pas la question vide", () => {
+    const c = cabine(1);
+    m.lancer(c.code, "jeton-0");
+    const reel = Date.now.bind(Date);
+    const decale = vi.spyOn(Date, "now").mockImplementation(() => reel() - 1);
+    ouvrir();
+    decale.mockRestore();
+    vi.advanceTimersByTime(5);
+    expect(c.v().question!.texte).not.toBe("");
+  });
+
+  it("chacun sa couleur ; elle ne bouge pas quand quelqu'un part, et le suivant prend la place libre", () => {
+    const c = cabine(4);
+    const couleurs = () => new Map(c.v().joueurs.map((j) => [j.id, j.couleur]));
+    const avant = couleurs();
+    expect(new Set(avant.values()).size).toBe(4);
+    m.quitter(c.code, "jeton-1");
+    const apres = couleurs();
+    for (const i of [0, 2, 3]) expect(apres.get(c.ids[i])).toBe(avant.get(c.ids[i]));
+    const tard = m.rejoindre(c.code, "tard", qui("En retard"));
+    expect(couleurs().get(tard)).toBe(avant.get(c.ids[1]));
+  });
+
   it("seul l'hôte lance ; on peut jouer seul ; rien à lire ni à voter portes fermées", () => {
     const c = cabine(2);
     expect(() => m.lancer(c.code, "jeton-1")).toThrow();
@@ -156,7 +179,7 @@ describe("moteur de Dernier étage", () => {
     expect(c.v().fin).toEqual({ comment: "chute", gain: GAINS[4], arrivee: 5, atteint: 6, posees: 7, unanimes: 6 });
     expect(notees).toHaveLength(1);
     expect(notees[0]).toMatchObject({ jeu: "etage", resultat: { fin: "chute", gain: GAINS[4], etage: 5, questions: 7 } });
-    expect(notees[0].joueurs).toEqual([{ compteId: "compte-0", nom: "Joueur 0", figurine: "nain", score: 6, rang: 1, gagnant: true }]);
+    expect(notees[0].joueurs).toEqual([{ compteId: "compte-0", appareil: "jeton-0", nom: "Joueur 0", figurine: "nain", score: 6, rang: 1, gagnant: true }]);
     expect(JSON.stringify(notees[0])).not.toContain("Niveau");
   });
 

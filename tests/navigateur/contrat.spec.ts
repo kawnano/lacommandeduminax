@@ -1,11 +1,14 @@
-import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, creerCompte, pageAdmin } from "./aide";
+import { expect, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte, ouvrirJeuAccueil, pageAdmin, test } from "./aide";
 
 /** Le contrat (docs/briefs/contrat.md) : demander, lire, accepter, prouver, écrire pour la pile, retirer (admin).
  *  L'aveu, le vote de la bande et la détection sur le site sont couverts par tests/unitaires/back/contrat.test.ts
  *  (la cible est tirée au hasard parmi tous les comptes de la base des tests). */
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+// Ces tests partagent la pile : l'admin qui retire une mission annule le contrat qui l'a tirée. Joués l'un après l'autre,
+// le retrait ne tombe plus sur le contrat qu'un autre test est en train de remplir.
+test.describe.configure({ mode: "default" });
 
 /** Lire et remplir un contrat se fait sans défiler (le PO, 17/12) : la carte et l'action tiennent dans l'écran. */
 async function toutTientSansDefiler(page: Page, action: string) {
@@ -20,7 +23,7 @@ async function toutTientSansDefiler(page: Page, action: string) {
 
 test("sans compte : rien à voir", async ({ page }) => {
   await page.goto("/contrat");
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
   await page.goto("/");
   await expect(page.locator(".carte-jeu[data-jeu=contrat]")).toHaveCount(0);
 });
@@ -49,12 +52,21 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   // L'accueil tient toujours sans défiler au téléphone, avec le contrat.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 
-  await carteJeu.click();
+  await ouvrirJeuAccueil(page, "contrat");
   await expect(page).toHaveURL(/\/contrat$/);
+  // Sans contrat, l'accueil du jeu : écrire en rouge, demander à côté, les règles derrière « ? ».
+  await expect(page.getByRole("heading", { name: "Le contrat", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Écrire un contrat" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Demander un contrat" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(page.getByRole("dialog", { name: "Comment jouer" })).toContainText("Dans la pile");
+  await page.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: "Demander un contrat" }).click();
   const carte = page.locator(".ct-carte");
   await expect(carte).toBeVisible();
   await expect(carte.locator(".ct-tampon")).toHaveText("Secret");
+  // Le contrat en main, les règles restent derrière « ? ».
+  await expect(page.getByRole("button", { name: "Comment jouer" })).toBeVisible();
   await toutTientSansDefiler(page, "Accepter le contrat");
   // Un seul contrat à la fois.
   await expect(page.getByRole("button", { name: "Demander un contrat" })).toHaveCount(0);

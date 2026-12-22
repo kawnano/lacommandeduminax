@@ -1,7 +1,25 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+
+/**
+ * Le `test` des fichiers qui ouvrent d'autres appareils (`browser.newContext`, `nouvelAppareil`, `pageAdmin`). Playwright ne ferme
+ * pas ces appareils à la fin du test : restés ouverts, leurs pages (jeux en 3D, salons en direct) continuaient de tourner pendant
+ * tous les tests suivants du même navigateur. Le Safari des tests, un seul navigateur pour toute la suite, finissait saturé :
+ * échecs au premier essai, puis réussite à la relance, sur un navigateur neuf (22/12). Chaque appareil ouvert pendant un test est
+ * maintenant fermé à sa fin.
+ */
+export const test = base.extend<{ fermerLesAppareils: void }>({
+  fermerLesAppareils: [
+    async ({ browser }, use) => {
+      const avant = new Set(browser.contexts());
+      await use();
+      await Promise.all(browser.contexts().filter((c) => !avant.has(c)).map((c) => c.close()));
+    },
+    { auto: true },
+  ],
+});
 
 /** Une adresse au hasard, comme un appareil différent derrière Caddy : la limite d'inscriptions par adresse reste active sans que les tests se gênent. */
 export function adresseAuHasard(): string {
@@ -40,9 +58,30 @@ export function connecteEnTantQue(page: Page, nom: string) {
   return page.getByRole("link", { name: `Mon profil (${nom})` });
 }
 
-/** Un nouvel appareil (sans session), avec sa propre adresse. */
-export async function nouvelAppareil(browser: Browser): Promise<{ contexte: BrowserContext; page: Page }> {
+/** Dans le profil, ouvre une des portes (« Ma tenue », « Exploits », « Souvenirs ») et rend ce qu'elle montre. */
+export async function ouvrirPorte(page: Page, nom: "Ma tenue" | "Exploits" | "Souvenirs") {
+  await page.getByRole("region", { name: "Mon profil" }).getByRole("button", { name: nom, exact: true }).click();
+  const tiroir = page.getByRole("region", { name: nom === "Ma tenue" ? nom : `Mes ${nom.toLowerCase()}` });
+  await expect(tiroir).toBeVisible();
+  return tiroir;
+}
+
+/** Les Réglages, en haut du site : au téléphone, avec un compte, ils sont dans le haut du profil. */
+export async function ouvrirReglages(page: Page) {
+  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
+  const feuille = page.getByRole("dialog", { name: "Réglages" });
+  await expect(feuille).toBeVisible();
+  return feuille;
+}
+
+/**
+ * Un nouvel appareil (sans session), avec sa propre adresse. `aPlat` : le jeu y est déjà noté trop lent en 3D et se joue à plat
+ * (src/components/jeux/plein-jour/toile.ts). Safari ne dit pas qu'il n'a pas de carte graphique : sans cela, il jouerait en 3D
+ * un test écrit pour la partie à plat. La 3D a ses propres tests (`?balance3d`, `?file3d`).
+ */
+export async function nouvelAppareil(browser: Browser, { aPlat }: { aPlat?: "balance" | "file" } = {}): Promise<{ contexte: BrowserContext; page: Page }> {
   const contexte = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  if (aPlat) await contexte.addInitScript((jeu) => sessionStorage.setItem(`${jeu}:a-plat`, "1"), aPlat);
   return { contexte, page: await contexte.newPage() };
 }
 
@@ -55,8 +94,8 @@ export async function seConnecter(page: Page, pseudo: string, motDePasse = MOT_D
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
 
-export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer", "/jouer", "/jouer/file", "/jouer/nain", "/jouer/etage", "/jeux/course-du-rat"] as const;
-export const PAGES_CONNECTEES = ["/", "/jungles", "/jeux", "/historique", "/profil", "/contrat"] as const;
+export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/toutes", "/tierlist/creer", "/jouer", "/jouer/file", "/jouer/nain", "/jouer/etage", "/jeux/course-du-rat", "/jeux/lucarne", "/jeux/poids-lourd", "/jeux/bal-masque", "/jeux/plus-ou-moins", "/jeux/neuf-vies", "/jeux/classements"] as const;
+export const PAGES_CONNECTEES = ["/", "/jungles", "/jeux", "/historique", "/profil", "/contrat", "/bazar"] as const;
 
 export function npm(...args: string[]) {
   execFileSync("npm", ["run", "-s", ...args], { stdio: "pipe", env: process.env });
@@ -97,6 +136,8 @@ export async function lancerEtape(page: Page, bouton: string, suivant?: string) 
     await expect(confirmer).toBeVisible({ timeout: 1000 });
   }).toPass();
   await confirmer.click();
+  // La feuille se ferme quand le serveur a changé d'étape : sans cette attente, la page ouverte juste après peut montrer l'étape d'avant.
+  await expect(confirmer).toBeHidden();
   if (suivant) await expect(page.getByRole("button", { name: suivant })).toBeVisible();
 }
 
@@ -163,6 +204,26 @@ export async function animationsFinies(page: Page) {
 }
 
 /**
+ * De combien l'écran d'un jeu dépasse en hauteur, maintenant et à la première image de chaque animation d'arrivée :
+ * une annonce agrandie dépasse un instant, que seul un navigateur lent laisse voir (Safari, 22/12/2026).
+ */
+export async function debordementDuJeu(page: Page, ecran = ".bl-plein"): Promise<number> {
+  return page.locator(ecran).filter({ visible: true }).evaluate((e) => {
+    const mesure = () => e.scrollHeight - e.clientHeight;
+    let debord = mesure();
+    for (const a of document.getAnimations()) {
+      const cible = (a.effect as KeyframeEffect | null)?.target;
+      if (!cible || !e.contains(cible) || a.effect?.getTiming().iterations === Infinity) continue;
+      const instant = a.currentTime;
+      a.currentTime = 0;
+      debord = Math.max(debord, mesure());
+      a.currentTime = instant;
+    }
+    return debord;
+  });
+}
+
+/**
  * Rien ne dépasse sur le côté. En cas d'échec, le message nomme les éléments qui dépassent
  * (utile pour Safari, qu'on ne peut voir que dans les vérifications GitHub).
  */
@@ -178,4 +239,36 @@ export async function sansDefilementHorizontal(page: Page, chemin: string) {
     return { contenu: document.documentElement.scrollWidth, ecran, depassent };
   });
   expect(l.contenu, `${chemin} : défilement de côté, dépassent : ${l.depassent.join(", ")}`).toBeLessThanOrEqual(l.ecran);
+}
+
+/**
+ * Ouvre un jeu depuis son affiche. Dans la grille de Jeux, un simple toucher. Sur l'accueil, les affiches tournent en cercle
+ * et seule celle du milieu s'ouvre (le PO, 21/12) : on fait tourner le cercle au clavier jusqu'à elle (ce qui met aussi
+ * l'avance automatique en pause), puis on la touche.
+ */
+export async function ouvrirJeuAccueil(page: Page, jeu: string) {
+  // L'affiche du jeu, pas celle d'une partie en cours (parties.spec.ts) ouverte par un autre test.
+  const affiche = `.carte-jeu[data-jeu=${jeu}]:not([data-partie])`;
+  const carte = page.locator(affiche);
+  await expect(carte).toHaveCount(1);
+  const carrousel = page.locator(".carrousel-jeux");
+  if (!(await carrousel.count())) return carte.click();
+  const auMilieu = carrousel.locator(`li[data-centre] ${affiche}`);
+  // Tant que la page n'est pas hydratée, les touches se perdent : on recommence (le pas est recalculé à chaque essai).
+  await expect(async () => {
+    await carrousel.evaluate((u, selecteur) => {
+      const lis = [...u.children];
+      const n = lis.length;
+      const cible = lis.findIndex((li) => li.querySelector(selecteur));
+      const centre = lis.findIndex((li) => li.hasAttribute("data-centre"));
+      const pas = (cible - centre + n) % n;
+      const touche = (key: string) => u.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      if (pas === 0) {
+        touche("ArrowRight");
+        touche("ArrowLeft");
+      } else for (let i = 0; i < pas; i++) touche("ArrowRight");
+    }, affiche);
+    await expect(auMilieu).toHaveCount(1, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await auMilieu.click();
 }

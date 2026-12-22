@@ -68,8 +68,8 @@
 .tuile-coche{position:absolute;top:var(--e1);right:var(--e1);display:grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:50%;background:var(--surface);color:var(--texte);box-shadow:0 2px 6px rgb(29 23 8 / .25);transition:transform var(--pose) var(--courbe),background var(--vite)}
 .tuile-coche .ic{width:17px;height:17px;stroke-width:2.4}
 /* Choisie, l'affiche garde sa taille : sa pastille (le numéro) reste pile à la place du « + ». */
-.tuile[aria-pressed=true] .tuile-coche{background:var(--texte);color:var(--fond);transform:scale(1.15)}
-.tuile[aria-pressed=true] .tuile-image::after{content:"";position:absolute;inset:-4px;border-radius:calc(var(--r-image) + 4px);box-shadow:inset 0 0 0 3px var(--texte)}
+.tuile[aria-pressed=true] .tuile-coche{background:var(--or-ici);color:var(--or-texte);box-shadow:0 0 0 2px var(--or-trait);transform:scale(1.15)}
+.tuile[aria-pressed=true] .tuile-image::after{content:"";position:absolute;inset:-4px;border-radius:calc(var(--r-image) + 4px);box-shadow:inset 0 0 0 3px var(--or-trait)}
 .tuile-image.forme-rond::after{border-radius:50%!important}
 .tuile[aria-disabled=true]{cursor:default}
 .tuile[aria-disabled=true] .tuile-image{opacity:.45}
@@ -82,7 +82,7 @@
 .membre b{font-size:var(--t-petit);font-weight:var(--fort);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .membre-tete{position:relative;transition:transform var(--pose) var(--courbe)}
 .membre-tete .tete.xl{width:4.5rem;height:4.5rem}
-.membre[aria-pressed=true] .tete,.membre[aria-checked=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--texte)}
+.membre[aria-pressed=true] .tete,.membre[aria-checked=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--or-trait)}
 .membre[aria-pressed=true] .membre-tete,.membre[aria-checked=true] .membre-tete{transform:scale(.96)}
 .membre:active .membre-tete{transform:scale(.92)}
 .membre .tuile-coche{top:auto;bottom:-4px;right:-4px;background:var(--texte);color:var(--fond)}
@@ -117,7 +117,7 @@
 .fin-cartes-eventail{display:grid;place-items:center;width:100%;min-height:calc(min(56vw,270px) * 1.25 + 32px)}
 .fin-cartes>.bouton{min-width:min(100%,16rem);justify-content:center}
 .fin-cartes>.bouton.second,.fin-cartes>.bouton.texte{color:#1d1708}
-.fin-cartes>.bouton.second{box-shadow:inset 0 0 0 var(--filet) #1d1708}
+.fin-cartes>.bouton.second{background:#fffdf6;box-shadow:inset 0 2px #fff,inset 0 -4px #d9c48a,0 12px 28px -14px rgb(29 23 8 / .5)}
 .ligne>span.recap-vignettes{display:flex;gap:4px;flex:none}
 .recap-vignettes>*{width:2rem;height:3rem;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 2px 4px rgb(29 23 8 / .25)}
 .recap-vignettes .carre{height:2rem}
@@ -140,7 +140,7 @@
 .egaliseur{display:flex;align-items:end;gap:2px;height:14px}
 .egaliseur i{width:3px;height:100%;border-radius:1px;background:currentColor;animation:egaliseur .9s ease-in-out infinite;transform-origin:bottom}
 .egaliseur i:nth-child(2){animation-delay:-.3s}.egaliseur i:nth-child(3){animation-delay:-.6s}
-.barre-lecture{position:fixed;left:50%;bottom:calc(5.25rem + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:var(--e3);width:min(calc(100% - 2*var(--marge)),26rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-champ);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);overflow:hidden;translate:-50% 0;animation:arrive-bas var(--pose) var(--courbe) both}
+.barre-lecture{position:fixed;left:50%;bottom:calc(var(--bas-menu) + var(--e2));z-index:7;display:flex;align-items:center;gap:var(--e3);width:min(calc(100% - 2*var(--marge)),26rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-champ);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);overflow:hidden;translate:-50% 0;animation:arrive-bas var(--pose) var(--courbe) both}
 .barre-lecture-image{width:2.75rem;height:2.75rem;border-radius:5px;object-fit:cover;flex:none;background:var(--texte-doux)}
 .barre-lecture-texte{flex:1;min-width:0;display:grid;line-height:1.2}
 .barre-lecture-texte b{font-size:var(--t-petit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -229,23 +229,23 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 .vol-affiche .visuel{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 /* Les tuiles choisies : leur numéro (1, 2, 3) dans la pastille, bien visible */
 .tuile[aria-pressed=true] .tuile-coche,.membre[aria-pressed=true] .tuile-coche{transform:scale(1.2)}
-.tuile[aria-pressed=true] .tuile-image::after{inset:-5px;box-shadow:inset 0 0 0 3.5px var(--texte)}
+.tuile[aria-pressed=true] .tuile-image::after{inset:-5px;box-shadow:inset 0 0 0 3.5px var(--or-trait)}
 /* La recherche reste en haut de l'écran quand on fait défiler les idées. */
 .questionnaire form:has(.saisie){position:sticky;top:0;z-index:3;margin-inline:calc(var(--marge)*-1);padding:var(--e2) var(--marge);background:var(--fond)}
 
 /* ----- Téléphone et tablette ----- */
 @media (max-width:63.99rem){
   .questionnaire .glisse.pile,.questionnaire .glisse .pile{gap:var(--e3)}
-  .animateur.scene{display:none}
+  .animateur-scene{display:none}
   /* Ce qu'on fait venir à l'écran (clavier, lien, doigt) s'arrête au-dessus de la barre du bas. */
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:13rem}
   /* La barre de lecture d'un extrait se pose au-dessus de la barre du bas (hauteur mesurée par Questionnaire). */
   .barre-lecture{bottom:calc(var(--haut-commande,5.25rem) + var(--e2))}
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)):has(.barre-lecture){scroll-padding-bottom:calc(var(--haut-commande,13rem) + 5rem)}
-  .animateur.titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
+  .animateur-titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
   /* La bulle ne vient que quand la figurine réagit, au-dessus de sa tête, vers la gauche. */
-  .animateur.titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
-  .animateur.titre .animateur-bulle:not(.reagit){display:none}
+  .animateur-titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;max-width:min(15rem,calc(100vw - 2.5rem));text-wrap:balance;overflow-wrap:anywhere;font-size:var(--t-petit)}
+  .animateur-titre .animateur-bulle:not(.reagit){display:none}
   /* La barre du bas : l'assiette sur sa rangée, puis retour et Suivant. */
   /* Le comptoir va d'un bord à l'autre de l'écran, même quand la page est plus étroite (tablette). */
   /* La page prend toute la hauteur : la barre reste en bas même quand la question est courte. */
@@ -277,7 +277,7 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 }
 /* Petits téléphones (écran court) : figurine et barre du bas plus compactes, pour voir la première rangée d'affiches. */
 @media (max-width:47.99rem) and (max-height:47.5rem){
-  .animateur.titre{--h:6.75rem;width:5rem}
+  .animateur-titre{--h:6.75rem;width:5rem}
   /* L'assiette et les boutons sur une seule rangée. */
   /* Mêmes colonnes avec ou sans assiette : retour et Suivant ne bougent pas. */
   .ta-commande{grid-template-columns:10.25rem minmax(0,1fr);align-items:end;column-gap:var(--e2);padding-top:calc(var(--e2) + 3px)}
@@ -318,12 +318,12 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .avancement .piste{width:min(100%,40rem)}
   .question-corps{grid-area:corps;padding-bottom:var(--e7)}
   .questionnaire .titre-question{font-size:clamp(2.5rem,1.6rem + 1.6vw,3.25rem)}
-  .animateur.titre{display:none}
+  .animateur-titre{display:none}
   .questionnaire .mur{grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))}
   /* Ta commande : reste à l'écran pendant qu'on fait défiler le mur. */
   .ta-commande{grid-area:commande;position:sticky;top:var(--e4);margin-top:0;gap:0}
-  .animateur.scene{--h:clamp(9rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
-  .animateur.scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
+  .animateur-scene{--h:clamp(9rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
+  .animateur-scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
   /* La place de l'assiette est gardée même sans assiette : retour et Suivant restent à la même hauteur. */
   /* Hauteur fixe : avec un ou trois choix, affiches ou pochettes, retour et Suivant ne bougent pas et restent à l'écran. */
   .commande-assiette{display:grid;justify-items:center;align-content:start;width:100%;height:7.5rem}

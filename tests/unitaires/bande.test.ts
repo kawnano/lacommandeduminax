@@ -53,7 +53,40 @@ describe("prénoms de la bande", () => {
 describe("figurines entières en 3D", () => {
   it("chaque figurine qu'on peut prendre a son modèle entier (vitrine du profil, accueil)", async () => {
     const fs = await import("node:fs");
-    const { FIGURINE_BASE, FIGURINES } = await import("@/lib/figurines");
-    for (const id of [FIGURINE_BASE, ...FIGURINES]) expect(fs.existsSync(`public/bande/corps/${id}.corps`), id).toBe(true);
+    const { A_CHOISIR } = await import("@/lib/figurines");
+    for (const id of A_CHOISIR) expect(fs.existsSync(`public/bande/corps/${id}.corps`), id).toBe(true);
+  });
+});
+
+describe("figurines spéciales", () => {
+  it("se prennent comme les autres, avec leur surnom, sans être un membre", async () => {
+    const { A_CHOISIR, FIGURINES, SPECIALES, estFigurine, figurineDuCompte } = await import("@/lib/figurines");
+    expect(SPECIALES).toContain("fee");
+    expect(FIGURINES).not.toContain("fee");
+    expect(A_CHOISIR.at(-1)).toBe(SPECIALES.at(-1));
+    for (const id of SPECIALES) {
+      expect(estFigurine(id)).toBe(true);
+      expect(figurineDuCompte(p, id, "Bastien")).toBe(id);
+      expect(figurineActuelle(p, id)).toBe(id);
+      expect(surnomDe(id)).not.toBe(id.charAt(0).toUpperCase() + id.slice(1));
+      expect(nomsFigurines()[id]).toBe(surnomDe(id));
+    }
+    expect(surnomDe("fee")).toBe("L'IA");
+  });
+
+  it("ont toutes leurs images : portraits, tête, image entière, tour et versions de Noël", async () => {
+    const fs = await import("node:fs");
+    const { SPECIALES } = await import("@/lib/figurines");
+    for (const id of SPECIALES) {
+      const fichiers = [
+        ...[128, 256, 512].flatMap((t) => [`portraits/${id}-${t}.webp`, `portraits/${id}-noel-${t}.webp`]),
+        `corps/${id}-noel.corps`,
+        `tetes/${id}.webp`,
+        `figurines/${id}.webp`,
+        `entiere/${id}.webp`,
+        `tours/${id}.webp`,
+      ];
+      for (const f of fichiers) expect(fs.existsSync(`public/bande/${f}`), f).toBe(true);
+    }
   });
 });

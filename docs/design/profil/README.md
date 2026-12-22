@@ -20,7 +20,7 @@ Ouvrir `maquette.html` (autonome, hors ligne). Barre du haut : téléphone ou or
 Ordinateur : la vitrine reste à gauche, collée en haut ; le reste défile à droite.
 
 ## Construction (18/12)
-- Les 10 personnages entiers sont dans `public/bande/corps/` (calculés avec `docs/design/comptoir/figurines/cuire-corps.mjs <id…>`, 55 à 90 Ko chacun). Un test unitaire vérifie qu'aucune figurine ne manque.
+- Les 10 personnages entiers sont dans `public/bande/corps/` (calculés avec `docs/design/expressions/nus.mjs` puis `au-repos.mjs`, 55 à 90 Ko chacun). Un test unitaire vérifie qu'aucune figurine ne manque.
 - Sans 3D sur l'appareil : le portrait de la figurine.
 - Une seule toile 3D sur la page (le logo du haut en a déjà une : vérifier la tenue sur iPhone).
 - La ligne « Réglages » ouvre la même feuille que le bouton du haut (`FeuilleReglages`, src/components/site/Reglages.tsx).
