@@ -17,7 +17,7 @@ const charger = () => import("./grandhuit/demo").then((m) => m.creerDemoFile);
 
 /** La démo de La file : une manche du grand huit se joue toute seule, derrière tout l'écran. Sans 3D, la même manche à plat. */
 export function DemoFile() {
-  return <DemoScene prefixe="lf" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
+  return <DemoScene jeu="file" prefixe="lf" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />;
 }
 
 /* Une manche en trois temps (10 s) : un ticket secret chacun, une réponse qui colle, on se range. Le Parrain s'est trompé : Nul. */

@@ -48,7 +48,7 @@ export function DemoEtage() {
           <Question {...moment} />
         </div>
       )}
-      <DemoScene prefixe="de3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />
+      <DemoScene jeu="etage" prefixe="de3" charger={charger} legendes={LEGENDES} aPlat={<DemoAPlat />} />
     </div>
   );
 }
