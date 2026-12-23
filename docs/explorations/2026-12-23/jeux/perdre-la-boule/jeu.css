@@ -28,6 +28,14 @@ body{background:#f7a9ae}
 .rang b{font-variant-numeric:tabular-nums;font-size:1.0625rem;min-width:1ch;text-align:center}
 .rang.fini{box-shadow:0 0 0 3px #46b99f,0 4px 10px rgb(120 30 40/.22)}
 
+/* La force, autour de la tête, et la cerise qui montre le trou quand il est hors de vue */
+.force{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;pointer-events:none;--c:color-mix(in oklab,#ffd54a,#e3203f calc(var(--f)*100%));background:conic-gradient(var(--c) calc(var(--f)*360deg),rgb(255 246 234/.75) 0);-webkit-mask:radial-gradient(closest-side,transparent 81%,#000 83%,#000 98%,transparent);mask:radial-gradient(closest-side,transparent 81%,#000 83%,#000 98%,transparent)}
+.force.plein{animation:bat .25s ease-in-out infinite alternate}
+@keyframes bat{to{scale:1.1}}
+.cap{position:absolute;left:-24px;top:-24px;width:48px;height:48px;pointer-events:none;z-index:2}
+.cap b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 40%,#ffb3bf 0 5%,transparent 6%),radial-gradient(circle at 50% 54%,var(--framboise) 0 27%,#a31d3c 28% 31%,var(--creme) 32%);box-shadow:inset 0 -3px #e9c9b4,0 5px 12px rgb(120 30 40/.35)}
+.cap i{position:absolute;left:50%;top:50%;width:0;height:0;rotate:var(--a)}
+.cap i::before{content:"";position:absolute;left:18px;top:-11px;border:11px solid transparent;border-left:15px solid var(--creme)}
 /* Le geste, montré une fois : un doigt qui tire et lâche */
 .geste{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .geste i{position:absolute;left:-6px;top:20px;width:12px;height:0;border-radius:6px;background:linear-gradient(transparent,#fff);animation:elan 1.9s ease-in-out infinite}
@@ -83,4 +91,4 @@ body{background:#f7a9ae}
 }
 @media (orientation:landscape) and (max-height:430px){.record{display:none}.classement li{height:38px}.classement .tete{width:32px;height:32px}}
 @media (max-width:350px){.reglages{padding:12px;gap:9px}.carte{gap:3px}.rang{padding-right:8px}}
-@media (prefers-reduced-motion:reduce){.geste *{animation-duration:4s}.coups .fait{animation:none}}
+@media (prefers-reduced-motion:reduce){.geste *{animation-duration:4s}.coups .fait,.force{animation:none}}

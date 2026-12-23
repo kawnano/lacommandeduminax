@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<title>Vingt idées de jeux</title>
+<meta name="claude:search" content="Vingt idées de mini-jeux notées et classées sur le plaisir, l'originalité, la rejouabilité, la faisabilité et la complémentarité avec le catalogue. Trois se jouent déjà : Perdre la boule, Pas un geste, Le magot.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Geologica;font-weight:400;src:url(polices/geologica-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Geologica;font-weight:600;src:url(polices/geologica-600.woff2) format("woff2");font-display:swap}
+:root{--fond:#eceef2;--carte:#fff;--texte:#1d1f2b;--doux:#5d6172;--creux:#dfe2ea;--rouge:#d92d3a;--or:#ffc53d;--ombre:0 1px 0 #cfd3de,0 10px 24px rgb(30 34 60/.1)}
+@media (prefers-color-scheme:dark){:root{--fond:#15161d;--carte:#22242f;--texte:#f3f3f7;--doux:#a9adbf;--creux:#343747;--rouge:#f0525d;--ombre:0 1px 0 #0b0c11,0 10px 24px rgb(0 0 0/.35)}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--texte);font:400 1rem/1.45 Geologica,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 16px 64px;-webkit-tap-highlight-color:transparent}
+main{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:400;line-height:1.02;text-wrap:balance}
+h1{font-family:Bungee;font-size:clamp(2.3rem,9.5vw,4.6rem);letter-spacing:-.02em}
+h2{font-family:Bungee;font-size:clamp(1.35rem,5vw,2rem);margin:44px 0 16px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:3px;border-radius:12px}
+.prets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.pret{position:relative;display:block;aspect-ratio:3/4;border-radius:22px;overflow:hidden;color:#fff;box-shadow:var(--ombre);background:#333;transition:transform .18s}
+.pret img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pret::after{content:"";position:absolute;inset:46% 0 0;background:linear-gradient(transparent,var(--voile) 72%)}
+.pret div{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;display:grid;gap:6px;justify-items:start}
+.pret h3{font-family:Bungee;font-size:clamp(1.3rem,2.7vw,2rem)}
+.pret p{font-size:.9375rem;line-height:1.35}
+.jouer{margin-top:6px;padding:10px 20px 12px;border-radius:14px;background:#d92d3a;font-weight:600;box-shadow:inset 0 2px rgb(255 255 255/.25),inset 0 -4px #9c1522}
+.note{position:absolute;z-index:1;top:12px;right:12px;min-width:46px;height:46px;padding:0 8px;border-radius:23px;display:grid;place-items:center;background:var(--or);color:#2b1a00;font-family:Bungee;font-size:1.125rem}
+.trous{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0;list-style:none}
+.trous li{padding:16px 16px 18px;border-radius:18px;background:var(--carte);box-shadow:var(--ombre)}
+.trous b{display:block;font-weight:600;font-size:1.0625rem;line-height:1.25}.trous span{display:block;margin-top:6px;color:var(--doux);font-size:.9375rem}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filtres button{min-height:44px;padding:0 16px 1px;border-radius:22px;background:var(--carte);font-weight:600;font-size:.9375rem;box-shadow:var(--ombre)}
+.filtres [aria-pressed=true]{background:var(--or);color:#2b1a00}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.idee{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:20px;overflow:hidden;background:var(--carte);box-shadow:var(--ombre);padding:0;transition:transform .18s}
+.idee[hidden]{display:none}
+.idee img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
+.idee .t{padding:13px 15px 16px;display:grid;gap:4px}
+.idee h3{font-weight:600;font-size:1.125rem}.idee p{color:var(--doux);font-size:.875rem;line-height:1.35}
+@media (hover:hover){.idee:hover,.pret:hover{transform:translateY(-4px)}}
+dialog{border:0;padding:0;margin:auto;width:min(94vw,820px);max-height:92dvh;border-radius:26px;background:var(--carte);color:var(--texte);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(10 11 20/.62)}
+.fiche{display:grid;grid-template-columns:minmax(0,.85fr) 1fr}
+.fiche img{width:100%;height:100%;min-height:100%;object-fit:cover;display:block}
+.fiche .d{padding:26px 26px 28px;display:grid;gap:14px;align-content:start}
+.fiche h3{font-family:Bungee;font-size:1.75rem;padding-right:44px}
+.fiche .q{color:var(--doux);font-weight:600;font-size:.9375rem}
+.fiche dl{display:grid;gap:8px}.fiche dt{font-weight:600;font-size:.875rem;color:var(--doux)}.fiche dd{margin:0}
+.barres{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;font-size:.875rem}
+.barres i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--rouge) calc(var(--n)*20%),var(--creux) 0)}
+.fermer{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;background:var(--creux);display:grid;place-items:center}
+.fermer svg{width:20px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none}
+@media (max-width:760px){
+ .prets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px -16px 0;padding:0 16px 14px;scrollbar-width:none}.prets::-webkit-scrollbar{display:none}
+ .pret{flex:0 0 78%;scroll-snap-align:center}.pret h3{font-size:1.6rem}
+ .trous{grid-template-columns:1fr 1fr}.trous li{padding:13px 14px 15px}.trous b{font-size:1rem}.trous span{font-size:.875rem}
+ .grille{grid-template-columns:1fr 1fr;gap:10px}.idee .t{padding:10px 12px 13px}.idee h3{font-size:1rem}.idee p{font-size:.8125rem}
+ .fiche{grid-template-columns:1fr}.fiche img{height:210px;min-height:0;object-position:50% 42%}.fiche .d{padding:20px 20px 24px}.fiche h3{padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>Vingt idées de jeux</h1>
+<div class="prets" id="prets"></div>
+<h2>Ce qui manque aujourd'hui</h2>
+<ul class="trous">
+<li><b>Trahir, et l'assumer</b><span>Le magot</span></li>
+<li><b>Un contre tous</b><span>Pas un geste</span></li>
+<li><b>Viser, doser, rebondir</b><span>Perdre la boule</span></li>
+<li><b>S'aider sans voir la même chose</b><span>Allô la tour, à inventer</span></li>
+</ul>
+<h2>Les dix-sept autres</h2>
+<div class="filtres" id="filtres" role="group" aria-label="Trier"></div>
+<div class="grille" id="grille"></div>
+</main><dialog id="fiche" aria-labelledby="titre-fiche"></dialog>
+<script>
+const PRETS = [
+ ["Perdre la boule", "Un mini-golf dans une pâtisserie. La balle, c'est ta tête.", 28, "boule", "#7a1f35", "https://claude.ai/artifact/BDcPC2qKJuEBFXdBxrBtCC"],
+ ["Pas un geste", "Un musée la nuit. Fige-toi en statue, ou trouve qui a bougé.", 27, "geste", "#120c2b", "https://claude.ai/artifact/XF6Go7r7oSjUP4wNhbGzwL"],
+ ["Le magot", "Des pirates, un coffre. Partager, voler ou surveiller.", 27, "magot", "#0d1038", "https://claude.ai/artifact/H4KhLZUE95ATBHE9MtZRCR"],
+];
+const CRITERES = ["Plaisir", "Originalité", "Rejouabilité", "Faisabilité", "Nouveau chez nous"];
+// nom, image, joueurs, genres, accroche, récit, gagner, perdre, notes
+const IDEES = [
+ ["Allô la tour", "avion", "2 à 5", "coop", "Un seul voit le radar, les autres pilotent.", "Un aéroport dans l'orage. Un joueur voit le radar, les autres sont aux commandes d'un avion qu'ils ne voient que par le hublot. Il faut se parler pour poser tout le monde. Chaque nuit ajoute une règle absurde.", "Tous les avions sont posés.", "Trois frayeurs.", [5,4,4,3,5]],
+ ["La cordée", "cordee", "3 à 6", "coop bluff", "Tous attachés. N'importe qui peut couper.", "Tout le monde grimpe sur la même corde en appuyant au bon moment. Trop chargée, elle craque. À tout instant, on peut couper en dessous de soi. Mais à moins de trois, personne n'arrive en haut.", "Planter son drapeau au sommet.", "Tomber, ou avoir coupé trop tôt.", [5,4,4,3,4]],
+ ["Les trois gobelets", "gobelets", "2", "bluff adresse", "Le Dealer mélange. Il a le droit de tricher une fois.", "L'un cache la bille et mélange lui-même, au doigt. L'autre la suit des yeux, ou dénonce la triche. Puis on échange.", "Premier à cinq.", "Accuser à tort coûte un point.", [4,4,4,5,4]],
+ ["La banquise", "banquise", "2 à 9", "adresse bluff", "Tout le monde vise en secret, tout part en même temps.", "Chacun choisit sa glissade sans la montrer. Tout le monde s'élance d'un coup, et la glace se fend sous les plus gros chocs.", "Être le dernier sur la glace.", "Finir à l'eau.", [4,4,5,4,3]],
+ ["L'orchestre des ronfleurs", "ronfleurs", "1 à 6", "coop solo", "Chacun ronfle sa note. Ne réveillez pas l'Ours.", "Un dortoir de refuge. Chaque figurine endormie a sa note. On appuie en rythme pour que les ronflements fassent une chanson.", "Finir le morceau.", "L'Ours se réveille.", [4,5,4,3,4]],
+ ["La patate chaude", "patate", "3 à 9", "adresse", "Vise quelqu'un, lance, prie.", "Une patate fume. Un toucher l'envoie à celui qu'on vise. Elle rougit, mais jamais au même rythme.", "Dernier debout, en une minute.", "Elle éclate dans tes mains.", [4,3,4,5,4]],
+ ["L'intrus sur la photo", "photo", "4 à 9", "bluff", "Une photo pour tous, une autre pour un seul, qui ne le sait pas.", "Chacun décrit un détail de la photo. Celui qui en a une différente va finir par s'en rendre compte.", "Trouver l'intrus, ou comprendre à temps que c'est toi.", "Accuser le mauvais.", [4,4,4,4,3]],
+ ["Le funambule", "funambule", "1", "solo adresse", "Le Chat, un fil, du vent.", "On penche le téléphone pour garder l'équilibre. Le vent, les pigeons et les autres figurines s'en mêlent.", "Battre son record.", "Tomber dans le filet.", [4,3,5,5,2]],
+ ["La dernière part", "pizza", "3 à 9", "bluff adresse", "Une part de moins que de joueurs.", "On tend la main quand on veut. Trop tôt, tout le monde te voit et te tape. Trop tard, il ne reste que la croûte.", "Manger le plus en cinq pizzas.", "Rester la main vide.", [4,3,4,5,3]],
+ ["Le procès", "proces", "4 à 9", "bluff", "Un accusé, un motif absurde, vingt secondes pour plaider.", "Un procureur et un avocat tirés au sort défendent leur version au micro. Le jury vote.", "Convaincre le jury.", "Finir au cachot.", [4,4,3,4,3]],
+ ["Le sous-marin", "sousmarin", "3 à 6", "coop", "Tes boutons, les consignes des autres.", "Chacun a une salle et des boutons, mais les consignes s'affichent chez quelqu'un d'autre. L'eau monte.", "Atteindre la surface.", "L'eau arrive au plafond.", [4,3,4,2,4]],
+ ["Le vestiaire", "vestiaire", "1 à 4", "solo adresse", "Cinq secondes pour retenir la tenue.", "Une figurine défile, puis il faut la rhabiller à l'identique avec la garde-robe du site. De plus en plus d'accessoires.", "Le plus long défilé sans faute.", "Un accessoire de travers.", [3,3,4,5,3]],
+ ["Les ombres chinoises", "ombres", "3 à 9", "bluff", "Fais une ombre, les autres devinent.", "On tourne deux ou trois objets devant une lampe pour que leur ombre ressemble au mot tiré.", "Faire deviner le premier.", "L'ombre ne ressemble à rien.", [4,4,3,3,3]],
+ ["Le col", "descente", "1", "solo adresse", "Une caisse à savon, et L'IA qui annonce les virages.", "Le Randonneur dévale la montagne, comme en rallye : L'IA lit la route à l'avance.", "Le meilleur temps du jour.", "Le ravin.", [4,2,5,3,2]],
+ ["Le téléphone cassé", "dessin", "4 à 9", "bluff", "Dessiner, décrire, redessiner.", "Une phrase passe de main en main, une fois en dessin, une fois en mots. On relit toute la chaîne à la fin. Très drôle, mais déjà vu ailleurs.", "Pas de gagnant, un fou rire.", "Rien à perdre.", [4,1,4,4,3]],
+ ["La fourmilière", "fourmis", "2", "bluff", "Chaque fourmi pousse toute la file.", "Deux colonies sous un pique-nique. Un coup chacun, quand on veut dans la journée.", "Rapporter le plus de miettes.", "Sa reine est coincée.", [3,3,4,3,4]],
+ ["Le détecteur de mensonges", "mensonge", "3 à 9", "bluff", "Une question vraie. Tu mens ou pas ?", "On répond à une question sur soi, les autres disent vrai ou faux. Proche des jeux de questions qu'on a déjà.", "Mentir sans se faire prendre.", "Rougir.", [3,3,3,5,2]],
+];
+const GENRES = [["", "Tout"], ["coop", "S'entraider"], ["bluff", "Bluffer"], ["adresse", "Viser, réagir"], ["solo", "Seul"]];
+const el = (n, a = {}, ...d) => { const e = document.createElement(n); for (const [k, v] of Object.entries(a)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...d); return e; };
+const note = (n) => n.reduce((a, b) => a + b, n[0]);
+for (const [t, p, n, i, c, u] of PRETS) prets.append(el("a", { class: "pret", href: u, target: "_blank", rel: "noopener", style: `--voile:${c}` }, el("img", { src: `images/affiche-${i}.webp`, alt: "" }), el("span", { class: "note", title: "Note sur 30" }, String(n)), el("div", {}, el("h3", {}, t), el("p", {}, p), el("span", { class: "jouer" }, "Jouer"))));
+const cartes = IDEES.map((d) => { const [t, i, j, g, a, , , , n] = d; const b = el("button", { class: "idee", type: "button", onclick: () => ouvrir(d) }, el("img", { src: `images/${i}.webp`, alt: "", loading: "lazy", width: 420, height: 560 }), el("span", { class: "note", title: "Note sur 30" }, String(note(n))), el("div", { class: "t" }, el("h3", {}, t), el("p", {}, a))); grille.append(b); return [b, g]; });
+for (const [g, t] of GENRES) filtres.append(el("button", { type: "button", "aria-pressed": String(!g), onclick: (e) => { for (const b of filtres.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); for (const [b, x] of cartes) b.hidden = !!g && !x.split(" ").includes(g); } }, t));
+function ouvrir([t, i, j, , , r, ga, pe, n]) {
+  const croix = el("button", { class: "fermer", type: "button", "aria-label": "Fermer", onclick: () => fiche.close() });
+  croix.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  fiche.replaceChildren(el("div", { class: "fiche" }, el("img", { src: `images/${i}.webp`, alt: "" }), el("div", { class: "d" }, el("h3", { id: "titre-fiche" }, t), el("p", { class: "q" }, j === "1" ? "Seul" : `${j} joueurs`), el("p", {}, r), el("dl", {}, el("div", {}, el("dt", {}, "Gagner"), el("dd", {}, ga)), el("div", {}, el("dt", {}, "Perdre"), el("dd", {}, pe))), el("div", { class: "barres" }, ...CRITERES.flatMap((c, k) => [el("span", {}, c), el("i", { style: `--n:${n[k]}`, role: "img", "aria-label": `${n[k]} sur 5` })])))), croix);
+  fiche.showModal(); fiche.scrollTop = 0;
+}
+fiche.addEventListener("click", (e) => { if (e.target === fiche) fiche.close(); });
+</script></body></html>

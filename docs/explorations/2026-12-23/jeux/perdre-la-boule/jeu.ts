@@ -31,10 +31,14 @@ const sortir = rond("sortir", "Quitter", () => accueillir());
 const haut = el("div", { class: "haut" }, sortir, plaque, el("div", { class: "groupe" }, ...boutonsSon()));
 const rangs = el("div", { class: "rangs", hidden: true });
 const geste = el("div", { class: "geste", hidden: true, "aria-hidden": "true" }, el("i"), el("b"));
+/** La force, autour de la tête : l'anneau se remplit et rougit. */
+const force = el("div", { class: "force", hidden: true, "aria-hidden": "true" });
+/** Le trou est hors de vue : une cerise montre par où. */
+const cap = el("div", { class: "cap", hidden: true, "aria-hidden": "true" }, el("i"), el("b"));
 const conseil = el("p", { class: "conseil", hidden: true, role: "status" });
 const accueil = el("section", { class: "panneau accueil" });
 const fin = el("section", { class: "panneau fin", hidden: true });
-page.append(geste, rangs, conseil, haut, accueil, fin);
+page.append(force, cap, geste, rangs, conseil, haut, accueil, fin);
 
 // — L'accueil —
 const visage = el("div", { class: "visage" });
@@ -85,7 +89,7 @@ function montrerEcran(e: typeof ecran) {
   rangs.hidden = e !== "jeu" || mode === "seul";
   if (e !== "jeu") {
     conseiller("");
-    geste.hidden = true;
+    geste.hidden = force.hidden = cap.hidden = true;
   }
 }
 function accueillir() {
@@ -318,6 +322,7 @@ function pas(dt: number) {
     const o = scene.ou(0, 0);
     geste.style.translate = `${o.x}px ${o.y}px`;
   }
+  reperer();
   if (partie.fini()) {
     apres += dt;
     if (apres > REVISSE + 2.6 && m.depuis > 2) {
@@ -325,6 +330,28 @@ function pas(dt: number) {
       else terminer();
     }
   }
+}
+
+function reperer() {
+  if (!scene || !partie) return;
+  const v = prise ? lire(prise.dx, prise.dy) : clavier.actif && jePeux() ? viseClavier() : null;
+  force.hidden = !v;
+  if (v) {
+    const o = scene.ou(0, 0);
+    force.style.translate = `${o.x}px ${o.y}px`;
+    force.style.setProperty("--f", String(v.force));
+    force.classList.toggle("plein", v.force >= 1);
+  }
+  const t = scene.trou();
+  const [l, h] = [page.clientWidth, page.clientHeight];
+  const hautLibre = (rangs.hidden ? 66 : 118) + 8;
+  const loin = partie.joueurs[0].etat === "vise" && !scene.enVol() && (t.x < 8 || t.x > l - 8 || t.y < hautLibre || t.y > h - 8);
+  cap.hidden = !loin;
+  if (!loin) return;
+  const x = Math.max(46, Math.min(l - 46, t.x));
+  const y = Math.max(hautLibre + 30, Math.min(h - 60, t.y));
+  cap.style.translate = `${x}px ${y}px`;
+  cap.style.setProperty("--a", `${Math.atan2(t.y - y || -1, t.x - x)}rad`);
 }
 
 const monte = monter(page, (moteur, taille) => {

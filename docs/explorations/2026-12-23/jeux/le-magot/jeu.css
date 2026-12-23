@@ -57,8 +57,8 @@ body{--nuit:#0d1038}
 .jeu.souvenir::after{opacity:1}
 .souvenir .bourses{opacity:.25}
 .trahi{position:absolute;z-index:6;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 13%);display:grid;justify-items:center;gap:8px;width:max-content;max-width:94vw;text-align:center;animation:claque2 .4s cubic-bezier(.2,1.6,.4,1) both}
-.trahi b{font-family:"New Rocker";font-weight:400;font-size:clamp(2.1rem,9.5vw,4.4rem);line-height:.95;color:var(--menti);-webkit-text-stroke:10px #1b0f2e;paint-order:stroke fill;text-wrap:balance}
-.trahi span{order:-1;padding:5px 16px 7px;border-radius:99px;background:#1b0f2e;color:#ffe9bf;font-weight:600}
+.trahi b{font-family:"New Rocker";font-weight:400;font-size:clamp(2.5rem,11.5vw,5rem);line-height:.95;color:#fff3d8;-webkit-text-stroke:12px #1b0f2e;paint-order:stroke fill;text-wrap:balance}
+.trahi span{order:-1;padding:5px 16px 7px;border-radius:99px;background:var(--menti);color:#35062a;font-weight:600}
 
 /* Les panneaux du bas */
 .jeu .bas{padding:0 10px calc(env(safe-area-inset-bottom) + 12px)}

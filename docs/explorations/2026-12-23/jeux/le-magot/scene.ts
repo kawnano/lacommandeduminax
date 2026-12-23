@@ -473,6 +473,16 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
       const tr = m.tremble > 0 && !CALME ? Math.sin(t * 46) * 0.025 : 0;
       const marche = Math.sin(m.pas) * 0.75 * (Math.hypot(m.but[0] - m.p[0], m.but[2] - m.p[2]) > 0.02 ? 1 : 0.0);
       const noir = nuit > 0.5;
+      // Il transpire : de grosses gouttes sur le crâne, qu'on voit de loin.
+      if (m.figurine === "parrain" && m.humeur === "inquiet" && nuit < 0.5)
+        for (const [k, dx] of [-0.24, 0.12, 0.38].entries()) {
+          const u = CALME ? 0.4 : (t * 0.55 + k * 0.37) % 1;
+          // Elle glisse sur le rond de la tête.
+          const dy = 0.54 - u * 0.32;
+          const dz = Math.sqrt(Math.max(0.02, 0.7 ** 2 - dy * dy - dx * dx));
+          const [c, d] = [Math.cos(m.lacet), Math.sin(m.lacet)];
+          objets.push({ maille: maille.gouttes[1], M: suite(translation(m.p[0] + dx * c + dz * d, m.p[1] + m.saut + 1.33 + dy, m.p[2] - dx * d + dz * c), echelle(0.1 * Math.min(1, u * 5, (1 - u) * 5))), sansOmbre: true });
+        }
       figurines.push(
         ...troupe.poser(m.figurine, {
           x: m.p[0] + tr,

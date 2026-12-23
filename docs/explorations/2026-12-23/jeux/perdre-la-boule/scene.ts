@@ -107,6 +107,18 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
     const r = 1.75;
     return { p: [g.trou.x + Math.cos(a) * r, g.trou.y, g.trou.z + Math.sin(a) * r], lacet: Math.atan2(-Math.cos(a), -Math.sin(a)) };
   }
+  /** De quoi voir tout le gâteau d'un coup. */
+  function vueEntiere(g: Gateau): { cible: P3; zoom: number } {
+    const pts = g.parts.flatMap((p) => p.pts);
+    const a = cam.lacet;
+    const D = pts.map(([x, z]) => Math.cos(a) * x - Math.sin(a) * z);
+    const P = pts.map(([x, z]) => Math.sin(a) * x + Math.cos(a) * z);
+    const [d0, d1, p0, p1] = [Math.min(...D), Math.max(...D), Math.min(...P), Math.max(...P)];
+    const [d, p] = [(d0 + d1) / 2, (p0 + p1) / 2];
+    const { l, h } = taille();
+    const debout = h > l;
+    return { cible: [Math.cos(a) * d + Math.sin(a) * p, 0, -Math.sin(a) * d + Math.cos(a) * p], zoom: Math.max(((d1 - d0) / 2 + 1.2) / (debout ? 3.85 : 5), (((p1 - p0) / 2) * 0.92 + 1.4) / (debout ? 5.9 : 4.9)) };
+  }
   function installer() {
     if (!partie) return;
     const g = partie.g;
@@ -272,22 +284,28 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
       // Sous le chocolat, on regarde l'éclaboussure, puis on revient là où elle va retomber.
       const o = moi.etat === "sous" && moi.depuis > 0.55 ? moi.place : { x: a.p[0], y: a.p[1] - RAYON, z: a.p[2] };
       const [vx, vz] = devant(g, o.x, o.z, 6.4);
-      const k = moi.etat === "roule" ? 0.34 : 0.5;
+      const k = moi.etat === "roule" ? 0.34 : 0.5 + 0.16 * borner((Math.hypot(o.x - g.trou.x, o.z - g.trou.z) - 9) / 8);
       but = [o.x + (vx - o.x) * k, borner(o.y / 3) * 3, o.z + (vz - o.z) * k];
       const proche = Math.hypot(a.p[0] - g.trou.x, a.p[2] - g.trou.z);
       zoom = 0.84 + 0.16 * borner(proche / 9);
+      // Avant de tirer, on recule pour voir plus loin.
+      if (moi.etat !== "roule") zoom += 0.26 * borner((proche - 9) / 8);
       if ((moi.etat === "vise" || moi.etat === "chute") && !visee) cam.lacet = douxAngle(cam.lacet, Math.atan2(-(vx - o.x), -(vz - o.z)), dt, 2.6);
       if (visee) zoom += visee.force * 0.06;
     }
     if (mode === "vol") {
-      vol += dt / (CALME ? 0.8 : 2.6);
-      const u = adoucir(borner((vol - 0.18) / 0.82));
+      // D'abord le trou et son corps, puis tout le parcours vu de haut, puis la tête.
+      vol += dt / (CALME ? 1.6 : 3.4);
+      const u = adoucir(borner((vol - 0.76) / 0.24));
+      const v = CALME ? 1 : adoucir(borner((vol - 0.16) / 0.26));
+      const tout = vueEntiere(g);
       const [vx, vz] = devant(g, a.p[0], a.p[2], 6.4);
       const depart: P3 = [a.p[0] + (vx - a.p[0]) * 0.5, a.p[1] - RAYON, a.p[2] + (vz - a.p[2]) * 0.5];
       const c = allures.length > 1 ? ([g.trou.x, g.trou.y, g.trou.z - 1] as P3) : allures[0].corps;
-      cam.cible = melanger([c[0], c[1] + 1, c[2]], depart, u);
-      cam.pente = 0.4 + 0.42 * u;
-      cam.zoom = (allures.length > 1 ? 0.8 : 0.6) + (1 - (allures.length > 1 ? 0.8 : 0.6)) * u;
+      const pres = allures.length > 1 ? 0.8 : 0.6;
+      cam.cible = melanger(melanger([c[0], c[1] + 1, c[2]], tout.cible, v), depart, u);
+      cam.pente = 0.4 + 0.7 * v - 0.28 * u;
+      cam.zoom = (pres + (tout.zoom - pres) * v) * (1 - u) + 1.1 * u;
       if (vol >= 1) mode = "jeu";
       return;
     }
@@ -378,7 +396,7 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
           }
         }
       });
-      if (visee) points.forEach((p, i) => objets.push({ maille: perles[visee!.force > 0.82 ? 3 : visee!.force > 0.55 ? 2 : visee!.force > 0.28 ? 1 : 0], M: suite(translation(p[0], p[1] + (CALME ? 0 : Math.sin(t * 9 - i * 0.8) * 0.03), p[2]), echelle(0.15 * (1 - i / 16))), sansOmbre: true }));
+      if (visee) points.forEach((p, i) => objets.push({ maille: perles[visee!.force > 0.82 ? 3 : visee!.force > 0.55 ? 2 : visee!.force > 0.28 ? 1 : 0], M: suite(translation(p[0], p[1] + (CALME ? 0 : Math.sin(t * 9 - i * 0.8) * 0.03), p[2]), echelle((0.09 + visee!.force * 0.13) * (1 - i / 22))), sansOmbre: true }));
       for (const e of eclats) {
         const u = e.t / 0.8;
         objets.push({ maille: eclat, M: suite(translation(e.p[0], e.p[1] - u * u * 1.2, e.p[2]), echelle(0.7 + u * 0.9, Math.sin(Math.min(1, u * 1.4) * Math.PI) * 1.3 + 0.05, 0.7 + u * 0.9)) });
@@ -391,7 +409,7 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
         demiL: (debout ? 3.85 : 5) * cam.zoom,
         demiH: (debout ? 5.9 : 4.9) * cam.zoom,
         fov: 0.62,
-        marges: debout ? [90, 0, 60, 0] : [70, 0, 20, 0],
+        marges: debout ? [allures.length > 1 ? 132 : 96, 0, 60, 0] : [70, 0, 20, 0],
       };
       ombre = { centre: [cam.cible[0], 0, cam.cible[2] - Math.cos(cam.lacet) * 3], rayon: 14 };
     }
@@ -444,6 +462,8 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
       return a ? m.projeter([a.p[0], a.p[1] + dy, a.p[2]]) : { x: 0, y: 0 };
     },
     pretPour: preparer,
+    /** Où est le trou, sur l'écran. */
+    trou: () => (partie ? m.projeter([partie.g.trou.x, partie.g.trou.y + 0.4, partie.g.trou.z]) : { x: 0, y: 0 }),
   };
 }
 export type Scene = ReturnType<typeof creerScene>;

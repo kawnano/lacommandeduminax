@@ -115,7 +115,8 @@ function heurter(b: Tete, m: Mur, vo: V2 = [0, 0]): number {
   b.z += n[2] * enfonce;
   const vn = (b.vx - vo[0]) * n[0] + b.vy * n[1] + (b.vz - vo[1]) * n[2];
   if (vn >= 0) return 0;
-  const sortie = m.gelee ? Math.max(-vn * 1.05, 7) : -vn * (m.genre === "meringue" ? 0.3 : 0.62);
+  // Un mur de gelée lance ; une boule de gomme renvoie, sans ramener au départ.
+  const sortie = m.gelee ? (l2 ? Math.max(-vn * 1.05, 7) : Math.max(-vn * 0.72, 3.4)) : -vn * (m.genre === "meringue" ? 0.3 : 0.62);
   b.vx += n[0] * (sortie - vn);
   b.vy += n[1] * (n[1] > 0.7 && !m.gelee ? Math.min(sortie, 2) - vn : sortie - vn);
   b.vz += n[2] * (sortie - vn);
