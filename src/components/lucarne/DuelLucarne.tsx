@@ -17,6 +17,7 @@ import type { Resultat } from "@/lib/types";
 import { BoutonAide } from "@/components/jeux/aide";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, net, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
@@ -61,25 +62,18 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   }, [vue?.phase]);
 
   // Avec un compte : on rejoint tout de suite.
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyer(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyer(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
   // Le flux : la vue du salon, et les images du match.
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/lucarne/${code}/flux`);
-    flux.onmessage = (e) => {
-      const m = JSON.parse(e.data) as MessageLucarne;
+  const coupe = useFlux(
+    rejoint ? `/api/lucarne/${code}/flux` : null,
+    (d) => {
+      const m = JSON.parse(d) as MessageLucarne;
       if (m.k === "m") suivi.current?.recevoir(m);
       else setVue(m);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   // Le match commence : l'écran suit le serveur. Hors du match : les figurines jouent seules derrière.
   const cleMatch = vue?.phase === "match" && vue.duel ? `${vue.numero}|${vue.duel.join("|")}` : null;
@@ -208,6 +202,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
         </p>
       )}
 
+      <Coupure oui={coupe} />
       <Chargement etat={etat} />
     </div>
   );

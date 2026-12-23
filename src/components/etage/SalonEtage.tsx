@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { CHOIX_RYTHME, MAX_JOUEURS_ETAGE, NOM_RYTHME, nombreEtage, type GesteEtage, type VueEtage } from "@/lib/etage";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -8,6 +8,7 @@ import { FeuilleAide } from "@/components/jeux/aide";
 import { Nom, Tete } from "@/components/jeux/marque";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import { Coin, Piece, envoyerEtage, type Agir } from "./commun";
 import { DemoEtage } from "./DemoEtage";
@@ -29,24 +30,17 @@ export function SalonEtage({ code, compte, present }: { code: string; compte: Co
   useSonsEtage(vue);
   useAmbiance("etage");
 
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyerEtage(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerEtage(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/etage/${code}/flux`);
-    flux.onmessage = (e) => {
-      const v = JSON.parse(e.data) as VueEtage;
+  const coupe = useFlux(
+    rejoint ? `/api/etage/${code}/flux` : null,
+    (d) => {
+      const v = JSON.parse(d) as VueEtage;
       decalage.current = v.maintenant - Date.now();
       setVue(v);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   const agir = useCallback(
     async (g: GesteEtage) => {
@@ -71,6 +65,7 @@ export function SalonEtage({ code, compte, present }: { code: string; compte: Co
   return (
     <div className="bl-plein de">
       {ecran}
+      <Coupure oui={coupe} />
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />

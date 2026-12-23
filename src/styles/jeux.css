@@ -4,6 +4,9 @@
 /* Le « ? » */
 .j-bouton-aide span{font:400 1.25rem/1 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort))}
 
+/* La connexion perdue, dans tous les salons : en haut, sous les boutons, la même partout (chaque jeu a son fond). */
+.j-coupure{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 60px);translate:-50% 0;z-index:42;margin:0;padding:10px 16px;border-radius:999px;background:#16191b;color:#fff;box-shadow:0 0 0 2px rgb(255 255 255 / .4),0 8px 20px -8px rgb(0 0 0 / .6);font:var(--fort) var(--t-petit)/1.2 var(--police);white-space:nowrap;pointer-events:none;animation:j-monte var(--pose) var(--courbe)}
+
 /* La feuille */
 .j-aide{display:grid;gap:var(--e5);overscroll-behavior:contain;touch-action:auto;-webkit-user-select:text;user-select:text}
 .j-aide[open]{animation:j-monte var(--pose) var(--courbe)}

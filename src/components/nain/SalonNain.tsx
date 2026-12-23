@@ -1,13 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { portraitNet } from "@/lib/figurines";
 import { CHOIX_TEMPS, vainqueur, type GesteNain, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
@@ -38,24 +39,17 @@ export function SalonNain({ code, compte, present }: { code: string; compte: Com
   useAmbiance("nain");
   useMine(hote, ferme ? null : vue, decalage);
 
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyerNain(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerNain(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/nain/${code}/flux`);
-    flux.onmessage = (e) => {
-      const v = JSON.parse(e.data) as VueNain;
+  const coupe = useFlux(
+    rejoint ? `/api/nain/${code}/flux` : null,
+    (d) => {
+      const v = JSON.parse(d) as VueNain;
       decalage.current = v.maintenant - Date.now();
       setVue(v);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   const agir = useCallback(
     async (g: GesteNain) => {
@@ -80,6 +74,7 @@ export function SalonNain({ code, compte, present }: { code: string; compte: Com
   return (
     <div className="bl-plein nn" ref={hote}>
       {ecran}
+      <Coupure oui={coupe} />
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />
