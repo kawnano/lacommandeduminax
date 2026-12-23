@@ -10,6 +10,7 @@ import { FicheJeu } from "@/components/jeux/fiche";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { FICHES } from "@/components/jeux/fiches";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { habitDeSaison } from "@/components/site/periode";
 import { demarrerMoteur, type GesteDemo, type GesteIndice, type Moteur, type Tableau, type Touche } from "./moteur";
 import type { Match } from "@/lib/lucarne/regles";
@@ -41,6 +42,8 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: 
   const devant = useRef<HTMLCanvasElement>(null);
   const moteur = useRef<Moteur | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
+  /** Une page retrouvée a besoin d'une toile 3D neuve (../jeux/toile-rendue.ts). */
+  const [neuve, setNeuve] = useState(0);
   const [tableau, setTableau] = useState<Tableau | null>(null);
   const tactileRef = useRef(tactile);
   const finRef = useRef(surFin);
@@ -52,6 +55,7 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: 
   });
 
   useEffect(() => {
+    if (toileRendue(gl.current!)) return setNeuve((n) => n + 1);
     const m = demarrerMoteur({
       toiles: { fond: fond.current!, gl: gl.current!, devant: devant.current! },
       racine: racine.current!,
@@ -74,8 +78,10 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: 
       observateur.disconnect();
       m.arreter();
       moteur.current = null;
+      // Next garde la page quittée, cachée : si on y revient, la scène se recharge.
+      setEtat("chargement");
     };
-  }, []);
+  }, [neuve]);
 
   useEffect(() => {
     moteur.current?.mesurer();
@@ -84,7 +90,7 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: 
   const toiles = (
     <>
       <canvas ref={fond} className="lu-toile" aria-hidden="true" />
-      <canvas ref={gl} className="lu-toile" aria-hidden="true" />
+      <canvas key={neuve} ref={gl} className="lu-toile" aria-hidden="true" />
       <canvas ref={devant} className="lu-toile" aria-hidden="true" />
     </>
   );

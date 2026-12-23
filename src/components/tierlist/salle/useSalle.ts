@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { CarteDTO, ClassementDTO, Places } from "@/lib/tierlist";
 import { monterToile, type Toile } from "@/components/jeux/plein-jour/toile";
+import { useRelance } from "@/components/jeux/plein-jour/useRelance";
 import { jouerEffet } from "@/components/son/effets";
 import { sonnerLigne } from "../sons";
 import type { Parole } from "../Presentateur";
@@ -43,6 +44,10 @@ export function useSalle(ref: RefObject<HTMLElement | null>, vue: Vue): boolean 
   });
   const charger = useEffectEvent(() => toile.current!.scene.charger([...vue.cartes.map((c) => c.figurine), ...vue.amis.map((a) => a.personne.figurine)]));
 
+  // La carte graphique reprise par le téléphone : la salle se remonte ; sinon la page à plat, déjà là, continue.
+  const [neuve, relancer] = useRelance(() => {});
+  const enPanne = useEffectEvent(relancer);
+
   useEffect(() => {
     const hote = ref.current;
     if (!hote) return;
@@ -72,9 +77,10 @@ export function useSalle(ref: RefObject<HTMLElement | null>, vue: Vue): boolean 
           t?.scene.avancer(Math.min(dt, 0.1));
         },
         surTaille: () => montrer(null),
-        surPanne: () => {
+        surPanne: (perdue) => {
           toile.current = null;
           setTroisD(false);
+          enPanne(perdue);
         },
       });
       if (!t) return;
@@ -102,7 +108,7 @@ export function useSalle(ref: RefObject<HTMLElement | null>, vue: Vue): boolean 
       toile.current?.arreter();
       toile.current = null;
     };
-  }, [ref]);
+  }, [ref, neuve]);
 
   useLayoutEffect(() => {
     ref.current?.toggleAttribute("data-troisd", troisD);

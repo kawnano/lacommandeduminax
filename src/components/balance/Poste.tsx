@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
+import { useRelance } from "@/components/jeux/plein-jour/useRelance";
 import type { VueSalon } from "@/lib/balance";
 import type { Lien } from "./poste/lien";
 import type { PartiePoste } from "./poste/partie";
@@ -13,7 +14,8 @@ export function Poste({ vue, noms, lien, calme, surPanne }: { vue: VueSalon; nom
   const hote = useRef<HTMLDivElement>(null);
   const partie = useRef<PartiePoste | null>(null);
   const suivre = useEffectEvent(() => partie.current?.suivre({ vue, noms }));
-  const panne = useEffectEvent(surPanne);
+  const [neuve, relancer] = useRelance(surPanne);
+  const panne = useEffectEvent(relancer);
 
   useEffect(() => {
     const el = hote.current;
@@ -23,7 +25,7 @@ export function Poste({ vue, noms, lien, calme, surPanne }: { vue: VueSalon; nom
     import("./poste/partie")
       .then(({ creerPartie }) => {
         if (parti) return;
-        partie.current = creerPartie(el, racine, { calme, lien, surPanne: () => panne() });
+        partie.current = creerPartie(el, racine, { calme, lien, surPanne: (perdue) => panne(perdue) });
         if (partie.current) suivre();
         else panne();
       })
@@ -33,7 +35,7 @@ export function Poste({ vue, noms, lien, calme, surPanne }: { vue: VueSalon; nom
       partie.current?.arreter();
       partie.current = null;
     };
-  }, [calme, lien]);
+  }, [calme, lien, neuve]);
 
   useEffect(() => suivre(), [vue, noms]);
 

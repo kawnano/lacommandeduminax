@@ -7,6 +7,7 @@ import { Sigle, teinte, type JoueurMarque } from "@/components/jeux/marque";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES as FICHES_JEUX } from "@/components/jeux/fiches";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { portraitNet } from "@/lib/figurines";
 import { FICHES, IDS, OBJETS, vitesseMax, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import { demarrerMoteur, type Annonce, type Bouton, type Conseil, type Moteur, type Sens, type Tableau } from "./moteur";
@@ -47,6 +48,8 @@ export function useScene(surFin: (m: Melee) => void) {
   const toile = useRef<HTMLCanvasElement>(null);
   const moteur = useRef<Moteur | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
+  /** Une page retrouvée a besoin d'une toile 3D neuve (../jeux/toile-rendue.ts). */
+  const [neuve, setNeuve] = useState(0);
   const [vignettes, setVignettes] = useState<Record<TypeObjet, string> | null>(null);
   const [tableau, setTableau] = useState<Tableau | null>(null);
   const [annonce, setAnnonce] = useState<(Annonce & { n: number }) | null>(null);
@@ -58,6 +61,7 @@ export function useScene(surFin: (m: Melee) => void) {
   });
 
   useEffect(() => {
+    if (toileRendue(toile.current!)) return setNeuve((x) => x + 1);
     let n = 0;
     let effacer: ReturnType<typeof setTimeout>;
     const minuteurs = new Set<ReturnType<typeof setTimeout>>();
@@ -100,14 +104,14 @@ export function useScene(surFin: (m: Melee) => void) {
       // Next garde la page quittée, cachée : si on y revient, la scène se recharge.
       setEtat("chargement");
     };
-  }, []);
+  }, [neuve]);
 
   /** Un combat commence : rien ne reste du précédent. */
   const vider = () => {
     setTableau(null);
     setSorties([]);
   };
-  return { racine, moteur, etat, vignettes, tableau, annonce, sorties, legende, vider, toile: <canvas ref={toile} className="pl-toile" aria-hidden="true" /> };
+  return { racine, moteur, etat, vignettes, tableau, annonce, sorties, legende, vider, toile: <canvas key={neuve} ref={toile} className="pl-toile" aria-hidden="true" /> };
 }
 
 const SENS: readonly string[] = ["gauche", "droite", "haut", "bas"];

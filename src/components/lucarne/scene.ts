@@ -904,5 +904,10 @@ export function creerScene(toiles: Toiles) {
       return vue;
     },
     perdue: () => r3.perdue(),
+    detruire() {
+      r3.detruire();
+      for (const c of [toiles.fond, toiles.devant]) c.width = c.height = 1;
+      caches = null;
+    },
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { Sonnette } from "@/components/ui/Icone";
 import bande from "./bande.json";
 import { habitDeSaison, suivrePeriode } from "./periode";
@@ -43,6 +44,8 @@ export function LogoBande({ className }: { className?: string }) {
   useEffect(() => {
     const c = toile.current;
     if (!c) return;
+    // Page retrouvée (Next la gardait, cachée) : sa toile a été rendue, il en faut une neuve tout de suite.
+    if (toileRendue(c)) return setEssai((n) => n + 1);
     const calme = matchMedia("(prefers-reduced-motion: reduce)");
     const arret = new AbortController();
     const tetes = new Map<number, Tete | null>(); // null : demandée, pas encore arrivée

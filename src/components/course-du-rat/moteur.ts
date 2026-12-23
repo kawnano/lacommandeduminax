@@ -167,6 +167,8 @@ const CAM_H = 3.2,
 const PRES = -CAM_D + 0.35; // plan le plus proche dessiné
 const DEPART_LIBRE = 55; // jusqu'à cette distance (5 s environ), rien ne barre le couloir du milieu au départ
 const DERRIERE = -1.85; // où court le contrôleur quand il te colle : dans ton couloir, juste sous le rat à l'écran
+/** Une carte graphique perdue : tant de secondes d'attente avant de finir la course en aplats. */
+const ATTENTE_RETOUR = 4;
 const PX = 155.7; // pixels de rendu par unité de figurine
 
 export function demarrerMoteur(o: OptionsMoteur): Moteur {
@@ -194,6 +196,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     fond = s.getPropertyValue("--fond").trim() || "#e4e8ea";
     S = nuit ? NUIT : JOUR;
     brumeRGB = hex(fond);
+    figee = false;
     setTimeout(legendes, 0);
   }
   const theme = new MutationObserver(couleurs);
@@ -202,6 +205,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   schema.addEventListener("change", couleurs);
 
   /* ---------- Toile et projection ---------- */
+  /** En pause, une seule image, refaite si quelque chose change : le téléphone ne chauffe pas derrière le menu. */
+  let figee = false;
   let W = 0,
     H = 0,
     F = 0,
@@ -217,6 +222,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     F = Math.min(H * 0.8, (W * 0.94 * CAM_D) / 4.1);
     HZ = H * PIEDS - (CAM_H * F) / CAM_D;
     CX = W / 2;
+    figee = false;
   }
   const observe = new ResizeObserver(taille);
   observe.observe(cv);
@@ -274,17 +280,25 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const toile3d = scene.querySelector<HTMLCanvasElement>("canvas[data-rue3d]");
   // ?rue3d : la 3D même sans carte graphique (captures). Sinon, si elle rame, on revient aux aplats.
   const forcer3d = new URLSearchParams(location.search).has("rue3d");
-  let rue3d = toile3d ? creerRue3D(toile3d, { facade: FACADE, voie: VOIE, route: ROUTE, forcer: forcer3d }) : null;
+  const creerRue = () => (toile3d ? creerRue3D(toile3d, { facade: FACADE, voie: VOIE, route: ROUTE, forcer: forcer3d }) : null);
+  let rue3d = creerRue();
   if (toile3d && !rue3d) toile3d.hidden = true;
   // le rat et le contrôleur articulés, dans la même toile que la rue ; en attendant leurs modèles, les planches 2D
-  let figs: FigurinesArticulees | null = rue3d ? creerFigurinesArticulees(rue3d.gl) : null;
+  let figs: FigurinesArticulees | null = null;
   const corps3d: { rat: Articulee | null; ctrl: Articulee | null } = { rat: null, ctrl: null };
   const finChargement = new AbortController();
-  if (figs) {
-    figs.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => (corps3d.rat = m), () => {});
-    figs.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => (corps3d.ctrl = m), () => {});
+  function chargerFigures() {
+    corps3d.rat = corps3d.ctrl = null;
+    const f = rue3d ? creerFigurinesArticulees(rue3d.gl) : null;
+    figs = f;
+    if (!f) return;
+    f.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => void (f === figs && ((corps3d.rat = m), (figee = false))), () => {});
+    f.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => void (f === figs && ((corps3d.ctrl = m), (figee = false))), () => {});
   }
+  chargerFigures();
   let mesure = { t: 0, n: 0 };
+  /** Depuis combien de temps la carte graphique est perdue. */
+  let perdueT = 0;
   function sansRue3d() {
     rue3d?.detruire();
     rue3d = null;
@@ -1636,8 +1650,10 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       dy = (Math.random() - 0.5) * a;
       ctx.translate(dx, dy);
     }
-    if (rue3d?.perdue()) sansRue3d();
-    if (rue3d && !forcer3d) {
+    const absente = !!rue3d?.perdue();
+    // Le téléphone la rend d'habitude en une seconde ; sinon, la course finit en aplats.
+    if (absente && (perdueT += dt) > ATTENTE_RETOUR) sansRue3d();
+    if (rue3d && !forcer3d && !absente) {
       mesure.t += dt;
       mesure.n++;
       if (mesure.t > 3) {
@@ -1650,7 +1666,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const noir = [0.06, 0.07, 0.065] as const;
     const ambiance = sous ? { nuit: true, fond: noir, ciel: noir, sol: noir, decalage: [dx, dy] as const } : { nuit, fond: rgb1(brumeRGB), ciel: rgb1(hex(nuit ? "#0e1214" : "#cfd8dd")), sol: rgb1(hex(S.trottoir)), decalage: [dx, dy] as const };
     const cam = { W, H, dpr: Math.min(2, devicePixelRatio || 1), F, HZ, camH, camD: CAM_D };
-    if (rue3d) {
+    if (rue3d && !absente) {
       rue3d.dessiner(cam, dist, sceneRue(), ambiance);
       if (figs && corps3d.ctrl && ctrl.z > -CAM_D + 0.6 && !sous) figs.dessiner(corps3d.ctrl, { x: ctrl.x * VOIE, y: ctrl.y, z: ctrl.z, taille: TAILLE_FIGURINE * 0.92, mouvement: mouvementControleur() }, cam, nuit, ambiance.decalage);
       if (figs && corps3d.rat && rat.y > -1.1) figs.dessiner(corps3d.rat, poseRat(dt), cam, nuit || sous, ambiance.decalage);
@@ -1969,6 +1985,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function pause() {
     if (etat !== "jeu" && etat !== "decompte") return;
     etat = "pause";
+    figee = false;
     o.surEcran("pause");
   }
   function reprendre() {
@@ -2041,6 +2058,22 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const lache = () => {
     doigt = null;
   };
+  // Le téléphone a repris la carte graphique (application quittée longtemps) : la course attend, et la rue se refait quand il la rend.
+  const surPerte = (e: Event) => {
+    e.preventDefault();
+    perdueT = 0;
+    pause();
+  };
+  const surRetour = () => {
+    if (!rue3d) return;
+    M2 = null;
+    figee = false;
+    rue3d = creerRue();
+    if (rue3d) chargerFigures();
+    else sansRue3d();
+  };
+  toile3d?.addEventListener("webglcontextlost", surPerte);
+  toile3d?.addEventListener("webglcontextrestored", surRetour);
   document.addEventListener("visibilitychange", visibilite);
   addEventListener("keydown", clavier);
   scene.addEventListener("pointerdown", appui);
@@ -2099,7 +2132,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const dt = Math.min(0.05, (now - der) / 1000);
     der = now;
     if (etat !== "pause") maj(dt);
-    rendu(dt);
+    if (etat !== "pause" || !figee) rendu(dt);
+    figee = etat === "pause";
     image = requestAnimationFrame(boucle);
   }
   image = requestAnimationFrame(boucle);
@@ -2117,12 +2151,15 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     arreter() {
       actif = false;
       finChargement.abort();
-      rue3d?.liberer();
+      rue3d?.detruire();
+      cv.width = cv.height = 1;
       cancelAnimationFrame(image);
       clearTimeout(tBulle);
       observe.disconnect();
       theme.disconnect();
       schema.removeEventListener("change", couleurs);
+      toile3d?.removeEventListener("webglcontextlost", surPerte);
+      toile3d?.removeEventListener("webglcontextrestored", surRetour);
       document.removeEventListener("visibilitychange", visibilite);
       removeEventListener("keydown", clavier);
       scene.removeEventListener("pointerdown", appui);

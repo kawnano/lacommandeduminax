@@ -93,7 +93,7 @@ function instant(t: number, heure: number, SUR_LUI: Instant["vue"], grand: numbe
 
 const legendeA = (t: number): LegendeContrat | null => (t < PART ? "cible" : t < REVIENT + 0.35 ? "douce" : t >= TAMPON && t < FINIT + 0.2 ? "rempli" : null);
 
-type Options = { habit: "" | "-noel"; libre: Element; calme: boolean; surLegende: (l: LegendeContrat | null) => void; surPanne: () => void };
+type Options = { habit: "" | "-noel"; libre: Element; calme: boolean; surLegende: (l: LegendeContrat | null) => void; surPanne: (perdue?: boolean) => void };
 
 /** `libre` : la place que l'interface laisse à la scène dans `hote`. */
 export function creerDemoContrat(hote: HTMLElement, { habit, libre, calme, surLegende, surPanne }: Options): { arreter: () => void } | null {
@@ -103,6 +103,7 @@ export function creerDemoContrat(hote: HTMLElement, { habit, libre, calme, surLe
   let legende: LegendeContrat | null = null;
   const m = monterToile(hote, {
     jeu: "contrat",
+    immobile: calme,
     classe: "ctd-toile",
     creer: (toile, forcer) => creerScene(toile, { forcer, calme, habit }),
     pas,

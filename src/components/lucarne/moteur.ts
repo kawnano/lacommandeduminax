@@ -56,9 +56,9 @@ type Options = {
 const TOUTES = IDS_DE_BASE;
 
 export function demarrerMoteur(o: Options): Moteur | null {
-  const scene = creerScene(o.toiles);
-  if (!scene) return null;
-  const sc = scene;
+  const premiere = creerScene(o.toiles);
+  if (!premiere) return null;
+  let sc = premiere;
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
   const arret = new AbortController();
   let mode: ModeScene = "menu";
@@ -70,6 +70,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let marques: [Marque, Marque] | null = null;
   let entree: Entree = { ...ENTREE_VIDE };
   let enPause = false;
+  /** En pause, une seule image, refaite si quelque chose change : le téléphone ne chauffe pas derrière le menu. */
+  let figee = false;
   let finSignalee = false;
   let vitrine: { id: IdFigurine; x: number; verrou: boolean } | null = null;
   let tableauAvant = "";
@@ -84,6 +86,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && adresseVisage(id, habit), adresseVisage(id)].filter(Boolean) as string[];
 
   function mesurer() {
+    figee = false;
     const panneau = o.racine.querySelector(".lu-bas");
     const limite = panneau ? panneau.getBoundingClientRect().top - o.racine.getBoundingClientRect().top : undefined;
     sc.mesurer(o.racine.clientWidth, o.racine.clientHeight, mode, o.tactile(), limite);
@@ -96,7 +99,10 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const neuves = ids.filter((i) => !demandees.has(i) && !sc.aLeModele(i));
     if (!neuves.length) return;
     neuves.forEach((i) => demandees.add(i));
-    void sc.charger(neuves, adresses, arret.signal, calme.matches).catch(() => neuves.forEach((i) => demandees.delete(i)));
+    void sc.charger(neuves, adresses, arret.signal, calme.matches).then(
+      () => void (figee = false),
+      () => neuves.forEach((i) => demandees.delete(i)),
+    );
   }
   function demo() {
     // Le premier match de démonstration se joue avec les deux figurines chargées en premier.
@@ -174,7 +180,10 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const dt = Math.min(0.05, ecoule);
     const dtMatch = Math.min(0.25, ecoule);
     derniere = t;
-    if (!pret) return;
+    // La carte graphique reprise par le téléphone : le match attend la scène neuve (webglcontextrestored) au lieu de se jouer sans joueurs.
+    if (!pret || sc.perdue()) return;
+    if (enPause && figee) return;
+    figee = enPause;
     if (source) {
       const m = source.match(Date.now());
       if (m) {
@@ -211,6 +220,23 @@ export function demarrerMoteur(o: Options): Moteur | null {
     if (source) envoyer?.(e);
     else if (match && mode === "match") Object.assign(match.joueurs[0].entree, e);
   }
+
+  // Le téléphone a repris la carte graphique (application quittée longtemps) : on refait la scène au retour.
+  o.toiles.gl.addEventListener("webglcontextlost", (e) => e.preventDefault(), { signal: arret.signal });
+  o.toiles.gl.addEventListener(
+    "webglcontextrestored",
+    () => {
+      const neuve = creerScene(o.toiles);
+      if (!neuve) return o.surEchec();
+      sc = neuve;
+      demandees.clear();
+      mesurer();
+      if (match) besoin([match.joueurs[0].id, match.joueurs[1].id]);
+      if (vitrine) besoin([vitrine.id]);
+      besoin([...TOUTES]);
+    },
+    { signal: arret.signal },
+  );
 
   const moteur: Moteur = {
     menu() {
@@ -266,6 +292,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     },
     pause(oui) {
       enPause = oui;
+      figee = false;
       if (oui) poserEntree({ ...ENTREE_VIDE });
     },
     match: () => match,
@@ -273,6 +300,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     arreter() {
       arret.abort();
       cancelAnimationFrame(image);
+      sc.detruire();
     },
   };
 

@@ -36,7 +36,7 @@ export function planche(reponse: ReponseFile | null | undefined, nom: string, or
 export function creerPartie(
   hote: HTMLElement,
   racine: HTMLElement,
-  { calme, heure, bouger, surPanne, surPhoto }: { calme: boolean; heure: () => number; bouger: (sens: -1 | 1) => void; surPanne: () => void; surPhoto: (image: string) => void },
+  { calme, heure, bouger, surPanne, surPhoto }: { calme: boolean; heure: () => number; bouger: (sens: -1 | 1) => void; surPanne: (perdue?: boolean) => void; surPhoto: (image: string) => void },
 ): PartieGrandHuit | null {
   let suivi: SuiviPartie | null = null;
   let numero = 0;
