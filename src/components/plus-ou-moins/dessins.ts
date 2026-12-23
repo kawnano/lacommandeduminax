@@ -4,7 +4,9 @@ import type { Dessin } from "@/lib/plus-ou-moins";
  * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, et les films, séries et disques
  * qui remplacent les vraies affiches tant que la réserve n'est pas remplie. Cadre commun : 160 x 110, le sujet au centre.
  */
-const svg = (d: string) => `<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}</svg>`;
+/** Sur une carte plus haute que le dessin, sa première et sa dernière ligne s'étirent : le ciel monte, le sol descend, et rien n'est coupé. */
+const bord = (d: string, y: number, ligne: number) => `<svg x="0" y="${y}" width="160" height="160" viewBox="0 ${ligne} 160 .4" preserveAspectRatio="none">${d}</svg>`;
+const svg = (d: string) => `<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bord(d, -159.8, 0.1)}${bord(d, 109.8, 109.5)}${d}</svg>`;
 const R = (x: number, y: number, w: number, h: number, f: string, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`;
 const C = (x: number, y: number, r: number, f: string, plus = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${plus}/>`;
 const P = (d: string, f: string, plus = "") => `<path d="${d}" fill="${f}" ${plus}/>`;
