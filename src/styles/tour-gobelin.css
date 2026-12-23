@@ -38,12 +38,14 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-rond svg{width:20px;height:20px}
 .tg-trone{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 2px var(--tg-or-fonce);border:0;cursor:pointer}
 .tg-trone .tg-couronne{width:28px;height:28px}
-.tg-trone i{position:absolute;right:-6px;bottom:-4px;padding:1px 6px;border-radius:999px;background:#c8321e;color:#fff;font:400 .66rem/1.3 var(--tg-titre);font-style:normal}
+.tg-trone i{position:absolute;right:-6px;bottom:-4px;padding:1px 6px;border-radius:999px;background:#c8321e;color:#fff;font:400 .75rem/1.3 var(--tg-titre);font-style:normal}
 .tg-trone.tg-pret{animation:tg-appel 1.8s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--tg-or),0 0 16px rgb(255 200 60/.6)}
 /* Un halo qui respire (pas de mouvement : la cible ne bouge pas sous le doigt). */
 @keyframes tg-appel{50%{box-shadow:inset 0 0 0 2px var(--tg-or),0 0 0 5px rgb(255 200 60/.35),0 0 26px rgb(255 200 60/.8)}}
 .tg-voir-classement{border:0;cursor:pointer}
-.tg-voir-classement{min-height:22px}
+/* Une pastille facile à toucher : la zone déborde autour du dessin. */
+.tg-voir-classement{position:relative;min-width:38px;min-height:30px;justify-content:center}
+.tg-voir-classement::before{content:"";position:absolute;inset:-7px -3px}
 .tg-voir-classement svg{width:15px;height:15px}
 
 /* La scène */
@@ -65,20 +67,26 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-ruban{margin:6px 0 10px;font:400 .82rem/1 var(--tg-titre);letter-spacing:.04em}
 .tg-ruban span{display:inline-block;padding:6px 18px 6px 12px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);text-shadow:0 1px 0 #4a1308}
 .tg-groupes{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.tg-amelio{position:relative}
+/* La suite de la rangée : un fondu, et la flèche qui y mène. */
+.tg-suite{position:absolute;right:0;top:46px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(#ffd75e,#d89a1c);box-shadow:0 3px 0 #8a5a08,0 0 0 6px var(--tg-fond),-14px 0 18px 10px var(--tg-fond);cursor:pointer}
+.tg-jeu .tg-suite{color:#3a2408}
+.tg-suite .ic{width:20px;height:20px}
+.tg-suite:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a08,0 0 0 6px var(--tg-fond),-14px 0 18px 10px var(--tg-fond)}
 .tg-groupe{flex:none;display:grid;align-content:start}
 .tg-groupe+.tg-groupe{padding-left:10px;border-left:1.5px dashed color-mix(in srgb,var(--tg-plaque-bord) 50%,transparent)}
-.tg-groupe h3{margin:0 2px 4px;font-size:.74rem;font-weight:600;color:var(--tg-doux);text-transform:uppercase;letter-spacing:.06em}
+.tg-groupe h3{margin:0 2px 4px;font-size:.78rem;font-weight:600;color:var(--tg-doux);text-transform:uppercase;letter-spacing:.06em}
 .tg-ligne{display:flex;gap:4px;padding:2px 0 4px}
 .tg-up{flex:none;scroll-snap-align:start;width:84px;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border:0;border-radius:14px;background:none;text-align:center;cursor:pointer;animation:tg-arrive .35s cubic-bezier(.2,.8,.3,1)}
 @keyframes tg-arrive{from{transform:scale(.6);opacity:0}}
 .tg-med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,inset 0 0 0 5px #4a453e,0 3px 0 #3a352e,0 6px 10px -4px rgb(0 0 0/.5)}
 .tg-med canvas{width:54px;height:54px;border-radius:50%}
 .tg-med svg{width:40px;height:40px}
-.tg-ruban-med{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;font:400 .66rem/1.2 var(--tg-titre);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #4a1308}
-.tg-up b{margin-top:6px;font-size:.7rem;line-height:1.15;font-weight:600}
-.tg-gain{font-style:normal;font-size:.68rem;font-weight:600;line-height:1.1;color:var(--tg-doux)}
+.tg-ruban-med{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;font:400 .75rem/1.2 var(--tg-titre);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #4a1308}
+.tg-up b{margin-top:6px;font-size:.78rem;line-height:1.15;font-weight:600}
+.tg-gain{font-style:normal;font-size:.75rem;font-weight:600;line-height:1.1;color:var(--tg-doux)}
 .tg-up.tg-ok .tg-gain{color:var(--tg-texte)}
-.tg-up small{display:flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--tg-cher);font-variant-numeric:tabular-nums}
+.tg-up small{display:flex;align-items:center;gap:3px;font-size:.8rem;font-weight:600;color:var(--tg-cher);font-variant-numeric:tabular-nums}
 .tg-up small .tg-piece{width:11px;height:11px}
 .tg-up.tg-ok .tg-med{box-shadow:inset 0 0 0 3px var(--tg-or),inset 0 0 0 5px #8a5a08,0 3px 0 #6b4306,0 0 0 3px rgb(242 182 50/.3),0 0 18px rgb(255 200 60/.55);animation:tg-pret 1.6s ease-in-out infinite}
 .tg-up.tg-ok small{color:var(--tg-vert)}
@@ -96,7 +104,8 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-ic canvas{width:60px;height:60px}
 .tg-nom{display:grid;line-height:1.2}
 .tg-nom b{font-size:1rem}
-.tg-nom small{font-size:.76rem;color:var(--tg-doux)}
+.tg-nom small{font-size:.8rem;color:var(--tg-doux)}
+.tg-bloc{white-space:nowrap}
 .tg-prix{display:flex;align-items:center;gap:5px;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--tg-cher)}
 .tg-n{font:400 1.7rem/1 var(--tg-titre);color:color-mix(in srgb,var(--tg-plaque-bord) 75%,transparent);text-align:right;min-width:2ch;text-shadow:0 1px 0 rgb(255 255 255/.35)}
 .tg-jauge{position:absolute;left:6px;bottom:4px;height:3px;background:var(--tg-or);border-radius:2px;opacity:.8}
@@ -109,7 +118,7 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-bat.tg-mystere b{letter-spacing:.2em}
 .tg-bat.tg-mystere .tg-ic canvas{filter:brightness(0) opacity(.55)}
 .tg-sans-compte{margin:16px 2px 4px;font-size:.82rem;color:var(--tg-doux);text-align:center}
-.tg-sans-compte a{color:inherit;font-weight:600}
+.tg-sans-compte a{display:inline-block;margin-block:-13px;padding-block:13px;color:inherit;font-weight:600}
 
 /* Les messages */
 .tg-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:5;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:16px;background:#1f2416;color:#fff;font-weight:600;font-size:.88rem;text-align:center;box-shadow:0 10px 26px -10px rgb(0 0 0/.55);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -143,7 +152,7 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-gain-neuve b{font:400 1.15rem var(--tg-titre);color:var(--tg-or-fonce);white-space:nowrap}
 .tg-jauge-neuve{height:8px;margin:8px 0 4px;border-radius:4px;background:color-mix(in srgb,var(--tg-plaque-bord) 30%,transparent);overflow:hidden}
 .tg-jauge-neuve i{display:block;height:100%;background:linear-gradient(90deg,#d89a1c,#ffd75e)}
-.tg-petit{margin:0;font-size:.76rem;color:var(--tg-doux)}
+.tg-petit{margin:0;font-size:.8rem;color:var(--tg-doux)}
 .tg-regle{margin:8px 0 10px;font-size:.82rem}
 .tg-batir{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(#ffd75e,#d89a1c);color:#3a2408;font:400 .95rem var(--tg-titre);box-shadow:0 4px 0 #8a5a08;cursor:pointer}
 .tg-batir:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a08}
@@ -153,12 +162,12 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-arbre{display:grid;gap:14px;padding-bottom:8px}
 .tg-rang-arbre{position:relative;display:flex;justify-content:center;gap:8px}
 .tg-rang-arbre+.tg-rang-arbre::before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:2px dashed color-mix(in srgb,var(--tg-plaque-bord) 60%,transparent)}
-.tg-dec{width:96px;display:grid;justify-items:center;align-content:start;gap:3px;padding:0;border:0;background:none;text-align:center;cursor:pointer}
+.tg-dec{flex:0 1 96px;min-width:0;display:grid;justify-items:center;align-content:start;gap:3px;padding:0;border:0;background:none;text-align:center;cursor:pointer}
 .tg-dec .tg-med{width:56px;height:56px;box-shadow:inset 0 0 0 3px #8f8a80,0 3px 0 #3a352e}
 .tg-dec .tg-med svg{width:30px;height:30px}
 .tg-dec .tg-ruban-med::before{content:"";display:inline-block;width:9px;height:8px;margin-right:3px;background:var(--tg-or);clip-path:polygon(0 100%,0 20%,30% 55%,50% 0,70% 55%,100% 20%,100% 100%)}
-.tg-dec b{margin-top:6px;font-size:.72rem;line-height:1.15}
-.tg-dec small{font-size:.66rem;line-height:1.2;color:var(--tg-doux)}
+.tg-dec b{margin-top:6px;font-size:.8rem;line-height:1.15;text-wrap:balance}
+.tg-dec small{font-size:.75rem;line-height:1.2;color:var(--tg-doux);text-wrap:balance}
 .tg-dec.tg-ok .tg-med{box-shadow:inset 0 0 0 3px var(--tg-or),0 3px 0 #6b4306,0 0 16px rgb(255 200 60/.55);animation:tg-pret 1.6s ease-in-out infinite}
 .tg-dec.tg-pris .tg-med{background:radial-gradient(circle at 50% 35%,#ffe38a,#d89a1c 75%);box-shadow:inset 0 0 0 3px #8a5a08,0 3px 0 #6b4306}
 .tg-dec.tg-pris .tg-ruban-med{background:var(--tg-vert);color:#fff}
@@ -172,6 +181,16 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
   .tg-haut{grid-column:1}
   .tg-scene{grid-column:1;grid-row:2}
   .tg-panneau{grid-column:2;grid-row:1/3;padding:16px;border-top:0;border-left:8px solid var(--tg-bois);box-shadow:inset 8px 0 12px -8px rgb(0 0 0/.5)}
+}
+/* Téléphone couché : la mine à gauche, la boutique à droite, les boutons du haut en ligne. */
+@media (max-height:500px) and (min-width:560px){
+  .tg-jeu{grid-template-columns:minmax(0,1fr) min(22rem,46vw);grid-template-rows:auto minmax(0,1fr)}
+  .tg-haut{grid-column:1;gap:0;padding:max(6px,env(safe-area-inset-top)) 104px 6px max(104px,calc(env(safe-area-inset-left) + 98px))}
+  .tg-coin{flex-direction:row;gap:6px;top:max(6px,env(safe-area-inset-top))}
+  .tg-droite{right:8px}
+  .tg-total b{font-size:1.7rem}
+  .tg-scene{grid-column:1;grid-row:2}
+  .tg-panneau{grid-column:2;grid-row:1/3;border-top:0;border-left:8px solid var(--tg-bois);box-shadow:inset 8px 0 12px -8px rgb(0 0 0/.5)}
 }
 @media (prefers-reduced-motion:reduce){
   .tg-trone.tg-pret,.tg-dec.tg-ok .tg-med,.tg-flash,.tg-up,.tg-total b.tg-bump,.tg-up.tg-ok .tg-med{animation:none}

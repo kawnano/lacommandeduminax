@@ -4,7 +4,7 @@
  */
 import bande from "../components/site/bande.json";
 import { lireRapide } from "./figurine-rapide";
-import { A_CHOISIR, imageBande } from "./figurines";
+import { A_CHOISIR, FIGURINE_BASE, imageBande, lirePerso, portraitFigurine } from "./figurines";
 
 /** `personne` : quelqu'un qui n'est pas membre, avec une figurine choisie et un nom écrit par l'auteur (le PO, 22/12). */
 export type GenreCarte = "bande" | "oeuvre" | "mot" | "personne";
@@ -84,6 +84,8 @@ export const estFigurinePersonne = (f: string | null | undefined): f is string =
 /** Une carte qui se dessine comme une tête de figurine. */
 export const aUneTete = (c: { genre: GenreCarte }) => c.genre === "bande" || c.genre === "personne";
 export const teteFigurine = (id: string) => imageBande(`/bande/tetes/${id}.webp`);
+/** La tête d'un joueur dans un classement : sa figurine, celle de l'atelier, ou la figurine de base s'il n'en a pas. */
+export const teteJoueur = (f: string | null) => (!f ? portraitFigurine(FIGURINE_BASE, 128) : lirePerso(f) ? portraitFigurine(f, 128) : teteFigurine(f));
 export const grandeFigurine = (id: string) => imageBande(`/bande/figurines/${id}.webp`);
 
 /** Couleurs des mots : fond et texte, assez contrastés. */

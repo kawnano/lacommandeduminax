@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import "@/styles/poids-lourd.css";
 import { PoidsLourd } from "@/components/poids-lourd/PoidsLourd";
@@ -20,6 +21,8 @@ export default function PagePoidsLourd() {
 }
 
 async function Jeu() {
+  // À la demande : le compte se lit au moment de la visite, jamais dans la page préparée d'avance.
+  await connection();
   const compte = modeSimulation() ? null : await identiteDuCompte().catch(() => null);
   return <PoidsLourd figurineCompte={compte?.figurine ?? null} />;
 }

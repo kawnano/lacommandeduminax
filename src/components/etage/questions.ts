@@ -4,7 +4,8 @@ export const QUESTIONS = [
   { texte: "Quelle planète est la plus proche du Soleil ?", choix: ["Vénus", "Mars", "Mercure", "Terre"], juste: 2, votes: [2, 2, 0, 2, 1] },
   { texte: "Combien de joueurs dans une équipe de foot ?", choix: ["9", "10", "11", "12"], juste: 2, votes: [2, 2, 1, 2, 3] },
 ];
-export const FIGURINES = ["chat", "ours", "gorille", "parrain", "randonneur"];
+/** Le randonneur à gauche : L'IA, qui vole à côté de lui, ne passe devant le visage de personne. */
+export const FIGURINES = ["randonneur", "ours", "gorille", "parrain", "chat"];
 /** Le temps d'une question : elle s'affiche (0), chacun vote (1), la majorité répond (2), ça monte (3). */
 export type Temps = 0 | 1 | 2 | 3;
 /** Les temps de la boucle, en millisecondes depuis le début de la question. */

@@ -89,7 +89,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await expect(invite.getByRole("listitem", { name: "Hôte du test : validé" })).toBeVisible();
   await expect(invite.getByText("Le chat sur la tête")).toHaveCount(0);
   await invite.route(/\/api\/tierlist\/recherche\?/, (r) => r.fulfill({ json: { resultats: [{ cle: "film:1", titre: "Le Roi lion", image: null }] } }));
-  await invite.getByRole("radio", { name: "Une œuvre" }).click();
+  await invite.getByRole("radio", { name: "Œuvre" }).click();
   await invite.getByPlaceholder("Chercher").fill("roi");
   await invite.getByRole("radio", { name: "Le Roi lion" }).click();
   await invite.getByRole("button", { name: "Valider" }).click();

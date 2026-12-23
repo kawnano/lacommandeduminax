@@ -31,8 +31,8 @@
   .tl-creation-droite>.tl-brouillon{order:1}
   .tl-creation-ajout{order:2;gap:var(--e2)}
   .tl-creation-droite>:not(.tl-brouillon){order:3}
-  /* Le bouton reste collé en bas de l'écran, même sur un petit téléphone. */
-  .tl-creation-droite>.bouton{position:sticky;bottom:var(--e3);z-index:2}
+  /* Le bouton reste collé en bas de l'écran, au-dessus du menu, même sur un petit téléphone. */
+  .tl-creation-droite>.bouton{position:sticky;bottom:calc(var(--bas-menu) + var(--e2));z-index:2}
   .tl-modele{grid-template-columns:auto minmax(0,1fr);column-gap:var(--e3);align-items:center;align-content:center;padding:var(--e2)}
   .tl-modele .tl-mini{grid-row:1/span 2;width:3rem;aspect-ratio:1;margin:0;padding:3px}
   .tl-modele .tl-mini img{width:33.3%}
@@ -44,8 +44,8 @@
   .tl-creation .tl-resultats>* b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* Les surnoms (« Le Roi du mercato ») passent sur deux lignes plutôt que d'être coupés. */
   .tl-creation .tl-resultats.tl-membres>* b{white-space:normal;overflow-wrap:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-  /* Modèle Jungle : les 9 membres d'un coup d'œil, sur deux lignes. */
-  .tl-creation .tl-seulement-membres .tl-resultats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin-inline:0;padding:0}
+  /* Modèle Jungle : les 9 membres d'un coup d'œil, à quatre par ligne pour que les surnoms se lisent. */
+  .tl-creation .tl-seulement-membres .tl-resultats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin-inline:0;padding:0}
   .tl-creation .tl-seulement-membres .tl-resultats.tl-membres>*{width:auto}
   .tl-pile{gap:8px}
   .tl-pile .tl-vignette{width:46px;height:46px}

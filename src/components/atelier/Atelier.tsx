@@ -319,6 +319,7 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
         <div
           ref={scene}
           className="at-scene"
+          role="group"
           tabIndex={0}
           aria-label="Glisser pour tourner la figurine"
           onPointerDown={poser}

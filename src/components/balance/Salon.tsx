@@ -582,8 +582,8 @@ function DonnerIndice({ vue, agir, noms, decalage, duree, relief }: { vue: VueSa
 
 const NOMS_TYPES: Record<(typeof TYPES_CHERCHABLES)[number], string> = { film: "Film", album: "Son", anime: "Anime", jeu: "Jeu", livre: "Livre" };
 
-export function ChercherOeuvre({ choisie, onChoisir }: { choisie: { titre: string; image: string | null } | null; onChoisir: (o: { titre: string; image: string | null }) => void }) {
-  const [type, setType] = useState<(typeof TYPES_CHERCHABLES)[number]>("film");
+export function ChercherOeuvre({ choisie, onChoisir, depart = "film" }: { /** La sorte d'œuvre proposée d'abord. */ depart?: (typeof TYPES_CHERCHABLES)[number]; choisie: { titre: string; image: string | null } | null; onChoisir: (o: { titre: string; image: string | null }) => void }) {
+  const [type, setType] = useState<(typeof TYPES_CHERCHABLES)[number]>(depart);
   const [q, setQ] = useState("");
   const [resultats, setResultats] = useState<{ cle: string; titre: string; image: string | null }[]>([]);
   useEffect(() => {

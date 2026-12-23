@@ -51,6 +51,8 @@
 
 /* La neige qui tombe : derrière tout le contenu (sous le fond des cartes), deux voiles de flocons. */
 :root[data-periode=noel] .neige{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+/* Sur les questions des Jungles, le texte est posé sur le décor : la neige se fait discrète. */
+body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .neige{opacity:.3}
 .neige::before,.neige::after{content:"";position:absolute;left:0;right:0;will-change:transform}
 .neige::before{
   top:-180px;bottom:0;

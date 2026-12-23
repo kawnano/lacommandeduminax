@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import "@/styles/lucarne.css";
 import { Lucarne } from "@/components/lucarne/Lucarne";
@@ -21,6 +22,8 @@ export default function PageLucarne() {
 }
 
 async function Jeu() {
+  // À la demande : le compte se lit au moment de la visite, jamais dans la page préparée d'avance.
+  await connection();
   const [r, compte, c] = await Promise.all([classementLucarne(), modeSimulation() ? null : identiteDuCompte().catch(() => null), compteursLucarne()]);
   return <Lucarne classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} figurineCompte={compte?.figurine ?? null} compteursCompte={c.ok ? c.donnees : null} />;
 }
