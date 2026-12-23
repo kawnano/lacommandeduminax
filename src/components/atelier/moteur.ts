@@ -4,6 +4,7 @@
  * (docs/design/comptoir/figurines/modele.glsl), avec une lumière simplifiée (ombre douce, occlusion) pour répondre tout de suite.
  * Une seule toile : la vitrine ; les tuiles, l'avatar et le portrait enregistré sont dessinés hors écran puis recopiés.
  */
+import { rendreToile } from "@/components/jeux/toile-rendue";
 import type { Reglages } from "@/lib/atelier";
 import { contour, COULEURS_VISAGE, VISAGE } from "./visage";
 
@@ -211,6 +212,8 @@ export function creerMoteur(toile: HTMLCanvasElement, { vivant = false } = {}) {
   function etat() {
     if (pret !== "attente") return pret;
     const g = gl!;
+    // Une carte graphique reprise n'est pas un échec : `webglcontextlost` prévient le composant.
+    if (g.isContextLost()) return pret;
     if (parallele && !g.getProgramParameter(prog, parallele.COMPLETION_STATUS_KHR)) return pret;
     if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
       for (const sh of shaders) if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(sh));
@@ -397,10 +400,8 @@ export function creerMoteur(toile: HTMLCanvasElement, { vivant = false } = {}) {
     return new Promise((ok) => t.toBlob(ok, "image/png"));
   }
 
-  // On garde le contexte : la même toile peut resservir (React remonte parfois le composant).
-  function liberer() {
-    gl!.deleteProgram(prog);
-  }
+  /** La toile ne resservira plus : au composant d'en demander une neuve (../jeux/toile-rendue.ts). */
+  const liberer = () => rendreToile(gl);
 
   return { etat, visage, dessiner, dessinerVisage, vignette, portrait, liberer };
 }
