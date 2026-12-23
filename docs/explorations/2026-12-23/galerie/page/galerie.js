@@ -10,7 +10,10 @@ const h = (balise, attrs = {}, ...enfants) => {
 };
 const surLien = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
 const ETATS = { attente: 'En préparation', 'en cours': 'En cours', montrable: 'À essayer', fini: 'Fini' };
-const etat = c => h('span.etat.' + c.etat.replace(' ', '-'), {}, c.correctif && c.etat === 'montrable' ? 'À relire' : ETATS[c.etat] || c.etat);
+// Un lien vers GitHub n'est pas un prototype : il reste dans « Pour l'intégrer ».
+const jouables = c => (c.prototypes || []).filter(p => surLien(p.lien) && !p.lien.startsWith('https://github.com/'));
+const corrections = c => c.correctif && !jouables(c).length;
+const etat = c => h('span.etat.' + c.etat.replace(' ', '-'), {}, corrections(c) && c.etat === 'montrable' ? 'À relire' : ETATS[c.etat] || c.etat);
 const vignette = (c, image, avecEtat) => h('div.vignette', { style: `--c1:${c.fond[0]};--c2:${c.fond[1]}` },
   image ? h('img.pleine', { src: image, alt: '', loading: 'lazy' })
     : [c.figurines.map(f => h('img.fig' + (c.figurines.length > 1 ? '.deux' : ''), { src: `img/${f.replace('@', 'c-')}.webp`, alt: '' })), c.objet && h('img.objet', { src: `img/o-${c.objet}.webp`, alt: '' })],
@@ -25,7 +28,7 @@ const compter = () => { const n = questions().filter(q => !choix[q.id]).length, 
 const REPONSES = ['On garde', 'À retravailler', 'Pas pour nous'];
 const cle = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase().slice(0, 48);
 // Un chantier de corrections ne se garde ni ne se jette : il n'a que ses questions à lui.
-const verdicts = c => c.correctif ? (c.decisions || []).map(q => ({ ...q, titre: q.question, image: c.apercu, c }))
+const verdicts = c => c.correctif ? (c.decisions || []).map((q, i) => ({ ...q, titre: q.question, image: jouables(c)[i]?.apercu || c.apercu, c }))
   : c.prototypes?.length > 1
   ? c.prototypes.map((p, i) => ({ id: `garder-${c.id}-${cle(p.nom)}`, question: p.nom, titre: p.nom, image: p.apercu || c.apercu, options: REPONSES, c, details: i ? [] : c.decisions }))
   : c.prototypes?.length || c.decisions?.length ? [{ id: 'garder-' + c.id, question: 'On le garde ?', titre: c.titre, image: c.apercu, options: REPONSES, c, details: c.decisions }] : [];
@@ -45,11 +48,11 @@ const question = q => h('article.question', {},
   q.conseil && h('p.conseil', {}, 'Conseil : ' + q.conseil));
 
 const accueil = () => {
-  const prets = D.chantiers.filter(c => !c.correctif && c.prototypes?.length > 0).length, corrections = D.chantiers.filter(c => c.correctif && c.etat !== 'attente').length;
+  const prets = D.chantiers.filter(c => !corrections(c) && c.prototypes?.length > 0).length, reparations = D.chantiers.filter(c => corrections(c) && c.etat !== 'attente').length;
   return [
     h('section.une', {}, h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/une-haut.webp' }), h('img', { src: 'img/une.webp', alt: 'Les figurines au vernissage, devant des tableaux' })),
       h('div', {}, h('h1', {}, 'Galerie des prototypes'),
-        h('p', {}, prets ? `${prets} chantiers à essayer${corrections ? `, ${corrections} de corrections` : ''}. Rien n'est encore sur le site.` : `${D.chantiers.length} chantiers ont démarré le 23 décembre. Leurs prototypes arrivent ici.`))),
+        h('p', {}, prets ? `${prets} chantiers à essayer${reparations ? `, ${reparations} de corrections` : ''}. Rien n'est encore sur le site.` : `${D.chantiers.length} chantiers ont démarré le 23 décembre. Leurs prototypes arrivent ici.`))),
     h('section.grille', { 'aria-label': 'Les chantiers' }, D.chantiers.map(c => h('a.chantier', { href: '#' + c.id }, vignette(c, c.apercu, true),
       h('div.corps', {}, h('h2', {}, c.titre), h('p.doux', {}, c.resume || c.attente)))),
       h('a.chantier.or', { href: '#bilan' }, h('div.vignette', {}, h('img.fig', { src: 'img/parrain.webp', alt: '' }), h('img.objet', { src: 'img/o-liste.webp', alt: '' })),
@@ -73,14 +76,13 @@ const comparer = paires => {
   return h('section.partie', {}, h('h2', {}, 'Avant, après'), legende, cotes, cadre, h('div.minis', {}, minis));
 };
 const fiche = c => {
-  // Un lien vers GitHub n'est pas un prototype : il reste dans « Pour l'intégrer ».
-  const premier = !c.correctif && c.prototypes.find(p => surLien(p.lien)), plusieurs = !c.correctif && c.prototypes.length > 1;
+  const premier = jouables(c)[0], plusieurs = jouables(c).length > 1;
   return [
     h('a.retour', { href: '#accueil' }, 'Tous les chantiers'),
     h('div.fiche', {},
       h('section.fiche-haut', {}, vignette(c, c.apercu), h('div', {}, etat(c), h('h1', {}, c.titre), h('p', {}, c.resume || c.attente),
         premier && !plusieurs && h('a.bouton', { href: premier.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))),
-      plusieurs && h('section.partie', {}, h('h2', {}, 'À essayer'), h('div.protos', {}, c.prototypes.map((p, i) => h('div.proto', {}, vignette(c, p.apercu || c.apercu), h('h3', {}, p.nom),
+      plusieurs && h('section.partie', {}, h('h2', {}, 'À essayer'), h('div.protos', {}, jouables(c).map((p, i) => h('div.proto', {}, vignette(c, p.apercu || c.apercu), h('h3', {}, p.nom),
         surLien(p.lien) && h('a.bouton.petit' + (i ? '.second' : ''), { href: p.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))))),
       c.avis && h('section.avis', {}, h('h2', {}, c.avis.verdict), h('p', {}, c.avis.texte)),
       c.avantApres?.length > 0 && comparer(c.avantApres),

@@ -42,9 +42,9 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   const ranger = [], fouiller = (dossier, n = 0) => { for (const x of existsSync(dossier) ? readdirSync(dossier, { withFileTypes: true }) : []) { const p = join(dossier, x.name); if (x.isDirectory() && n < 1 && /capture/i.test(x.name)) fouiller(p, n + 1); else if (/\.(png|jpe?g|webp)$/i.test(x.name) && !/^(apercu|vignette)/.test(x.name)) ranger.push(p); } };
   fouiller(d);
   return {
-    ...c, titre: f.titre_galerie || c.titre, resume: texte(f.resume), etat: ['en cours', 'montrable', 'fini'].includes(f.etat) ? f.etat : 'en cours',
+    ...c, titre: f.titre_galerie || c.titre, resume: c.resume || texte(f.resume), etat: ['en cours', 'montrable', 'fini'].includes(f.etat) ? f.etat : 'en cours',
     apercu: image('apercu.png', 'apercu'),
-    prototypes: (f.prototypes || []).filter((p, i, t) => !p.lien || t.findIndex(o => o.lien === p.lien) === i).map((p, i) => ({ nom: texte(p.nom), lien: p.lien, apercu: image(p.apercu, 'proto' + i) })).filter(p => p.nom || p.lien),
+    prototypes: (f.prototypes || []).filter((p, i, t) => !p.lien || t.findIndex(o => o.lien === p.lien) === i).map((p, i) => ({ nom: texte(p.nom), lien: p.lien, apercu: image(p.apercu, 'proto-' + cle(texte(p.nom))) })).filter(p => p.nom || p.lien),
     captures: ranger.sort().slice(0, 14).map((p, i) => ({ src: reduire(p, `${c.id}-vue${i}`, '1100x1100>'), nom: p.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]/g, ' ') })),
     decisions: (f.decisions_po || []).map(q => ({ id: `${c.id}-${q.id || cle(texte(q.question ?? q))}`, question: texte(q.question ?? q), options: tableau(q.options).length ? tableau(q.options) : ['Oui', 'Non'], conseil: texte(q.conseil) })),
     ressources: tableau(f.ressources), code: texte(f.code), tests: texte(f.tests), complexite: texte(f.complexite), dependances: tableau(f.dependances), bugs: tableau(f.bugs_corriges), reste: tableau(f.reste_a_faire),
@@ -53,5 +53,5 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   };
 });
 const maj = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date());
-writeFileSync(join(sortie, 'donnees.js'), 'self.GALERIE = ' + JSON.stringify({ maj, chantiers, bilan: lire(join(ici, 'bilan.json'), null) }, null, 1).replace(/</g, '\\u003c') + ';\n');
+writeFileSync(join(sortie, 'donnees.js'), 'self.GALERIE = ' + JSON.stringify({ maj, chantiers, bilan: lire(join(ici, 'bilan.json'), null) }, null, 1).replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1').replace(/</g, '\\u003c') + ';\n');
 console.log(chantiers.map(c => `${c.id} ${c.etat} p${c.prototypes.length} c${c.captures?.length || 0} d${c.decisions?.length || 0}`).join('\n'));

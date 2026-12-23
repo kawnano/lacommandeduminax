@@ -1,12 +1,12 @@
 {
- "titre": "Le bilan, première version",
+ "titre": "Le bilan de la session",
  "bloque": [
   "Rien n'est bloqué. Aucun essai n'a pu se faire sur un vrai téléphone, une vraie télé, ni entre vraies personnes."
  ],
  "ameliorer": [
-  "Le biscuit : trop proche du Contrat",
-  "Fouilles 3026 : contester L'IA ne change rien",
   "Pas un geste : les règles à plusieurs restent à inventer",
+  "La série : partager un épisode par un lien, plutôt qu'un texte à coller",
+  "Le biscuit : à fondre dans le Contrat",
   "Tous les sons et musiques : à écouter"
  ],
  "sections": [
@@ -21,8 +21,9 @@
     "68 objets pour le Bazar, essayés sur chaque figurine, et des compagnons qui grandissent",
     "61 secrets cachés, dont 30 à déclencher",
     "Une année de jeu simulée, avec une grande commande à remplir ensemble",
-    "Quatre idées que personne n'avait demandées",
-    "Un audit de tous les écrans et de toute la technique, avec les corrections"
+    "Cinq idées que personne n'avait demandées, dont une sitcom à écrire soi-même",
+    "Un audit de tous les écrans et de toute la technique, avec les corrections déjà prêtes",
+    "Trois propositions pour tout le site : une fin de partie, un salon, et des pages d'invitation"
    ]
   },
   {
@@ -36,6 +37,11 @@
      "titre": "Perdre la boule",
      "texte": "On comprend en un geste, seul ou à plusieurs, et rien ne lui ressemble sur le site.",
      "lien": "jeux"
+    },
+    {
+     "titre": "L'invitation, la fin de partie et le salon communs",
+     "texte": "Un nouvel ami comprend où il arrive, et le groupe change de jeu sans nouveau code.",
+     "lien": "ux"
     },
     {
      "titre": "Les photos souvenirs",
@@ -73,6 +79,11 @@
      "lien": "jeux"
     },
     {
+     "titre": "La série",
+     "texte": "Une sitcom avec public et rires. Trois épisodes à regarder, et chacun écrit le sien en quelques touchers.",
+     "lien": "rd"
+    },
+    {
      "titre": "Le dernier bus",
      "texte": "Après 23 h, ceux qui sont connectés sont assis dans le même bus de nuit et dessinent dans la buée.",
      "lien": "rd"
@@ -85,11 +96,6 @@
     {
      "titre": "Le visage du menteur",
      "texte": "Dans Le magot, on revoit après coup le détail qui l'a trahi.",
-     "lien": "jeux"
-    },
-    {
-     "titre": "Un numéro de vol pour deux téléphones",
-     "texte": "Allô la tour se joue à distance, chacun chez soi, sans connexion entre les deux.",
      "lien": "jeux"
     }
    ]
@@ -109,7 +115,7 @@
   {
    "titre": "6. À abandonner ou à retravailler",
    "points": [
-    "Le biscuit : à garder seulement comme suite du Contrat",
+    "Le biscuit : devenu une bonne enquête, mais à garder comme suite du Contrat, pas comme un jeu de plus",
     "Fouilles 3026 : drôle une fois, il lui faut une vraie suite",
     "Les vingt-quatre autres secrets : à ajouter au compte-gouttes, sinon ce ne sont plus des secrets",
     "La statue du groupe : belle, mais elle peut attendre",
@@ -123,6 +129,11 @@
      "titre": "Les corrections",
      "texte": "Écrans et technique d'abord : tout le reste s'appuie dessus.",
      "lien": "technique"
+    },
+    {
+     "titre": "Les pages d'invitation, puis la fin de partie",
+     "texte": "Quatre pages d'abord, puis les dix jeux un par un.",
+     "lien": "ux"
     },
     {
      "titre": "Le Bazar et les réglages de progression",
@@ -153,6 +164,11 @@
      "titre": "Allô la tour et Le magot",
      "texte": "Les deux jeux les plus simples à jouer à distance.",
      "lien": "jeux"
+    },
+    {
+     "titre": "Le pigeon et la série",
+     "texte": "Pour faire rire entre deux soirées de jeu.",
+     "lien": "rd"
     },
     {
      "titre": "Les loges",
