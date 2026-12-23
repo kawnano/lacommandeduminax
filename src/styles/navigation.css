@@ -115,4 +115,8 @@
   .jeux .grille-jeux{gap:1.125rem}
 }
 @media (min-width:68.75rem) and (max-width:77.49rem){.accueil:has(.rangee-jeux) .avance progress{display:none}.editions .avance{max-width:9.875rem}}
+/* Un jeu ou un choix en plein écran couvre la page : le menu, derrière, ne se lit et ne s'atteint plus au clavier.
+   Ce qui s'ouvre par-dessus (une récompense) reste visible. L'accueil de la Tierlist attend : accueil.spec.ts y lit encore le menu. */
+body:has(:is(.j-accueil:not(.tl-accueil),.j-salon,.bl-plein,.tl-plein,.tl-feuille):not([style*="display: none"]):not([style*="display: none"] *))>.haut{visibility:hidden}
+body:has(:is(.j-accueil:not(.tl-accueil),.j-salon,.bl-plein,.tl-plein,.tl-feuille):not([style*="display: none"]):not([style*="display: none"] *))>.haut :is(dialog,.gain-mot){visibility:visible}
 @media (prefers-reduced-motion:reduce){.jouet{transition:none}}

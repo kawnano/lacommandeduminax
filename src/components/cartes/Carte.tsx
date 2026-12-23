@@ -174,7 +174,7 @@ export function Carte({ carte, edition, cacherSecrets = false, cachee = false }:
           <Haut edition={edition} />
           {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
           <img className="kc-cloche" src={imageSite("/awards/cloche-480.webp")} alt="" width={480} height={480} />
-          <h3 className="kc-titre">{carte.titre}</h3>
+          <h2 className="kc-titre">{carte.titre}</h2>
           <p>Les gagnants et tes points communs avec les autres arrivent après la cérémonie.</p>
         </div>
       </article>
@@ -187,7 +187,7 @@ export function Carte({ carte, edition, cacherSecrets = false, cachee = false }:
       <div className="kc-in">
         <Haut edition={edition} />
         <div className="kc-corps">
-          <h3 className="kc-titre">{carte.titre}</h3>
+          <h2 className="kc-titre">{carte.titre}</h2>
           {r ? (
             <>
               <div className="kc-gligne">

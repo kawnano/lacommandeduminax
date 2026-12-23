@@ -16,7 +16,7 @@
   box-shadow:0 26px 44px -22px rgb(26 38 44/.55),0 2px 3px rgb(26 38 44/.2)
 }
 .kc-carte *{box-sizing:border-box;min-width:0}
-.kc-carte :where(h3,p,ul){margin:0;padding:0}
+.kc-carte :where(h2,h3,p,ul){margin:0;padding:0}
 .kc-carte.kc-creme{--kc-f:#fcf3d8}
 .kc-carte.kc-ocre{--kc-f:#e2c36c;--kc-d:#4a3a10}
 .kc-carte.kc-nuit{--kc-f:#1d1708;--kc-e:#f1d68c;--kc-d:#cdb877;--kc-t:#8d7430}
@@ -136,19 +136,15 @@
 
 /* ---------- L'écran du paquet ---------- */
 .kc-racine{container:kc-paquet/inline-size;width:100%}
-.kc-paquet{display:flex;flex-direction:column;min-height:100dvh}
+.kc-paquet{display:grid;grid-template:auto minmax(17rem,1fr) auto auto/minmax(0,1fr);min-height:100dvh}
 .kc-paquet :focus-visible{outline:3px solid var(--action);outline-offset:2px}
 .kc-entete{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
 .kc-entete > div{flex:1}
 .kc-entete .kc-s{font-size:13px;color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kc-rond{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:inherit;cursor:pointer}
-.kc-rond svg,.kc-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.kc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;font-weight:600;font-size:16px;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform var(--vite)}
-.kc-btn:active{transform:scale(.97)}
-.kc-btn.kc-rouge{background:var(--action);color:var(--sur-action)}
-.kc-btn.kc-doux{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 1.5px var(--creux)}
-.kc-btn:disabled{opacity:.4;cursor:default;transform:none}
-.kc-btn.kc-icone{width:48px;padding:0}
+.kc-paquet .rond svg,.kc-feuille .rond svg,.kc-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Les boutons du comptoir (.bouton, .rond) : ici, seulement leur taille à cette place. */
+.kc-btn{white-space:nowrap}
+.kc-btn.kc-icone{flex:none;width:var(--h-bouton);padding-inline:0}
 .kc-mot{display:none}
 
 /* La main : les cartes en petit, pour aller à une carte d'un coup d'œil */
@@ -170,30 +166,32 @@
 .kc-pc.kc-cachee .kc-mc{background:repeating-linear-gradient(45deg,#f1d68c 0 5px,#e2c36c 5px 10px)}
 .kc-pc.kc-cachee .kc-mc > *{visibility:hidden}
 
-/* La scène : la carte au centre, on glisse */
-.kc-scene{container:kc-scene/inline-size;position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
-.kc-rail{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc((100cqi - min(80cqi,400px))/2) 22px;scrollbar-width:none;overscroll-behavior-x:contain}
+/* La scène : la carte au centre, on glisse. Elle prend la place qui reste entre l'en-tête et la main ; la carte se règle sur la
+   largeur et sur la hauteur de cette place : les boutons restent toujours dans l'écran. */
+.kc-scene{--kc-max:min(80cqi,400px);--kc-l:min(var(--kc-max),(100cqb - 34px - var(--kc-etat,0px))*.8);container:kc-scene/size;position:relative;display:flex;flex-direction:column;justify-content:center}
+.kc-scene:has(.kc-etat:not(:empty)){--kc-etat:36px}
+.kc-rail{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc((100cqi - var(--kc-l))/2) 48px;margin-bottom:-24px;scrollbar-width:none;overscroll-behavior-x:contain}
 .kc-rail::-webkit-scrollbar{display:none}
-.kc-place{flex:0 0 min(80cqi,400px);scroll-snap-align:center;position:relative;perspective:1600px}
+.kc-place{flex:0 0 var(--kc-l);scroll-snap-align:center;position:relative;perspective:1600px}
 .kc-flip{position:relative;transition:transform .7s var(--courbe);transform-style:preserve-3d}
 .kc-place.kc-cachee .kc-flip{transform:rotateY(180deg)}
 .kc-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .kc-face.kc-verso{position:absolute;inset:0;transform:rotateY(180deg)}
 .kc-zone{position:absolute;inset:0;border:0;background:none;border-radius:5%;z-index:2;cursor:pointer;padding:0}
-.kc-fleche{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:0;background:var(--surface);color:var(--texte);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);display:none;place-items:center;z-index:3;cursor:pointer}
-.kc-fleche svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kc-fleche{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;display:none;z-index:3}
 .kc-fleche.kc-g{left:10px}.kc-fleche.kc-d{right:10px}
-.kc-fleche:disabled{opacity:.3;cursor:default}
+.kc-fleche:disabled{opacity:.45}
 .kc-etat{display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:600;color:var(--texte)}
 .kc-etat:not(:empty){min-height:36px}
-.kc-actions{display:flex;gap:10px;justify-content:center;padding:4px 14px calc(22px + env(safe-area-inset-bottom))}
+.kc-actions{display:flex;gap:10px;justify-content:center;padding:4px 14px calc(18px + env(safe-area-inset-bottom))}
 
 /* Le tiroir du détail (téléphone), posé sur la carte */
 .kc-tiroir{position:absolute;inset:0;z-index:4;border-radius:min(5cqi,20px);background:var(--surface);color:var(--texte);display:flex;flex-direction:column;
   transform:translateY(8%);opacity:0;visibility:hidden;transition:transform .32s var(--courbe),opacity .2s,visibility 0s .32s;box-shadow:0 20px 50px -18px rgb(0 0 0/.5)}
 .kc-tiroir.kc-ouvert{transform:none;opacity:1;visibility:visible;transition:transform .32s var(--courbe),opacity .2s}
 .kc-tiroir > header{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 18px;border-bottom:1px solid var(--creux)}
-.kc-tiroir > header b{font-size:16px}
+.kc-tiroir > header h2{font-size:16px;font-weight:600}
+.kc-tiroir > header .rond{background:var(--creux);box-shadow:none}
 .kc-defile{overflow:auto;padding:4px 18px 18px;flex:1;overscroll-behavior:contain}
 .kc-panneau{display:none}
 
@@ -222,8 +220,8 @@
 .kc-t-tete span{display:block;color:#525c61;font-size:13px;margin-top:4px}
 .kc-t-meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;color:#525c61;padding:10px 0;border-bottom:1.5px dashed #9aa3a7}
 .kc-t-meta b{color:#16191b;font-weight:600;text-align:right}
-.kc-ticket h4{font:400 14px/1 Bungee,var(--police);margin:16px 0 6px;display:flex;justify-content:space-between}
-.kc-ticket h4 span{font:600 12px var(--police);color:#525c61}
+.kc-ticket h3{font:400 14px/1 Bungee,var(--police);color:inherit;margin:16px 0 6px;display:flex;align-items:normal;justify-content:space-between;gap:0}
+.kc-ticket h3 span{font:600 12px var(--police);color:#525c61}
 .kc-tl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;padding:3px 0}
 .kc-tl .kc-k{color:#525c61}
 .kc-tl .kc-pts{border-bottom:1.5px dotted #b5bcbf;transform:translateY(-4px)}
@@ -243,7 +241,8 @@
 .kc-feuille::backdrop{background:var(--voile)}
 @media (min-width:700px){.kc-feuille{border-radius:24px;margin:auto}}
 .kc-fh{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 6px 22px}
-.kc-fh b{font-size:19px}
+.kc-fh h2{font-size:19px;font-weight:600}
+.kc-fh .rond{background:var(--creux);box-shadow:none}
 .kc-choix{display:grid;padding:4px 12px}
 .kc-choix a{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;text-align:left;padding:10px;border-radius:14px;min-height:64px;color:inherit;text-decoration:none}
 .kc-choix a:hover{background:var(--creux)}
@@ -259,31 +258,61 @@
 .kc-bascule input:checked{background:var(--texte)}
 .kc-bascule input:checked::after{transform:translateX(20px)}
 .kc-feuille .kc-pied-f{padding:8px 22px 22px}
-.kc-feuille .kc-pied-f .kc-btn{width:100%}
+.kc-feuille .kc-pied-f .kc-btn{white-space:normal;line-height:1.2}
 
 .kc-toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#16191b;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;max-width:min(92vw,440px);z-index:50;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .kc-toast.kc-vu{opacity:1;transform:none}
 :root[data-theme=sombre] .kc-toast{background:#edf0f0;color:#16191b}
 
+/* ---------- Petit téléphone : trois boutons sur la ligne, jamais coupés ---------- */
+@media (max-width:22.5rem){
+  .kc-actions{gap:8px;padding-inline:10px}
+  .kc-btn:not(.kc-icone){padding-inline:var(--e3);gap:6px}
+  .kc-entete{padding-inline:12px}
+  .kc-entete .kc-jungles.kc-j-petit{font-size:18px}
+}
+@media (max-height:40rem) and (orientation:portrait){
+  .kc-entete{padding-top:8px}
+  .kc-main{padding-block:12px 4px}
+  .kc-actions{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- Téléphone couché : la main et les boutons à gauche, la carte à droite sur toute la hauteur ---------- */
+@media (orientation:landscape) and (max-height:33rem){
+  @container kc-paquet (max-width:999.9px){
+    .kc-paquet{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+    .kc-entete{grid-column:1;grid-row:1}
+    .kc-scene{grid-column:2;grid-row:1/-1}
+    .kc-rail{padding-bottom:24px;margin-bottom:0}
+    .kc-main{grid-column:1;grid-row:2;align-items:center}
+    .kc-actions{grid-column:1;grid-row:3;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  }
+}
+
 /* ---------- L'ordinateur : la main en grille à gauche, la carte au centre, le détail à droite ---------- */
 @container kc-paquet (min-width:1000px){
-  .kc-paquet{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(320px,380px);grid-template-rows:auto 1fr auto;column-gap:28px;padding:0 28px 28px;min-height:860px}
-  .kc-entete{grid-column:1/-1;padding:22px 0 10px}
+  .kc-paquet{grid-template-columns:220px minmax(0,1fr) minmax(320px,380px);grid-template-rows:auto minmax(20rem,1fr) auto;column-gap:28px;max-width:112rem;margin-inline:auto;padding:0 28px 24px}
+  .kc-entete{grid-column:1/-1;padding:18px 0 6px}
   .kc-jungles.kc-j-petit{font-size:24px}
   .kc-main{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;overflow:visible;padding:10px 0;align-self:start;position:sticky;top:16px}
   .kc-pc{width:auto}.kc-mc{width:100%}.kc-mn{max-width:none}
   .kc-mc b{font-size:20px}
-  .kc-scene{grid-column:2;grid-row:2}
-  .kc-rail{padding-inline:calc((100cqi - min(70cqi,440px))/2);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-  .kc-place{flex-basis:min(70cqi,440px)}
-  .kc-fleche{display:grid}
-  .kc-actions{grid-column:2;grid-row:3}
+  .kc-scene{--kc-max:min(70cqi,440px);grid-column:2;grid-row:2}
+  .kc-rail{mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+  .kc-fleche{display:inline-grid}
+  .kc-actions{grid-column:2;grid-row:3;align-self:start;padding-bottom:4px}
   .kc-detail-btn,.kc-tiroir{display:none}
   .kc-mot{display:inline}
-  .kc-btn.kc-icone{width:auto;padding:0 20px}
+  .kc-btn.kc-icone{width:auto;padding-inline:var(--e5)}
   .kc-panneau{display:block;grid-column:3;grid-row:2/4;background:var(--surface);border-radius:24px;padding:6px 22px 22px;align-self:start;max-height:calc(100dvh - 120px);overflow:auto;position:sticky;top:16px}
-  .kc-panneau > b{display:block;font-size:18px;margin:16px 0 0}
+  .kc-panneau > h2{font-weight:600;font-size:18px;margin:16px 0 0}
+}
+
+/* ---------- Grand écran (la règle : grands-ecrans.css) : le paquet au milieu de l'écran, la carte un peu plus grande ---------- */
+@media (min-width:100rem) and (min-height:50rem){
+  .kc-paquet{grid-template-columns:260px minmax(0,1fr) minmax(360px,420px);grid-template-rows:auto minmax(20rem,46rem) auto;align-content:center}
+  .kc-scene{--kc-max:min(70cqi,33rem)}
 }
 @media (prefers-reduced-motion:reduce){
-  .kc-flip,.kc-tiroir,.kc-mc,.kc-btn,.kc-toast,.kc-bascule input,.kc-bascule input::after{transition:none!important}
+  .kc-flip,.kc-tiroir,.kc-mc,.kc-toast,.kc-bascule input,.kc-bascule input::after{transition:none!important}
 }

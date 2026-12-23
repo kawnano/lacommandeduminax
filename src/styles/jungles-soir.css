@@ -19,7 +19,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 @media (max-width:47.99rem){body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] *)) .haut{background:var(--d-fond);transition:background-color .5s}}
 .grand-soir{
   --fond:var(--d-fond);--surface:color-mix(in srgb,var(--d-fond) 78%,#fff6e0);--creux:color-mix(in srgb,var(--d-fond) 70%,#000);
-  --texte:#fff6e0;--texte-doux:color-mix(in srgb,#fff6e0 80%,var(--d-fond));--trait:color-mix(in srgb,#fff6e0 45%,var(--d-fond));
+  --texte:#fff6e0;--texte-doux:color-mix(in srgb,#fff6e0 93%,var(--d-fond));--trait:color-mix(in srgb,#fff6e0 45%,var(--d-fond));
   --or-ici:#ffd23f;--or-texte:#2a1c02;--or-trait:#ffd23f;color:var(--texte)
 }
 .grand-soir :is(.saisie,.animateur-bulle,.tuile-coche,.commande-assiette .retirer){--texte:#1d1708;--texte-doux:#6b5a33;--surface:#fff6e0;--trait:transparent;--fond:#fff6e0;color:#1d1708}
@@ -42,6 +42,8 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 .grand-soir .etiquette{background:color-mix(in srgb,var(--d-fonce) 72%,transparent);color:#fff6e0}
 .grand-soir .etiquette.an-dernier{background:none;box-shadow:inset 0 0 0 1.5px var(--trait)}
 .grand-soir .etiquette.an-dernier b{color:#ffd23f}
+/* Sur l'ocre et le rose, un jaune plus clair : le mot reste lisible. */
+.grand-soir :is([data-decor=annee],[data-decor=anime]) .etiquette.an-dernier b{color:#ffedb5}
 
 /* La piste : des médaillons. Fait : or. En cours : allumé. */
 .grand-soir .piste button.theme-ic{color:#fff6e0;background:var(--d-fonce);box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff6e0 22%,var(--d-fond))}
@@ -210,7 +212,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 @media (max-width:47.99rem) and (min-height:50.01rem){.accueil:has(.gs-affiche) .carrousel-jeux{--l:8.75rem}}
 /* Téléphone court (iPhone dans Safari) : la scène vue de plus loin, pour que l'affiche, le ticket et les jeux tiennent sans défiler. */
 @media (max-width:47.99rem) and (max-height:50rem){
-  .accueil .gs-affiche{--gens:23vw;--monte:-14cqw;padding:.625rem 1rem .75rem;row-gap:.375rem}
+  .accueil .gs-affiche{--gens:21vw;--monte:-14cqw;padding:1.125rem 1rem .75rem;row-gap:.375rem}
   .accueil .gs-affiche .nom-edition{width:45%}
   .accueil .gs-affiche .affiche-annee{font-size:.875rem}
   .accueil .gs-affiche .nom-edition-tampon{right:-2.1em;bottom:-.65em;font-size:.6875rem}
@@ -228,6 +230,9 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 @media (max-width:22.99rem){
   .gs-affiche .affiche-annee{font-size:.8125rem}
   .gs-affiche .nom-edition-tampon,.accueil .gs-affiche .nom-edition-tampon{font-size:.625rem}
+  .accueil .gs-affiche .nom-edition{width:48%}
+  .accueil .gs-bulle:is([data-membre=gobelin],[data-membre=coureur],[data-membre=parrain]){translate:0 -18%}
+  .accueil .gs-affiche .affiche-annee{right:-1.1rem;top:-.25rem;font-size:.75rem}
   .gs-affiche .temps{gap:2px}
   .gs-affiche .temps li{column-gap:.25rem}
   .gs-affiche .temps b{font-size:.75rem}
@@ -240,6 +245,16 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche .nom-edition{width:44%}
   .gs-affiche .etiquette-edition{top:-1.25rem}
 }
+/* Tablette debout : sur l'accueil, l'affiche laisse le ticket et les jeux entiers au-dessus du menu. */
+@media (min-width:48rem) and (max-width:68.74rem) and (min-height:56.01rem){
+  .accueil .gs-affiche{--gens:clamp(9rem,100dvh - 58.5rem,27rem);--monte:-16cqw}
+  .accueil .gs-scene::after{height:calc(100% - 50cqw)}
+}
+@media (min-width:48rem) and (max-width:68.74rem) and (min-height:56.01rem) and (max-height:67rem){
+  .accueil .gs-affiche{--gens:clamp(9rem,100dvh - 54.5rem,27rem)}
+  .accueil .gs-scene::after{height:calc(100% - 42cqw)}
+}
+@media (min-width:64rem) and (max-width:68.74rem) and (min-height:67.01rem){.accueil .gs-affiche{--gens:clamp(9rem,100dvh - 61rem,27rem)}}
 @media (min-width:64rem) and (max-width:68.74rem){.editions .gs-affiche{--gens:26vw}}
 /* Ordinateur : la scène en hauteur, l'affiche entière est le théâtre. */
 @media (min-width:68.75rem){
@@ -290,6 +305,29 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche .affiche-actions .bouton.large{min-width:0}
   .accueil:has(.gs-affiche){grid-template-columns:minmax(0,1fr)}
   .accueil:has(.gs-affiche)>:is(.gs-affiche,.ticket,.rangee-jeux){grid-area:auto}
+  .accueil .gs-affiche .affiche-actions{column-gap:var(--e4)}
+  .accueil .gs-affiche .affiche-actions .bouton.large{min-width:max-content;padding-inline:var(--e4);white-space:nowrap}
+
+  /* Les questions : la piste et les questions du thème sur une ligne, la figurine plus petite, une barre du bas basse. Les réponses se voient. */
+  .questionnaire,.questionnaire .glisse.pile,.questionnaire .glisse .pile,.questionnaire .pile-serree{gap:var(--e2)}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut{min-height:3rem;padding-block:0}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut .logo-bande{width:2.5rem}
+  .questionnaire .avancement{grid-template-columns:minmax(0,20rem) minmax(0,1fr);align-items:center;justify-items:stretch;column-gap:var(--e5)}
+  .questionnaire .piste{padding-block:5px 0}
+  .questionnaire .piste button.theme-ic{--taille:1.875rem}.questionnaire .piste button.theme-ic.ici{--taille:2.125rem}
+  .questionnaire .piste button.theme-ic .ic,.questionnaire .piste button.theme-ic.ici .ic{width:16px;height:16px}
+  .questionnaire .piste button.theme-ic.ici::after{display:none}
+  .questionnaire .theme-en-cours{width:100%;grid-template-columns:auto minmax(0,1fr) auto}
+  .questionnaire .theme-en-cours .segments>button{min-width:0}
+  .grand-soir .animateur-titre{--h:4rem;width:6rem;margin-bottom:0}
+  .grand-soir .questionnaire .titre-question{font-size:1.5rem}
+  .questionnaire .ta-commande{grid-template-columns:10.25rem minmax(0,24rem);column-gap:var(--e4);padding-top:calc(var(--e2) + 3px)}
+  .questionnaire .ta-commande .service.plateau{--l:10.25rem;margin-top:0}
+  .questionnaire .ta-commande .places{gap:var(--e2)}
+  .questionnaire .ta-commande .place,.questionnaire .ta-commande .plateau.seul .place,.questionnaire .ta-commande .forme-portrait .place{--w:2rem}
+  .questionnaire .ta-commande .place .retirer{width:1.375rem;height:1.375rem}
+  .questionnaire .bas-questions{flex-wrap:nowrap;padding-bottom:calc(var(--e2) + env(safe-area-inset-bottom))}
+  .questionnaire .bas-questions .bouton{min-height:var(--cible)}.questionnaire .bas-questions .rond{width:var(--cible);height:var(--cible)}
 }
 /* Une affiche étroite (petit ordinateur, tablette couchée) : les trois temps sans leur détail. */
 @container (width < 29rem){

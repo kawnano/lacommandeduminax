@@ -23,12 +23,12 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/ceremonie">
   let id = typeof demandee === "string" ? demandee : null;
   if (!id) {
     const e = await editionEnCours();
-    if (!e.ok) return <Centre><Erreur erreur={e.erreur} message={e.message} /></Centre>;
+    if (!e.ok) return <Centre><Erreur titre="La cérémonie" erreur={e.erreur} message={e.message} /></Centre>;
     id = e.donnees?.id ?? null;
   }
   if (!id) return <Centre><p className="vide doux">Aucune édition.</p></Centre>;
   const r = await palmares(id);
-  if (!r.ok) return <Centre><Erreur erreur={r.erreur} message={r.message} /></Centre>;
+  if (!r.ok) return <Centre><Erreur titre="La cérémonie" erreur={r.erreur} message={r.message} /></Centre>;
   const pas = Number((await searchParams).pas);
   return (
     <Diaporama
@@ -44,7 +44,7 @@ function Centre({ children }: { children: React.ReactNode }) {
   return (
     <>
       <EnTete />
-      <main className="page flex flex-1 flex-col justify-center py-10">{children}</main>
+      <main className="page contenu pile flex-1 content-center pt-4">{children}</main>
     </>
   );
 }

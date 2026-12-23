@@ -4,13 +4,13 @@
 
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 
-.page:has(.ct,.ct-ecrire-page,.ct-glissee){max-width:78rem}
+.page:has(:is(.ct,.ct-ecrire-page,.ct-glissee):not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
 .ct{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
 
 /* Le bureau : une salle sombre, une lampe au-dessus. Sans contrat, c'est l'affiche : le parrain en grand, dans la lumière. */
 .ct-bureau{
   --fond:#1f2427;--surface:#2e3538;--creux:#3a4246;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;--carte:#2e3538;--carte-survol:#3a4246;--carte-filet:#ffffff14;--bord-carte:#111517;--ombre-carte:0 12px 30px -14px rgb(0 0 0 / .65);
-  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--e3);isolation:isolate;overflow:hidden;
+  position:relative;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:var(--e3);isolation:isolate;overflow:hidden;
   min-height:min(calc(100svh - 10.5rem),46rem);padding:var(--e5) var(--e4) var(--e4);
   border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
   background-image:radial-gradient(ellipse 70% 42% at 50% -4%,rgb(255 226 160/.22),rgb(255 226 160/.05) 55%,transparent 75%),radial-gradient(ellipse at 50% 120%,rgb(0 0 0/.45),transparent 60%)
@@ -140,10 +140,13 @@
   .ct-delai{width:5.25rem}
   .ct-delai b{font-size:1.5rem}
   .ct-mission{font-size:1.1875rem}
-  .ct-carte{gap:var(--e3);padding-bottom:var(--e5)}
+  .ct-carte{gap:var(--e3);padding-bottom:1.75rem}
+  .ct-sceau{bottom:-1.375rem}
   .affiche-ct .ct-parrain{height:clamp(7rem,21svh,17rem)}
   .ct-pile{width:min(46%,10rem)}
 }
+
+@media (max-width:22.5rem){.ct-delais button{font-size:.75rem}}
 
 /* Téléphone : ce qui presse passe avant le bureau. */
 .ct-urgent{order:-1}
@@ -167,6 +170,7 @@
 /* Le « ? » du bureau, dans le coin */
 .ct-aide{flex:none;margin-left:auto;margin-right:calc(var(--e2)*-1);background:var(--creux);color:var(--texte)}
 .ct-bureau:not(.affiche-ct) .ct-titre{min-width:0;white-space:nowrap;font-size:min(clamp(2rem,1.6rem + 2vw,3rem),7.4vw)}
+@media (max-width:22.5rem){.ct-bureau:not(.affiche-ct) .ct-titre{font-size:6.2vw}}
 .affiche-ct .ct-aide{position:absolute;top:var(--e3);right:var(--e3);z-index:2;margin:0}
 
 /* L'accueil du jeu, sans contrat (docs/design/accueil-jeux/) : la salle sombre du parrain, la lampe au-dessus. */
@@ -240,7 +244,7 @@
 @media (min-width:80rem) and (min-height:42.01rem){
   .ct-ecrire-page{max-width:68rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:var(--e5) var(--e7);padding-top:var(--e5)}
   .ct-ecrire-page>*{grid-column:1}
-  .ct-ecrire-page>h1{grid-column:1/-1;font-size:2.25rem}
+  .ct-ecrire-page>.tete-page{grid-column:1/-1}.ct-ecrire-page h1{font-size:2.25rem}
   .ct-ecrire-page .saisie textarea{min-height:9rem}
   .ct-ecrire-page>fieldset:first-of-type{grid-column:2;grid-row:2/-1;align-content:start}
   .ct-ecrire-page .ct-membres{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr));gap:var(--e3)}
@@ -249,4 +253,6 @@
 }
 @media (min-width:100rem) and (min-height:50rem){
   .ct-ecrire-page{max-width:76rem}
+  /* Le bureau tient dans l'écran : au milieu, au lieu de laisser tout le vide en bas (grands-ecrans.css). */
+  .page:has(.ct:not([style*="display: none"]):not([style*="display: none"] *)){align-content:center}
 }

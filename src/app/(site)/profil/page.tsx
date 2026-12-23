@@ -28,7 +28,7 @@ export default function PageProfil() {
 
 async function Contenu() {
   const [m, noms] = await Promise.all([moi(), nomsBande()]);
-  if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
+  if (!m) return <Erreur titre="Mon profil" erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
   const [tampon, perso, commande, faits, chiffres] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId), commandeDuJour(m.compteId), exploits(m.compteId), statistiques(m.compteId)]);
   return (
     <Loge

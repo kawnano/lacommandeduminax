@@ -140,6 +140,7 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   :root[data-periode=noel] body:has(>.haut:not([style*="display: none"])) .scene-saison{bottom:calc(var(--bas-menu) - 10px)}
 }
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .scene-saison{display:none!important}
+:root[data-periode=noel][data-scene=pied] body:has(>.haut:not([style*="display: none"])):has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) main{padding-bottom:0}
 
 /* Les objets de Noël, posés un peu partout (le PO, 18/12 : « utilise-les un peu plus partout »).
    Des images de fond : téléchargées seulement pendant la période, sans toucher aux écrans. */

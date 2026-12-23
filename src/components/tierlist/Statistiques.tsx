@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { surnomDe } from "@/lib/bande";
 import { enPied } from "@/lib/figurines";
 import { FIGURINES_BANDE } from "@/lib/tierlist";
@@ -17,7 +17,7 @@ export function Statistiques({ stats }: { stats: StatsTierlistDTO }) {
   return (
     <div className="pile tl-large tl-stats">
       <p className="doux petit tl-stats-total">{stats.total === 1 ? "1 tierlist sur nous" : `${stats.total} tierlists sur nous`}</p>
-      <div className="tl-records">
+      <div className="tl-records" data-nb={stats.records.length}>
         {stats.records.map((r) => (
           <Record key={r.id} r={r} />
         ))}
@@ -49,7 +49,7 @@ function Record({ r }: { r: RecordTierlist }) {
   const [ouvert, setOuvert] = useState(false);
   const noms = r.figurines.map(surnomDe).join(", ");
   return (
-    <section className="tl-record" data-record={r.id} aria-labelledby={`tl-r-${r.id}`}>
+    <section className="tl-record" data-record={r.id} aria-labelledby={`tl-r-${r.id}`} style={{ "--chiffres": String(r.nombre).length } as CSSProperties}>
       <h2 id={`tl-r-${r.id}`}>{r.titre}</h2>
       {ouvert ? (
         <p className="tl-record-ou">

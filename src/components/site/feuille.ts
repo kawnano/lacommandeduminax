@@ -10,6 +10,9 @@ export function ouvrirDepuis(feuille: HTMLDialogElement, bouton: HTMLElement) {
   feuille.style.setProperty("--sous-bouton", `${Math.round(r.bottom + 8)}px`);
   feuille.style.setProperty("--bord-droit", `${Math.max(12, Math.round(window.innerWidth - r.right))}px`);
   feuille.showModal();
+  // Un bouton à gauche de l'écran, sans la colonne (téléphone couché) : la feuille s'arrête au bord au lieu d'en sortir.
+  const place = window.innerWidth - feuille.offsetWidth - 12;
+  if (window.innerWidth - r.right > place) feuille.style.setProperty("--bord-droit", `${Math.max(12, Math.round(place))}px`);
 }
 
 /** Un toucher à côté de la feuille la ferme. */

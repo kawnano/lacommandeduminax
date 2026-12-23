@@ -14,7 +14,9 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { Ardoise } from "./Ardoise";
 import { lireCle } from "./cle";
 import { Comparer, Tete } from "./Comparer";
+import { fleches } from "./fleches";
 import { useGlisser } from "./glisser";
+import { ecrireBrouillon, ecrireLocal, effacerBrouillon, effacerLocal, lireBrouillon, lireLocal, placesValides, type Brouillon, type Geste, type Memoire } from "./memoire";
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
 import { mot, Presentateur, type Parole } from "./Presentateur";
@@ -23,27 +25,6 @@ import { Visuel } from "./Visuel";
 import "@/styles/tierlist-jeu.css";
 
 type Etape = "depart" | "classer" | "fini" | "bande";
-/** Un geste à annuler : la carte, et la ligne d'où elle venait (null : elle était dans la pile). */
-type Geste = { id: string; de: number | null };
-type Memoire = { places: Places; aveugle: boolean };
-
-const cleLocale = (id: string) => `tierlist:${id}`;
-function lireLocal(id: string): Memoire | null {
-  try {
-    const brut = localStorage.getItem(cleLocale(id));
-    return brut ? (JSON.parse(brut) as Memoire) : null;
-  } catch {
-    return null;
-  }
-}
-function ecrireLocal(id: string, m: Memoire) {
-  try {
-    localStorage.setItem(cleLocale(id), JSON.stringify(m));
-  } catch {
-    /* navigation privée : tant pis, l'image reste possible */
-  }
-}
-
 /** Une carte posée sur l'ardoise. */
 const vignette = (id: string) => document.querySelector<HTMLElement>(`.tl-rang [data-carte="${id}"]`);
 
@@ -89,7 +70,14 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   /** Combien de fois la tierlist a été finie : l'ardoise fête chacune. */
   const [finies, setFinies] = useState(0);
   const salle = useRef<HTMLDivElement>(null);
-  const avant = useRef<Places | null>(null);
+  /** La dernière tierlist finie : quitter en cours de route y revient. */
+  const [faite, setFaite] = useState<Memoire | null>(page.monClassement);
+  /** Un classement commencé puis quitté, à reprendre. */
+  const [brouillon, setBrouillon] = useState<Brouillon | null>(null);
+  const [recommence, setRecommence] = useState(false);
+  /** Finie sur cet appareil mais pas dans le compte (faite avant l'inscription, ou l'envoi a échoué). */
+  const [aEnregistrer, setAEnregistrer] = useState(false);
+  const relue = useRef(false);
   // À la première tierlist sur cet appareil : rappeler qu'une carte posée se change.
   const [rappel, setRappel] = useState(false);
 
@@ -100,43 +88,71 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   }, [page.sansAuteur, t.id]);
   const peutModifier = page.peutModifier || cle !== null;
 
-  // Sans compte, le classement reste sur l'appareil.
-  useEffect(() => {
-    if (page.moi) return;
-    const m = lireLocal(t.id);
-    if (m && Object.keys(m.places).length) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
-      setPlaces(m.places);
-      setAveugle(m.aveugle);
-      setEtape((e) => (e === "depart" ? "fini" : e));
+  // Ce que l'appareil a gardé : la tierlist finie sans compte (proposée au compte qui n'en a pas), et le classement commencé.
+  const relire = useEffectEvent(() => {
+    const fini = page.monClassement ? null : lireLocal(t);
+    const commence = lireBrouillon(t, page.moi?.id ?? null);
+    setBrouillon(commence);
+    if (fini) {
+      setPlaces(fini.places);
+      setAveugle(fini.aveugle);
+      setFaite(fini);
+      setAEnregistrer(page.moi !== null);
+      setEtape("fini");
     }
-  }, [page.moi, t.id]);
+    // Rechargée en plein jeu : on continue.
+    if (commence && etape === "classer") reprendre(commence);
+  });
+  useEffect(() => {
+    if (relue.current) return;
+    relue.current = true;
+    relire();
+  }, []);
+
+  // Chaque carte posée ou passée est gardée sur l'appareil.
+  useEffect(() => {
+    if (etape === "classer" && histo.length && file.length) ecrireBrouillon(t.id, { places, aveugle, file, histo, moi: page.moi?.id ?? null });
+  }, [etape, places, aveugle, file, histo, page.moi, t.id]);
 
   function garder(p: Places, av: boolean) {
-    if (!page.moi) {
-      ecrireLocal(t.id, { places: p, aveugle: av });
-      return;
-    }
+    setFaite({ places: p, aveugle: av });
+    // Sans compte, le classement reste sur l'appareil ; avec un compte, il n'y reste que le temps d'être enregistré.
+    ecrireLocal(t.id, { places: p, aveugle: av });
+    if (!page.moi) return;
     demarrer(async () => {
       const r = await classerTierlist(t.id, p, av);
+      if (r.ok) effacerLocal(t.id);
+      setAEnregistrer(!r.ok);
       setErreur(r.ok ? null : r.message);
     });
   }
 
+  function reprendre(b: Brouillon) {
+    setPlaces(b.places);
+    setAveugle(b.aveugle);
+    setFile(b.file);
+    setHisto(b.histo);
+    setChoisie(null);
+    setBrouillon(null);
+    setEtape("classer");
+  }
+
   function commencer() {
-    avant.current = Object.keys(places).length && !file.length ? places : avant.current;
     const ordre = t.cartes.map((c) => c.id);
     if (aveugle) ordre.sort(() => Math.random() - 0.5);
     setFile(ordre);
     setPlaces({});
     setHisto([]);
     setChoisie(null);
+    setRecommence(false);
     setEtape("classer");
     dire(aveugle ? "aveugle" : "debut");
   }
 
   function finir(p: Places) {
     garder(p, aveugle);
+    effacerBrouillon(t.id);
+    setBrouillon(null);
     setEtape("fini");
     setFinies((n) => n + 1);
     dire("fin");
@@ -191,7 +207,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setChoisie(null);
     setRappel(false);
     voler(() => vignette(id), depart);
-    if (de === undefined || de === n) return;
+    // Sans ligne de départ : une carte laissée de côté, posée une fois la tierlist finie.
+    if (de === n || (de === undefined && etape !== "fini")) return;
     const p = { ...places, [id]: n };
     setPlaces(p);
     if (!troisD) jouerEffet("pose");
@@ -200,12 +217,13 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setHisto([...histo, { id, de }]);
   }
 
-  /** Quitter en cours de route : on retrouve sa tierlist d'avant s'il y en avait une. */
+  /** Quitter en cours de route : on retrouve sa tierlist d'avant s'il y en avait une, et ce qui est commencé se reprend. */
   function quitter() {
     setChoisie(null);
-    if (avant.current) {
-      setPlaces(avant.current);
-      setFile([]);
+    setBrouillon(lireBrouillon(t, page.moi?.id ?? null));
+    if (faite) {
+      setPlaces(placesValides(t, faite.places));
+      setAveugle(faite.aveugle);
       setEtape("fini");
     } else {
       setPlaces({});
@@ -213,10 +231,12 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     }
   }
 
+  /** Passée une fois, la carte revient à la fin ; passée encore (ou seule qui reste), elle est laissée de côté. */
   function passer() {
     const [id, ...reste] = file;
     if (!id) return;
-    setHisto([...histo, { id, de: null }]);
+    setHisto([...histo, { id, de: null, passe: true }]);
+    if (!laisse) reste.push(id);
     setFile(reste);
     if (!reste.length) finir(places);
     else dire("passe");
@@ -253,7 +273,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     const p = { ...places };
     if (de === null) {
       delete p[id];
-      setFile([id, ...file]);
+      setFile([id, ...file.filter((x) => x !== id)]);
     } else {
       const depart = vignette(id)?.getBoundingClientRect();
       p[id] = de;
@@ -261,6 +281,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     }
     setPlaces(p);
     setHisto(histo.slice(0, -1));
+    if (histo.length === 1) effacerBrouillon(t.id);
     jouerEffet("carte");
     dire("efface");
   }
@@ -300,6 +321,11 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   const carte = t.cartes.find((c) => c.id === enMain);
   const fait = t.cartes.length - file.length;
   const seul = page.autres.length === 0;
+  /** La carte en main a déjà été passée, ou il ne reste qu'elle : la passer la laisse de côté. */
+  const laisse = file.length === 1 || histo.some((g) => g.passe && g.id === file[0]);
+  /** Une fois finie : les cartes sans ligne attendent sur le cadre, à poser. */
+  const aPoser = etape === "fini" ? t.cartes.filter((c) => places[c.id] === undefined) : [];
+  const texteReprendre = brouillon && `Reprendre, ${t.cartes.length - brouillon.file.length} sur ${t.cartes.length}`;
   const annulable = (histo.length > 0 || !!choisie) && !aveugle;
 
   return (
@@ -373,7 +399,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
             </div>
             <button type="button" className="tl-passer bouton second" onClick={choisie ? reposer : passer}>
-              {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : aUneTete(carte) ? "Passer" : "Je connais pas"}
+              {choisie ? `Laisser en ${t.lignes[places[choisie]]}` : laisse ? "Laisser de côté" : aUneTete(carte) ? "Passer" : "Je connais pas"}
             </button>
           </div>
         )}
@@ -385,7 +411,14 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </div>
             <MessageErreur texte={erreur} />
             <div className="tl-actions">
-              {!page.moi || seul ? (
+              {aEnregistrer ? (
+                <>
+                  <button type="button" className="bouton tl-seul" onClick={() => garder(places, aveugle)} aria-busy={enCours}>
+                    Enregistrer ma tierlist
+                  </button>
+                  <Partage id={t.id} code={code} titre={t.titre} />
+                </>
+              ) : !page.moi || seul ? (
                 <Partage id={t.id} code={code} titre={t.titre} principal discord={page.discord} />
               ) : (
                 <>
@@ -398,13 +431,18 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               <button type="button" className="bouton second" onClick={commencer}>
                 Refaire
               </button>
+              {brouillon && (
+                <button type="button" className="bouton second" onClick={() => reprendre(brouillon)}>
+                  {texteReprendre}
+                </button>
+              )}
               {!page.moi && (
                 <LienEntree vers="/inscription" className="bouton second tl-seul">
                   Créer un compte pour comparer
                 </LienEntree>
               )}
             </div>
-            {page.moi && seul && <p className="doux petit">Personne d&apos;autre ne l&apos;a faite. Envoie le lien pour comparer.</p>}
+            {page.moi && seul && !aEnregistrer && <p className="doux petit">Personne d&apos;autre ne l&apos;a faite. Envoie le lien pour comparer.</p>}
           </div>
         )}
         {etape === "bande" && <Comparer page={page} t={t} comparaison={comparaison} places={places} vue={vue} voir={setVue} />}
@@ -424,8 +462,14 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </div>
           ) : (
             <>
-              <div className="tl-file" aria-hidden="true">
-                {etape === "fini" ? null : aveugle && etape === "classer" ? (
+              <div className="tl-file" aria-hidden={aPoser.length ? undefined : true}>
+                {etape === "fini" ? (
+                  aPoser.map((c) => (
+                    <button key={c.id} type="button" data-attend={c.id} aria-label={`${c.titre}, à poser`} aria-pressed={choisie === c.id} onClick={() => setChoisie(choisie === c.id ? null : c.id)}>
+                      <Visuel carte={c} />
+                    </button>
+                  ))
+                ) : aveugle && etape === "classer" ? (
                   <span className="tl-cadenas">
                     <Icone nom="cadenas" /> À l&apos;aveugle
                   </span>
@@ -446,14 +490,23 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           )}
         </div>
 
-        {etape === "depart" ? (
+        {etape === "depart" && brouillon && !recommence ? (
+          <section className="tl-ardoise tl-menu" aria-label="Classement commencé">
+            <button type="button" className="bouton large" onClick={() => reprendre(brouillon)}>
+              {texteReprendre}
+            </button>
+            <button type="button" className="bouton second large" onClick={() => setRecommence(true)}>
+              Recommencer
+            </button>
+          </section>
+        ) : etape === "depart" ? (
           <section className="tl-ardoise tl-menu" aria-label="Façon de jouer">
-            <div className="tl-modes" role="radiogroup" aria-label="Façon de jouer">
-              <button type="button" className="tl-mode" role="radio" aria-checked={!aveugle} onClick={() => setAveugle(false)}>
+            <div className="tl-modes" role="radiogroup" aria-label="Façon de jouer" onKeyDown={fleches}>
+              <button type="button" className="tl-mode" role="radio" aria-checked={!aveugle} tabIndex={aveugle ? -1 : 0} onClick={() => setAveugle(false)}>
                 <b>Classique</b>
                 <small>Tu vois tout, tu changes d&apos;avis quand tu veux</small>
               </button>
-              <button type="button" className="tl-mode" role="radio" aria-checked={aveugle} onClick={() => setAveugle(true)}>
+              <button type="button" className="tl-mode" role="radio" aria-checked={aveugle} tabIndex={aveugle ? 0 : -1} onClick={() => setAveugle(true)}>
                 <b>À l&apos;aveugle</b>
                 <small>Une carte à la fois, pas de retour</small>
               </button>
@@ -468,7 +521,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             cartes={t.cartes}
             places={affichees}
             pastilles={pastilles}
-            surLigne={etape === "classer" ? (choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser) : etape === "fini" && choisie ? (n) => changer(choisie, n, vignette(choisie)?.getBoundingClientRect()) : undefined}
+            surLigne={etape === "classer" ? (choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser) : etape === "fini" && choisie ? (n) => changer(choisie, n, (vignette(choisie) ?? document.querySelector(`.tl-file [data-attend="${choisie}"]`))?.getBoundingClientRect()) : undefined}
             surCarte={aveugle || etape === "bande" ? undefined : etape === "classer" ? prendre : (id) => setChoisie(choisie === id ? null : id)}
             surDepot={aveugle || etape === "bande" ? undefined : changer}
             choisie={choisie}

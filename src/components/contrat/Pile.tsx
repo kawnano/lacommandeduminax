@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { texteJours, type MissionPileDTO } from "@/lib/contrat";
 import { retirerMission } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -12,11 +13,16 @@ export function Pile({ missions }: { missions: MissionPileDTO[] }) {
   const { agir, erreur, occupe } = useAgir();
   return (
     <div className="pile ct-pile-admin">
-      <div>
-        <h1 className="section">La pile du parrain</h1>
-        <p className="petit doux">
-          {missions.length} contrats. Les auteurs restent secrets.
-        </p>
+      <div className="tete-page">
+        <Link href="/contrat" className="rond" aria-label="Retour au contrat">
+          <Icone nom="gauche" />
+        </Link>
+        <div>
+          <h1 className="section">La pile du parrain</h1>
+          <p className="petit doux">
+            {missions.length} contrats. Les auteurs restent secrets.
+          </p>
+        </div>
       </div>
       <MessageErreur texte={erreur} />
       <ul className="lignes">

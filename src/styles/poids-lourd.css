@@ -3,7 +3,7 @@
 
 /* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
 html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
-.pl-page{--pl-nuit:#220b2a;--pl-prune:#3a1440;--pl-clair:#fff4e0;--pl-doux:#d9bfd6;--pl-rouge:#e23a28;--pl-rouge-bas:#97190c;--pl-jaune:#ffcf33;--pl-jaune-bas:#b98a0c;--pl-turquoise:#46b3a8;--pl-titre:"Bowlby One",Impact,var(--police);color-scheme:dark;-webkit-tap-highlight-color:transparent}
+.pl-page{--pl-nuit:#220b2a;--pl-prune:#3a1440;--pl-clair:#fff4e0;--pl-doux:#d9bfd6;--pl-rouge:#cf2f1e;--pl-rouge-bas:#97190c;--pl-jaune:#ffcf33;--pl-jaune-bas:#b98a0c;--pl-turquoise:#46b3a8;--pl-titre:"Bowlby One",Impact,var(--police);color-scheme:dark;-webkit-tap-highlight-color:transparent}
 .pl-jeu{position:fixed;inset:0;overflow:hidden;background:var(--pl-nuit);color:var(--pl-clair);font:500 1rem/1.35 var(--police);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .pl-toile{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Les feuilles (réglages, comment jouer) gardent l'allure du site, même ouvertes dans le jeu. */
@@ -59,6 +59,7 @@ html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pl-panneau{grid-template-rows:auto 1fr;gap:10px;background:linear-gradient(180deg,rgb(34 11 42/.7),rgb(34 11 42/0) 22%,rgb(34 11 42/0) 40%,rgb(34 11 42/.94) 56%)}
 .pl-jeu .pl-panneau h2{font-size:1.625rem;line-height:1.1;margin-top:60px}
 .pl-distance p{font-weight:700}
+.pl-panneau .pl-fiche{padding:10px 14px 12px;border-radius:18px;background:rgb(34 11 42/.82)}
 .pl-fiche{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px}
 .pl-fiche>b{font:400 1.6875rem/1.05 var(--pl-titre)}
 .pl-kg{color:var(--pl-jaune)}
@@ -86,10 +87,10 @@ html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pl-erreur-flottante{position:absolute;z-index:13;top:calc(max(12px,env(safe-area-inset-top)) + 60px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px)}
 .pl-jeu .pl-attente{text-align:center;font-weight:700;padding:18px 12px}
 .pl-places{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 4px}
-.pl-places li{width:68px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:3px;text-align:center;font-size:.8125rem;line-height:1.2}
+.pl-places li{width:74px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:3px;text-align:center;font-size:.8125rem;line-height:1.2}
 .pl-places .pl-tete,.pl-places i{width:50px;height:50px}
 .pl-places i{display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2px rgb(255 255 255/.3);font:400 1.125rem var(--pl-titre);font-style:normal;color:var(--pl-doux)}
-.pl-places .mq-nom{margin-top:-.5rem;font-size:.6875rem;padding-inline:.35em}
+.pl-places .mq-nom{margin-top:-.5rem;font-size:.75rem;padding-inline:.35em}
 .pl-places b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-places small{color:var(--pl-jaune);font-size:.75rem}
 .pl-places [data-toi] .pl-tete{box-shadow:0 0 0 3px var(--pl-jaune)}
@@ -168,6 +169,7 @@ html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pl-chargement i::after{content:"";display:block;height:100%;width:40%;border-radius:5px;background:var(--pl-jaune);animation:pl-charge 1.1s ease-in-out infinite alternate}
 @keyframes pl-charge{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
 
+@media (max-width:22.49rem){.pl-fiche>b{font-size:1.3125rem}}
 @media (max-width:520px) and (orientation:portrait){.pl-grille{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 10px}}
 @media (min-width:860px) and (min-aspect-ratio:5/4){
   .pl-accueil,.pl-panneau{grid-template-columns:minmax(0,25rem) 1fr;padding-left:max(4vw,24px);padding-bottom:max(4vh,24px);background:linear-gradient(90deg,rgb(34 11 42/.95),rgb(34 11 42/.78) 28%,rgb(34 11 42/0) 52%)}
@@ -189,17 +191,16 @@ html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *))
   .pl-jeu .pl-annonce{top:36%}.pl-annonce b{font-size:2.75rem}
   .pl-accueil,.pl-panneau{grid-template-columns:minmax(0,21rem) 1fr;background:linear-gradient(90deg,rgb(34 11 42/.95),rgb(34 11 42/.78) 34%,rgb(34 11 42/0) 60%);padding-block:12px;gap:6px}
   .pl-accueil>*,.pl-panneau>*{grid-column:1}.pl-bas{gap:7px;justify-self:start}
-  .pl-coin{max-width:21rem}.pl-coin-combat{max-width:none}
   .pl-coin .pl-rond{width:44px;height:44px}
   .pl-accueil h1{font-size:2.25rem;margin-top:64px}.pl-accueil h1 span{display:inline}
   .pl-jeu .pl-accueil header p{margin-top:8px;font-size:.9375rem}
   .pl-legende{grid-column:2;grid-row:3;margin:0}
-  .pl-jeu .pl-panneau h2,.pl-jeu .pl-fin h2{font-size:1.125rem;line-height:44px;margin:0;text-align:left;padding-left:56px;white-space:nowrap}
-  .pl-fiche>b{font-size:1.25rem}.pl-grille{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding:0}
+  .pl-jeu .pl-panneau h2,.pl-jeu .pl-fin h2{display:grid;align-content:center;min-height:44px;font-size:1.125rem;line-height:1.15;margin:0;text-align:left;padding-left:56px}
+  .pl-fiche>b{font-size:1.25rem}.pl-grille{grid-template-columns:repeat(5,44px);justify-content:space-between;gap:8px;padding:0 4px}
   .pl-jauges{margin-top:2px;gap:2px 12px}
   .pl-bouton{min-height:44px}.pl-action,.pl-duo .pl-action+.pl-bouton{min-height:50px}.pl-paire .pl-bouton{min-height:44px}
   .pl-moi{min-height:54px;padding-block:5px 8px}.pl-moi .pl-tete{width:38px}
-  .pl-places{gap:4px 6px;justify-content:flex-start}.pl-places .pl-tete,.pl-places i{width:34px;height:34px}.pl-places li{width:54px;font-size:.6875rem}.pl-places .mq-nom{font-size:.625rem}.pl-places .pl-vides{width:66px}
+  .pl-places{gap:4px 6px;justify-content:flex-start}.pl-places .pl-tete,.pl-places i{width:34px;height:34px}.pl-places li{width:60px;font-size:.75rem}.pl-places .mq-nom{font-size:.75rem}.pl-places .pl-vides{width:66px}
   .pl-ordre{justify-content:flex-start}.pl-ordre li{flex-basis:32px}
   .pl-carte{padding:14px;gap:8px}
   .pl-public{left:auto;top:56px;padding:8px max(14px,env(safe-area-inset-right)) 12px;gap:7px;background:none;align-content:center;width:172px}

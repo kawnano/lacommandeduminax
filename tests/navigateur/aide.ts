@@ -49,7 +49,8 @@ export async function creerCompte(page: Page, prefixe = "essai", longueur?: numb
   }).toPass();
   await motDePasse.fill(MOT_DE_PASSE);
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
-  await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
+  // Le mot de passe est chiffré exprès lentement, puis l'accueil se charge : 5 s ne suffisent pas quand un autre jeu tourne à côté.
+  await expect(connecteEnTantQue(page, pseudo)).toBeVisible({ timeout: 15_000 });
   return pseudo;
 }
 
@@ -271,4 +272,16 @@ export async function ouvrirJeuAccueil(page: Page, jeu: string) {
     await expect(auMilieu).toHaveCount(1, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await auMilieu.click();
+}
+
+/**
+ * Les neuf vies jouées en avançant l'horloge du navigateur d'un coup : le serveur, lui, vérifie que la montée tient dans le temps
+ * passé sur la page (tests/unitaires/back/neuf-vies.test.ts). L'envoi porte donc les secondes vraiment écoulées. À appeler avant d'ouvrir le jeu.
+ */
+export async function envoyerLeVraiTemps(page: Page) {
+  const ouverture = Date.now();
+  await page.route("**/jeux/neuf-vies", (route) => {
+    const corps = route.request().postData()?.replace(/"duree":\d+/, `"duree":${Math.floor((Date.now() - ouverture) / 1000)}`);
+    return route.continue(corps ? { postData: corps } : {});
+  });
 }

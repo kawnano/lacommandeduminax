@@ -110,7 +110,12 @@ export function LogoBande({ className }: { className?: string }) {
       // Tant que la suivante n'est pas là, on attend de face.
       const suivante = t - montree < DE_FACE ? null : prete(personne + 1);
       if (suivante) avance += ecart / DEMI_TOUR;
-      if (avance < 1) return rythme.respirer(t) ? poser(tete, suivante, t) : undefined;
+      if (avance < 1) {
+        // Derrière un jeu en plein écran (navigation.css), personne ne le voit : seule l'icône de l'onglet change encore, une fois par tour.
+        const cache = c!.dataset.pret !== undefined && c!.checkVisibility?.({ visibilityProperty: true }) === false;
+        if (!cache && rythme.respirer(t)) poser(tete, suivante, t);
+        return;
+      }
       avance = 0;
       personne = (personne + 1) % ids.length;
       poser(suivante!, null, t);

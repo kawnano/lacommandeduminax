@@ -40,11 +40,12 @@ export function Solde({ initiale }: { initiale: CommandeDTO | null }) {
   const c = useCommande(initiale);
   if (!c) return null;
   return (
-    <Link href="/bazar" className="solde solde-menu" aria-label={`${c.progression.minax} Minax, ouvrir le Bazar`}>
+    <Link href="/bazar" className="solde solde-menu">
       <span className="piece" aria-hidden="true">
         M
       </span>
       {c.progression.minax}
+      <span className="cache"> Minax, ouvrir le Bazar</span>
     </Link>
   );
 }

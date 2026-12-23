@@ -19,6 +19,6 @@ export default function PageEcrire() {
 async function Contenu() {
   await connection();
   const r = await aViser();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
+  if (!r.ok) return <Erreur titre="Écrire un contrat" erreur={r.erreur} message={r.message} />;
   return <Ecrire membres={r.donnees} />;
 }
