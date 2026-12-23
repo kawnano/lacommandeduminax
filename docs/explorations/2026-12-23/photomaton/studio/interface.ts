@@ -55,11 +55,14 @@ async function revenir() { const j = passe.pop(); if (!j) return; derniereCle = 
 
 let chargement = 0;
 /** Charge ce qui manque, sans jamais bloquer ce qui est déjà là. */
+/** Une seule chose à la fois dans le moteur : deux chargements en même temps s'effaceraient leurs figurines. */
+let file: Promise<unknown> = Promise.resolve();
+const aSonTour = <X,>(f: () => Promise<X>): Promise<X> => { const p = file.then(f, f); file = p.catch(() => {}); return p; };
 async function charger() {
   const c = ++chargement, manque = !st.decor(s.decor) || s.acteurs.some((a) => !st.charge(a.cle));
   const montre = setTimeout(() => c === chargement && $("viseur").classList.add("attend"), 160);
   if (!manque) clearTimeout(montre);
-  try { await st.preparer(s, () => { sale = true; }); } finally { clearTimeout(montre); if (c === chargement) $("viseur").classList.remove("attend"); }
+  try { await aSonTour(async () => { if (c === chargement) await st.preparer(s, () => { sale = true; }, () => c === chargement); }); } finally { clearTimeout(montre); if (c === chargement) $("viseur").classList.remove("attend"); }
   sale = true;
 }
 
@@ -199,13 +202,14 @@ function contenu(): string {
   }
   switch (onglet) {
     case "place": return `<div class="rayon mots">${Object.entries(PLACEMENTS).filter(([k]) => k !== "podium" || st.decor(s.decor)?.places?.some((p) => p.nom === "1")).map(([k, n]) => `<button type="button" class="tuile dessin" data-choix="${k}">${plan(k)}<span>${n}</span></button>`).join("")}</div>`;
-    case "decor": return `<div class="rayon">${Object.entries(DECORS).map(([k, d]) => `<button type="button" class="tuile paysage" aria-pressed="${s.decor === k}" data-choix="${k}"><img src="vignettes/${k}.jpg" alt="" loading="lazy"><span>${d.nom}</span></button>`).join("")}</div>${s.decor === "studio" ? `<div class="suite"><div class="teintes" role="group" aria-label="Couleur du fond">${FONDS.map((c) => `<button type="button" data-fond="${c}" aria-pressed="${s.fond === c}" style="--c:${c}" aria-label="Fond ${c}"></button>`).join("")}</div></div>` : ""}`;
+    case "decor": return `<div class="rayon">${Object.entries(DECORS).map(([k, d]) => `<button type="button" class="tuile paysage" aria-pressed="${s.decor === k}" data-choix="${k}"><img src="vignettes/${k}.jpg" alt="" loading="lazy"><span>${d.nom}</span></button>`).join("")}</div>${s.decor === "studio" ? `<div class="suite"><div class="teintes" role="group" aria-label="Couleur du fond">${FONDS.map((c) => `<button type="button" data-fond="${c}" aria-pressed="${s.fond === c}" style="--c:${c}" aria-label="Fond ${NOMS_FONDS[FONDS.indexOf(c)]}"></button>`).join("")}</div></div>` : ""}`;
     case "lumiere": return `<div class="rayon">${Object.entries(LUMIERES).map(([k, l]) => tuile(`l/${empreinte()}/${k}`, l.nom, s.lumiere === k, k)).join("")}</div><div class="curseurs">${curseur("force", "Force", s.force, 0.4, 1.8, 0.02, ["lune", "lampe"])}${lampeDe(s.lumiere) ? `<p class="aide">Glisser dans le décor déplace la lampe.</p>` : ""}</div>`;
     case "cadre": return `<div class="cartouche formats" role="group" aria-label="Format">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" data-format="${k}" aria-pressed="${s.format === k}"><i style="--r:${f.l / f.h}"></i>${f.nom}</button>`).join("")}</div><div class="rayon mots">${Object.entries(PLANS).map(([k, n]) => `<button type="button" class="pastille" data-choix="${k}">${n}</button>`).join("")}</div><div class="curseurs">${curseur("distance", "Distance", s.cadre.distance, 2.4, 11, 0.05, ["grand", "petit"])}${curseur("flou", "Flou du fond", s.cadre.flou, 0, 1, 0.02, ["net", "flou"])}${curseur("incline", "Incliner", s.cadre.incline, -20, 20, 0.5, ["tourneG", "tourneD"])}</div>`;
     case "tirage": return `<div class="rayon">${Object.entries(TIRAGES).map(([k, t]) => tuile(`t/${empreinte()}/${k}`, t.nom, s.tirage === k, k)).join("")}</div><div class="cartouche" role="group" aria-label="Bord">${[["aucun", "Sans bord"], ["blanc", "Bord blanc"], ["legende", "Avec légende"]].map(([k, n]) => `<button type="button" data-bord="${k}" aria-pressed="${s.bord === k}">${n}</button>`).join("")}</div>`;
     default: return `<div class="troupe">${FIGURINES.map((id) => { const n = s.acteurs.filter((x) => x.id === id).length; return `<button type="button" class="membre" aria-pressed="${n > 0}" data-choix="${id}"><img src="portraits/${id}.webp" alt=""><span>${html(surnomDe(id))}</span></button>`; }).join("")}</div>`;
   }
 }
+const NOMS_FONDS = ["ivoire", "rouge", "jaune", "vert", "bleu", "violet", "rose", "noir"];
 const plan = (k: string) => { const p: Record<string, [number, number][]> = { ligne: [[8, 20], [20, 20], [32, 20], [44, 20]], serres: [[14, 20], [22, 19], [30, 19], [38, 20]], v: [[26, 28], [16, 20], [36, 20], [7, 12], [45, 12]], rangs: [[14, 27], [26, 27], [38, 27], [20, 14], [32, 14]], cercle: [[9, 24], [21, 11], [30, 27], [43, 15]], podium: [[26, 10], [12, 16], [40, 21]] }; return `<svg viewBox="0 0 52 38" aria-hidden="true">${k === "podium" ? '<path d="M5 36V22h14v14M19 36V16h14v20M33 36V27h14v9"/>' : ""}${p[k].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.4"/>`).join("")}</svg>`; };
 /** Ce qui change l'aspect d'une petite image de la scène entière. */
 const empreinte = () => { let h = 0; for (const c of JSON.stringify([s.decor, s.fond, s.acteurs, s.cadre, s.format])) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
@@ -353,6 +357,7 @@ async function quatrePoses() {
   occupe = true; document.body.classList.add("en-cabine");
   const graine = Math.floor(Math.random() * 1e6), vues: ImageData[] = [], compte = $("compte");
   try {
+    await aSonTour(async () => {
     await st.chargerDecor("studio");
     const t = st.decor("studio")!, l = Math.round(1200 * Math.max(0.4, ECHELLE_PHOTO)), h = Math.round(l * 0.78);
     let z = cabine(cab.ids, cab.fond, t, 0, graine, cab.tirage, haut);
@@ -374,6 +379,7 @@ async function quatrePoses() {
     const photo = await composer(vues, z, nomPhoto());
     photos.unshift(photo); photos.splice(24); vignetteAlbum();
     ouvrirTirage({ apercu: photo.url, rapport: photo.l / photo.h, scene: z, bande: true }).prete(photo);
+    });
   } finally { compte.textContent = ""; occupe = false; document.body.classList.remove("en-cabine"); s = sceneCabine(); await charger(); tailler(); }
 }
 
@@ -394,7 +400,7 @@ async function montrerSouvenirs() {
     o.innerHTML = `<h2>Après une partie</h2><div class="mur">${lesSouvenirs.slice(0, n).map(carte).join("")}</div><h2>The Jungles</h2><div class="mur">${lesSouvenirs.slice(n).map((x, i) => carte(x, i + n)).join("")}</div><p class="aide">Parties et résultats inventés pour l'essai.</p>`;
   }
   const c = ++chargement;
-  for (let i = 0; i < lesSouvenirs.length; i++) { if (mode !== "souvenirs" || c !== chargement) return; const carte = o.querySelector(`[data-i="${i}"]`)!; if (!carte.classList.contains("faite")) await developper(i); }
+  for (let i = 0; i < lesSouvenirs.length; i++) { if (mode !== "souvenirs" || c !== chargement) return; const carte = o.querySelector(`[data-i="${i}"]`)!; if (!carte.classList.contains("faite")) await aSonTour(() => developper(i)); }
 }
 const rapportDe = (f: Format) => FORMATS[f].l / FORMATS[f].h;
 async function developper(i: number) {
@@ -413,8 +419,8 @@ async function developper(i: number) {
 const scenes = new Map<number, Scene>();
 $("souvenirs").addEventListener("click", async (e) => {
   const b = (e.target as Element).closest<HTMLElement>("button"); if (!b || occupe) return;
-  if (b.dataset.autre) { const i = +b.dataset.autre; lesSouvenirs[i].prise++; occupe = true; try { await developper(i); } finally { occupe = false; } return; }
-  if (b.dataset.voir) { const i = +b.dataset.voir, z = scenes.get(i); if (!z) return; await st.preparer(z); prendre(z, b.querySelector("canvas")!); }
+  if (b.dataset.autre) { const i = +b.dataset.autre; lesSouvenirs[i].prise++; occupe = true; try { await aSonTour(() => developper(i)); } finally { occupe = false; } return; }
+  if (b.dataset.voir) { const i = +b.dataset.voir, z = scenes.get(i); if (z) await aSonTour(async () => { await st.preparer(z); await prendre(z, b.querySelector("canvas")!); }); }
 });
 async function retoucher(z: Scene) { s = JSON.parse(JSON.stringify(z)); choisi = null; onglet = "qui"; passe.length = 0; await changerMode("studio", true); }
 
@@ -467,7 +473,7 @@ addEventListener("keydown", (e) => {
 function depart(): Scene {
   try { const j = localStorage.getItem("photomaton"); if (j && !essai.has("neuf")) { const z = JSON.parse(j) as Scene; if (z.acteurs?.every((a) => FIGURINES.includes(a.id) && (a.pose === "origine" || a.pose in POSES)) && z.decor in DECORS) { z.acteurs.forEach((a) => { a.cle = nouvelleCle(); }); return z; } } } catch { /* une scène neuve */ }
   const A = (id: string, x: number, z: number, lacet: number, pose: NomPose, visage: NomExpression, plus: Partial<Acteur> = {}) => acteur(id, { x, z, lacet, pose, visage, ...plus });
-  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.55, -0.35, 14, "contraposto", "malicieux", { objet: "sceptre" }), A("nain", -0.55, 0.75, 6, "pouce", "content"), A("gorille", 0.1, -0.75, 0, "muscles", "fier"), A("fee", 1.0, 0.65, -8, "paix", "content"), A("chat", 1.75, -0.3, -14, "salut", "rire")], cadre: { azimut: 0, hauteur: 4, distance: 8.7, cible: [0.05, 1.28, 0.3], focale: 50, incline: 0, flou: 0.24 } });
+  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.55, -0.35, 14, "contraposto", "malicieux", { objet: "sceptre" }), A("nain", -0.55, 0.75, 6, "pouce", "content"), A("gorille", 0.1, -0.75, 0, "muscles", "fier"), A("fee", 1.0, 0.65, -8, "paix", "content"), A("chat", 1.75, -0.3, -14, "salut", "rire")], cadre: { azimut: 0, hauteur: 4, distance: 9.3, cible: [0.05, 1.36, 0.3], focale: 50, incline: 0, flou: 0.24 } });
 }
 vignetteAlbum();
 document.fonts?.load('400 40px "Bowlby One"').then(() => { sale = true; }).catch(() => {});

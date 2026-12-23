@@ -63,8 +63,8 @@ function appui(q: Corpulence, ou: Appui, voisin?: V3): { p: number[]; coude: V3;
     case "hanche": return { p: [large(bas) + m * 0.42, bas, 0.06], coude: [1, 0.05, -0.35], paume: [-1, 0, 0] };
     case "coeur": return { p: [-0.05, b.E[1] - 0.1, devant(b.E[1] - 0.1) + m * 0.45], coude: [0.9, -0.55, 0.3], paume: [0, 0, -1] };
     case "ventre": return { p: [0.1, b.E[1] - 0.3, devant(b.E[1] - 0.3) + m * 0.45], coude: [1, -0.3, 0], paume: [0, 0, -1] };
-    case "croise": return { p: [-0.13, b.E[1] - 0.17, devant(b.E[1] - 0.16) + m * 0.85], coude: [0.9, -0.5, 0.45], paume: [0, 0, -1] };
-    case "croiseDessous": return { p: [-0.1, b.E[1] - 0.22, devant(b.E[1] - 0.2) + m * 0.3], coude: [0.9, -0.55, 0.4], paume: [0, 0, -1] };
+    case "croise": return { p: [-0.23, b.E[1] - 0.16, devant(b.E[1] - 0.16) + m * 0.85], coude: [0.9, -0.5, 0.45], paume: [0, 0, -1] };
+    case "croiseDessous": return { p: [-0.2, b.E[1] - 0.24, devant(b.E[1] - 0.2) + m * 0.3], coude: [0.9, -0.55, 0.4], paume: [0, 0, -1] };
     case "menton": return { p: visage(0.1, 1.0, 0.47), coude: [0.7, -0.8, 0.4], paume: [0, 0.6, -0.8] };
     case "joue": return { p: visage(0.4, 1.12, 0.33), coude: [0.8, -0.8, 0.3], paume: [-0.8, 0, -0.5] };
     case "bouche": return { p: visage(0.08, 1.14, 0.52), coude: [0.8, -0.8, 0.4], paume: [0, 0, -1] };
@@ -104,7 +104,7 @@ export type Reglage = { x: number; y: number; z: number; lacet: number; taille: 
  */
 export function poser(q: Corpulence, r: Reglage, p: Pose, o: { regard?: V3; voisins?: [V3 | undefined, V3 | undefined]; tenue?: Tenue; tete?: { tourne: number; penche: number; hoche: number }; gaucher?: boolean; elan?: number } = {}): Os {
   const c = q.corps, k = r.taille / K, B = q.bras;
-  const assis = p.assis ? c.hanche * 0.62 : 0, j = p.jambes ?? {}, saut = (p.saut ?? 0) * (o.elan ?? 1);
+  const assis = p.assis ? c.hanche * 0.42 : 0, j = p.jambes ?? {}, saut = (p.saut ?? 0) * (o.elan ?? 1);
   // le bassin descend quand elle s'assoit ; accroupie ou en l'air, il suit
   const base = suite(translation(r.x, r.y + saut / K, r.z), tourY(r.lacet), echelle(k, k, k), translation(0, -assis, 0));
   const t = p.tronc ?? {}, pivot = [0, c.hanche, 0];

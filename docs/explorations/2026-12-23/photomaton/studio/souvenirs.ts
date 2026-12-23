@@ -104,9 +104,9 @@ export const PRIX: Prix[] = [
 export function remise(p: Prix, t: T, prise = 1, haut?: (a: Acteur) => number): Scene {
   const r = hasard(prise * 15485863 + p.titre.length), z = t.zone.z;
   const g = acteur(p.gagnant, { x: 0, z: z[1] - 0.45, pose: "coeur", visage: tirer(r, ["emu", "victoire", "larmes", "rire"] as const), objet: "cloche" });
-  const autres = p.nommes.map((id, i) => { const cote = i % 2 ? 1 : -1, k = Math.floor(i / 2) + 1; return acteur(id, { x: cote * (0.55 + k * 0.85), z: z[0] - 0.1 + k * 0.1, lacet: -cote * 14, regarde: false, tourne: -cote * 18, pose: tirer(r, ["pouce", "deuxPouces", "croises", "hausse", "facepalm"] as const), visage: tirer(r, ["content", "boude", "sourire", "suspicieux", "blase"] as const) }); });
-  const s = scene({ decor: "theatre", lumiere: "projecteur", acteurs: [g, ...autres], bord: "legende", legende: p.titre });
-  s.cadre = cadrer(s, s.acteurs, "pied", t, haut); s.cadre.flou = 0.5; s.cadre.azimut = borne((r() - 0.5) * 20, ...t.limites.azimut); s.cadre.cible[2] = g.z;
+  const autres = p.nommes.map((id, i) => { const cote = i % 2 ? 1 : -1, k = Math.floor(i / 2) + 1; return acteur(id, { x: cote * (0.12 + k * 0.82), z: z[1] - 1.35 - (k - 1) * 0.3, lacet: -cote * 14, regarde: false, tourne: -cote * 18, pose: tirer(r, ["pouce", "deuxPouces", "croises", "hausse", "facepalm"] as const), visage: tirer(r, ["content", "boude", "sourire", "suspicieux", "blase"] as const) }); });
+  const s = scene({ decor: "theatre", lumiere: "projecteur", force: 1.5, acteurs: [g, ...autres], bord: "legende", legende: p.titre });
+  s.cadre = cadrer(s, s.acteurs, "pied", t, haut); s.cadre.flou = 0.5; s.cadre.azimut = borne((r() - 0.5) * 20, ...t.limites.azimut); s.cadre.cible[2] = g.z; s.cadre.distance *= 0.92;
   return s;
 }
 /** Une pose de la cabine : serrés, et n'importe quoi. */

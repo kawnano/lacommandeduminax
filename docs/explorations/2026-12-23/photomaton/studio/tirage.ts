@@ -40,8 +40,8 @@ export async function composer(image: ImageData | ImageData[], s: Scene, nom: st
 
 type Depots = { save: (o: { filename: string; data: Blob }) => Promise<unknown> };
 async function enregistrer(p: Photo) {
-  const claude = (window as unknown as { claude?: { use?: (n: string) => Promise<Depots> } }).claude;
-  if (claude?.use) { const d = await claude.use("downloads"); await d.save({ filename: p.nom, data: p.blob }); return; }
+  const claude = (window as unknown as { claude?: { use?: (n: string) => Promise<Depots | null> } }).claude;
+  if (claude?.use) { const d = await claude.use("downloads"); if (d) { await d.save({ filename: p.nom, data: p.blob }); return; } }
   const a = document.createElement("a"); a.href = p.url; a.download = p.nom; document.body.append(a); a.click(); a.remove();
 }
 

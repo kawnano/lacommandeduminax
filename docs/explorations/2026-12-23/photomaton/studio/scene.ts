@@ -98,12 +98,12 @@ export function creerStudio(m: Moteur, racine: string) {
     return d;
   }
   /** Charge tout ce que demande une scène. */
-  async function preparer(s: Scene, suivre?: () => void) {
+  async function preparer(s: Scene, suivre?: () => void, encore = () => true) {
     const taches: Promise<unknown>[] = [chargerDecor(s.decor)];
     for (const nom of ["main-ouverte", "main-detendue", "main-poing", "main-pouce", "main-victoire", "main-index"]) taches.push(objet(nom));
     for (const a of s.acteurs) { if (a.objet) taches.push(objet(OBJETS[a.objet].modele)); }
     await Promise.all(taches);
-    for (const a of s.acteurs) { if (!s.acteurs.includes(a)) continue; await acteur(a); suivre?.(); } // un visage à la fois : la page garde la main
+    for (const a of s.acteurs) { if (!encore()) return; if (!s.acteurs.includes(a)) continue; await acteur(a); suivre?.(); } // un visage à la fois : la page garde la main
     for (const [cle, x] of acteurs) if (!s.acteurs.some((a) => a.cle === cle)) { m.oublier(x.mod); acteurs.delete(cle); }
   }
 
