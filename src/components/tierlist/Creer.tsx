@@ -9,6 +9,7 @@ import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { Choix, choisieMembre, type Choisie } from "./Choix";
+import { fleches } from "./fleches";
 import { useNomFigurine } from "./noms";
 import { garderCle } from "./cle";
 import { NomSousTete, Visuel } from "./Visuel";
@@ -65,8 +66,8 @@ export function Creer() {
           </Link>
           <h1 className="titre-page">Nouvelle tierlist</h1>
         </div>
-        <div className="tl-modeles" role="radiogroup" aria-label="Modèle">
-          <button type="button" role="radio" className="tl-modele" aria-checked={modele === "jungle"} onClick={() => choisirModele("jungle")}>
+        <div className="tl-modeles" role="radiogroup" aria-label="Modèle" onKeyDown={fleches}>
+          <button type="button" role="radio" className="tl-modele" aria-checked={modele === "jungle"} tabIndex={modele === "jungle" ? 0 : -1} onClick={() => choisirModele("jungle")}>
             <span className="tl-mini" aria-hidden="true">
               {FIGURINES_BANDE.map((f) => (
                 // eslint-disable-next-line @next/next/no-img-element -- portrait déjà à la bonne taille
@@ -76,7 +77,7 @@ export function Creer() {
             <b>Jungle</b>
             <small>9 membres</small>
           </button>
-          <button type="button" role="radio" className="tl-modele" aria-checked={modele === "vierge"} onClick={() => choisirModele("vierge")}>
+          <button type="button" role="radio" className="tl-modele" aria-checked={modele === "vierge"} tabIndex={modele === "vierge" ? 0 : -1} onClick={() => choisirModele("vierge")}>
             <span className="tl-mini vide" aria-hidden="true">
               <Icone nom="plus" />
             </span>
@@ -98,9 +99,9 @@ export function Creer() {
             onChange={(e) => setTitre(e.target.value)}
             autoComplete="off"
           />
-          <div className="tl-craie-choix" role="radiogroup" aria-label="Les lignes">
+          <div className="tl-craie-choix" role="radiogroup" aria-label="Les lignes" onKeyDown={fleches}>
             {JEUX_DE_LIGNES.map((j, i) => (
-              <button key={i} type="button" role="radio" aria-checked={lignes === i} onClick={() => setLignes(i)}>
+              <button key={i} type="button" role="radio" aria-checked={lignes === i} tabIndex={lignes === i ? 0 : -1} onClick={() => setLignes(i)}>
                 {j.every((l) => l.length === 1) ? j.join(" ") : `${j[0]} à ${j.at(-1)}`}
               </button>
             ))}

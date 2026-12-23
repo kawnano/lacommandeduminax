@@ -33,10 +33,14 @@
   .tl-creation-droite>:not(.tl-brouillon){order:3}
   /* Le bouton reste collé en bas de l'écran, au-dessus du menu, même sur un petit téléphone. */
   .tl-creation-droite>.bouton{position:sticky;bottom:calc(var(--bas-menu) + var(--e2));z-index:2}
+  /* Écran très bas : tant qu'il manque quelque chose, le bouton attend à la fin de la page au lieu de couvrir l'ardoise. */
+  @media (max-height:36rem){.tl-creation-droite>.bouton:disabled{position:static}}
+  @media (orientation:landscape) and (max-height:33rem){.tl-creation-droite>.bouton{position:static}}
   .tl-modele{grid-template-columns:auto minmax(0,1fr);column-gap:var(--e3);align-items:center;align-content:center;padding:var(--e2)}
   .tl-modele .tl-mini{grid-row:1/span 2;width:3rem;aspect-ratio:1;margin:0;padding:3px}
   .tl-modele .tl-mini img{width:33.3%}
   .tl-modele .tl-mini.vide .ic{width:20px;height:20px}
+  @media (max-width:22.5rem){.tl-modele{column-gap:var(--e2)}.tl-modele small{font-size:var(--t-mini)}}
   .tl-creation .choix,.tl-creation .tl-resultats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--marge));padding:4px var(--marge);scroll-snap-type:x proximity}
   .tl-creation .choix>*,.tl-creation .tl-resultats>*{flex:none;scroll-snap-align:start}
   .tl-creation .tl-resultats>*{width:5.5rem}
@@ -47,6 +51,8 @@
   /* Modèle Jungle : les 9 membres d'un coup d'œil, à quatre par ligne pour que les surnoms se lisent. */
   .tl-creation .tl-seulement-membres .tl-resultats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin-inline:0;padding:0}
   .tl-creation .tl-seulement-membres .tl-resultats.tl-membres>*{width:auto}
+  @media (max-width:22.5rem){.tl-creation .tl-seulement-membres .tl-resultats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (min-width:40rem){.tl-creation .tl-seulement-membres .tl-resultats{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--e1)}.tl-creation .tl-seulement-membres .tl-resultats>*{padding-inline:0}}
   .tl-pile{gap:8px}
   .tl-pile .tl-vignette{width:46px;height:46px}
   .tl-brouillon{gap:var(--e2)}
