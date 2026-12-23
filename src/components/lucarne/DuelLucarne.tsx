@@ -9,7 +9,7 @@ import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
-import { creerManette, creerSuivi, type GesteLucarne, type JoueurLucarneVue, type MessageLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
+import { creerManette, creerSuivi, type EntreeEnvoyee, type GesteLucarne, type JoueurLucarneVue, type MessageLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
 import { estDebloque, type Compteurs } from "@/lib/lucarne/objectifs";
 import { estIdFigurine, IDS_DE_BASE, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import { teinteJoueur } from "@/lib/joueurs";
@@ -18,6 +18,7 @@ import { BoutonAide } from "@/components/jeux/aide";
 import { Nom, teinte } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
+import { envoiSur } from "@/components/jeux/flux";
 import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, net, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
@@ -50,6 +51,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
   const [copie, setCopie] = useState(false);
   const suivi = useRef<ReturnType<typeof creerSuivi> | null>(null);
   const finVue = useRef<string>("");
+  const envois = useRef(0);
 
   const { racine, moteur, etat, tableau, toiles } = useScene(tactile, () => {});
   const enMatch = vue?.phase === "match" && !!vue.duel;
@@ -88,7 +90,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
       };
       const s = creerSuivi(perso(vue.duel[0]), perso(vue.duel[1]));
       suivi.current = s;
-      const manette = creerManette((e) => void envoyer(code, { type: "entree", ...e }));
+      const manette = creerManette(envoiSur((e: Omit<EntreeEnvoyee, "n">) => envoyer(code, { type: "entree", ...e, n: ++envois.current })));
       m.suivre({ match: (t) => s.match(t), evenements: () => s.evenements() }, cote as 0 | 1, manette, [marque(vue.duel[0]), marque(vue.duel[1])]);
     } else if (vue.phase === "attente" || (vue.phase === "fin" && !suivi.current)) {
       suivi.current = null;

@@ -30,6 +30,7 @@ const schemaGeste = z.discriminatedUnion("type", [
   z.object({ type: z.literal("lancer") }),
   z.object({
     type: z.literal("entree"),
+    n: compte,
     g: z.boolean(),
     d: z.boolean(),
     saut: z.boolean(),

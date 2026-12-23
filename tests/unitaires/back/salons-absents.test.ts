@@ -135,4 +135,18 @@ describe("La lucarne : un réseau qui flanche en plein match", () => {
     vi.advanceTimersByTime(8_000);
     expect(lucarne._vue(code, "a")).toMatchObject({ phase: "fin", abandon: expect.any(String) });
   });
+
+  it("un envoi en retard ne remplace pas un plus récent : la touche relâchée reste relâchée", () => {
+    const { code } = match();
+    const touches = { d: false, saut: false, frappe: false, pouvoir: false, appuis: [0, 0, 0] as [number, number, number] };
+    lucarne.entree(code, "a", { n: 2, g: false, ...touches });
+    lucarne.entree(code, "a", { n: 1, g: true, ...touches });
+    lucarne._avancer(code, 50);
+    expect(lucarne._match(code)!.joueurs[0].entree.g).toBe(false);
+    // Un écran rechargé recompte depuis zéro, et ses touches comptent.
+    lucarne.ecouter(code, "a", () => {});
+    lucarne.entree(code, "a", { n: 1, g: true, ...touches });
+    lucarne._avancer(code, 50);
+    expect(lucarne._match(code)!.joueurs[0].entree.g).toBe(true);
+  });
 });

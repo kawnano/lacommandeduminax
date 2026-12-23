@@ -37,7 +37,8 @@ type Joueur = Identite & {
   /** Combien de fois il est parti : l'abandon ne vaut que pour le dernier départ. */
   departs: number;
   victoires: number;
-  /** Touches tenues, appuis comptés et appuis pas encore joués (saut, frappe, pouvoir). */
+  /** Numéro du dernier envoi, touches tenues, appuis comptés et appuis pas encore joués (saut, frappe, pouvoir). */
+  envoi: number;
   tenu: Entree;
   appuis: [number, number, number];
   enAttente: [boolean, boolean, boolean];
@@ -227,6 +228,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
     enLigne: true,
     departs: 0,
     victoires: 0,
+    envoi: 0,
     tenu: { ...ENTREE_VIDE },
     appuis: [0, 0, 0],
     enAttente: [false, false, false],
@@ -268,6 +270,8 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  // Un écran rechargé recompte ses envois depuis zéro.
+  j.envoi = 0;
   veillerHote(code, s);
   recevoir(JSON.stringify(vue(s, j)));
   if (revient) diffuser(s);
@@ -344,6 +348,7 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
     x.tenu = { ...ENTREE_VIDE };
     x.enAttente = [false, false, false];
     x.appuis = [0, 0, 0];
+    x.envoi = 0;
   }
   s.duel = [j.id, autre.id];
   s.score = null;
@@ -363,7 +368,8 @@ const ACTIONS = ["saut", "frappe", "pouvoir"] as const;
 export function entree(code: string, jeton: string, e: EntreeEnvoyee) {
   const s = salonDe(code);
   const j = joueurDe(s, jeton);
-  if (s.phase !== "match") return;
+  if (s.phase !== "match" || e.n <= j.envoi) return;
+  j.envoi = e.n;
   ACTIONS.forEach((a, k) => {
     // Un écran rechargé recompte depuis zéro : on repart de son compte.
     const plus = e.appuis[k] > j.appuis[k];

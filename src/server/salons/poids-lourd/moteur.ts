@@ -291,6 +291,8 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  // Un écran rechargé recompte ses envois depuis zéro.
+  j.envoi = 0;
   veillerHote(code, s);
   if (revient) confier(s, j, false);
   recevoir(JSON.stringify(vue(s, j)));

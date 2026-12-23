@@ -1,6 +1,6 @@
 /** L'écran d'un joueur suit son salon (src/components/jeux/flux.ts) : il revient seul, et ne dit « fermé » que si le salon a disparu. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PREVENIR_MS, suivreFlux } from "@/components/jeux/flux";
+import { envoiSur, PREVENIR_MS, suivreFlux } from "@/components/jeux/flux";
 
 class FauxFlux extends EventTarget {
   static CLOSED = 2;
@@ -125,5 +125,25 @@ describe("suivre un salon", () => {
     await attendre(0);
     expect(FauxFlux.tous).toHaveLength(2);
     expect(ferme).not.toHaveBeenCalled();
+  });
+});
+
+describe("les touches d'un match", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("un envoi perdu repart, sauf si un plus récent l'a remplacé", async () => {
+    const partis: string[] = [];
+    let reseau = false;
+    const envoyer = envoiSur(async (e: string) => {
+      partis.push(e);
+      return { ok: reseau };
+    });
+    envoyer("tenue");
+    envoyer("relâchée");
+    await vi.advanceTimersByTimeAsync(300);
+    reseau = true;
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(partis).toEqual(["tenue", "relâchée", "relâchée", "relâchée"]);
   });
 });

@@ -51,8 +51,8 @@ export type MessageLucarne = VueSalonLucarne | ImageMatch;
 type JoueurEnvoye = Omit<Joueur, "f" | "ia" | "entree" | "avant">;
 export type EtatEnvoye = Omit<Match, "joueurs" | "evenements"> & { joueurs: [JoueurEnvoye, JoueurEnvoye] };
 
-/** Ce qu'envoie un joueur à chaque changement : les touches tenues, et le nombre d'appuis (un appui très court n'est pas perdu). */
-export type EntreeEnvoyee = { g: boolean; d: boolean; saut: boolean; frappe: boolean; pouvoir: boolean; appuis: [number, number, number] };
+/** Ce qu'envoie un joueur à chaque changement : le numéro de l'envoi (un envoi en retard ne remplace pas un plus récent), les touches tenues, et le nombre d'appuis (un appui très court n'est pas perdu). */
+export type EntreeEnvoyee = { n: number; g: boolean; d: boolean; saut: boolean; frappe: boolean; pouvoir: boolean; appuis: [number, number, number] };
 
 export type GesteLucarne =
   | { type: "rejoindre"; pseudo?: string; figurine?: string; perso?: IdFigurine }
@@ -137,7 +137,7 @@ export function creerSuivi(idA: IdFigurine, idB: IdFigurine) {
 }
 
 /** Ce qu'envoie l'écran : touches tenues et compteurs d'appuis. */
-export function creerManette(envoyer: (e: EntreeEnvoyee) => void) {
+export function creerManette(envoyer: (e: Omit<EntreeEnvoyee, "n">) => void) {
   let tenu: Entree = { ...ENTREE_VIDE };
   const appuis: [number, number, number] = [0, 0, 0];
   const ACTIONS = ["saut", "frappe", "pouvoir"] as const;

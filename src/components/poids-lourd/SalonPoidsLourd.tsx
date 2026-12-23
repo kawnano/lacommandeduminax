@@ -7,12 +7,13 @@ import { BoutonAide } from "@/components/jeux/aide";
 import { Nom } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
 import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
+import { envoiSur } from "@/components/jeux/flux";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
-import { creerManette, creerSuivi, libre, TAILLES, type GestePoids, type JoueurPoidsVue, type MessagePoids, type PlaceRing, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
+import { creerManette, creerSuivi, libre, TAILLES, type EntreeEnvoyee, type GestePoids, type JoueurPoidsVue, type MessagePoids, type PlaceRing, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
 import { estLutteur, FICHES, type IdLutteur } from "@/lib/poids-lourd/regles";
 import { teinteJoueur } from "@/lib/joueurs";
 import type { Resultat } from "@/lib/types";
@@ -104,7 +105,7 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
         s,
         monNumero,
         {
-          entree: creerManette((e) => void envoyer(code, { type: "entree", ...e })),
+          entree: creerManette(envoiSur((e: EntreeEnvoyee) => envoyer(code, { type: "entree", ...e }))),
           objet: (objet, x, z) => void envoyer(code, { type: "objet", objet, x, z }),
         },
         (vue?.ring ?? []).map((p) => (p.couleur === null ? null : teinteJoueur(p.couleur))),

@@ -125,3 +125,19 @@ export function suivreFlux(adresse: string, { recu, ferme, coupe }: Ecoute): () 
   ouvrir();
   return arreter;
 }
+
+/**
+ * Les touches d'un match : chaque envoi dit tout ce qui est tenu. Un envoi perdu repart, sauf si un plus récent l'a remplacé :
+ * sinon une touche relâchée resterait enfoncée sur le serveur.
+ */
+export function envoiSur<E>(envoyer: (e: E) => Promise<{ ok: boolean }>, essaisMax = 20): (e: E) => void {
+  let numero = 0;
+  return (e) => {
+    const n = ++numero;
+    const partir = async (essai: number) => {
+      const { ok } = await envoyer(e);
+      if (!ok && n === numero && essai < essaisMax) setTimeout(() => n === numero && void partir(essai + 1), 250);
+    };
+    void partir(1);
+  };
+}
