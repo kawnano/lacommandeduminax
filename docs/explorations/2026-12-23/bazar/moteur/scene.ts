@@ -222,7 +222,7 @@ export type Cabine = NonNullable<ReturnType<typeof creerCabine>>;
 
 /** Où est la figurine, d'après son geste : la matrice du corps et celles des membres (bras, jambes, tête). */
 export function poserFigurine(id: string, g: Geste, y0: number) {
-  const a = articulations(id), { bras } = MORPHOLOGIES[id], milieu = 0.95 * g.pivot * (id === "nain" ? 0.7 : 1);
+  const a = articulations(id), { bras, leve = 1 } = MORPHOLOGIES[id], milieu = 0.95 * g.pivot * (id === "nain" ? 0.7 : 1);
   const monde = suite(
     translation(g.x, y0 + g.y, g.z), tourY(g.ry * RAD), translation(0, milieu, 0), tourZ(g.rz * RAD), tourX(g.rx * RAD), translation(0, -milieu, 0),
     echelle(g.s * (1 - g.ecrase / 2), g.s * (1 + g.ecrase), g.s * (1 - g.ecrase / 2)),
@@ -231,8 +231,8 @@ export function poserFigurine(id: string, g: Geste, y0: number) {
   const hanche = [0, a.hanche, 0];
   const os = [
     ID,
-    bras?.d ? autour(bras.d[0], tourZ(-g.bD * RAD)) : ID,
-    bras?.g ? autour(bras.g[0], tourZ(g.bG * RAD)) : ID,
+    bras?.d ? autour(bras.d[0], tourZ(-g.bD * leve * RAD)) : ID,
+    bras?.g ? autour(bras.g[0], tourZ(g.bG * leve * RAD)) : ID,
     autour(hanche, tourX(-g.jD * RAD)),
     autour(hanche, tourX(-g.jG * RAD)),
     autour([0, a.cou, 0], suite(tourY(g.ty * RAD), tourX(g.tx * RAD), tourZ(g.tz * RAD))),

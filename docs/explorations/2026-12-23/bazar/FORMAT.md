@@ -55,3 +55,12 @@ node outils/apercu.mjs <id>            quatre angles en 6 secondes  → /tmp/baz
 SUR=nain node outils/apercu.mjs <id>   posé sur une figurine
 node outils/cuire.mjs <id>             le modèle du site, environ une minute
 ```
+
+## Ce qui est prêt à prendre
+
+| Quoi | Où |
+|---|---|
+| Où poser un objet sur chaque figurine | `ajustements.json` (écrit par `outils/exporter.mjs` d'après `moteur/morphologies.ts`) ; `oter` : les couleurs à cacher sous un chapeau ou des lunettes (la couronne du Roi gobelin, les lunettes du Randonneur) |
+| Poses, victoires, entrées en scène, mines | `moteur/gestes.ts` : des formules `faire(geste, avancement, secondes)`, valables pour toutes les figurines ; `poserFigurine` (`moteur/scene.ts`) en fait des matrices |
+| Auras et fonds de profil | `moteur/gestes.ts`, avec les volumes `fx-*` |
+| Tout ensemble, vivant | `moteur/plateau.ts` : `creerPlateau(toile, …)` puis `mettre(figurine, tenue)`, `jouer(geste)`, `dessiner(ms, dt)` |

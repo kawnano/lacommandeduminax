@@ -90,10 +90,10 @@ export const AURAS: { id: string; nom: string; fx: string[]; n: number; teinte: 
 /** Des décors de profil : une lumière, et de vrais volumes qui y flottent. */
 export type Decor = { id: string; nom: string; fond: [string, string]; fx: string; n: number; mode: "derive" | "scintille" | "tombe" | "monte"; taille: number; obtention: string; prix?: number; comment?: string; collection?: string };
 export const DECORS: Decor[] = [
-  { id: "decor-ciel", nom: "Grand ciel", collection: "bain", fond: ["#d9f1ff", "#5fa8df"], fx: "fx-nuage", n: 9, mode: "derive", taille: 0.75, obtention: "bazar", prix: 120 },
-  { id: "decor-nuit", nom: "Pluie d'étoiles", fond: ["#6a4fc4", "#1e1546"], fx: "fx-etoile", n: 16, mode: "scintille", taille: 0.26, obtention: "bazar", prix: 140 },
-  { id: "decor-coffre", nom: "Salle des coffres", fond: ["#2f9c8d", "#0b3b3c"], fx: "fx-piece", n: 18, mode: "tombe", taille: 0.3, obtention: "bazar", prix: 190 },
-  { id: "decor-coeur", nom: "Coup de cœur", fond: ["#ffe3e6", "#ee8fa3"], fx: "fx-coeur", n: 14, mode: "monte", taille: 0.3, obtention: "bazar", prix: 130 },
-  { id: "decor-bal", nom: "Dernière danse", fond: ["#3f6fd6", "#121e52"], fx: "fx-confetti", n: 26, mode: "tombe", taille: 0.24, obtention: "bazar", prix: 150 },
-  { id: "decor-studio", nom: "Le studio", fond: ["#ffe9a6", "#e8923a"], fx: "fx-note", n: 12, mode: "monte", taille: 0.34, obtention: "bazar", prix: 130 },
+  { id: "decor-ciel", nom: "Grand ciel", collection: "bain", fond: ["#d9f1ff", "#5fa8df"], fx: "fx-nuage", n: 14, mode: "derive", taille: 0.95, obtention: "bazar", prix: 120 },
+  { id: "decor-nuit", nom: "Pluie d'étoiles", fond: ["#6a4fc4", "#1e1546"], fx: "fx-etoile", n: 30, mode: "scintille", taille: 0.27, obtention: "bazar", prix: 140 },
+  { id: "decor-coffre", nom: "Salle des coffres", fond: ["#2f9c8d", "#0b3b3c"], fx: "fx-piece", n: 30, mode: "tombe", taille: 0.32, obtention: "bazar", prix: 190 },
+  { id: "decor-coeur", nom: "Coup de cœur", fond: ["#ffe3e6", "#ee8fa3"], fx: "fx-coeur", n: 24, mode: "monte", taille: 0.33, obtention: "bazar", prix: 130 },
+  { id: "decor-bal", nom: "Dernière danse", fond: ["#3f6fd6", "#121e52"], fx: "fx-confetti", n: 44, mode: "tombe", taille: 0.26, obtention: "bazar", prix: 150 },
+  { id: "decor-studio", nom: "Le studio", fond: ["#ffe9a6", "#e8923a"], fx: "fx-note", n: 20, mode: "monte", taille: 0.38, obtention: "bazar", prix: 130 },
 ];

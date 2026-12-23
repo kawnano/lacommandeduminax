@@ -3,7 +3,7 @@
  * dessine. Rien ici ne connaît la page : `creerPlateau` peut servir au Bazar, au profil et aux loges.
  */
 import type { NomExpression } from "@/lib/expressions";
-import { echelle, ID, mul, suite, tourX, tourY, tourZ, translation, type Mat } from "@/components/jeux/matrices";
+import { echelle, mul, suite, tourX, tourY, tourZ, translation, type Mat } from "@/components/jeux/matrices";
 import { AURAS, DECORS, elan, pente, POSES, rebond, repos, type Fait, type Geste, type Jet } from "./gestes";
 import { place } from "./morphologies";
 import { poserPieces, type Fiche } from "./mouvement";
@@ -49,7 +49,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
   let action: { fait: Fait; t0: number; jets: number } | null = null, geste: Geste = repos(), passe: { g: Geste; t0: number } | null = null;
   let grains: Grain[] = [], decor: Modele | null = null, aura: Modele[] = [];
   let tour = -0.12, elanTour = 0, touche = performance.now(), tenu = false;
-  const cam = { cadre: 2.7, vise: 1.15, cx: 0, y0: 0 };
+  const cam = { cadre: 2.7, vise: 1.15, cx: 0, y0: 0, ax: 1.14 };
 
   /** La figurine sans ce qu'elle ôte pour porter un chapeau ou des lunettes. Les trois dernières restent en mémoire. */
   function habiller(id: string, t: Tenue) {
@@ -143,12 +143,12 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     maintenant = ms;
     const t = calme ? 0.4 : ms / 1000, liste: Dessin[] = [], ombres: Ombre[] = [];
     // Le cadre : la figurine seule de près, un peu plus loin avec un ami, un meuble ou un socle.
-    const l = toile.width, h = toile.height, dessus = socl?.fiche.dessus ?? 0;
-    const large = meuble ? (ami ? 4.5 : 3.9) : ami ? 3.05 : socl ? 2.3 : 1.95, haut = (meuble ? 3 : 2.75) + dessus * 0.85;
-    const but = { cadre: Math.max(haut, (large * h) / l), cx: meuble ? (ami ? -0.2 : -0.6) : ami ? 0.36 : 0, y0: dessus };
+    const l = toile.width, h = toile.height, dessus = socl?.fiche.dessus ?? 0, gros = ami ? Math.max(0, ((evolution?.vers.fiche.taille ?? ami.fiche.taille) ?? 0.62) - 0.58) : 0;
+    const large = meuble ? (ami ? 4.5 : 3.9) : ami ? (socl ? 3.7 : 3.1) + gros * 3 : socl ? 2.3 : 1.95, haut = (meuble ? 3.05 : 2.85) + dessus * 0.85;
+    const but = { cadre: Math.max(haut, (large * h) / l), cx: meuble ? (ami ? -0.2 : -0.6) : ami ? (socl ? 0.42 : 0.33) + gros * 1.3 : 0, y0: dessus };
     const v = dt > 200 || calme ? 1 : 1 - Math.exp(-dt / 130);
     cam.cadre = mixe(cam.cadre, but.cadre, v); cam.cx = mixe(cam.cx, but.cx, v); cam.y0 = mixe(cam.y0, but.y0, v);
-    cam.vise = cam.cadre / 2 - 0.34 - Math.max(0, cam.cadre - haut) * 0.22;
+    cam.vise = cam.cadre / 2 - 0.46 - Math.max(0, cam.cadre - haut) * 0.3;
 
     // La figurine : sa pose, ou ce qu'elle est en train de jouer.
     const g = repos(), pose = POSES.find((p) => p.id === tenue.pose) ?? POSES[0];
@@ -207,13 +207,12 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     }
 
     // Le compagnon : il arrive en marchant, il vit sa vie, il s'endort quand on l'oublie.
-    const [ax, az] = [socl ? 1.42 : 1.14, 0.42];
+    const ax = (cam.ax = mixe(cam.ax, (socl ? 1.42 : 1.14) + gros * 0.9, v)), az = 0.42;
     if (evolution && ms - evolution.t0 > 1250) {
       const { vers } = evolution;
       evolution = null;
       ami = { ...vers, ne: ms, anim: "special", depuis: ms, avant: "repos", fin: ms + 2600 };
-      semer({ fx: "fx-etoile", n: 16, mode: "gerbe", a: 0, taille: 1 }, ms); 
-      for (const gr of grains) if (gr.ne === ms) gr.g[3] = 0;
+      semer({ fx: "fx-etoile", n: 16, mode: "gerbe", a: 0, taille: 1 }, ms);
       eclat = ms;
     }
     if (ami) {
@@ -244,7 +243,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     cabine!.dessiner(liste, ombres, tour);
     if (socle) {
       const c = cabine!.projeter(0, 0, 0, 0), d = cabine!.projeter(1, 0, 0, 0), av = cabine!.projeter(0, 0, 1, 0), ar = cabine!.projeter(0, 0, -1, 0);
-      const r = socl ? 1.35 : 1.02;
+      const r = socl ? 1.35 : ami ? 1.5 : 1.02;
       socle(c[0], (av[1] + ar[1]) / 2, 2 * r * (d[0] - c[0]), r * (av[1] - ar[1]));
     }
   }
@@ -266,7 +265,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     const liste: Dessin[] = [{ m: perso, monde: p.monde, os: p.os, humeur: { nom, t: maintenant + 900, qui: cle }, fondu: g.fondu, flash: g.flash }];
     for (const o of Object.values(porte)) { const pl = place(qui, o.fiche.repere); liste.push({ m: o.m, monde: mul(p.monde, o.fiche.repere === "crane" || o.fiche.repere === "yeux" ? mul(p.tete, pl) : pl), os: poserPieces(o.fiche, "repos", 0), fondu: g.fondu, flash: g.flash }); }
     if (gros) cabine.viser(l, h, petit ? 1.15 : 1.35, qui === "nain" ? 1.0 : qui === "fee" ? 1.15 : 1.42, 0.06);
-    else cabine.viser(l, h, 2.75 + loin * 0.5, 1.08 + loin * 0.55, 0.1);
+    else cabine.viser(l, h, 2.5 * Math.max(1, g.s) + loin * 0.5, 1.12 * Math.max(1, g.s) + loin * 0.72, 0.1);
     cabine.dessiner(liste, [], gros ? -0.15 : -0.25);
     const c = vers.getContext("2d")!;
     c.clearRect(0, 0, vers.width, vers.height);
@@ -281,7 +280,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
       const c = cabine!.projeter(px, py + haut / 2, pz, tour), b = cabine!.projeter(px, py, pz, tour), d = cabine!.projeter(px + r * Math.cos(tour), py, pz + r * Math.sin(tour), tour);
       return Math.abs(x - c[0]) < Math.abs(d[0] - b[0]) && Math.abs(y - c[1]) < Math.abs(b[1] - c[1]) * 1.15;
     };
-    if (ami && vise(socl ? 1.42 : 1.14, 0, 0.42, 0.42, 1.2)) return "compagnon";
+    if (ami && vise(cam.ax, 0, 0.42, 0.42, 1.2)) return "compagnon";
     if (vise(0, cam.y0, 0, 0.6, 2)) return "figurine";
     if (meuble && vise(socl ? -1.95 : -1.6, 0, -0.75, 0.9, 2.1)) return "meuble";
     return null;
@@ -303,4 +302,3 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
   };
 }
 export type Plateau = NonNullable<ReturnType<typeof creerPlateau>>;
-void ID;

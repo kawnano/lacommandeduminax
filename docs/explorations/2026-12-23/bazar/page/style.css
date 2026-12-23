@@ -1,0 +1,119 @@
+/* La page d'essai du Bazar : le style du site (tokens, composants, progression) est collé avant par construire.mjs ; ici, seulement la mise en page. */
+html,body{height:100%}
+body{overflow:hidden;-webkit-tap-highlight-color:transparent}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.essai{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+.heros{position:relative;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(58dvh,33rem);background:var(--or);color:var(--or-texte);box-shadow:0 10px 24px -14px rgb(26 38 44 / .5)}
+.tetes{display:flex;gap:4px;padding:max(8px,env(safe-area-inset-top)) 12px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tetes button{flex:none;width:48px;height:48px;border-radius:50%;background:rgb(255 255 255 / .35);transition:transform var(--vite),background var(--vite)}
+[data-theme=sombre] .tetes button{background:rgb(255 255 255 / .08)}
+.tetes img{display:block;width:100%;height:100%;border-radius:50%;object-fit:contain}
+.tetes [aria-pressed=true]{background:var(--papier);box-shadow:inset 0 0 0 3px var(--or-trait)}
+.tetes button:active{transform:scale(.94)}
+.essai .scene{min-height:0;background:radial-gradient(ellipse at 50% 60%,var(--or-clair),transparent 69%)}
+.scene[data-decor]{background:radial-gradient(circle at 50% 42%,var(--fond-1),var(--fond-2) 88%);margin:4px 12px 0;border-radius:24px}
+.scene[data-decor]::before{display:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;transition:opacity .2s;outline-offset:-4px}
+.scene canvas:active{cursor:grabbing}
+.scene[data-charge] canvas{opacity:.72}
+.scene[data-charge]::after{content:"";position:absolute;left:50%;bottom:10px;width:26px;height:26px;margin-left:-13px;border:4px solid var(--or-texte);border-right-color:transparent;border-radius:50%;animation:tourne .8s linear infinite}
+@keyframes tourne{to{rotate:1turn}}
+.rond-sol{position:absolute;translate:-50% -50%;border-radius:50%;background:color-mix(in srgb,var(--or-clair) 80%,var(--or));box-shadow:0 7px color-mix(in srgb,var(--or) 70%,#7a5510)}
+.scene[data-decor] .rond-sol{background:color-mix(in srgb,var(--fond-1) 72%,transparent);box-shadow:0 7px color-mix(in srgb,var(--fond-2) 78%,#000)}
+.scene[data-socle] .rond-sol{opacity:.55}
+.scene>.rond{position:absolute;top:8px;z-index:2}#hasard{left:12px}#rien{left:64px;transition:opacity var(--pose)}#rien:disabled{opacity:0}
+.panne{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center}.scene[data-panne] .panne{display:grid}.scene[data-panne] :is(canvas,.rond-sol){visibility:hidden}
+/* La place de la fiche ne change jamais de hauteur : la figurine ne bouge pas quand on passe d'un objet à l'autre. */
+.fiche{display:flex;align-items:center;gap:10px;height:76px;padding:6px 12px 8px 16px}
+.fiche>div:first-child{flex:1;min-width:0}
+.fiche h2{font:400 1.0625rem/1.1 Bungee,var(--police);text-wrap:balance}
+.fiche p{margin:3px 0 0;font-size:.875rem;line-height:1.25;color:var(--or-texte-doux)}
+.fiche .bouton{flex:none;white-space:nowrap;padding-inline:16px}
+.jauge-ligne{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:.8125rem}.jauge-ligne .jauge{flex:1;max-width:220px}
+.ages{display:flex;gap:4px;flex:none}
+.ages button{width:48px;height:52px;padding:2px;border-radius:14px;background:rgb(255 255 255 / .38)}
+[data-theme=sombre] .ages button{background:rgb(255 255 255 / .1)}
+.ages img{display:block;width:100%;height:100%;object-fit:contain}
+.ages [aria-pressed=true]{background:var(--papier);box-shadow:inset 0 0 0 3px var(--or-trait)}
+.fiche[data-ages] .bouton{padding-inline:12px}
+
+.cote{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.entete{position:absolute;z-index:3;display:none}
+.bazar-rayons{flex-wrap:nowrap;padding:12px 12px 8px;overflow-x:auto;scrollbar-width:none}
+.bazar-rayons button{flex:none}
+#etal{padding:4px 12px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+#etal h2{margin:0;font:400 1.0625rem/1.1 Bungee,var(--police)}
+#etal ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+#etal section+section{margin-top:18px}
+.carte-objet{padding-bottom:10px;border-radius:16px}
+.carte-objet>b{padding:9px 9px 2px;font-size:.875rem;line-height:1.15;text-wrap:balance}
+.carte-objet>small{display:flex;align-items:center;gap:4px;margin-top:auto;padding:2px 9px 0;font-size:.8125rem;color:var(--texte-doux)}
+.carte-objet>small .minax{gap:5px;color:var(--texte)}.carte-objet>small .piece{font-size:.6875rem}.carte-objet>small .ic{width:15px;height:15px;stroke-width:2.6}
+.carte-objet-image{height:96px}
+.carte-objet-image img{height:90%;max-width:92%;object-fit:contain}
+.carte-objet-image canvas{height:100%;width:100%;object-fit:contain;opacity:0;transition:opacity .2s}.carte-objet-image canvas[data-pret]{opacity:1}
+.carte-objet[data-secret] .carte-objet-image{background:#23262e!important}
+.carte-objet[data-secret] img,.album [data-secret] img{filter:brightness(0) drop-shadow(0 0 1px rgb(255 255 255 / .75)) drop-shadow(0 0 5px rgb(255 226 140 / .5))}
+.stades{display:inline-flex;gap:4px;align-items:center;height:20px}.stades i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--trait)}.stades [data-ok]{background:var(--or-trait);box-shadow:none}
+
+.albums{display:grid;gap:12px}
+.album{position:relative;display:grid;gap:10px;padding:14px;border-radius:22px;color:#fff;background:radial-gradient(ellipse at 20% 0,rgb(255 255 255 / .2),transparent 60%),var(--teinte);box-shadow:var(--ombre-carte);overflow:hidden}
+.album header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#etal .album h2{font-size:1.25rem}
+.album-compte{font:400 1.0625rem/1 Bungee,var(--police);white-space:nowrap}
+.album-objets{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}
+.album-objets button{aspect-ratio:1;max-height:84px;width:100%;padding:4px;border-radius:14px;background:rgb(0 0 0 / .2);transition:background var(--vite),transform var(--vite)}
+.album-objets button:active{transform:scale(.95)}
+.album-objets img{display:block;width:100%;height:100%;object-fit:contain}
+.album-objets button:not([data-moi]):not([data-secret]) img{opacity:.5}
+.album-objets [data-moi]{background:rgb(255 255 255 / .26)}
+.album-objets [aria-pressed=true]{box-shadow:0 0 0 3px #ffe08a}
+.album footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.album-gain{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.album .tampon{display:none;padding:7px 12px 5px;border:3px solid currentColor;border-radius:12px;font:400 1.0625rem/1 Bungee,var(--police);rotate:-5deg}
+.album[data-complete] .tampon{display:block}.album[data-complete] .album-gain{display:none}
+.album[data-fete] .tampon{animation:tamponne .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes tamponne{from{scale:2.6;opacity:0}60%{scale:.94;opacity:1}}
+
+.mot{position:fixed;z-index:9;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 66px));translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:var(--r-bouton);background:var(--plaque);color:var(--sur-plaque);box-shadow:var(--ombre-feuille);animation:mot .45s cubic-bezier(.3,1.5,.5,1)}
+.mot[hidden]{display:none}
+@keyframes mot{from{transform:translateY(-16px) scale(.9);opacity:0}}
+
+/* Au téléphone, les Minax se lisent au coin de la scène. */
+@media (max-width:59.99rem){
+  .entete{top:max(70px,calc(env(safe-area-inset-top) + 70px));right:12px;display:block}
+  .entete h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scene[data-decor]~*{position:relative}
+  .entete .solde{min-height:36px;padding-right:12px;box-shadow:0 2px 6px rgb(106 66 21 / .22)}
+}
+@media (max-width:59.99rem) and (min-width:44rem){#etal ul{grid-template-columns:repeat(5,minmax(0,1fr))}.albums{grid-template-columns:1fr 1fr}.carte-objet-image{height:120px}}
+@media (max-width:22rem){.ages button{width:40px;height:46px}.fiche h2{font-size:.9375rem}}
+/* Téléphone couché : la scène à gauche, l'étal à droite. */
+@media (max-width:59.99rem) and (orientation:landscape) and (max-height:34rem){
+  .essai{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.heros{height:100dvh}.tetes button{width:44px;height:44px}
+  .entete{right:calc(50% + 12px)}#etal ul{grid-template-columns:repeat(3,minmax(0,1fr))}.albums{grid-template-columns:1fr}.fiche{height:66px}
+}
+@media (min-width:60rem){
+  html,body{height:auto}body{overflow:visible scroll}
+  .essai{grid-template:auto/minmax(26rem,42%) minmax(0,1fr);gap:28px;height:auto;max-width:92rem;margin:0 auto;padding:24px 28px 40px}
+  .heros{position:sticky;top:24px;height:min(calc(100dvh - 48px),56rem);border-radius:28px;box-shadow:var(--ombre-objet);overflow:hidden}
+  .tetes{flex-wrap:nowrap;justify-content:space-between;gap:2px;padding:14px 16px 2px}
+  .tetes button{width:auto;height:auto;flex:0 1 52px;aspect-ratio:1;min-width:0}
+  .scene[data-decor]{margin:6px 14px 0}
+  .fiche{height:112px;padding:10px 22px 18px;gap:18px}
+  .fiche h2{font-size:1.5rem}.fiche p{font-size:.9375rem;margin-top:5px}
+  .ages button{width:66px;height:72px}
+  .scene>.rond{top:14px}#hasard{left:18px}#rien{left:72px}
+  .cote{display:block}
+  .entete{position:static;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .entete h1{margin:0;font:400 2.25rem/1 Bungee,var(--police)}
+  .bazar-rayons{flex-wrap:wrap;padding:0 0 22px;overflow:visible}
+  #etal{padding:0;overflow:visible}
+  #etal h2{font-size:1.25rem}
+  #etal ul{grid-template-columns:repeat(auto-fill,minmax(9.25rem,1fr));gap:16px}
+  #etal section+section{margin-top:28px}
+  .carte-objet-image{height:132px}.carte-objet>b{padding:12px 13px 3px;font-size:.9375rem}.carte-objet>small{padding-inline:13px;font-size:.875rem}
+  .albums{grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:18px}.album{padding:18px}
+}
+@media (hover:hover){.tetes button:not([aria-pressed=true]):hover,.ages button:not([aria-pressed=true]):hover{background:var(--papier)}.album-objets button:hover{background:rgb(255 255 255 / .34)}}
+@media (prefers-reduced-motion:reduce){.scene::before,.mot,.album[data-fete] .tampon{animation:none}}
