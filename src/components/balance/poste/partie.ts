@@ -27,7 +27,7 @@ export function pancarte(indice: Indice, noms: Record<string, string>): Planche 
 }
 
 /** `racine` porte l'interface (et la zone libre `.bp-libre`, où on tourne l'aiguille) ; la toile est posée dans `hote`, derrière. */
-export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lien, surPanne }: { calme: boolean; lien: Lien; surPanne: () => void }): PartiePoste | null {
+export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lien, surPanne }: { calme: boolean; lien: Lien; surPanne: (perdue?: boolean) => void }): PartiePoste | null {
   let suivi: SuiviPoste | null = null;
   let numero = 0;
   let conduire: ((t: number) => boolean) | null = null;

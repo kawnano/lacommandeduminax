@@ -3,9 +3,10 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
 import { possible3d, scriptSans3d } from "./possible";
+import { useRelance } from "./useRelance";
 
 /** Monte la démo d'un jeu dans `hote` ; `libre` : la place que l'interface lui laisse. Null si l'appareil ne sait pas faire. */
-export type CreerDemo<L extends string> = (hote: HTMLElement, options: { libre: HTMLElement; calme: boolean; surLegende: (l: L | null) => void; surPanne: () => void }) => { arreter: () => void } | null;
+export type CreerDemo<L extends string> = (hote: HTMLElement, options: { libre: HTMLElement; calme: boolean; surLegende: (l: L | null) => void; surPanne: (perdue?: boolean) => void }) => { arreter: () => void } | null;
 
 /**
  * La démo en 3D d'un jeu, derrière tout l'écran de son accueil : une manche se joue toute seule, sa légende dessous. Sans 3D, `aPlat`.
@@ -37,10 +38,13 @@ export function DemoScene<L extends string>({
   const [panne, setPanne] = useState(false);
   const [legende, setLegende] = useState<L | null>(null);
   const calme = useMouvementsReduits();
-  const plat = useEffectEvent(() => {
+  const passerAPlat = () => {
     setPanne(true);
     surPlat?.();
-  });
+  };
+  const plat = useEffectEvent(passerAPlat);
+  const [neuve, relancer] = useRelance(passerAPlat);
+  const enPanne = useEffectEvent(relancer);
 
   useEffect(() => {
     const libre = place.current;
@@ -58,7 +62,7 @@ export function DemoScene<L extends string>({
       charger()
         .then((creer) => {
           if (parti) return;
-          demo = creer(hote, { libre, calme, surLegende: setLegende, surPanne: () => plat() });
+          demo = creer(hote, { libre, calme, surLegende: setLegende, surPanne: (perdue) => enPanne(perdue) });
           if (!demo) plat();
         })
         .catch(() => !parti && plat());
@@ -69,7 +73,7 @@ export function DemoScene<L extends string>({
       regard.disconnect();
       demo?.arreter();
     };
-  }, [calme, panne, charger, jeu]);
+  }, [calme, panne, charger, jeu, neuve]);
 
   const scene = (
     // Sa classe peut avoir été changée par le script, avant React : c'est elle qui compte.

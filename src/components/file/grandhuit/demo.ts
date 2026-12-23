@@ -23,7 +23,7 @@ const PAUSE_S = 1.4;
 export type LegendeFile = "repondre" | "ranger" | "retourner" | "ejecter";
 
 /** `libre` : la place que l'interface laisse au train dans `hote`. */
-export function creerDemoFile(hote: HTMLElement, { libre, calme, surLegende, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendeFile | null) => void; surPanne: () => void }): { arreter: () => void } | null {
+export function creerDemoFile(hote: HTMLElement, { libre, calme, surLegende, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendeFile | null) => void; surPanne: (perdue?: boolean) => void }): { arreter: () => void } | null {
   const d = deroule(DEPART.length, 1, true);
   const duree = APPEL_S + d.verdict + PAUSE_S;
   let tour = -1;

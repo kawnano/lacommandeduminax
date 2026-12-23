@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
+import { useRelance } from "@/components/jeux/plein-jour/useRelance";
 import type { VueFile } from "@/lib/file";
 import type { Agir, Decalage } from "./commun";
 import type { PartieGrandHuit } from "./grandhuit/partie";
@@ -32,7 +33,8 @@ export function GrandHuit({
   const partie = useRef<PartieGrandHuit | null>(null);
   const suivre = useEffectEvent(() => partie.current?.suivre({ vue, noms, vu }));
   const bouger = useEffectEvent((sens: -1 | 1) => void agir({ type: "bouger", sens }));
-  const panne = useEffectEvent(surPanne);
+  const [neuve, relancer] = useRelance(surPanne);
+  const panne = useEffectEvent(relancer);
   const photo = useEffectEvent(surPhoto);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function GrandHuit({
           calme,
           heure: () => Date.now() + decalage.current,
           bouger: (sens) => bouger(sens),
-          surPanne: () => panne(),
+          surPanne: (perdue) => panne(perdue),
           surPhoto: (image) => photo(image),
         });
         if (partie.current) suivre();
@@ -59,7 +61,7 @@ export function GrandHuit({
       partie.current?.arreter();
       partie.current = null;
     };
-  }, [calme, decalage]);
+  }, [calme, decalage, neuve]);
 
   useEffect(() => suivre(), [vue, noms, vu]);
 

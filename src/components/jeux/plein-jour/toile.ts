@@ -1,6 +1,7 @@
 /**
  * La toile d'un décor en plein jour posée dans un élément : elle suit sa taille, avance avec l'heure, s'allège si l'appareil peine, et prévient
- * (`surPanne`) quand il vaut mieux passer au dessin à plat. La toile est créée ici et non par React : une page quittée puis retrouvée
+ * (`surPanne`) quand il vaut mieux passer au dessin à plat, ou quand le téléphone a repris la carte graphique (`perdue` : on peut
+ * remonter la scène, voir useRelance.ts). La toile est créée ici et non par React : une page quittée puis retrouvée
  * repart avec une toile neuve.
  */
 import { creerFinesse } from "../finesse";
@@ -27,7 +28,7 @@ export type Toile<S extends SceneToile> = {
  */
 export function monterToile<S extends SceneToile>(
   hote: HTMLElement,
-  { jeu, classe, creer, pas, surTaille, surPanne }: { jeu: string; classe: string; creer: (toile: HTMLCanvasElement, forcer: boolean) => S | null; pas: (dt: number) => void; surTaille: () => void; surPanne: () => void },
+  { jeu, classe, creer, pas, surTaille, surPanne }: { jeu: string; classe: string; creer: (toile: HTMLCanvasElement, forcer: boolean) => S | null; pas: (dt: number) => void; surTaille: () => void; surPanne: (perdue?: boolean) => void },
 ): Toile<S> | null {
   const forcer = forcee(jeu);
   if (!forcer && tropLent(jeu)) return null;
@@ -60,10 +61,10 @@ export function monterToile<S extends SceneToile>(
   let image = 0;
   let avant = performance.now();
   let vivante = true;
-  const panne = () => {
+  const panne = (perdue?: boolean) => {
     if (!vivante) return;
     arreter();
-    surPanne();
+    surPanne(perdue);
   };
   function alleger(dt: number) {
     if (forcer) return;
@@ -75,7 +76,7 @@ export function monterToile<S extends SceneToile>(
   }
   function boucle(t: number) {
     if (!vivante) return;
-    if (scene.perdue()) return panne();
+    if (scene.perdue()) return panne(true);
     const dt = Math.max(0, (t - avant) / 1000);
     avant = t;
     pas(dt);

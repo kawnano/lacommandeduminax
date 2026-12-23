@@ -36,7 +36,7 @@ export type LegendeTierlist = "toucher" | "changer" | "partager";
 
 export function creerDemoTierlist(
   hote: HTMLElement,
-  { libre, calme, surLegende, surPanne }: { libre: HTMLElement; calme: boolean; surLegende: (l: LegendeTierlist | null) => void; surPanne: () => void },
+  { libre, calme, surLegende, surPanne }: { libre: HTMLElement; calme: boolean; surLegende: (l: LegendeTierlist | null) => void; surPanne: (perdue?: boolean) => void },
 ): { arreter: () => void } | null {
   let t = 0;
   let pret = false;
@@ -56,9 +56,9 @@ export function creerDemoTierlist(
     creer: (toile, forcer) => creerSalle(toile, { forcer, calme, sons: { pose() {}, ligne() {} } }),
     pas,
     surTaille: () => montrer(null),
-    surPanne() {
+    surPanne(perdue) {
       nettoyer();
-      surPanne();
+      surPanne(perdue);
     },
   });
   if (!m) return null;

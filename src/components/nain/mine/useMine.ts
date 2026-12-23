@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { monterToile, type Toile } from "@/components/jeux/plein-jour/toile";
+import { useRelance } from "@/components/jeux/plein-jour/useRelance";
 import { teinteJoueur } from "@/lib/joueurs";
 import { vainqueur, type JoueurNainVue, type VueNain } from "@/lib/nain";
 import type { Decalage } from "../commun";
@@ -137,7 +138,8 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
   });
   const presents = useEffectEvent(() => vue!.joueurs.map((j) => j.figurine));
   const fond = useEffectEvent(lieu);
-  const enPanne = useEffectEvent(() => demo?.surPanne());
+  const [neuve, relancer] = useRelance(() => demo?.surPanne());
+  const enPanne = useEffectEvent(relancer);
   const enDemo = useEffectEvent(() => demo !== undefined);
   const pose = useRef(0);
   /** Le temps passe dans la mine ; dans une démo figée, il s'arrête une fois la réponse posée. */
@@ -165,10 +167,10 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
         creer: (c, forcer) => creerMine(c, { forcer, calme }),
         pas: (dt) => avancer(dt),
         surTaille: () => montrer(),
-        surPanne: () => {
+        surPanne: (perdue) => {
           toile.current = null;
           setTroisD(false);
-          enPanne();
+          enPanne(perdue);
         },
       });
       if (!t) return enPanne();
@@ -196,7 +198,7 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
       pose.current = 0;
       setTroisD(false);
     };
-  }, [ref, pret]);
+  }, [ref, pret, neuve]);
 
   useLayoutEffect(() => {
     ref.current?.toggleAttribute("data-troisd", troisD);
