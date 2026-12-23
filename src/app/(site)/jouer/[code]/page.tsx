@@ -39,8 +39,6 @@ export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): 
                 : code && existe(code)
                   ? "La balance"
                   : null;
-  // Un code qui ne mène nulle part n'annonce aucun jeu.
-  if (!jeu) return { title: "Rejoindre une partie", description: "Sans compte." };
   const titre =
     jeu === "Le nain et les 5 questions" || jeu === "La lucarne"
       ? `${jeu} : je te défie`
@@ -50,10 +48,11 @@ export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): 
           ? "Le poids lourd : monte sur le ring"
           : jeu === "Le bal masqué"
             ? "Le bal masqué : qui est l'intrus ?"
-            : `Rejoins ma partie de ${jeu}`;
+            : `Rejoins ma partie de ${jeu ?? "La balance"}`;
   const apercu = { title: titre, description: code ? `Code ${code}, sans compte.` : "Sans compte." };
   return {
-    title: jeu,
+    // Un code qui ne mène nulle part n'annonce aucun jeu dans l'onglet ; l'aperçu du lien, lui, garde son image et son titre.
+    title: jeu ?? "Rejoindre une partie",
     description: apercu.description,
     openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
     twitter: { card: "summary_large_image", ...apercu },
