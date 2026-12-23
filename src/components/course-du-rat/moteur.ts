@@ -19,6 +19,7 @@ import * as Egout from "@/components/jeux/decor3d/egouts";
 import { BUS, LIVREES, RAMPE, TOIT, bus as busMaillage, rampe as rampeMaillage } from "@/components/jeux/decor3d/bus";
 import { aimant as aimantMaillage, cote as coteMaillage, potDeVin as potDeVinMaillage } from "@/components/jeux/decor3d/bonus";
 import { ECHELLE_PLANCHE, POSES_CONTROLEUR, POSES_RAT, type Poses } from "./poses";
+import { imageSite } from "@/lib/images";
 
 /* ---------- Réglages du jeu ---------- */
 export const R = {
@@ -292,8 +293,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const f = rue3d ? creerFigurinesArticulees(rue3d.gl) : null;
     figs = f;
     if (!f) return;
-    f.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => void (f === figs && ((corps3d.rat = m), (figee = false))), () => {});
-    f.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => void (f === figs && ((corps3d.ctrl = m), (figee = false))), () => {});
+    f.charger(imageSite("/jeux/course-du-rat/rat.corps"), RAT, finChargement.signal).then((m) => void (f === figs && ((corps3d.rat = m), (figee = false))), () => {});
+    f.charger(imageSite("/jeux/course-du-rat/controleur.corps"), CONTROLEUR, finChargement.signal).then((m) => void (f === figs && ((corps3d.ctrl = m), (figee = false))), () => {});
   }
   chargerFigures();
   let mesure = { t: 0, n: 0 };

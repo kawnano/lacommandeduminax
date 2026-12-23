@@ -6,6 +6,7 @@ import { Couverture, estGagnant } from "./Couverture";
 import { IconeCarte, Verrou } from "./icones";
 import { NomJungles } from "./NomJungles";
 import "@/styles/cartes.css";
+import { imageSite } from "@/lib/images";
 
 /** Ce qu'une carte prend de son paquet : l'édition (en haut) et qui la signe (en pied). */
 export type EditionCarte = Pick<PaquetDTO, "nomEdition" | "annee" | "numero" | "membre">;
@@ -172,7 +173,7 @@ export function Carte({ carte, edition, cacherSecrets = false, cachee = false }:
         <div className="kc-in">
           <Haut edition={edition} />
           {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-          <img className="kc-cloche" src="/awards/cloche-480.webp" alt="" width={480} height={480} />
+          <img className="kc-cloche" src={imageSite("/awards/cloche-480.webp")} alt="" width={480} height={480} />
           <h3 className="kc-titre">{carte.titre}</h3>
           <p>Les gagnants et tes points communs avec les autres arrivent après la cérémonie.</p>
         </div>
@@ -261,7 +262,7 @@ export function DosCarte({ edition }: { edition: EditionCarte }) {
     <div className="kc-carte kc-dos">
       <div className="kc-in">
         {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-        <img className="kc-cloche" src="/awards/cloche-480.webp" alt="" width={480} height={480} />
+        <img className="kc-cloche" src={imageSite("/awards/cloche-480.webp")} alt="" width={480} height={480} />
         <NomJungles nom={edition.nomEdition} annee={edition.annee} numero={edition.numero} forme="dos" />
         <div className="kc-nv-dos">Nouvelle carte</div>
         <div className="kc-aide">Touche pour la retourner</div>

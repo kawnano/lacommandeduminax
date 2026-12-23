@@ -1,5 +1,7 @@
 "use client";
 
+import { imageSite } from "@/lib/images";
+
 /* eslint-disable @next/next/no-img-element -- la figurine du nain, image fixe du jeu */
 export type Humeur = "parle" | "content" | "boude";
 
@@ -10,7 +12,7 @@ export type Humeur = "parle" | "content" | "boude";
 export function Nain({ texte, humeur = "parle", cle }: { texte: string; humeur?: Humeur; cle: string }) {
   return (
     <div className="nn-nain">
-      <img key={cle} data-humeur={humeur} src="/jeux/nain/nain.webp" alt="" width={320} height={318} />
+      <img key={cle} data-humeur={humeur} src={imageSite("/jeux/nain/nain.webp")} alt="" width={320} height={318} />
       <p className="nn-bulle" aria-live="polite">
         <span key={cle}>{texte}</span>
       </p>

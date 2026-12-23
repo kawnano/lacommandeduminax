@@ -8,6 +8,7 @@
 
 import { PlacerScene } from "./PlacerScene";
 import { SCRIPT_SCENE } from "./place-scene";
+import { imageSite } from "@/lib/images";
 
 const COULEURS = ["rouge", "or", "vert", "bleu"] as const;
 const ATTACHES = [
@@ -65,7 +66,7 @@ export function SceneDeSaison() {
   return (
     <div className="scene-saison" aria-hidden="true">
       {OBJETS.map((o) => (
-        <img key={o} className={o} src={`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+        <img key={o} className={o} src={imageSite(`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`)} alt="" loading="lazy" decoding="async" draggable={false} />
       ))}
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_SCENE }} />
       <PlacerScene />

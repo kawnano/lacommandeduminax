@@ -17,8 +17,9 @@ import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type GesteCourse, type Moteur } from "./moteur";
+import { imageSite } from "@/lib/images";
 
-const IMAGES = { rat: "/jeux/course-du-rat/rat.webp", controleur: "/jeux/course-du-rat/controleur.webp", teteControleur: "/jeux/course-du-rat/controleur-tete.webp" };
+const IMAGES = { rat: imageSite("/jeux/course-du-rat/rat.webp"), controleur: imageSite("/jeux/course-du-rat/controleur.webp"), teteControleur: imageSite("/jeux/course-du-rat/controleur-tete.webp") };
 const MEMOIRE = "course-du-rat";
 
 type Rang = { rang: number; nom: string; tete: string | null; magot: number; toi: boolean };
@@ -321,7 +322,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
       {ecran === "fin" && fin && (
         <section className="cr-couche cr-voile cr-fin" aria-label="Fin de la course">
           <div className="cr-fenetre cr-carte" role="dialog" aria-modal="true" aria-labelledby="cr-t-fin">
-            <img className="cr-ctrl-fin" src="/jeux/course-du-rat/controleur-attrape.webp" alt="Le contrôleur, tampon levé" />
+            <img className="cr-ctrl-fin" src={imageSite("/jeux/course-du-rat/controleur-attrape.webp")} alt="Le contrôleur, tampon levé" />
             {fin.record && <div className="cr-tampon">Record</div>}
             <h2 id="cr-t-fin">{fin.titre}</h2>
             <p className="cr-score">{enEuros(fin.magot)}</p>
@@ -429,7 +430,7 @@ function Legende({ items }: { items: ItemLegende[] }) {
     <ul className="cr-legende">
       {items.map((i) => (
         <li key={i.d}>
-          {i.d === "controleur" ? <img src="/jeux/course-du-rat/controleur-attrape.webp" alt="" /> : dessin(i.d)}
+          {i.d === "controleur" ? <img src={imageSite("/jeux/course-du-rat/controleur-attrape.webp")} alt="" /> : dessin(i.d)}
           <b>{i.b}</b>
           {i.t}
         </li>

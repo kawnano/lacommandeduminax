@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { deverrouiller } from "@/components/son/moteur";
+import { imageSite } from "@/lib/images";
 import { note } from "./sons";
 
 type Moteur = typeof import("./lancer");
@@ -87,9 +88,9 @@ export function BoutonInutile() {
       >
         <span className="bi-corps">
           {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe, servie telle quelle */}
-          <img className="bi-leve" src="/menu/bouton-haut.webp" alt="" width={264} height={220} decoding="async" draggable={false} />
+          <img className="bi-leve" src={imageSite("/menu/bouton-haut.webp")} alt="" width={264} height={220} decoding="async" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element -- la même, enfoncée */}
-          {image && <img className="bi-enfonce" src="/menu/bouton-bas.webp" alt="" width={264} height={220} decoding="async" draggable={false} />}
+          {image && <img className="bi-enfonce" src={imageSite("/menu/bouton-bas.webp")} alt="" width={264} height={220} decoding="async" draggable={false} />}
         </span>
       </button>
     </div>
