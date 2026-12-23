@@ -9,4 +9,6 @@ pr: 221
 
 Fichiers : `docs/design/film/`.
 
-Fini quand : le PO a validé le scénario et le storyboard. Ensuite, une tâche à part pour la scène pilote (plans 1 à 9, environ 30 secondes, animés et sonorisés).
+Fait : scénario et storyboard ; la fin avec le Dealer (décision du 23/12) ; la scène pilote, plans 1 à 9 animés et sonorisés.
+
+Fini quand : le PO a validé la scène pilote. Ensuite : les vraies voix, puis les plans 10 à 30.

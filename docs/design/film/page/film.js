@@ -9,7 +9,7 @@ const FILM = [
     { img: "06", d: 3.5, cadre: "Gros plan", action: "Le colis s'entrouvre. Une lumière dorée lui monte au visage. La porte s'arrête.", r: [["Le Nain", "… C'est moi, le Minax."]], cam: "On avance jusqu'à ses yeux.", son: "Une seule note, comme un miracle.", m: "avance" },
   ] },
   { titre: "Tout le monde est le Minax", ou: "Dans l'entrée", plans: [
-    { img: "07", d: 4, cadre: "Vu depuis le colis", action: "Les autres surgissent derrière lui, un par un. Même le livreur.", r: [["Le Gorille", "Non, c'est moi."], ["Le Parrain", "C'est moi. Depuis toujours."], ["Le Randonneur", "… Moi aussi."]], cam: "Fixe, du fond du carton. Chaque tête entre dans le cadre.", son: "Un petit choc à chaque tête.", m: "fixe" },
+    { img: "07", d: 4, cadre: "Vu depuis le colis", action: "Les autres surgissent derrière lui, un par un. Même le livreur. Seul le Dealer ne dit rien : il nous fait un clin d'œil.", r: [["Le Gorille", "Non, c'est moi."], ["Le Parrain", "C'est moi. Depuis toujours."], ["Le Randonneur", "… Moi aussi."]], cam: "Fixe, du fond du carton. Chaque tête entre dans le cadre.", son: "Un petit choc à chaque tête.", m: "fixe" },
     { img: "08", d: 2, cadre: "Grand angle", action: "Le Gorille règle la question. Le Nain traverse la pièce, joue en avant.", r: [], cam: "Ralenti extrême, puis vitesse réelle.", son: "Silence. CLAC.", m: "secoue" },
     { img: "09", d: 3, cadre: "Le titre", action: "Il s'encastre entre deux mots. Les lettres tremblent, il reste accroché.", r: [["Voix off", "La Commande du Minax."]], cam: "Les lettres nous arrivent dessus.", son: "L'orchestre explose.", m: "recule" },
   ] },
@@ -41,7 +41,8 @@ const FILM = [
   { titre: "La fin", ou: "Le logo, puis une scène après le générique", plans: [
     { img: "26", d: 3.5, cadre: "Photo de groupe", action: "Tout le monde prend la pose. Flash. Le logo tombe derrière eux.", r: [["À l'écran", "Les amis passent. Les dossiers restent."], ["À l'écran", "lacommandeduminax.com"]], cam: "Fixe, comme une vraie photo.", son: "Le flash. Dernier accord.", m: "fixe" },
     { img: "27", d: 3.5, cadre: "Après le générique", action: "Retour devant la porte. Le Randonneur attend toujours, sous la pluie.", r: [["Le Randonneur", "Il me faudrait juste une signature…"]], cam: "Fixe. Trop longtemps.", son: "La pluie. Un soupir.", m: "avance" },
-    { img: "28", d: 4, cadre: "Dernier plan", action: "Une ombre immense le recouvre. On ne verra que ses yeux.", r: [["Une voix", "C'est pour moi."], ["L'IA", "Vous êtes arrivé."]], cam: "On lève la tête en même temps que lui.", son: "Une note très grave. Noir.", m: "haut" },
+    { img: "28", d: 4, cadre: "Contre-plongée", action: "Une ombre immense le recouvre. On ne voit que ses yeux.", r: [["Une voix", "C'est pour moi."]], cam: "On lève la tête en même temps que lui.", son: "Une note très grave.", m: "haut" },
+    { img: "29", d: 3.5, cadre: "Dernier plan", action: "Un éclair. L'ombre, c'était le Dealer. Il ouvre son manteau : le Minax, c'est lui, depuis le début.", r: [["Le Randonneur", "C'est vous, le Minax ?"], ["Le Dealer", "Depuis le début."], ["L'IA", "Vous êtes arrivé."]], cam: "Fixe. Le tonnerre, puis plus rien.", son: "Un clin d'œil qui tinte. Noir.", m: "avance" },
   ] },
 ];
 const ROLES = [
@@ -52,7 +53,7 @@ const ROLES = [
   ["chat", "Le Chat", "Tombe du ciel, dit un mot, repart."],
   ["coureur", "Le Roi du mercato", "Court plus vite que le fisc."],
   ["parrain", "Le Parrain", "Se défend avant qu'on l'accuse."],
-  ["durag", "Le Dealer", "Vend des Minax au détail."],
+  ["durag", "Le Dealer", "Ne dit rien. C'est lui, le Minax."],
   ["ours", "L'Ours", "Refuse le rang D. Filme la guerre."],
   ["gobelin", "Le Roi gobelin", "A une tour. Pas toi."],
 ];
