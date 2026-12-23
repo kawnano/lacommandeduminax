@@ -6,7 +6,7 @@ type Fenetre = { nb: number; fin: number };
 type Echecs = { nb: number; bloqueJusqua: number; dernier: number };
 
 const CLE = Symbol.for("minax.limiteur");
-type Etat = { fenetres: Map<string, Fenetre>; echecs: Map<string, Echecs> };
+type Etat = { fenetres: Map<string, Fenetre>; echecs: Map<string, Echecs>; nettoyeLe?: number };
 type AvecEtat = typeof globalThis & { [CLE]?: Etat };
 
 function etat(): Etat {
@@ -17,22 +17,24 @@ function etat(): Etat {
 
 function nettoyer(maintenant: number) {
   const e = etat();
-  if (e.fenetres.size + e.echecs.size < 10_000) return;
+  // Une fois par minute au plus : tout relire à chaque demande coûterait cher quand il y a beaucoup de monde.
+  if (e.fenetres.size + e.echecs.size < 10_000 || maintenant - (e.nettoyeLe ?? 0) < 60_000) return;
+  e.nettoyeLe = maintenant;
   for (const [k, f] of e.fenetres) if (f.fin < maintenant) e.fenetres.delete(k);
   for (const [k, x] of e.echecs) if (x.dernier < maintenant - 3_600_000 && x.bloqueJusqua < maintenant) e.echecs.delete(k);
 }
 
-/** Compte une tentative ; false si la limite (max par fenêtre) est atteinte. */
-export function consommer(cle: string, max: number, fenetreMs: number, maintenant = Date.now()): boolean {
+/** Compte une tentative (ou `poids` d'un coup) ; false si la limite (max par fenêtre) est atteinte. */
+export function consommer(cle: string, max: number, fenetreMs: number, maintenant = Date.now(), poids = 1): boolean {
   nettoyer(maintenant);
   const fenetres = etat().fenetres;
   const f = fenetres.get(cle);
   if (!f || f.fin < maintenant) {
-    fenetres.set(cle, { nb: 1, fin: maintenant + fenetreMs });
+    fenetres.set(cle, { nb: poids, fin: maintenant + fenetreMs });
     return true;
   }
-  if (f.nb >= max) return false;
-  f.nb += 1;
+  if (f.nb + poids > max) return false;
+  f.nb += poids;
   return true;
 }
 

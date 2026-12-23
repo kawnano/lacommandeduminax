@@ -72,7 +72,16 @@ export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>, mainte
     throw new ErreurAcces("INVALIDE", "Ce membre ne peut pas être visé.");
   }
   await db().insert(missionContrat).values({ texte: m.texte, sorte: "vraie_vie", regle: null, cibleId: m.cibleId, jours: m.jours, auteurId: moiId });
-  return { nbMissions: await nbMissions() };
+  return { nbMissions: await nbMissionsPour(moiId) };
+}
+
+/** Le nombre montré à celui qui vient d'écrire : la pile, sans ce qui le vise. */
+async function nbMissionsPour(moiId: Id): Promise<number> {
+  const [l] = await db()
+    .select({ n: count() })
+    .from(missionContrat)
+    .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.cibleId), ne(missionContrat.cibleId, moiId))));
+  return l.n;
 }
 
 /** Les membres qu'on peut viser en écrivant un contrat. */

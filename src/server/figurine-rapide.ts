@@ -9,6 +9,7 @@ import { idRapide, type Rapide } from "@/lib/figurine-rapide";
 import { dessinerPortrait } from "@/lib/figurine-rapide-portrait";
 import { assembler, morceauxDe, repeindre, visageRepere } from "@/lib/figurine-rapide-modele";
 import type { TaillePortrait } from "@/lib/figurines";
+import { aSonTour } from "./dessin";
 
 /**
  * Le portrait d'une figurine rapide (src/lib/figurine-rapide.ts), dessiné ici à partir de son id : aucune image n'est jamais envoyée
@@ -64,6 +65,11 @@ async function dessiner(r: Rapide, taille: TaillePortrait): Promise<Uint8Array<A
   return new Uint8Array(image);
 }
 
+/** Une page peut en montrer plus de cent d'un coup : la file des portraits est plus longue, et les répits plus courts. */
+const FILE_PORTRAITS = { repit: 5, attente: 400 };
+
+export const portraitPret = (r: Rapide, taille: TaillePortrait) => faits.has(`${idRapide(r)}-${taille}`);
+
 export function portraitRapide(r: Rapide, taille: TaillePortrait): Promise<Uint8Array<ArrayBuffer>> {
-  return garder(faits, GARDES, `${idRapide(r)}-${taille}`, () => dessiner(r, taille));
+  return garder(faits, GARDES, `${idRapide(r)}-${taille}`, () => aSonTour(() => dessiner(r, taille), FILE_PORTRAITS));
 }

@@ -22,7 +22,11 @@ const nextConfig: NextConfig = {
   // Les images de la bande changent d'adresse (?v=) quand elles changent : le navigateur peut les garder.
   env: { BANDE_VERSION: versionBande() },
   async headers() {
-    return [{ source: "/bande/:image*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [
+      { source: "/bande/:image*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Les pages : jamais dans le cadre d'un autre site, aucun greffon, formulaires et adresse de base chez nous seulement.
+      { source: "/((?!api/).*)", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" }] },
+    ];
   },
   // Nos images sont déjà réduites en WebP par sharp à l'envoi.
   images: { unoptimized: true },
