@@ -84,7 +84,7 @@ mark{background:none;color:inherit;background-image:linear-gradient(var(--jaune)
 .scene{--H:calc(max(100cqh,75cqw)*var(--z,1.1));--fx:.5;--fy:.4;position:absolute;height:var(--H);aspect-ratio:4/3;left:clamp(100cqw - var(--H)*4/3,50cqw - var(--fx)*var(--H)*4/3,0px);top:clamp(100cqh - var(--H),var(--cy,44cqh) - var(--fy)*var(--H),0px)}
 .scene.n1{--z:1.35}
 .petit .scene,.coupure .scene,.siens .scene{--z:1.35}.petit .scene.n1,.coupure .scene.n1,.siens .scene.n1{--z:1.75}
-.grand .scene{--cy:38cqh}@container (min-aspect-ratio:1.600){.grand .scene.n1,.studio .scene.n1{--z:1.01}.grand .scene{--cy:44cqh}.bourse .grand .scene{--cy:36cqh}.petit .scene,.petit .scene.n1{--z:1.15}}
+.grand .scene{--cy:38cqh}@container (min-aspect-ratio:1.600){.grand .scene.n1,.studio .scene.n1{--z:1.01}.grand .scene{--cy:43cqh;--z:1.01}.bourse .grand .scene{--cy:36cqh}.petit .scene,.petit .scene.n1{--z:1.15}}
 .fond{position:absolute;inset:0;width:100%;height:100%}
 .gens,.ombre{left:calc(50% + (var(--x) - .5)*100%*var(--s,1))}
 .gens{position:absolute;aspect-ratio:3/4;transform:translateX(-50%);max-width:none}
@@ -132,7 +132,7 @@ h3{font-weight:600;line-height:1.180;letter-spacing:-.015em;text-wrap:balance}
 .grand .manchette{font-size:min(13cqh,88cqw/var(--w));-webkit-text-stroke:.055em var(--papier);paint-order:stroke fill}
 .grand h3{font-size:clamp(17px,min(4.200cqw,2.900cqh),29px);margin-top:.35em}
 .grand .corps{font-size:clamp(14px,2.500cqw,17px);line-height:1.380;margin-top:.45em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.records .grand>.texte{margin-top:-2.600cqh}.bourse .grand>.texte{margin-top:-1.200cqh}.bourse .grand .manchette{font-size:min(10cqh,88cqw/var(--w))}
+.records .grand>.texte{margin-top:-2.200cqh}.records .grand .manchette{font-size:min(11.500cqh,88cqw/var(--w))}.bourse .grand>.texte{margin-top:-1.200cqh}.bourse .grand .manchette{font-size:min(10cqh,88cqw/var(--w))}
 .bourse .grand .corps,.records .grand .corps{-webkit-line-clamp:2}
 .corps p+p{margin-top:.5em}
 .noirci{overflow:hidden;word-break:break-all;letter-spacing:-.08em;line-height:1.500}

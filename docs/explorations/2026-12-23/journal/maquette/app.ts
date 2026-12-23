@@ -67,12 +67,12 @@ function gens(p: Place, petit = false) {
     return `<i class="ombre" style="--x:${x};top:${y * 100}%"></i><img class="gens" src="images/corps/${g.figurine}-${g.attitude}.webp" data-tete="${milieuTete(g)}" alt="" style="--x:${x};height:${h}%;top:${y * 100 - h * 0.815}%">`;
   }).join("") + (d.devant ? `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${d.devant}" alt="">` : "");
 }
-/** Le cadrage suit les têtes : la feuille de style centre la scène dessus sans jamais découvrir un bord. */
+/** Le cadrage suit les têtes, un peu plus la plus haute : la feuille de style centre la scène dessus sans jamais découvrir un bord. */
 function cadre(p: Place) {
   const d = decors[p.decor as keyof typeof decors] as { taille: number; places: number[][] };
   const l = p.gens.map((g) => [d.places[g.place][0], d.places[g.place][1] - (d.taille / 0.5614) * (0.815 - milieuTete(g))]);
   const moyenne = (i: number) => l.reduce((n, x) => n + x[i], 0) / l.length;
-  return `class="scene n${l.length}" style="--fx:${moyenne(0).toFixed(3)};--fy:${moyenne(1).toFixed(3)}"`;
+  return `class="scene n${l.length}" style="--fx:${moyenne(0).toFixed(3)};--fy:${((moyenne(1) + Math.min(...l.map((x) => x[1]))) / 2).toFixed(3)}"`;
 }
 const fond = (decor: string, petit = false) => `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${decor}.webp" alt="">`;
 const photo = (x: Article, petit = false, c = "") => retire(x)
