@@ -1,0 +1,18 @@
+{
+ "titre": "Le dernier bus",
+ "recherche": "Prototype en 3D : un bus de nuit sous la pluie où les figurines du site sont assises ensemble. On dessine dans la buée de la vitre, on change de place, on appuie sur le bouton d'arrêt. La nuit dure trois minutes.",
+ "figurines": [
+  "nain",
+  "gobelin",
+  "chat",
+  "parrain",
+  "randonneur",
+  "coureur",
+  "gorille",
+  "ours",
+  "durag",
+  "fee",
+  "rat",
+  "controleur"
+ ]
+}

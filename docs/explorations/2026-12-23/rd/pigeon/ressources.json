@@ -1,0 +1,28 @@
+{
+ "titre": "Le pigeon",
+ "recherche": "Prototype en 3D : un pigeon facteur porte un message à pied d'un ami à l'autre. Chacun peut l'attraper et changer un seul mot. Le destinataire devine quels mots ont été touchés.",
+ "figurines": [
+  "nain",
+  "gobelin",
+  "chat",
+  "parrain",
+  "randonneur",
+  "coureur",
+  "gorille",
+  "ours",
+  "durag",
+  "fee"
+ ],
+ "portraits": [
+  "nain",
+  "gobelin",
+  "chat",
+  "parrain",
+  "randonneur",
+  "coureur",
+  "gorille",
+  "ours",
+  "durag",
+  "fee"
+ ]
+}

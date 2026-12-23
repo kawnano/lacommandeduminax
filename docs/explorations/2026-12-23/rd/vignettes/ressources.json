@@ -1,0 +1,7 @@
+{
+  "titre": "Vignettes",
+  "recherche": "L'atelier où sont photographiées les vignettes des idées.",
+  "figurines": ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "fee"],
+  "portraits": ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "fee"],
+  "fichiers": ["/bande/entiere/chat-2x.webp", "/bande/entiere/gorille-2x.webp"]
+}

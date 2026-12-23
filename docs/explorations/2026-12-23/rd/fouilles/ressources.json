@@ -1,0 +1,22 @@
+{
+ "titre": "Fouilles 3026",
+ "fichiers": [
+  "/bande/corps/fee.corps",
+  "/bande/corps/dore.corps"
+ ],
+ "recherche": "Prototype en 3D : un chantier de fouilles de l'an 3026. On dégage un objet au pinceau, une guide sûre d'elle l'explique de travers, et il rejoint la vitrine d'un musée.",
+ "figurines": [
+  "fee",
+  "dore",
+  "arbitre",
+  "gorille",
+  "gobelin",
+  "randonneur",
+  "ours",
+  "chat",
+  "nain",
+  "durag",
+  "coureur",
+  "parrain"
+ ]
+}

@@ -1,0 +1,23 @@
+<main class="bus">
+  <h1 class="lecteur">Le dernier bus</h1>
+  <canvas class="toile" id="toile" aria-label="Le dernier bus, la nuit, sous la pluie. Une rangée de sièges devant une vitre pleine de buée."></canvas>
+  <div class="bulles" aria-live="polite"></div>
+  <div class="bas">
+    <div class="nuit">
+      <button class="heure" aria-expanded="false" aria-label="Avancer la nuit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.800A8 8 0 0 1 9.200 4.500a8 8 0 1 0 10.300 10.300z"/></svg>
+        <span class="chiffres">23:00</span><span class="mot">Avancer la nuit</span>
+      </button>
+      <input class="glisse" type="range" min="23" max="29" step="0.02" value="23" aria-label="L'heure de la nuit" hidden>
+    </div>
+    <button class="bouton monter" disabled aria-busy="true">Monter</button>
+    <button class="bouton refaire" hidden>Refaire la nuit</button>
+    <button class="son"></button>
+  </div>
+  <div class="lecteur">
+    <button id="k-gauche">Changer de place vers la gauche</button>
+    <button id="k-droite">Changer de place vers la droite</button>
+    <button id="k-arret">Demander l'arrêt</button>
+  </div>
+  <p class="sans" hidden>Ce bus a besoin de la 3D, et cet appareil ne l'a pas.</p>
+</main>

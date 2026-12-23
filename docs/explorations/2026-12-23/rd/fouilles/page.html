@@ -1,0 +1,30 @@
+<h1 class="lecteur">Fouilles 3026</h1>
+<main id="page" data-ecran="creuse">
+  <canvas class="toile" id="toile" tabindex="0" aria-label="Le chantier. Frotte pour creuser, ou utilise les flèches du clavier."></canvas>
+  <button class="bouton second petit vers-musee" hidden>Musée <b></b></button>
+  <p class="geste" hidden><svg viewBox="0 0 64 28" aria-hidden="true"><path d="M5 20C13 2 19 2 22 14s9 12 13 0 10-10 12 0 6 8 12-2" /></svg>Frotte la terre</p>
+  <p class="vol bulle-ia" role="status" hidden></p>
+  <p class="etiquette" hidden><b></b><span></span></p>
+
+  <section class="panneau" id="expert" hidden>
+    <div class="bulle-ia"><s class="raye" hidden></s><b class="savant"></b><p class="dit" role="status"></p><i class="cachet" aria-hidden="true">Exact</i></div>
+    <div class="actions"><button class="bouton exact">C'est exact</button><button class="bouton second faux">N'importe quoi</button></div>
+  </section>
+
+  <section class="panneau" id="cartel" hidden>
+    <div class="fiche">
+      <button class="rond avant" aria-label="Vitrine précédente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7" /></svg></button>
+      <button class="lire"><span class="date"></span><b class="nom"></b><span class="texte"></span></button>
+      <button class="rond apres" aria-label="Vitrine suivante"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5 7 7-7 7" /></svg></button>
+    </div>
+    <div class="actions"><button class="bouton suite"></button><button class="bouton second autre" hidden></button></div>
+  </section>
+
+  <section id="finale" hidden>
+    <h2><b></b><span></span></h2>
+    <div class="panneau"><div class="bulle-ia"><p class="dit" role="status"></p></div><div class="actions"><button class="bouton suite"></button><button class="bouton second autre"></button></div></div>
+  </section>
+
+  <button class="son"></button>
+  <div class="voile" aria-hidden="true"></div>
+</main>

@@ -1,0 +1,21 @@
+<main id="page" data-ecran="tri">
+  <h1 class="lecteur">Les trente idées</h1>
+  <section class="tri">
+    <div class="pile"></div>
+    <div class="choix">
+      <button class="bouton second large" id="refuser">Au cimetière</button>
+      <button class="bouton large" id="garder">On la garde</button>
+    </div>
+  </section>
+  <section class="bilan" hidden>
+    <header><h2></h2><div class="gestes"><button class="bouton" id="copier">Copier mes choix</button><button class="bouton second" id="reprendre">Continuer</button></div></header>
+    <div class="panneaux"></div>
+    <div class="tombes"></div>
+  </section>
+  <nav class="terrain" aria-label="Ce qui est déjà trié">
+    <svg class="colline" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C180 12 330 30 520 40S900 8 1200 34V120H0z" fill="#2f5d4c"/><path d="M0 66C240 40 420 62 640 60S1000 40 1200 58V120H0z" fill="#264d40"/></svg>
+    <div class="rang"></div>
+    <button class="bouton second petit" id="voir" hidden></button>
+  </nav>
+  <p class="toast" role="status" hidden></p>
+</main>
