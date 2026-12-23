@@ -27,8 +27,10 @@ export type StatsTierlistDTO = {
   records: RecordTierlist[];
   /** Où chacun se met lui-même, de la meilleure ligne à la pire. `rang` vide : une ligne à part (« NEW »). */
   soi: { figurine: string; lignes: { rang: number | null; nom: string }[] }[];
+  /** Les titres des tierlists classées ; `membres` les cite par leur place dans cette liste (un titre n'est envoyé qu'une fois). */
+  titres: string[];
   /** Figurine → pour chaque rang, les tierlists où elle y a fini (une entrée par classement). */
-  membres: Record<string, RefTierlist[][]>;
+  membres: Record<string, number[][]>;
 };
 
 /** L'index d'une ligne ramené sur les cinq rangs. Une ligne ajoutée après la dernière (« NEW ») n'a pas de rang. */
@@ -120,5 +122,7 @@ export function statistiques(classements: ClassementMembres[]): StatsTierlistDTO
     .filter((x) => x.lignes.length)
     .sort((x, y) => y.lignes.length - x.lignes.length);
 
-  return { total, records, soi, membres };
+  const uniques = sansDouble(lus.map((c) => c.ref));
+  const place = new Map(uniques.map((t, i) => [t.id, i]));
+  return { total, records, soi, titres: uniques.map((t) => t.titre), membres: Object.fromEntries(Object.entries(membres).map(([f, rangs]) => [f, rangs.map((l) => l.map((t) => place.get(t.id)!))])) };
 }
