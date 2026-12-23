@@ -185,6 +185,8 @@ test("La balance : un joueur coupé ne fait plus attendre ; à égalité, le mê
 });
 
 test("Le nain : quitter demande d'abord en plein duel ; resté seul, on peut inviter", async ({ browser }) => {
+  // Deux appareils dessinent la mine : dans le Safari des tests, sans carte graphique, il faut de 20 à 30 s.
+  test.setTimeout(90_000);
   const [hote, invite] = await salon(browser, "/jouer/nain", 2);
   await hote.getByRole("button", { name: "Lancer la partie" }).click();
   await expect(invite.locator(".nn-partie")).toBeVisible();

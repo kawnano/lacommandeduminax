@@ -1,7 +1,7 @@
 # T-audit-technique-23-12 · Performances, fiabilité et qualité technique
 
 - **Responsable** : Claude (audit technique du 23/12)
-- **Statut** : corrections prêtes, en attente de fusion
+- **Statut** : fini, fusionné le 23/12 (PR 210, 212, puis 214 avec les corrections des écrans)
 - **Branche réunie** : `claude/technique-ensemble`
 
 ## Les PR
