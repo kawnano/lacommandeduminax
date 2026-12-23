@@ -62,6 +62,7 @@ export async function partagerSurDiscord(id: string, code: string): Promise<Resu
   return enResultat(async () => {
     const moi = await exigerSession();
     if (!consommer(`tierlist:discord:${moi.id}`, 10, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup d'envois d'un coup. Réessaie dans une heure.");
+    if (!consommer("tierlist:discord", 20, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup d'envois dans le salon. Réessaie dans une heure.");
     await envoyerSurDiscord(e.donnees.id, e.donnees.code, moi);
     return null;
   });

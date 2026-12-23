@@ -1,11 +1,13 @@
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/figurines/rapide/[fichier]/route";
 import { COUPES, idRapide, lireRapide, type Rapide, rapideAuHasard, RAPIDE_DEPART } from "@/lib/figurine-rapide";
 import { portraitFigurine } from "@/lib/figurines";
 import { PEAUX, POILS } from "@/lib/pots";
 import { estFigurinePersonne } from "@/lib/tierlist";
 import { portraitRapide } from "@/server/figurine-rapide";
+
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
 // La figurine rapide des Tierlists : tout tient dans son id, et le serveur dessine son portrait.
 
@@ -68,5 +70,13 @@ describe("figurine rapide : son portrait", () => {
     expect(r.headers.get("Content-Type")).toBe("image/webp");
     expect(r.headers.get("Cache-Control")).toContain("immutable");
     for (const f of ["99999-256.webp", "21100-1024.webp", "21100-256.png", "..%2f-256.webp"]) expect((await demander(f)).status, f).toBe(404);
+  });
+
+  it("en demander trop de nouveaux d'un coup attend un peu ; ceux déjà dessinés restent servis", async () => {
+    const { consommer } = await import("@/server/auth/limiteur");
+    expect((await demander("21103-128.webp")).status).toBe(200);
+    while (consommer("portrait:inconnue", 240, 60_000));
+    expect((await demander("21200-128.webp")).status).toBe(429);
+    expect((await demander("21103-128.webp")).status).toBe(200);
   });
 });
