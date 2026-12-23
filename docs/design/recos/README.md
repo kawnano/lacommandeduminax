@@ -15,6 +15,9 @@ Une page, trois vues écrites en grand :
 
 « En ce moment » : une colonne à droite sur grand écran, une rangée de têtes ailleurs.
 
+### Trier, partout pareil
+Sous le titre, sept objets en 3D, un par genre (pop-corn, télé, disque, livre, manette, burger, t-shirt), les mêmes dans les trois vues. On en prend un : il se soulève dans sa lumière, les autres s'éteignent, et le choix reste quand on change de vue. On le repose pour tout revoir. Trié, le fil garde quatre recos au plus, le mur ne montre que ce lieu, en entier.
+
 ### Ne rien laisser tomber dans l'oubli
 - Une reco ne disparaît jamais : elle passe du fil au mur.
 - Dans chaque lieu, la place d'honneur va à la reco qui a reçu le moins de réponses.
@@ -28,7 +31,7 @@ Une page, trois vues écrites en grand :
 ### Des gestes, pas des boutons
 Réagir, c'est prendre un objet (cœur, tomate, marque-page). Conseiller, c'est répondre dans sa propre bulle ou remplir une place vide sur le mur. Écrire, c'est une ligne en pointillés. Tirer au sort, c'est un dé. Chaque geste garde une zone d'au moins 44 px et fonctionne au clavier.
 
-Avis du PO déjà donnés, le 23/12 : première version, « les figurines prennent toute la place » et trop de clics ; deuxième (grille de cartes chargées), « la présentation est horrible » ; troisième (trois présentations en 3D plein écran), « un truc un peu plus classique avec notre DA » ; quatrième (fil classique), « je veux ça mais avec un mélange avec le mur et les endroits par thème, je veux que les boutons se ressentent pas comme des boutons », que les recos « ne tombent pas dans l'oubli » et que ceux qui ont raté des choses ne se sentent pas débordés. La version actuelle répond à ce dernier avis.
+Avis du PO déjà donnés, le 23/12 : première version, « les figurines prennent toute la place » et trop de clics ; deuxième (grille de cartes chargées), « la présentation est horrible » ; troisième (trois présentations en 3D plein écran), « un truc un peu plus classique avec notre DA » ; quatrième (fil classique), « je veux ça mais avec un mélange avec le mur et les endroits par thème, je veux que les boutons se ressentent pas comme des boutons », que les recos « ne tombent pas dans l'oubli » et que ceux qui ont raté des choses ne se sentent pas débordés. Cinquième : « c'est très bien », avec un tri dans les trois vues et toujours pas de boutons qui se voient. La version actuelle ajoute ce tri.
 
 ## Les décors
 `decors/decors.py` (Blender en Python, avec l'atelier des affiches de jeux) : `python3 decors.py <nom> fini`, deux à quatre minutes par image en session cloud. Chaque lieu garde un cadre vide vu de face ; sa place exacte est écrite à côté de l'image, et la page y pose l'affiche. Images et places : fichiers du projet, `recos/decors`. Les objets des réactions : `maquette/images/jouets.py`.

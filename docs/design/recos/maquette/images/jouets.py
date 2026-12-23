@@ -65,6 +65,47 @@ if quoi=='de':                                               # le tirage au sort
     for o in L:o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in(24,-12,-32)])
     camera((0,-9,.6),(0,0,0),88)
+if quoi in('film','tele','disque','livre'):                # les genres, pour trier
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e);L=[]
+    if quoi=='film':                                         # un cornet de pop-corn
+        import random;random.seed(3)
+        r=matiere('#e2281c',.35,vernis=.4);b=matiere('#fff4e0',.4,vernis=.3);n=16
+        for i in range(n):                                   # le cornet, bande par bande
+            a0,a1=2*math.pi*i/n,2*math.pi*(i+1)/n
+            P=[(q*math.cos(a),q*math.sin(a),z) for q,z in((.72,-1.25),(1.02,.35)) for a in(a0,a1)]
+            m=bpy.data.meshes.new('b');m.from_pydata(P,[],[(0,1,3,2)]);o=bpy.data.objects.new('b',m);bpy.context.scene.collection.objects.link(o)
+            o.data.materials.append(r if i%2 else b);d=o.modifiers.new('e','SOLIDIFY');d.thickness=.09;L.append(o)
+        L.append(cylindre(.95,.1,b,(0,0,.2)))
+        for i in range(46):
+            a=random.random()*6.28;q=.95*math.sqrt(random.random());z=.42+.62*(1-(q/1.05)**2)+random.random()*.08
+            c=matiere(random.choice(['#fff0c0','#ffe08a','#fff7de']),.5)
+            for k in range(3):L.append(sphere(.17+.05*random.random(),c,(q*math.cos(a)+random.uniform(-.1,.1),q*math.sin(a)+random.uniform(-.1,.1),z+random.uniform(-.07,.07))))
+        T=(16,0,-14)
+    if quoi=='tele':                                         # le poste du salon
+        o_=matiere('#ee7a24',.3,vernis=.6)
+        L.append(forme(arrondi(2.6,2.0,.42),.95,o_,ou=(0,0,-.1),tourne=(90,0,0),bord=.14))
+        L.append(forme(arrondi(1.75,1.42,.3),.16,matiere('#fff0d8',.3),ou=(-.27,-.52,-.1),tourne=(90,0,0),bord=.05))
+        L.append(forme(arrondi(1.5,1.18,.24),.16,matiere('#4a35c9',.12,vernis=1),ou=(-.27,-.6,-.1),tourne=(90,0,0),bord=.06))
+        for z in(.35,-.12):L.append(sphere(.17,matiere('#fff0d8',.3),(.95,-.55,z)))
+        for x in(-1,1):L.append(tube([(0,0,.85),(x*.62,0,1.55)],.045,matiere('#c9ced6',.25)));L.append(sphere(.11,matiere('#e2281c',.3),(x*.62,0,1.55)));L.append(tube([(x*.75,0,-1.0),(x*.9,0,-1.42)],.09,matiere('#7a4322',.5)))
+        T=(-4,-3,-24)
+    if quoi=='disque':
+        noir=matiere('#1d2230',.22,vernis=.8)
+        L.append(cylindre(1.4,.14,noir,(0,0,0),bord=.05))
+        for q in(1.22,1.05,.88,.71):L.append(tube([(q*math.cos(2*math.pi*i/90),q*math.sin(2*math.pi*i/90),.07) for i in range(90)],.02,matiere('#4a5268',.3),ferme=True))
+        L.append(cylindre(.52,.18,matiere('#ffc62e',.35,vernis=.4),(0,0,.01),bord=.03));L.append(cylindre(.1,.24,matiere('#fff6e2',.4),(0,0,.01)))
+        T=(68,0,-26)
+    if quoi=='livre':
+        L.append(forme(arrondi(1.75,2.4,.16),.62,matiere('#2f9d6b',.35,vernis=.5),tourne=(90,0,0),bord=.07))
+        L.append(boite((1.7,.46,2.2),matiere('#fff4dc',.6),(.1,0,0),(0,0,0),.03))
+        L.append(forme([(.34*math.cos(math.radians(90+36*i))*(1 if i%2==0 else .5),.34*math.sin(math.radians(90+36*i))*(1 if i%2==0 else .5)) for i in range(10)],.1,matiere('#ffd23c',.3,vernis=.5),ou=(.06,-.34,.3),tourne=(90,0,0),bord=.03))
+        L.append(forme(arrondi(1.0,.16,.07),.1,matiere('#ffd23c',.3),ou=(.06,-.34,-.45),tourne=(90,0,0),bord=.03))
+        L.append(boite((.13,.66,2.4),matiere('#227a52',.4),(-.8,0,0),(0,0,0),.05))
+        T=(-6,-6,-28)
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in T])
+    if quoi=='tele':e.scale=(.93,)*3;e.location.z=-.12
+    camera((0,-9,.5),(0,0,-.03),96)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)
