@@ -1,7 +1,35 @@
 /** La salle du fond : la table à nappe rouge, son plateau tournant, la vaisselle, le paravent où l'on épingle ses papiers, les lanternes. */
 import { Maille, melange, nuance, type Couleur, type P3 } from "@/components/jeux/ville3d/briques";
 
-export const TABLE = { rayon: 2.55, plateau: 1.55, sieges: 3.02, sol: -1.9 };
+export const TABLE = { rayon: 2.55, plateau: 1.55, sol: -1.9 };
+/** Une place : où l'on s'assoit, l'angle vu du milieu (0 au fond, positif à droite), et vers où l'on se tourne. */
+export type Place = { x: number; z: number; a: number; face: number };
+/**
+ * La forme de la table : ronde et large quand l'écran est large ; en longueur, tout le monde en fer à cheval, sur un téléphone tenu debout.
+ * `n` : 2 pour un ovale, plus pour des côtés droits. `couvert` : de l'assiette au siège.
+ */
+export type Forme = { rx: number; rz: number; z0: number; n: number; plateau: { k: number; z: number }; couvert: number; places: Place[] };
+export const RONDE: Forme = {
+  rx: 2.55,
+  rz: 2.55,
+  z0: 0,
+  n: 2,
+  plateau: { k: 1, z: 0 },
+  couvert: 0.99,
+  places: Array.from({ length: 9 }, (_, i) => {
+    const a = (i - 4) * 0.47;
+    return { x: Math.sin(a) * 3.02, z: -Math.cos(a) * 3.02, a, face: -a * (0.72 - 0.16 * Math.abs(a)) };
+  }),
+};
+export const LONGUE: Forme = {
+  rx: 2.08,
+  rz: 2.95,
+  z0: -0.4,
+  n: 2.7,
+  plateau: { k: 0.8, z: -0.62 },
+  couvert: 0.82,
+  places: ([[-2.48, 0.72, -1.5, 0.62], [-2.5, -0.9, -1.4, 0.6], [-2.28, -2.5, -1.05, 0.48], [-1.18, -3.62, -0.4, 0.2], [0, -3.82, 0, 0], [1.18, -3.62, 0.4, -0.2], [2.28, -2.5, 1.05, -0.48], [2.5, -0.9, 1.4, -0.6], [2.55, 0.78, 1.5, -0.66]] as const).map(([x, z, a, face]) => ({ x, z, a, face })),
+};
 /** Mon assiette, au premier plan. */
 export const ASSIETTE: P3 = [0, 0.045, 1.98];
 
@@ -13,12 +41,16 @@ const BLEU = "#24509f";
 const TAU = Math.PI * 2;
 
 /** Une surface tournée, peinte point par point : `couleur(a, u)`, l'angle et la hauteur, de 0 à 1. */
-function tourner(m: Maille, [x, y, z]: P3, profil: readonly (readonly [number, number])[], seg: number, couleur: (a: number, u: number) => Couleur, matiere = { brille: 0.7 } as { brille?: number; braise?: number }, plis = (_a: number, _u: number) => 0) {
+function tourner(m: Maille, [x, y, z]: P3, profil: readonly (readonly [number, number])[], seg: number, couleur: (a: number, u: number) => Couleur, matiere = { brille: 0.7 } as { brille?: number; braise?: number }, plis = (_a: number, _u: number) => 0, contour?: (a: number, r: number) => [number, number]) {
   const n = profil.length;
   const point = (i: number, j: number): P3 => {
     const a = (i / seg) * TAU;
     const [r, h] = profil[j];
     const R = r + plis(a, j / (n - 1));
+    if (contour) {
+      const [px, pz] = contour(a, R);
+      return [px, h, pz];
+    }
     return [Math.cos(a) * R, h, Math.sin(a) * R];
   };
   const debut = m.n;
@@ -49,21 +81,26 @@ function bol(m: Maille, x: number, y: number, z: number, r: number) {
   tourner(m, [x, y, z], profil, 28, (a, u) => (u > 0.6 && u < 0.7 ? BLEU : u > 0.25 && u < 0.6 && Math.sin(a * 9 + u * 6) > 0.45 ? BLEU : BLANC), { brille: 0.9 });
 }
 
-/** La table, sa nappe à plis, le socle du plateau, les couverts de chacun. `places` : les angles des sièges. */
-export function table(places: readonly number[]) {
+/** Où est l'assiette de quelqu'un : devant lui, vers le milieu ; `cote` la décale le long du bord, `loin` vers le milieu. */
+export const devant = (f: Forme, p: Place, cote = 0, loin = 0): [number, number] => [p.x - Math.sin(p.a) * (f.couvert + loin) + Math.cos(p.a) * cote, p.z + Math.cos(p.a) * (f.couvert + loin) + Math.sin(p.a) * cote];
+
+/** La table, sa nappe à plis, le socle du plateau, les couverts de chacun. */
+export function table(f: Forme) {
   const m = new Maille();
   const R = TABLE.rayon;
+  const puissance = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / f.n);
+  const contour = (a: number, r: number): [number, number] => [(puissance(Math.cos(a)) * f.rx * r) / R, f.z0 + (puissance(Math.sin(a)) * f.rz * r) / R];
   // Le dessus : plus clair sous les lanternes, un galon doré au bord.
-  tourner(m, [0, 0, 0], [[0, 0], [0.8, 0], [1.6, 0], [R * 0.86, 0], [R * 0.9, 0.002], [R * 0.93, 0.002], [R * 0.985, -0.006]], 96, (_a, u) => (u > 0.6 && u < 0.88 ? (u > 0.7 ? "#c98a34" : ROUGE) : nuance(ROUGE, 1.12 - u * 0.2)), { brille: 0.12 });
+  tourner(m, [0, 0, 0], [[0, 0], [0.8, 0], [1.6, 0], [R * 0.86, 0], [R * 0.9, 0.002], [R * 0.93, 0.002], [R * 0.985, -0.006]], 96, (_a, u) => (u > 0.6 && u < 0.88 ? (u > 0.7 ? "#c98a34" : ROUGE) : nuance(ROUGE, 1.12 - u * 0.2)), { brille: 0.12 }, undefined, contour);
   const plis = (a: number, u: number) => u * u * (0.075 * Math.sin(a * 17) + 0.05 * Math.sin(a * 9 + 1.3));
-  tourner(m, [0, 0, 0], [[R * 0.985, -0.006], [R, -0.025], [R + 0.015, -0.12], [R + 0.03, -0.4], [R + 0.05, -0.8], [R + 0.08, -1.2]], 200, (a, u) => nuance(ROUGE, (0.86 - u * 0.34) * (1 + 0.22 * Math.sin(a * 17) * u)), { brille: 0.1 }, plis);
+  tourner(m, [0, 0, 0], [[R * 0.985, -0.006], [R, -0.025], [R + 0.015, -0.12], [R + 0.03, -0.4], [R + 0.05, -0.8], [R + 0.08, -1.2]], 200, (a, u) => nuance(ROUGE, (0.86 - u * 0.34) * (1 + 0.22 * Math.sin(a * 17) * u)), { brille: 0.1 }, plis, contour);
   // Le socle du plateau
-  m.peindre(LAQUE, { brille: 0.8 }).tour(0, 0, 0, [[0.9, 0], [0.86, 0.05], [0.8, 0.09]], 40);
-  for (const a of places) {
-    const [x, z] = [Math.sin(a) * 2.03, -Math.cos(a) * 2.03];
+  m.peindre(LAQUE, { brille: 0.8 }).tour(0, 0, f.plateau.z, [[0.9 * f.plateau.k, 0], [0.86 * f.plateau.k, 0.05], [0.8 * f.plateau.k, 0.09]], 40);
+  for (const p of f.places) {
+    const [x, z] = devant(f, p);
     assiette(m, x, 0.004, z, 0.29, 28);
     // Une tasse, à côté
-    const [tx, tz] = [Math.sin(a + 0.21) * 2.12, -Math.cos(a + 0.21) * 2.12];
+    const [tx, tz] = devant(f, p, 0.43, -0.05);
     tourner(m, [tx, 0.004, tz], [[0.05, 0], [0.085, 0.03], [0.1, 0.1], [0.104, 0.13], [0.094, 0.13], [0.09, 0.1], [0, 0.1]], 18, (_a, u) => (u > 0.75 ? "#b5762c" : u > 0.42 && u < 0.6 ? BLEU : BLANC), { brille: 0.9 });
   }
   assiette(m, ASSIETTE[0], 0.004, ASSIETTE[2], 0.5, 56);
@@ -248,7 +285,12 @@ export function salle() {
       }, 8, 2);
     }
   }
-  // Le paravent
+  return m;
+}
+/** Le paravent, derrière la table. */
+export function paravent() {
+  const m = new Maille();
+  const S = TABLE.sol;
   const { l, h, y, z, pli } = PARAVENT;
   for (const c of [-1, 0, 1]) {
     const ry = c === 0 ? 0 : -c * pli;
@@ -270,6 +312,36 @@ export function salle() {
       }
     });
   }
+  return m;
+}
+
+/** Le grand paravent de la collection : autant de battants que de colonnes, posé en accordéon. */
+export type Mural = { cols: number; rangs: number };
+const PAS = { x: 1.62, y: 0.83 };
+export const MURAL = { z: -4.3, bas: -1.45, pli: 0.09, l: 1.5, h: 1.5 / (1240 / 580) };
+/** Le haut et la demi-largeur du grand paravent. */
+export const mesures = ({ cols, rangs }: Mural) => ({ haut: MURAL.bas + rangs * PAS.y + 0.18, demi: (cols * PAS.x) / 2 });
+export function caseMurale(n: number, M: Mural): { p: P3; ry: number; l: number; h: number } {
+  const c = n % M.cols;
+  const ry = (c % 2 ? -1 : 1) * MURAL.pli;
+  return { p: [(c - (M.cols - 1) / 2) * PAS.x + Math.sin(ry) * 0.06, MURAL.bas + (M.rangs - Math.floor(n / M.cols) - 0.5) * PAS.y + 0.06, MURAL.z + 0.06], ry, l: MURAL.l, h: MURAL.h };
+}
+export function mural(M: Mural) {
+  const m = new Maille();
+  const { haut } = mesures(M);
+  const [y, h] = [(haut + MURAL.bas) / 2, (haut - MURAL.bas) / 2 + 0.06];
+  for (let c = 0; c < M.cols; c++)
+    m.poser((c - (M.cols - 1) / 2) * PAS.x, 0, MURAL.z, { ry: (c % 2 ? -1 : 1) * MURAL.pli }, () => {
+      m.peindre("#5d111c", { brille: 0.6 }).boite(0, y, -0.02, PAS.x / 2, h, 0.035, 0, "");
+      m.peindre("#3a0d14", { brille: 0.7 });
+      for (const s of [-1, 1]) m.boite((s * PAS.x) / 2, y, 0, 0.045, h + 0.05, 0.06, 0.02, "");
+      m.boite(0, haut + 0.06, 0, PAS.x / 2, 0.055, 0.065, 0.02, "").boite(0, MURAL.bas - 0.06, 0, PAS.x / 2, 0.055, 0.065, 0.02, "");
+      m.peindre(OR, { brille: 0.7 });
+      for (const s of [-1, 1]) m.boite((s * PAS.x) / 2, haut + 0.16, 0, 0.05, 0.045, 0.065, 0.02, "").boite((s * PAS.x) / 2, MURAL.bas - 0.3, 0, 0.035, 0.18, 0.04, 0.02, "");
+    });
+  // La plaque du compte, au milieu du linteau
+  m.peindre(OR, { brille: 0.8 }).boite(0, haut + 0.06, MURAL.z + 0.16, 0.66, 0.2, 0.03, 0.02, "");
+  m.peindre("#2a1114", { brille: 0.7 }).boite(0, haut + 0.06, MURAL.z + 0.185, 0.62, 0.165, 0.02, 0.01, "");
   return m;
 }
 /** Le mur de gauche (-1) ou de droite (1), qu'on voit quand la caméra se penche. */

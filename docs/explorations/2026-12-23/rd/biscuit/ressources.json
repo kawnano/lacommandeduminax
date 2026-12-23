@@ -1,1 +1,26 @@
-{"titre":"Le biscuit","recherche":"biscuit de la chance, papier à deux faces, mission secrète, complice","figurines":["coureur","durag","ours","nain","gobelin","chat","parrain","randonneur","gorille"],"portraits":["coureur","durag","ours","nain","gobelin","chat","parrain","randonneur","gorille"]}
+{
+ "titre": "Le biscuit",
+ "recherche": "Prototype de jeu entre amis, en 3D. On casse un biscuit de la chance : une prédiction devant, une mission secrète au dos. On fait passer les jours sur un plateau tournant, puis on devine qui était le complice.",
+ "figurines": [
+  "coureur",
+  "durag",
+  "ours",
+  "nain",
+  "gobelin",
+  "chat",
+  "parrain",
+  "randonneur",
+  "gorille"
+ ],
+ "portraits": [
+  "coureur",
+  "durag",
+  "ours",
+  "nain",
+  "gobelin",
+  "chat",
+  "parrain",
+  "randonneur",
+  "gorille"
+ ]
+}
