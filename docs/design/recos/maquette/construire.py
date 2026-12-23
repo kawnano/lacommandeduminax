@@ -4,9 +4,8 @@
 
 Le dossier des images contient `oeuvres.json` (id, type, titre, sous, fichier) et les images ; il est dans les fichiers du projet (recos/images).
 """
-import json, os, re, shutil, sys, colorsys
-import numpy as np
-from PIL import Image
+import base64, io, json, os, re, shutil, sys
+from PIL import Image, ImageFilter, ImageOps
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 R = os.path.abspath(os.path.join(ICI, "../../../.."))
@@ -34,43 +33,22 @@ for m in ("recos", "burger", "tshirt"):
 shutil.copy(f"{R}/public/bande/portraits/gobelin-256.webp", f"{OUT}/img/tete-gobelin.webp")
 for f in "nain gobelin chat parrain randonneur coureur gorille ours durag".split():
     shutil.copy(f"{R}/public/bande/portraits/{f}-256.webp", f"{OUT}/img/p-{f}.webp")
-    im = Image.open(f"{R}/public/bande/entiere/{f}-2x.webp").convert("RGBA")
-    # Le corps seul : l'ombre au sol de l'image (sombre et transparente) s'arrêterait net sur nos fonds de couleur.
-    p = np.array(im)
-    p[(p[..., 3] < 215) & (p[..., :3].max(-1) < 120)] = 0
-    im = Image.fromarray(p)
-    im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 150 else 0).getbbox())
-    im.thumbnail((760, 760))
-    im.save(f"{OUT}/img/f-{f}.webp", quality=84)
 
-
-def teinte(im):
-    """La couleur de la scène : la plus présente parmi les couleurs vives de l'image."""
-    q = im.convert("RGB").resize((60, 60))
-    seaux = {}
-    for r, v, b in q.getdata():
-        h, l, s = colorsys.rgb_to_hls(r / 255, v / 255, b / 255)
-        c = s * (1 - abs(2 * l - 1))
-        if 0.02 < h < 0.11:  # la peau et le bois sont partout : ils comptent moins
-            c *= 0.35
-        if c > 0.12:
-            k = int(h * 24)
-            seaux[k] = seaux.get(k, 0) + c
-    if sum(seaux.values()) < 60:
-        return 212, 16
-    k = max(seaux, key=seaux.get)
-    return round((k + 0.5) * 15), 48
+def fond(im):
+    """Le fond de la vitrine : l'image réduite à quelques points, que le navigateur étale en couleurs douces."""
+    f = io.BytesIO()
+    im.resize((60, 64)).filter(ImageFilter.GaussianBlur(9)).resize((14, 15)).save(f, "WEBP", quality=80)
+    return "data:image/webp;base64," + base64.b64encode(f.getvalue()).decode()
 
 
 oeuvres = json.loads(lire(f"{SRC}/oeuvres.json"))
 for o in oeuvres:
     im = Image.open(f"{SRC}/{o['fichier']}").convert("RGB")
     if o["type"] in ("resto", "vetement"):
-        c = min(im.size)
-        im = im.crop(((im.width - c) // 2, (im.height - c) // 2, (im.width + c) // 2, (im.height + c) // 2))
-    im.thumbnail((500, 750))
-    if "h" not in o:
-        o["h"], o["s"] = teinte(im)
+        im = ImageOps.fit(im, (800, 864))
+    im.thumbnail((800, 900))
+    o["fond"] = fond(im)
+    o.pop("h", None), o.pop("s", None)
     im.save(f"{OUT}/img/{o['id']}.webp", quality=82)
     del o["fichier"]
 open(f"{OUT}/donnees.js", "w", encoding="utf8").write("const OEUVRES=" + json.dumps(oeuvres, ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
