@@ -12,7 +12,7 @@ import { calculerRecap } from "../regles/recap";
 import { phaseAtteinte } from "../regles/phases";
 import type { CompteConnecte } from "../session";
 import { lireRecapPrive } from "./recap-prive";
-import { enCandidats, mesDonnees, nommesEdition, palmaresEdition, versValeur } from "./service";
+import { enCandidats, mesDonnees, nommesEdition, palmaresEdition, versValeurs } from "./service";
 
 type LigneEdition = typeof edition.$inferSelect;
 
@@ -26,7 +26,8 @@ export async function recapPourCompte(e: LigneEdition, compte: CompteConnecte, g
   if (phaseAtteinte(phase, "ceremonie")) {
     for (const [id, v] of Object.entries(await lireRecapPrive(clesEdition(e.id), e.id, compte.id))) if (!d.reponses.has(id)) d.reponses.set(id, v);
   }
-  const mesReponses: Record<Id, Valeur> = Object.fromEntries(await Promise.all([...d.reponses.entries()].map(async ([id, s]) => [id, await versValeur(s)] as const)));
+  const valeurs = await versValeurs([...d.reponses.values()]);
+  const mesReponses: Record<Id, Valeur> = Object.fromEntries([...d.reponses.keys()].map((id, i) => [id, valeurs[i]]));
 
   const categories = questions.filter((q) => q.type === "categorie").map((q) => q.id);
   const noteQ = questions.find((q) => q.type === "note");

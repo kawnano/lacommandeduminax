@@ -6,12 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
 import { Nom } from "@/components/jeux/marque";
 import { SurAccueil } from "@/components/jeux/salon";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
+import { envoiSur } from "@/components/jeux/flux";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
-import { creerManette, creerSuivi, libre, TAILLES, type GestePoids, type JoueurPoidsVue, type MessagePoids, type PlaceRing, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
+import { creerManette, creerSuivi, libre, TAILLES, type EntreeEnvoyee, type GestePoids, type JoueurPoidsVue, type MessagePoids, type PlaceRing, type Suivi, type Taille, type VueSalonPoids } from "@/lib/poids-lourd/melee";
 import { estLutteur, FICHES, type IdLutteur } from "@/lib/poids-lourd/regles";
 import { teinteJoueur } from "@/lib/joueurs";
 import type { Resultat } from "@/lib/types";
@@ -62,34 +64,31 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
   }, [vue?.phase]);
 
   // Avec un compte : on rejoint tout de suite.
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyer(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyer(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
   // Le flux : la vue du salon, et les images du combat. Le suivi est prêt dès que la vue dit qui est sur le ring.
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/poids-lourd/${code}/flux`);
-    let numero = -1;
-    flux.onmessage = (e) => {
-      const m = JSON.parse(e.data) as MessagePoids;
+  const numeroSuivi = useRef(-1);
+  const coupe = useFlux(
+    rejoint ? `/api/poids-lourd/${code}/flux` : null,
+    (d) => {
+      const m = JSON.parse(d) as MessagePoids;
       if (m.k === "m") return suivi.current?.recevoir(m);
-      if (m.phase === "combat" && m.ring && m.numero !== numero) {
-        numero = m.numero;
+      if (m.phase === "combat" && m.ring && m.numero !== numeroSuivi.current) {
+        numeroSuivi.current = m.numero;
         suivi.current = creerSuivi(m.ring.map((p) => p.perso));
       }
       setVue(m);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => {
-      flux.close();
+    },
+    () => setFerme(true),
+  );
+  useEffect(
+    () => () => {
       suivi.current = null;
+      numeroSuivi.current = -1;
       setVue(null);
-    };
-  }, [code, rejoint]);
+    },
+    [code, rejoint],
+  );
 
   // La scène suit le salon : le combat du serveur, le gagnant, ou un combat qui se joue seul en attendant.
   const phase = vue?.phase ?? "attente";
@@ -106,7 +105,7 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
         s,
         monNumero,
         {
-          entree: creerManette((e) => void envoyer(code, { type: "entree", ...e })),
+          entree: creerManette(envoiSur((e: EntreeEnvoyee) => envoyer(code, { type: "entree", ...e }))),
           objet: (objet, x, z) => void envoyer(code, { type: "objet", objet, x, z }),
         },
         (vue?.ring ?? []).map((p) => (p.couleur === null ? null : teinteJoueur(p.couleur))),
@@ -193,6 +192,7 @@ export function SalonPoidsLourd({ code, compte, present, ferme: dejaFerme }: { c
           {erreur}
         </p>
       )}
+      <Coupure oui={coupe} />
       <Chargement etat={etat} />
     </div>
   );

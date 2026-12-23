@@ -25,6 +25,8 @@ export const partie = pgTable(
   },
   (t) => [
     index("partie_jeu_fin").on(t.jeu, t.finLe),
+    // La commande du jour, sur toutes les pages : les parties des dernières heures, sans relire toutes les autres.
+    index("partie_fin").on(t.finLe),
     check("partie_jeu_format", sql`${t.jeu} ~ '^[a-z0-9-]{1,30}$'`),
     check("partie_duree_positive", sql`${t.duree} >= 0`),
   ],

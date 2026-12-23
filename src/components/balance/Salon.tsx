@@ -21,9 +21,12 @@ import {
 import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
 import { sigles } from "@/lib/joueurs";
 import { FIGURINES, imageBande, portraitFigurine, portraitNet } from "@/lib/figurines";
-import { FeuilleAide } from "@/components/jeux/aide";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
+import { BoutonAide, FeuilleAide } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
+import { Bilan, BoutonQuitter, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil, flechesChoix } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
@@ -54,10 +57,12 @@ async function envoyer(code: string, geste: Geste): Promise<Reponse> {
  * Un salon de La balance (docs/briefs/la-balance.md). Rejoindre, puis tout arrive par le flux du serveur (SSE) :
  * l'écran ne fait qu'afficher la vue reçue et envoyer les gestes. Plein écran, jamais de défilement pour jouer.
  */
-export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code: string; compte: Compte; present: boolean; ferme: boolean; noms: Record<string, string> }) {
+export function Salon({ code, compte, present, noms }: { code: string; compte: Compte; present: boolean; noms: Record<string, string> }) {
   const [rejoint, setRejoint] = useState(present);
   const [vue, setVue] = useState<VueSalon | null>(null);
-  const [ferme, setFerme] = useState(dejaFerme);
+  const [ferme, setFerme] = useState(false);
+  /** Plus une place : on le dit, au lieu d'attendre pour rien. */
+  const [complet, setComplet] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
   const calme = useMouvementsReduits();
@@ -68,24 +73,17 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   useAmbiance("balance");
 
   // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyer(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyer(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), complet: () => setComplet(true), erreur: setErreur });
 
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/salons/${code}/flux`);
-    flux.onmessage = (e) => {
-      const v = JSON.parse(e.data) as VueSalon;
+  const coupe = useFlux(
+    rejoint ? `/api/salons/${code}/flux` : null,
+    (d) => {
+      const v = JSON.parse(d) as VueSalon;
       decalage.current = v.maintenant - Date.now();
       setVue(v);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   const agir = useCallback(
     async (g: Geste) => {
@@ -100,8 +98,8 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   );
 
   let ecran: React.ReactNode;
-  if (ferme) ecran = <SalonFerme entre={vue !== null} nouveau="/jouer" texte="Nouveau salon" />;
-  else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
+  if (ferme || complet) ecran = <SalonFerme raison={!ferme ? "complet" : vue ? "fini" : "inconnu"} code={code} nouveau="/jouer" texte="Nouveau salon" />;
+  else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} onComplet={() => setComplet(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
   else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} relief={relief} />;
@@ -109,9 +107,10 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   const auPoste = relief && rejoint && !ferme && vue !== null && vue.phase !== "attente";
 
   return (
-    <div className="bl-plein bp" data-relief={auPoste ? "" : undefined}>
+    <div className="bl-plein bp" data-relief={auPoste ? "" : undefined} onKeyDown={flechesChoix}>
       {auPoste && <Poste vue={vue} noms={noms} lien={lien} calme={calme} surPanne={() => setRelief(false)} />}
       {ecran}
+      <Coupure oui={coupe} />
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />
@@ -132,30 +131,35 @@ function Attendre() {
   );
 }
 
-function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<Reponse> }) {
+function Quitter({ agir, enPartie }: { agir?: (g: Geste) => Promise<Reponse>; enPartie?: boolean }) {
   const router = useRouter();
-  // Les réglages (son, apparence) restent à portée pendant tout le jeu, à côté de la sortie.
+  // Comment jouer et les réglages (son, apparence) restent à portée, à côté de la sortie ; en partie, les têtes prennent la place de l'aide.
   return (
     <span className="bl-coin">
+      {!enPartie && (
+        <BoutonAide className="bl-rond" classeFeuille="bp">
+          <FicheJeu fiche={FICHES.balance} />
+        </BoutonAide>
+      )}
       <BoutonReglages className="bl-rond" />
-      <button
-        type="button"
-        className="bl-rond"
-        aria-label="Quitter le salon"
-        onClick={async () => {
-          if (code && agir) await agir({ type: "quitter" });
+      <BoutonQuitter
+        libelle="Quitter le salon"
+        question="Quitter la partie ?"
+        texte="Tu perds tes points."
+        enPartie={enPartie}
+        classeFeuille="bp"
+        quitter={async () => {
+          if (agir) await agir({ type: "quitter" });
           router.push("/jeux");
         }}
-      >
-        <Icone nom="sortie" />
-      </button>
+      />
     </span>
   );
 }
 
 // --- Qui es-tu ? (sans compte) ---------------------------------------------------------------
 
-function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
+function Rejoindre({ code, onRejoint, onFerme, onComplet }: { code: string; onRejoint: () => void; onFerme: () => void; onComplet: () => void }) {
   return (
     <EcranQui
       jeu="La balance"
@@ -168,6 +172,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
           return { ok: true };
         }
         if (r.erreur === "INTROUVABLE") onFerme();
+        if (r.erreur === "INTERDIT") onComplet();
         return { ok: false, message: r.message };
       }}
     />
@@ -219,7 +224,7 @@ function Lobby({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Repon
       jeu="La balance"
       etiquette="Salon"
       className="bl-salon"
-      coin={<Quitter code={vue.code} agir={agir} />}
+      coin={<Quitter agir={agir} />}
       demo={<DemoBalance />}
       bas={<LancerOuAttendre hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} pret={enLigne >= MIN_JOUEURS} onLancer={() => agir({ type: "lancer" })} />}
     >
@@ -354,7 +359,7 @@ function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: num
 }
 
 /** `scores` : cachés jusqu'à la fin de la révélation, on montre ceux d'avant la manche. */
-function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
+function Joueurs({ vue, agir, scores }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; scores: boolean }) {
   const m = vue.manche!;
   const score = (j: JoueurVue) => (scores ? j.score : j.score - (j.points ?? 0));
   return (
@@ -383,7 +388,7 @@ function Joueurs({ vue, scores }: { vue: VueSalon; scores: boolean }) {
           </li>
         ))}
       </ol>
-      <Quitter />
+      <Quitter agir={agir} enPartie />
     </div>
   );
 }
@@ -466,7 +471,7 @@ function Partie({ vue, agir, noms, decalage, lien, calme }: { vue: VueSalon; agi
 
   return (
     <div className="bl-ecran bl-partie" data-phase={vue.phase}>
-      <Joueurs vue={vue} scores={devoile} />
+      <Joueurs vue={vue} agir={agir} scores={devoile} />
       <aside className="bl-manches" aria-label="Manches jouées">
         {historique.map((h) => (
           <div key={h.numero}>
@@ -671,7 +676,9 @@ function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon
   };
 
   const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, couleur: moi.couleur, sigle: "TOI", position: pos, moi: true, pose }], [vue, moi, pos, pose]);
-  const restants = m.devins.filter((d) => !vue.joueurs.find((j) => j.id === d)?.pose).length;
+  // Ceux qui sont partis ne font attendre personne.
+  const restants = vue.joueurs.filter((j) => m.devins.includes(j.id) && j.enLigne && !j.pose).length;
+  const attendus = restants > (pose ? 0 : 1);
 
   return (
     <>
@@ -712,7 +719,7 @@ function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon
         >
           {pose ? (restants ? `Posé · encore ${restants}` : "Posé") : "Je pose"}
         </button>
-        {hote && <Passer agir={agir} />}
+        {hote && attendus && <Passer agir={agir} />}
       </div>
     </>
   );
@@ -720,8 +727,8 @@ function Poser({ vue, agir, noms, decalage, duree, hote, lien }: { vue: VueSalon
 
 function Passer({ agir }: { agir: (g: Geste) => Promise<Reponse> }) {
   return (
-    <button type="button" className="bl-rond" aria-label="Passer" title="Passer" onClick={() => void agir({ type: "passer" })}>
-      <Icone nom="droite" />
+    <button type="button" className="bl-passer" onClick={() => void agir({ type: "passer" })}>
+      Ne plus attendre
     </button>
   );
 }
@@ -800,7 +807,7 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
           ) : (
             <p className="bl-statut">
               <span className="bl-points-attente" />
-              {vue.joueurs.find((j) => j.hote)?.nom}
+              En attente de {vue.joueurs.find((j) => j.hote)?.nom}
             </p>
           )
         ) : (
@@ -832,6 +839,8 @@ function Regarder({ vue, agir, noms, decalage, duree, hote, relief, devoile }: {
 
 function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; relief: boolean }) {
   const classes = [...vue.joueurs].sort((a, b) => b.score - a.score);
+  // À égalité, le même rang et la même marche.
+  const rangDe = (j: JoueurVue) => 1 + classes.filter((x) => x.score > j.score).length;
   const podium = [classes[1], classes[0], classes[2]].filter(Boolean) as JoueurVue[];
   const reste = classes.slice(3);
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
@@ -840,7 +849,7 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
       jeu="La balance"
       etiquette="Fin de partie"
       className="bl-fin-salon"
-      coin={<Quitter code={vue.code} agir={agir} />}
+      coin={<Quitter agir={agir} />}
       bas={
         <Rejouer
           hote={hote}
@@ -871,7 +880,7 @@ function Fin({ vue, agir, relief }: { vue: VueSalon; agir: (g: Geste) => Promise
         <>
           <ol className="bl-podium" aria-label="Podium">
             {podium.map((j) => {
-              const rang = classes.indexOf(j) + 1;
+              const rang = rangDe(j);
               return (
                 <li key={j.id} data-rang={rang}>
                   {rang === 1 && FIGURINES.includes(j.figurine) ? (

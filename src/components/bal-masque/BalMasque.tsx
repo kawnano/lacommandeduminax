@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
+import { Coupure } from "@/components/jeux/connexion";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
@@ -31,7 +32,7 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
   const [saisie, setSaisie] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
-  const { recu, ferme, agir } = useSalonBal(partie);
+  const { recu, ferme, coupe, agir } = useSalonBal(partie);
   const scene = useScene();
   const { racine, moteur, etat } = scene;
   const p = recu?.vue.partie ?? null;
@@ -211,6 +212,7 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
           </div>
         </Fin>
       )}
+      <Coupure oui={coupe && !ferme} />
       <Chargement etat={etat} />
     </div>
   );

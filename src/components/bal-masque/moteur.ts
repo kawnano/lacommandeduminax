@@ -545,6 +545,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
       cancelAnimationFrame(image);
       fil++;
       tic(0);
+      sc.detruire();
     },
   };
 

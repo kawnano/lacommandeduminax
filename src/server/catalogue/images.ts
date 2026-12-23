@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { placeLibre, placeMinimale } from "../fichiers/limites";
 import { dossierFichiers } from "../fichiers/stockage";
 import { adresseAcceptee, genreHote } from "./adresses";
 import { agentUtilisateur } from "./http";
@@ -66,12 +67,16 @@ async function variantes(u: URL): Promise<URL[]> {
 }
 
 /** Les images Steam gardées avant le 17/12 pouvaient être la vignette 231 × 87 : la version 2 les fait recharger. */
-const versionCache = (u: URL) => (u.hostname.includes("steam") ? `${u.toString()}#2` : u.toString());
+/** Ce qui suit le « ? » ne change pas l'image (un numéro de version, une date) : une image n'est gardée qu'une fois. */
+const versionCache = (u: URL) => `${u.origin}${u.pathname}${u.hostname.includes("steam") ? "#2" : ""}`;
 
 const cheminCache = (u: URL) => path.join(dossierFichiers(), "catalogue", `${createHash("sha256").update(versionCache(u)).digest("hex")}.webp`);
 
-/** L'image à renvoyer au navigateur, ou null (adresse refusée, image introuvable ou illisible). */
-export async function imageAServir(brute: string | null): Promise<ImageServie | null> {
+/**
+ * L'image à renvoyer au navigateur, ou null (adresse refusée, image introuvable ou illisible).
+ * `peutChercher` : demandé seulement si l'image n'est pas déjà chez nous.
+ */
+export async function imageAServir(brute: string | null, peutChercher: () => boolean = () => true): Promise<ImageServie | null> {
   const u = adresseAcceptee(brute);
   if (!u) return null;
   const genre = genreHote(u.hostname)!;
@@ -85,6 +90,7 @@ export async function imageAServir(brute: string | null): Promise<ImageServie | 
   const deja = await readFile(chemin).catch(() => null);
   if (deja) return { octets: deja, mime: "image/webp", garder: true };
 
+  if (!peutChercher()) return null;
   let image: { octets: Uint8Array; mime: string } | null = null;
   for (const v of await variantes(u)) {
     image = await telecharger(v).catch(() => null);
@@ -101,6 +107,8 @@ export async function imageAServir(brute: string | null): Promise<ImageServie | 
   } catch {
     return null;
   }
+  // Le disque est partagé avec la base et les sauvegardes : quand la place manque, l'image est servie sans être gardée.
+  if ((await placeLibre()) < placeMinimale()) return { octets: webp, mime: "image/webp", garder: true };
   await mkdir(path.dirname(chemin), { recursive: true });
   const provisoire = `${chemin}.${randomUUID()}`;
   await writeFile(provisoire, webp, { mode: 0o600 });

@@ -10,6 +10,7 @@ import { logiciel } from "../carte-graphique";
 import { hasard, immeuble } from "./immeubles";
 import { dessinerLettres, zone, zoneMot } from "./lettres";
 import { Maillage, PAR_SOMMET, type Couleur } from "./maillage";
+import { rendreToile } from "../toile-rendue";
 import { LONGUEUR_ROUTE, modeles, type Modeles } from "./objets";
 import type { Commande, Livraison } from "./atelier";
 
@@ -33,8 +34,6 @@ export type Rue3D = {
   /** Pose un maillage de plus sur la carte graphique (un objet propre à un jeu), à dessiner comme les autres. */
   poser: (m: Maillage) => Modele;
   perdue: () => boolean;
-  /** Arrête l'atelier en arrière-plan (la page se ferme). */
-  liberer: () => void;
   /** Rend la carte graphique (on repasse en 2D). */
   detruire: () => void;
 };
@@ -127,7 +126,11 @@ function programme(gl: WebGL2RenderingContext, s: string, p: string) {
  */
 export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: number; route: number; graine?: number; variantes?: number; forcer?: boolean }): Rue3D | null {
   const gl = toile.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
-  if (!gl || (!o.forcer && logiciel(gl))) return null;
+  if (!gl) return null;
+  if (!o.forcer && logiciel(gl)) {
+    rendreToile(gl);
+    return null;
+  }
   const prog = programme(gl, SOMMET, PIXEL),
     ciel = programme(gl, CIEL_S, CIEL_P),
     ombre = programme(gl, OMBRE_S, OMBRE_P);
@@ -179,7 +182,14 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: 
   let atelier: Worker | null = null;
   try {
     atelier = new Worker(new URL("./atelier.ts", import.meta.url));
-    atelier.onmessage = (e: MessageEvent<Livraison>) => attente.push(e.data);
+    atelier.onmessage = (e: MessageEvent<Livraison>) => {
+      attente.push(e.data);
+      // Tout est livré : l'atelier ferme, au lieu de garder son fil et sa mémoire toute la partie.
+      if (e.data.n === total - 1) {
+        atelier?.terminate();
+        atelier = null;
+      }
+    };
     atelier.onerror = () => {
       atelier?.terminate();
       atelier = null;
@@ -323,10 +333,9 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: 
     dessiner,
     poser,
     perdue: () => gl.isContextLost(),
-    liberer: () => atelier?.terminate(),
     detruire: () => {
       atelier?.terminate();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      rendreToile(gl);
     },
   };
 }

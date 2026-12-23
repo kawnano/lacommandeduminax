@@ -43,8 +43,16 @@
 .lf-ticket-petit svg{width:24px;height:24px;margin-top:-3px}
 .lf-ticket-petit[data-vide]{visibility:hidden}
 
+@media (max-width:24.3rem){
+  /* Petit téléphone : la manche, les boulons et le ticket tiennent sur une ligne. */
+  .lf-haut,.lf-haut-gauche{gap:var(--e1)}
+  .lf-manche{padding-inline:.4rem}
+  .lf-patience{padding-inline:6px}
+  .lf-ticket-petit{width:54px}
+}
+
 /* La carte de la manche */
-.lf-partie{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"haut" "carte" "milieu" "bas"}
+.lf-partie{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"haut" "carte" "milieu" "bas"}
 .lf-carte{grid-area:carte;position:relative;padding:var(--e3) 1.125rem .875rem;border-radius:20px;background:var(--texte);color:var(--fond)}
 .lf-carte p{font-size:var(--t-mini);opacity:.7}
 .lf-carte h1{margin-top:3px;font-size:1.3125rem;font-weight:var(--fort);line-height:1.2;letter-spacing:var(--ajuste);text-wrap:balance}
@@ -65,8 +73,17 @@
 .lf-ticket svg{position:relative;width:64px;height:64px;padding:17px;border-radius:50%;background:var(--texte);color:var(--fond)}
 .lf-prochaine{display:grid;place-items:center;flex:1;border:var(--filet) dashed var(--trait);border-radius:16px;font-weight:var(--fort);color:var(--texte-doux)}
 .lf-genres{flex:none}
-.lf-genres button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.lf-genres button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--cible)}
 .lf-genres svg{flex:none;width:20px;height:20px}
+@media (max-width:47.99rem){
+  /* À plat, l'échelle prend sa colonne : les trois mots seuls, sinon « Œuvre » sort de l'écran. */
+  .lf:not([data-relief]) .lf-genres button{flex:1 1 auto;padding-inline:3px}
+  .lf:not([data-relief]) .lf-genres svg{display:none}
+}
+@media (max-width:24.3rem){
+  .lf-ecrire{grid-template-columns:5rem minmax(0,1fr);gap:var(--e2)}
+  .lf-genres svg{display:none}
+}
 .lf-mot{display:block;flex:none}
 .lf-mot .saisie{width:100%;font-size:var(--t-sous-titre);font-weight:var(--fort)}
 .lf-membres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:none}
@@ -97,7 +114,7 @@
 .lf-statuts small .lf-rep-texte{font-size:inherit}
 
 /* La file à plat : le plus grand en haut, le 1 en bas. Les rangs s'amincissent pour que 12 têtes tiennent sans défiler. */
-.lf-file{--ecart:6px;grid-area:milieu;display:grid;grid-template-rows:2rem repeat(var(--n),minmax(0,3.25rem)) 2rem;align-content:start;row-gap:var(--ecart);height:100%;min-height:0}
+.lf-file{--ecart:6px;grid-area:milieu;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2rem repeat(var(--n),minmax(0,3.25rem)) 2rem;align-content:start;row-gap:var(--ecart);height:100%;min-height:0}
 .lf-file[data-serre]{--ecart:4px;grid-template-rows:minmax(0,2rem) repeat(var(--n),minmax(0,3.25rem)) minmax(0,2rem)}
 /* Les traverses de la voie : un bout par rang, d'un centre de tête au suivant */
 .lf-file>li{isolation:isolate}
@@ -156,8 +173,9 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-reglages{display:flex;flex-direction:column;gap:1.125rem;min-height:0;overflow-y:auto}
 .lf-reglage{display:grid;gap:var(--e2)}
 .lf-reglage>span{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
-.lf-reglage .bl-segments button{min-height:40px;padding:0 var(--e1);font-size:.9375rem}
+.lf-reglage .bl-segments button{min-height:var(--cible);padding:0 var(--e1);font-size:.9375rem}
 .lf-grille-reglages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.125rem var(--e3)}
+@media (max-width:24.3rem){.lf-grille-reglages{grid-template-columns:minmax(0,1fr)}}
 .lf-paquets{display:flex;flex-wrap:wrap;gap:var(--e2)}
 .lf-paquets button{min-height:var(--cible);padding:0 .875rem 2px;border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);font-size:.9375rem;font-weight:var(--fort);color:var(--texte)}
 .lf-paquets button[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
@@ -187,6 +205,7 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-pire-tetes img{width:4rem;height:4rem;border-radius:50%;background:var(--fond)}
 .lf-pire-tetes img+img{margin-left:-1.25rem}
 .lf-pire>span:last-child{display:grid;min-width:0}
+.lf-pire .mq-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lf-pire small{font-size:var(--t-petit);color:var(--texte-doux)}
 .lf-pire b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:var(--t-sous-titre);font-weight:var(--fort)}
 .lf-pastilles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -242,7 +261,9 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf[data-relief] .lf-ecrire{grid-area:saisie;display:block;padding:var(--e3);border-radius:22px;background:var(--papier-lf);box-shadow:0 18px 34px -18px rgb(70 20 50 / .8)}
 .lf[data-relief] .lf-echelle{display:none}
 .lf[data-relief] .lf-saisie{display:grid;grid-template-columns:7rem minmax(0,1fr);align-items:center;gap:var(--e3)}
-.lf[data-relief] .lf-saisie>:not(.lf-ticket,.lf-genres,.lf-oral){grid-column:1/-1}
+/* Le ticket et ceux qui ont validé sur une ligne ; les trois choix, puis la réponse, sur toute la largeur. */
+.lf[data-relief] .lf-saisie>:not(.lf-ticket){grid-column:1/-1}
+.lf[data-relief] .lf-saisie:has(.lf-ticket) .lf-statuts{grid-area:1/2}
 .lf[data-relief] .lf-ticket{height:3.5rem;min-height:0}
 .lf[data-relief] .lf-ticket::before{content:none}
 .lf[data-relief] .lf-ticket span{padding:0;font-size:1.75rem}
@@ -257,6 +278,12 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf[data-relief] .lf-statuts .mq-tete{width:30px;--mq-bord:var(--papier-lf,#fff8ea)}
 .lf[data-relief] .lf-statuts i{top:17px;left:20px}
 
+@media (max-width:68.74rem){
+  /* Se ranger : les deux flèches et « Bien placé » gardent leur ligne, « Ne plus attendre » passe au-dessus. */
+  .lf[data-relief] .lf-partie[data-phase=ranger] .bl-bas:has(.bl-passer){flex-wrap:wrap}
+  .lf[data-relief] .lf-partie[data-phase=ranger] .bl-passer{order:-1;flex:1 0 100%;min-height:var(--cible)}
+}
+
 /* La fin : la photo, le titre en lettres de fête foraine, les chiffres */
 .lf-fin-salon .j-salon-milieu{align-items:center;gap:var(--e4)}
 .lf-photo{order:1;flex:none;width:min(84%,19rem,46dvh);margin:0;padding:9px 9px 7px;border-radius:6px;background:#fff;rotate:-3deg;box-shadow:0 22px 40px -16px rgb(70 20 50 / .8);font-size:var(--t-petit);font-weight:var(--fort);text-align:center;animation:lf-tampon .4s var(--courbe) both}
@@ -269,6 +296,14 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 .lf-fin-salon .lf-pire{padding:var(--e2) var(--e4);border-radius:18px}
 .lf-fin-salon .lf-pire-tetes img{width:3rem;height:3rem}
 .lf-pastilles li{background:var(--surface)}
+
+@media (max-height:44rem) and (orientation:portrait){
+  /* Petit téléphone : la photo rétrécit, le titre et les chiffres restent en vue. */
+  .lf-fin-salon .j-salon-milieu{gap:var(--e2)}
+  .lf-fin-salon .j-salon-milieu>*{flex:none}
+  .lf-photo{width:min(84%,29dvh)}
+  .lf-fin-salon .lf-pire-tetes img{width:2.25rem;height:2.25rem}
+}
 
 /* L'accueil et le salon : la démo joue derrière tout l'écran ; .lf-demo est la place où le train se cale. */
 .lf-demo{position:absolute;inset:0;pointer-events:none}
@@ -305,6 +340,11 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 @media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
   .lf[data-relief] .lf-partie{max-width:none;grid-template-columns:15rem minmax(0,1fr) 22rem;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:var(--e2);grid-template-areas:"haut milieu ." "carte milieu ." ". milieu saisie" ". milieu bas"}
   .lf[data-relief] .lf-ecrire{align-self:end}
+  /* À plat : la carte et l'action à gauche, la réponse ou la file à droite. */
+  .lf:not([data-relief]) .lf-partie{max-width:none;grid-template-columns:minmax(0,18rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:var(--e4);grid-template-areas:"haut haut" "carte milieu" "bas milieu"}
+  .lf:not([data-relief]) .lf-carte{align-self:start}
+  .lf:not([data-relief]) .lf-ticket{flex:1 1 4rem;min-height:3.5rem}
+  .lf:not([data-relief]) .lf-ticket svg{width:44px;height:44px;padding:10px}
   .lf[data-relief] .lf-haut{grid-area:1/1/2/4}
   .lf[data-relief] .lf-patience{margin-right:auto}
   .lf[data-relief] .lf-libre{grid-area:1/2/5/3}

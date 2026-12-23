@@ -4,6 +4,7 @@
  * Le dessin des figurines reprend src/components/jeux/figurines3d.ts. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import { logiciel } from "../carte-graphique";
+import { rendreToile } from "../toile-rendue";
 import type { Proportions } from "@/lib/figurines-animees";
 import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
 import { lumiere, tourner } from "../figurines3d";
@@ -562,5 +563,5 @@ export function creerMoteur3D(toile: HTMLCanvasElement): Moteur3D | null {
     gl.bindVertexArray(null);
     return VP;
   }
-  return { gl, mailler, charger, dessiner, logiciel: logiciel(gl), perdue: () => gl.isContextLost(), detruire: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { gl, mailler, charger, dessiner, logiciel: logiciel(gl), perdue: () => gl.isContextLost(), detruire: () => rendreToile(gl) };
 }

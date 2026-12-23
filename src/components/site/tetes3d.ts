@@ -4,6 +4,7 @@
  * sa couleur et la lumière qu'il reçoit dans chaque direction (ombres comprises), donc l'éclairage reste juste quand la tête tourne.
  */
 import type { Cadrage, creerVisage3d, creerVisage3dDoucement, VisagePret } from "@/components/figurines/visage3d";
+import { rendreToile } from "@/components/jeux/toile-rendue";
 import type { Visage } from "@/lib/visages";
 
 const SOMMET = `#version 300 es
@@ -244,5 +245,5 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE, 
     });
   }
 
-  return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), fermer: () => rendreToile(gl) };
 }

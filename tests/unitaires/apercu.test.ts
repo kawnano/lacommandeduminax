@@ -32,6 +32,15 @@ describe("aperçu des liens partagés", () => {
     }
   });
 
+  it("la même image n'est dessinée qu'une fois ; une autre étape en donne une autre", { timeout: 60_000 }, async () => {
+    const lire = async (r: Promise<Response>) => Buffer.from(await (await r).arrayBuffer());
+    const premiere = await lire(imageSite({ ...edition, phase: "vote" }));
+    const debut = performance.now();
+    for (let i = 0; i < 20; i++) expect((await lire(imageSite({ ...edition, phase: "vote" }))).equals(premiere)).toBe(true);
+    expect(performance.now() - debut).toBeLessThan(500);
+    expect((await lire(imageSite({ ...edition, phase: "ceremonie" }))).equals(premiere)).toBe(false);
+  });
+
   it("le code à scanner est un SVG fait sur place", () => {
     const svg = codeQr("https://lacommandeduminax.com");
     expect(svg.startsWith("<svg ")).toBe(true);

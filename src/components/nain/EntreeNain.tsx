@@ -8,10 +8,7 @@ import { portraitNet } from "@/lib/figurines";
 import type { MembreEnLigne } from "@/lib/presence";
 import type { Resultat } from "@/lib/types";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
-import { GestesQuiz } from "@/components/jeux/aide";
-import { FicheJeu } from "@/components/jeux/fiche";
-import { FICHES } from "@/components/jeux/fiches";
-import { TitreNain } from "./commun";
+import { AideNain, TitreNain } from "./commun";
 import { DemoNain } from "./DemoNain";
 import { Jouet } from "@/components/site/Jouet";
 import { usePresence } from "@/components/site/presence";
@@ -102,15 +99,5 @@ function Entree({ enLigne }: { enLigne: MembreEnLigne[] }) {
         </>
       }
     />
-  );
-}
-
-/** L'aide du nain : les règles en étapes, la commande pour répondre. */
-export function AideNain() {
-  return (
-    <>
-      <FicheJeu fiche={FICHES.nain} />
-      <GestesQuiz />
-    </>
   );
 }

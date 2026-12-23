@@ -22,6 +22,14 @@ describe("limiteur", () => {
     expect(consommer("k", 5, 1000, 2000)).toBe(true);
   });
 
+  it("compte une demande lourde pour plusieurs, sans dépasser la limite", () => {
+    viderLimiteur();
+    expect(consommer("k", 5, 1000, 0, 4)).toBe(true);
+    expect(consommer("k", 5, 1000, 0, 4)).toBe(false);
+    expect(consommer("k", 5, 1000, 0)).toBe(true);
+    expect(consommer("k", 5, 1000, 0)).toBe(false);
+  });
+
   it("impose une attente croissante après 5 échecs", () => {
     viderLimiteur();
     for (let i = 0; i < 4; i++) noterEchec("c", 1000);

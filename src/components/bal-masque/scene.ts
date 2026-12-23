@@ -5,6 +5,7 @@
 import { programme, creerFigurines, hauteurFigurine, matriceTete, type PosePerspective } from "@/components/jeux/figurines-perspective";
 import { logiciel } from "@/components/jeux/carte-graphique";
 import type { Modele } from "@/components/jeux/figurines3d";
+import { rendreToile } from "@/components/jeux/toile-rendue";
 import { preparerVisage } from "@/components/figurines/visage-jeu";
 import type { NomExpression } from "@/lib/expressions";
 import { echelle, hex, ID, mul, passer, suite, tourX, tourY, tourZ, translation, vec, type Mat, type Vec } from "@/components/jeux/matrices";
@@ -606,6 +607,7 @@ export function creerScene(toile: HTMLCanvasElement) {
     /** Le projecteur part d'ici, sans glisser depuis sa dernière place. */
     projoDepuis: (x: number, z: number) => void Object.assign(S.projo, { x, z }),
     perdue: () => gl.isContextLost(),
+    detruire: () => rendreToile(gl),
     logiciel: logiciel(gl),
   };
 }

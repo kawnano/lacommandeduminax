@@ -21,7 +21,7 @@ const PAUSE_S = 2.6;
 export type LegendePoste = "voir" | "indice" | "placer" | "reveler";
 
 /** `libre` : la place que l'interface laisse au poste dans `hote`. */
-export function creerDemoPoste(hote: HTMLElement, { libre, calme, surLegende, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendePoste | null) => void; surPanne: () => void }): { arreter: () => void } | null {
+export function creerDemoPoste(hote: HTMLElement, { libre, calme, surLegende, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendePoste | null) => void; surPanne: (perdue?: boolean) => void }): { arreter: () => void } | null {
   const duree = REVELE_S + deroule(4, false).fini + PAUSE_S;
   let tour = -1;
   let t = duree;
@@ -30,7 +30,7 @@ export function creerDemoPoste(hote: HTMLElement, { libre, calme, surLegende, su
   let conduire: ((t: number) => boolean) | null = null;
   let legende: LegendePoste | null = null;
 
-  const m = monterToile(hote, { ...toilePoste(calme), pas, surTaille: () => scene().viser({ ...scene().cadre(), marges: margesAutour(hote, libre, 4) }, true), surPanne });
+  const m = monterToile(hote, { ...toilePoste(calme), immobile: calme, pas, surTaille: () => scene().viser({ ...scene().cadre(), marges: margesAutour(hote, libre, 4) }, true), surPanne });
   if (!m) return null;
   function scene() {
     return m!.scene;

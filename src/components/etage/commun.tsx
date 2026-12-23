@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonReglages } from "@/components/site/Reglages";
-import { Icone } from "@/components/ui/Icone";
+import { BoutonAide, GestesQuiz } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
+import { BoutonQuitter } from "@/components/jeux/salon";
 import { NB_ETAGES, type GesteEtage } from "@/lib/etage";
 import type { Resultat } from "@/lib/types";
 
@@ -31,23 +34,40 @@ export function useMaintenant(actif: boolean, decalage: Decalage, pas = 100) {
   return t;
 }
 
-/** Les réglages (son, apparence) et quitter, dans le coin : aux mêmes places sur tous les écrans du jeu. */
-export function Coin({ agir }: { agir?: Agir }) {
+/** L'aide de Dernier étage : les règles en étapes, la commande pour répondre. */
+export function AideEtage() {
+  return (
+    <>
+      <FicheJeu fiche={FICHES.etage} />
+      <GestesQuiz />
+      <p>On peut descendre avant, avec le gain.</p>
+    </>
+  );
+}
+export const BoutonAideEtage = () => (
+  <BoutonAide className="bl-rond" classeFeuille="de">
+    <AideEtage />
+  </BoutonAide>
+);
+
+/** Comment jouer, les réglages (son, apparence) et quitter, dans le coin : aux mêmes places sur tous les écrans du jeu. En partie, l'aide est de l'autre côté du cadran. */
+export function Coin({ agir, enPartie }: { agir?: Agir; enPartie?: boolean }) {
   const router = useRouter();
   return (
     <span className="bl-coin de-coin">
+      {!enPartie && <BoutonAideEtage />}
       <BoutonReglages className="bl-rond" clavier="quiz" />
-      <button
-        type="button"
-        className="bl-rond"
-        aria-label="Quitter la cabine"
-        onClick={async () => {
+      <BoutonQuitter
+        libelle="Quitter la cabine"
+        question="Quitter la cabine ?"
+        texte="Les autres continuent sans toi."
+        enPartie={enPartie}
+        classeFeuille="de"
+        quitter={async () => {
           if (agir) await agir({ type: "quitter" });
           router.push("/jeux");
         }}
-      >
-        <Icone nom="sortie" />
-      </button>
+      />
     </span>
   );
 }

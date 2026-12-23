@@ -72,7 +72,16 @@ export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>, mainte
     throw new ErreurAcces("INVALIDE", "Ce membre ne peut pas être visé.");
   }
   await db().insert(missionContrat).values({ texte: m.texte, sorte: "vraie_vie", regle: null, cibleId: m.cibleId, jours: m.jours, auteurId: moiId });
-  return { nbMissions: await nbMissions() };
+  return { nbMissions: await nbMissionsPour(moiId) };
+}
+
+/** Le nombre montré à celui qui vient d'écrire : la pile, sans ce qui le vise. */
+async function nbMissionsPour(moiId: Id): Promise<number> {
+  const [l] = await db()
+    .select({ n: count() })
+    .from(missionContrat)
+    .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.cibleId), ne(missionContrat.cibleId, moiId))));
+  return l.n;
 }
 
 /** Les membres qu'on peut viser en écrivant un contrat. */
@@ -191,19 +200,22 @@ async function resoudreVote(c: Pick<LigneContrat, "id" | "echeance" | "preuveFic
 
 /** Fait avancer les délais : contrats ratés au bout de leur délai, vote ouvert si la cible ne répond pas, votes finis. */
 export async function avancer(maintenant = new Date()): Promise<void> {
-  await db()
-    .update(contrat)
-    .set({ etat: "rate", resoluLe: maintenant })
-    .where(and(eq(contrat.etat, "en_cours"), lt(contrat.echeance, maintenant)));
+  const rate = and(eq(contrat.etat, "en_cours"), lt(contrat.echeance, maintenant));
+  const sansReponse = and(eq(contrat.etat, "preuve"), lt(contrat.preuveLe, new Date(maintenant.getTime() - HEURES_POUR_REPONDRE * H)));
+  const voteFini = and(eq(contrat.etat, "vote"), lt(contrat.voteFinLe, maintenant));
+  // Presque toujours, aucun délai n'est passé : une lecture le dit, et rien n'est écrit.
+  const [du] = await db().select({ id: contrat.id }).from(contrat).where(or(rate, sansReponse, voteFini)).limit(1);
+  if (!du) return;
+  await db().update(contrat).set({ etat: "rate", resoluLe: maintenant }).where(rate);
   // La cible n'a ni avoué ni nié en 24 h : la bande tranche.
   await db()
     .update(contrat)
     .set({ etat: "vote", voteFinLe: sql`${contrat.preuveLe} + make_interval(hours => ${HEURES_POUR_REPONDRE + HEURES_DE_VOTE})` })
-    .where(and(eq(contrat.etat, "preuve"), lt(contrat.preuveLe, new Date(maintenant.getTime() - HEURES_POUR_REPONDRE * H))));
+    .where(sansReponse);
   const finis = await db()
     .select({ id: contrat.id, echeance: contrat.echeance, preuveFichierId: contrat.preuveFichierId })
     .from(contrat)
-    .where(and(eq(contrat.etat, "vote"), lt(contrat.voteFinLe, maintenant)));
+    .where(voteFini);
   for (const c of finis) await resoudreVote(c, maintenant);
 }
 

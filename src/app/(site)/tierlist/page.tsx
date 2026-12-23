@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EntreeTierlist } from "@/components/tierlist/Entree";
 import { personnes } from "@/components/tierlist/Planche";
-import { listeTierlists } from "@/server/tierlist/lecture";
+import { accueilTierlist } from "@/server/tierlist/lecture";
 
 export const metadata: Metadata = { title: "Tierlist" };
 
@@ -22,14 +22,13 @@ export default function PageTierlist() {
 
 /** « Classer » la tierlist des membres quand il y en a une, sinon « Créer une tierlist » ; le reste en petit. */
 async function Actions() {
-  const r = await listeTierlists();
-  const duJour = r.ok ? r.donnees.tierlists.find((t) => t.famille === "Les membres") : undefined;
+  const { surLesMembres: duJour, connecte } = await accueilTierlist();
   const toutes = (
     <>
       <Link href="/tierlist/toutes" className="bouton texte petit">
         Toutes les tierlists
       </Link>
-      {r.ok && r.donnees.connecte && (
+      {connecte && (
         <Link href="/tierlist/statistiques" className="bouton texte petit">
           Statistiques
         </Link>

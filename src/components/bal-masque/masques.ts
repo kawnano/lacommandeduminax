@@ -73,15 +73,19 @@ function dedans(contour: readonly P2[], x: number, y: number): number {
   let d = 1e9;
   let s = -1;
   for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) {
-    const [ax, ay] = contour[j];
-    const [bx, by] = contour[i];
+    const ax = contour[j][0];
+    const ay = contour[j][1];
+    const bx = contour[i][0];
+    const by = contour[i][1];
     const ex = bx - ax;
     const ey = by - ay;
     const t = borne(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1), 0, 1);
-    d = Math.min(d, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+    const dx = x - ax - ex * t;
+    const dy = y - ay - ey * t;
+    d = Math.min(d, dx * dx + dy * dy);
     if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) s = -s;
   }
-  return d * s;
+  return Math.sqrt(d) * s;
 }
 
 /** Le relief du visage, lissé : rend z(x, y) dans le repère de la tête, autour du milieu des yeux. */
@@ -124,32 +128,41 @@ function relief({ points, indices }: Releve, modele: Modele, v: Visage): (x: num
     return borne(z, f - 0.13, f + 0.16);
   });
   const lu = (g: Float32Array, i: number, j: number) => g[borne(j, 0, NY - 1) * NX + borne(i, 0, NX - 1)];
-  const passe = (g: Float32Array, r: number, f: (valeurs: (voir: (z: number, d2: number) => void) => void) => number) => {
+  // Quatre passages sur toute la grille par visage : boucles plates et poids calculés une fois, sinon le téléphone se fige.
+  const passe = (g: Float32Array, r: number, f: (cases: Int32Array) => number) => {
     const o = new Float32Array(g.length);
+    const cases = new Int32Array((2 * r + 1) ** 2);
     for (let j = 0; j < NY; j++)
-      for (let i = 0; i < NX; i++)
-        o[j * NX + i] = f((voir) => {
-          for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) voir(lu(g, i + a, j + b), a * a + b * b);
-        });
+      for (let i = 0; i < NX; i++) {
+        let k = 0;
+        for (let b = -r; b <= r; b++) {
+          const rang = borne(j + b, 0, NY - 1) * NX;
+          for (let a = -r; a <= r; a++) cases[k++] = rang + borne(i + a, 0, NX - 1);
+        }
+        o[j * NX + i] = f(cases);
+      }
     return o;
   };
-  const gonfler = (g: Float32Array, r: number) =>
-    passe(g, r, (valeurs) => {
+  /** Une valeur par voisin, dans l'ordre des cases de `passe`. */
+  const noyau = (r: number, f: (d2: number) => number) =>
+    Float64Array.from({ length: (2 * r + 1) ** 2 }, (_, k) => f(((k % (2 * r + 1)) - r) ** 2 + (Math.floor(k / (2 * r + 1)) - r) ** 2));
+  const gonfler = (g: Float32Array, r: number) => {
+    const pris = noyau(r, (d2) => (d2 <= r * r + 1 ? 1 : 0));
+    return passe(g, r, (cases) => {
       let m = -9;
-      valeurs((z, d2) => d2 <= r * r + 1 && (m = Math.max(m, z)));
+      for (let k = 0; k < cases.length; k++) if (pris[k] && g[cases[k]] > m) m = g[cases[k]];
       return m;
     });
-  const flouter = (g: Float32Array, r: number) =>
-    passe(g, r, (valeurs) => {
+  };
+  const flouter = (g: Float32Array, r: number) => {
+    const poids = noyau(r, (d2) => Math.exp((-2 * d2) / (r * r)));
+    const n = poids.reduce((x, p) => x + p, 0);
+    return passe(g, r, (cases) => {
       let m = 0;
-      let n = 0;
-      valeurs((z, d2) => {
-        const p = Math.exp((-2 * d2) / (r * r));
-        m += p * z;
-        n += p;
-      });
+      for (let k = 0; k < cases.length; k++) m += poids[k] * g[cases[k]];
       return m / n;
     });
+  };
   const large = flouter(gonfler(borde, 2), 4);
   const pres = flouter(gonfler(borde, 1), 1);
   const h = flouter(large.map((z, n) => Math.max(z + 0.012, pres[n] + 0.01)), 2);
@@ -216,8 +229,7 @@ export function coudreMasque(id: IdBal, z: Moule, couleur?: string | null): Form
     return i;
   };
   const PAS = 0.017;
-  const couper = (tri: readonly P2[]) => {
-    const d = tri.map(([x, y]) => bord(x, y));
+  const couper = (tri: readonly P2[], d: readonly number[]) => {
     if (d.every((q) => q <= 0)) return;
     const o: P2[] = [];
     for (let i = 0; i < 3; i++) {
@@ -230,11 +242,19 @@ export function coudreMasque(id: IdBal, z: Moule, couleur?: string | null): Form
     const q = o.map(pt);
     for (let i = 1; i < q.length - 1; i++) F.triangle(q[0], q[i], q[i + 1]);
   };
-  for (let a = -0.5; a < 0.5; a += PAS)
-    for (let b = -0.2; b < 0.32; b += PAS) {
-      couper([[a, b], [a + PAS, b], [a + PAS, b + PAS]]);
-      couper([[a, b], [a + PAS, b + PAS], [a, b + PAS]]);
+  // La distance au bord coûte cher : une seule fois par point de la grille, partagé par ses six triangles.
+  const lignes = [-0.2];
+  while (lignes[lignes.length - 1] < 0.32) lignes.push(lignes[lignes.length - 1] + PAS);
+  let ici = lignes.map((b) => bord(-0.5, b));
+  for (let a = -0.5; a < 0.5; a += PAS) {
+    const apres = lignes.map((b) => bord(a + PAS, b));
+    for (let j = 0; j < lignes.length - 1; j++) {
+      const [b, c] = [lignes[j], lignes[j + 1]];
+      couper([[a, b], [a + PAS, b], [a + PAS, c]], [ici[j], apres[j], apres[j + 1]]);
+      couper([[a, b], [a + PAS, c], [a, c]], [ici[j], apres[j + 1], ici[j + 1]]);
     }
+    ici = apres;
+  }
 
   // Le galon doré autour du masque et des yeux, la pierre au milieu du front.
   const suivre = (c: readonly P2[]): Vec[] => [...c, c[0], c[1]].map(([x, y]) => [x, y, z(x, y) + 0.003]);

@@ -117,7 +117,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     /** Où va l'aiguille, et comme elle tremble (1 : elle s'affole). */
     aiguille: 50,
     tremble: 0,
-    podium: [] as string[],
+    podium: [] as { figurine: string; marche: number }[],
     t: 0,
   };
   const vu = { zones: 0, indice: 0, aiguille: 50, elan: 0 };
@@ -384,12 +384,13 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
     p.push({ p: indice, M: suite(T, translation(0, 0, 0.115), echelle(PANCARTE.l, PANCARTE.h, 1)) });
   }
   function dessinerPodium(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
-    S.podium.slice(0, 3).forEach((figurine, i) => {
-      const { x, h } = MARCHES[i];
-      o.push({ maille: maille.marches[i], M: translation(x, BUREAU, 0.2) });
-      p.push({ p: numeros[i], M: suite(translation(x, BUREAU + h / 2, 1.27), echelle(0.95, 0.95, 1)) });
-      const saut = i ? 0 : Math.abs(Math.sin(S.t * 4)) * 0.3 * vent;
-      f.push(...poserFigurine(figurine, { x, y: BUREAU + h + saut, z: 0.1, taille: 0.72, lacet: Math.sin(S.t * 0.8 + i) * 0.15 * vent, ecrase: Math.sin(S.t * 2.2 + i * 2) * 0.01 * vent, humeur: { nom: (["victoire", "content", "boude"] as const)[i], t: S.t * 1000 } }));
+    S.podium.slice(0, 3).forEach(({ figurine, marche }, i) => {
+      const { x } = MARCHES[i];
+      const { h } = MARCHES[marche];
+      o.push({ maille: maille.marches[marche], M: translation(x, BUREAU, 0.2) });
+      p.push({ p: numeros[marche], M: suite(translation(x, BUREAU + h / 2, 1.27), echelle(0.95, 0.95, 1)) });
+      const saut = marche ? 0 : Math.abs(Math.sin(S.t * 4)) * 0.3 * vent;
+      f.push(...poserFigurine(figurine, { x, y: BUREAU + h + saut, z: 0.1, taille: 0.72, lacet: Math.sin(S.t * 0.8 + i) * 0.15 * vent, ecrase: Math.sin(S.t * 2.2 + i * 2) * 0.01 * vent, humeur: { nom: (["victoire", "content", "boude"] as const)[marche], t: S.t * 1000 } }));
     });
   }
 

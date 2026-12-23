@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- images fixes, déjà aux trois tailles utiles */
 import type { ComponentProps } from "react";
 import type { JeuSalon } from "@/lib/presence";
+import { imageSite } from "@/lib/images";
 import type { IdJeu } from "./cartes";
 
 /** La largeur d'une affiche à l'écran : dans le carrousel de l'accueil (`petite`), dans la grille de Jeux (`grande`). */
@@ -14,5 +15,5 @@ type Reste = Pick<ComponentProps<"img">, "loading" | "fetchPriority">;
  */
 export function Scene({ jeu, taille, vide = false, ...reste }: ({ jeu: IdJeu; vide?: false } | { jeu: JeuSalon; vide: true }) & { taille: "petite" | "grande" } & Reste) {
   const image = `/jeux/affiches/${jeu}${vide ? "-salle" : ""}`;
-  return <img className="cj-scene" src={`${image}.webp`} srcSet={`${image}.webp 480w, ${image}-moyen.webp 640w, ${image}-2x.webp ${vide ? 720 : 960}w`} sizes={LARGEURS[taille]} alt="" width={480} height={640} decoding="async" draggable={false} {...reste} />;
+  return <img className="cj-scene" src={imageSite(`${image}.webp`)} srcSet={`${imageSite(`${image}.webp`)} 480w, ${imageSite(`${image}-moyen.webp`)} 640w, ${imageSite(`${image}-2x.webp`)} ${vide ? 720 : 960}w`} sizes={LARGEURS[taille]} alt="" width={480} height={640} decoding="async" draggable={false} {...reste} />;
 }

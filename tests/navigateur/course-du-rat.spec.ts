@@ -98,3 +98,33 @@ test("avec un compte : le magot entre au classement, que les autres voient", asy
   await autre.locator(".cr-abattre").click();
   await expect(autre.locator(".cr-feuille .cr-rangs").getByText(pseudo)).toBeVisible();
 });
+
+test("une 3D trop lente passe en aplats sans arrêter la course", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    // Un téléphone poussif : une image toutes les 80 ms, sous le seuil des 22 images par seconde…
+    const image = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (suite) => window.setTimeout(() => image(suite), 80);
+    // … mais avec une vraie carte graphique, sinon le jeu est en aplats dès le départ.
+    const lire = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (nom: number) {
+      return nom === 0x9246 || nom === this.RENDERER ? "Carte du test" : lire.call(this, nom);
+    };
+    // Rien n'est dessiné : seule la lenteur compte ici, et un ordinateur sans carte graphique y passerait la minute.
+    for (const dessin of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"] as const) WebGL2RenderingContext.prototype[dessin] = () => {};
+  });
+  await page.goto("/jeux/course-du-rat");
+  const scene = page.locator(".cr-scene");
+  const rue = page.locator("canvas[data-rue3d]");
+  await page.getByRole("button", { name: "Courir" }).click();
+  await expect(rue).toBeVisible();
+  // Retenir les écrans vus : la course peut finir avant qu'on regarde.
+  await scene.evaluate((s) => {
+    new MutationObserver(() => (s.dataset.vus = `${s.dataset.vus ?? ""} ${s.dataset.ecran}`)).observe(s, { attributeFilter: ["data-ecran"] });
+  });
+  await expect(rue).toBeHidden({ timeout: 30_000 });
+  // La carte graphique rendue prévient la page juste après.
+  await page.waitForTimeout(500);
+  expect((await scene.getAttribute("data-vus")) ?? "").not.toContain("pause");
+  await expect(scene).not.toHaveAttribute("data-ecran", "pause");
+});

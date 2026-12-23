@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { CodeErreur, Id, Phase, Resultat, Role } from "@/lib/types";
 import { edition, membre } from "../../db/schema";
 import { idCommunaute } from "./communaute";
@@ -41,14 +42,14 @@ export function exigerAdminSite(compte: CompteConnecte): CompteConnecte {
   return compte;
 }
 
-/** Rôle du compte dans le groupe, ou null s'il n'en est pas membre. */
-export async function roleDans(compteId: Id, groupeId: Id): Promise<Role | null> {
+/** Rôle du compte dans le groupe, ou null s'il n'en est pas membre. Lu une fois par affichage de page. */
+export const roleDans = cache(async (compteId: Id, groupeId: Id): Promise<Role | null> => {
   const [ligne] = await db()
     .select({ role: membre.role })
     .from(membre)
     .where(and(eq(membre.compteId, compteId), eq(membre.groupeId, groupeId)));
   return ligne?.role ?? null;
-}
+});
 
 export async function exigerMembre(compte: CompteConnecte, groupeId?: Id): Promise<Role> {
   const role = await roleDans(compte.id, groupeId ?? (await idCommunaute()));

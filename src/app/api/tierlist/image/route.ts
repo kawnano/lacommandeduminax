@@ -1,14 +1,18 @@
 import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
 import { imageAServir } from "@/server/catalogue/images";
+import { plusTard } from "@/server/dessin";
 
 /**
  * Image d'une carte de tierlist venue d'un catalogue, relayée par notre serveur (`?u=<adresse chez le catalogue>`).
  * Lisible sans compte (les tierlists sont ouvertes à tous). Seuls les serveurs d'images connus sont acceptés.
  */
 export async function GET(requete: Request): Promise<Response> {
-  if (!consommer(`tierlist:image:${await adresseIp()}`, 600, 60_000)) return new Response(null, { status: 429 });
-  const image = await imageAServir(new URL(requete.url).searchParams.get("u"));
+  const ip = await adresseIp();
+  if (!consommer(`tierlist:image:${ip}`, 600, 60_000)) return plusTard(429);
+  let trop = false;
+  const image = await imageAServir(new URL(requete.url).searchParams.get("u"), () => !(trop = !consommer(`tierlist:image-neuve:${ip}`, 200, 60_000)));
+  if (trop) return plusTard(429);
   if (!image) return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=600" } });
   return new Response(image.octets as BodyInit, {
     headers: {

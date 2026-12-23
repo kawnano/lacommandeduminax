@@ -29,6 +29,16 @@ export async function listeTierlists(): Promise<Resultat<{ tierlists: ResumeTier
   });
 }
 
+/** L'accueil de la Tierlist : celle sur les membres à classer (ou rien), sans lire toutes les autres. */
+export async function accueilTierlist(): Promise<{ surLesMembres: Awaited<ReturnType<typeof service.surLesMembres>>; connecte: boolean }> {
+  await connection();
+  const r = await enResultat(async () => {
+    const connecte = (await compteOuVisiteur()) !== null;
+    return { surLesMembres: await service.surLesMembres(connecte), connecte };
+  });
+  return r.ok ? r.donnees : { surLesMembres: null, connecte: false };
+}
+
 /** Profil : les tierlists que j'ai créées, les plus récentes d'abord. Rien pour un visiteur. */
 export async function mesTierlists(): Promise<Resultat<ResumeTierlistDTO[]>> {
   await connection();

@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- images du moteur d'image (next/og), pas de la page */
 import "server-only";
 import type { ReactNode } from "react";
-import { ImageResponse } from "next/og";
 import type { CarteDTO, CouleurCarte, HerosCarte, LigneCarte, MarqueCarte, OeuvreCarte, PaquetDTO, TicketDTO } from "@/lib/types";
 import { nomDe, sousTitreDe } from "@/lib/cartes/commun";
+import { reponsePng } from "@/server/dessin";
 import { texteSur } from "@/server/palmares/texte";
 import { images, policesCartes, TETES, type Images } from "./images";
 
@@ -531,12 +531,12 @@ async function vueTicket(t: TicketDTO, im: Images) {
 
 // --- Les réponses ------------------------------------------------------------
 
-export async function imageCarte(p: PaquetDTO, carte: CarteDTO, entetes: Record<string, string> = {}, im: Images = images()): Promise<ImageResponse> {
+export async function imageCarte(p: PaquetDTO, carte: CarteDTO, entetes: Record<string, string> = {}, im: Images = images()): Promise<Response> {
   const vue = await vueCarte(p, carte, im);
-  return new ImageResponse(vue, { width: LARGEUR, height: HAUTEUR, fonts: await policesCartes(), headers: entetes });
+  return reponsePng(vue, { width: LARGEUR, height: HAUTEUR, fonts: await policesCartes(), headers: entetes });
 }
 
-export async function imageTicket(t: TicketDTO, entetes: Record<string, string> = {}, im: Images = images()): Promise<ImageResponse> {
+export async function imageTicket(t: TicketDTO, entetes: Record<string, string> = {}, im: Images = images()): Promise<Response> {
   const vue = await vueTicket(t, im);
-  return new ImageResponse(vue, { width: LARGEUR, height: hauteurTicket(t), fonts: await policesCartes(), headers: entetes });
+  return reponsePng(vue, { width: LARGEUR, height: hauteurTicket(t), fonts: await policesCartes(), headers: entetes });
 }

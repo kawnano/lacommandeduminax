@@ -316,6 +316,34 @@ describe("images relayées par notre serveur", () => {
     expect(images()).toHaveLength(3); // deuxième fois : lue sur notre disque
   });
 
+  it("une même image n'est gardée qu'une fois, quoi qu'on ajoute à son adresse", async () => {
+    const appels = simulerFetch(image);
+    const u = "https://s4.anilist.co/file/une-seule-fois.jpg";
+    const avant = fichiersCache().length;
+    for (const suite of ["", "?n=1", "?n=2", "#x"]) expect(await imageAServir(u + suite)).toMatchObject({ garder: true });
+    expect(appels).toHaveLength(1);
+    expect(fichiersCache()).toHaveLength(avant + 1);
+  });
+
+  it("quand la place manque sur le disque, l'image est servie sans être gardée", async () => {
+    simulerFetch(image);
+    vi.stubEnv("FICHIERS_PLACE_MIN_MO", String(10 ** 9));
+    const avant = fichiersCache().length;
+    expect(await imageAServir("https://s4.anilist.co/file/plus-de-place.jpg")).toMatchObject({ mime: "image/webp" });
+    expect(fichiersCache()).toHaveLength(avant);
+    vi.stubEnv("FICHIERS_PLACE_MIN_MO", "");
+  });
+
+  it("une image déjà chez nous ne compte pas dans la limite des nouvelles", async () => {
+    simulerFetch(image);
+    const u = "https://s4.anilist.co/file/deja-la.jpg";
+    const refuser = vi.fn(() => false);
+    expect(await imageAServir(u, refuser)).toBeNull();
+    expect(await imageAServir(u)).not.toBeNull();
+    expect(await imageAServir(u, refuser)).not.toBeNull();
+    expect(refuser).toHaveBeenCalledTimes(1);
+  });
+
   it("Steam : la jaquette des jeux récents est prise à l'adresse donnée par le magasin, jamais la vignette", async () => {
     vi.stubEnv("CATALOGUE_EXTERNE", "oui");
     const appels = simulerFetch(async (url) => {

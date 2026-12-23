@@ -30,6 +30,13 @@ describe("statistiques des tierlists", () => {
     expect(r.opposes).toMatchObject({ titre: "Jamais sur la même ligne", nombre: 0, tierlists: [] });
     expect(s.soi).toEqual([{ figurine: "ours", lignes: [{ rang: 0, nom: "S" }, { rang: 1, nom: "A" }, { rang: null, nom: "NEW" }] }]);
     expect(s.membres.nain.map((l) => l.length)).toEqual([1, 1, 0, 0, 2]);
+    expect(s.membres.nain.map((l) => l.map((t) => s.titres[t]))).toEqual([["Titre 4"], ["Titre 3"], [], [], ["Titre 1", "Titre 2"]]);
+  });
+
+  it("n'envoie le titre d'une tierlist qu'une fois, même classée par plusieurs", () => {
+    const s = statistiques([c(1, "ours", { ours: 0, chat: 1 }), c(1, "chat", { ours: 0, chat: 0 }), c(2, null, { ours: 0 })]);
+    expect(s.titres).toEqual(["Titre 1", "Titre 2"]);
+    expect(s.membres.ours[0]).toEqual([0, 0, 1]);
   });
 
   it("ne dit rien tant qu'il n'y a pas assez de tierlists", () => {

@@ -4,6 +4,7 @@
  * se cale dans la place laissée libre par l'interface. Jeux : La file, La balance. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import { logiciel } from "../carte-graphique";
+import { rendreToile } from "../toile-rendue";
 import { Maille, type P3 } from "../ville3d/briques";
 import type { Preparateur } from "@/components/figurines/visage-jeu";
 import { creerFigurines, type ModeleFigurine, type PoseFigurine } from "./figurines";
@@ -119,7 +120,7 @@ export function creerPleinJour(toile: HTMLCanvasElement, { forcer = false }: { f
   const contexte = toile.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!contexte) return null;
   const gl: WebGL2RenderingContext = contexte;
-  const detruire = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  const detruire = () => rendreToile(gl);
   if (typeof DecompressionStream === "undefined" || (!forcer && logiciel(gl))) {
     detruire();
     return null;

@@ -22,13 +22,13 @@ const ressort = (x: number) => (x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x -
 /** `libre` : la place que l'interface laisse à la cabine dans `hote`. `surMoment` : la question et le temps à afficher sur la carte. */
 export function creerDemoEtage(
   hote: HTMLElement,
-  { libre, calme, surLegende, surMoment, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendeEtage | null) => void; surMoment: (n: number, temps: Temps) => void; surPanne: () => void },
+  { libre, calme, surLegende, surMoment, surPanne }: { libre: Element; calme: boolean; surLegende: (l: LegendeEtage | null) => void; surMoment: (n: number, temps: Temps) => void; surPanne: (perdue?: boolean) => void },
 ): { arreter: () => void } | null {
   let n = 0;
   let t = 0;
   let temps: Temps | null = null;
 
-  const m = monterToile(hote, { ...toileCabine, pas, surTaille: cadrer, surPanne: () => (regard.disconnect(), surPanne()) });
+  const m = monterToile(hote, { ...toileCabine, immobile: calme, pas, surTaille: cadrer, surPanne: (perdue) => (regard.disconnect(), surPanne(perdue)) });
   // La carte de la question peut changer de hauteur sans que l'écran change : on suit aussi la place qui reste.
   const regard = new ResizeObserver(cadrer);
   if (!m) return null;
