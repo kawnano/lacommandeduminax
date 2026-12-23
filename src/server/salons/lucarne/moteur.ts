@@ -361,7 +361,18 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   s.partie = { match: creerMatch(j.perso, autre.perso), ids: [j.id, autre.id], debutLe: maintenant, dernier: maintenant, reste: 0, images: 0, evenements: [] };
   diffuser(s);
   arreterHorloge(s);
-  s.horloge = setInterval(() => battre(s), BATTEMENT_MS);
+  s.horloge = setInterval(() => {
+    try {
+      battre(s);
+    } catch (erreur) {
+      // Le match ne peut plus avancer : retour au salon, au lieu d'un écran figé et d'une erreur soixante fois par seconde.
+      console.error("[lucarne] match arrêté", erreur);
+      arreterHorloge(s);
+      s.partie = null;
+      s.phase = "attente";
+      diffuser(s);
+    }
+  }, BATTEMENT_MS);
   s.horloge.unref?.();
 }
 

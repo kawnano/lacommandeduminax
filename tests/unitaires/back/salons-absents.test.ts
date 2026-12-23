@@ -126,6 +126,7 @@ describe("La lucarne : un réseau qui flanche en plein match", () => {
   afterEach(() => {
     lucarne._toutFermer();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
   function match() {
     const code = lucarne.creerSalon();
@@ -162,5 +163,16 @@ describe("La lucarne : un réseau qui flanche en plein match", () => {
     lucarne.entree(code, "a", { n: 1, g: true, ...touches });
     lucarne._avancer(code, 50);
     expect(lucarne._match(code)!.joueurs[0].entree.g).toBe(true);
+  });
+
+  it("un match qui ne peut plus avancer ramène au salon au lieu de rester figé", () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { code } = match();
+    (lucarne._match(code) as { joueurs: unknown }).joueurs = null;
+    vi.advanceTimersByTime(200);
+    expect(lucarne._vue(code, "a").phase).toBe("attente");
+    expect(erreurs).toHaveBeenCalledTimes(1);
+    lucarne.lancer(code, "a");
+    expect(lucarne._vue(code, "a").phase).toBe("match");
   });
 });

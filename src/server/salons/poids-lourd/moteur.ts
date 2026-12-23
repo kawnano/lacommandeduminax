@@ -388,7 +388,18 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   };
   diffuser(s);
   arreterHorloge(s);
-  s.horloge = setInterval(() => battre(s), BATTEMENT_MS);
+  s.horloge = setInterval(() => {
+    try {
+      battre(s);
+    } catch (erreur) {
+      // Le combat ne peut plus avancer : retour au salon, au lieu d'un écran figé et d'une erreur soixante fois par seconde.
+      console.error("[poids-lourd] combat arrêté", erreur);
+      arreterHorloge(s);
+      s.partie = null;
+      s.phase = "attente";
+      diffuser(s);
+    }
+  }, BATTEMENT_MS);
   s.horloge.unref?.();
 }
 
