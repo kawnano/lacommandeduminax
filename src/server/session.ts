@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
+import { cache } from "react";
 import { compte, session } from "../../db/schema";
 import { db } from "./db";
 
@@ -31,8 +32,11 @@ export function empreinteJeton(jeton: string): string {
   return createHash("sha256").update(jeton).digest("hex");
 }
 
-/** Le compte d'une session valide (non expirée), ou null. */
-export async function compteDepuisJeton(jeton: string | undefined | null): Promise<CompteConnecte | null> {
+/**
+ * Le compte d'une session valide (non expirée), ou null. Pendant l'affichage d'une page, tous ses morceaux partagent la même lecture
+ * (`cache` de React, oublié dès la page finie) ; dans une action ou une route, chaque appel relit la base.
+ */
+export const compteDepuisJeton = cache(async (jeton: string | undefined | null): Promise<CompteConnecte | null> => {
   if (!jeton || jeton.length < 20 || jeton.length > 200) return null;
   const [ligne] = await db()
     .select({
@@ -56,4 +60,4 @@ export async function compteDepuisJeton(jeton: string | undefined | null): Promi
       .where(eq(session.id, empreinteJeton(jeton)));
   }
   return { ...reste, desactive: desactiveLe !== null };
-}
+});

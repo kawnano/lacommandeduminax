@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { cache } from "react";
 import type { PageContratDTO, PersonneContrat, WidgetContratDTO, MissionPileDTO } from "@/lib/contrat";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces, exigerAdminSite, exigerMembre, exigerSession } from "@/server/acces";
@@ -47,10 +48,10 @@ export async function contratAppelle(): Promise<boolean> {
 }
 
 /** Le tampon « Contrat rempli » sur sa propre figurine (en-tête). */
-export async function monTampon(compteId: string): Promise<boolean> {
+export const monTampon = cache(async (compteId: string): Promise<boolean> => {
   if (modeSimulation()) return false;
   return service.porteLeTampon(compteId).catch(() => false);
-}
+});
 
 export async function pileContrat(): Promise<Resultat<MissionPileDTO[]>> {
   await connection();

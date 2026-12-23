@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, isNull, lt } from "drizzle-orm";
+import { cache } from "react";
 import { ETAPES_DATEES, type CalendrierDTO, type EditionResumeDTO, type Id, type MembreDTO, type OeuvreDTO, type Phase, type QuestionDTO, type ResultatQuestionDTO, type SourceQuestion, type ThemeDTO, type TypeOeuvre } from "@/lib/types";
 import { compte, edition, membre, oeuvre, question, resultat, suggestion, theme } from "../../../db/schema";
 import { avecSurnoms } from "@/lib/bande";
@@ -25,8 +26,8 @@ export function resumeEdition(e: LigneEdition): EditionResumeDTO {
   return { id: e.id, nom: e.nom, numero: e.numero, annee: e.annee, origine: e.origine, phase: e.phase as Phase, calendrier: calendrierEdition(e) };
 }
 
-/** L'édition du site la plus récente du groupe (l'édition en cours), ou null. */
-export async function editionCourante(groupeId: Id): Promise<LigneEdition | null> {
+/** L'édition du site la plus récente du groupe (l'édition en cours), ou null. Lue une fois par affichage de page. */
+export const editionCourante = cache(async (groupeId: Id): Promise<LigneEdition | null> => {
   const [e] = await db()
     .select()
     .from(edition)
@@ -34,7 +35,7 @@ export async function editionCourante(groupeId: Id): Promise<LigneEdition | null
     .orderBy(desc(edition.numero))
     .limit(1);
   return e ?? null;
-}
+});
 
 export async function lireEdition(editionId: Id): Promise<LigneEdition | null> {
   if (!/^[0-9a-f-]{36}$/.test(editionId)) return null;
