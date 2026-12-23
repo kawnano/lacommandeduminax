@@ -15,7 +15,7 @@ f = {
     "Un moteur photo réutilisable : ombres douces, flou de fond, image jusqu'à 3840 x 2160",
   ],
   "code": "branche claude/explo-photomaton, dossier docs/explorations/2026-12-23/photomaton/",
-  "pr": [], "tests": "Essayé dans un vrai navigateur à 390 x 844, 375 x 620, 844 x 390 et 1440 x 900, en clair, en sombre et en mouvements réduits. Safari et un vrai téléphone restent à essayer.",
+  "pr": ["https://github.com/kawnano/lacommandeduminax/pull/205"], "tests": "Essayé dans un vrai navigateur à 390 x 844, 375 x 620, 844 x 390 et 1440 x 900, en clair, en sombre et en mouvements réduits. Safari et un vrai téléphone restent à essayer.",
   "complexite": "moyenne : tout se passe dans le navigateur, rien à enregistrer pour commencer ; il reste à brancher les vrais résultats des parties et des Jungles.",
   "dependances": ["Les objets et compagnons de la branche du Bazar", "Les résultats de partie déjà enregistrés par le site", "Les gagnants des Jungles", "Aucun service externe, aucune bibliothèque ajoutée"],
   "decisions_po": [

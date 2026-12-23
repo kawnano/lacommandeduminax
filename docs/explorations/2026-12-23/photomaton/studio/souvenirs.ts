@@ -65,7 +65,7 @@ export type Plan = keyof typeof PLANS;
 export function cadrer(s: Scene, acteurs: Acteur[], plan: Plan, t: T, haut: (a: Acteur) => number = () => 2.4): Cadre {
   const f = FORMATS[s.format].l / FORMATS[s.format].h, v = t.vue, focale = (v.focale / 18) * Math.min(1, Math.max(0.62, f / 0.75));
   const qui = acteurs.length ? acteurs : [{ x: v.cible[0], y: 0, z: v.cible[2], taille: 1 } as Acteur];
-  const x0 = Math.min(...qui.map((a) => a.x)), x1 = Math.max(...qui.map((a) => a.x)), z = Math.max(...qui.map((a) => a.z)), bas = Math.min(...qui.map((a) => a.y)) + t.zone.y, sommet = Math.max(...qui.map((a) => a.y + haut(a) * a.taille)) + t.zone.y;
+  const x0 = Math.min(...qui.map((a) => a.x)), x1 = Math.max(...qui.map((a) => a.x)), z = Math.max(...qui.map((a) => a.z)), bas = Math.min(...qui.map((a) => a.y)) + t.zone.y, sommet = Math.max(...qui.map((a) => a.y + (haut(a) + (a.pose === "saut" ? 0.45 : 0)) * a.taille)) + t.zone.y;
   const serre = { large: 1.75, pied: 1.24, buste: 1, gros: 1, dessus: 1.2, dessous: 1.2 }[plan];
   let H = (sommet - bas) * serre, cy = (sommet + bas) / 2, L = x1 - x0 + 1.5;
   if (plan === "buste") { H = Math.max(1.75, (sommet - bas) * 0.72); cy = sommet - H * 0.45; }
@@ -99,6 +99,7 @@ export const PARTIES: Partie[] = [
   { jeu: "Dernier étage", decor: "ascenseur", phrase: "15 étages sur 15, tous ensemble", ordre: ["fee", "randonneur", "nain", "durag"], ensemble: true, quand: "hier" },
   { jeu: "Le nain et les 5 questions", decor: "mine", phrase: "5 sur 5, sans trembler", ordre: ["parrain", "chat"], duel: true, objet: "casque", quand: "hier" },
   { jeu: "La balance", decor: "poste", phrase: "C'était lui depuis le début", ordre: ["ours", "nain", "coureur", "durag"], quand: "lundi", lumiere: "dessous" },
+  { jeu: "Le contrat", decor: "bureau", phrase: "Dix contrats, aucun témoin", ordre: ["parrain", "gobelin", "durag"], tenues: { gobelin: { yeux: "monocle" } }, objet: "chatRoux", quand: "vendredi" },
   { jeu: "La file", decor: "manege", phrase: "Tous montés avant la fermeture", ordre: ["chat", "coureur", "ours", "fee", "nain"], ensemble: true, quand: "samedi", format: "paysage" },
   { jeu: "Les neuf vies", decor: "rue", phrase: "412 mètres sur une seule vie", ordre: ["chat"], quand: "dimanche" },
 ];

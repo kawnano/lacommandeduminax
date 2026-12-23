@@ -129,3 +129,5 @@ dialog::backdrop{background:rgb(12 13 16 / .8)}
 .amis .membre img{object-fit:contain;border-radius:16px;filter:none;opacity:.8;padding:3px}
 @media (min-width:960px){.tiroir:has(.cartouche) .tuile:not(.paysage){width:auto}.tiroir:has(.cartouche) .tuile:not(.paysage)>:is(canvas,img){width:100%;height:auto}.tuile.rien{height:auto;aspect-ratio:1}}
 .tiroir{mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+
+@media (max-width:959px) and (max-height:760px) and (orientation:portrait){.tiroir:has(.cartouche) .tuile:not(.paysage),.tiroir:has(.cartouche) .tuile:not(.paysage)>:is(canvas,img){width:58px}.tiroir:has(.cartouche) .tuile:not(.paysage)>:is(canvas,img),.tuile.rien{height:58px}.tiroir:has(.cartouche) .tuile{font-size:12px}.tiroir:has(.cartouche) .tuile>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}.tiroir:has(.cartouche){padding-top:6px;gap:6px;padding-bottom:14px}}
