@@ -34,6 +34,27 @@ if quoi=='recos':
     for o in(a,c):o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in(-6,-5,-24)])
     camera((0,-9,1.3),(0,0,-.17),88)
+if quoi in('jaime','nul','signet','bulle'):              # les réactions
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e);L=[]
+    if quoi=='jaime':
+        L.append(forme(doux(coeur(1.25),3),.8,matiere('#e8291f',.22,vernis=.8),tourne=(90,0,0),bord=.24))
+    if quoi=='nul':                                          # une tomate, comme au théâtre
+        L.append(sphere(1.12,matiere('#e23a1e',.22,vernis=.8),(0,0,-.08),taille=(1.08,1.08,.92)))
+        v=matiere('#3f9a3a',.45)
+        for k in range(6):
+            a=k*math.pi/3+.3;L.append(sphere(.5,v,(.42*math.cos(a),.42*math.sin(a),.93),(18*math.sin(a),-18*math.cos(a),math.degrees(a)),(1,.34,.16)))
+        L.append(tube([(0,0,.9),(.03,0,1.15),(.16,0,1.38)],.075,v,lisse=True))
+    if quoi=='signet':
+        L.append(forme(doux([(-.72,1.2),(.72,1.2),(.72,-1.2),(0,-.62),(-.72,-1.2)],3,.16),.5,matiere('#2f8df0',.25,vernis=.7),tourne=(90,0,0),bord=.14))
+        L.append(forme([(.36*math.cos(math.radians(90+36*i))*(1 if i%2==0 else .5),.36*math.sin(math.radians(90+36*i))*(1 if i%2==0 else .5)) for i in range(10)],.16,matiere('#ffd23c',.3,vernis=.5),ou=(0,-.3,.36),tourne=(90,0,0),bord=.05))
+    if quoi=='bulle':
+        p=arrondi(2.4,1.8,.62);k=next(i for i,(x,y) in enumerate(p) if y<=-.899 and x>-1.0)
+        p=p[:k]+[(-.55,-.9),(-.8,-1.42),(0,-.9)]+p[k:]
+        L.append(forme([q for i,q in enumerate(p) if not(q[1]<=-.899 and -.55<q[0]<0)],.7,matiere('#fff6e2',.3,vernis=.5),ou=(0,0,.15),tourne=(90,0,0),bord=.17))
+        for x in(-.6,0,.6):L.append(sphere(.17,'#3a2f45',(x,-.4,.15)))
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in((14,0,0) if quoi=='nul' else (-6,-7 if quoi!='bulle' else -4,-20))])
+    camera((0,-9,.4),(0,0,0),92)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)

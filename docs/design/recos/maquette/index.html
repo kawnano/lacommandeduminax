@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Recos</title>
-<meta name="claude:search" content="Maquette à manipuler d'une page de recommandations entre amis : films, séries, musique, livres, jeux, restos et vêtements. Chaque œuvre est montrée en grand, avec la phrase de celui qui la conseille. On réagit et on commente en un clic, on garde pour plus tard, on publie la sienne, on voit ce que chacun regarde ou écoute en ce moment.">
+<meta name="claude:search" content="Maquette à manipuler d'une page de recommandations entre amis : films, séries, musique, livres, jeux, restos et vêtements. Trois présentations à comparer : un lieu en 3D par reco, un mur d'affiches, un vidéoclub. Chaque œuvre est montrée en grand, avec la phrase de celui qui la conseille. On réagit et on commente en un clic, on garde pour plus tard, on publie la sienne, on voit ce que chacun regarde ou écoute en ce moment.">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<div class="styles" role="group" aria-label="Trois présentations à comparer"><button data-style="lieu" aria-pressed="true"><b>1</b>Un lieu par reco</button><button data-style="mur" aria-pressed="false"><b>2</b>Le mur</button><button data-style="rayon" aria-pressed="false"><b>3</b>Le vidéoclub</button></div>
 <header class="haut">
   <a class="logo" href="#" data-hors aria-label="La Commande du Minax"><img class="logo-tete" src="img/tete-gobelin.webp" alt="" width="96" height="96"><span>La Commande<br>du Minax</span></a>
   <nav class="menu" aria-label="Navigation principale" data-nav></nav>
@@ -24,13 +25,12 @@
     <h1>Recos</h1>
     <div class="cartouche" role="group" aria-label="Affichage">
       <button aria-pressed="true" data-vue="fil">Le fil</button>
+      <button aria-pressed="false" data-vue="moment">En ce moment</button>
       <button aria-pressed="false" data-vue="liste">Ma liste <b class="compte" id="nb"></b></button>
     </div>
-    <button class="bouton" id="ouvrir"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Recommander</button>
+    <button class="bouton" id="ouvrir" aria-label="Recommander"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Recommander</span></button>
   </div>
-  <section id="moments" aria-label="En ce moment"></section>
-  <div class="filtres" id="filtres" role="group" aria-label="Trier"></div>
-  <section id="page" aria-live="polite"></section>
+  <section id="page"></section>
 </main>
 <dialog class="feuille" id="feuille" aria-label="Recos"></dialog>
 <div class="message" id="mot" popover="manual" role="status"></div>

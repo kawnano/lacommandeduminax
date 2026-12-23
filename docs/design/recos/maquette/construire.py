@@ -28,7 +28,7 @@ for n in ("index.html", "app.css", "app.js"):
 
 for m in ("maison", "trophee", "manette", "bazar", "reglages"):
     shutil.copy(f"{R}/public/menu/{m}.webp", f"{OUT}/img/")
-for m in ("recos", "burger", "tshirt"):
+for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "bulle"):
     shutil.copy(f"{ICI}/images/{m}.webp", f"{OUT}/img/")
 shutil.copy(f"{R}/public/bande/portraits/gobelin-256.webp", f"{OUT}/img/tete-gobelin.webp")
 for f in "nain gobelin chat parrain randonneur coureur gorille ours durag".split():
@@ -41,6 +41,17 @@ def fond(im):
     return "data:image/webp;base64," + base64.b64encode(f.getvalue()).decode()
 
 
+# Les lieux en 3D (decors/decors.py) : rangés à côté des images d'œuvres, avec la place exacte du cadre.
+D = os.path.join(SRC, "../decors")
+decors = {}
+# La couleur qui prolonge chaque lieu vers le bas, sous les textes.
+SOLS = dict(cinema="#1c0508", salon="#1f1040", disques="#0b0b30", biblio="#231006", arcade="#0d0730", resto="#4a1c0c", cabine="#43102c")
+for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine", "mur", "rayon"):
+    im = Image.open(f"{D}/{n}.png").convert("RGB")
+    im.save(f"{OUT}/img/d-{n}.webp", quality=80, method=6)
+    if n not in ("mur", "rayon"):
+        decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
+
 oeuvres = json.loads(lire(f"{SRC}/oeuvres.json"))
 for o in oeuvres:
     im = Image.open(f"{SRC}/{o['fichier']}").convert("RGB")
@@ -51,4 +62,4 @@ for o in oeuvres:
     o.pop("h", None), o.pop("s", None)
     im.save(f"{OUT}/img/{o['id']}.webp", quality=82)
     del o["fichier"]
-open(f"{OUT}/donnees.js", "w", encoding="utf8").write("const OEUVRES=" + json.dumps(oeuvres, ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
+open(f"{OUT}/donnees.js", "w", encoding="utf8").write("const OEUVRES=" + json.dumps(oeuvres, ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\nconst DECORS=" + json.dumps(decors) + ";\n")
