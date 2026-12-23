@@ -186,6 +186,37 @@ export function tablette() {
   return m;
 }
 
+// --- Ce qu'on se lance ---
+export function tomate() {
+  const m = new Maille();
+  m.peindre("#e02a1c", { brille: 0.95, braise: 0.08 }).boule(0, 0, 0, 0.27, 0.235, 0.27, 20);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    m.peindre("#3f9a3a", { brille: 0.5 }).tube([[0, 0.22, 0], [Math.cos(a) * 0.12, 0.235, Math.sin(a) * 0.12], [Math.cos(a) * 0.2, 0.19, Math.sin(a) * 0.2]], 0.028, 6);
+  }
+  return m.peindre("#2f7a2c", { brille: 0.4 }).tube([[0, 0.2, 0], [0.02, 0.33, 0.01]], 0.032, 6);
+}
+/** La tomate écrasée : une flaque et ses coulures, tournées vers la salle. */
+export function flaque() {
+  const m = new Maille();
+  m.peindre("#d8231a", { brille: 1, braise: 0.1 }).boule(0, 0, 0, 0.36, 0.32, 0.1, 18);
+  for (const [x, y, r] of [[-0.36, 0.14, 0.12], [0.35, 0.2, 0.1], [0.3, -0.22, 0.13], [-0.27, -0.27, 0.1], [0.02, 0.37, 0.09]] as const) m.boule(x, y, 0, r, r, 0.07, 12);
+  m.boule(-0.1, -0.42, 0, 0.07, 0.2, 0.06, 10).boule(0.13, -0.36, 0, 0.06, 0.15, 0.06, 10);
+  m.peindre("#ffc56b", { brille: 0.8 });
+  for (const [x, y] of [[-0.1, 0.1], [0.12, 0.04], [0, -0.13], [-0.2, -0.05]] as const) m.boule(x, y, 0.09, 0.035, 0.05, 0.02, 8);
+  return m;
+}
+export function fleur() {
+  const m = new Maille();
+  m.peindre("#3f9a3a", { brille: 0.4 }).tube([[0, 0, 0], [0.03, -0.3, 0], [-0.02, -0.55, 0]], 0.035, 8);
+  m.boule(0.12, -0.32, 0, 0.12, 0.05, 0.07, 10);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    m.peindre(i % 2 ? "#ff8fc0" : "#ff6fae", { brille: 0.7, braise: 0.12 }).boule(Math.cos(a) * 0.19, 0.06 + Math.sin(a) * 0.19, 0, 0.13, 0.13, 0.07, 12);
+  }
+  return m.peindre("#ffc526", { brille: 0.8, braise: 0.2 }).boule(0, 0.06, 0.05, 0.11, 0.11, 0.08, 12);
+}
+
 // --- Le quai du contrôleur -----------------------------------------------------------------------
 export const PISTE = { x0: -6.6, x1: 5.9, large: 1.14 };
 export function quai(n: number) {

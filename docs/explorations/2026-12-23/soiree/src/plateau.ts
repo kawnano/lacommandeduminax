@@ -11,7 +11,8 @@ import { creerPieces } from "@/components/jeux/plein-jour/pieces";
 import { creerTroupe } from "@/components/jeux/plein-jour/troupe";
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
-import { EPREUVES, type ImageControle, type JoueurVue, type VueEcran } from "./commun";
+import { butinA, EPREUVES, type ImageControle, type ImageJet, type JoueurVue, type VueEcran } from "./commun";
+import { gainDe, mise, peurDuCoffre, ranger } from "./mise";
 import * as M from "./modeles";
 
 const TITRE = "400 $ 'Bowlby One', sans-serif";
@@ -31,7 +32,11 @@ const LUMIERE: Ambiance = {
 const JOUR_QUAI: Ambiance = { ...LUMIERE, soleil: [-0.45, 0.9, 0.6], cSoleil: [1.45, 1.36, 1.18], ciel: [0.42, 0.47, 0.56], sol: [0.34, 0.34, 0.38], brume: [0.35, 0.42, 0.52], haut: [0.2, 0.26, 0.36], bas: [0.35, 0.42, 0.52] };
 const CONFETTIS: P3[] = [[1, 0.6, 0.03], [0.75, 0.06, 0.04], [1, 0.9, 0.65], [0.06, 0.2, 0.85], [0.1, 0.65, 0.6]];
 const L_IA = { x: -8.05, z: 0.5 };
-const CONTROLEUR = { x: 8.75, z: -0.1, taille: 1.5 };
+const CONTROLEUR = { x: 8.55, z: 0.1, taille: 1.95 };
+/** Un coureur, par rapport à sa taille sur le plateau. */
+const COUREUR = 0.84;
+const VOL = 0.62;
+type Jet = ImageJet & { t: number; x0: number; y0: number; z0: number; pose: boolean };
 
 type Acteur = {
   j: JoueurVue;
@@ -53,6 +58,8 @@ type Acteur = {
   ecrit: string;
   course: number;
   pas: number;
+  /** Il vient de prendre une tomate, ou une fleur : sa tête change un instant. */
+  recu: { quoi: ImageJet["quoi"]; t: number } | null;
 };
 export type Etiquette = { id: string; x: number; y: number; haut: number; visible: boolean };
 
@@ -138,6 +145,15 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   /** La porte du coffre, de 0 (fermée) à 1 ; la descente de la tablette. */
   let porte = 0;
   let descente = 0;
+  /** Le butin : quand il a commencé à monter (horloge de la scène), sa hauteur, et l'alarme qui bat. */
+  let montee = 0;
+  let tas = 0.25;
+  let alarmeT = 0;
+  /** Le demi-tour du contrôleur fait trembler le quai. */
+  let secousse = 0;
+  let jets: Jet[] = [];
+  let iaRecu: { quoi: ImageJet["quoi"]; t: number } | null = null;
+  let munitions: Record<"tomate" | "fleur" | "flaque", Envoi> | null = null;
   let parleT = 0;
   let paroleN = -1;
   let vuePrec = "";
@@ -155,27 +171,15 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
 
   // --- La vue du serveur ---
   function placer() {
-    const n = acteurs.length;
-    const serre = v?.phase === "photo";
-    const pas = serre ? Math.min(1.36, 11 / n) : Math.min(1.66, 12.4 / Math.max(1, n));
-    ranger().forEach((a, i) => {
-      const x = (i - (n - 1) / 2) * pas;
-      const z = pas < 1.42 || serre ? (i % 2 ? -0.85 : 0.75) : 0.25 + Math.abs(i - (n - 1) / 2) * 0.1;
+    if (!v) return;
+    const places = ranger(v, milieu);
+    milieu = places.ordre;
+    for (const a of acteurs) {
+      const { x, z } = places.de.get(a.j.id)!;
       if (a.x === Infinity) a.x = x;
       Object.assign(a, { bx: x, bz: z });
       if (Number.isNaN(a.z)) a.z = z;
-    });
-  }
-  /** L'ordre sur scène : celui d'arrivée, puis le podium au milieu. Les deux finalistes ne trahissent pas le premier. */
-  function ranger(): Acteur[] {
-    const c = v?.ceremonie;
-    if (!c || c.pas === "trophee" || acteurs.length < 3) return v?.phase === "photo" && milieu.length === acteurs.length ? milieu.map((id) => acteurs.find((a) => a.j.id === id) ?? acteurs[0]) : acteurs;
-    const [un, deux, trois] = c.podium;
-    const finale = c.pas === "troisieme" ? [un, deux].sort() : [deux, un];
-    const autres = acteurs.map((a) => a.j.id).filter((id) => id !== un && id !== deux && id !== trois);
-    const gauche = autres.filter((_, i) => i % 2);
-    milieu = [...gauche, ...finale, trois, ...autres.filter((_, i) => i % 2 === 0)];
-    return milieu.map((id) => acteurs.find((a) => a.j.id === id)!);
+    }
   }
   const sauter = (a: Acteur, h = 0.55, d = 0.5) => {
     if (!calme) a.saut = { t: 0, d, h };
@@ -193,8 +197,9 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
         return a;
       }
       change = true;
-      return { j, x: Infinity, z: NaN, h: calme ? M.COLONNE.bas : -1.6, but: M.COLONNE.bas, saut: null, sauts: j.sauts, humeur: "content", danse: 0, lacet: 0, allume: false, score: j.points ?? 0, ecrit: "", course: 0, pas: 0 };
+      return { j, x: Infinity, z: NaN, h: calme ? M.COLONNE.bas : -1.6, but: M.COLONNE.bas, saut: null, sauts: j.sauts, humeur: "content", danse: 0, lacet: 0, allume: false, score: j.points ?? 0, ecrit: "", course: 0, pas: 0, recu: null };
     });
+    if (n.epreuve === "controle") troupe.charger("controleur");
     if (n.parole && n.parole.n !== paroleN) {
       paroleN = n.parole.n;
       parleT = Math.min(4, 0.9 + n.parole.texte.length * 0.045);
@@ -204,112 +209,19 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     vuePrec = etape;
     if (change || (nouvelle && (n.phase === "ceremonie" || n.phase === "photo" || avant?.phase === "photo" || avant?.phase === "souvenir"))) placer();
     const j = n.jeu;
-    const montant = (id: string) => (j && "gains" in j && j.gains ? (j.gains[id] ?? 0) : 0);
+    const montant = (id: string) => gainDe(n, id);
+    if (j?.id === "coffre" && nouvelle && j.etape === "monte") montee = t - j.depuis / 1000;
+    if (j?.id === "coffre" && nouvelle && j.issue === "alarme") alarmeT = 2.6;
     const premier = [...acteurs].sort((a, b) => a.j.place - b.j.place);
-    const maxi = Math.max(160, ...acteurs.map((a) => a.j.points ?? 0));
     gagnant = n.ceremonie && ["premier"].includes(n.ceremonie.pas) ? n.ceremonie.podium[0] : null;
 
     for (const a of acteurs) {
-      let h: number = M.COLONNE.bas;
-      let humeur: NomExpression = "sourire";
-      let danse = 0;
-      let allume = false;
       if (a.j.sauts !== a.sauts) {
         a.sauts = a.j.sauts;
         sauter(a, 0.8, 0.55);
       }
-      switch (n.phase) {
-        case "salon":
-          humeur = a.saut ? "rire" : "content";
-          break;
-        case "tirage":
-          humeur = "surpris";
-          allume = !!n.tirage?.votes[a.j.id];
-          if (n.tirage?.par === a.j.id) humeur = "malicieux";
-          break;
-        case "regle":
-          if (n.epreuve === "controle") troupe.charger("controleur");
-          humeur = a.j.pret ? "defi" : "pensif";
-          allume = a.j.pret;
-          break;
-        case "bilan":
-          h = a.j.points === null ? M.COLONNE.bas : M.COLONNE.bas + (M.COLONNE.haut - M.COLONNE.bas) * (a.j.points / maxi);
-          humeur = a.j.points === null ? "inquiet" : a.j.place === 1 ? "victoire" : a.j.place === acteurs.length ? "boude" : (a.j.gain ?? 0) >= 50 ? "content" : (a.j.gain ?? 0) < 15 ? "decu" : "sourire";
-          danse = a.j.place === 1 ? 1 : 0;
-          if (nouvelle && (a.j.gain ?? 0) >= 50) sauter(a);
-          break;
-        case "surprise": {
-          const s = n.surprise;
-          const dedans = s && (s.de === a.j.id || s.vers === a.j.id);
-          if (s?.id !== "rideau" && a.j.points !== null) h = 0.87 + 0.12 * (a.j.points / maxi);
-          humeur = s?.id === "impots" ? (s.de === a.j.id ? "rage" : s.vers === a.j.id ? "victoire" : "rire") : s?.id === "choix" ? (dedans ? "malicieux" : "peur") : s?.id === "alliance" ? (dedans ? "gene" : "sceptique") : "choque";
-          if (nouvelle && s?.vers === a.j.id) sauter(a, 0.9, 0.7);
-          break;
-        }
-        case "ceremonie": {
-          const c = n.ceremonie!;
-          const rang = c.podium.indexOf(a.j.id);
-          const sorti = { trophee: 9, troisieme: 2, deuxieme: 1, premier: 0 }[c.pas];
-          humeur = "content";
-          if (rang <= 2 && rang >= sorti) {
-            h = [4, 2.9, 2][rang];
-            humeur = (["victoire", "fier", "content"] as const)[rang];
-            danse = rang ? 0 : 1;
-          } else if (c.pas === "premier") danse = 0.6;
-          if (c.trophee?.joueur === a.j.id) {
-            h = 1.2;
-            humeur = ({ vol: "malicieux", pris: "gene", sol: "ko", cible: "choque" } as Record<string, NomExpression>)[c.trophee.id] ?? "fier";
-            if (nouvelle) sauter(a);
-          }
-          break;
-        }
-        case "photo":
-        case "souvenir":
-          humeur = a.j.pose ?? "content";
-          h = n.phase === "souvenir" ? M.COLONNE.bas : 0.42 + (Math.abs((a as Acteur & { bz: number }).bz - 0.75) < 0.01 ? 0 : 0.8);
-          allume = !!a.j.pose;
-          danse = n.phase === "souvenir" ? 0.3 : 0;
-          break;
-        case "jeu":
-          if (!j) break;
-          if ("ont" in j) allume = j.ont.includes(a.j.id);
-          if (j.id === "quiz") {
-            humeur = j.etape === "question" ? (allume ? "fier" : "pensif") : montant(a.j.id) ? "victoire" : j.reponses?.[a.j.id] === undefined ? "dort" : "decu";
-            if (j.etape === "revele") {
-              allume = montant(a.j.id) > 0;
-              if (nouvelle && allume) sauter(a, 0.5 + montant(a.j.id) / 40);
-            }
-          } else if (j.id === "balance") {
-            humeur = j.donneur === a.j.id ? "malicieux" : allume ? "sourire" : "concentre";
-            if (j.donneur === a.j.id) h = 1.1;
-            if (j.etape === "revele") {
-              const g = montant(a.j.id);
-              humeur = g >= 45 ? "victoire" : g >= 22 ? "content" : j.donneur === a.j.id ? "boude" : "decu";
-              if (nouvelle && g >= 36) sauter(a);
-            }
-          } else if (j.id === "qui") {
-            humeur = j.etape === "vote" ? (allume ? "siffle" : "suspicieux") : j.elus.includes(a.j.id) ? "choque" : montant(a.j.id) ? "rire" : "blase";
-            if (j.etape === "revele") {
-              h = M.COLONNE.bas + (j.voix?.[a.j.id]?.length ?? 0) * 0.24;
-              allume = j.elus.includes(a.j.id);
-            }
-          } else if (j.id === "coffre") {
-            humeur = "suspicieux";
-            if (j.etape === "ouvrir") humeur = "peur";
-            if (j.etape === "revele") {
-              const vole = j.choix?.[a.j.id] === "prendre";
-              humeur = j.issue === "partage" ? "content" : vole ? (j.issue === "voleur" ? "victoire" : "gene") : j.issue === "voleur" ? "rage" : "rire";
-              allume = vole;
-              if (vole && j.issue === "voleur") h = 1.5;
-              if (nouvelle && montant(a.j.id) > 25) sauter(a, 0.8, 0.6);
-            }
-          }
-          break;
-      }
-      if (!a.j.enLigne) {
-        humeur = "dort";
-        danse = 0;
-      }
+      const { h, humeur, danse, allume, bond } = mise(n, a.j, avant);
+      if (bond && (nouvelle || n.jeu?.id === "coffre")) sauter(a, bond, 0.5 + bond * 0.1);
       a.but = h;
       a.humeur = humeur;
       a.danse = calme ? 0 : danse;
@@ -320,14 +232,14 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const l = n.phase === "surprise" ? (n.surprise?.id === "impots" ? "#ff4a3a" : n.surprise?.id === "rideau" ? "#7d5cff" : "#ffd23a") : n.epreuve && (n.phase === "regle" || n.phase === "jeu") ? EPREUVES[n.epreuve].lumiere : "#ffffff";
     const c = rgb(l);
     teinteBut = [0, 1, 2].map((i) => 0.62 + 0.38 * c[i]) as P3;
-    penombre = n.phase === "ceremonie" && n.ceremonie?.pas !== "premier" ? 0.45 : n.phase === "jeu" && j?.id === "coffre" && j.etape === "ouvrir" ? 0.5 : n.phase === "surprise" ? 0.25 : 0;
+    penombre = n.phase === "ceremonie" && n.ceremonie?.pas !== "premier" ? 0.45 : n.phase === "jeu" && j?.id === "coffre" && j.etape === "monte" ? 0.18 : n.phase === "surprise" ? 0.25 : 0;
     ampoulesVite = n.phase === "tirage" ? 9 : n.phase === "bilan" || n.phase === "ceremonie" ? 5 : 1.6;
 
     // Les confettis des grands moments.
     if (nouvelle && !calme) {
       if (n.phase === "ceremonie" && n.ceremonie?.pas === "premier") for (const x of [-6, -2, 2, 6]) pieces.confettis(x, 8.5, 0.5, 60);
       if (n.phase === "jeu" && j && "gains" in j && j.gains) for (const a of acteurs) if (montant(a.j.id) >= 18) pieces.confettis(a.x, a.but + HAUTEUR + 0.3, a.z + 0.3, 9);
-      if (j?.id === "coffre" && j.etape === "revele") for (let i = 0; i < 26; i++) pieces.lancer({ x: (Math.random() - 0.5) * 2, y: 5, z: -0.8, vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 4, vz: 1 + Math.random() * 3, a: 0, b: 0, va: 9, vb: 7, e: 0.3, c: [1, 0.55, 0.02], vie: 2.4 });
+      if (j?.id === "coffre" && j.issue === "vide") for (let i = 0; i < 26; i++) pieces.lancer({ x: (Math.random() - 0.5) * 2, y: 5, z: -0.8, vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 4, vz: 1 + Math.random() * 3, a: 0, b: 0, va: 9, vb: 7, e: 0.3, c: [1, 0.55, 0.02], vie: 2.4 });
       if (n.photo?.prise && avant?.photo && !avant.photo.prise) S.photo = null;
     }
     cadrer(nouvelle, premier);
@@ -346,7 +258,11 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     let c: Partial<typeof but> = large;
     balance = 0;
     const de = (id: string | null | undefined) => acteurs.find((a) => a.j.id === id) as (Acteur & { bx: number }) | undefined;
-    if (decor() === "quai") c = { cible: [0.6, 1.15, 0.2], lacet: 0, pente: 0.7, demiL: 10.6, demiH: 4.9, vite: 30 };
+    if (decor() === "quai") {
+      // Le quai se cadre sur ses couloirs : à deux joueurs, ils sont deux fois plus gros qu'à dix.
+      const demi = (acteurs.length * M.PISTE.large) / 2;
+      c = { cible: [0.75, 1.15, 0.1], lacet: 0, pente: 0.8, demiL: 10.2, demiH: Math.max(4.6, demi * 0.72 + 2), vite: 30 };
+    }
     else if (v.phase === "bilan" && v.joueurs.some((j) => j.points !== null)) {
       c = { cible: [-0.4, 3.95, 0], pente: 0.02, demiL: 8.9, demiH: 4.7, lacet: 0, vite: 2.2 };
       balance = 0.07;
@@ -399,7 +315,17 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const jeu = v?.phase === "jeu" ? v.jeu : null;
     const auCoffre = jeu?.id === "coffre";
     descente = calme ? Number(auCoffre) : doux(descente, auCoffre ? 1 : 0, dt, 4);
-    porte = auCoffre && jeu.etape === "revele" ? (calme ? 1 : doux(porte, 1, dt, 3)) : auCoffre && jeu.etape === "ouvrir" ? doux(porte, 0.04, dt, 3) : vers(porte, 0, dt * 3);
+    const ouvert = auCoffre && (jeu.etape === "monte" || jeu.issue === "vide");
+    // La porte s'ouvre en douceur, et claque quand l'alarme sonne.
+    porte = calme ? Number(ouvert) : ouvert ? doux(porte, 1, dt, 3) : vers(porte, 0, dt * (auCoffre && jeu.issue === "alarme" ? 9 : 3));
+    alarmeT = Math.max(0, alarmeT - dt);
+    secousse = Math.max(0, secousse - dt * 2.6);
+    if (auCoffre && jeu.etape === "monte") {
+      const s = t - montee;
+      tas = 0.25 + butinA(s * 1000) / 30;
+      for (const a of acteurs) if (!jeu.ont.includes(a.j.id) && a.j.enLigne) a.humeur = peurDuCoffre(s);
+    } else if (!auCoffre || jeu.etape === "attente") tas = 0.25;
+    avancerJets(dt);
     pieces.avancer(dt);
     if (decor() === "quai") avancerCourse(dt);
     else if (images.length) {
@@ -425,6 +351,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const b = images[k];
     const a = images[Math.max(0, k - 1)];
     const u = b.ms > a.ms ? Math.max(0, Math.min(1, (h - a.ms) / (b.ms - a.ms))) : 1;
+    if (b.c === 2 && etatControle !== 2 && !calme) secousse = 1;
     etatControle = b.c;
     regard = calme ? Number(b.c === 2) : doux(regard, b.c === 2 ? 1 : b.c === 1 ? 0.45 : 0, dt, b.c === 2 ? 22 : 9);
     acteurs.forEach((x, i) => {
@@ -438,6 +365,62 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       x.humeur = !x.j.enLigne ? "dort" : e === 3 ? "victoire" : e === 2 ? "choque" : e === 1 ? "effort" : b.c === 2 ? "siffle" : "concentre";
       x.danse = e === 3 && !calme ? 1 : 0;
       if (e === 2 && !x.saut && avant - p > 0.05) sauter(x, 0.5, 0.45);
+    });
+  }
+
+  // --- Les tomates et les fleurs ---
+  const ouEst = (id: string): P3 | null => {
+    if (id === "ia") return [L_IA.x, 0.5, L_IA.z];
+    const a = acteurs.find((x) => x.j.id === id);
+    return a ? [a.x, a.h + (a.saut ? 4 * (a.saut.t / a.saut.d) * (1 - a.saut.t / a.saut.d) * a.saut.h : 0), a.z] : null;
+  };
+  function jeter(i: ImageJet) {
+    const d = ouEst(i.de);
+    if (!d || !ouEst(i.vers) || decor() === "quai") return;
+    jets.push({ ...i, t: calme ? VOL : 0, x0: d[0], y0: d[1] + 1.5, z0: d[2] + 0.7, pose: false });
+    if (jets.length > 40) jets.shift();
+  }
+  function avancerJets(dt: number) {
+    for (const x of jets) {
+      x.t += dt;
+      if (x.pose || x.t < VOL) continue;
+      x.pose = true;
+      const p = ouEst(x.vers);
+      if (!p) continue;
+      const a = acteurs.find((q) => q.j.id === x.vers);
+      if (a) {
+        a.recu = { quoi: x.quoi, t: 1.5 };
+        if (!a.saut) sauter(a, x.quoi === "tomate" ? 0.14 : 0.3, 0.26);
+      } else iaRecu = { quoi: x.quoi, t: 1.6 };
+      if (calme) continue;
+      const c: P3[] = x.quoi === "tomate" ? [[0.72, 0.03, 0.02], [0.9, 0.1, 0.04]] : [[1, 0.3, 0.5], [1, 0.75, 0.85]];
+      for (let k = 0; k < 9; k++) pieces.lancer({ x: p[0], y: p[1] + 1.45, z: p[2] + 0.75, vx: (Math.random() - 0.5) * 5, vy: 1 + Math.random() * 3.5, vz: Math.random() * 2.5, a: 0, b: 0, va: 8, vb: 6, e: 0.12 + Math.random() * 0.08, c: c[k % 2], vie: 0.8 });
+    }
+    jets = jets.filter((x) => x.t < VOL + (x.quoi === "tomate" ? 1.7 : 2.2));
+    for (const a of acteurs) if (a.recu && (a.recu.t -= dt) <= 0) a.recu = null;
+    if (iaRecu && (iaRecu.t -= dt) <= 0) iaRecu = null;
+  }
+  function dessinerJets(o: Objet[]) {
+    if (!jets.length) return;
+    munitions ??= { tomate: r.mailler(M.tomate()), fleur: r.mailler(M.fleur()), flaque: r.mailler(M.flaque()) };
+    jets.forEach((x, i) => {
+      const p = ouEst(x.vers);
+      if (!p || !munitions) return;
+      const cible: P3 = [p[0] + ((i % 3) - 1) * 0.16, p[1] + 1.35 + (i % 2) * 0.25, p[2] + 0.78];
+      if (!x.pose) {
+        const u = Math.min(1, x.t / VOL);
+        const y = x.y0 + (cible[1] - x.y0) * u + 4 * u * (1 - u) * (1.1 + Math.abs(cible[0] - x.x0) * 0.16);
+        o.push({ maille: munitions[x.quoi], M: suite(translation(x.x0 + (cible[0] - x.x0) * u, y, x.z0 + (cible[2] - x.z0) * u + 0.5 * Math.sin(u * 3.14)), rotationZ(x.t * 9), echelle(1.25)) });
+      } else if (x.quoi === "tomate") {
+        // Elle s'écrase, puis glisse.
+        const s = x.t - VOL;
+        const e = Math.min(1, 0.4 + s * 9) * Math.min(1, Math.max(0.01, (1.7 - s) * 4));
+        o.push({ maille: munitions.flaque, M: suite(translation(cible[0], cible[1] - Math.max(0, s - 0.35) * 0.42, cible[2]), rotationZ(i), echelle(e * 1.15, e * 1.15, 1)) });
+      } else {
+        // La fleur reste piquée sur sa tête.
+        const s = x.t - VOL;
+        o.push({ maille: munitions.fleur, M: suite(translation(p[0] + ((i % 3) - 1) * 0.3, p[1] + HAUTEUR + 0.22, p[2] + 0.1), rotationZ(((i % 3) - 1) * -0.3 + (calme ? 0 : Math.sin(t * 6 + i) * 0.1)), echelle(Math.min(1, 0.3 + s * 6) * Math.min(1, Math.max(0.01, (2.2 - s) * 4)) * 1.2)) });
+      }
     });
   }
 
@@ -477,28 +460,29 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       const ecrase = a.saut ? (u < 0.12 || u > 0.9 ? -0.12 : 0.07) : (calme ? 0 : Math.sin(t * 2.1 + x * 2) * 0.01) - (a.danse ? (0.16 - rythme) * 0.25 * a.danse : 0);
       const dort = !a.j.enLigne;
       const y = a.h + saut + rythme;
-      f.push(...troupe.poser(a.j.figurine, { x, y, z, lacet: -x * 0.022 + (calme ? 0 : Math.sin(t * 0.7 + x * 3) * 0.07), roulis: (dort ? 0.09 : 0) + (a.danse ? Math.sin(t * 2.6 + x) * 0.05 * a.danse : 0), ecrase, teinte: dort ? [0.5, 0.52, 0.6] : undefined, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
-      if (gagnant === a.j.id) o.push({ maille: maille.couronne, M: suite(translation(x, y + HAUTEUR + 0.28 + (calme ? 0 : Math.sin(t * 2) * 0.06), z), tourY(t * (calme ? 0 : 1.4)), echelle(1.25)) });
+      f.push(...troupe.poser(a.j.figurine, { x, y, z, lacet: -x * 0.022 + (calme ? 0 : Math.sin(t * 0.7 + x * 3) * 0.07), roulis: (dort ? 0.09 : 0) + (a.danse ? Math.sin(t * 2.6 + x) * 0.05 * a.danse : 0), ecrase, teinte: dort ? [0.5, 0.52, 0.6] : undefined, humeur: { nom: a.recu && a.j.enLigne ? (a.recu.quoi === "tomate" ? "degoute" : "amoureux") : a.humeur, t: t * 1000, qui: a.j.id } }));
+      if (gagnant === a.j.id || (v?.phase === "photo" && a.j.place === 1 && acteurs.length > 2)) o.push({ maille: maille.couronne, M: suite(translation(x, y + HAUTEUR + 0.28 + (calme ? 0 : Math.sin(t * 2) * 0.06), z), tourY(t * (calme ? 0 : 1.4)), echelle(1.25)) });
     }
     if (descente > 0.02) {
       coffre ??= { corps: r.mailler(M.coffreCorps()), porte: r.mailler(M.coffrePorte()), butin: r.mailler(M.butin()), tablette: r.mailler(M.tablette()) };
       const j = v?.jeu?.id === "coffre" ? v.jeu : null;
-      const tremble = j?.etape === "ouvrir" && !calme ? Math.sin(t * 47) * 0.035 : 0;
+      const tremble = calme ? 0 : alarmeT > 1.6 ? Math.sin(t * 47) * 0.05 : j?.etape === "monte" ? Math.sin(t * 41) * Math.min(0.03, Math.max(0, t - montee - 4) * 0.006) : 0;
       const T = translation(M.COFFRE.x + tremble, M.COFFRE.y + (1 - descente) * 7, M.COFFRE.z);
       o.push({ maille: coffre.tablette, M: T }, { maille: coffre.corps, M: T });
-      if (j?.etape === "revele") o.push({ maille: coffre.butin, M: suite(T, translation(0, 0.05, 0.1), echelle(j.issue === "bagarre" || j.issue === "partage" ? 1 : Math.max(0.001, 1 - porte))) });
-      const ouverture = porte + (calme ? 0 : Math.max(0, Math.sin(t * 2)) * 0.0);
-      o.push({ maille: coffre.porte, M: suite(T, translation(-M.COFFRE.l + 0.36, 0, M.COFFRE.p - 0.05), tourY(-ouverture * 1.95)) });
+      if (porte > 0.02) o.push({ maille: coffre.butin, M: suite(T, translation(0, -1.2, 0.1), echelle(Math.min(1.12, 0.55 + tas * 0.5), Math.min(2, tas * 1.45), 1), translation(0, 1.2, 0)) });
+      o.push({ maille: coffre.porte, M: suite(T, translation(-M.COFFRE.l + 0.36, 0, M.COFFRE.p - 0.05), tourY(-porte * 1.95)) });
     }
+    dessinerJets(o);
   }
   function humeurIA(): NomExpression {
     if (!v) return "sourire";
+    if (iaRecu) return iaRecu.quoi === "tomate" ? "rage" : "emu";
     if (v.phase === "surprise") return "malicieux";
     if (v.phase === "ceremonie") return v.ceremonie?.pas === "premier" ? "victoire" : "emu";
     if (v.phase === "photo" || v.phase === "souvenir") return "clin";
     if (v.pause) return "blase";
     const j = v.jeu;
-    if (j?.id === "coffre" && j.etape === "revele") return j.issue === "partage" ? "attendri" : "choque";
+    if (j?.id === "coffre" && j.issue) return j.issue === "vide" ? "blase" : "fourire";
     if (j && "gains" in j && j.gains) return Object.values(j.gains).some((g) => g > 0) ? "content" : "sceptique";
     return parleT > 0 ? "content" : "sourire";
   }
@@ -512,7 +496,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     o.push({ maille: quai.signal, M: translation(-0.2, ySignal, zSignal), sansOmbre: true }, { maille: quai.guerite, M: translation(CONTROLEUR.x, 0, CONTROLEUR.z) });
     p.push({ p: pSignal[etatControle], M: suite(translation(-0.2, ySignal, zSignal + 0.18), echelle(5.6, 1.05, 1)), lueur: 1 });
     if (regard > 0.05 && etatControle > 0) p.push({ p: pRegard, M: suite(translation((M.PISTE.x0 + M.PISTE.x1) / 2, 0.012, 0), tourX(-Math.PI / 2), echelle(M.PISTE.x1 - M.PISTE.x0 + 0.6, demi * 2, 1)), lueur: 1, opacite: etatControle === 2 ? regard : regard * 0.3 });
-    f.push(...troupe.poser("controleur", { x: CONTROLEUR.x, y: 0.6, z: CONTROLEUR.z, taille: CONTROLEUR.taille, lacet: 1.9 - regard * 3.15, tangage: regard * 0.12, humeur: { nom: etatControle === 2 ? "suspicieux" : etatControle === 1 ? "sceptique" : "siffle", t: t * 1000 } }));
+    f.push(...troupe.poser("controleur", { x: CONTROLEUR.x, y: 0.6, z: CONTROLEUR.z, taille: CONTROLEUR.taille * (1 + secousse * 0.14), lacet: 1.9 - regard * 3.15, tangage: regard * (0.12 + secousse * 0.16), humeur: { nom: etatControle === 2 ? "suspicieux" : etatControle === 1 ? "sceptique" : "siffle", t: t * 1000 } }));
     acteurs.forEach((a, i) => {
       const z = (i - (n - 1) / 2) * M.PISTE.large;
       const x = M.PISTE.x0 + a.course * (M.PISTE.x1 - M.PISTE.x0) + (a.course >= 1 ? 0.75 : 0);
@@ -521,7 +505,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       const court = a.humeur === "effort";
       const jambe = court ? Math.sin(a.pas) * 0.75 : 0;
       if (a.course > 0.005) o.push({ maille: aLaCouleur(a.j.couleur).trace, M: suite(translation(M.PISTE.x0, 0, z), echelle(x - M.PISTE.x0, 1, 1)), sansOmbre: true });
-      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille: 0.66, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
+      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille: COUREUR, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
     });
   }
   function dessiner() {
@@ -533,7 +517,15 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     (surQuai ? dessinerQuai : dessinerPlateau)(o, f, p);
     const B = surQuai ? JOUR_QUAI : LUMIERE;
     const mul3 = (a: P3, b: P3) => a.map((x, i) => x * b[i]) as P3;
-    const ambiance = surQuai ? B : { ...B, cSoleil: mul3(B.cSoleil, teinte), ciel: mul3(B.ciel, teinte) };
+    // L'alarme : le plateau passe au rouge, une fois par seconde (jamais plus vite, pour les yeux).
+    if (!surQuai && alarmeT > 0) {
+      const k = calme ? 0.6 : 0.35 + 0.5 * Math.abs(Math.cos((2.6 - alarmeT) * Math.PI));
+      teinte = [1, 1 - k * 0.8, 1 - k * 0.85];
+    }
+    // Il se retourne : le quai rougit et la caméra sursaute.
+    if (surQuai && secousse > 0) vue = { ...vue, cible: [vue.cible[0] + Math.sin(t * 60) * secousse * 0.05, vue.cible[1] + Math.cos(t * 53) * secousse * 0.05, vue.cible[2]] };
+    const rougi = surQuai ? regard * Number(etatControle === 2) : 0;
+    const ambiance = surQuai ? { ...B, cSoleil: mul3(B.cSoleil, [1, 1 - rougi * 0.3, 1 - rougi * 0.4]), ciel: mul3(B.ciel, [1 + rougi * 0.15, 1 - rougi * 0.3, 1 - rougi * 0.35]) } : { ...B, cSoleil: mul3(B.cSoleil, teinte), ciel: mul3(B.ciel, teinte) };
     r.rendre({ vue, ambiance, objets: o, figurines: f, panneaux: p, pieces: pieces.toutes(), ombre: { centre: [0, 1.5, 0], rayon: 11.5 }, t: calme ? 0 : t });
   }
 
@@ -550,7 +542,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     if (decor() === "quai")
       return acteurs.map((a, i) => {
         const z = (i - (n - 1) / 2) * M.PISTE.large;
-        const q = r.projeter([M.PISTE.x0 - 1.35, 0.1, z]);
+        const q = r.projeter([M.PISTE.x0 - 1.5, 0.1, z]);
         return { id: a.j.id, x: q.x, y: q.y, haut: q.y, visible: true };
       });
     return acteurs.map((a) => {
@@ -572,7 +564,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     return image;
   }
   return {
-    montrer, recevoir, avancer, dessiner, rectangle, etiquettes, bouche, photographier,
+    montrer, recevoir, jeter, avancer, dessiner, rectangle, etiquettes, bouche, photographier,
     confettis: pieces.confettis,
     quai: () => decor() === "quai",
     /** La caméra a fini de bouger : on peut écrire sur l'écran géant. */

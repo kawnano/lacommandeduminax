@@ -7,9 +7,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { creerManette } from "@/lib/poids-lourd/melee";
 import { surnomDe } from "@/lib/bande";
 import { IDS as FIGURINES } from "@/lib/poids-lourd/regles";
-import { DUREES, EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, nomCourt } from "./commun";
+import { DUREES, EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type Projectile, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, de, nomCourt } from "./commun";
 import { Affiche, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
-import { part, surCadran, Zones } from "./Ecran";
+import { Butin, part, surCadran, Zones } from "./Ecran";
 
 type Envoyer = (g: Geste) => void;
 type Prive<K extends PriveManette["id"]> = Extract<PriveManette, { id: K }>;
@@ -85,6 +85,7 @@ export function Manette({ vue, envoyer, photo, surEnregistrer, coupe }: { vue: V
           {vue.pause === "hote" && moi.hote && <button type="button" className="gs-b gs-b-action" onClick={() => envoyer({ type: "pause", oui: false })}>Reprendre</button>}
         </div>
       )}
+      <Recu recu={vue.recu} />
       {coupe && (
         <div className="gs-voile">
           <h2>Connexion perdue</h2>
@@ -119,18 +120,29 @@ function Ecrans({ vue, envoyer, photo, surEnregistrer }: { vue: VueManette; envo
             {minuteur}
           </>
         );
-      return <Regarde texte={t.par ? `${vue.joueurs.find((x) => x.id === t.par)?.nom} choisit` : "Regarde l'écran"} />;
+      return (
+        <>
+          <h1>{t.par ? `${vue.joueurs.find((x) => x.id === t.par)?.nom} choisit` : "Vise quelqu'un"}</h1>
+          <Lancer vue={vue} envoyer={envoyer} />
+        </>
+      );
     }
     case "regle": {
       const e = EPREUVES[vue.epreuve!];
+      if (moi.pret)
+        return (
+          <>
+            <h1>Prêt</h1>
+            <p className="gs-aide">On attend les autres</p>
+            <Lancer vue={vue} envoyer={envoyer} />
+          </>
+        );
       return (
         <>
           <h1>{e.nom}</h1>
           <Geste id={vue.epreuve!} />
           <p className="gs-aide">{e.manette}</p>
-          <button type="button" className="gs-b gs-b-action gs-b-grand" disabled={moi.pret} onClick={() => envoyer({ type: "pret" })}>
-            {moi.pret ? "On attend les autres" : "Prêt"}
-          </button>
+          <button type="button" className="gs-b gs-b-action gs-b-grand" onClick={() => envoyer({ type: "pret" })}>Prêt</button>
         </>
       );
     }
@@ -141,7 +153,7 @@ function Ecrans({ vue, envoyer, photo, surEnregistrer }: { vue: VueManette; envo
       if (p.id === "poids") return p.etat === "dehors" ? <Public p={p} vue={vue} envoyer={envoyer} /> : <Lutte p={p} envoyer={envoyer} />;
       if (p.id === "controle") return <Course p={p} envoyer={envoyer} />;
       if (p.id === "qui" && j.id === "qui") return <><Qui j={j} p={p} vue={vue} envoyer={envoyer} />{minuteur}</>;
-      if (p.id === "coffre" && j.id === "coffre") return <><Coffre j={j} p={p} moi={vue.moi} envoyer={envoyer} />{minuteur}</>;
+      if (p.id === "coffre" && j.id === "coffre") return <><Coffre j={j} p={p} envoyer={envoyer} /></>;
       return null;
     case "bilan":
       return (
@@ -152,7 +164,7 @@ function Ecrans({ vue, envoyer, photo, surEnregistrer }: { vue: VueManette; envo
               <h1>{ordinal(moi.place)} sur {vue.joueurs.length}</h1>
             </>
           )}
-          <Sauter envoyer={envoyer} />
+          <Lancer vue={vue} envoyer={envoyer} />
         </div>
       );
     case "surprise": {
@@ -162,7 +174,8 @@ function Ecrans({ vue, envoyer, photo, surEnregistrer }: { vue: VueManette; envo
         <div className="gs-bilan" data-touche={moiDedans || undefined}>
           <h1>{SURPRISES[s.id].nom}</h1>
           {s.id === "impots" && moiDedans && <strong>{signe(s.vers === vue.moi ? s.montant : -s.montant)}</strong>}
-          <p>{s.id === "alliance" && moiDedans ? `Tu gagnes avec ${vue.joueurs.find((x) => x.id === (s.de === vue.moi ? s.vers : s.de))?.nom}` : s.id === "choix" && moiDedans ? "À toi de choisir la suite" : SURPRISES[s.id].texte}</p>
+          <p>{s.id === "alliance" && moiDedans ? `Tu gagnes avec ${vue.joueurs.find((x) => x.id === (s.de === vue.moi ? s.vers : s.de))?.nom}` : s.id === "choix" && moiDedans ? "À toi de choisir la suite" : s.id === "prime" && s.de === vue.moi ? "Tout le monde veut te battre" : s.id === "echange" && moiDedans ? `Tu prends les points ${de(vue.joueurs.find((x) => x.id === (s.de === vue.moi ? s.vers : s.de))?.nom ?? "")}` : SURPRISES[s.id].texte}</p>
+          <Lancer vue={vue} envoyer={envoyer} />
         </div>
       );
     }
@@ -213,9 +226,9 @@ function Geste({ id }: { id: string }) {
     <svg className="gs-geste" data-g={id} viewBox="0 0 160 100" aria-hidden="true">
       <rect x="4" y="4" width="152" height="92" rx="16" className="corps" />
       {id === "controle" && <><rect x="26" y="26" width="108" height="48" rx="14" className="cle" /><circle cx="80" cy="52" r="15" className="doigt" /></>}
-      {(id === "quiz" || id === "coffre") && [0, 1, 2, 3].slice(0, id === "quiz" ? 4 : 2).map((i) => <rect key={i} x={id === "quiz" ? 20 + (i % 2) * 62 : 20 + i * 62} y={id === "quiz" ? 18 + Math.floor(i / 2) * 34 : 22} width="58" height={id === "quiz" ? 30 : 56} rx="8" className={`c${i}`} />)}
+      {id === "quiz" && [0, 1, 2, 3].map((i) => <rect key={i} x={20 + (i % 2) * 62} y={18 + Math.floor(i / 2) * 34} width="58" height={30} rx="8" className={`c${i}`} />)}
       {id === "quiz" && <circle cx="111" cy="33" r="11" className="doigt" />}
-      {id === "coffre" && <circle cx="49" cy="50" r="12" className="doigt" />}
+      {id === "coffre" && <><rect x="22" y="18" width="116" height="64" rx="14" className="c0" /><circle cx="80" cy="54" r="14" className="doigt" /></>}
       {id === "poids" && <><circle cx="44" cy="54" r="22" className="cle" /><circle cx="44" cy="54" r="10" className="doigt" /><circle cx="122" cy="62" r="15" className="c0" /><circle cx="94" cy="72" r="11" className="c1" /></>}
       {id === "qui" && [0, 1, 2].map((i) => <circle key={i} cx={38 + i * 42} cy="50" r="17" className={`c${i}`} />)}
       {id === "qui" && <circle cx="80" cy="60" r="11" className="doigt" />}
@@ -233,7 +246,7 @@ function Salon({ vue, envoyer }: { vue: VueManette; envoyer: Envoyer }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <div className="gs-salon">
-      <Sauter envoyer={envoyer} />
+      {moi.hote ? <Sauter envoyer={envoyer} /> : <Lancer vue={vue} envoyer={envoyer} />}
       {moi.hote ? (
         <>
           <div className="gs-choix" role="radiogroup" aria-label="Nombre d'épreuves">
@@ -513,7 +526,7 @@ function Course({ p, envoyer }: { p: Prive<"controle">; envoyer: Envoyer }) {
       removeEventListener("keyup", f);
     };
   }, []);
-  if (p.etat === "arrive") return <Regarde texte="Passé" />;
+  if (p.etat === "arrive") return <Sifflet attente={p.siffle} envoyer={envoyer} />;
   return (
     <button
       type="button"
@@ -529,6 +542,21 @@ function Course({ p, envoyer }: { p: Prive<"controle">; envoyer: Envoyer }) {
       <i />
       <b>{pris ? "Vu" : p.etat === "attend" ? "Prépare-toi" : tenu ? "Lâche à temps" : "Tiens pour avancer"}</b>
     </button>
+  );
+}
+
+/** Arrivé : on siffle, et le contrôleur se retourne sur ceux qui courent encore. */
+function Sifflet({ attente, envoyer }: { attente: number; envoyer: Envoyer }) {
+  return (
+    <>
+      <h1>Tu es passé</h1>
+      <button type="button" className="gs-b gs-siffle" disabled={attente > 0} onPointerDown={() => { vibrer([15, 20, 15]); envoyer({ type: "siffler" }); }} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && envoyer({ type: "siffler" })}>
+        <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M8 20h48v14c10 4 16 12 16 20a22 22 0 0 1-44 0c0-6 2-10 5-14H8Z" /><circle cx="50" cy="52" r="8" /><path d="M66 18l10-10M74 28l14-4M56 12l2-10" /></svg>
+        Siffle
+      </button>
+      <div className="gs-recharge" key={attente > 0 ? "attend" : "pret"} data-attend={attente > 0 || undefined} style={{ "--duree": "6s" } as CSSProperties}><i /></div>
+      <p className="gs-aide">Il se retourne sur les autres</p>
+    </>
   );
 }
 
@@ -548,26 +576,86 @@ function Qui({ j, p, vue, envoyer }: { j: VueQui; p: Prive<"qui">; vue: VueManet
     </>
   );
 }
-function Coffre({ j, p, moi, envoyer }: { j: VueCoffre; p: Prive<"coffre">; moi: string; envoyer: Envoyer }) {
-  const g = j.gains?.[moi];
-  if (g !== undefined) return <div className="gs-bilan"><strong data-rate={!g || undefined}>{g ? signe(g) : "Rien"}</strong><p>{j.issue === "voleur" && g > 0 ? "Joli coup" : j.issue === "voleur" ? "On t'a volé" : j.issue === "bagarre" && !g ? "Tu n'étais pas seul" : "Bien joué"}</p></div>;
-  const ferme = j.etape !== "parler";
+function Coffre({ j, p, envoyer }: { j: VueCoffre; p: Prive<"coffre">; envoyer: Envoyer }) {
+  useEffect(() => {
+    if (p.etat === "coince") vibrer([120, 60, 120, 60, 200]);
+  }, [p.etat]);
+  if (p.etat === "sorti" || p.etat === "coince")
+    return (
+      <div className="gs-bilan" data-coince={p.etat === "coince" || undefined}>
+        <strong data-rate={p.etat === "coince" || undefined}>{p.etat === "coince" ? "Coincé" : signe(p.mien)}</strong>
+        <p>{p.etat === "coince" ? "Tu repars sans rien" : j.issue ? "Dans ta poche" : "Tu es dehors"}</p>
+      </div>
+    );
+  const monte = p.etat === "dedans";
   return (
-    <>
-      <h1>{ferme ? "Trop tard pour changer" : p.mien ? "Tu peux encore changer" : "Personne ne te voit"}</h1>
-      <div className="gs-coffre">
-        {(["partager", "prendre"] as const).map((x) => (
-          <button key={x} type="button" data-x={x} aria-pressed={p.mien === x} disabled={ferme} onClick={() => { vibrer(20); envoyer({ type: "coffre", choix: x }); }}>
-            {x === "partager" ? (
-              <svg viewBox="0 0 80 80" aria-hidden="true">{[0, 1, 2, 3].map((i) => <circle key={i} cx={24 + (i % 2) * 32} cy={24 + Math.floor(i / 2) * 32} r="13" />)}</svg>
-            ) : (
-              <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M31 22 25 9h30l-6 13c14 8 22 22 22 34 0 12-10 18-31 18S9 68 9 56c0-12 8-26 22-34Z" /></svg>
-            )}
-            <b>{x === "partager" ? "Partager" : "Tout prendre"}</b>
+    <button type="button" className="gs-sortir" data-monte={monte || undefined} disabled={!monte} onPointerDown={() => { vibrer(25); envoyer({ type: "sortir" }); }} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && envoyer({ type: "sortir" })}>
+      {monte ? <Butin depuis={j.depuis} cle={j.n} muet /> : <strong className="gs-butin">0</strong>}
+      <b>{monte ? "Sors" : "Le coffre s'ouvre"}</b>
+    </button>
+  );
+}
+
+// --- Entre les épreuves : lancer quelque chose à quelqu'un, sur la télé ----------------------------
+const Dessin = ({ quoi }: { quoi: Projectile }) =>
+  quoi === "tomate" ? (
+    <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="28" rx="18" ry="16" fill="#e02a1c" /><ellipse cx="17" cy="22" rx="5" ry="3.4" fill="#ff7a62" transform="rotate(-28 17 22)" /><path d="M24 15c-3-5-9-5-12-2 4 0 6 2 7 5 2-2 4-2 5-1 1-1 4-1 6 1 0-3 2-5 6-5-3-3-9-3-12 2Zm-1.5 0L22 6h4l-.6 9Z" fill="#3f9a3a" /></svg>
+  ) : (
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24c0 8 1 13-1 20" stroke="#3f9a3a" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M24 36c5-6 11-5 13-4-2 5-8 7-13 4Z" fill="#3f9a3a" />{[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={24 + Math.cos((i * Math.PI) / 3) * 8.5} cy={17 + Math.sin((i * Math.PI) / 3) * 8.5} r="6.4" fill={i % 2 ? "#ff9ccb" : "#ff6fae"} />)}<circle cx="24" cy="17" r="5.6" fill="#ffc526" /></svg>
+  );
+function Lancer({ vue, envoyer }: { vue: VueManette; envoyer: Envoyer }) {
+  const [quoi, setQuoi] = useState<Projectile>("tomate");
+  const [vols, setVols] = useState<{ n: number; id: string; quoi: Projectile }[]>([]);
+  const n = useRef(0);
+  const dernier = useRef(0);
+  const jeter = (id: string) => {
+    if (id === vue.moi) {
+      vibrer(15);
+      return envoyer({ type: "sauter" });
+    }
+    if (performance.now() - dernier.current < 350) return;
+    dernier.current = performance.now();
+    vibrer(12);
+    envoyer({ type: "jeter", quoi, id });
+    setVols((l) => [...l.slice(-5), { n: ++n.current, id, quoi }]);
+  };
+  return (
+    <div className="gs-lancer">
+      <div role="radiogroup" aria-label="Quoi lancer">
+        {(["tomate", "fleur"] as const).map((q) => (
+          <button key={q} type="button" role="radio" aria-checked={q === quoi} aria-label={q === "tomate" ? "Une tomate" : "Une fleur"} onClick={() => setQuoi(q)}>
+            <Dessin quoi={q} />
           </button>
         ))}
       </div>
-    </>
+      <div className="gs-tetes">
+        {[...vue.joueurs.map((j) => j.id), "ia"].map((id) => {
+          const j = vue.joueurs.find((x) => x.id === id);
+          return (
+            <button key={id} type="button" aria-label={id === vue.moi ? "Saute" : `Lancer à ${j?.nom ?? "L'IA"}`} onPointerDown={() => jeter(id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !e.repeat && jeter(id)}>
+              {j ? <Tete j={j} /> : <span className="gs-tete" style={{ "--mq": "#c8d4ff" } as CSSProperties}><img src={fichier("/bande/portraits/fee-256.webp")} alt="" width={128} height={128} draggable={false} /><b>L&apos;IA</b></span>}
+              {id === vue.moi && <em>Saute</em>}
+              {vols.filter((v) => v.id === id).map((v) => <i key={v.n} data-q={v.quoi}><Dessin quoi={v.quoi} /></i>)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+/** Ce que je prends en pleine figure s'écrase aussi sur mon téléphone. */
+function Recu({ recu }: { recu: VueManette["recu"] }) {
+  const premier = useRef(recu?.n ?? 0);
+  const n = recu?.n ?? 0;
+  const neuf = n > premier.current;
+  useEffect(() => {
+    if (neuf) vibrer([30, 30, 30]);
+  }, [n, neuf]);
+  if (!recu || !neuf) return null;
+  return (
+    <div className="gs-recu" key={n} data-q={recu.quoi} style={{ "--x": `${20 + ((n * 37) % 60)}%`, "--y": `${22 + ((n * 23) % 40)}%`, "--a": `${(n * 71) % 360}deg` } as CSSProperties} aria-hidden="true">
+      {recu.quoi === "tomate" ? <svg viewBox="-60 -60 120 120"><path d="M0-34C14-52 30-36 27-22c20-10 34 8 17 20 18 8 8 30-10 25 2 20-20 26-27 11-6 24-30 20-27 0-20 10-34-8-18-22-22-4-20-30 0-28-8-20 14-34 38-18Z" /><circle cx="-46" cy="-34" r="6" /><circle cx="48" cy="38" r="7" /><circle cx="-8" cy="54" r="5" /><circle cx="50" cy="-34" r="4" /></svg> : <Dessin quoi="fleur" />}
+    </div>
   );
 }
 

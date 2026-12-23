@@ -31,11 +31,12 @@ export function creerPilote(envoyer: (g: Geste) => void, hasard: () => number = 
     }
     if (v.phase === "photo") plusTard(1500 + hasard() * 3000, () => envoyer({ type: "poser", pose: un(POSES).id }));
     if (v.phase === "ceremonie") for (let k = 0; k < 4; k++) plusTard(400 + k * 500, () => envoyer({ type: "sauter" }));
+    if (["tirage", "bilan", "surprise"].includes(v.phase)) for (let k = 0; k < 3; k++) plusTard(1200 + k * 900 + hasard() * 500, () => envoyer({ type: "jeter", quoi: hasard() < 0.7 ? "tomate" : "fleur", id: un(v.joueurs).id }));
     if (!j || !p) return;
     const reflechir = 2200 + hasard() * 4000;
     if (j.id === "quiz" && j.etape === "question") plusTard(reflechir, () => envoyer({ type: "reponse", choix: Math.floor(hasard() * 4) }));
     if (j.id === "qui" && j.etape === "vote") plusTard(reflechir, () => envoyer({ type: "voter", id: un(v.joueurs).id }));
-    if (j.id === "coffre" && j.etape === "parler") plusTard(reflechir, () => envoyer({ type: "coffre", choix: hasard() < 0.25 ? "prendre" : "partager" }));
+    if (j.id === "coffre" && j.etape === "monte" && p.id === "coffre" && p.etat === "dedans") plusTard(3500 + hasard() * 6500, () => envoyer({ type: "sortir" }));
     if (j.id === "balance" && p.id === "balance") {
       const cible = p.cible;
       if (p.donneur && j.etape === "indice" && cible !== null) plusTard(reflechir, () => envoyer({ type: "indice", texte: cible < 30 ? `Très ${j.gauche.toLowerCase()}` : cible > 70 ? `Très ${j.droite.toLowerCase()}` : "Entre les deux" }));

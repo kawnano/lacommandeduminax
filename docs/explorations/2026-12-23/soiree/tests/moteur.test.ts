@@ -81,7 +81,7 @@ describe("une soirée entière", () => {
 });
 
 describe("les secrets", () => {
-  it("la bonne réponse, la cible et les choix du coffre ne partent pas avant l'heure", () => {
+  it("la bonne réponse, la cible et l'heure de l'alarme ne partent pas avant l'heure", () => {
     for (const e of ["quiz", "balance", "coffre", "qui"] as const) {
       const p = monter(5, 2, 5);
       p.soiree.geste(p.ids[0], { type: "regler", reglages: { nombre: 3, epreuves: [e] } });
@@ -92,7 +92,8 @@ describe("les secrets", () => {
         if (!j || j.id === "poids" || j.id === "controle" || j.etape === "revele") return;
         cachees++;
         if (j.id === "quiz") expect([j.bonne, j.reponses]).toEqual([null, null]);
-        if (j.id === "coffre") expect(j.choix).toBeNull();
+        // L'heure de l'alarme ne sort jamais, même pas dans un champ de plus.
+        if (j.id === "coffre") expect(Object.keys(j).sort()).toEqual(["coinces", "depuis", "etape", "gains", "id", "issue", "n", "ont", "sortis", "total"]);
         if (j.id === "qui") expect(j.voix).toBeNull();
         if (j.id === "balance") {
           expect([j.cible, j.positions]).toEqual([null, null]);
@@ -196,7 +197,7 @@ describe("les coupures", () => {
       const id = p.soiree.rejoindre("tard", "Retard", "durag");
       p.soiree.connecter(id, true, p.heure());
       p.soiree.vueDe(id);
-      for (const g of [{ type: "reponse", choix: 0 }, { type: "avancer", tenu: true, n: 1 }, { type: "coffre", choix: "prendre" }, { type: "voter", id }, { type: "aiguille", position: 5, valide: true }, { type: "entree", x: 1, z: 0, n: 1, appuis: [0, 0] }] as never[]) p.soiree.geste(id, g);
+      for (const g of [{ type: "reponse", choix: 0 }, { type: "avancer", tenu: true, n: 1 }, { type: "sortir" }, { type: "voter", id }, { type: "aiguille", position: 5, valide: true }, { type: "entree", x: 1, z: 0, n: 1, appuis: [0, 0] }] as never[]) p.soiree.geste(id, g);
       expect(p.jusqua(() => p.soiree.phase === "souvenir"), e).toBe(true);
     }
   });

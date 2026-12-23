@@ -8,7 +8,7 @@ import { creerFinesse } from "@/components/jeux/finesse";
 import { forcee } from "@/components/jeux/plein-jour/possible";
 import { sigles } from "@/lib/joueurs";
 import type { ImageMelee } from "@/lib/poids-lourd/melee";
-import { EPREUVES, SURPRISES, type IdEpreuve, type ImageControle, type JoueurVue, type VueBalance, type VueCoffre, type VueEcran, type VuePoids, type VueQui, type VueQuiz } from "./commun";
+import { butinA, EPREUVES, SURPRISES, type IdEpreuve, type ImageControle, type ImageJet, type JoueurVue, type VueBalance, type VueCoffre, type VueEcran, type VuePoids, type VueQui, type VueQuiz } from "./commun";
 import { Affiche, calmeVoulu, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
 import { creerPlateau, type Plateau } from "./plateau";
 import { Ring, type Images } from "./Ring";
@@ -122,6 +122,7 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
     });
     const oterImages = images((texte) => {
       if (texte.startsWith('{"k":"c"')) scene.recevoir(JSON.parse(texte) as ImageControle);
+      if (texte.startsWith('{"k":"j"')) scene.jeter(JSON.parse(texte) as ImageJet);
     });
     return () => {
       fin();
@@ -153,6 +154,15 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
   }, [prise]);
 
   useSons(vue);
+  // Une tomate fait un bruit mou, le plus bas de tous ; pas plus de quatre par seconde.
+  useEffect(() => {
+    let dernier = 0;
+    return images((texte) => {
+      if (!texte.startsWith('{"k":"j"') || performance.now() - dernier < 250) return;
+      dernier = performance.now();
+      setTimeout(() => jouer(texte.includes("tomate") ? "plouf" : "fleur"), 560);
+    });
+  }, [images]);
   const ecouterRing = useCallback<Images["ecouter"]>((f) => images((texte) => texte.startsWith('{"k":"m"') && f(JSON.parse(texte) as ImageMelee)), [images]);
   const [imagesRing] = useState<Images>(() => ({ ecouter: (f) => ecouterRing(f) }));
   const surQuai = vue.phase === "jeu" && vue.jeu?.id === "controle";
@@ -227,15 +237,15 @@ function useSons(vue: VueEcran) {
     if (vue.phase === "regle" && vue.joueurs.filter((j) => j.pret).length > a.joueurs.filter((j) => j.pret).length) jouer("pret");
     if (vue.ceremonie && vue.ceremonie.pas !== a.ceremonie?.pas) jouer(vue.ceremonie.pas === "premier" ? "fanfare" : "roulement");
     const [j, k] = [vue.jeu, a.jeu];
-    if (j && "gains" in j && j.gains && !(k && "gains" in k && k.gains)) jouer(j.id === "coffre" ? "or" : Object.values(j.gains).some((x) => x > 0) ? "bon" : "rate");
-    if (j?.id === "coffre" && j.etape === "ouvrir" && k?.id === "coffre" && k.etape === "parler") jouer("coffre");
+    if (j && "gains" in j && j.gains && !(k && "gains" in k && k.gains)) jouer(j.id === "coffre" ? (j.issue === "alarme" ? "alarme" : "or") : Object.values(j.gains).some((x) => x > 0) ? "bon" : "rate");
   }, [vue]);
 }
 
 // --- Les noms, au pied des colonnes --------------------------------------------------------------
 function Noms({ vue, refNoms }: { vue: VueEcran; refNoms: RefObject<HTMLDivElement | null> }) {
   const j = vue.jeu;
-  const gains = j && "gains" in j ? j.gains : null;
+  // Au coffre, chacun affiche son butin dès qu'il est dehors.
+  const gains = j?.id === "coffre" ? Object.fromEntries(j.sortis) : j && "gains" in j ? j.gains : null;
   const courts = sigles(vue.joueurs);
   return (
     <div className="gs-noms" ref={refNoms} data-court={vue.joueurs.length > 8 || undefined} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
@@ -518,26 +528,58 @@ function DalleQui({ j, joueurs }: { j: VueQui; joueurs: JoueurVue[] }) {
   );
 }
 function DalleCoffre({ j, joueurs }: { j: VueCoffre; joueurs: JoueurVue[] }) {
-  const voleurs = j.choix ? joueurs.filter((x) => j.choix![x.id] === "prendre") : [];
-  const n = Math.max(0, ...Object.values(j.gains ?? {}));
+  const de = (id: string) => joueurs.find((x) => x.id === id);
+  const dedans = joueurs.length - j.sortis.length;
   return (
     <div className="gs-d gs-d-coffre" data-etape={j.etape} data-issue={j.issue ?? undefined} key={j.n}>
+      <div>{j.etape === "monte" && <Butin depuis={j.depuis} cle={j.n} />}</div>
       <div>
-        <b>Partager</b>
-        <span>+{j.mise / 2} chacun</span>
+        {j.etape === "monte" && (
+          <p>
+            <b key={dedans}>{dedans}</b>
+            {dedans > 1 ? "encore dedans" : "seul dedans"}
+          </p>
+        )}
       </div>
-      <div>
-        <b>Tout prendre</b>
-        <span>+{j.mise} si tu es seul</span>
-      </div>
+      {j.etape === "attente" && <p className="gs-issue"><strong>{["Premier butin", "Deuxième butin", "Dernier butin"][j.n - 1]}</strong></p>}
       {j.issue && (
         <p className="gs-issue">
-          <strong>{j.issue === "partage" ? "Tout le monde partage" : j.issue === "voleur" ? `${voleurs[0]?.nom} a tout pris` : `${voleurs.length} voleurs, zéro butin`}</strong>
-          <span>{j.issue === "partage" ? `+${n} pour chacun` : j.issue === "voleur" ? `+${n} pour lui, rien pour les autres` : `+${n} pour ceux qui partageaient`}</span>
+          <strong>{j.issue === "vide" ? "Tout le monde est sorti" : j.coinces.length ? `Coincé${j.coinces.length > 1 ? "s" : ""}` : "L'alarme"}</strong>
+          {j.coinces.length > 0 && (
+            <span>
+              {j.coinces.slice(0, 7).map((id) => {
+                const x = de(id);
+                return x && <Tete key={id} j={x} nom={false} />;
+              })}
+            </span>
+          )}
         </p>
       )}
+      <p className="gs-compte">{j.n} / {j.total}</p>
     </div>
   );
+}
+/** Le montant qui monte, calculé ici : le serveur ne dit que depuis quand. */
+export function Butin({ depuis, cle, muet }: { depuis: number; cle: number; muet?: boolean }) {
+  const texte = useRef<HTMLElement>(null);
+  const depart = useRef(depuis);
+  useEffect(() => {
+    const debut = performance.now() - depart.current;
+    let avant = -1;
+    const lire = () => {
+      const n = butinA(aLaMain() ? depart.current : performance.now() - debut);
+      if (n === avant || !texte.current) return;
+      avant = n;
+      texte.current.textContent = `+${n}`;
+      texte.current.style.setProperty("--k", String(Math.min(1, n / 30)));
+      if (!muet && n % 2 === 0) jouer("butin", n / 2);
+    };
+    lire();
+    const i = setInterval(lire, 60);
+    return () => clearInterval(i);
+  }, [cle, muet]);
+  useEffect(() => void (depart.current = depuis), [depuis]);
+  return <strong className="gs-butin" ref={texte} />;
 }
 function DalleSurprise({ vue }: { vue: VueEcran }) {
   const s = vue.surprise!;
@@ -550,7 +592,7 @@ function DalleSurprise({ vue }: { vue: VueEcran }) {
       {(de || a) && (
         <div>
           {de && <Tete j={de} />}
-          {a && <b>{s.montant ? s.montant : s.id === "alliance" ? "et" : ""}<i /></b>}
+          {a && (s.id === "echange" ? <svg viewBox="0 0 80 48" aria-label="échange avec"><path d="M8 15h56M52 4l13 11-13 11M72 35H16M28 24 15 35l13 11" /></svg> : <b>{s.montant ? s.montant : s.id === "alliance" ? "et" : ""}<i /></b>)}
           {a && <Tete j={a} />}
         </div>
       )}
@@ -673,7 +715,7 @@ function PlateauPlat({ vue, images }: { vue: VueEcran; images: FluxEcran["images
   const c = vue.ceremonie;
   const haut = vue.phase === "bilan" || vue.phase === "surprise" || vue.phase === "ceremonie";
   const j = vue.jeu;
-  const gains = vue.phase === "bilan" ? Object.fromEntries(vue.joueurs.map((x) => [x.id, x.gain ?? 0])) : j && "gains" in j ? j.gains : null;
+  const gains = j?.id === "coffre" ? Object.fromEntries(j.sortis) : vue.phase === "bilan" ? Object.fromEntries(vue.joueurs.map((x) => [x.id, x.gain ?? 0])) : j && "gains" in j ? j.gains : null;
   return (
     <div className="gs-aplat">
       <img className="gs-ia" src={fichier("/bande/entiere/fee.webp")} alt="" />

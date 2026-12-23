@@ -5,18 +5,19 @@
 import { points as pointsCadran } from "@/lib/balance";
 import { emballer } from "@/lib/poids-lourd/melee";
 import { avancer, creer as creerMelee, estLutteur, lancerObjet, OBJETS, PAS, piloter, type Entree, type Evenement, type IdLutteur } from "@/lib/poids-lourd/regles";
+import { CARTES_CLASSIQUES } from "@/server/salons/cartes-classiques";
 import { QUESTIONS_ETAGE } from "@/server/salons/etage/questions";
-import { POINTS_PLACES, type Geste, type IdEpreuve, type ImageControle, type PriveManette, type VueEpreuve } from "./commun";
-import { CARTES_HUMAIN, CARTES_ROBOT, QUI_DE_NOUS, type Moment } from "./textes";
+import { butinA, POINTS_PLACES, type Geste, type IdEpreuve, type ImageControle, type PriveManette, type VueEpreuve } from "./commun";
+import { CARTES_ROBOT, piocher, QUI_DE_NOUS, type Moment } from "./textes";
 
 export type Participant = { id: string; nom: string; figurine: string; robot: boolean; force: number; enLigne: boolean };
 /** Ce que la soirée retient d'une épreuve pour ses trophées. */
-export type Faits = { rapide?: number; bonnes?: number; pris?: number; voix?: number; vols?: number; partages?: number; premierDehors?: number; sortis?: number; cadran?: number };
+export type Faits = { rapide?: number; bonnes?: number; pris?: number; voix?: number; butin?: number; coince?: number; premierDehors?: number; sortis?: number; cadran?: number };
 export type Contexte = {
   joueurs: Participant[];
   hasard: () => number;
-  /** Les questions et cartes déjà vues ce soir. */
-  vus: Set<string>;
+  /** Les questions et cartes déjà vues, ce soir et les soirs d'avant. */
+  vus: string[];
   /** Le temps de la soirée (ms) : il s'arrête quand elle est en pause. */
   t: () => number;
   /** L'heure réelle, pour dater les images : elle, ne s'arrête jamais. */
@@ -54,11 +55,7 @@ const melanger = <T>(l: readonly T[], h: () => number) => {
 };
 const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const parPlace = (ordre: string[]) => new Map(ordre.map((id, i) => [id, POINTS_PLACES[Math.min(i, POINTS_PLACES.length - 1)]]));
-const nouveau = <T>(l: readonly T[], cle: (x: T) => string, c: Contexte): T => {
-  const x = melanger(l, c.hasard).find((q) => !c.vus.has(cle(q))) ?? l[Math.floor(c.hasard() * l.length)];
-  c.vus.add(cle(x));
-  return x;
-};
+const nouveau = <T>(l: readonly T[], cle: (x: T) => string, c: Contexte): T => piocher(l, cle, c.vus, c.hasard);
 const objet = <T>(m: Map<string, T>): Record<string, T> => Object.fromEntries(m);
 const enJeu = (c: Contexte) => c.joueurs.filter((j) => j.enLigne);
 
@@ -122,7 +119,6 @@ function quiz(c: Contexte): Epreuve {
     c.changer();
     c.dans(4200, () => (n < total ? poser() : ((fini = true), c.changer())));
   }
-  c.dire("quiz");
   poser();
   return {
     id: "quiz",
@@ -159,7 +155,7 @@ function balance(c: Contexte): Epreuve {
     indice = null;
     places = new Map();
     valides = new Set();
-    c.dire("balance", { a: donneur.nom });
+    c.dire("balanceTour", { a: donneur.nom });
     if (donneur.robot) {
       const k = nouveau(CARTES_ROBOT, (x) => x.gauche + "|robot", c);
       carte = { gauche: k.gauche, droite: k.droite };
@@ -167,7 +163,7 @@ function balance(c: Contexte): Epreuve {
       cible = borne(ou + (c.hasard() - 0.5) * 8, 6, 94);
       c.dans(3800, () => n === cette && donner(mot));
     } else {
-      carte = nouveau(CARTES_HUMAIN, (x) => x.gauche, c);
+      carte = nouveau(CARTES_CLASSIQUES, (x) => `${x.gauche}|${x.droite}`, c);
       cible = 8 + c.hasard() * 84;
     }
     c.minuteur(40_000);
@@ -258,7 +254,6 @@ function poids(c: Contexte): Epreuve {
   let gains: Map<string, number> | null = null;
   const lutteur = (id: string) => m.lutteurs[ordre.findIndex((j) => j.id === id)];
   c.minuteur(null);
-  c.dire("poids");
   c.dans(5000, viser);
   /** Les joueurs fictifs sortis lancent aussi depuis le public. */
   function viser() {
@@ -374,18 +369,21 @@ const RECUL = 0.2;
 export const TOLERANCE = 260;
 const TOURNE = 620;
 const TEMPS_COURSE = 55_000;
+/** Qui a passé la barrière peut siffler : le contrôleur se retourne tout de suite. Une fois toutes les 6 secondes chacun. */
+export const SIFFLET = 6_000;
 function controle(c: Contexte): Epreuve {
-  type Coureur = { j: Participant; p: number; tenu: boolean; n: number; pris: number; arrive: number };
-  const l: Coureur[] = c.joueurs.map((j) => ({ j, p: 0, tenu: false, n: 0, pris: 0, arrive: 0 }));
+  type Coureur = { j: Participant; p: number; tenu: boolean; n: number; pris: number; arrive: number; siffle: number };
+  const l: Coureur[] = c.joueurs.map((j) => ({ j, p: 0, tenu: false, n: 0, pris: 0, arrive: 0, siffle: 0 }));
   const arrives: string[] = [];
   const pris = new Map<string, number>();
   let etape: "depart" | "course" | "fini" = "depart";
   let etat: 0 | 1 | 2 = 0;
   let regardeDepuis = 0;
+  let dosDepuis = 0;
+  let tour = 0;
   let gains: Map<string, number> | null = null;
   const trouve = (id: string) => l.find((x) => x.j.id === id);
   c.minuteur(null);
-  c.dire("controle");
   c.dans(2600, () => {
     etape = "course";
     c.minuteur(TEMPS_COURSE);
@@ -406,17 +404,30 @@ function controle(c: Contexte): Epreuve {
   function dos() {
     if (etape !== "course") return;
     etat = 0;
+    dosDepuis = c.t();
+    const ce = ++tour;
     robots(true);
-    c.dans(1500 + c.hasard() * 2900, () => {
-      if (etape !== "course") return;
-      etat = 1;
-      robots(false);
-      c.dans(TOURNE, () => {
-        etat = 2;
-        regardeDepuis = c.t();
-        c.dans(1300 + c.hasard() * 1000, dos);
-      });
+    c.dans(1500 + c.hasard() * 2900, () => ce === tour && tourner());
+    for (const x of l) if (x.j.robot && x.arrive && c.hasard() < 0.3) c.dans(900 + c.hasard() * 1500, () => ce === tour && siffler(x));
+  }
+  function tourner() {
+    if (etape !== "course" || etat) return;
+    tour++;
+    etat = 1;
+    robots(false);
+    c.dans(TOURNE, () => {
+      etat = 2;
+      regardeDepuis = c.t();
+      c.dans(1300 + c.hasard() * 1000, dos);
     });
+  }
+  /** Jamais juste après qu'il a tourné le dos : chacun a le temps de faire un pas. */
+  function siffler(x: Coureur) {
+    if (etape !== "course" || !x.arrive || etat || c.t() < x.siffle || c.t() - dosDepuis < 800) return;
+    x.siffle = c.t() + SIFFLET;
+    c.dire("siffle", { a: x.j.nom });
+    tourner();
+    c.dans(SIFFLET, c.changer);
   }
   function finir() {
     if (etape !== "course") return;
@@ -434,10 +445,11 @@ function controle(c: Contexte): Epreuve {
     vue: () => ({ id: "controle", etape, arrives, pris: objet(pris) }),
     prive: (id) => {
       const x = trouve(id)!;
-      return { id: "controle", etat: x.arrive ? "arrive" : x.pris > c.t() ? "pris" : etape === "course" ? "court" : "attend", avance: Math.round(x.p * 100) / 100 };
+      return { id: "controle", etat: x.arrive ? "arrive" : x.pris > c.t() ? "pris" : etape === "course" ? "court" : "attend", avance: Math.round(x.p * 100) / 100, siffle: Math.max(0, x.siffle - c.t()) };
     },
     geste: (id, g) => {
       const x = trouve(id);
+      if (g.type === "siffler" && x) return siffler(x);
       if (g.type !== "avancer" || !x || x.j.robot) return;
       if (g.n <= x.n && !(g.n <= 2 && x.n > 8)) return;
       x.n = g.n;
@@ -463,7 +475,7 @@ function controle(c: Contexte): Epreuve {
           c.dans(1320, c.changer);
           continue;
         }
-        x.p += (dt / COURSE) * (x.j.robot ? 0.72 + x.j.force * 0.36 : 1);
+        x.p += (dt / COURSE) * (x.j.robot ? 0.58 + x.j.force * 0.5 : 1);
         if (x.p >= 1) {
           x.p = 1;
           x.tenu = false;
@@ -540,7 +552,6 @@ function qui(c: Contexte): Epreuve {
     c.changer();
     c.dans(5600, () => (n < total ? poser() : ((fini = true), c.changer())));
   }
-  c.dire("qui");
   poser();
   return {
     id: "qui",
@@ -556,66 +567,84 @@ function qui(c: Contexte): Epreuve {
 }
 
 // --- Le coffre -----------------------------------------------------------------------------------
-/** Par manche : ce que gagne chacun si tous partagent, un voleur seul, un honnête quand les voleurs se gênent. */
-export const MISES = [
-  { tous: 20, voleur: 40, honnetes: 25 },
-  { tous: 30, voleur: 60, honnetes: 40 },
-] as const;
+/** L'alarme sonne entre 3 et 13 secondes, sans prévenir : l'heure ne sort jamais d'ici. */
+export const ALARME = [3_000, 13_000] as const;
+/** Un doigt déjà parti quand l'alarme sonne compte encore : le temps d'un aller-retour. */
+const GRACE_ALARME = 180;
+const MANCHES_COFFRE = 3;
 function coffre(c: Contexte): Epreuve {
-  const total = MISES.length;
+  const total = MANCHES_COFFRE;
   const somme = new Map(c.joueurs.map((j) => [j.id, 0]));
   let n = 0;
-  let etape: "parler" | "ouvrir" | "revele" = "parler";
-  let choix = new Map<string, "partager" | "prendre">();
-  let issue: "partage" | "voleur" | "bagarre" | null = null;
-  let gains = new Map<string, number>();
-  let fini = false;
+  let etape: "attente" | "monte" | "fini" = "attente";
+  let debut = 0;
+  let alarme = 0;
+  let sonne = false;
+  let sortis: [string, number][] = [];
+  let issue: "alarme" | "vide" | null = null;
+  let coinces: string[] = [];
+  let termine = false;
+  const dehors = (id: string) => sortis.some(([x]) => x === id);
   function manche() {
     n++;
     const cette = n;
-    etape = "parler";
+    etape = "attente";
     issue = null;
-    choix = new Map();
-    c.dire("coffre");
-    c.minuteur(20_000);
-    c.dans(20_000, () => n === cette && etape === "parler" && ouvrir());
-    for (const j of c.joueurs) if (j.robot) c.dans(2500 + c.hasard() * 9000, () => n === cette && etape === "parler" && (choix.set(j.id, c.hasard() < 0.14 + n * 0.05 ? "prendre" : "partager"), verifier()));
-    c.changer();
-  }
-  function verifier() {
-    c.changer();
-    // Tout le monde a choisi : encore trois secondes pour changer d'avis.
-    const cette = n;
-    if (enJeu(c).every((j) => choix.has(j.id))) c.dans(3000, () => n === cette && etape === "parler" && ouvrir());
-  }
-  function ouvrir() {
-    etape = "ouvrir";
+    sonne = false;
+    sortis = [];
+    coinces = [];
+    if (n > 1) c.dire("coffreTour");
     c.minuteur(null);
-    c.changer();
-    c.dans(2400, () => {
-      etape = "revele";
-      const mise = MISES[n - 1];
-      const voleurs = c.joueurs.filter((j) => choix.get(j.id) === "prendre");
-      issue = !voleurs.length ? "partage" : voleurs.length === 1 ? "voleur" : "bagarre";
-      gains = new Map(c.joueurs.map((j) => [j.id, issue === "partage" ? mise.tous : voleurs.includes(j) ? (issue === "voleur" ? mise.voleur : 0) : issue === "bagarre" ? mise.honnetes : 0]));
-      for (const [id, g] of gains) somme.set(id, somme.get(id)! + g);
-      for (const j of c.joueurs) c.noter(j.id, voleurs.includes(j) ? { vols: 1 } : { partages: 1 });
-      c.dire(issue, { a: voleurs[0]?.nom, n: voleurs.length });
+    c.dans(2600, () => {
+      etape = "monte";
+      debut = c.t();
+      alarme = ALARME[0] + c.hasard() * (ALARME[1] - ALARME[0]);
+      c.dans(alarme, () => {
+        if (n !== cette || etape !== "monte") return;
+        sonne = true;
+        c.dans(GRACE_ALARME, () => n === cette && etape === "monte" && finir());
+      });
+      // Un joueur fictif se fixe une limite : les plus forts la mettent au bon endroit, les autres un peu partout.
+      for (const j of c.joueurs) if (j.robot) c.dans(3200 + c.hasard() * (9500 - j.force * 3000), () => n === cette && sortir(j.id));
+      // Qui est absent au départ n'entre pas dans le coffre.
+      for (const j of c.joueurs) if (!j.enLigne) sortis.push([j.id, 0]);
       c.changer();
-      c.dans(6200, () => (n < total ? manche() : ((fini = true), c.changer())));
     });
+    c.changer();
+  }
+  function sortir(id: string) {
+    if (etape !== "monte" || dehors(id) || !somme.has(id)) return;
+    sortis.push([id, butinA(Math.min(alarme, c.t() - debut))]);
+    c.changer();
+    if (sortis.length === c.joueurs.length) finir();
+  }
+  function finir() {
+    etape = "fini";
+    coinces = c.joueurs.filter((j) => !dehors(j.id)).map((j) => j.id);
+    issue = coinces.length || sonne ? "alarme" : "vide";
+    const nom = (id: string) => c.joueurs.find((j) => j.id === id)!.nom;
+    for (const [id, g] of sortis) {
+      somme.set(id, somme.get(id)! + g);
+      c.noter(id, { butin: g });
+    }
+    for (const id of coinces) c.noter(id, { coince: 1 });
+    if (coinces.length === 1) c.dire("alarmeUn", { a: nom(coinces[0]) });
+    else if (coinces.length) c.dire("alarme", { n: coinces.length });
+    else c.dire("vide", { n: Math.max(1, Math.round((alarme - (c.t() - debut)) / 1000)) });
+    c.changer();
+    c.dans(4800, () => (n < total ? manche() : ((termine = true), c.changer())));
   }
   manche();
   return {
     id: "coffre",
-    vue: () => ({ id: "coffre", etape, n, total, ont: [...choix.keys()], choix: etape === "revele" ? Object.fromEntries(c.joueurs.map((j) => [j.id, choix.get(j.id) ?? "partager"])) : null, issue, gains: etape === "revele" ? objet(gains) : null, mise: MISES[n - 1].voleur }),
-    prive: (id) => ({ id: "coffre", mien: choix.get(id) ?? null }),
-    geste: (id, g) => {
-      if (g.type !== "coffre" || etape !== "parler" || (g.choix !== "partager" && g.choix !== "prendre")) return;
-      choix.set(id, g.choix);
-      verifier();
+    vue: () => ({ id: "coffre", etape, n, total, depuis: etape === "monte" ? c.t() - debut : 0, sortis: [...sortis], ont: sortis.map(([id]) => id), issue, coinces, gains: etape === "fini" ? Object.fromEntries(sortis) : null }),
+    prive: (id) => {
+      const s = sortis.find(([x]) => x === id);
+      return { id: "coffre", etat: etape === "attente" ? "attend" : s ? "sorti" : etape === "monte" ? "dedans" : "coince", mien: s?.[1] ?? 0 };
     },
-    gains: () => (fini ? somme : null),
+    geste: (id, g) => g.type === "sortir" && sortir(id),
+    presence: (id, la) => !la && sortir(id), // un téléphone qui s'éteint sort avec ce qu'il a
+    gains: () => (termine ? somme : null),
   };
 }
 

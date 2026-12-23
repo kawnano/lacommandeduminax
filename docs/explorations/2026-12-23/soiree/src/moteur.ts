@@ -6,9 +6,9 @@
 import { couleurLibre, teinteJoueur } from "@/lib/joueurs";
 import { IDS as LUTTEURS } from "@/lib/poids-lourd/regles";
 import type { NomExpression } from "@/lib/expressions";
-import { EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type JoueurVue, type Phase, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette, nomCourt } from "./commun";
+import { EPREUVES, EQUIPES, IDS_EPREUVES, POSES, PRIME, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type ImageJet, type JoueurVue, type Phase, type Projectile, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette, nomCourt } from "./commun";
 import { creerEpreuve, type Epreuve, type Faits, type Participant } from "./epreuves";
-import { creerVoix, type Moment } from "./textes";
+import { creerVoix, memoireVide, type Memoire, type Moment } from "./textes";
 
 export class ErreurSoiree extends Error {}
 
@@ -29,6 +29,11 @@ type Joueur = Participant & {
   bilan: { epreuve: IdEpreuve; gain: number; place: number }[];
   faits: Required<Faits>;
   trophee: Trophee | null;
+  /** Les tomates et les fleurs : la prochaine lancée possible, celles reçues, la dernière. */
+  jetA: number;
+  tomates: number;
+  fleurs: number;
+  recu: VueManette["recu"];
 };
 export type Message = VueEcran | VueManette | string;
 
@@ -37,18 +42,22 @@ export const MAX_SOIREE = 12;
 export const GRACE_MS = 4_000;
 export const GRACE_ECRAN_MS = 2_500;
 const PASSE_LA_MAIN_MS = 20_000;
+/** Entre deux lancers d'un même téléphone. */
+export const JET_MS = 350;
 /** Une image du jeu en direct toutes les … ms. */
 const IMAGE_MS = 30;
-const VIDE: Required<Faits> = { rapide: 0, bonnes: 0, pris: 0, voix: 0, vols: 0, partages: 0, premierDehors: 0, sortis: 0, cadran: 0 };
+const VIDE: Required<Faits> = { rapide: 0, bonnes: 0, pris: 0, voix: 0, butin: 0, coince: 0, premierDehors: 0, sortis: 0, cadran: 0 };
 const DUREE: Record<Exclude<Phase, "salon" | "jeu" | "souvenir">, number> = { tirage: 4_600, regle: 12_000, bilan: 6_800, surprise: 6_500, ceremonie: 0, photo: 13_000 };
 
-export type Options = { code: string; hasard?: () => number; envoyerEcran: (m: Message) => void; envoyer: (joueur: string, m: Message) => void };
+export type Options = { code: string; hasard?: () => number; memoire?: Memoire; envoyerEcran: (m: Message) => void; envoyer: (joueur: string, m: Message) => void };
 
-export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer }: Options) {
+export function creerSoiree({ code, hasard = Math.random, memoire = memoireVide(), envoyerEcran, envoyer }: Options) {
   const joueurs = new Map<string, Joueur>();
   const reglages: Reglages = { nombre: 4, choix: "hasard", surprises: true, equipes: false, epreuves: [...IDS_EPREUVES] };
-  const voix = creerVoix(hasard);
-  const vus = new Set<string>();
+  const voix = creerVoix(hasard, memoire.dites);
+  const { vus } = memoire;
+  /** L'ordre des épreuves de la soirée d'avant. */
+  let avantHier: string[] = [];
   let t = 0;
   let agenda: { t: number; f: () => void; jeu: boolean }[] = [];
   let phase: Phase = "salon";
@@ -73,6 +82,8 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
   let surprisesFaites: IdSurprise[] = [];
   let rideau = false;
   let allies: [string, string] | null = null;
+  let prime: string | null = null;
+  let paroleJetT = -1e9;
   let ceremonie: VueCommune["ceremonie"] = null;
   let photo: { prise: boolean } | null = null;
   /** Le numéro de l'étape : ce qui était prévu pour une étape passée ne se fait plus. */
@@ -120,7 +131,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       id, nom, figurine, jeton, robot, force: robot ? 0.45 + hasard() * 0.45 : 0.6, enLigne: true, couleur: couleurLibre(liste().map((x) => x.couleur), figurine), connexions: 0, horsLigneA: null,
       // Qui arrive en cours de route part avec les points du dernier : il est dans la course.
       points: phase === "salon" || !joueurs.size ? 0 : Math.min(...liste().map((x) => x.points)),
-      gain: null, place: joueurs.size + 1, placeAvant: joueurs.size + 1, equipe: null, pret: false, pose: null, sauts: 0, applaudis: 0, bilan: [], faits: { ...VIDE }, trophee: null,
+      gain: null, place: joueurs.size + 1, placeAvant: joueurs.size + 1, equipe: null, pret: false, pose: null, sauts: 0, applaudis: 0, bilan: [], faits: { ...VIDE }, trophee: null, jetA: 0, tomates: 0, fleurs: 0, recu: null,
     };
     joueurs.set(id, j);
     if (!robot && (!hote || joueurs.get(hote)?.robot)) hote = id;
@@ -209,26 +220,29 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
   }
   function lancer() {
     if (liste().filter((j) => j.enLigne).length < 2) throw new ErreurSoiree("Il faut être au moins deux.");
-    for (const j of joueurs.values()) Object.assign(j, { points: 0, gain: null, bilan: [], faits: { ...VIDE }, trophee: null, pose: null, applaudis: 0, pret: false });
+    for (const j of joueurs.values()) Object.assign(j, { points: 0, gain: null, bilan: [], faits: { ...VIDE }, trophee: null, pose: null, applaudis: 0, pret: false, tomates: 0, fleurs: 0, recu: null });
     numero = 0;
-    jouees = [];
+    avantHier = memoire.ordre;
+    memoire.ordre = jouees = [];
     surprisesFaites = [];
     surprise = tirage = ceremonie = null;
     photo = null;
     rideau = false;
     allies = null;
+    prime = null;
     imposeur = null;
     repartir();
     classer();
     dire("depart");
     tirer();
   }
+  /** Les épreuves possibles, la prochaine d'abord. Celles que la soirée d'avant n'a pas jouées passent souvent devant, et aucune ne revient au même moment. */
   function proposer(): IdEpreuve[] {
     const choix = reglages.epreuves.length ? reglages.epreuves : IDS_EPREUVES;
     let l = choix.filter((e) => !jouees.includes(e));
     if (!l.length) l = choix.filter((e) => e !== epreuve || choix.length === 1);
     return l
-      .map((e) => ({ e, h: hasard() }))
+      .map((e) => ({ e, h: hasard() + (avantHier.includes(e) ? 0.35 : 0) + (avantHier[numero] === e ? 1 : 0) }))
       .sort((a, b) => a.h - b.h)
       .map((x) => x.e);
   }
@@ -285,6 +299,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     jouees.push(e);
     numero++;
     tirage = null;
+    dire(e);
     aller("regle", DUREE.regle, commencer);
     for (const j of joueurs.values()) if (j.robot) plusTard(1500 + hasard() * 3500, () => preter(j));
   }
@@ -327,6 +342,11 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       for (const id of allies) if (gains.has(id)) gains.set(id, mieux);
       allies = null;
     }
+    if (prime) {
+      const barre = gains.get(prime) ?? 0;
+      for (const [id, g] of gains) if (id !== prime && g > barre) gains.set(id, g + PRIME);
+      prime = null;
+    }
     const avant = classement()[0];
     const ordre = [...gains].sort((a, b) => b[1] - a[1]);
     for (const j of joueurs.values()) {
@@ -349,6 +369,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       else dire("dernier", { a: classement().at(-1)!.nom });
     } else if (!rideau) dire("leader", { a: un.nom, b: deux?.nom ?? "" });
     aller("bilan", rideau && !finale ? 3500 : DUREE.bilan, suite);
+    foule();
   }
   function suite() {
     if (numero >= reglages.nombre) return cloturer();
@@ -357,13 +378,52 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     if (reglages.surprises && joueurs.size > 2 && (avantFinale || numero % 2 === 0)) return surprendre(avantFinale);
     tirer();
   }
+  /** Deux joueurs qui peuvent échanger leurs points sans que ça décide de tout : jamais le premier, un écart qui se voit. Le moins bien placé d'abord. */
+  function paire(): [Joueur, Joueur] | null {
+    const l = classement().slice(1);
+    const paires = l.flatMap((x, i) => l.slice(i + 1).filter((y) => x.points - y.points >= 15 && x.points - y.points <= 90).map((y): [Joueur, Joueur] => [y, x]));
+    return paires[Math.floor(hasard() * paires.length)] ?? null;
+  }
+  // --- Les tomates et les fleurs : ce que font les téléphones pendant que la télé parle ---
+  const peutJeter = () => !pause && ["salon", "tirage", "regle", "bilan", "surprise"].includes(phase);
+  function jeter(j: Joueur, vers: string, quoi: Projectile) {
+    const cible = joueurs.get(vers);
+    if (!peutJeter() || horloge < j.jetA || vers === j.id || (vers !== "ia" && !cible) || (quoi !== "tomate" && quoi !== "fleur")) return;
+    j.jetA = horloge + JET_MS;
+    envoyerEcran(JSON.stringify({ k: "j", de: j.id, vers, quoi } satisfies ImageJet));
+    const parle = (m: Moment, n: { a?: string; n?: number }) => {
+      if (horloge - paroleJetT < 7000) return;
+      paroleJetT = horloge;
+      dire(m, n);
+    };
+    if (!cible) return parle(quoi === "tomate" ? "moi" : "moiFleur", {});
+    cible[quoi === "tomate" ? "tomates" : "fleurs"]++;
+    cible.recu = { n: (cible.recu?.n ?? 0) + 1, quoi, de: j.id };
+    if (quoi === "tomate" && cible.tomates % 6 === 0) parle("tomates", { a: cible.nom, n: cible.tomates });
+    // Sa propre vue part tout de suite, sans déranger les autres téléphones.
+    if (!cible.robot) envoyer(cible.id, vueManette(cible));
+  }
+  /** Les joueurs fictifs s'y mettent aussi : une tomate au premier, une fleur au dernier. */
+  function foule() {
+    const l = classement();
+    for (const j of joueurs.values()) {
+      if (!j.robot || hasard() < 0.6) continue;
+      const fleur = hasard() < 0.3;
+      const cible = fleur ? l.at(-1)! : hasard() < 0.6 ? l[0] : l[Math.floor(hasard() * l.length)];
+      plusTard(2400 + hasard() * 3200, () => jeter(j, cible.id, fleur ? "fleur" : "tomate"));
+    }
+  }
   function surprendre(avantFinale: boolean, voulue?: IdSurprise) {
     const l = classement();
     const [premier, dernier] = [l[0], l.at(-1)!];
-    const possibles = (Object.keys(SURPRISES) as IdSurprise[]).filter((s) => !surprisesFaites.includes(s) && (s !== "rideau" || avantFinale) && (s !== "impots" || premier.points - dernier.points > 60) && (s !== "choix" || proposer().length > 1));
-    const id = voulue ?? possibles[Math.floor(hasard() * possibles.length)];
+    const possibles = (Object.keys(SURPRISES) as IdSurprise[]).filter((s) => !surprisesFaites.includes(s) && (s !== "rideau" || avantFinale) && (s !== "impots" || premier.points - dernier.points > 60) && (s !== "choix" || proposer().length > 1) && (s !== "echange" || paire()));
+    // Celles de la soirée d'avant ne reviennent que s'il n'y a plus rien d'autre.
+    const fraiches = possibles.filter((s) => !memoire.surprises.slice(-surprisesFaites.length - 2).includes(s));
+    const l2 = fraiches.length ? fraiches : possibles;
+    const id = voulue ?? l2[Math.floor(hasard() * l2.length)];
     if (!id) return tirer();
     surprisesFaites.push(id);
+    memoire.surprises = [...memoire.surprises, id].slice(-6);
     let montant = 0;
     if (id === "impots") {
       montant = Math.min(40, Math.round((premier.points - dernier.points) * 0.2));
@@ -373,11 +433,21 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       dernier.gain = montant;
       classer();
     }
+    const echangeurs = id === "echange" ? (paire() ?? [premier, dernier]) : null;
+    if (echangeurs) {
+      const [x, y] = echangeurs;
+      [x.points, y.points] = [y.points, x.points];
+      montant = x.points - y.points;
+      x.gain = montant;
+      y.gain = -montant;
+      classer();
+    }
+    if (id === "prime") prime = premier.id;
     if (id === "choix") imposeur = dernier.id;
     if (id === "rideau") rideau = true;
     if (id === "alliance") allies = [premier.id, dernier.id];
-    surprise = { id, de: id === "rideau" ? null : id === "choix" ? dernier.id : premier.id, vers: id === "impots" || id === "alliance" ? dernier.id : null, montant };
-    dire(id, { a: id === "choix" ? dernier.nom : premier.nom, b: dernier.nom });
+    surprise = { id, de: id === "rideau" ? null : echangeurs ? echangeurs[0].id : id === "choix" ? dernier.id : premier.id, vers: echangeurs ? echangeurs[1].id : id === "impots" || id === "alliance" ? dernier.id : null, montant: echangeurs ? 0 : montant };
+    dire(id, { a: echangeurs ? echangeurs[0].nom : id === "choix" ? dernier.nom : premier.nom, b: echangeurs ? echangeurs[1].nom : dernier.nom });
     aller("surprise", DUREE.surprise, tirer);
   }
 
@@ -387,13 +457,16 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     const meilleur = (f: (j: Joueur) => number) => l.filter((j) => f(j) > 0).sort((a, b) => f(b) - f(a))[0];
     const s = (n: number) => (n > 1 ? "s" : "");
     const idees: [Joueur | undefined, string, string, (j: Joueur) => string][] = [
-      [meilleur((j) => j.faits.vols), "vol", "La main dans le coffre", (j) => `${j.faits.vols} fois sur ${j.faits.vols + j.faits.partages}`],
+      [meilleur((j) => (j.faits.coince > 1 ? j.faits.coince : 0)), "vol", "La main dans le coffre", (j) => `${j.faits.coince} alarmes, zéro regret`],
       [meilleur((j) => j.faits.pris), "pris", "Flagrant délit", (j) => `Vu ${j.faits.pris} fois par le contrôleur`],
+      [meilleur((j) => (j.tomates > 4 ? j.tomates : 0)), "tomate", "La salade composée", (j) => `${j.tomates} tomates en pleine figure`],
       [meilleur((j) => j.faits.premierDehors), "sol", "Le premier par terre", () => "Le ring était pourtant très grand"],
       [meilleur((j) => j.faits.sortis), "videur", "Le videur", (j) => `${j.faits.sortis} sortie${s(j.faits.sortis)} forcée${s(j.faits.sortis)}`],
       [meilleur((j) => (j.faits.bonnes > 1 ? 1e6 - j.faits.rapide / j.faits.bonnes : 0)), "vite", "Le doigt le plus rapide", (j) => `${(j.faits.rapide / j.faits.bonnes / 1000).toFixed(1).replace(".", ",")} s par bonne réponse`],
       [meilleur((j) => j.faits.voix), "cible", "Celui dont on parle", (j) => `${j.faits.voix} votes contre lui`],
       [meilleur((j) => (j.faits.cadran >= 70 ? j.faits.cadran : 0)), "pensees", "Lit dans les pensées", (j) => `${j.faits.cadran} points au cadran`],
+      [meilleur((j) => (j.faits.butin >= 45 ? j.faits.butin : 0)), "sang", "Sang-froid", (j) => `${j.faits.butin} points sortis du coffre`],
+      [meilleur((j) => (j.fleurs > 2 ? j.fleurs : 0)), "fleur", "Le chouchou", (j) => `${j.fleurs} fleurs reçues`],
     ];
     const pris = new Set<string>();
     const r: (Trophee & { joueur: string })[] = [];
@@ -448,6 +521,8 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       case "sauter":
         j.sauts++;
         return changer();
+      case "jeter":
+        return jeter(j, String(g.id), g.quoi);
       case "quitter":
         return retirer(id);
       case "applaudir":
@@ -553,7 +628,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     };
   }
   const vueEcran = (): VueEcran => ({ k: "ecran", ...commune() });
-  const vueManette = (j: Joueur, c = commune()): VueManette => ({ k: "manette", ...c, moi: j.id, prive: dedans.has(j.id) ? (jeu?.prive(j.id) ?? null) : null, bilan: j.bilan, trophee: phase === "souvenir" ? j.trophee : null, applaudis: j.applaudis });
+  const vueManette = (j: Joueur, c = commune()): VueManette => ({ k: "manette", ...c, moi: j.id, prive: dedans.has(j.id) ? (jeu?.prive(j.id) ?? null) : null, bilan: j.bilan, trophee: phase === "souvenir" ? j.trophee : null, applaudis: j.applaudis, recu: j.recu });
   function pousser() {
     if (envoyee === version) return;
     envoyee = version;
@@ -572,6 +647,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     photo = null;
     rideau = false;
     allies = null;
+    prime = null;
     imposeur = null;
     for (const j of joueurs.values()) {
       if (!j.points) j.points = 60 + Math.round(hasard() * 150);
@@ -585,7 +661,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       return annoncer(quoi as IdEpreuve);
     }
     if (quoi === "ceremonie") {
-      for (const j of joueurs.values()) if (!j.faits.bonnes && !j.faits.pris) Object.assign(j.faits, { pris: Math.floor(hasard() * 4), bonnes: 2 + Math.floor(hasard() * 3), rapide: 5000 + hasard() * 9000, vols: hasard() < 0.2 ? 1 : 0, partages: 1 });
+      for (const j of joueurs.values()) if (!j.faits.bonnes && !j.faits.pris) Object.assign(j.faits, { pris: Math.floor(hasard() * 4), bonnes: 2 + Math.floor(hasard() * 3), rapide: 5000 + hasard() * 9000, coince: Math.floor(hasard() * 3) });
       numero = reglages.nombre;
       return cloturer();
     }
@@ -631,6 +707,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     get hote() { return hote; },
     get temps() { return t; },
     get humains() { return liste().filter((j) => !j.robot && j.enLigne).length; },
+    memoire,
     _joueurs: joueurs,
   };
 }

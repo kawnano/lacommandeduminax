@@ -12,9 +12,20 @@ import { creerSoiree } from "./moteur";
 import { creerPilote } from "./pilote";
 import { carteSouvenir } from "./souvenir";
 import { couper } from "./sons";
+import { memoireVide, type Memoire } from "./textes";
 
 const A_LA_MAIN = new URLSearchParams(location.search).has("pas");
 const horloge = () => (A_LA_MAIN ? Date.now() : performance.now());
+
+/** Ce que la soirée d'avant a montré : gardé dans le navigateur, pour qu'une page rouverte ne recommence pas pareil. */
+const CLE = "gs-memoire";
+function lireMemoire(): Memoire {
+  try {
+    return { ...memoireVide(), ...(JSON.parse(localStorage.getItem(CLE) ?? "{}") as Partial<Memoire>) };
+  } catch {
+    return memoireVide();
+  }
+}
 
 /** Une soirée dans la page : ce que ferait le serveur. */
 function ouvrir(nombre: number) {
@@ -23,6 +34,7 @@ function ouvrir(nombre: number) {
   let surTel: (v: VueManette) => void = () => {};
   const soiree = creerSoiree({
     code: "MINX",
+    memoire: lireMemoire(),
     envoyerEcran: (m) => (typeof m === "string" ? ecouteurs.forEach((f) => f(m)) : surEcran(m as VueEcran)),
     envoyer: (_, m) => surTel(m as VueManette),
   });
@@ -83,6 +95,14 @@ function Demo() {
     const i = setInterval(battre, 16);
     return () => clearInterval(i);
   }, [session, soiree]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLE, JSON.stringify(soiree.memoire));
+    } catch {
+      /* navigation privée */
+    }
+  }, [soiree, ecran.phase]);
 
   const envoyer = useCallback(
     (g: Geste) => {

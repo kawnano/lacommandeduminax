@@ -2,13 +2,13 @@
 import { hz, note, souffle } from "@/components/son/bruitages";
 import { voiesAudio } from "@/components/son/moteur";
 
-export type Son = "arrive" | "roue" | "choisie" | "pret" | "bon" | "rate" | "monte" | "tele" | "surprise" | "roulement" | "fanfare" | "declic" | "stop" | "avance" | "chute" | "prise" | "coffre" | "or";
+export type Son = "arrive" | "roue" | "choisie" | "pret" | "bon" | "rate" | "monte" | "tele" | "surprise" | "roulement" | "fanfare" | "declic" | "stop" | "avance" | "chute" | "prise" | "butin" | "alarme" | "or" | "plouf" | "fleur";
 let coupe = false;
 export const couper = (oui: boolean) => void (coupe = oui);
 /** Le volume de tout : à la fête, le son sort d'une télé. */
 const V = 0.05;
 
-export function jouer(s: Son) {
+export function jouer(s: Son, n = 0) {
   const v = voiesAudio();
   if (!v || coupe) return;
   const t = v.c.currentTime + 0.01;
@@ -30,7 +30,10 @@ export function jouer(s: Son) {
     case "avance": return note(v, hz(81), t, 0.09, V * 0.6, { forme: "triangle" });
     case "chute": return note(v, 520, t, 0.5, V, { forme: "triangle", vers: 90 });
     case "prise": return souffle(v, t, 0.12, V, { f: 420 });
-    case "coffre": for (let i = 0; i < 6; i++) note(v, 1900 + (i % 2) * 300, t + i * 0.3, 0.03, V * 0.6, { forme: "square" }); return;
+    case "butin": return note(v, hz(84 + Math.min(14, n)), t, 0.07, V * 0.55, { forme: "triangle" });
+    case "alarme": for (let i = 0; i < 4; i++) note(v, i % 2 ? 622 : 784, t + i * 0.24, 0.22, V * 0.55, { forme: "square" }); return;
+    case "plouf": note(v, 300, t, 0.12, V * 0.8, { forme: "triangle", vers: 90 }); return souffle(v, t, 0.14, V * 1.1, { f: 700, q: 0.7 });
+    case "fleur": return suite([88, 93], 0.06, 0.16, 0.5);
     case "or": return suite([88, 91, 95, 91, 100], 0.05, 0.2, 0.7);
   }
 }
