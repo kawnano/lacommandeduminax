@@ -1,0 +1,117 @@
+/* Pas un geste : la nuit au musée. Bleu nuit, bordeaux, or et marbre. */
+@font-face{font-family:Rozha;src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
+:root{--nuit:#120c2b;--encre:#fff6e6;--titre:Rozha,serif;--contour:7px #120c2b;--or-vif:#ffc65c;--marbre:#f4eee2}
+.scenique,.alarme,.noir,.statues{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.jeu::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 46%,transparent 55%,rgb(6 3 22/.72))}
+.forme{width:24px;height:24px;fill:currentColor;flex:none}
+
+.rideau{position:absolute;inset:0;z-index:0;background:#0e0824 url(images/affiche-moyen.webp) center 30%/cover;transition:opacity .45s}.rideau.leve{opacity:0}
+
+/* La barre du haut */
+.haut .rond{background:rgb(28 20 60/.86);color:var(--encre);box-shadow:inset 0 2px rgb(255 255 255/.12),inset 0 -3px rgb(0 0 0/.35)}
+.haut .rond.ici{background:var(--or-vif);color:#2a1a04}
+.cartel{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;color:var(--encre);background:linear-gradient(#3a1023,#2a0b1c);box-shadow:inset 0 0 0 2px #c98f3a,0 6px 16px rgb(0 0 0/.4)}
+[data-ecran=accueil] .cartel,[data-ecran=fin] .cartel,[data-ecran=accueil] .haut>.rond{visibility:hidden}
+.oeuvre{display:grid;color:rgb(255 246 230/.28)}
+.oeuvre.eue{color:var(--or-vif);filter:drop-shadow(0 0 6px rgb(255 198 92/.7))}
+.oeuvre.partie{color:#ff6a55;opacity:.8}
+.oeuvre.masque.eue{color:#6fe9d9;filter:none}
+.heure{font-weight:600;font-variant-numeric:tabular-nums;margin-left:6px;min-width:2.6em;text-align:right}
+.heure.presse{color:#ff8d6b}
+
+/* Posé sur la scène */
+.jauge{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px;display:grid;place-items:center}
+.jauge svg{grid-area:1/1}.jauge>svg:first-child{width:46px;height:46px;rotate:-90deg}
+.jauge circle{fill:none;stroke-width:6}.jauge .vide{fill:rgb(18 12 43/.82);stroke:rgb(18 12 43/.9)}
+.jauge .plein{stroke:#ffd15c;stroke-linecap:round}
+.jauge .forme{position:relative;z-index:1;width:22px;height:22px;color:#fff}
+.doute{scale:calc(.82 + var(--u,0)*.42)}
+.doute .plein{stroke:color-mix(in oklab,#ffe08a,#ff4a35 calc(var(--u,0)*100%))}
+.doute.alerte .vide{fill:#e0301e}.doute.alerte{animation:bat .3s ease-in-out infinite alternate}
+@keyframes bat{to{rotate:8deg;scale:1.4}}
+.enlever{width:64px;height:64px;margin:-32px}.enlever>svg:first-child{width:64px;height:64px}.enlever .vide{fill:none;stroke:rgb(18 12 43/.6)}
+.sueur{position:absolute;left:0;top:0}
+.sueur i{position:absolute;width:7px;height:10px;border-radius:60% 60% 55% 55%/75% 75% 40% 40%;background:#9be4ff;box-shadow:0 0 0 1.5px #1c4a78;animation:goutte .75s ease-in infinite}
+.sueur i:nth-child(1){--x:-26px;animation-delay:0s}.sueur i:nth-child(2){--x:22px;animation-delay:.25s}.sueur i:nth-child(3){--x:30px;animation-delay:.5s}
+@keyframes goutte{0%{translate:calc(var(--x)*.6) -4px;scale:.4}30%{scale:1}100%{translate:var(--x) 26px;opacity:0}}
+.bulle{position:absolute;translate:-50% -100%;padding:6px 13px 7px;border-radius:16px;background:#fffaf0;color:#1c1230;font-weight:600;font-size:.9375rem;white-space:nowrap;box-shadow:0 5px 14px rgb(0 0 0/.45);transform-origin:50% 100%}
+.bulle::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;rotate:45deg;background:inherit;border-radius:3px}
+.bulle.dessous{translate:-50% 0;transform-origin:50% 0}.bulle.dessous::after{bottom:auto;top:-6px}
+.bulle.fort{background:#e0301e;color:#fff;font-size:1.0625rem}
+.alarme{opacity:0;box-shadow:inset 0 0 90px 10px rgb(255 45 24/.8);transition:opacity .12s}
+
+/* La manette */
+.manette{position:absolute;left:0;top:0;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgb(255 246 230/.1);box-shadow:inset 0 0 0 3px rgb(255 246 230/.4);pointer-events:none}
+.manette i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#4fe3d2;box-shadow:inset 0 3px rgb(255 255 255/.5),inset 0 -5px rgb(0 60 70/.35),0 6px 14px rgb(0 0 0/.4);translate:var(--x) var(--y)}
+.conseil{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);translate:-50% 0;margin:0;padding:11px 22px 12px;border-radius:999px;background:#fffaf0;color:#1c1230;font-weight:600;font-size:1.0625rem;white-space:nowrap;box-shadow:0 8px 22px rgb(0 0 0/.45);pointer-events:none;z-index:4}
+.conseil.urgent{font-size:1.75rem;background:#ffd15c;animation:presse .3s ease-in-out infinite alternate}
+@keyframes presse{to{scale:1.07}}
+.annonce{top:max(15%,126px)}
+.annonce b{font-size:clamp(2.4rem,min(11vw,12vh),4.6rem);color:var(--marbre);-webkit-text-stroke:0;text-shadow:0 3px 0 #b98230,0 6px 0 #4a1026,0 14px 30px rgb(0 0 0/.6);letter-spacing:-.01em}
+
+/* L'accueil et la fin */
+.panneau{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.panneau h1,.panneau h2{margin:0;color:var(--marbre);line-height:.84;letter-spacing:-.02em;text-shadow:0 2px 0 #cbbfa8,0 4px 0 #b98230,0 7px 0 #4a1026,0 18px 36px rgb(0 0 0/.65)}
+.panneau h1 span{display:block}
+.panneau h1{font-size:clamp(3.4rem,20vw,6.4rem);padding:calc(env(safe-area-inset-top) + 18px) 20px 0;text-align:left}
+.panneau h2{font-size:clamp(3rem,14.5vw,5.4rem);padding:calc(env(safe-area-inset-top) + 74px) 16px 0;text-align:center}
+.reglages{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:34px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,rgb(14 8 36/.86) 34px,#0e0824)}
+.reglages .bouton{width:100%}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roles .pastille{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.pastille:not(.ici),.nuit:not(.ici),.fleche{background:#2a1f55;color:var(--encre);box-shadow:inset 0 2px rgb(255 255 255/.1),inset 0 -3px rgb(0 0 0/.35)}
+.pastille.ici,.nuit.ici{background:var(--or-vif);color:#2a1a04;box-shadow:inset 0 2px rgb(255 255 255/.45),inset 0 -3px #b3751c}
+@media (hover:hover){.pastille:not(.ici,:disabled):hover,.nuit:not(.ici):hover,.fleche:hover{background:#3a2c70!important}}
+.visage{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;color:var(--encre)}
+.visage b{min-width:8.6em;font-size:1.0625rem}.visage .tete{width:52px;height:52px;border-radius:0;background:none;object-fit:contain}
+.visage.seul .rond{visibility:hidden}
+.fleche i{width:11px;height:11px;border:solid currentColor;border-width:3px 3px 0 0;rotate:45deg;margin-left:-4px;border-radius:2px}.fleche.avant i{rotate:-135deg;margin:0 0 0 4px}
+.nuits{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--encre);font-weight:600}
+.nuits span{margin-right:4px}.nuit{font-weight:600}
+.nuit.faite::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#4fe3d2;box-shadow:0 0 0 3px #0e0824}
+.record{margin:-4px 0;height:1.4em;text-align:center;color:var(--or-vif);font-weight:600}
+.reglages .bouton.second{background:#2a1f55;color:var(--encre);box-shadow:inset 0 2px rgb(255 255 255/.1),inset 0 -4px rgb(0 0 0/.35)}
+@media (hover:hover){.bouton.second:not(.ici,:disabled):hover{background:#3a2c70!important}}
+.fin ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.fin li{display:flex;align-items:center;gap:12px;color:var(--encre)}.fin li b{margin-left:auto;font-variant-numeric:tabular-nums}.fin li .forme{color:var(--or-vif)}
+.fin .vide{margin:0;text-align:center;color:rgb(255 246 230/.8)}.fin .vide:empty{display:none}
+.total{margin:0;display:flex;align-items:baseline;justify-content:center;gap:14px;color:var(--encre)}
+.total b{font-family:var(--titre);font-size:3.4rem;line-height:1;color:var(--or-vif);font-weight:400}
+.neuf{padding:3px 12px 4px;border-radius:999px;background:#4fe3d2;color:#06302c;font-weight:600}
+.jeu .bouton:focus-visible,.jeu .rond:focus-visible,.jeu .pastille:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* La ronde du gardien */
+.statue{position:absolute;width:62px;translate:-50% -50%;padding:0;border:0;background:none;pointer-events:auto;border-radius:20px;outline:0;cursor:pointer}
+.statue:focus-visible{box-shadow:0 0 0 3px #fff}
+.poste{justify-items:center;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.poste .actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:min(100%,30rem)}.poste .bouton{width:100%}
+.poste .bouton.second{background:#2a1f55;color:var(--encre);box-shadow:inset 0 2px rgb(255 255 255/.1),inset 0 -4px rgb(0 0 0/.35)}
+.poste .bouton:disabled{background:#241b45;color:rgb(255 246 230/.45);box-shadow:none}
+.comptes{display:flex;justify-content:space-between;width:min(100%,30rem)}.prises{display:flex;gap:9px}.prises .forme{width:30px;height:30px}
+.sifflets{display:flex;gap:9px;color:rgb(255 246 230/.22)}.sifflets .eue{color:var(--or-vif)}.sifflets .forme{width:28px;height:28px;display:block}
+.meche{width:min(100%,30rem);height:7px;border-radius:9px;background:rgb(255 255 255/.14);overflow:hidden}
+.meche i{display:block;height:100%;border-radius:9px;background:var(--or-vif);transform-origin:0 50%;scale:var(--u,1) 1}
+.noir{background:#05030f;z-index:1}
+.yeux{position:absolute;display:flex;gap:7px;animation:cligne 1.1s var(--d) step-end infinite}
+.yeux i{width:15px;height:18px;border-radius:50%;background:radial-gradient(circle at 58% 55%,#05030f 0 32%,#fffbe8 36%)}
+@keyframes cligne{0%{scale:1 1;opacity:1}42%{scale:1 .1}50%{scale:1 1}78%{opacity:0}}
+.mot{position:absolute;z-index:5;translate:-50% -100%;padding:6px 14px 7px;border-radius:14px;background:#fffaf0;color:#1c1230;white-space:nowrap;box-shadow:0 6px 16px rgb(0 0 0/.45);pointer-events:none;animation:monte 1.5s ease-out both}
+.mot.bon{background:#4fe3d2;font-size:1.25rem}
+@keyframes monte{0%{scale:.3}14%{scale:1.12}22%{scale:1}80%{opacity:1}100%{opacity:0;translate:-50% -160%}}
+
+.panneau h1,.panneau h2{padding-bottom:46px;background:linear-gradient(#0e0824,rgb(14 8 36/.8) 55%,transparent)}
+
+/* Couché : la salle prend la largeur, les réglages se rangent à gauche. */
+@media (min-aspect-ratio:1/1){
+  .panneau{inset:0 auto 0 0;width:min(42vw,460px);justify-content:center;gap:clamp(14px,4vh,40px);padding:16px clamp(16px,3vw,48px);background:linear-gradient(90deg,rgb(12 7 32/.94) 62%,transparent)}
+  .panneau h1,.panneau h2{padding:0;text-align:left;background:none}.panneau h1{font-size:clamp(2.6rem,min(8.4vw,17vh),7.6rem)}.panneau h2{font-size:clamp(2.2rem,min(5.2vw,15vh),5rem)}
+  .reglages{background:none;padding:0}.visage,.nuits,.total{justify-content:flex-start}.record{text-align:left}.fin .vide{text-align:left}
+}
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  .reglages{gap:8px}.annonce{top:32%}.panneau h1 span{display:inline}.fin h2{padding-left:64px!important}.panneau h1{font-size:2.3rem;line-height:1}.panneau h2{font-size:2.2rem}.panneau{gap:10px;padding:10px 16px}.record{display:none}.visage{height:44px}.visage .tete{width:44px;height:44px}.nuits span{display:none}.nuits{gap:5px}
+  .fin ul{gap:3px;font-size:.875rem}.total b{font-size:2.2rem}.reglages .bouton{min-height:44px}
+  .poste{left:0;right:auto;width:204px;top:60px;align-content:end}.poste .actions{grid-template-columns:1fr}.poste .forme{width:22px!important;height:22px!important}.comptes>*{gap:5px}.poste .actions .bouton{order:1}.poste .actions .second{order:2}
+}
+@media (max-width:360px){.haut{left:8px;right:8px}.haut .rond{width:40px;height:40px}.visage b{min-width:0;flex:1}.roles .pastille{padding:0 8px}.nuit{width:42px;height:42px}.nuits span{display:none}.panneau h1{font-size:3.6rem}.reglages{gap:9px}.cartel{padding:0 9px;gap:4px}.haut .groupe{gap:5px}}
+@media (max-height:620px) and (max-aspect-ratio:1/1){.panneau h2{padding-top:66px;font-size:2.7rem}.reglages{gap:9px}.poste{padding-bottom:10px;gap:7px}}
+@media (prefers-reduced-motion:reduce){.sueur i,.conseil.urgent,.doute.alerte,.yeux,.mot{animation:none}.mot{animation:none}}
