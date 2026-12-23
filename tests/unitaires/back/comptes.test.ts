@@ -104,6 +104,17 @@ describe.skipIf(!avecBase)("comptes (base réelle)", async () => {
     expect(await compteDepuisJeton(jeton)).toBeNull();
   });
 
+  it("retire de la base les sessions expirées quand quelqu'un se connecte, jamais les autres", async () => {
+    const id = await inscrit("menage");
+    const encoreValable = await creerSession(id);
+    const expiree = empreinteJeton(randomBytes(32).toString("base64url"));
+    await db().insert(schema.session).values({ id: expiree, compteId: id, expireLe: new Date(Date.now() - 1000) });
+    const nouvelle = await creerSession(id);
+    const restantes = (await db().select({ id: schema.session.id }).from(schema.session).where(eq(schema.session.compteId, id))).map((s) => s.id);
+    expect(restantes).not.toContain(expiree);
+    expect(restantes).toEqual(expect.arrayContaining([empreinteJeton(encoreValable), empreinteJeton(nouvelle)]));
+  });
+
   it("change le mot de passe en demandant l'ancien et ferme les autres sessions", async () => {
     const id = await inscrit("chg");
     const autre = await creerSession(id);
