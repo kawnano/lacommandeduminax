@@ -121,7 +121,7 @@ export function creerStudio(m: Moteur, racine: string) {
 
   function chargerDecor(nom: string) {
     let d = decors.get(nom);
-    if (!d) decors.set(nom, (d = lireDecor(`${racine}decors/${nom}.decor`).then((x) => { const g = m.envoyerDecor(x); prets.set(nom, g); return g; })));
+    if (!d) decors.set(nom, (d = lireDecor(`${racine}decors/${nom}.decor`).then((x) => { if (nom === "studio") x.t.limites.distance[1] = 9.8; /* plus loin, on verrait le bord du papier */ const g = m.envoyerDecor(x); prets.set(nom, g); return g; })));
     return d;
   }
   /** Charge tout ce que demande une scène. */

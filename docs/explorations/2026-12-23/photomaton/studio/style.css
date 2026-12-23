@@ -125,7 +125,7 @@ dialog::backdrop{background:rgb(12 13 16 / .8)}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 .tuile img.entiere{object-fit:contain;padding:4px}
 .tuile img.objet{object-fit:contain;padding:9px}
-.tuile.rien{align-content:center;height:92px;background:var(--creux);font-weight:600}.tuile.rien[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
+.tiroir:has(.cartouche) .tuile:not(.paysage){width:76px}.tiroir:has(.cartouche) .tuile:not(.paysage)>:is(canvas,img){width:76px;height:76px}.tuile.rien{align-content:center;height:76px;background:var(--creux);font-weight:600}.tuile.rien[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
 .amis .membre img{object-fit:contain;border-radius:16px;filter:none;opacity:.8;padding:3px}
-@media (min-width:960px){.tuile.rien{height:auto;aspect-ratio:1}}
+@media (min-width:960px){.tiroir:has(.cartouche) .tuile:not(.paysage){width:auto}.tiroir:has(.cartouche) .tuile:not(.paysage)>:is(canvas,img){width:100%;height:auto}.tuile.rien{height:auto;aspect-ratio:1}}
 .tiroir{mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}

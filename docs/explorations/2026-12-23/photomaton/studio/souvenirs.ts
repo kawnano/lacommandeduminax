@@ -10,13 +10,13 @@ export const hasard = (graine: number) => { let a = (graine * 2654435761) >>> 0;
 const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** Les façons de se placer. */
-export const PLACEMENTS = { ligne: "En ligne", serres: "Serrés", v: "En V", rangs: "Deux rangs", cercle: "En désordre", podium: "Podium" } as const;
+export const PLACEMENTS = { ligne: "En ligne", serres: "Serrés", v: "En V", rangs: "En rangs", cercle: "En désordre", podium: "Podium" } as const;
 export type Placement = keyof typeof PLACEMENTS;
-export function placer(tous: Acteur[], comment: Placement, t: T, graine = 1): Acteur[] {
+export function placer(tous: Acteur[], comment: Placement, t: T, graine = 1, parRang = 5): Acteur[] {
   // les compagnons se glissent devant, une fois les figurines en place
   const amis = tous.filter((a) => COMPAGNONS[a.id]), acteurs = amis.length === tous.length ? tous : tous.filter((a) => !COMPAGNONS[a.id]);
   if (acteurs !== tous && amis.length) {
-    const la = placer(acteurs, comment, t, graine), bord = Math.max(...la.map((a) => Math.abs(a.x))), devant = borne(Math.max(...la.map((a) => (a.y ? -9 : a.z))) + 0.95, t.zone.z[0], t.zone.z[1] + 0.35);
+    const la = placer(acteurs, comment, t, graine, parRang), bord = Math.max(...la.map((a) => Math.abs(a.x))), devant = borne(Math.max(...la.map((a) => (a.y ? -9 : a.z))) + 0.95, t.zone.z[0], t.zone.z[1] + 0.35);
     const places = amis.map((_, i) => (la.length % 2 ? 0.62 : 0) + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 1.2);
     return [...la, ...amis.map((a, i) => ({ ...a, y: 0, x: comment === "podium" ? (i % 2 ? -1 : 1) * (0.9 + i * 0.5) : borne(places[i], -bord - 0.5, bord + 0.5), z: devant, lacet: -places[i] * 6 }))];
   }
@@ -28,10 +28,35 @@ export function placer(tous: Acteur[], comment: Placement, t: T, graine = 1): Ac
     if (comment === "podium") { const k = i - 3, reste = n - 3; return { ...b, x: (k - (reste - 1) / 2) * 1.35 * (reste > 1 ? 1 : 0) + (reste === 1 ? 0.0 : 0), z: zone.z[1] - 0.1, lacet: 180 + (k - (reste - 1) / 2) * 12 }; }
     if (comment === "serres") return { ...b, x: m * Math.min(1.02, pas), z: zc - Math.abs(m) * 0.06 + (i % 2) * 0.05, lacet: -m * 7 };
     if (comment === "v") { const k = Math.ceil(i / 2) * (i % 2 ? -1 : 1); return { ...b, x: k * Math.min(1.12, pas * 1.05), z: borne(zone.z[1] - 0.35 - Math.abs(k) * 0.62, zone.z[0], 9), lacet: -k * 9 }; }
-    if (comment === "rangs") { const devant = Math.floor(n / 2), avant = i < devant, k = avant ? i - (devant - 1) / 2 : i - devant - (n - devant - 1) / 2; return { ...b, x: k * 1.18, z: avant ? borne(zc + 0.5, zone.z[0], zone.z[1]) : borne(zc - 0.75, zone.z[0], zone.z[1]), y: avant ? 0 : 0.62, lacet: -k * 6 }; }
+    if (comment === "rangs") {
+      // chaque rang derrière monte d'une caisse, et le plus fourni est derrière
+      const rangs = Math.max(2, Math.ceil(n / parRang)), base = Math.floor(n / rangs), plus = n - base * rangs, combien = (q: number) => base + (q >= rangs - plus ? 1 : 0);
+      let q = 0, k = i;
+      while (k >= combien(q)) k -= combien(q++);
+      k -= (combien(q) - 1) / 2;
+      return { ...b, x: k * 1.12, z: borne(zc + 0.65 - q * 1.05, zone.z[0] - (q > 1 ? 0.8 : 0.2), zone.z[1]), y: q * 0.62, lacet: -k * 6 };
+    }
     if (comment === "cercle") return { ...b, x: m * pas * 0.92 + (r() - 0.5) * 0.3, z: borne(zc + (i % 2 ? 0.55 : -0.5) + (r() - 0.5) * 0.3, zone.z[0], zone.z[1]), lacet: -m * 8 + (r() - 0.5) * 36 };
     return { ...b, x: m * pas, z: zc - Math.abs(m) * 0.04, lacet: -m * 5 };
   });
+}
+
+/** Au premier rang, sinon on ne les voit plus. */
+const PETITS = ["nain", "fee", "coureur"];
+/** Comment se mettre quand on ne demande rien : sur une ligne tant que le cadre est assez large, sinon en rangs. */
+export function naturellement(acteurs: Acteur[], format: Format, t: T): Acteur[] {
+  const n = acteurs.filter((a) => !COMPAGNONS[a.id]).length, parRang = format === "paysage" ? 5 : format === "histoire" ? 3 : 4;
+  return n > (parRang === 5 ? 5 : 3) ? placer([...acteurs].sort((a, b) => +PETITS.includes(b.id) - +PETITS.includes(a.id)), "rangs", t, 1, parRang) : placer(acteurs, "ligne", t);
+}
+/** Une place libre pour un nouveau, sans déranger personne : un compagnon devant, une figurine là où il y a du vide. */
+export function accueillir(la: Acteur[], a: Acteur, t: T): Acteur {
+  const ami = !!COMPAGNONS[a.id], z = t.zone, milieu = la.length ? la.reduce((q, b) => q + b.x, 0) / la.length : 0, front = la.length ? Math.max(...la.map((b) => b.z)) : 0.2;
+  let mieux = { x: milieu, z: borne(0.2, ...z.z) }, note = -1e9;
+  if (la.length) for (let x = z.x[0]; x <= z.x[1] + 0.01; x += 0.2) for (const zz of ami ? [borne(front + 0.75, z.z[0], z.z[1] + 0.35), borne(front, ...z.z)] : [z.z[0], (z.z[0] + z.z[1]) / 2, z.z[1]]) {
+    const libre = Math.min(...la.map((b) => Math.hypot((b.x - x) * 1.25, b.z - zz))), n = Math.min(libre, ami ? 0.8 : 1.15) * 3 + (ami ? Math.min(0.56, ...la.filter((b) => b.z > front - 0.4).map((b) => Math.abs(b.x - x))) * 4 : 0) - Math.abs(x - milieu) * 0.5;
+    if (n > note) { note = n; mieux = { x, z: zz }; }
+  }
+  return { ...a, ...mieux, y: 0, lacet: -(mieux.x - milieu) * 6 };
 }
 
 export const PLANS = { large: "Vue large", pied: "En pied", buste: "Buste", gros: "Gros plan", dessus: "D'en haut", dessous: "D'en bas" } as const;
@@ -42,7 +67,7 @@ export function cadrer(s: Scene, acteurs: Acteur[], plan: Plan, t: T, haut: (a: 
   const qui = acteurs.length ? acteurs : [{ x: v.cible[0], y: 0, z: v.cible[2], taille: 1 } as Acteur];
   const x0 = Math.min(...qui.map((a) => a.x)), x1 = Math.max(...qui.map((a) => a.x)), z = Math.max(...qui.map((a) => a.z)), bas = Math.min(...qui.map((a) => a.y)) + t.zone.y, sommet = Math.max(...qui.map((a) => a.y + haut(a) * a.taille)) + t.zone.y;
   const serre = { large: 1.75, pied: 1.24, buste: 1, gros: 1, dessus: 1.2, dessous: 1.2 }[plan];
-  let H = (sommet - bas) * serre, cy = (sommet + bas) / 2, L = x1 - x0 + 1.75;
+  let H = (sommet - bas) * serre, cy = (sommet + bas) / 2, L = x1 - x0 + 1.5;
   if (plan === "buste") { H = Math.max(1.75, (sommet - bas) * 0.72); cy = sommet - H * 0.45; }
   if (plan === "gros") { H = 1.42; cy = sommet - 0.72; L = x1 - x0 + 1.25; }
   if (plan === "large") { cy += 0.25; L += 1.6; }
@@ -70,7 +95,7 @@ export type Partie = { jeu: string; decor: NomDecor; phrase: string; ordre: stri
 export const PARTIES: Partie[] = [
   { jeu: "La lucarne", decor: "stade", phrase: "5 à 2, la lucarne à la dernière seconde", ordre: ["coureur", "ours"], objet: "ballon", duel: true, quand: "il y a 2 min" },
   { jeu: "Le poids lourd", decor: "ring", phrase: "Le dernier debout", ordre: ["gorille", "gobelin", "parrain", "chat", "durag"], quand: "il y a 20 min", format: "paysage" },
-  { jeu: "Le bal masqué", decor: "bal", phrase: "Personne ne l'avait vue venir", ordre: ["fee", "parrain", "gobelin", "gorille"], tenues: { fee: { cou: "collier-fleurs" }, parrain: { yeux: "monocle" }, gobelin: { crane: "haut-de-forme", cou: "noeud-papillon" } }, quand: "tout à l'heure" },
+  { jeu: "Le bal masqué", decor: "bal", format: "carre", phrase: "Personne ne l'avait vue venir", ordre: ["fee", "parrain", "gobelin", "gorille"], tenues: { fee: { cou: "collier-fleurs" }, parrain: { yeux: "monocle" }, gobelin: { crane: "haut-de-forme", cou: "noeud-papillon" } }, quand: "tout à l'heure" },
   { jeu: "Dernier étage", decor: "ascenseur", phrase: "15 étages sur 15, tous ensemble", ordre: ["fee", "randonneur", "nain", "durag"], ensemble: true, quand: "hier" },
   { jeu: "Le nain et les 5 questions", decor: "mine", phrase: "5 sur 5, sans trembler", ordre: ["parrain", "chat"], duel: true, objet: "casque", quand: "hier" },
   { jeu: "La balance", decor: "poste", phrase: "C'était lui depuis le début", ordre: ["ours", "nain", "coureur", "durag"], quand: "lundi", lumiere: "dessous" },

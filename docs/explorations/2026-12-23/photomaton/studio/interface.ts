@@ -6,7 +6,7 @@ import { VISAGES } from "@/lib/visages";
 import { creerMoteur, projection, type Vue } from "./moteur";
 import { creerStudio, DECORS, FIGURINES, FONDS, FORMATS, LUMIERES, TIRAGES, cameraDe, type Acteur, type Format, type NomDecor, type NomLumiere, type NomTirage, type Scene } from "./scene";
 import { OBJETS, POSES, type NomPose } from "./poses";
-import { PARTIES, PLACEMENTS, PLANS, PRIX, acteur, cabine, cadrer, finDePartie, nouvelleCle, placer, podium, remise, scene, type Placement, type Plan } from "./souvenirs";
+import { naturellement, PARTIES, PLACEMENTS, PLANS, PRIX, accueillir, acteur, cabine, cadrer, finDePartie, nouvelleCle, placer, podium, remise, scene, type Placement, type Plan } from "./souvenirs";
 import { icone, type NomIcone } from "./icones";
 import { composer, ouvrirTirage, type Photo } from "./tirage";
 
@@ -132,6 +132,8 @@ function tour(t: number) {
 let visagePrete = false;
 
 /* ---------- Toucher la scène ---------- */
+/** Quelqu'un a été placé à la main : on ne range plus les autres quand on ajoute une figurine. */
+let aLaMain = false;
 const doigts = new Map<number, { x: number; y: number }>();
 let tient: { quoi: "figurine" | "lampe" | "appareil"; cle?: number; x: number; y: number; dx: number; dz: number; bouge: boolean } | null = null, ecart = 0;
 const lieu = (e: { clientX: number; clientY: number }) => { const r = toile.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2] as const; };
@@ -162,6 +164,7 @@ toile.addEventListener("pointermove", (e) => {
     const a = s.acteurs.find((x) => x.cle === tient!.cle); if (!a) return;
     if (debut && choisi !== a.cle) { choisi = a.cle; dessinerOutils(); }
     const [u, w] = lieu(e), p = st.auSol(s, rapport(), u, w, sol(a) + 0.9), z = st.decor(s.decor)!.zone;
+    if (p) aLaMain = true;
     if (p) changer(() => { a.x = borne(p[0] + tient!.dx, z.x[0] - 0.4, z.x[1] + 0.4); a.z = borne(p[1] + tient!.dz, z.z[0] - 0.2, z.z[1] + 0.5); if (a.y > 0.3) a.y = 0; }, "glisse" + a.cle);
   } else if (tient.quoi === "lampe") changer(() => { const l = s.lampe ?? lampeDe(s.lumiere); if (l) s.lampe = [borne(l[0] + px * 0.5, -175, 175), borne(l[1] - py * 0.35, -35, 80)]; }, "lampe");
   else changer(() => { s.cadre.azimut -= px * 0.16; s.cadre.hauteur += py * 0.12; tenirCadre(); }, "tourne");
@@ -283,17 +286,23 @@ $("outils").addEventListener("click", async (e) => {
   if (onglet === "decor") {
     const avant = s.decor; marquer(b);
     await st.chargerDecor(k);
-    changer(() => { s.decor = k as NomDecor; const t = st.decor(k)!; for (const x of s.acteurs) { x.y = 0; x.x = borne(x.x, t.zone.x[0] - 0.3, t.zone.x[1] + 0.3); x.z = borne(x.z, ...t.zone.z); } if (avant !== k) s.cadre = { ...cadrer(s, s.acteurs, "pied", t, haut), flou: s.cadre.flou }; });
+    changer(() => { s.decor = k as NomDecor; const t = st.decor(k)!; for (const x of s.acteurs) { if (k === "theatre" || avant === "theatre") x.y = 0; x.x = borne(x.x, t.zone.x[0] - 0.3, t.zone.x[1] + 0.3); x.z = borne(x.z, ...t.zone.z); } if (avant !== k) s.cadre = { ...cadrer(s, s.acteurs, "pied", t, haut), flou: s.cadre.flou }; });
     return dessinerOutils(true);
   }
   if (onglet === "lumiere") { changer(() => { s.lumiere = k as NomLumiere; s.lampe = undefined; }); return dessinerOutils(true); }
   if (onglet === "tirage") { changer(() => { s.tirage = k as NomTirage; }); return marquer(b); }
   if (onglet === "cadre") { changer(() => { s.cadre = { ...cadrer(s, s.acteurs, k as Plan, st.decor(s.decor)!, haut), azimut: s.cadre.azimut }; tenirCadre(); }); return dessinerOutils(true); }
-  if (onglet === "place") { changer(() => { s.acteurs = placer(s.acteurs, k as Placement, st.decor(s.decor)!, Math.floor(Math.random() * 1e6)); if (k === "serres" && s.acteurs.length > 1) s.acteurs.forEach((x) => { if (!x.objet) x.pose = "epaule"; }); s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), flou: s.cadre.flou, azimut: s.cadre.azimut }; }); return charger(); }
+  if (onglet === "place") { aLaMain = false; changer(() => { s.acteurs = placer(s.acteurs, k as Placement, st.decor(s.decor)!, Math.floor(Math.random() * 1e6), s.format === "paysage" ? 5 : s.format === "histoire" ? 3 : 4); if (k === "serres" && s.acteurs.length > 1) s.acteurs.forEach((x) => { if (!x.objet) x.pose = "epaule"; }); s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), flou: s.cadre.flou, azimut: s.cadre.azimut }; }); return charger(); }
   if (onglet === "qui") {
     const la = s.acteurs.filter((x) => x.id === k);
     if (!la.length && s.acteurs.length >= 10) return;
-    changer(() => { if (la.length) s.acteurs = s.acteurs.filter((x) => x.id !== k); else s.acteurs.push(acteur(k, COMPAGNONS[k] ? { geste: "joie" } : { visage: "content" })); s.acteurs = placer(s.acteurs, s.acteurs.filter((x) => !COMPAGNONS[x.id]).length > 6 ? "rangs" : "ligne", st.decor(s.decor)!); });
+    changer(() => {
+      const t = st.decor(s.decor)!;
+      if (la.length) s.acteurs = s.acteurs.filter((x) => x.id !== k);
+      else if (COMPAGNONS[k]) s.acteurs.push(accueillir(s.acteurs, acteur(k, { geste: "joie" }), t));
+      else if (aLaMain) s.acteurs.push(accueillir(s.acteurs, acteur(k, { visage: "content" }), t));
+      else s.acteurs = naturellement([...s.acteurs, acteur(k, { visage: "content" })], s.format, t);
+    });
     b.setAttribute("aria-pressed", String(!la.length));
     await charger();
     s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), flou: s.cadre.flou, azimut: s.cadre.azimut }; sale = true;
@@ -478,7 +487,7 @@ addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); return void revenir(); }
   if (e.key === "Escape" && a) { choisi = null; onglet = "qui"; dessinerOutils(); return reperer(); }
   if (document.activeElement !== toile) return;
-  if (a && e.key.startsWith("Arrow")) { e.preventDefault(); return changer(() => { if (e.key === "ArrowLeft") a.x -= pas; if (e.key === "ArrowRight") a.x += pas; if (e.key === "ArrowUp") a.z -= pas; if (e.key === "ArrowDown") a.z += pas; }, "fleches"); }
+  if (a && e.key.startsWith("Arrow")) { e.preventDefault(); aLaMain = true; return changer(() => { if (e.key === "ArrowLeft") a.x -= pas; if (e.key === "ArrowRight") a.x += pas; if (e.key === "ArrowUp") a.z -= pas; if (e.key === "ArrowDown") a.z += pas; }, "fleches"); }
   if (a && (e.key === "Delete" || e.key === "Backspace")) document.getElementById("enlever") ?? (changer(() => { s.acteurs = s.acteurs.filter((x) => x !== a); }), (choisi = null), dessinerOutils(), charger());
   if (e.key === "Tab" && s.acteurs.length && !e.ctrlKey) { const i = s.acteurs.findIndex((x) => x.cle === choisi) + (e.shiftKey ? -1 : 1); if (i >= 0 && i < s.acteurs.length) { e.preventDefault(); if (!a) onglet = "pose"; choisi = s.acteurs[i].cle; dessinerOutils(); reperer(); } }
   if (e.key === "Enter") prendre(s);
@@ -488,7 +497,7 @@ addEventListener("keydown", (e) => {
 function depart(): Scene {
   try { const j = localStorage.getItem("photomaton"); if (j && !essai.has("neuf")) { const z = JSON.parse(j) as Scene; if (z.acteurs?.every((a) => (FIGURINES.includes(a.id) || a.id in COMPAGNONS) && Object.values(a.tenue ?? {}).every((x) => !x || x in ACCESSOIRES) && (a.pose === "origine" || a.pose in POSES)) && z.decor in DECORS) { z.acteurs.forEach((a) => { a.cle = nouvelleCle(); }); return z; } } } catch { /* une scène neuve */ }
   const A = (id: string, x: number, z: number, lacet: number, pose: NomPose, visage: NomExpression, plus: Partial<Acteur> = {}) => acteur(id, { x, z, lacet, pose, visage, ...plus });
-  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.2, -0.45, 12, "contraposto", "malicieux", { y: 0.62, objet: "sceptre" }), A("nain", -0.72, 0.8, 6, "pouce", "content"), A("gorille", 0.05, -0.6, 0, "muscles", "fier", { y: 0.62 }), A("fee", 0.72, 0.75, -8, "paix", "content"), A("chat", 1.25, -0.45, -12, "salut", "rire", { y: 0.62 })], cadre: { azimut: 0, hauteur: 4, distance: 7.6, cible: [0.03, 1.5, 0.3], focale: 50, incline: 0, flou: 0.24 } });
+  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.1, -0.45, 12, "contraposto", "malicieux", { y: 0.62, objet: "sceptre" }), A("nain", -0.72, 0.8, 6, "pouce", "content"), A("gorille", 0.05, -0.6, 0, "muscles", "fier", { y: 0.62 }), A("fee", 0.72, 0.75, -8, "paix", "content"), A("chat", 1.15, -0.45, -12, "salut", "rire", { y: 0.62 })], cadre: { azimut: 0, hauteur: 4, distance: 7.1, cible: [0.03, 1.52, 0.3], focale: 50, incline: 0, flou: 0.24 } });
 }
 vignetteAlbum();
 document.fonts?.load('400 40px "Bowlby One"').then(() => { sale = true; }).catch(() => {});
