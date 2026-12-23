@@ -74,6 +74,8 @@ dl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px 16p
 details{border-radius:18px;background:var(--surface);padding:0 20px}summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}details>div{padding:4px 0 20px;display:grid;gap:14px}
 /* À trancher */
 .question{display:grid;gap:14px;padding:22px 24px;border-radius:24px;background:var(--carte);box-shadow:inset 0 2px var(--filet),var(--ombre)}
+.choisir{grid-template-columns:minmax(180px,280px) 1fr;gap:22px;padding:16px}.choisir>div{display:grid;gap:14px;align-content:center}.choisir .vignette{border-radius:18px}.choisir details{background:none;padding:0}.choisir details .question{padding:0 0 10px;background:none;box-shadow:none}
+@media (max-width:760px){.choisir{grid-template-columns:1fr;gap:14px}.choisir>div{padding:0 8px 8px}}
 .options{display:flex;flex-wrap:wrap;gap:10px}
 .option{min-height:48px;padding:8px 18px 10px;border:0;border-radius:16px;font:600 15px/1.3 Geologica,sans-serif;text-align:left;color:var(--texte);background:var(--surface);box-shadow:inset 0 2px var(--filet),inset 0 -3px var(--bord),0 4px 10px -6px rgb(0 0 0 / .4);cursor:pointer;transition:transform .12s}
 .option:active{transform:translateY(2px)}

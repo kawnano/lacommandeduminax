@@ -21,7 +21,13 @@ const liste = (titre, xs) => xs?.length ? h('section.partie', {}, h('h2', {}, ti
 let choix = {}, base = null;
 try { choix = JSON.parse(localStorage.getItem('choix-23-12') || '{}'); } catch {}
 const compter = () => { const n = questions().filter(q => !choix[q.id]).length, b = document.getElementById('nb'); b.hidden = !n; b.textContent = n; };
-const questions = () => D.chantiers.flatMap(c => (c.decisions || []).map(q => ({ ...q, c })));
+// La grande question d'abord, prototype par prototype ; les détails ensuite, pour qui veut.
+const REPONSES = ['On garde', 'À retravailler', 'Pas pour nous'];
+const cle = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase().slice(0, 48);
+const verdicts = c => c.prototypes?.length > 1
+  ? c.prototypes.map((p, i) => ({ id: `garder-${c.id}-${cle(p.nom)}`, question: p.nom, titre: p.nom, image: p.apercu || c.apercu, options: REPONSES, c, details: i ? [] : c.decisions }))
+  : c.prototypes?.length || c.decisions?.length ? [{ id: 'garder-' + c.id, question: 'On le garde ?', titre: c.titre, image: c.apercu, options: REPONSES, c, details: c.decisions }] : [];
+const questions = () => D.chantiers.flatMap(verdicts);
 const repondre = (q, option) => {
   choix[q.id] = choix[q.id] === option ? undefined : option;
   try { localStorage.setItem('choix-23-12', JSON.stringify(choix)); } catch {}
@@ -30,10 +36,10 @@ const repondre = (q, option) => {
   if (doc) (choix[q.id] ? doc.set({ question: q.question, choix: choix[q.id], chantier: q.c.id, le: new Date().toISOString() }) : doc.delete()).catch(() => {});
 };
 const marquer = () => document.querySelectorAll('.option').forEach(b => b.setAttribute('aria-pressed', choix[b.dataset.q] === b.dataset.o));
-const question = (q, avecChantier) => h('article.question', {},
-  avecChantier && h('a.doux', { href: '#' + q.c.id }, q.c.titre),
+const options = q => h('div.options', { role: 'group', 'aria-label': q.question }, q.options.map(o => h('button.option', { type: 'button', 'data-q': q.id, 'data-o': o, 'aria-pressed': 'false', onclick: () => repondre(q, o) }, o)));
+const question = q => h('article.question', {},
   h('h3', {}, q.question),
-  h('div.options', {}, q.options.map(o => h('button.option', { type: 'button', 'data-q': q.id, 'data-o': o, 'aria-pressed': 'false', onclick: () => repondre(q, o) }, o))),
+  options(q),
   q.conseil && h('p.conseil', {}, 'Conseil : ' + q.conseil));
 
 const accueil = () => {
@@ -59,7 +65,7 @@ const fiche = c => {
         surLien(p.lien) && h('a.bouton.petit' + (i ? '.second' : ''), { href: p.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))))),
       c.avis && h('section.avis', {}, h('h2', {}, c.avis.verdict), h('p', {}, c.avis.texte)),
       c.captures?.length > 0 && h('section.partie', {}, h('h2', {}, 'En images'), h('div.bande-h', { tabindex: 0, 'aria-label': 'Captures' }, c.captures.map(s => h('img', { src: s.src, alt: s.nom, loading: 'lazy' })))),
-      c.decisions?.length > 0 && h('section.partie', {}, h('h2', {}, 'À toi de trancher'), h('div.pile', {}, c.decisions.map(q => question({ ...q, c })))),
+      verdicts(c).length > 0 && h('section.partie', {}, h('h2', {}, 'À toi de trancher'), h('div.pile', {}, [...verdicts(c), ...(c.decisions || []).map(q => ({ ...q, c }))].map(question))),
       h('div.deux-col', {}, liste('Bugs corrigés', c.bugs), liste('Reste à faire', c.reste)),
       (c.complexite || c.code || c.tests) && h('details', {}, h('summary', {}, 'Pour l’intégrer au site'), h('div', {}, h('dl', {},
         [['Difficulté', c.complexite], ['Dépend de', c.dependances?.join(', ')], ['Tests', c.tests], ['Ressources', c.ressources?.join(' · ')], ['Code', c.code]].filter(l => l[1]).map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]),
@@ -68,8 +74,11 @@ const fiche = c => {
 };
 const trancher = () => {
   const qs = questions();
-  return [h('div.titre-page', {}, h('h1', {}, 'À toi de trancher'), h('p.doux', {}, qs.length ? 'Touche ta réponse : elle est gardée et l’équipe la lit.' : 'Aucune question pour l’instant.')),
-    h('div.pile', {}, qs.map(q => question(q, true)))];
+  return [h('div.titre-page', {}, h('h1', {}, 'À toi de trancher'), h('p.doux', {}, qs.length ? 'Un toucher par prototype. Sans réponse sur les détails, on suit nos conseils.' : 'Aucune question pour l’instant.')),
+    h('div.pile', {}, qs.map(q => h('article.question.choisir', {},
+      h('a', { href: '#' + q.c.id, 'aria-hidden': 'true', tabindex: -1 }, vignette(q.c, q.image)),
+      h('div', {}, h('h2', {}, h('a', { href: '#' + q.c.id }, q.titre)), options(q),
+        q.details?.length > 0 && h('details', {}, h('summary', {}, q.details.length > 1 ? `${q.details.length} détails, si tu veux` : 'Un détail, si tu veux'), h('div', {}, q.details.map(d => question({ ...d, c: q.c }))))))))];
 };
 const bilan = () => {
   const B = D.bilan;
