@@ -70,7 +70,7 @@ export function cartesJeux({
     { id: "bal", nom: "Le bal masqué", accroche: "Qui est l'intrus ?", href: "/jeux/bal-masque", joueurs: "Seul ou à 9", seul: true, direct: false, ...libre },
     { id: "plus", nom: "Plus ou moins", accroche: "Compare, charge la barre", href: "/jeux/plus-ou-moins", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "neuf", nom: "Les neuf vies", accroche: "Grimpe avant la brume", href: "/jeux/neuf-vies", joueurs: "Seul", seul: true, direct: false, ...libre },
-    { id: "tour", nom: "La tour du Roi gobelin", accroche: "De l'or, des gobelins, une tour", href: "/jeux/tour-gobelin", joueurs: "Seul", seul: true, direct: false, ...libre },
+    { id: "tour", nom: "La tour du Roi gobelin", accroche: "Pioche, recrute, règne", href: "/jeux/tour-gobelin", joueurs: "Seul", seul: true, direct: false, ...libre },
     { id: "balance", nom: "La balance", accroche: "Le cadran à deux bouts", href: "/jouer", joueurs: "2 à 12", seul: false, direct: true, ...libre },
     { id: "etage", nom: "Dernier étage", accroche: "15 étages de quiz", href: "/jouer/etage", joueurs: "1 à 8", seul: false, direct: true, ...libre },
     { id: "file", nom: "La file", accroche: "Rangez-vous sans parler", href: "/jouer/file", joueurs: "2 à 12", seul: false, direct: true, ...libre },
