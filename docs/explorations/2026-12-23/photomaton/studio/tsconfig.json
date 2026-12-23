@@ -1,0 +1,1 @@
+{ "extends": "../../../../../tsconfig.json", "compilerOptions": { "noEmit": true, "incremental": false, "paths": { "@/*": ["../../../../../src/*"] }, "resolveJsonModule": true }, "include": ["*.ts"], "exclude": [] }

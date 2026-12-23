@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le photomaton</title>
+<meta name="claude:search" content="Studio photo en 3D de La Commande du Minax. On y place les figurines, on choisit leur pose, leur visage, le décor, la lumière et le cadrage, puis on prend une vraie photo à enregistrer. Avec une cabine à quatre poses et des photos souvenirs après une partie ou aux Jungles.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="haut">
+  <b class="enseigne">Photomaton</b>
+  <nav class="cartouche modes" aria-label="Photomaton">
+    <button data-mode="studio" type="button">Studio</button>
+    <button data-mode="cabine" type="button">Cabine</button>
+    <button data-mode="souvenirs" type="button">Souvenirs</button>
+  </nav>
+  <button class="rond" id="album-bouton" type="button" aria-label="Mes photos"></button>
+</header>
+
+<main>
+  <section class="viseur" id="viseur" aria-label="Le viseur">
+    <div class="papier" id="papier">
+      <div class="image" id="image"><canvas id="toile" tabindex="0" role="application" aria-label="La scène : toucher une figurine pour la choisir, la faire glisser pour la déplacer"></canvas>
+        <svg id="repere" aria-hidden="true"><ellipse></ellipse></svg>
+        <i class="coins" aria-hidden="true"></i>
+        <span class="pose-longue" id="avance" aria-hidden="true"><i></i></span>
+        <b class="compte" id="compte" aria-live="assertive"></b>
+      </div>
+      <input class="legende" id="legende" maxlength="46" aria-label="Légende de la photo">
+    </div>
+    <div class="charge" id="charge" role="status">Les figurines arrivent</div>
+  </section>
+
+  <section class="outils" id="outils" aria-label="Réglages"></section>
+
+  <div class="declencheur" id="declencheur"></div>
+</main>
+
+<section class="souvenirs" id="souvenirs" hidden></section>
+<dialog id="tirage" class="tirage" aria-label="La photo"></dialog>
+<dialog id="album" class="feuille" aria-label="Mes photos"></dialog>
+<div class="eclair" id="eclair" aria-hidden="true"></div>
+<script src="studio.js"></script>
+</body>
+</html>
