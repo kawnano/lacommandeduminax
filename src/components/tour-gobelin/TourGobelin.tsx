@@ -19,9 +19,10 @@ import {
   prochaineCouronne, troneOuvert, type Amelioration, type Etat,
 } from "@/lib/tour-gobelin/regles";
 import { sauverTour } from "@/server/tour-gobelin/actions";
-import { creerMoteur, type Image3d, type Moteur3d } from "./moteur3d";
+import { creerMoteur, type Moteur3d } from "./moteur3d";
 import { Partie, type Signal } from "./partie";
-import { bustes, creerScene, type Scene } from "./scene";
+import { creerScene, type Scene } from "./scene";
+import { adresseSprite } from "./sprites";
 import { jouerSon } from "./sons";
 
 /** Toutes les 30 s, la partie part sur le compte (et en quittant la page). */
@@ -104,19 +105,9 @@ const ICONES_DECRETS: Record<string, ReactNode> = {
   d8: <Couronne />,
 };
 
-/** Une image 3D (buste d'un métier) posée dans une petite toile. */
-function Buste({ im, taille }: { im: Image3d | undefined; taille: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c || !im) return;
-    const x = c.getContext("2d");
-    if (!x) return;
-    x.clearRect(0, 0, c.width, c.height);
-    const s = Math.min(c.width / im.width, c.height / im.height);
-    x.drawImage(im, (c.width - im.width * s) / 2, c.height - im.height * s, im.width * s, im.height * s);
-  }, [im]);
-  return <canvas ref={ref} width={taille * 2} height={taille * 2} aria-hidden="true" />;
+/** Le buste d'un métier (une image calculée par Blender). */
+function Buste({ k, taille }: { k: number; taille: number }) {
+  return <img className="tg-buste" src={adresseSprite(`buste-${k}`)} width={taille} height={taille} alt="" loading="lazy" decoding="async" draggable={false} />;
 }
 
 /* ---------- L'écran ---------- */
@@ -130,7 +121,6 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
   const zone = useRef<HTMLElement>(null);
   const partie = useRef<Partie | null>(null);
   const scene = useRef<Scene | null>(null);
-  const icones = useRef<Image3d[]>([]);
   const vOr = useRef<HTMLElement>(null);
   const vNom = useRef<HTMLElement>(null);
   const vPs = useRef<HTMLElement>(null);
@@ -246,7 +236,6 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
       const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const s = creerScene(toile, m, p, { reduit, son: (n) => jouerSon(n) });
       sc = scene.current = s;
-      icones.current = bustes(m);
       const r = zone.current.getBoundingClientRect();
       s.taille(r.width, r.height);
       suivre = new ResizeObserver(([e]) => s.taille(e.contentRect.width, e.contentRect.height));
@@ -457,11 +446,11 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
       </section>
 
       <section className="tg-panneau" onScroll={finRafale}>
-        {e && <Ameliorations e={e} dispo={dispo} icones={icones.current} surAcheter={(u) => p?.acheterAmelioration(u.id)} surManque={(u) => annoncer(u.nom, `${u.eff} · il manque ${nombre(u.cout - e.or)} or`)} />}
+        {e && <Ameliorations e={e} dispo={dispo} surAcheter={(u) => p?.acheterAmelioration(u.id)} surManque={(u) => annoncer(u.nom, `${u.eff} · il manque ${nombre(u.cout - e.or)} or`)} />}
         <h2 className="tg-ruban">
           <span>Recruter</span>
         </h2>
-        {e && <Boutique e={e} icones={icones.current} surAppui={appuyer} surClavier={(k) => p?.acheter(k)} />}
+        {e && <Boutique e={e} surAppui={appuyer} surClavier={(k) => p?.acheter(k)} />}
         {!compte && (
           <p className="tg-sans-compte">
             Ta partie reste sur cet appareil. <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour la retrouver partout et entrer au classement.
@@ -494,7 +483,7 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
 
 /* ---------- Les améliorations : ton toucher, tes gobelins ---------- */
 
-function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; dispo: Amelioration[]; icones: Image3d[]; surAcheter: (u: Amelioration) => void; surManque: (u: Amelioration) => void }) {
+function Ameliorations({ e, dispo, surAcheter, surManque }: { e: Etat; dispo: Amelioration[]; surAcheter: (u: Amelioration) => void; surManque: (u: Amelioration) => void }) {
   // Quand la rangée dépasse, une flèche à droite dit qu'il y a une suite et y mène.
   const rangee = useRef<HTMLDivElement>(null);
   const [suite, setSuite] = useState(false);
@@ -529,7 +518,7 @@ function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; d
         onClick={() => (ok ? surAcheter(u) : surManque(u))}
       >
         <span className="tg-med">
-          {u.k !== undefined ? <Buste im={icones[u.k]} taille={54} /> : <Doigt or={u.pct} />}
+          {u.k !== undefined ? <Buste k={u.k} taille={54} /> : <Doigt or={u.pct} />}
           <i className="tg-ruban-med">{u.pct ? "+1 %" : "×2"}</i>
         </span>
         <b>{u.nom}</b>
@@ -571,7 +560,7 @@ function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; d
 
 /* ---------- La boutique : les métiers se dévoilent un par un ---------- */
 
-function Boutique({ e, icones, surAppui, surClavier }: { e: Etat; icones: Image3d[]; surAppui: (k: number) => void; surClavier: (k: number) => void }) {
+function Boutique({ e, surAppui, surClavier }: { e: Etat; surAppui: (k: number) => void; surClavier: (k: number) => void }) {
   const vus = dejaVus(e);
   const ouverts = METIERS.filter((m) => m.tour <= e.tours).length;
   const montres = Math.min(ouverts, vus + 1);
@@ -596,7 +585,7 @@ function Boutique({ e, icones, surAppui, surClavier }: { e: Etat; icones: Image3
             }}
           >
             <span className="tg-ic">
-              <Buste im={icones[k]} taille={60} />
+              <Buste k={k} taille={60} />
             </span>
             <span className="tg-nom">
               <b>{mystere ? "???" : m.nom}</b>

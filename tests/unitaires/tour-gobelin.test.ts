@@ -1,5 +1,8 @@
 /** La tour du Roi gobelin : les règles (or, recrues, améliorations, tour neuve, décrets) et la lecture des sauvegardes. */
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import SPRITES from "@/components/tour-gobelin/sprites.json";
 import {
   AMELIORATIONS, DECRETS, METIERS, aGagner, acheter, acheterAmelioration, acheterDecret, ameliorationsDispo, batir, couronnesADepenser,
   couronnesTotales, court, dejaVus, gagner, gainAbsence, lireEtat, metiersOuverts, net, neuf, nombre, prix, prochaineCouronne, prodBase,
@@ -133,5 +136,22 @@ describe("les nombres", () => {
     expect(nombre(1e12)).toBe("1,000 billion");
     expect(court(12_345)).toBe("12,3 k");
     expect(court(4.56e9)).toBe("4,56 Md");
+  });
+});
+
+describe("les images des gobelins", () => {
+  it("chaque métier a son buste et ses porteurs, le Roi ses humeurs, les piocheurs leurs trois temps, et chaque image existe", () => {
+    const attendus = [
+      ...METIERS.map((_, k) => `buste-${k}`),
+      ...METIERS.slice(1).flatMap((_, i) => [`porte-${i + 1}-0`, `porte-${i + 1}-1`]),
+      ...[0, 1, 2, 3].flatMap((v) => [0, 1, 2].map((j) => `pioche-${v}-${j}`)),
+      ...["0", "1", "2", "rire", "colere"].map((r) => `roi-${r}`),
+    ];
+    for (const nom of attendus) {
+      const s = (SPRITES as Record<string, { l: number; h: number; cx: number; pied: number; v: string }>)[nom];
+      expect(s, nom).toBeDefined();
+      expect(s.l * s.h, nom).toBeGreaterThan(0);
+      expect(existsSync(path.join(process.cwd(), "public/jeux/tour-gobelin/gobelins", `${nom}.webp`)), nom).toBe(true);
+    }
   });
 });

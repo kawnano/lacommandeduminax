@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front, dev-back)
-statut: construit, PR 71 ; avis du PO en jeu attendu
+statut: construit, PR 71 ; gobelins refaits le 23/12 ; avis du PO en jeu attendu
 dépend de: rien
 branche: claude/project-thread-8tdgjb
 ---
@@ -14,6 +14,7 @@ Règles, maquette et fichiers : `docs/design/tour-gobelin/README.md`. Décisions
 - [x] Le contenu en listes de données, pour ajouter métiers, améliorations, décrets et couches plus tard.
 - [x] Sauvegarde sur l'appareil et sur le compte, classement, affiche, fiche « Comment jouer », historique et statistiques.
 - [x] Tests : règles, base, navigateur ; rendu vérifié à 390 px.
+- [x] Des gobelins plus beaux et plus nets (le PO, 23/12) : images Blender dans le style de l'affiche.
 - [ ] L'avis du PO en jeu, sur téléphone.
 
 ## Plus tard (une couche à la fois, voir le README)

@@ -1,9 +1,11 @@
 /* La tour du Roi gobelin · la scène : l'entrée de la mine, le filon à toucher, les piocheurs, les porteurs,
-   le Roi sur son trésor (docs/design/tour-gobelin/README.md). Les personnages sont des images rendues une fois
-   par le moteur 3D (moteur3d.ts) ; la scène les pose sur une toile 2D. */
-import { METIERS, court, type Rgb } from "@/lib/tour-gobelin/regles";
-import type { Image3d, Moteur3d, Piece } from "./moteur3d";
+   le Roi sur son trésor (docs/design/tour-gobelin/README.md). Les gobelins sont des images calculées par Blender
+   (sprites.ts) ; le filon, la pépite, le trésor et le rat sont rendus une fois par le moteur 3D (moteur3d.ts).
+   La scène pose le tout sur une toile 2D. */
+import { METIERS, court } from "@/lib/tour-gobelin/regles";
+import type { Image3d, Moteur3d } from "./moteur3d";
 import type { Partie } from "./partie";
+import { poser, sprite } from "./sprites";
 
 export type SonScene = "clic" | "rat" | "pepite";
 export type Scene = {
@@ -18,9 +20,6 @@ export type Scene = {
   tas: (gain: number) => void;
 };
 
-const PROFIL = -1.15;
-const POSES = [0.05, 0.55, 1];
-const PEAUX: Rgb[] = [[0.15, 0.36, 0.085], [0.2, 0.4, 0.1], [0.3, 0.42, 0.12], [0.12, 0.3, 0.1], [0.32, 0.4, 0.1], [0.18, 0.3, 0.22]];
 /** Les postes des piocheurs, autour du filon : x et profondeur en rayons du filon, taille. */
 const POSTES: [number, number, number][] = [[-1.08, 0.02, 1], [1.08, 0.02, 1], [-0.94, -0.3, 0.86], [0.96, -0.28, 0.86], [-1.22, 0.28, 1.06], [1.22, 0.28, 1.06], [-0.8, -0.5, 0.76], [0.82, -0.48, 0.76]];
 
@@ -33,28 +32,9 @@ function alea(graine: number) {
     return ((s >>> 0) % 100000) / 100000;
   };
 }
-/** L'allure d'un gobelin : tirée d'une graine, pour que chacun garde la sienne. */
-export function allure(k: number, v = 0): Piece {
-  const r = alea(k * 97 + v * 31 + 7);
-  const pk = <T>(a: T[]) => a[Math.floor(r() * a.length)];
-  return {
-    peau: k === 0 ? pk(PEAUX) : [0.15, 0.36, 0.085],
-    tenue: METIERS[k].tenue,
-    tenue2: pk<Rgb>([[0.25, 0.2, 0.12], [0.6, 0.15, 0.1], [0.15, 0.15, 0.2]]),
-    coif: k === 0 ? pk([0, 0, 2, 4, 1]) : [0, 0, 2, 0, 0, 4, 0, 1, 2, 4][k] ?? 0,
-    nez: Math.floor(r() * 3),
-    dent: Math.floor(r() * 3),
-    or: Math.floor(r() * 4),
-    ventre: r() * 0.5,
-    taille: 0.94 + r() * 0.12,
-  };
-}
-/** Le buste de chaque métier, pour la boutique (une fois pour toutes). */
-export function bustes(m: Moteur3d): Image3d[] {
-  return METIERS.map((x, k) =>
-    m.piece({ ...allure(k, 1), ...(k ? { porte: x.porte, pas: 0 } : { out: 1, outM: [0.5, 0.5, 0.52], pose: 0.15 }), boite: [-0.82, 0.82, 0.55, 2.25] }, 130 / 1.64, 1.5, -0.5),
-  );
-}
+/** Les quatre allures de piocheurs (pioche-<allure>-<temps>.webp), choisies pour que les deux du devant de chaque côté diffèrent. */
+const ALLURES = 4;
+const ALLURE_DU_POSTE = [0, 3, 2, 1, 1, 2, 3, 0];
 
 type Part = { x: number; y: number; vx: number; vy: number; g: number; r: number; c?: string; piece?: true; couronne?: true; t: number; vie: number };
 type Texte = { txt: string; x: number; y: number; t: number; vie: number; taille: number; c?: string };
@@ -70,7 +50,7 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
   let roiP = { x: 0, y: 0, h: 0 };
   let decor: HTMLCanvasElement | null = null;
   let echG = 1;
-  let IM: { pioche: Image3d[][]; porte: (Image3d[] | null)[]; filon: Image3d; pep: Image3d; roi: Image3d[]; tresor: Image3d[]; rat: Image3d[] } | null = null;
+  let IM: { filon: Image3d; pep: Image3d; tresor: Image3d[]; rat: Image3d[] } | null = null;
   const piocheurs = POSTES.map((d) => ({ ph: Math.random(), d }));
   let marcheurs: Marcheur[] = [], parts: Part[] = [], textes: Texte[] = [], ondes: { x: number; y: number; t: number }[] = [];
   let tps = 0, ecrase = 0, secoue = 0, hopRoi = 0;
@@ -82,15 +62,12 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
 
   function preparer() {
     echG = Math.max(0.8, roc.r / 95);
-    const ppm = 78 * DPR * echG;
-    const pr = (roiP.h * DPR) / 2.3;
+    // Les gobelins qu'on voit tout de suite ; les porteurs viendront avec leur métier.
+    for (const r of ["0", "1", "2", "rire", "colere"]) sprite(`roi-${r}`);
+    for (let v = 0; v < ALLURES; v++) for (let j = 0; j < 3; j++) sprite(`pioche-${v}-${j}`);
     IM = {
-      pioche: POSTES.map((p, v) => [0, 1, 2].map((j) => m.piece({ ...allure(0, v), out: 1, outM: [0.5, 0.5, 0.52], pose: POSES[j] }, ppm * p[2], 1.3, PROFIL))),
-      porte: METIERS.map((x, k) => (k ? [0, 1].map((j) => m.piece({ ...allure(k), porte: x.porte, pas: j ? 1 : -1 }, ppm * 0.8, 1.3, PROFIL)) : null)),
       filon: m.piece({ obj: 7, ech: 1 }, roc.r * 0.98 * DPR, 1.4, -0.4),
       pep: m.piece({ obj: 5, ech: 0.9 }, 120 * DPR * Math.min(1.4, echG), 1.4),
-      // Le Roi : trois regards (vers le filon, de face, vers son trésor).
-      roi: [0.65, 0.1, -0.45].map((a) => m.piece({ obj: 1, ech: 1 }, pr, 1.3, a)),
       // Le trésor : quatre tailles, de la poignée de pièces à la montagne.
       tresor: [0, 0.33, 0.66, 1].map((f) => m.piece({ obj: 8, ech: 1, fill: f }, roiP.h * DPR * 0.62, 1.3, 0)),
       rat: [1.5, -1.5].map((a) => m.piece({ obj: 6, ech: 1 }, roiP.h * DPR * 0.55, 1.3, a)),
@@ -393,14 +370,15 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
     }
     // Le Roi respire, se tourne, sautille quand on lui apporte de l'or, agite son sceptre contre les rats.
     {
-      const im = IM.roi[roi.regard], w = im.width / DPR, h = im.height / DPR;
+      const im = sprite(roi.alerte > 0 ? "roi-colere" : hopRoi > 0 ? "roi-rire" : `roi-${roi.regard}`), ppu = roiP.h * 0.46;
+      const h = (im?.h ?? 2.5) * ppu, w = (im?.l ?? 1.8) * ppu;
       const b = reduit ? 0 : Math.sin(tps * 2.2) * 0.012, hp = Math.sin(Math.min(1, hopRoi) * Math.PI) * roiP.h * 0.06;
       const rz = (reduit ? 0 : Math.sin(tps * 19) * 0.07 * Math.min(1, roi.agite * 2)) + (roi.regard === 0 ? -0.025 : 0);
       cx.save();
       cx.translate(roiP.x, yRoi - hp);
       cx.rotate(rz);
       cx.scale((1 - b * 0.5) * (1 - roi.tourne * 0.1), 1 + b);
-      cx.drawImage(im, -w * im.cx, -h * (1 - im.pied), w, h);
+      poser(cx, im, 0, 0, ppu);
       cx.restore();
       if (roi.alerte > 0) {
         const k = Math.min(1, roi.alerte * 3), y = yRoi - h * 1.02 - hp - (1 - k) * 8;
@@ -417,9 +395,9 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
     }
     // Les porteurs.
     for (const mm of marcheurs) {
-      const im = IM.porte[mm.k]?.[(mm.ph * 2) % 2 | 0];
+      const im = sprite(`porte-${mm.k}-${(mm.ph * 2) % 2 | 0}`), ppu = roc.r * 0.31;
       if (!im) continue;
-      const w = (im.width / DPR) * 0.9, h = (im.height / DPR) * 0.9;
+      const w = im.l * ppu;
       cx.fillStyle = "rgba(0,0,0,.28)";
       cx.beginPath();
       cx.ellipse(mm.x, mm.y, w * 0.28, w * 0.07, 0, 0, 7);
@@ -427,7 +405,7 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
       cx.save();
       cx.translate(mm.x, mm.y + (reduit ? 0 : -Math.abs(Math.sin(mm.ph * Math.PI * 2)) * 2.5));
       cx.rotate(reduit ? 0 : Math.sin(mm.ph * Math.PI * 2) * 0.04);
-      cx.drawImage(im, -w * im.cx, -h * (1 - im.pied), w, h);
+      poser(cx, im, 0, 0, ppu);
       cx.restore();
     }
     // Les piocheurs de derrière, puis le filon, puis ceux de devant.
@@ -435,7 +413,7 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
     const gob = (i: number) => {
       const p = piocheurs[i], d = p.d, c = p.ph % 1;
       const f = c < 0.45 ? 0 : c < 0.55 ? 1 : c < 0.8 ? 2 : c < 0.9 ? 1 : 0;
-      const im = IM!.pioche[i][f], w = im.width / DPR, h = im.height / DPR;
+      const im = sprite(`pioche-${ALLURE_DU_POSTE[i]}-${f}`), ppu = roc.r * 0.36 * d[2], w = 1.6 * ppu;
       const x = roc.x + d[0] * roc.r + (f === 2 && c < 0.62 ? Math.sign(-d[0]) * 2 : 0), y = sol + d[1] * roc.r * 0.3;
       cx.fillStyle = "rgba(0,0,0,.32)";
       cx.beginPath();
@@ -444,7 +422,7 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
       cx.save();
       cx.translate(x, y);
       if (d[0] > 0) cx.scale(-1, 1);
-      cx.drawImage(im, -w * im.cx, -h * (1 - im.pied), w, h);
+      poser(cx, im, 0, 0, ppu);
       cx.restore();
     };
     for (let i = 0; i < n; i++) if (piocheurs[i].d[1] < 0) gob(i);
