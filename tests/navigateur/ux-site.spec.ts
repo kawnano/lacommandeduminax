@@ -12,9 +12,12 @@ const TABLETTE = { width: 820, height: 1180 };
 const PORTABLE = { width: 1366, height: 768 };
 const GRAND = { width: 2560, height: 1440 };
 
+/** L'atelier dessine huit aperçus en 3D en s'ouvrant : sans carte graphique, la page peut rester bloquée plusieurs secondes. */
+const PATIENCE = { timeout: 20_000 };
+
 /** Entier dans l'écran, et rien posé dessus : le doigt au milieu du bas de l'élément le touche bien. */
 async function bienVisible(l: Locator, nom: string) {
-  await expect(l, `${nom} : dans l'écran`).toBeInViewport({ ratio: 0.99 });
+  await expect(l, `${nom} : dans l'écran`).toBeInViewport({ ratio: 0.99, ...PATIENCE });
   await expect
     .poll(
       () =>
@@ -23,7 +26,7 @@ async function bienVisible(l: Locator, nom: string) {
           const touche = document.elementFromPoint(b.left + b.width / 2, b.bottom - 4);
           return Boolean(touche && (e.contains(touche) || touche.contains(e)));
         }),
-      { message: `${nom} : caché dessous` },
+      { message: `${nom} : caché dessous`, ...PATIENCE },
     )
     .toBe(true);
 }
@@ -65,6 +68,7 @@ test("récap : la carte et ses boutons tiennent dans l'écran, du petit téléph
 });
 
 test("atelier : une rangée de choix se voit sans défiler, les boutons aussi", async ({ page }) => {
+  test.setTimeout(120_000);
   await creerCompte(page, "uxatelier");
   for (const taille of [MINUSCULE, SAFARI, COUCHE]) {
     await page.setViewportSize(taille);
