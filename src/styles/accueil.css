@@ -134,6 +134,8 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-direct{display:inline-flex;align-items:center;gap:1.4cqi;font-size:max(.6875rem,4.8cqi);font-weight:var(--fort);white-space:nowrap}
 .cj-direct::before{content:"";width:max(7px,2.4cqi);aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1cqi rgb(255 210 63 / .25);animation:cj-pouls 1.6s ease-in-out infinite}
 .cj-bas{position:absolute;left:7%;right:7%;bottom:6%;display:grid;gap:1.6cqi;justify-items:start}
+/* Un jeu arrivé depuis moins de deux semaines (cartes.ts) : une étiquette collée de travers sur son titre. Ni rouge (l'action), ni jaune (le défi, ce qui attend). */
+.cj-nouveau{margin-bottom:.4cqi;padding:1.1cqi 3.4cqi;border-radius:2.4cqi;background:#ff9ccb;color:#2b0a1c;box-shadow:0 3px 8px -2px rgb(0 0 0 / .45);font-size:max(.75rem,5.8cqi);font-weight:var(--fort);line-height:1.15;white-space:nowrap;rotate:-4deg}
 .carte-jeu-nom{font-family:Bungee,var(--police);font-weight:400;font-size:var(--taille-nom,11cqi);line-height:1;letter-spacing:.01em;color:var(--titre);text-wrap:balance}
 .carte-jeu-accroche{font-size:max(.75rem,5cqi);line-height:1.2;opacity:.9}
 .carte-jeu-etat{margin-top:1cqi;padding:1cqi 3cqi;border-radius:var(--r-bouton);background:color-mix(in srgb,var(--encre) 18%,transparent);font-size:max(.6875rem,4.4cqi);font-weight:var(--fort);line-height:1.3}
