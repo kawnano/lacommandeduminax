@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
       { source: "/((?!api/).*)", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" }] },
     ];
   },
+  // Le portrait de l'atelier pèse jusqu'à 1,5 Mo (src/server/figurine-perso.ts) ; au-delà d'1 Mo, Next refuse sans message.
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   // Nos images sont déjà réduites en WebP par sharp à l'envoi.
   images: { unoptimized: true },
   // Bibliothèques natives à charger telles quelles côté serveur.

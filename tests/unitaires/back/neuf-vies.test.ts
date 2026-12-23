@@ -19,6 +19,7 @@ describe.skipIf(!avecBase)("Les neuf vies (base réelle)", async () => {
   const { creerSession } = await import("@/server/auth/sessions");
   const service = await import("@/server/neuf-vies/service");
   const actions = await import("@/server/neuf-vies/actions");
+  const { donnerBillet } = await import("@/server/billet");
 
   const s = randomBytes(3).toString("hex");
   async function compteDeTest(nom: string) {
@@ -52,10 +53,14 @@ describe.skipIf(!avecBase)("Les neuf vies (base réelle)", async () => {
 
   it("une montée avec un compte entre au classement et dans l'historique ; un score impossible est refusé", async () => {
     const cleo = await compteDeTest("cleo");
-    expect(await actions.enregistrerMontee({ hauteur: 40, sardines: 3, duree: 50 })).toMatchObject({ ok: false });
+    // La page est ouverte depuis une minute.
+    const billet = donnerBillet("neuf-vies", Date.now() - 60_000);
+    expect(await actions.enregistrerMontee({ hauteur: 40, sardines: 3, duree: 50 }, billet)).toMatchObject({ ok: false });
     cookie.valeur = await creerSession(cleo);
-    expect(await actions.enregistrerMontee({ hauteur: 40, sardines: 3, duree: 50 })).toMatchObject({ ok: true, donnees: { record: true, classement: { connecte: true, moi: { hauteur: 40, toi: true } } } });
-    expect(await actions.enregistrerMontee({ hauteur: 4000, sardines: 3, duree: 50 })).toMatchObject({ ok: false });
+    expect(await actions.enregistrerMontee({ hauteur: 40, sardines: 3, duree: 50 }, billet)).toMatchObject({ ok: true, donnees: { record: true, classement: { connecte: true, moi: { hauteur: 40, toi: true } } } });
+    expect(await actions.enregistrerMontee({ hauteur: 4000, sardines: 3, duree: 50 }, billet)).toMatchObject({ ok: false });
+    expect(await actions.enregistrerMontee({ hauteur: 400, sardines: 3, duree: 600 }, billet)).toMatchObject({ ok: false });
+    expect(await actions.enregistrerMontee({ hauteur: 40, sardines: 3, duree: 50 }, "")).toMatchObject({ ok: false });
     await vi.waitFor(async () => {
       const [p] = await db().select().from(schema.partieJoueur).innerJoin(schema.partie, eq(schema.partie.id, schema.partieJoueur.partieId)).where(eq(schema.partieJoueur.compteId, cleo));
       expect(p.partie).toMatchObject({ jeu: "neuf", duree: 50, resultat: { hauteur: 40, sardines: 3, record: true } });

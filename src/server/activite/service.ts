@@ -95,11 +95,12 @@ function etat(): Etat {
   return g[CLE];
 }
 
-/** Ajoute du temps passé (en secondes, par partie du site) ; écrit en base à la prochaine minute. */
-export function ajouterTemps(compteId: string, zones: Partial<Record<Zone, number>>, maintenant = new Date()): number {
+/** Ajoute du temps passé (en secondes, par partie du site), au plus `max` ; écrit en base à la prochaine minute. */
+export function ajouterTemps(compteId: string, zones: Partial<Record<Zone, number>>, maintenant = new Date(), max = MAX_SECONDES_PAR_ENVOI): number {
   const e = etat();
   const jour = jourParis(maintenant);
-  let reste = MAX_SECONDES_PAR_ENVOI;
+  const plafond = Math.min(MAX_SECONDES_PAR_ENVOI, max);
+  let reste = plafond;
   for (const [zone, brut] of Object.entries(zones)) {
     const s = Math.min(reste, Math.max(0, Math.round(brut ?? 0)));
     if (!s) continue;
@@ -112,7 +113,7 @@ export function ajouterTemps(compteId: string, zones: Partial<Record<Zone, numbe
     e.minuterie = setInterval(() => void ecrireTemps(), INTERVALLE_ECRITURE_MS);
     e.minuterie.unref?.();
   }
-  return MAX_SECONDES_PAR_ENVOI - reste;
+  return plafond - reste;
 }
 
 /** Écrit tout le temps en attente, en une requête. En cas d'erreur, il est gardé pour la minute suivante. */

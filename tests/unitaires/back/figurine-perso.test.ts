@@ -4,7 +4,9 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { avecBase } from "./outils-base";
 
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
+const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.valeur ? { value: cookie.valeur } : undefined) }), headers: async () => new Headers() }));
+vi.mock("next/cache", () => ({ refresh: () => undefined }));
 
 /** Un PNG carré : un disque au centre sur fond transparent (un portrait détouré), ou plein (une photo). */
 async function png(cote = 512, plein = false): Promise<Uint8Array> {
@@ -70,5 +72,25 @@ describe.skipIf(!avecBase)("figurine de l'atelier (base réelle)", async () => {
     expect(seconde.ok && seconde.donnees).toBe(idPerso(compteId, empreinte(barbu)));
     expect((await f.portraitPerso(compteId, 512))?.version).toBe(empreinte(barbu));
     expect(await f.portraitPerso("pas-un-compte", 512)).toBeNull();
+  });
+
+  it("depuis l'atelier : avec un compte seulement, un portrait trop lourd est expliqué, et on peut refaire sa figurine bien des fois", async () => {
+    const { enregistrerFigurine } = await import("@/server/actions/comptes");
+    const { creerSession } = await import("@/server/auth/sessions");
+    const envoi = (portrait: Uint8Array) => {
+      const d = new FormData();
+      d.set("apparence", JSON.stringify(APPARENCE_NEUTRE));
+      d.set("portrait", new Blob([portrait as Uint8Array<ArrayBuffer>], { type: "image/png" }));
+      return d;
+    };
+    const bon = await png();
+    cookie.valeur = undefined;
+    expect(await enregistrerFigurine(envoi(bon))).toMatchObject({ ok: false, erreur: "NON_CONNECTE" });
+    const r = await inscrireAvecMotDePasse({ pseudo: `Tlourd${s}`, motDePasse: "mot-de-passe-solide" }, `10.9.0.2-${s}`);
+    if (!r.ok) throw new Error(r.message);
+    cookie.valeur = await creerSession(r.donnees.compteId);
+    expect(await enregistrerFigurine(envoi(new Uint8Array(1.6 * 1024 * 1024)))).toMatchObject({ ok: false, erreur: "FICHIER_REFUSE", message: "Le portrait est trop lourd." });
+    for (let i = 0; i < 20; i++) expect((await enregistrerFigurine(envoi(bon))).ok).toBe(true);
+    cookie.valeur = undefined;
   });
 });

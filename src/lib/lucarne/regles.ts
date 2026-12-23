@@ -33,6 +33,8 @@ export const R = {
   dureeFrappe: 0.28,
   arme: 6,
   pauseBut: 2.2,
+  /** Du ballon remis au centre au coup de sifflet. */
+  reprise: 1.1,
 } as const;
 
 /** Un pas de simulation : 1/120 s, partout (navigateur et serveur). */
@@ -997,7 +999,7 @@ export function pas(m: Match, dt: number) {
       } else {
         engagement(m, -m.joueurs[m.dernierBut ?? 0].cote);
         m.etat = "depart";
-        m.etatT = 1.1;
+        m.etatT = R.reprise;
       }
     }
   }

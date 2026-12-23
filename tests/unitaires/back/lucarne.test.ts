@@ -153,7 +153,7 @@ describe.skipIf(!avecBase)("classement de La lucarne (base réelle)", async () =
   });
 
   it("garde le meilleur tournoi de chacun, compte les coupes, classe à points égaux au même rang", async () => {
-    const tour = (t: number, points: number) => ({ figurine: "nain" as const, tour: t, points, buts: 3, encaisses: 1, duree: 64 });
+    const tour = (t: number, points: number) => ({ figurine: "nain" as const, tour: t, points, buts: 3, encaisses: 1, duree: 72 });
     expect(await service.enregistrer(ana, tour(0, pointsVictoire(0, 2)))).toBe(true);
     expect(await service.enregistrer(ana, tour(1, 400))).toBe(true);
     expect(await service.enregistrer(ana, tour(0, 150))).toBe(false);

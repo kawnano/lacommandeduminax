@@ -99,7 +99,8 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
 
 test("au poste de police, en 3D : l'aiguille suit le doigt, et le résultat attend qu'elle s'arrête", async ({ browser, page }) => {
   // La 3D est dessinée par le processeur sur les machines sans carte graphique (« ?balance3d » la force).
-  test.setTimeout(90_000);
+  // Une minute sur une machine rapide de GitHub, bien plus quand elle est chargée : la limite laisse le double.
+  test.setTimeout(150_000);
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto("/jouer");

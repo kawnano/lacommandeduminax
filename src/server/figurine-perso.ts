@@ -16,7 +16,7 @@ import * as simulation from "./simulation/moteur";
  * aux coins transparents (une tête détourée, pas une photo), réduite en WebP 512, 256 et 128 sans aucune donnée cachée.
  */
 const COTE = 512;
-const POIDS_MAX = 1.5 * 1024 * 1024;
+export const POIDS_MAX = 1.5 * 1024 * 1024;
 
 type Portraits = Record<TaillePortrait, Uint8Array<ArrayBuffer>>;
 type Enregistree = { apparence: Apparence; version: string; portraits: Portraits };

@@ -74,7 +74,8 @@ function rangs(c: ClassementLucarne, monMeilleur: number, maFigurine: IdFigurine
   return r;
 }
 
-export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: { classementInitial: ClassementLucarne; figurineCompte: string | null; compteursCompte: Compteurs | null }) {
+/** `billet` : l'heure de la page signée par le serveur, renvoyée avec chaque match (src/server/billet.ts). */
+export function Lucarne({ classementInitial, figurineCompte, compteursCompte, billet: billetPage }: { classementInitial: ClassementLucarne; figurineCompte: string | null; compteursCompte: Compteurs | null; billet: string }) {
   const router = useRouter();
   const tactile = useTactile();
   const progres = useProgres();
@@ -96,6 +97,8 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
   const [enCours, setEnCours] = useState<EnCours | null>(null);
   const [fin, setFin] = useState<Fin | null>(null);
   const [classement, setClassement] = useState(classementInitial);
+  // Le premier : une page relue par le serveur en plein match en donnerait un plus récent que son coup d'envoi.
+  const [billet] = useState(billetPage);
   const [code, setCode] = useState("");
   const [erreurDuel, setErreurDuel] = useState<string | null>(null);
   const [ouverture, setOuverture] = useState(false);
@@ -150,6 +153,7 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
       encaisses: b.buts,
       duree: Math.round(m.t),
       tetes: a.tetes,
+      billet,
       ...(ec.mode === "tournoi" ? { tour: ec.tour, ...(total !== undefined ? { points: total } : {}) } : {}),
     }).then(
       (r) => {

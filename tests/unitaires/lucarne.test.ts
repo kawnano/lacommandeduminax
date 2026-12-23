@@ -211,7 +211,7 @@ describe("le tournoi", () => {
   });
 
   it("accepte un vrai tour gagné, refuse ce qui ne peut pas arriver", () => {
-    const ok = { figurine: "nain" as const, tour: 2, points: pointsVictoire(0, 1) + pointsVictoire(1, 2) + pointsVictoire(2, 1), buts: 3, encaisses: 2, duree: 64 };
+    const ok = { figurine: "nain" as const, tour: 2, points: pointsVictoire(0, 1) + pointsVictoire(1, 2) + pointsVictoire(2, 1), buts: 3, encaisses: 2, duree: 76 };
     expect(tourPlausible(ok)).toBe(true);
     expect(tourPlausible({ ...ok, buts: 1, encaisses: 2 })).toBe(false);
     expect(tourPlausible({ ...ok, points: pointsMax(2) + 1 })).toBe(false);

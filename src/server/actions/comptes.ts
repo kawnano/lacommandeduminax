@@ -3,14 +3,15 @@
 import type { Id, LienReinitialisationDTO, MoiDTO, Resultat } from "@/lib/types";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { enResultat, exigerAdminSite, exigerOrganisateur, exigerSession } from "@/server/acces";
+import { enResultat, ErreurAcces, exigerAdminSite, exigerOrganisateur, exigerSession } from "@/server/acces";
 import * as comptes from "@/server/auth/comptes";
+import { consommer } from "@/server/auth/limiteur";
 import { adresseIp } from "@/server/auth/requete";
 import { fermerSession, jetonDuCookie, ouvrirSession } from "@/server/auth/sessions";
 import { changerVisibilite } from "@/server/en-ligne";
 import { modeSimulation } from "@/server/mode";
 import { echec, ok } from "@/server/resultat";
-import { enregistrerFigurinePerso } from "@/server/figurine-perso";
+import { enregistrerFigurinePerso, POIDS_MAX } from "@/server/figurine-perso";
 import { reprendreAppareil } from "@/server/progression/visiteur";
 import { schemaId, schemaMotDePasse, schemaPseudo, verifier } from "@/server/schemas";
 import { exigerSimulationAutorisee } from "@/server/simulation/garde";
@@ -122,13 +123,18 @@ export async function enregistrerFigurine(donnees: FormData): Promise<Resultat<s
     return echec("INVALIDE", "Figurine inconnue.");
   }
   if (!(portrait instanceof Blob)) return echec("FICHIER_REFUSE", "Le portrait manque.");
-  const png = new Uint8Array(await portrait.arrayBuffer());
+  if (portrait.size > POIDS_MAX) return echec("FICHIER_REFUSE", "Le portrait est trop lourd.");
+  const lire = async () => new Uint8Array(await portrait.arrayBuffer());
   let r: Resultat<string>;
   if (modeSimulation()) {
     exigerSimulationAutorisee();
-    r = await enregistrerFigurinePerso(null, apparence, png);
+    r = await enregistrerFigurinePerso(null, apparence, await lire());
   } else {
-    const c = await enResultat(async () => enregistrerFigurinePerso((await exigerSession()).id, apparence, png));
+    const c = await enResultat(async () => {
+      const { id } = await exigerSession();
+      if (!consommer(`figurine:${id}`, 40, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup de figurines d'un coup. Réessaie dans un moment.");
+      return enregistrerFigurinePerso(id, apparence, await lire());
+    });
     r = c.ok ? c.donnees : c;
   }
   if (r.ok) refresh();
