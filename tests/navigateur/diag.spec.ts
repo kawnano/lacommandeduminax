@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { creerCompte, nouvelAppareil, test } from "./aide";
-for (const cas of ["comme le test", "autres pages vides", "seul", "comme le test"]) for (const n of [1, 2])
-  test(`diag ${cas} ${n} ${Math.random()}`, async ({ browser, page }) => {
+for (const [i, cas] of ["comme le test", "autres pages vides", "seul", "comme le test"].entries()) for (const n of [1, 2])
+  test(`diag ${cas} ${n} ${i}`, async ({ browser, page }) => {
     test.setTimeout(120_000);
     const pages = [];
     for (const p of cas === "seul" ? ["da"] : ["da", "db", "dc"]) {
