@@ -1,7 +1,7 @@
 # T-bilan-23-12 · Deuxième passe au peigne fin
 
 - **Responsable** : Claude (testeur, dev interface)
-- **Statut** : corrections en PR, bilan à écrire
+- **Statut** : fini, en préproduction (PR 179) ; trois choix attendus du PO
 - **Demande du PO (23/12)** : « après l'installation du roi gobelin […] refaire une passe sur tout le site au peigne fin »
 
 ## Corrigé
@@ -21,6 +21,7 @@
 ## Au PO
 - Statistiques des tierlists : le dernier rang s'appelle F, le site classe de S à D.
 - Le poids lourd vu de dessus : les bonnets de Noël cachent les visages.
+- Accueil au téléphone : la bulle du Roi couvre le logo de The Jungles.
 
 ## Reste ouvert
 - 49 questions communes à Dernier étage et au Nain ; la cérémonie (chantier à part).

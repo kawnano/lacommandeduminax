@@ -5,6 +5,9 @@ import { adresseAuHasard, creerCompte } from "./aide";
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
+/** Des parcours longs (jusqu'à dix cartes posées une par une) : le Safari des tests, sans carte graphique, y met 25 à 30 s. */
+test.describe.configure({ timeout: 60_000 });
+
 async function creerTierlistDeLaBande(page: Page, titre: string, membres: string[]): Promise<string> {
   await page.goto("/tierlist/creer");
   await page.getByLabel("Titre").fill(titre);
