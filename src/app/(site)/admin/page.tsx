@@ -26,8 +26,8 @@ export default function PageAdmin() {
 
 async function Contenu() {
   const m = await moi();
-  if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour continuer." />;
-  if (!m.adminSite && m.role === "membre") return <Erreur erreur="INTERDIT" message="Réservé à l'organisation." />;
+  if (!m) return <Erreur pleine erreur="NON_CONNECTE" message="Connecte-toi pour continuer." />;
+  if (!m.adminSite && m.role === "membre") return <Erreur pleine erreur="INTERDIT" message="Réservé à l'organisation." />;
 
   const [e, listeComptes] = await Promise.all([editionEnCours(), comptes()]);
   const edition = e.ok ? e.donnees : null;

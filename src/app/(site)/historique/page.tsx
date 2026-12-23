@@ -22,7 +22,7 @@ export default function PageHistorique() {
 
 async function Liste() {
   const r = await historique();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
+  if (!r.ok) return <Erreur pleine erreur={r.erreur} message={r.message} />;
   if (r.donnees.length === 0) return <p className="vide doux">Aucune édition terminée pour l&apos;instant.</p>;
   // Chaque édition est une affiche jaune comme celle de 2026 (titre d'enseigne, numéro en traits, année sur l'étiquette) : on la touche pour voir ses gagnants.
   // Pas de préchargement : il ajoutait environ 3 Ko par édition à la page (et le palmarès a son propre écran de chargement).

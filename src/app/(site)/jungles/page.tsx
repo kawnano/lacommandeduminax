@@ -48,7 +48,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
     );
   }
   const r = await editionEnCours();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
+  if (!r.ok) return <Erreur titre="The Jungles" erreur={r.erreur} message={r.message} />;
   const edition = r.donnees;
   const q = (await searchParams).q;
   const demande = typeof q === "string" ? q : null;

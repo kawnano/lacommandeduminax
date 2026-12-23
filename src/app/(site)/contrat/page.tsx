@@ -119,7 +119,7 @@ function Registre({ d }: { d: PageContratDTO }) {
 
 async function Contenu() {
   const r = await pageContrat();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
+  if (!r.ok) return <Erreur titre="Le contrat" erreur={r.erreur} message={r.message} />;
   const d = r.donnees;
   const urgent = d.aReconnaitre.length + d.aTrancher.length > 0;
   const habit = habitDuJour();

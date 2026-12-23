@@ -22,7 +22,7 @@ export default function PageAtelier() {
 
 async function Contenu() {
   const m = await moi();
-  if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour créer ta figurine." />;
+  if (!m) return <Erreur titre="Ma figurine" erreur="NON_CONNECTE" message="Connecte-toi pour créer ta figurine." />;
   const perso = await maFigurinePerso(m.compteId);
   return (
     <div className="at-page">

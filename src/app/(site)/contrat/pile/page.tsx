@@ -18,6 +18,6 @@ export default function PagePile() {
 /** Admin : la pile du parrain, pour retirer une mission (jamais l'auteur, jamais qui l'a reçue). */
 async function Contenu() {
   const r = await pileContrat();
-  if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
+  if (!r.ok) return <Erreur titre="La pile du parrain" erreur={r.erreur} message={r.message} />;
   return <Pile missions={r.donnees} />;
 }
