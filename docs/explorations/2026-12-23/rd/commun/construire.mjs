@@ -23,6 +23,9 @@ const reglage = JSON.parse(readFileSync(join(dossier, "ressources.json"), "utf8"
 const fichiers = [...(reglage.fichiers ?? []), ...(reglage.figurines ?? []).map((f) => `/bande/visages/${f}.corps`), ...(reglage.portraits ?? []).map((f) => `/bande/portraits/${f}-256.webp`)];
 const embarques = Object.fromEntries(fichiers.map((f) => [f, donnee(f)]));
 
+// Ses propres images : `"images": ["x.webp"]` dans le dossier, servies à l'adresse /images/x.webp.
+for (const f of reglage.images ?? []) embarques[`/images/${f}`] = `data:${TYPES[extname(f)]};base64,${readFileSync(join(dossier, "images", f)).toString("base64")}`;
+
 const { outputFiles } = await build({
   entryPoints: [join(dossier, "page.ts")],
   bundle: true,

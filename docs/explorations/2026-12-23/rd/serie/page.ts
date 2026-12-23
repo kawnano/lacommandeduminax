@@ -303,7 +303,7 @@ const identite = (c: Case) => ids.get(c) ?? (ids.set(c, String(ids.size + 1)), i
 function regler() {
   const c = projet.cases[ici];
   if (texte.value !== insecable(c.texte)) texte.value = insecable(c.texte);
-  $(".ligne-texte .qui").textContent = nomDe(c.qui);
+  $(".ligne-texte .qui").textContent = `${nomDe(c.qui)}, ${JEUX[c.jeu].nom}`;
   for (const b of $(".tetes").children as HTMLCollectionOf<HTMLElement>) b.setAttribute("aria-checked", String(b.dataset.qui === c.qui));
   for (const b of $(".jeux").children as HTMLCollectionOf<HTMLElement>) b.setAttribute("aria-checked", String(b.dataset.jeu === c.jeu));
   for (const b of $(".publics").children as HTMLCollectionOf<HTMLElement>) b.setAttribute("aria-pressed", String(b.dataset.public === c.public));
