@@ -4,7 +4,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { LONGUEUR_REPONSE, NOMS_PAQUETS, repere, type JoueurFileVue, type ReponseFile, type VueFile } from "@/lib/file";
 import { FIGURINES, portraitNet } from "@/lib/figurines";
-import { Icone } from "@/components/ui/Icone";
 import { Tete } from "@/components/jeux/marque";
 import { ChercherOeuvre } from "@/components/balance/Salon";
 import { Affiche, Bas, Boulon, Coche, Haut, Membre, Micro, Minuteur, Mot, Oeil, Quitter, Reponse, useMaintenant, type Agir, type Decalage } from "./commun";
@@ -89,7 +88,7 @@ function HautPartie({ vue, agir, vu, voir, boulons }: { vue: VueFile; agir: Agir
   return (
     <div className="bl-haut lf-haut">
       <span className="lf-haut-gauche">
-        <Quitter agir={agir} />
+        <Quitter agir={agir} enPartie />
         <span className="lf-manche">
           {m.numero}/{m.total}
         </span>
@@ -256,9 +255,11 @@ function Statut({ j, vue, reponse, noms }: { j: JoueurFileVue; vue: VueFile; rep
 function Passer({ vue, agir }: { vue: VueFile; agir: Agir }) {
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
   if (!hote || (vue.phase !== "ecrire" && vue.phase !== "ranger")) return null;
+  // Seulement tant qu'on attend quelqu'un d'autre.
+  if (!vue.joueurs.some((j) => j.id !== vue.moi && j.joue && j.enLigne && !(vue.phase === "ecrire" ? j.valide : j.pret))) return null;
   return (
-    <button type="button" className="bl-rond" aria-label="Ne plus attendre" title="Ne plus attendre" onClick={() => void agir({ type: "passer" })}>
-      <Icone nom="droite" />
+    <button type="button" className="bl-passer" onClick={() => void agir({ type: "passer" })}>
+      Ne plus attendre
     </button>
   );
 }
@@ -378,7 +379,7 @@ function File({ vue, agir, noms, decalage, relief, appeles, marques, verdict }: 
             ) : (
               <p className="bl-statut">
                 <span className="bl-points-attente" />
-                {vue.joueurs.find((j) => j.hote)?.nom}
+                En attente de {vue.joueurs.find((j) => j.hote)?.nom}
               </p>
             )
           ) : (

@@ -8,11 +8,6 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { CreerSalon } from "./CreerSalon";
 import { DemoBalance } from "./DemoBalance";
 
-/** L'aide de La balance : sa fiche (src/components/jeux/fiches.tsx). */
-export function AideBalance() {
-  return <FicheJeu fiche={FICHES.balance} />;
-}
-
 /** L'accueil de La balance : une manche se joue toute seule, puis « Créer un salon » ; le code reçu, replié en dessous. */
 export function Entree() {
   const [erreur, setErreur] = useState<string | null>(null);
@@ -26,7 +21,7 @@ export function Entree() {
       demo={<DemoBalance />}
       aide={
         <>
-          <AideBalance />
+          <FicheJeu fiche={FICHES.balance} />
           {bouton}
         </>
       }

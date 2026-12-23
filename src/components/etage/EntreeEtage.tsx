@@ -3,12 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
-import { GestesQuiz } from "@/components/jeux/aide";
-import { FicheJeu } from "@/components/jeux/fiche";
-import { FICHES } from "@/components/jeux/fiches";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import type { Resultat } from "@/lib/types";
+import { AideEtage } from "./commun";
 import { DemoEtage } from "./DemoEtage";
 import { Jouet } from "@/components/site/Jouet";
 
@@ -48,9 +46,7 @@ export function EntreeEtage() {
       demo={<DemoEtage />}
       aide={
         <>
-          <FicheJeu fiche={FICHES.etage} />
-          <GestesQuiz />
-          <p>On peut descendre avant, avec le gain.</p>
+          <AideEtage />
           {bouton}
         </>
       }

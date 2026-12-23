@@ -104,7 +104,7 @@ export function PartieNain({ vue, agir, decalage }: { vue: VueNain; agir: Agir; 
     <div className="bl-ecran nn-partie" data-phase={revele ? "revele" : avant ? "avant" : "question"}>
       <div className="bl-haut">
         <Progres vue={vue} />
-        <Coin agir={agir} />
+        <Coin agir={agir} enPartie />
       </div>
 
       <Galerie vue={vue} texte={texte} humeur={humeur} cle={cleLigne} revele={revele ? index : undefined} scores />
