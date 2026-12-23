@@ -3,6 +3,7 @@
  * les figurines 3D en WebGL, puis le devant (ballons, cages, effets, textes) en 2D. Le monde a son y vers le haut.
  * La scène ne connaît ni React ni le réseau : on lui donne un match (`Match`) et l'heure, elle dessine.
  */
+import { dessinerBallon } from "@/components/jeux/ballon";
 import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Colis, type Evenement, type IdFigurine, type Joueur, type Match, type Tour, type Valise } from "@/lib/lucarne/regles";
 import { ENCRE_ETIQUETTE } from "@/lib/joueurs";
 import { devantCage, fond, preparer, type Caches, type Vue } from "./decor";
@@ -267,37 +268,7 @@ export function creerScene(toiles: Toiles) {
       }
       c.globalAlpha = 1;
     }
-    c.rotate(-b.rot);
-    const r = b.r;
-    const g = c.createRadialGradient(-r * 0.35, r * 0.35, r * 0.1, 0, 0, r);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(1, "#c9cfe6");
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(0, 0, r, 0, 7);
-    c.fill();
-    c.save();
-    c.clip();
-    c.fillStyle = "#1c2150";
-    const penta = (x: number, y: number, s: number, a: number) => {
-      c.beginPath();
-      for (let k = 0; k < 5; k++) {
-        const u = a + (k * Math.PI * 2) / 5;
-        c.lineTo(x + Math.cos(u) * s, y + Math.sin(u) * s);
-      }
-      c.fill();
-    };
-    penta(0, 0, r * 0.36, -Math.PI / 2);
-    for (let k = 0; k < 5; k++) {
-      const u = -Math.PI / 2 + (k * Math.PI * 2) / 5 + Math.PI / 5;
-      penta(Math.cos(u) * r * 0.95, Math.sin(u) * r * 0.95, r * 0.34, u);
-    }
-    c.restore();
-    c.strokeStyle = "rgba(10,14,40,.5)";
-    c.lineWidth = 0.025;
-    c.beginPath();
-    c.arc(0, 0, r, 0, 7);
-    c.stroke();
+    dessinerBallon(c, b.r, b.rot);
     c.restore();
   }
 
