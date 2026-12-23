@@ -207,6 +207,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .editions .gs-affiche .etiquette-edition{top:-2.75rem}
   .accueil .gs-affiche{--gens:32vw;--monte:-16cqw;padding-top:.75rem;row-gap:.5rem}
   .accueil .gs-affiche .nom-edition{width:58%}
+  .accueil .gs-bulle[data-membre=chat]{--y:.452}
   .accueil .gs-scene::after{height:calc(100% - 51cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2.25rem,#0c1030 4rem)}
 }
 @media (max-width:47.99rem) and (min-height:50.01rem){.accueil:has(.gs-affiche) .carrousel-jeux{--l:8.75rem}}
@@ -220,10 +221,10 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .accueil .gs-scene::after{height:calc(100% - 43cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2rem,#0c1030 3.25rem)}
   .accueil .gs-affiche .affiche-actions{gap:.25rem}
   .accueil .gs-bulle[data-membre=gobelin]{--x:.4;--y:.39}
-  .accueil .gs-bulle[data-membre=chat]{--x:.23;--y:.4}
-  .accueil .gs-bulle[data-membre=coureur]{--x:.315;--y:.37}
-  .accueil .gs-bulle[data-membre=parrain]{--x:.41;--y:.37}
-  .accueil .gs-bulle[data-membre=ours]{--x:.765;--y:.4}
+  .accueil .gs-bulle[data-membre=chat]{--x:.23;--y:.41}
+  .accueil .gs-bulle[data-membre=coureur]{--x:.315;--y:.39}
+  .accueil .gs-bulle[data-membre=parrain]{--x:.41;--y:.39}
+  .accueil .gs-bulle[data-membre=ours]{--x:.765;--y:.41}
   .accueil .gs-choeur{--y:.5}
 }
 /* Très petit téléphone : le numéro et l'année laissent lire le titre, les trois temps tiennent sur la ligne. */
@@ -231,6 +232,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche .affiche-annee{font-size:.8125rem}
   .gs-affiche .nom-edition-tampon,.accueil .gs-affiche .nom-edition-tampon{font-size:.625rem}
   .accueil .gs-affiche{--monte:-11.2cqw}
+  .accueil .gs-bulle:is([data-membre=chat],[data-membre=ours]){--y:.425}
   .accueil .gs-affiche .nom-edition{width:48%}
   .accueil .gs-bulle:is([data-membre=gobelin],[data-membre=coureur],[data-membre=parrain]){translate:0 -18%}
   .accueil .gs-affiche .affiche-annee{right:-1.1rem;top:-.25rem;font-size:.75rem}

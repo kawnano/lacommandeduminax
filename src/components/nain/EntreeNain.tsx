@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { portraitNet } from "@/lib/figurines";
 import type { MembreEnLigne } from "@/lib/presence";
@@ -22,12 +22,56 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
 }
 
 const PERSONNE: MembreEnLigne[] = [];
-/** Connecté : on voit arriver plus vite ceux qu'on peut défier. */
+/** Au-delà, on montre les boutons sans attendre de savoir qui est en ligne. */
+const ATTENTE_MS = 1_000;
+/** Le temps qu'un doigt levé devienne un clic (le téléphone le dit un peu après). */
+const APPUI_MS = 400;
+
+/**
+ * Connecté : on voit arriver plus vite ceux qu'on peut défier. Leur liste déplace les boutons : ils n'apparaissent donc qu'une fois
+ * la première réponse connue, et rien ne bouge tant qu'un doigt est posé (sinon l'appui sur « Créer un salon » se perdait).
+ */
 function EntreeMembre() {
-  return <Entree enLigne={usePresence(10_000)?.enLigne ?? PERSONNE} />;
+  const presence = usePresence(10_000);
+  const [patience, setPatience] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setPatience(false), ATTENTE_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+  return <Entree enLigne={useSansBouger(presence?.enLigne ?? PERSONNE)} attend={!presence && patience} />;
 }
 
-function Entree({ enLigne }: { enLigne: MembreEnLigne[] }) {
+/** La même valeur, gardée telle quelle du doigt posé jusqu'au clic. */
+function useSansBouger<T>(valeur: T): T {
+  const [gardee, setGardee] = useState<{ valeur: T } | null>(null);
+  const derniere = useRef(valeur);
+  useEffect(() => {
+    derniere.current = valeur;
+  }, [valeur]);
+  useEffect(() => {
+    let t: number | undefined;
+    const pose = () => {
+      window.clearTimeout(t);
+      setGardee((g) => g ?? { valeur: derniere.current });
+    };
+    const leve = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setGardee(null), APPUI_MS);
+    };
+    document.addEventListener("pointerdown", pose, true);
+    document.addEventListener("pointerup", leve, true);
+    document.addEventListener("pointercancel", leve, true);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("pointerdown", pose, true);
+      document.removeEventListener("pointerup", leve, true);
+      document.removeEventListener("pointercancel", leve, true);
+    };
+  }, []);
+  return gardee ? gardee.valeur : valeur;
+}
+
+function Entree({ enLigne, attend = false }: { enLigne: MembreEnLigne[]; attend?: boolean }) {
   const router = useRouter();
   const [choisi, setChoisi] = useState<MembreEnLigne | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -59,7 +103,7 @@ function Entree({ enLigne }: { enLigne: MembreEnLigne[] }) {
 
   return (
     <AccueilJeu
-      className="nn nn-accueil"
+      className={`nn nn-accueil${attend ? " nn-attend" : ""}`}
       clavier="quiz"
       titre={<TitreNain balise="span" />}
       phrase="Un duel. Le plus rapide gagne."

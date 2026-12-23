@@ -29,6 +29,8 @@
 .nn-tampon{color:var(--action)}
 
 /* L'accueil : défier quelqu'un en ligne */
+/* Qui est en ligne n'est pas encore connu : la place des boutons n'est pas décidée. */
+.nn-attend .j-accueil-actions{visibility:hidden}
 .nn-defier{display:grid;gap:var(--e2);width:100%}
 .nn-en-ligne-titre{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-align:center}
 .nn-defier .nn-membres{display:flex;justify-content:safe center;gap:var(--e1);overflow-x:auto;scrollbar-width:none}

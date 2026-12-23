@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import type { Presence } from "../../src/lib/presence";
 import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, test } from "./aide";
 
 /**
@@ -72,11 +73,14 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
     await expect(invite.getByRole("img", { name: "A répondu" })).toBeVisible();
     await reponses(invite).nth(1).click();
     // La bonne réponse s'affiche chez les deux, avec le choix de chacun.
-    for (const p of [hote, invite]) {
-      await expect(p.locator(".nn-reponse[data-etat=juste]")).toHaveCount(1, PATIENCE);
-      await expect(p.locator(".nn-qui img")).toHaveCount(2);
-      await sansDefiler(p, `révélation ${n}`);
-    }
+    // Les deux écrans se regardent en même temps : l'un après l'autre, la révélation (3,5 s) était parfois finie sur le second.
+    await Promise.all(
+      [hote, invite].map(async (p) => {
+        await expect(p.locator(".nn-reponse[data-etat=juste]")).toHaveCount(1, PATIENCE);
+        await expect(p.locator(".nn-qui img")).toHaveCount(2);
+        await sansDefiler(p, `révélation ${n}`);
+      }),
+    );
   }
 
   for (const p of [hote, invite]) {
@@ -109,4 +113,37 @@ test("défier un membre en ligne : il reçoit le défi et rejoint le duel", asyn
   await defi.getByRole("link", { name: "Jouer" }).click();
   await expect(b.getByText(`En attente de ${pseudoA}`)).toBeVisible();
   await expect(a.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+});
+
+test("des amis arrivent en ligne pendant qu'on appuie sur « Créer un salon » : l'appui compte, et le salon s'ouvre", async ({ browser, page }) => {
+  const a = (await nouvelAppareil(browser)).page;
+  const b = (await nouvelAppareil(browser)).page;
+  await a.setViewportSize(page.viewportSize()!);
+  await creerCompte(a, "appui");
+  const ami = await creerCompte(b, "arrive");
+  // Personne en ligne d'abord, puis l'ami, au moment choisi.
+  let arrive = false;
+  await a.route("**/api/presence*", async (route) => {
+    const p = (await (await route.fetch()).json()) as Presence;
+    await route.fulfill({ json: arrive ? p : { ...p, enLigne: [] } });
+  });
+  await a.goto("/jouer/nain");
+  const creer = a.getByRole("button", { name: "Créer un salon" });
+  await expect(creer).toBeVisible();
+  const place = (await creer.boundingBox())!;
+  await a.mouse.move(place.x + place.width / 2, place.y + place.height / 2);
+  await a.mouse.down();
+  arrive = true;
+  const lue = a.waitForResponse(/\/api\/presence/);
+  await a.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await lue;
+  // L'ami est connu, mais rien ne bouge sous le doigt.
+  await a.waitForTimeout(500);
+  await expect(a.getByRole("radio", { name: ami })).toHaveCount(0);
+  // (Le bouton appuyé descend de 3 px.)
+  const dessous = (await creer.boundingBox())!;
+  expect(dessous.width).toBe(place.width);
+  expect(Math.abs(dessous.y - place.y)).toBeLessThan(5);
+  await a.mouse.up();
+  await expect(a).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/, { timeout: 15_000 });
 });

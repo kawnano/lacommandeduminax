@@ -153,7 +153,7 @@ test("chaque phrase tient dans l'affiche sans couvrir le titre, et tout le monde
       });
       expect(place.left, texte).toBeGreaterThanOrEqual(cadre.x);
       expect(place.right, texte).toBeLessThanOrEqual(cadre.x + cadre.width);
-      expect(place.top, texte).toBeGreaterThanOrEqual(titre.y + titre.height * 0.9);
+      expect(place.top, texte).toBeGreaterThanOrEqual(titre.y + titre.height + 3);
       expect(place.bottom, texte).toBeLessThanOrEqual(cadre.y + cadre.height);
     }
     await parler.click({ position: { x: cadre.width / 2, y: cadre.height / 2 } });
