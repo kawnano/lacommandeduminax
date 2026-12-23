@@ -85,7 +85,7 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
     bouche: arc(0, 1.235, 0.115, 0.0145, 0.047),
     boutsRonds: true,
     levre: 0.6,
-    fossettes: [0.262, 1.232, 0.026, 0.024],
+    fossettes: [0.262, 1.226, 0.036, 0.01],
     poils: [0.045, 0.02, 0.011],
     trait: [0.17, 0.042, 0.03],
   },
