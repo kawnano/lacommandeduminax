@@ -367,6 +367,7 @@ function horsLigne(code: string, id: string, maintenant = Date.now()) {
   if (!s || !j || j.connexions > 0) return;
   j.enLigne = false;
   j.horsLigneDepuis = maintenant;
+  verifierTousPoses(s);
   diffuser(s);
   if (s.hoteId === id) {
     const t = setTimeout(() => passerLaMain(code, id), PASSE_LA_MAIN_MS);
@@ -580,7 +581,9 @@ export function poser(code: string, jeton: string, position: number, pose: boole
 function verifierTousPoses(s: Salon) {
   const m = s.manche;
   if (s.phase !== "poser" || !m) return;
-  if (m.devins.every((d) => m.poses.has(d))) reveler(s);
+  // Ceux qui ne sont plus là ne font attendre personne (comme La file et Le nain).
+  const la = m.devins.filter((d) => s.joueurs.get(d)?.enLigne);
+  if (la.length ? la.every((d) => m.poses.has(d)) : !m.devins.length) reveler(s);
 }
 
 function reveler(s: Salon) {
