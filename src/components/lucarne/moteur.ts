@@ -70,6 +70,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let marques: [Marque, Marque] | null = null;
   let entree: Entree = { ...ENTREE_VIDE };
   let enPause = false;
+  /** En pause, une seule image, refaite si quelque chose change : le téléphone ne chauffe pas derrière le menu. */
+  let figee = false;
   let finSignalee = false;
   let vitrine: { id: IdFigurine; x: number; verrou: boolean } | null = null;
   let tableauAvant = "";
@@ -84,6 +86,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && adresseVisage(id, habit), adresseVisage(id)].filter(Boolean) as string[];
 
   function mesurer() {
+    figee = false;
     const panneau = o.racine.querySelector(".lu-bas");
     const limite = panneau ? panneau.getBoundingClientRect().top - o.racine.getBoundingClientRect().top : undefined;
     sc.mesurer(o.racine.clientWidth, o.racine.clientHeight, mode, o.tactile(), limite);
@@ -96,7 +99,10 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const neuves = ids.filter((i) => !demandees.has(i) && !sc.aLeModele(i));
     if (!neuves.length) return;
     neuves.forEach((i) => demandees.add(i));
-    void sc.charger(neuves, adresses, arret.signal, calme.matches).catch(() => neuves.forEach((i) => demandees.delete(i)));
+    void sc.charger(neuves, adresses, arret.signal, calme.matches).then(
+      () => void (figee = false),
+      () => neuves.forEach((i) => demandees.delete(i)),
+    );
   }
   function demo() {
     // Le premier match de démonstration se joue avec les deux figurines chargées en premier.
@@ -175,6 +181,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
     const dtMatch = Math.min(0.25, ecoule);
     derniere = t;
     if (!pret) return;
+    if (enPause && figee) return;
+    figee = enPause;
     if (source) {
       const m = source.match(Date.now());
       if (m) {
@@ -266,6 +274,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     },
     pause(oui) {
       enPause = oui;
+      figee = false;
       if (oui) poserEntree({ ...ENTREE_VIDE });
     },
     match: () => match,

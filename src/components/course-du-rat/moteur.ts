@@ -194,6 +194,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     fond = s.getPropertyValue("--fond").trim() || "#e4e8ea";
     S = nuit ? NUIT : JOUR;
     brumeRGB = hex(fond);
+    figee = false;
     setTimeout(legendes, 0);
   }
   const theme = new MutationObserver(couleurs);
@@ -202,6 +203,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   schema.addEventListener("change", couleurs);
 
   /* ---------- Toile et projection ---------- */
+  /** En pause, une seule image, refaite si quelque chose change : le téléphone ne chauffe pas derrière le menu. */
+  let figee = false;
   let W = 0,
     H = 0,
     F = 0,
@@ -217,6 +220,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     F = Math.min(H * 0.8, (W * 0.94 * CAM_D) / 4.1);
     HZ = H * PIEDS - (CAM_H * F) / CAM_D;
     CX = W / 2;
+    figee = false;
   }
   const observe = new ResizeObserver(taille);
   observe.observe(cv);
@@ -281,8 +285,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   const corps3d: { rat: Articulee | null; ctrl: Articulee | null } = { rat: null, ctrl: null };
   const finChargement = new AbortController();
   if (figs) {
-    figs.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => (corps3d.rat = m), () => {});
-    figs.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => (corps3d.ctrl = m), () => {});
+    figs.charger("/jeux/course-du-rat/rat.corps", RAT, finChargement.signal).then((m) => void ((corps3d.rat = m), (figee = false)), () => {});
+    figs.charger("/jeux/course-du-rat/controleur.corps", CONTROLEUR, finChargement.signal).then((m) => void ((corps3d.ctrl = m), (figee = false)), () => {});
   }
   let mesure = { t: 0, n: 0 };
   function sansRue3d() {
@@ -1969,6 +1973,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function pause() {
     if (etat !== "jeu" && etat !== "decompte") return;
     etat = "pause";
+    figee = false;
     o.surEcran("pause");
   }
   function reprendre() {
@@ -2099,7 +2104,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     const dt = Math.min(0.05, (now - der) / 1000);
     der = now;
     if (etat !== "pause") maj(dt);
-    rendu(dt);
+    if (etat !== "pause" || !figee) rendu(dt);
+    figee = etat === "pause";
     image = requestAnimationFrame(boucle);
   }
   image = requestAnimationFrame(boucle);
