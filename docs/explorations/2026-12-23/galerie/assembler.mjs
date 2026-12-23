@@ -1,7 +1,7 @@
 // Assemble la galerie : lit les fiches des équipes, réduit les images, écrit la page prête à publier.
 // node assembler.mjs [dossier des fiches] [dossier de sortie]
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +26,7 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   const d = join(fiches, c.id), f = lire(join(d, 'fiche.json'));
   const image = (chemin, nom, taille = '1200x800^') => {
     if (typeof chemin !== 'string' || !chemin) return null;
-    const p = chemin.startsWith('/') ? chemin : join(d, chemin);
+    const p = chemin.startsWith('/') ? chemin : [join(d, chemin), join(fiches, chemin)].find(existsSync) || '';
     return existsSync(p) && statSync(p).isFile() ? reduire(p, `${c.id}-${nom}`, taille) : null;
   };
   const avis = lire(join(ici, 'avis.json'), {})[c.id];
