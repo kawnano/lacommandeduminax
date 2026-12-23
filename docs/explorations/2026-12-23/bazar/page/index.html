@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Bazar</title>
+<meta name="claude:search" content="Bazar, boutique, objets 3D, compagnons évolutifs, chapeaux, lunettes, socles, collections, figurines, La Commande du Minax">
+<script>
+(function(){var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function p(){var t=d.getAttribute("data-theme");if(t==="clair"||t==="sombre"){if(p.par!==t)return}var v=t==="dark"?"sombre":t==="light"?"clair":m.matches?"sombre":"clair";p.par=v;if(t!==v)d.setAttribute("data-theme",v)}p();m.addEventListener("change",function(){d.removeAttribute("data-theme")});new MutationObserver(p).observe(d,{attributes:true,attributeFilter:["data-theme"]})})();
+</script>
+<link rel="icon" href="vignettes/toque.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="essai">
+  <section class="heros" aria-label="La figurine">
+    <div id="tetes" class="tetes" role="group" aria-label="Changer de figurine"></div>
+    <div id="scene" class="scene">
+      <span id="rond" class="rond-sol"></span>
+      <canvas id="toile" tabindex="0" role="img" aria-label="La figurine et ce qu'elle porte. Flèches pour la tourner, Entrée pour la faire réagir."></canvas>
+      <button id="rien" class="rond" type="button" aria-label="Tout enlever" title="Tout enlever"></button>
+      <button id="hasard" class="rond" type="button" aria-label="Tenue au hasard" title="Tenue au hasard"></button>
+      <p class="panne">L'image en 3D ne s'ouvre pas sur cet appareil.</p>
+    </div>
+    <div id="fiche" class="fiche" aria-live="polite"></div>
+  </section>
+  <div class="cote">
+    <header class="entete"><h1>Le Bazar</h1><span id="solde" class="solde" aria-label="Tes Minax"></span></header>
+    <div id="rayons" class="bazar-rayons" role="group" aria-label="Rayons"></div>
+    <div id="etal" class="bazar-etal"></div>
+  </div>
+</main>
+<div id="mot" class="mot" role="status" hidden></div>
+<script src="bazar.js"></script>
+</body>
+</html>
