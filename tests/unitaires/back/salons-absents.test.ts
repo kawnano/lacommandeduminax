@@ -75,3 +75,32 @@ describe.each(JEUX)("%s : les absents", (_nom, m) => {
     expect(joueur(code, "b", "Un").hote).toBe(true);
   });
 });
+
+describe("La balance : un devin parti", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    balance.fournirClassiques(Array.from({ length: 30 }, (_, i) => ({ gauche: `Gauche ${i}`, droite: `Droite ${i}` })));
+  });
+  afterEach(() => {
+    balance._toutFermer();
+    vi.useRealTimers();
+  });
+
+  it("sans minuteur, la cible apparaît quand ceux qui sont là ont posé", () => {
+    const code = balance.creerSalon(0);
+    const jetons = ["a", "b", "c", "d"];
+    const partir = new Map(jetons.map((j) => [j, (balance.rejoindre(code, j, qui(j)), balance.ecouter(code, j, () => {}))]));
+    balance.regler(code, "a", { tempsPose: 0 });
+    balance.lancer(code, "a", []);
+    const v = balance._vue(code, "a");
+    const laBalance = v.joueurs.find((j) => j.id === v.manche!.balanceId)!.nom;
+    balance.donnerIndice(code, laBalance, { genre: "mot", texte: "Indice" });
+    const [absent, ...la] = jetons.filter((j) => j !== laBalance);
+    partir.get(absent)!();
+    vi.advanceTimersByTime(5_000);
+    balance.poser(code, la[0], 40, true);
+    expect(balance._vue(code, "a").phase).toBe("poser");
+    balance.poser(code, la[1], 60, true);
+    expect(balance._vue(code, "a").phase).toBe("revele");
+  });
+});
