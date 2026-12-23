@@ -1,0 +1,84 @@
+/**
+ * Le journal du Minax : les formes partagées. Le moteur ne lit que des tableaux simples, les mêmes que la base du site
+ * (partie, partie_joueur, classement_tierlist, contrat) : voir serveur/lire.sql.
+ */
+export type IdJeu = "course" | "lucarne" | "plus" | "neuf" | "nain" | "balance" | "poids" | "bal" | "etage" | "file";
+
+/** `nom` vide : la personne s'appelle comme sa figurine (« le Nain »). `retire` : ne veut pas paraître dans le journal. */
+export type Joueur = { id: string; nom: string | null; figurine: string; retire?: boolean };
+
+export type Partie = {
+  id: string;
+  jeu: IdJeu;
+  /** Fin de la partie, en millisecondes. Le journal n'écrit jamais l'heure, seulement le jour. */
+  le: number;
+  joueurs: { qui: string; score: number | null; rang: number | null; gagnant: boolean | null }[];
+  /** `remontee` : le plus gros retard du gagnant. N'existe pas encore en base (voir README, « Ce qui manque »). */
+  resultat?: { points?: number; remontee?: number };
+};
+/** Une tierlist sur les membres : figurine → rang, de 0 (S) à 4 (D). */
+export type Classement = { id: string; titre: string; par: string; le: number; places: Record<string, number> };
+export type Contrat = { id: string; tueur: string; cible: string; etat: "rempli" | "rate"; le: number };
+export type Archives = { joueurs: Joueur[]; parties: Partie[]; classements: Classement[]; contrats: Contrat[] };
+
+export type TypeFait =
+  | "record" | "record-soi" | "record-perso"
+  | "serie-v" | "serie-d" | "fin-serie" | "delivrance"
+  | "rivalite" | "bete-noire" | "exploit" | "raclee" | "remontee"
+  | "krach" | "envolee" | "modestie"
+  | "contrat" | "contrat-rate";
+
+/** `ton` : « honte » quand l'article se moque de son sujet. On ne se moque pas deux fois de la même personne dans un numéro. */
+export type Fait = {
+  id: string;
+  type: TypeFait;
+  le: number;
+  jeu: IdJeu | null;
+  /** Le sujet d'abord, puis l'autre personne s'il y en a une. */
+  qui: string[];
+  ton: "gloire" | "honte" | "neutre";
+  /** De 0 à 100 : la place que le fait mérite. */
+  poids: number;
+  n: Record<string, number>;
+  mots?: Record<string, string>;
+};
+
+export type Attitude = "victoire" | "fier" | "moqueur" | "choc" | "larmes" | "rage" | "duel-g" | "duel-d" | "ko";
+export type Decor = "conference" | "pesee" | "ruelle" | "parade" | "bourse" | "bourse-hausse" | "enquete" | "podium";
+export type Photo = { decor: Decor; gens: { figurine: string; attitude: Attitude; place: number }[] };
+export type Journaliste = "rat" | "arbitre" | "controleur" | "troll";
+export type Rubrique = "Sports" | "Records" | "La Bourse" | "Faits divers";
+
+export type Article = {
+  id: string;
+  fait: Fait;
+  rubrique: Rubrique;
+  /** Un ou deux mots, en énorme. */
+  manchette: string;
+  titre: string;
+  corps: string[];
+  legende: string;
+  signature: Journaliste;
+  photo: Photo;
+};
+
+export type Meteo = { qui: string; temps: "soleil" | "eclaircies" | "nuages" | "averses" | "orage"; texte: string };
+export type Valeur = { figurine: string; cours: number; variation: number; histoire: number[] };
+export type LigneRecord = { jeu: IdJeu; qui: string; valeur: string; depuis: number; talonne: { qui: string; ecart: string } | null };
+export type LigneDuel = { a: string; b: string; va: number; vb: number; derniers: ("a" | "b")[] };
+export type Podium = { places: { qui: string; victoires: number; records: number }[]; articles: Article[]; duel: LigneDuel | null };
+
+export type Edition = {
+  jour: string;
+  numero: number;
+  speciale: boolean;
+  une: Article | null;
+  /** Tous les articles du numéro, la une d'abord, du plus fort au plus petit. */
+  articles: Article[];
+  annonces: { id: string; texte: string }[];
+  necrologie: { id: string; texte: string }[];
+  meteo: Meteo[];
+  bourse: Valeur[];
+  records: LigneRecord[];
+  duels: LigneDuel[];
+};
