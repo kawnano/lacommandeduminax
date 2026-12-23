@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { creerFinesse } from "@/components/jeux/finesse";
 import { forcee } from "@/components/jeux/plein-jour/possible";
+import { sigles } from "@/lib/joueurs";
 import type { ImageMelee } from "@/lib/poids-lourd/melee";
 import { EPREUVES, SURPRISES, type IdEpreuve, type ImageControle, type JoueurVue, type VueBalance, type VueCoffre, type VueEcran, type VuePoids, type VueQui, type VueQuiz } from "./commun";
 import { Affiche, calmeVoulu, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
@@ -147,7 +148,7 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
     jouer("declic");
     const p = plateau.current;
     const boite = hote.current;
-    if (p && boite) surPhotoRef.current(p.photographier(1200, 760, () => p.taille(boite.clientWidth, boite.clientHeight, window.devicePixelRatio || 1)));
+    if (p && boite) surPhotoRef.current(p.photographier(1280, 720, () => p.taille(boite.clientWidth, boite.clientHeight, window.devicePixelRatio || 1)));
     else void photoAPlat(vueRef.current).then((i) => surPhotoRef.current(i));
   }, [prise]);
 
@@ -162,12 +163,12 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
     <div className="gs-tele" ref={racine} data-plat={plat || undefined} data-phase={vue.phase} data-jeu={vue.jeu?.id}>
       <div className="gs-scene">
         <div className="gs-toile" ref={hote} hidden={auRing && !plat} />
-        {plat && <PlateauPlat vue={vue} />}
+        {plat && <PlateauPlat vue={vue} images={images} />}
         {auRing && <Ring jeu={vue.jeu as VuePoids} joueurs={vue.joueurs} images={imagesRing} surPas={boucle.ajouter} />}
         {!auRing && (
           <>
             <div className="gs-dalle" ref={dalle} data-vide={dalleVide || undefined}>
-              {!dalleVide && <Dalle vue={vue} adresse={adresse} qr={qr} />}
+              {!dalleVide && <Dalle vue={vue} adresse={adresse} qr={qr} plat={plat} />}
             </div>
             <Noms vue={vue} refNoms={noms} />
           </>
@@ -235,16 +236,16 @@ function useSons(vue: VueEcran) {
 function Noms({ vue, refNoms }: { vue: VueEcran; refNoms: RefObject<HTMLDivElement | null> }) {
   const j = vue.jeu;
   const gains = j && "gains" in j ? j.gains : null;
-  const compte = vue.phase === "jeu" || vue.phase === "tirage" || vue.phase === "regle";
+  const courts = sigles(vue.joueurs);
   return (
-    <div className="gs-noms" ref={refNoms} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
+    <div className="gs-noms" ref={refNoms} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
       {vue.joueurs.map((x) => {
-        const g = vue.phase === "bilan" || (vue.phase === "surprise" && vue.surprise?.id === "impots") ? x.gain : gains ? (gains[x.id] ?? 0) : null;
+        const g = vue.phase === "bilan" ? x.gain : gains ? (gains[x.id] ?? 0) : null;
         return (
           <div key={x.id} data-id={x.id} className="gs-place">
-            <span className="gs-nom" style={couleurDe(x)} data-absent={!x.enLigne || undefined}>
-              {x.nom}
-              {compte && x.points !== null && vue.numero > 0 && <small>{x.points}</small>}
+            <span className="gs-nom" style={couleurDe(x)} data-absent={!x.enLigne || undefined} data-long={x.nom.length > 8 || undefined}>
+              <span>{x.nom}</span>
+              <abbr>{courts.get(x.id)}</abbr>
             </span>
             {g !== null && g !== 0 && (
               <b className="gs-gain" key={`${vue.phase}${vue.numero}${j && "n" in j ? j.n : ""}`} data-perte={g < 0 || undefined}>
@@ -296,7 +297,7 @@ function Pause({ vue }: { vue: VueEcran }) {
 }
 
 // --- L'écran géant -------------------------------------------------------------------------------
-function Dalle({ vue, adresse, qr }: { vue: VueEcran; adresse: string; qr?: string | null }) {
+function Dalle({ vue, adresse, qr, plat }: { vue: VueEcran; adresse: string; qr?: string | null; plat: boolean }) {
   const j = vue.jeu;
   const minuteur = <Minuteur reste={vue.reste} duree={vue.duree} arrete={!!vue.pause} cle={`${vue.phase}${vue.numero}${j && "n" in j ? j.n : ""}`} />;
   if (vue.phase === "salon") return <DalleSalon vue={vue} adresse={adresse} qr={qr} />;
@@ -306,7 +307,7 @@ function Dalle({ vue, adresse, qr }: { vue: VueEcran; adresse: string; qr?: stri
   if (j?.id === "quiz") return <><DalleQuiz j={j} joueurs={vue.joueurs} />{minuteur}</>;
   if (j?.id === "balance") return <><DalleBalance j={j} joueurs={vue.joueurs} />{minuteur}</>;
   if (j?.id === "qui") return <><DalleQui j={j} joueurs={vue.joueurs} />{minuteur}</>;
-  if (j?.id === "coffre") return <><DalleCoffre j={j} joueurs={vue.joueurs} />{minuteur}</>;
+  if (j?.id === "coffre") return <><DalleCoffre j={j} joueurs={vue.joueurs} />{plat && <Affiche id="coffre" />}{minuteur}</>;
   return null;
 }
 function DalleSalon({ vue, adresse, qr }: { vue: VueEcran; adresse: string; qr?: string | null }) {
@@ -665,18 +666,59 @@ function Souvenir({ vue, photo }: { vue: VueEcran; photo: string | null }) {
 }
 
 // --- Le plateau à plat ---------------------------------------------------------------------------
-/** Sans WebGL 2 : les colonnes et les têtes en dessin, au même endroit. */
-function PlateauPlat({ vue }: { vue: VueEcran }) {
+/** Sans WebGL 2 : les colonnes et les figurines en images, au même endroit. */
+function PlateauPlat({ vue, images }: { vue: VueEcran; images: FluxEcran["images"] }) {
+  if (vue.phase === "jeu" && vue.jeu?.id === "controle") return <CourseAPlat vue={vue} images={images} />;
   const maxi = Math.max(160, ...vue.joueurs.map((j) => j.points ?? 0));
+  const c = vue.ceremonie;
   const haut = vue.phase === "bilan" || vue.phase === "surprise" || vue.phase === "ceremonie";
+  const j = vue.jeu;
+  const gains = vue.phase === "bilan" ? Object.fromEntries(vue.joueurs.map((x) => [x.id, x.gain ?? 0])) : j && "gains" in j ? j.gains : null;
   return (
-    <div className="gs-aplat" aria-hidden="true">
-      {vue.joueurs.map((j) => (
-        <div key={j.id} style={{ ...couleurDe(j), "--h": haut && j.points !== null ? j.points / maxi : 0 } as CSSProperties}>
-          <img src={fichier(`/bande/entiere/${j.figurine}.webp`)} alt="" />
-          <i>{haut ? (j.points ?? "?") : ""}</i>
+    <div className="gs-aplat">
+      <img className="gs-ia" src={fichier("/bande/entiere/fee.webp")} alt="" />
+      {vue.joueurs.map((x) => (
+        <div key={x.id} data-absent={!x.enLigne || undefined} data-gagne={(c?.pas === "premier" && c.podium[0] === x.id) || undefined} style={{ ...couleurDe(x), "--h": haut && x.points !== null ? (x.points / maxi) * (vue.phase === "surprise" ? 0.3 : 1) : 0 } as CSSProperties}>
+          {gains && !!gains[x.id] && <b key={`${vue.numero}${j && "n" in j ? j.n : ""}`}>{signe(gains[x.id])}</b>}
+          <img src={fichier(`/bande/entiere/${x.figurine}.webp`)} alt="" />
+          <i>{haut ? (x.points ?? "?") : ""}</i>
+          <span>{x.nom}</span>
         </div>
       ))}
+    </div>
+  );
+}
+const ORDRES = ["Avance", "Attention", "Stop"];
+function CourseAPlat({ vue, images }: { vue: VueEcran; images: FluxEcran["images"] }) {
+  const piste = useRef<HTMLDivElement>(null);
+  const [etat, setEtat] = useState(0);
+  useEffect(
+    () =>
+      images((texte) => {
+        if (!texte.startsWith('{"k":"c"')) return;
+        const i = JSON.parse(texte) as ImageControle;
+        setEtat(i.c);
+        i.l.forEach(([p, e], k) => {
+          const l = piste.current?.children[k] as HTMLElement | undefined;
+          l?.style.setProperty("--p", String(p));
+          l?.toggleAttribute("data-pris", e === 2);
+        });
+      }),
+    [images],
+  );
+  return (
+    <div className="gs-course" data-c={etat}>
+      <h2>{ORDRES[etat]}</h2>
+      <div ref={piste}>
+        {vue.joueurs.map((x) => (
+          <p key={x.id} style={couleurDe(x)}>
+            <span className="gs-nom" style={couleurDe(x)}>{x.nom}</span>
+            <i />
+            <img src={fichier(`/bande/entiere/${x.figurine}.webp`)} alt="" />
+          </p>
+        ))}
+      </div>
+      <img src={fichier("/bande/portraits/controleur-512.webp")} alt="" />
     </div>
   );
 }

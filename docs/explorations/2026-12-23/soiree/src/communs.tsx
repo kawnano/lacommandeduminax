@@ -5,8 +5,8 @@ import { portraitFigurine } from "@/lib/figurines";
 import type { NomExpression } from "@/lib/expressions";
 import type { IdEpreuve, JoueurVue } from "./commun";
 
-/** Où sont les images : à la racine sur un serveur, à côté de la page dans la maquette publiée. */
-export const fichier = (chemin: string) => `${(globalThis as { GS_BASE?: string }).GS_BASE ?? ""}${chemin}`;
+/** L'adresse d'une image. Dans la maquette publiée, elles sont déjà dans la page (GS_IMAGES). */
+export const fichier = (chemin: string) => (globalThis as { GS_IMAGES?: Record<string, string> }).GS_IMAGES?.[chemin.split("?")[0]] ?? chemin;
 export const couleurDe = (j: { couleur: string } | undefined) => ({ "--mq": j?.couleur ?? "#fff" }) as CSSProperties;
 export const calmeVoulu = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -5,8 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { deverrouiller } from "@/components/son/moteur";
-import { surnomDe } from "@/lib/bande";
-import { EPREUVES, IDS_EPREUVES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type ImageControle, type VueEcran, type VueManette } from "./commun";
+import { EPREUVES, IDS_EPREUVES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type ImageControle, type VueEcran, type VueManette, nomCourt } from "./commun";
 import { Ecran } from "./Ecran";
 import { Manette, Rejoindre } from "./Manette";
 import { creerSoiree } from "./moteur";
@@ -112,7 +111,7 @@ function Demo() {
     // Ma figurine était prise par un joueur fictif : il en prend une autre.
     const double = [...soiree._joueurs.values()].find((j) => j.robot && j.figurine === figurine);
     if (double) soiree.retirer(double.id);
-    const id = soiree.rejoindre("moi", nom.trim() || surnomDe(figurine), figurine);
+    const id = soiree.rejoindre("moi", nom.trim() || nomCourt(figurine), figurine);
     soiree.connecter(id, true, horloge());
     if (double) soiree.robots(1);
     setMoi(id);

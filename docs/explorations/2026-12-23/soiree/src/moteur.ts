@@ -4,10 +4,9 @@
  * s'arrête quand la soirée est en pause : tout ce qui est prévu attend avec lui.
  */
 import { couleurLibre, teinteJoueur } from "@/lib/joueurs";
-import { sansArticle, surnomDe } from "@/lib/bande";
 import { IDS as LUTTEURS } from "@/lib/poids-lourd/regles";
 import type { NomExpression } from "@/lib/expressions";
-import { EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type JoueurVue, type Phase, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette } from "./commun";
+import { EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type JoueurVue, type Phase, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette, nomCourt } from "./commun";
 import { creerEpreuve, type Epreuve, type Faits, type Participant } from "./epreuves";
 import { creerVoix, type Moment } from "./textes";
 
@@ -134,7 +133,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     const deja = liste().find((j) => j.jeton === jeton);
     if (deja) return deja.id;
     const figurine = (LUTTEURS as readonly string[]).includes(figurineBrute) ? figurineBrute : "chat";
-    let nom = nomBrut.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || surnomDe(figurine);
+    let nom = nomBrut.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || nomCourt(figurine);
     const base = nom;
     for (let k = 2; liste().some((j) => j.nom.toLowerCase() === nom.toLowerCase()); k++) nom = `${base} ${k}`;
     return ajouter(nom, figurine, jeton, false).id;
@@ -143,7 +142,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     const libres = LUTTEURS.filter((f) => !liste().some((j) => j.figurine === f));
     for (let i = 0; i < n; i++) {
       const f = libres.splice(Math.floor(hasard() * libres.length), 1)[0];
-      if (f) ajouter(sansArticle(surnomDe(f)).replace("Roi du mercato", "Mercato"), f, `robot-${f}`, true);
+      if (f) ajouter(nomCourt(f), f, `robot-${f}`, true);
     }
   }
   function retirer(id: string) {

@@ -140,7 +140,7 @@ export function coffreCorps() {
   m.peindre(ACIER, { brille: 0.7 });
   m.boite(-l + 0.18, 0, 0, 0.18, h, p, 0.12, "").boite(l - 0.18, 0, 0, 0.18, h, p, 0.12, "");
   m.boite(0, h - 0.18, 0, l, 0.18, p, 0.12, "").boite(0, -h + 0.18, 0, l, 0.18, p, 0.12, "");
-  m.peindre("#8a5a10", { brille: 0.4 }).boite(0, 0, -p + 0.1, l - 0.2, h - 0.2, 0.1, 0, "");
+  m.peindre("#0f3f4c", { brille: 0.4 }).boite(0, 0, -p + 0.1, l - 0.2, h - 0.2, 0.1, 0, "");
   m.peindre("#e9b21c", { brille: 0.8 });
   for (const s of [-1, 1]) for (const q of [-1, 1]) m.boite(s * (l - 0.45), -h - 0.12, q * (p - 0.35), 0.26, 0.16, 0.24, 0.08, "");
   return m;
@@ -187,7 +187,7 @@ export function tablette() {
 }
 
 // --- Le quai du contrôleur -----------------------------------------------------------------------
-export const PISTE = { x0: -6.6, x1: 5.9, large: 1.02 };
+export const PISTE = { x0: -6.6, x1: 5.9, large: 1.14 };
 export function quai(n: number) {
   const m = new Maille();
   const demi = (n * PISTE.large) / 2;

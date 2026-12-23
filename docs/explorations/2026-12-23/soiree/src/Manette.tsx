@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { creerManette } from "@/lib/poids-lourd/melee";
 import { surnomDe } from "@/lib/bande";
 import { IDS as FIGURINES } from "@/lib/poids-lourd/regles";
-import { DUREES, EPREUVES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz } from "./commun";
+import { DUREES, EPREUVES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, nomCourt } from "./commun";
 import { Affiche, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
 import { part, surCadran, Zones } from "./Ecran";
 
@@ -38,7 +38,7 @@ export function Rejoindre({ code, depart, surRejoint, erreur }: { code: string; 
       </div>
       <label>
         <span className="cache">Ton pseudo</span>
-        <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={14} placeholder={surnomDe(figurine)} autoComplete="nickname" enterKeyHint="go" />
+        <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={14} placeholder={nomCourt(figurine)} autoComplete="nickname" enterKeyHint="go" />
       </label>
       {erreur && <p className="gs-erreur" role="alert">{erreur}</p>}
       <button type="submit" className="gs-b gs-b-action">Rejoindre</button>

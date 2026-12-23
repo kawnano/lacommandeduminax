@@ -142,6 +142,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   let paroleN = -1;
   let vuePrec = "";
   let gagnant: string | null = null;
+  let milieu: string[] = [];
   // La course
   const images: ImageControle[] = [];
   let ecart: number | null = null;
@@ -155,14 +156,26 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   // --- La vue du serveur ---
   function placer() {
     const n = acteurs.length;
-    const pas = Math.min(1.66, 12.4 / Math.max(1, n));
-    acteurs.forEach((a, i) => {
+    const serre = v?.phase === "photo";
+    const pas = serre ? Math.min(1.36, 11 / n) : Math.min(1.66, 12.4 / Math.max(1, n));
+    ranger().forEach((a, i) => {
       const x = (i - (n - 1) / 2) * pas;
-      const z = pas < 1.42 ? (i % 2 ? -0.85 : 0.75) : 0.25 + Math.abs(i - (n - 1) / 2) * 0.1;
+      const z = pas < 1.42 || serre ? (i % 2 ? -0.85 : 0.75) : 0.25 + Math.abs(i - (n - 1) / 2) * 0.1;
       if (a.x === Infinity) a.x = x;
       Object.assign(a, { bx: x, bz: z });
       if (Number.isNaN(a.z)) a.z = z;
     });
+  }
+  /** L'ordre sur scène : celui d'arrivée, puis le podium au milieu. Les deux finalistes ne trahissent pas le premier. */
+  function ranger(): Acteur[] {
+    const c = v?.ceremonie;
+    if (!c || c.pas === "trophee" || acteurs.length < 3) return v?.phase === "photo" && milieu.length === acteurs.length ? milieu.map((id) => acteurs.find((a) => a.j.id === id) ?? acteurs[0]) : acteurs;
+    const [un, deux, trois] = c.podium;
+    const finale = c.pas === "troisieme" ? [un, deux].sort() : [deux, un];
+    const autres = acteurs.map((a) => a.j.id).filter((id) => id !== un && id !== deux && id !== trois);
+    const gauche = autres.filter((_, i) => i % 2);
+    milieu = [...gauche, ...finale, trois, ...autres.filter((_, i) => i % 2 === 0)];
+    return milieu.map((id) => acteurs.find((a) => a.j.id === id)!);
   }
   const sauter = (a: Acteur, h = 0.55, d = 0.5) => {
     if (!calme) a.saut = { t: 0, d, h };
@@ -182,7 +195,6 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       change = true;
       return { j, x: Infinity, z: NaN, h: calme ? M.COLONNE.bas : -1.6, but: M.COLONNE.bas, saut: null, sauts: j.sauts, humeur: "content", danse: 0, lacet: 0, allume: false, score: j.points ?? 0, ecrit: "", course: 0, pas: 0 };
     });
-    if (change) placer();
     if (n.parole && n.parole.n !== paroleN) {
       paroleN = n.parole.n;
       parleT = Math.min(4, 0.9 + n.parole.texte.length * 0.045);
@@ -190,6 +202,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const etape = `${n.phase}|${n.numero}|${n.jeu && "etape" in n.jeu ? `${n.jeu.id}${n.jeu.etape}${"n" in n.jeu ? n.jeu.n : ""}` : ""}|${n.ceremonie?.pas ?? ""}${n.ceremonie?.trophee?.joueur ?? ""}|${n.photo?.prise ?? ""}`;
     const nouvelle = etape !== vuePrec;
     vuePrec = etape;
+    if (change || (nouvelle && (n.phase === "ceremonie" || n.phase === "photo" || avant?.phase === "photo" || avant?.phase === "souvenir"))) placer();
     const j = n.jeu;
     const montant = (id: string) => (j && "gains" in j && j.gains ? (j.gains[id] ?? 0) : 0);
     const premier = [...acteurs].sort((a, b) => a.j.place - b.j.place);
@@ -228,7 +241,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
         case "surprise": {
           const s = n.surprise;
           const dedans = s && (s.de === a.j.id || s.vers === a.j.id);
-          if (s?.id !== "rideau" && a.j.points !== null) h = M.COLONNE.bas + (M.COLONNE.haut - M.COLONNE.bas) * 0.72 * (a.j.points / maxi);
+          if (s?.id !== "rideau" && a.j.points !== null) h = M.COLONNE.bas + (M.COLONNE.haut - M.COLONNE.bas) * 0.3 * (a.j.points / maxi);
           humeur = s?.id === "impots" ? (s.de === a.j.id ? "rage" : s.vers === a.j.id ? "victoire" : "rire") : s?.id === "choix" ? (dedans ? "malicieux" : "peur") : s?.id === "alliance" ? (dedans ? "gene" : "sceptique") : "choque";
           if (nouvelle && s?.vers === a.j.id) sauter(a, 0.9, 0.7);
           break;
@@ -253,7 +266,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
         case "photo":
         case "souvenir":
           humeur = a.j.pose ?? "content";
-          h = n.phase === "souvenir" ? M.COLONNE.bas : 0.42 + (acteurs.indexOf(a) % 2 ? 0.75 : 0);
+          h = n.phase === "souvenir" ? M.COLONNE.bas : 0.42 + (Math.abs((a as Acteur & { bz: number }).bz - 0.75) < 0.01 ? 0 : 0.8);
           allume = !!a.j.pose;
           danse = n.phase === "souvenir" ? 0.3 : 0;
           break;
@@ -320,6 +333,12 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     cadrer(nouvelle, premier);
   }
 
+  /** La photo : tout le monde, les pieds près du bas de l'image. */
+  function cadrePhoto(rapport: number) {
+    const n = acteurs.length;
+    const demiL = Math.max(4.4, (n * Math.min(1.36, 11 / n)) / 2 + 0.75);
+    return { cible: [0, Math.max(2.1, demiL * rapport - 0.45), 0] as P3, lacet: 0, pente: 0.03, demiL, demiH: 2.35 };
+  }
   /** Où regarde la caméra. */
   function cadrer(nouvelle: boolean, ordre: Acteur[]) {
     if (!v || !nouvelle) return;
@@ -327,27 +346,26 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     let c: Partial<typeof but> = large;
     balance = 0;
     const de = (id: string | null | undefined) => acteurs.find((a) => a.j.id === id) as (Acteur & { bx: number }) | undefined;
-    if (decor() === "quai") c = { cible: [0.95, 0.95, 0.2], lacet: 0, pente: 0.56, demiL: 9.6, demiH: 4.6, vite: 30 };
+    if (decor() === "quai") c = { cible: [0.6, 1.15, 0.2], lacet: 0, pente: 0.7, demiL: 10.6, demiH: 4.9, vite: 30 };
     else if (v.phase === "bilan" && v.joueurs.some((j) => j.points !== null)) {
       c = { cible: [-0.4, 3.95, 0], pente: 0.02, demiL: 8.9, demiH: 4.7, lacet: 0, vite: 2.2 };
       balance = 0.07;
     } else if (v.phase === "surprise") {
-      const [a, b] = [de(v.surprise?.de), de(v.surprise?.vers)];
-      const x = a && b ? (a.bx + b.bx) / 2 : (a?.bx ?? 0);
-      if (a) c = { cible: [x * 0.55, 3.2, 0], demiL: a && b ? Math.max(6.4, Math.abs(a.bx - b.bx) / 2 + 2.6) : 6.2, demiH: 3.9, pente: 0.03, lacet: 0, vite: 3.4 };
+      c = { ...large, demiL: 8.85, cible: [-0.2, 4.42, 0], demiH: 4.9 };
+      balance = 0.03;
     } else if (v.phase === "ceremonie") {
       const p = v.ceremonie!;
       const a = de(p.trophee?.joueur);
-      if (p.pas === "trophee" && a) c = { cible: [a.bx + 1.9, 2.35, 0], demiL: 4.3, demiH: 2.35, pente: 0.02, lacet: -0.12, vite: 3 };
+      if (p.pas === "trophee" && a) c = { cible: [a.bx + 1.95, 2.35, 0], demiL: 4.3, demiH: 2.35, pente: 0.02, lacet: -0.12, vite: 3 };
       else {
         const g = de(p.podium[0])!;
         const x = [0, 1, 2].map((i) => de(p.podium[i])?.bx ?? 0);
         const milieu = (Math.max(...x) + Math.min(...x)) / 2;
         const demi = (Math.max(...x) - Math.min(...x)) / 2 + 1.9;
-        c = p.pas === "premier" ? { cible: [g.bx * 0.72, 4.35, 0], demiL: 6.4, demiH: 3.7, pente: -0.02, lacet: 0, vite: 1.3 } : { cible: [milieu, 3, 0], demiL: Math.max(5, demi), demiH: 3.6, pente: 0, lacet: 0, vite: 2.4 };
+        c = p.pas === "premier" ? { cible: [g.bx, 4.35, 0], demiL: 6.4, demiH: 3.7, pente: -0.02, lacet: 0, vite: 1.3 } : { cible: [milieu, 3, 0], demiL: Math.max(5, demi), demiH: 3.6, pente: 0, lacet: 0, vite: 2.4 };
         balance = p.pas === "premier" ? 0.14 : 0.05;
       }
-    } else if (v.phase === "photo") c = { cible: [0, 2.05, 0], demiL: Math.max(4.2, (acteurs.length * Math.min(1.66, 12.4 / acteurs.length)) / 2 + 0.7), demiH: 2.6, pente: 0.02, lacet: 0, vite: 2.6 };
+    } else if (v.phase === "photo") c = { ...cadrePhoto(9 / 16), vite: 2.6 };
     but = { ...but, ...c };
     if (!vue || calme || but.vite >= 30) vue = { ...but, cible: [...but.cible] };
     void ordre;
@@ -448,7 +466,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       const c = aLaCouleur(a.j.couleur);
       const [x, z] = [a.x, a.z];
       o.push({ maille: a.allume ? c.anneauAllume : c.anneau, M: translation(x, 0, z) }, { maille: c.colonne, M: translation(x, a.h, z) });
-      if (a.h > 0.85) {
+      if (a.h > 0.85 && v?.phase !== "photo" && v?.phase !== "souvenir") {
         const y = a.h - 0.62;
         o.push({ maille: maille.plaque, M: translation(x, y, z + M.COLONNE.r + 0.02) });
         p.push({ p: plaqueDe(a), M: suite(translation(x, y, z + M.COLONNE.r + 0.12), echelle(1, 0.6, 1)), lueur: 0.9 });
@@ -503,7 +521,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       const court = a.humeur === "effort";
       const jambe = court ? Math.sin(a.pas) * 0.75 : 0;
       if (a.course > 0.005) o.push({ maille: aLaCouleur(a.j.couleur).trace, M: suite(translation(M.PISTE.x0, 0, z), echelle(x - M.PISTE.x0, 1, 1)), sansOmbre: true });
-      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille: 0.7, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
+      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille: 0.66, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
     });
   }
   function dessiner() {
@@ -547,8 +565,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   function photographier(l: number, h: number, remettre: () => void): string {
     r.taille(l, h, 1);
     const garde = vue;
-    const n = acteurs.length;
-    vue = { ...but, cible: [0, 2.05, 0], lacet: 0, pente: 0.03, demiL: Math.max(4.3, (n * Math.min(1.66, 12.4 / n)) / 2 + 0.5), demiH: 2.35 };
+    vue = { ...but, ...cadrePhoto(h / l) };
     dessiner();
     const image = toile.toDataURL("image/jpeg", 0.9);
     vue = garde;

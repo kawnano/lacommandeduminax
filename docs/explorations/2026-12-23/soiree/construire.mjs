@@ -2,7 +2,7 @@
 //  - page/    la maquette, une page qui marche seule (elle se publie telle quelle)
 //  - serveur/ le serveur local : node serveur/soiree.mjs, puis le grand écran et les téléphones du même Wi-Fi
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +29,8 @@ const ids = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gor
 const images = [
   ...ids.flatMap((i) => [`bande/portraits/${i}-128.webp`, `bande/portraits/${i}-256.webp`, `bande/portraits/${i}-512.webp`, `bande/entiere/${i}.webp`]),
   "bande/portraits/fee-256.webp",
+  "bande/portraits/controleur-512.webp",
+  "bande/entiere/fee.webp",
   "jeux/affiches/balance-moyen.webp",
   "jeux/affiches/poids-moyen.webp",
 ];
@@ -37,14 +39,18 @@ const polices = ["bowlby-one.woff2", "geologica-400.woff2", "geologica-600.woff2
 const style = (base) => (lire("src/styles/tokens.css") + readFileSync(join(ici, "src/base.css"), "utf8") + readFileSync(join(ici, "src/styles.css"), "utf8")).replace(/url\(\/polices\/([\w-]+\.woff2)\)/g, (_, n) => base(n));
 const propres = join(ici, "fichiers");
 
-// --- La maquette : images à côté de la page, modèles et polices recopiés dans les fichiers (rien n'est demandé ailleurs) ---
+// --- La maquette : images, modèles et polices recopiés dans des fichiers à côté de la page (rien n'est demandé ailleurs) ---
 assembler("demo.tsx", join(page, "soiree.js"));
-for (const f of images) cpSync(join(racine, "public", f), join(page, f));
-if (existsSync(propres)) cpSync(propres, join(page, "soiree"), { recursive: true });
+const enTexte = (f) => `data:image/webp;base64,${base64(f)}`;
+const siennes = ["affiches", "tetes"].flatMap((d) => readdirSync(join(propres, d)).map((f) => `${d}/${f}`));
+writeFileSync(
+  join(page, "images.js"),
+  `window.GS_IMAGES=${JSON.stringify(Object.fromEntries([...images.map((f) => [`/${f}`, enTexte(join(racine, "public", f))]), ...siennes.map((f) => [`/soiree/${f}`, enTexte(join(propres, f))])]))};`,
+);
 writeFileSync(join(page, "soiree.css"), style((n) => `url(data:font/woff2;base64,${base64(join(racine, "public/polices", n))})`) + readFileSync(join(ici, "src/demo.css"), "utf8"));
 writeFileSync(
   join(page, "donnees.js"),
-  `window.GS_BASE=".";(()=>{const d=${JSON.stringify(Object.fromEntries(modeles.map((f) => [`/${f}`, base64(join(racine, "public", f))])))};const f=window.fetch.bind(window);window.fetch=(u,o)=>{const c=typeof u==="string"?d[u.split("?")[0]]:null;if(!c)return f(u,o);const b=atob(c),t=new Uint8Array(b.length);for(let i=0;i<b.length;i++)t[i]=b.charCodeAt(i);return Promise.resolve(new Response(t))}})();`,
+  `(()=>{const d=${JSON.stringify(Object.fromEntries(modeles.map((f) => [`/${f}`, base64(join(racine, "public", f))])))};const f=window.fetch.bind(window);window.fetch=(u,o)=>{const c=typeof u==="string"?d[u.split("?")[0]]:null;if(!c)return f(u,o);const b=atob(c),t=new Uint8Array(b.length);for(let i=0;i<b.length;i++)t[i]=b.charCodeAt(i);return Promise.resolve(new Response(t))}})();`,
 );
 cpSync(join(ici, "src/demo.html"), join(page, "index.html"));
 

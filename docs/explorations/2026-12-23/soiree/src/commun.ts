@@ -4,6 +4,7 @@
  */
 import type { NomExpression } from "@/lib/expressions";
 import type { EntreeEnvoyee } from "@/lib/poids-lourd/melee";
+import { sansArticle, surnomDe } from "@/lib/bande";
 
 export type IdEpreuve = "quiz" | "balance" | "poids" | "controle" | "qui" | "coffre";
 export const EPREUVES: Record<IdEpreuve, { nom: string; regle: string; manette: string; affiche: string; lumiere: string }> = {
@@ -166,3 +167,6 @@ export type Geste =
 export const de = (nom: string) => (/^(Le |le )/.test(nom) ? `du ${nom.slice(3)}` : /^(Les |les )/.test(nom) ? `des ${nom.slice(4)}` : /^[aeiouyhàâéèêëîïôöùûü]/i.test(nom) ? `d'${nom}` : `de ${nom}`);
 /** « à Nain », « au Nain ». */
 export const a = (nom: string) => (/^(Le |le )/.test(nom) ? `au ${nom.slice(3)}` : `à ${nom}`);
+
+/** Le nom court d'une figurine, qui tient sous une tête. */
+export const nomCourt = (figurine: string) => sansArticle(surnomDe(figurine)).replace("Roi du mercato", "Mercato");

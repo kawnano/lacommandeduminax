@@ -87,19 +87,19 @@ async function affiches(l: number, h: number) {
     },
     {
       nom: "controle",
-      vue: { cible: [0, 2.12, 0], demiL: 2.3, demiH: 3.06, pente: 0.03 }, ambiance: { cSoleil: [1.7, 1.15, 0.9], ciel: [0.4, 0.34, 0.42] },
+      vue: { cible: [0, 1.95, 0], demiL: 2.15, demiH: 2.86, pente: 0.2 }, ambiance: { cSoleil: [1.7, 1.15, 0.9], ciel: [0.4, 0.34, 0.42] },
       objets: [{ maille: r.mailler(M.quai(5)), M: translation(0, 0, -0.6) }],
       panneaux: [],
       figurines: () => [...f("controleur", { x: 0.35, y: 0, z: -1.2, taille: 1.95, lacet: -0.14, humeur: { nom: "suspicieux", t: 3000 } }), ...f("coureur", { x: -1.2, y: 0, z: 1.3, taille: 0.78, lacet: 0.75, jA: 0.6, jB: -0.6, roulis: 0.08, humeur: { nom: "peur", t: 3000 } }), ...f("ours", { x: 1.3, y: 0, z: 1.5, taille: 0.74, lacet: -0.2, humeur: { nom: "siffle", t: 3000 } })],
     },
     {
       nom: "qui",
-      vue: { cible: [0, 1.95, 0], demiL: 2.35, demiH: 3.13, pente: 0.2 }, ambiance: { cSoleil: [1.5, 1.3, 0.95] },
+      vue: { cible: [0, 2.05, 0], demiL: 2.3, demiH: 3.06, pente: 0.24 }, ambiance: { cSoleil: [1.5, 1.3, 0.95] },
       objets: [{ maille: rayons("#f0a90e", "#ffc93c", 1.4) }, { maille: sol("#f7c948") }],
       panneaux: [],
       figurines: () => [
-        ...f("randonneur", { x: 0, y: 0, z: 1.35, taille: 1.18, lacet: 0.05, humeur: { nom: "gene", t: 3000 } }),
-        ...([["gobelin", -1.75, 0.1, 0.75, "suspicieux"], ["parrain", 1.7, 0.1, -0.75, "suspicieux"], ["ours", -1.1, -1.9, 0.35, "sceptique"], ["chat", 1.05, -1.9, -0.35, "malicieux"]] as const).flatMap(([id, x, z, lacet, nom]) => f(id, { x, y: 0, z, lacet, humeur: { nom, t: 3000 } })),
+        ...f("coureur", { x: -0.08, y: 0, z: 1.35, taille: 1.02, lacet: 0.05, humeur: { nom: "choque", t: 5200 } }),
+        ...([["durag", -1.62, -0.4, 0.7, "suspicieux"], ["parrain", 1.66, -0.4, -0.75, "suspicieux"], ["ours", -0.95, -2.7, 0.3, "sceptique"], ["chat", 0.95, -2.7, -0.3, "malicieux"]] as const).flatMap(([id, x, z, lacet, nom]) => f(id, { x, y: 0, z, lacet, humeur: { nom, t: 3000 } })),
       ],
     },
     {
