@@ -70,7 +70,8 @@ h2{font-size:clamp(24px,2.4vw,32px);font-weight:600;letter-spacing:-.04em;line-h
 
 @media(max-width:1080px){
   .atelier{grid-template-columns:minmax(0,1fr)}
-  .reglages{order:0}.plateau{min-height:0}
+  /* L'écran d'abord, les réglages dessous. */
+  .plateau{order:-1;min-height:0}.boite{scroll-margin-top:124px}
   .mini-affiches:not(.larges){display:flex;overflow-x:auto;padding:6px;margin:-6px}.mini-affiches:not(.larges) button{flex:0 0 58px}
   .mini-affiches.larges{grid-template-columns:repeat(2,1fr)}
   .comparer{grid-template-columns:minmax(0,1fr)}.scene-comparer{height:auto}

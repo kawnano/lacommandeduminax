@@ -55,7 +55,7 @@
 @keyframes tiroir-cote{from{transform:translateX(100%)}}
 .tiroir-haut{display:flex;align-items:center;justify-content:space-between;gap:12px}.tiroir-haut .grand-titre{font-size:27px;text-align:left}
 .affiches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.affiches button{display:grid;gap:6px;color:var(--t);font-weight:600;font-size:14px;text-align:center;transition:transform .16s;animation:monte .3s calc(var(--n)*45ms + .1s) both}
+.affiches button{align-self:start;display:grid;gap:6px;color:var(--t);font-weight:600;font-size:14px;text-align:center;transition:transform .16s;animation:monte .3s calc(var(--n)*45ms + .1s) both}
 .affiches img{display:block;width:100%;aspect-ratio:.86;object-fit:cover;border-radius:18px;box-shadow:0 10px 18px -8px rgb(0 0 0/.6)}
 .affiches button:hover{transform:translateY(-4px)}.affiches button:active{transform:scale(.96)}
 
@@ -101,6 +101,13 @@
 .dossier mark{background:#ffdf7a;color:inherit}
 .theatre .decor{background-position:50% 100%;inset:0 0 calc(var(--h,250px) - 70px) 0}
 .compte{display:grid;gap:10px}
+
+/* Le Bazar remplit la hauteur : la figurine grandit, les compagnons aussi. */
+@container (orientation:portrait){
+  .bazar .heros{height:min(520px,calc(100% - var(--h,250px) - 16px))}
+  .bazar .heros .grande{height:112%}.bazar .heros .autour{height:138px}
+  .bazar .halo{width:340px;height:calc(100% - 50px)}
+}
 
 /* Téléphone couché et ordinateur : la scène à gauche, les actions à droite. */
 @container (orientation:landscape){

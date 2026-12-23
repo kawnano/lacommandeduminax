@@ -93,7 +93,7 @@ function visiteur(id) {
     contrat: `<div class="dossier"><button data-dossier aria-pressed="${ouvert}" aria-label="Ouvrir le dossier"><span><em>Secret</em></span><span><div>Fais-lui dire <mark>«&nbsp;c'est pas faux&nbsp;»</mark> trois fois dans la même soirée.</div></span></button></div>`,
     palmares: "",
   }[id];
-  return `<div class="e invite ${id === "palmares" ? "theatre" : ""}" style="--f:${f};--c:${c};--t:${t};--d:${d};--o:${o};--ot:${ot};--a:#c62a1b;--ab:#8f1d10;--at:#fff;--police:Bungee;--image:url(img/${id === "palmares" ? "scene-debout" : "affiche-contrat"}.webp);--image-large:url(img/scene-large.webp)">
+  return `<div class="e invite ${{ palmares: "theatre", bazar: "bazar" }[id] ?? ""}" style="--f:${f};--c:${c};--t:${t};--d:${d};--o:${o};--ot:${ot};--a:#c62a1b;--ab:#8f1d10;--at:#fff;--police:Bungee;--image:url(img/${id === "palmares" ? "scene-debout" : "affiche-contrat"}.webp);--image-large:url(img/scene-large.webp)">
     ${id === "contrat" || id === "palmares" ? `<div class="decor"></div>` : ""}
     <div class="heros">${heros}</div>
     <div class="panneau"><div class="grand-titre">${v.titre}</div><p>${id === "contrat" && ouvert ? "Crée ton compte pour recevoir la tienne." : v.texte}</p>

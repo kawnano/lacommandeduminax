@@ -35,13 +35,13 @@
   // ——— Les maquettes ———
   const APPAREILS = { tel: ["Téléphone", 390, 760, 44], couche: ["Couché", 844, 390, 38], ordi: ["Ordinateur", 1280, 760, 16] };
   const VUES = {
-    fin: { titre: "Une seule fin de partie", phrase: "Dix jeux, dix univers, les mêmes gestes au même endroit. À plusieurs, touche « Autre jeu ».", liste: Object.keys(JEUX), situations: [["bien", "Record ou victoire"], ["rate", "Raté"], ["sans", "Sans compte"]], capture: (id) => `captures/fin-${id}.jpg`,
-      points: ["« Rejouer » toujours en bas, à gauche, au même mot. Aujourd'hui : Rejouer, Revanche ou Regrimper, à quatre endroits.", "On voit tout de suite qui on peut dépasser.", "« Autre jeu » : tout le groupe passe au jeu suivant, sans nouveau code.", "Sans compte, une seule ligne, et le score suit vraiment."],
+    fin: { titre: "Une seule fin de partie", phrase: "Dix jeux, dix univers, les mêmes gestes au même endroit. À plusieurs, touche «\u00a0Autre jeu\u00a0».", liste: Object.keys(JEUX), situations: [["bien", "Record ou victoire"], ["rate", "Raté"], ["sans", "Sans compte"]], capture: (id) => `captures/fin-${id}.jpg`,
+      points: ["«\u00a0Rejouer\u00a0» toujours en bas, à gauche, au même mot. Aujourd'hui : Rejouer, Revanche ou Regrimper, à quatre endroits.", "On voit tout de suite qui on peut dépasser.", "«\u00a0Autre jeu\u00a0» : tout le groupe passe au jeu suivant, sans nouveau code.", "Sans compte, une seule ligne, et le score suit vraiment."],
       dessiner: () => fin(etat.fin.id, etat.fin.s) },
     salon: { titre: "Un seul salon", phrase: "Touche une place vide pour faire arriver un ami, puis lance la partie.", liste: Object.keys(JEUX).filter((k) => JEUX[k].places), situations: [["hote", "J'ouvre le salon"], ["invite", "Je suis invité"]], capture: (id) => `captures/salon-${id}.jpg`,
       points: ["Les figurines arrivent dans le décor du jeu.", "Le code entier se touche pour être copié.", "Le bouton dit ce qui manque, ou qui va lancer."],
       dessiner: () => salon(etat.salon.id, etat.salon.s) },
-    "sans-compte": { titre: "Sans compte, une vraie invitation", phrase: "Quatre pages aujourd'hui vides : « Connecte-toi pour continuer. »", liste: Object.keys(VISITEUR), situations: [], capture: (id) => `captures/visiteur-${id}.jpg`,
+    "sans-compte": { titre: "Sans compte, une vraie invitation", phrase: "Quatre pages aujourd'hui vides : «\u00a0Connecte-toi pour continuer.\u00a0»", liste: Object.keys(VISITEUR), situations: [], capture: (id) => `captures/visiteur-${id}.jpg`,
       points: ["On touche déjà quelque chose avant de s'inscrire.", "La figurine choisie ici est gardée à l'inscription.", "Créer un compte d'abord, se connecter ensuite."],
       dessiner: () => visiteur(etat["sans-compte"].id) },
   };
@@ -50,7 +50,7 @@
 
   function tailler() {
     const [, w, h, r] = APPAREILS[etat.actuel ? "tel" : etat.appareil];
-    const large = $("plateau").clientWidth - 24, haut = innerWidth > 1080 ? Math.max(480, innerHeight - 190) : Math.max(420, innerHeight * 0.78);
+    const large = $("plateau").clientWidth - 24, haut = innerWidth > 1080 ? Math.max(480, innerHeight - 190) : Math.max(500, innerHeight * 0.66);
     const e = Math.min(1.1, large / w, haut / h);
     Object.assign($("boite").style, { width: `${w * e}px`, height: `${h * e}px`, borderRadius: `${r * e}px` });
     Object.assign($("ecran").style, { width: `${w}px`, height: `${h}px`, transform: `scale(${e})` });
@@ -79,11 +79,13 @@
     $("points").innerHTML = v.points.map((p) => `<li>${p}</li>`).join("");
   }
   const tout = () => { reglages(); dessiner(); };
-  const choisir = (zone, agir) => $(zone).addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { agir(b.dataset.v); const v = b.dataset.v; tout(); $(zone).querySelector(`[data-v="${v}"]`)?.focus({ preventScroll: true }); } });
+  // Un réglage touché plus bas que l'écran : on remonte voir ce qu'il change.
+  const montrer = () => { if ($("boite").getBoundingClientRect().top < 0) $("boite").scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" }); };
+  const choisir = (zone, agir) => $(zone).addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { agir(b.dataset.v); const v = b.dataset.v; tout(); $(zone).querySelector(`[data-v="${v}"]`)?.focus({ preventScroll: true }); montrer(); } });
   choisir("liste", (v) => (etat[vue].id = v));
   choisir("situations", (v) => { etat[vue].s = v; etat.actuel = false; });
   choisir("appareils", (v) => { etat.appareil = v; etat.actuel = false; });
-  $("aujourdhui").onclick = () => { etat.actuel = !etat.actuel; tout(); };
+  $("aujourdhui").onclick = () => { etat.actuel = !etat.actuel; tout(); montrer(); };
   $("ecran").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.rejouer !== undefined) dessiner();
