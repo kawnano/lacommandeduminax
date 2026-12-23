@@ -454,6 +454,7 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
       const j = bosse(ax - jx, y - jy, 0.105, 0.085) * joie;
       oz += j * 0.034; oy += j * 0.03; ox += cote * j * 0.012;
       oz -= bosse(ax - coinX - 0.026, y - coinY - 0.004, 0.024, 0.034) * 0.016 * max(joie, peine * 0.7);
+      if (v.fossettes) oz -= bosse(ax - v.fossettes[0], y - v.fossettes[1], v.fossettes[2], v.fossettes[2] * 1.25) * v.fossettes[3] * joie;
       // Il est triste : le bas des joues tombe.
       oy -= bosse(ax - coinX - 0.04, y - coinY + 0.02, 0.09, 0.08) * peine * 0.016;
       // La mâchoire descend, le menton avec.
@@ -574,9 +575,10 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
   const dansBouche = (u: number, t: number): [number, number, number] => {
     const [x, y, nx, ny] = ligne(u);
     const o = pow(max(0, 1 - u * u), X[42]), h = X[40] * o;
-    const e = X[43] * (charnue ? sqrt(max(0, 1 - u * u)) : mele(1, pow(max(0, 1 - pow(abs(u), 14)), 0.4), X[39] > 0.02 ? ouverte : max(ouverte, joue)));
+    const rond = max(0, 1 - ((1 - abs(u)) * X[38]) / max(X[43], 1e-4)); // les derniers points d'un boudin suivent un demi-cercle
+    const e = X[43] * (v.boutsRonds ? sqrt(max(0, 1 - rond * rond)) : charnue ? sqrt(max(0, 1 - u * u)) : mele(1, pow(max(0, 1 - pow(abs(u), 14)), 0.4), X[39] > 0.02 ? ouverte : max(ouverte, joue)));
     // Fermée, elle finit par un bord franc, coupé à l'horizontale comme sur la sculpture.
-    const franc = !charnue && X[39] > 0.02 && abs(nx) > 0.35 ? (1 - ouverte) * pente(0.7, 1, abs(u)) : 0;
+    const franc = !charnue && !v.boutsRonds && X[39] > 0.02 && abs(nx) > 0.35 ? (1 - ouverte) * pente(0.7, 1, abs(u)) : 0;
     const pousse = t > 0 ? h * (1 - X[41]) * t : h * X[41] * t;
     return [x + mele(nx, franc ? 1 / nx : 0, franc) * e * t, y + ny * (1 - franc) * e * t + pousse, h];
   };
@@ -616,7 +618,7 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
         // Dehors est à gauche du sens de parcours (du coin gauche vers le droit par le haut).
         const nx = -ty, ny = tx;
         // Dehors, elle naît de la peau sans marche ; au bord, elle s'enroule et rentre.
-        const a = (j / (nj - 1)) * 1.12 * PI, r = 0.0085 * ouverte, dehors = a < PI / 2;
+        const a = (j / (nj - 1)) * 1.12 * PI, r = 0.0085 * (v.levre ?? 1) * ouverte, dehors = a < PI / 2;
         const l0 = r * (dehors ? 1.9 : 1.2) * cos(a), x = contour[q * 2] + nx * l0, y = contour[q * 2 + 1] + ny * l0;
         return surPeau(x, y, r * (dehors ? 0.62 * sin(a) ** 2 : 0.62 * sin(a) - 0.6 * (1 - sin(a))) - (j ? 0 : 0.001));
       }, {
@@ -642,7 +644,8 @@ function* preparer(m: Maillage, v: Visage, cadrage: Cadrage = CADRAGE_CORPS): Ge
       }, { c: [0.9, 0.88, 0.83], g: 0.8, ombre: (i, j) => mele(0.8, 1.05, min(1, j / 3)) * (1 - serrees * 0.45 * (1 - pow(abs(sin(((i / (na - 1)) * 2 - 1) * PI * 4)), 0.5))) });
     };
     dents("dentsHaut", min(1, X[45]), 1);
-    dents("dentsBas", X[46], -1);
+    // Une lèvre fine ne cache pas la racine des dents du bas : devant une langue, on n'en verrait que des miettes.
+    dents("dentsBas", v.levre && X[47] > 0.05 ? 0 : X[46], -1);
     const la = X[47];
     if (la < 0.05 || ouverte < 0.3 || X[48] > 0.05 || neon) nappe("langue", null);
     else {

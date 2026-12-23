@@ -77,7 +77,7 @@ tube([(1.45, -1.66, 0.04), (1.52, -1.64, 0.04)], 0.03, ACIER)
 
 with sans_salle():
     boite((1.1, 0.9, 1.5), matiere("#c0713a", 0.4), (0, 0.05, 0.75))
-    figurine("nain", "malicieux", (0, 0, 1.5), (0, 0, 6), 1.15)
+    figurine("nain", "clin", (0, 0, 1.5), (0, 0, 6), 1.15)
     figurine("ours", "choque", (-1.4, 0.25, 0.42), (0, 0, 16), 0.92, regard=(0.6, -0.5))
     figurine("coureur", "victoire", (1.38, 0.25, 0.3), (0, 0, -16), 0.92, regard=(-0.6, -0.4))
 
