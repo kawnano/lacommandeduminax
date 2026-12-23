@@ -182,7 +182,14 @@ export function creerRue3D(toile: HTMLCanvasElement, o: { facade: number; voie: 
   let atelier: Worker | null = null;
   try {
     atelier = new Worker(new URL("./atelier.ts", import.meta.url));
-    atelier.onmessage = (e: MessageEvent<Livraison>) => attente.push(e.data);
+    atelier.onmessage = (e: MessageEvent<Livraison>) => {
+      attente.push(e.data);
+      // Tout est livré : l'atelier ferme, au lieu de garder son fil et sa mémoire toute la partie.
+      if (e.data.n === total - 1) {
+        atelier?.terminate();
+        atelier = null;
+      }
+    };
     atelier.onerror = () => {
       atelier?.terminate();
       atelier = null;
