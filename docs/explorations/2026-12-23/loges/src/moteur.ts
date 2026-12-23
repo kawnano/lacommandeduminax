@@ -12,8 +12,8 @@ import { FS, FS_FIGURINE, FS_HALO, FS_IMAGE, FS_POSE, FS_VERRE, FS_VIDE, VS, VS_
 import { ombrer, type P3, type Volume } from "./volume";
 
 export type Envoi = { vao: WebGLVertexArrayObject; nb: number; liberer: () => void };
-/** Un volume posé. `piece` : un mur ou le sol. `allume` : 0 à 1, sa lumière propre. `opacite` : pour un mur qui s'efface. */
-export type Objet = { maille: Envoi; M: Matrice; piece?: boolean; sansOmbre?: boolean; allume?: number; choisi?: number; alerte?: number };
+/** Un volume posé. `mobile` : il bouge en ce moment, son ombre se redessine à chaque image. `piece` : un mur ou le sol. `allume` : 0 à 1, sa lumière propre. `opacite` : pour un mur qui s'efface. */
+export type Objet = { maille: Envoi; M: Matrice; piece?: boolean; mobile?: boolean; sansOmbre?: boolean; allume?: number; choisi?: number; alerte?: number };
 export type Image3d = { texture: WebGLTexture; M: Matrice; lueur?: number; opacite?: number; fenetre?: readonly [number, number, number, number] };
 /** genre : 0 halo de lumière, 1 cœur, 2 étincelle, 3 note, 4 « z » du dormeur, 5 bulle. */
 export type Halo = { x: number; y: number; z: number; e: number; c: P3; a: number; genre?: number; tour?: number };
@@ -45,6 +45,10 @@ export type Scene = {
   clair: P3;
   sombre: P3;
   salle: { l: number; p: number; h: number };
+  /** Change dès qu'un objet immobile a changé : les ombres de tout ce qui ne bouge pas ne sont dessinées qu'une fois. */
+  version: number;
+  /** Le milieu et le rayon de ce qui porte une ombre (sinon : la salle). */
+  ombre?: { x: number; r: number };
   objets: readonly Objet[];
   verres: readonly Objet[];
   figurines: readonly PoseFigurine[];
@@ -112,15 +116,16 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
 
   // La carte des ombres, refaite à la taille voulue (plus petite sur un téléphone lent)
   let coteOmbre = 0;
+  /** La carte lue par les dessins, et celle des objets immobiles, recopiée dedans à chaque image. */
   let carte: WebGLTexture | null = null;
+  let fixe: WebGLTexture | null = null;
   const cadre = gl.createFramebuffer();
-  function ombres(cote: number) {
-    if (cote === coteOmbre) return;
-    coteOmbre = cote;
-    gl.deleteTexture(carte);
-    carte = gl.createTexture();
+  const cadreFixe = gl.createFramebuffer();
+  let versionFixe = NaN;
+  function carteOmbre(cote: number, c: WebGLFramebuffer) {
+    const t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, carte);
+    gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, cote, cote);
     for (const [k, v] of [
       [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
@@ -131,10 +136,20 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
       [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
     ])
       gl.texParameteri(gl.TEXTURE_2D, k, v);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, carte, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, c);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
+    return t;
+  }
+  function ombres(cote: number) {
+    if (cote === coteOmbre) return;
+    coteOmbre = cote;
+    versionFixe = NaN;
+    gl.deleteTexture(carte);
+    gl.deleteTexture(fixe);
+    carte = carteOmbre(cote, cadre);
+    fixe = carteOmbre(cote, cadreFixe);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   ombres(2048);
@@ -303,8 +318,8 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
   function rendre(s: Scene) {
     cadrer(s.vue);
     const { l, p } = s.salle;
-    const centre: P3 = [0, 1, 0];
-    const large = Math.hypot(l, p) / 2 + 0.6;
+    const centre: P3 = [s.ombre?.x ?? 0, 1, 0];
+    const large = s.ombre?.r ?? Math.hypot(l, p) / 2 + 0.6;
     const VL = regarder([centre[0] + SOLEIL[0] * (PROFONDEUR / 2), centre[1] + SOLEIL[1] * (PROFONDEUR / 2), centre[2] + SOLEIL[2] * (PROFONDEUR / 2)], centre);
     const LVP = mul(new Float32Array([1 / large, 0, 0, 0, 0, 1 / large, 0, 0, 0, 0, -2 / PROFONDEUR, 0, 0, 0, -1, 1]), VL.M);
     gl.enable(gl.DEPTH_TEST);
@@ -312,19 +327,30 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
     // 1. Les ombres
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
     gl.viewport(0, 0, coteOmbre, coteOmbre);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 3);
     gl.useProgram(P.ombre.p);
     gl.uniformMatrix4fv(P.ombre.u.VP, false, LVP);
-    for (const o of s.objets) {
-      if (o.piece || o.sansOmbre) continue;
-      gl.uniformMatrix4fv(P.ombre.u.M, false, o.M);
-      gl.bindVertexArray(o.maille.vao);
-      gl.drawElements(gl.TRIANGLES, o.maille.nb, gl.UNSIGNED_INT, 0);
+    const ombrerLes = (mobiles: boolean) => {
+      for (const o of s.objets) {
+        if (o.piece || o.sansOmbre || !!o.mobile !== mobiles) continue;
+        gl.uniformMatrix4fv(P.ombre.u.M, false, o.M);
+        gl.bindVertexArray(o.maille.vao);
+        gl.drawElements(gl.TRIANGLES, o.maille.nb, gl.UNSIGNED_INT, 0);
+      }
+    };
+    if (versionFixe !== s.version) {
+      versionFixe = s.version;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cadreFixe);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      ombrerLes(false);
     }
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, cadreFixe);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, cadre);
+    gl.blitFramebuffer(0, 0, coteOmbre, coteOmbre, 0, 0, coteOmbre, coteOmbre, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
+    ombrerLes(true);
     figurines(LVP, s.figurines, true);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

@@ -61,6 +61,7 @@ window.planche = async ({ ids, vues = [0.55, -0.7, 2.6], nuit = false, couleur =
         clair: nuit ? [0.2, 0.23, 0.42] : [1.06, 1.0, 0.93],
         sombre: nuit ? [0.11, 0.13, 0.27] : [0.6, 0.62, 0.72],
         salle: { l: 20, p: 20, h: 9 },
+        version: Math.random(),
         objets, verres, figurines: [], images: [], halos,
         lampes: nuit && m.lampe ? [{ x: m.lampe.x, y: m.lampe.y, z: m.lampe.z, portee: m.lampe.portee, c: m.lampe.c.map((k) => k * m.lampe!.force) as [number, number, number] }] : [],
         grille: 0,
