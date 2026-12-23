@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: en relecture
 dépend de:
 branche: claude/explo-bazar
-pr:
+pr: 199
 ---
 # Exploration : le Bazar et ses objets de collection
 Fichiers : `docs/explorations/2026-12-23/bazar/` uniquement.
