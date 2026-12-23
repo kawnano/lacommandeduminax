@@ -1,10 +1,10 @@
 /** La mise en page : quels faits paraissent, dans quel ordre, et les rubriques fixes (records, Bourse, météo, face-à-face). */
-import { classements, confrontation, duels, tousLesFaits, type Tenue } from "./faits";
+import { classements, confrontation, duels, faitRedaction, faitsCalmes, petitsFaits, tousLesFaits, type Tenue } from "./faits";
 import { JOUR, hasard, jourDe, mesure } from "./mots";
-import { annoncer, avisDeRecherche, necrologie, rediger, valeurDuJour } from "./redaction";
-import type { Archives, Article, Decor, Edition, Fait, Joueur, LigneDuel, LigneRecord, Meteo, Podium, Valeur } from "./types";
+import { annoncer, avisDeRecherche, necrologie, rediger, rubriqueDe, valeurDuJour } from "./redaction";
+import type { Archives, Article, Decor, Edition, Fait, Joueur, LigneDuel, LigneRecord, Meteo, Podium, Souvenir, TypeFait, Valeur } from "./types";
 
-const ASSEZ = 7, MINIMUM = 6;
+const ASSEZ = 7, MINIMUM = 6, CALME = 5;
 const PREMIER_NUMERO = Date.parse("2026-11-01T12:00:00Z");
 
 const RECORDS = new Set(["record", "record-soi", "record-perso"]);
@@ -23,23 +23,52 @@ export const presences = (faits: Fait[]) => {
   return n;
 };
 
+/** Ces histoires-là durent : on n'y revient que si elles ont vraiment avancé, ou au bout d'un moment. */
+const FEUILLETONS: Partial<Record<TypeFait, { repos: number; pas: number }>> = {
+  "serie-v": { repos: 10, pas: 3 }, "serie-d": { repos: 14, pas: 4 }, "bete-noire": { repos: 14, pas: 3 }, rivalite: { repos: 10, pas: 4 },
+  souvenir: { repos: 90, pas: Infinity }, cavale: { repos: 21, pas: Infinity }, belle: { repos: 14, pas: 2 }, sommet: { repos: 14, pas: Infinity },
+};
+/** Un seul par numéro : deux scores ordinaires ou deux souvenirs côte à côte, et le numéro a l'air vide. */
+const UNIQUES: ReadonlySet<TypeFait> = new Set<TypeFait>(["score", "souvenir", "cavale", "belle", "record-soi"]);
+const estSport = (f: Fait) => rubriqueDe(f) === "Sports";
+const mesureDe = (f: Fait) => f.n.n ?? f.n.total ?? (f.n.pour ?? 0) + (f.n.contre ?? 0);
+const memePersonnes = (a: string[], b: string[]) => a.length === b.length && a.every((q) => b.includes(q));
+
+/** Ce fait a-t-il déjà été raconté ? */
+function dejaDit(f: Fait, passe: Souvenir[], numero: number): boolean {
+  const regle = FEUILLETONS[f.type];
+  for (const s of passe) for (const x of s.faits) {
+    if (x.id === f.id) return true;
+    if (!regle || x.type !== f.type || numero - s.numero >= regle.repos) continue;
+    if (f.type === "souvenir" ? x.id === f.id : (f.type === "serie-v" || f.type === "serie-d" ? x.qui[0] === f.qui[0] : memePersonnes(x.qui, f.qui)) && mesureDe(f) < x.n + regle.pas) return true;
+  }
+  return false;
+}
+/** Ce qu'on perd à refaire la une d'hier : la même personne, la même sorte d'histoire. */
+function lassitude(f: Fait, passe: Souvenir[], numero: number): number {
+  let n = f.ton === "honte" ? 8 : 0;
+  for (const s of passe) {
+    const age = numero - s.numero, une = s.faits[0];
+    if (!une || age > 6) continue;
+    if (une.type === f.type) n += 30 / age;
+    if (une.qui[0] === f.qui[0]) n += (f.ton === "honte" ? 48 : 24) / age;
+  }
+  return n;
+}
+
 /**
  * Les plus forts d'abord, mais variés : une histoire n'est racontée qu'une fois, une moquerie par personne, deux présences au plus (`plafond`).
- * `deja` : ce qui est déjà dans le numéro (l'événement d'une édition spéciale).
+ * `deja` : ce qui est déjà dans le numéro ; `poidsUne` : ce qu'un fait perd s'il fait la une.
  */
-export function choisir(faits: Fait[], max: number, dejaMoques: ReadonlySet<string> = new Set(), deja: Fait[] = [], plafond = PRESENCES): Fait[] {
+export function choisir(faits: Fait[], max: number, poidsUne: (f: Fait) => number = () => 0, deja: Fait[] = [], plafond = PRESENCES): Fait[] {
   const pris = [...deja];
   const reste = faits.filter((f) => !deja.includes(f));
   while (pris.length < max && reste.length) {
     const vus = presences(pris);
-    const note = (f: Fait) => {
-      const vu = f.qui.reduce((n, q) => n + (vus.get(q) ?? 0), 0);
-      const type = pris.filter((p) => p.type === f.type).length;
-      return f.poids - vu * 12 - type * 14 - (!pris.length && f.ton === "honte" && dejaMoques.has(f.qui[0]) ? 60 : 0);
-    };
-    reste.sort((x, y) => note(y) - note(x) || x.id.localeCompare(y.id));
+    const notes = new Map(reste.map((f) => [f, f.poids - f.qui.reduce((n, q) => n + (vus.get(q) ?? 0), 0) * 12 - pris.filter((p) => p.type === f.type).length * 14 - (pris.length ? 0 : poidsUne(f))]));
+    reste.sort((x, y) => notes.get(y)! - notes.get(x)! || x.id.localeCompare(y.id));
     const f = reste.shift()!;
-    if (pris.some((p) => memeAffaire(p, f)) || pris.filter((p) => p.type === f.type).length >= 2) continue;
+    if (pris.some((p) => memeAffaire(p, f)) || pris.filter((p) => p.type === f.type).length >= (UNIQUES.has(f.type) ? 1 : 2)) continue;
     if (f.ton === "honte" && pris.some((p) => p.ton === "honte" && p.qui[0] === f.qui[0])) continue;
     if (f.qui.some((q) => (vus.get(q) ?? 0) >= plafond)) continue;
     pris.push(f);
@@ -101,46 +130,69 @@ export function meteo(a: Archives, fin: number): Meteo[] {
 
 const annuaire = (a: Archives): Map<string, Joueur> => new Map(a.joueurs.map((j) => [j.id, j]));
 
-function articlesDe(faits: Fait[], joueurs: Map<string, Joueur>, evite: ReadonlySet<string>): (Article & { plume: string })[] {
-  const pris = new Set<string>();
+function articlesDe(faits: Fait[], joueurs: Map<string, Joueur>, passe: Souvenir[], numero: number): Article[] {
+  const usage = new Map<string, number>();
+  for (const s of passe) for (const m of s.morceaux) usage.set(m, s.numero);
   const decors = new Map<Decor, number>();
   return faits.map((f) => {
-    const x = rediger(f, joueurs, pris, evite, decors);
-    pris.add(x.plume);
+    const x = rediger(f, joueurs, usage, decors);
+    for (const m of x.morceaux) usage.set(m, numero);
     decors.set(x.photo.decor, (decors.get(x.photo.decor) ?? 0) + 1);
     return x;
   });
 }
 
-/** Le numéro arrêté à l'instant `fin`. `censures` : les articles retirés par leur sujet ; ils laissent leur place au suivant à la une. */
-export function edition(a: Archives, fin: number, { speciale = false, veille = true }: { speciale?: boolean; veille?: boolean } = {}): Edition {
+export const numeroDe = (fin: number) => Math.floor((fin - PREMIER_NUMERO) / JOUR) + 1;
+/** Ce qu'il faut retenir d'un numéro paru. */
+export const retenir = (e: Edition): Souvenir => ({ numero: e.numero, faits: e.articles.map((x) => ({ id: x.id, type: x.fait.type, qui: x.fait.qui, n: mesureDe(x.fait) })), morceaux: e.articles.flatMap((x) => x.morceaux) });
+
+/** Les numéros des derniers jours, du plus ancien au plus récent, chacun sachant ce que les précédents ont dit. Sur le site, `passe` vient de la base. */
+export function parutions(a: Archives, fin: number, nombre: number, passe: Souvenir[] = []): Edition[] {
+  const memoire = [...passe];
+  return Array.from({ length: nombre }, (_, i) => {
+    const e = edition(a, fin - (nombre - 1 - i) * JOUR, { passe: memoire });
+    memoire.push(retenir(e));
+    return e;
+  });
+}
+
+/** Le numéro arrêté à l'instant `fin`. `passe` : ce que le journal a déjà publié, du plus ancien au plus récent. */
+export function edition(a: Archives, fin: number, { speciale = false, passe = [] }: { speciale?: boolean; passe?: Souvenir[] } = {}): Edition {
   const joueurs = annuaire(a);
   const faits = tousLesFaits(a, fin);
-  // Le numéro d'hier : on n'en reprend ni les phrases, ni la personne moquée à la une.
-  const hier = veille ? edition(a, fin - JOUR, { veille: false }) : null;
-  const moques = new Set(hier?.une?.fait.ton === "honte" ? [hier.une.fait.qui[0]] : []);
-  const parus = new Set(hier?.articles.map((x) => x.id));
+  const numero = numeroDe(fin);
+  const bourse = cours(a, fin);
+  const neuf = (l: Fait[]) => l.filter((f) => !dejaDit(f, passe, numero));
   // Ceux du jour et de la veille d'abord ; s'ils ne remplissent pas le numéro, on remonte jusqu'à trois jours. Un numéro trop mince accepte
   // une troisième présence.
-  const depuis = (jours: number) => faits.filter((f) => f.le > fin - jours * JOUR && !parus.has(f.id));
+  const depuis = (jours: number) => neuf(faits.filter((f) => f.le > fin - jours * JOUR));
   const frais = depuis(1.5);
   const vedette = speciale ? [...frais].sort((x, y) => y.le - x.le || y.poids - x.poids)[0] : null;
-  let choisis = choisir(frais, 9, moques, vedette ? [vedette] : []);
-  if (choisis.length < ASSEZ) choisis = choisir(depuis(3), ASSEZ, moques, choisis);
-  if (choisis.length < MINIMUM) choisis = choisir(depuis(3), MINIMUM, moques, choisis, PRESENCES + 1);
-  const articles = articlesDe(choisis, joueurs, new Set(hier?.articles.map((x) => (x as Article & { plume: string }).plume)));
+  const las = (f: Fait) => lassitude(f, passe, numero);
+  let choisis = choisir(frais, 9, las, vedette ? [vedette] : []);
+  if (choisis.length < ASSEZ) choisis = choisir(depuis(3), ASSEZ, las, choisis);
+  if (choisis.length < MINIMUM) choisis = choisir(depuis(3), MINIMUM, las, choisis, PRESENCES + 1);
+  // Les jours calmes : d'abord les petits faits du jour, puis ce que les archives ont de beau.
+  if (choisis.length < CALME) {
+    const petits = neuf(petitsFaits(a, fin, fin - 1.5 * JOUR, [...choisis, ...passe.flatMap((s) => s.faits)].map((f) => f.id))), calmes = neuf(faitsCalmes(a, fin, faits, bourse));
+    // La page Sports n'a que ses articles pour vivre : elle est servie en premier.
+    if (!choisis.slice(1).some(estSport)) choisis = choisir([...petits, ...calmes].filter(estSport), choisis.length + 1, las, choisis);
+    choisis = choisir(petits, Math.min(CALME, choisis.length + 2), las, choisis);
+    choisis = choisir(calmes, CALME, las, choisis);
+  }
+  if (!choisis.length) choisis = [faitRedaction(fin)];
+  const articles = articlesDe(choisis, joueurs, passe, numero);
   // Les petites rubriques parlent d'autre chose que les articles, et d'abord de qui on a le moins vu.
   const vus = presences(choisis);
   const libre = (...qui: string[]) => qui.every((q) => (vus.get(q) ?? 0) < PRESENCES);
   const noter = (...qui: string[]) => { for (const q of qui) vus.set(q, (vus.get(q) ?? 0) + 1); };
   const semaine = faits.filter((f) => f.le > fin - 5 * JOUR && !choisis.some((c) => c === f || memeAffaire(c, f)));
-  const bourse = cours(a, fin);
   const records = lignesRecords(a, fin);
   const parFigurine = (f: string) => a.joueurs.find((j) => j.figurine === f && !j.retire)?.id ?? f;
 
   const valeur = articles.some((x) => x.rubrique === "La Bourse") ? undefined : [...bourse].filter((v) => v.variation).sort((x, y) => Number(libre(parFigurine(y.figurine))) - Number(libre(parFigurine(x.figurine))) || Math.abs(y.variation) - Math.abs(x.variation))[0];
   if (valeur?.variation) noter(parFigurine(valeur.figurine));
-  const cavale = articles.some((x) => x.rubrique === "Faits divers") ? undefined : [...records].filter((x) => !choisis.some((f) => RECORDS.has(f.type) && f.jeu === x.jeu)).sort((x, y) => Number(libre(y.qui)) - Number(libre(x.qui)) || y.depuis - x.depuis)[0];
+  const cavale = articles.some((x) => x.rubrique === "Faits divers") ? undefined : [...records].filter((x) => !choisis.some((f) => (RECORDS.has(f.type) || f.type === "cavale") && f.jeu === x.jeu)).sort((x, y) => Number(libre(y.qui)) - Number(libre(x.qui)) || y.depuis - x.depuis)[0];
   if (cavale) noter(cavale.qui);
   const partis = semaine.filter((f) => (f.type === "fin-serie" || f.type === "record") && libre(...f.qui)).slice(0, 1);
   for (const f of partis) noter(...f.qui);
@@ -157,9 +209,9 @@ export function edition(a: Archives, fin: number, { speciale = false, veille = t
   const beau = bulletins.filter((m) => m.temps === bulletins[0].temps).sort((x, y) => (vus.get(x.qui) ?? 0) - (vus.get(y.qui) ?? 0));
   return {
     jour: jourDe(fin),
-    numero: Math.floor((fin - PREMIER_NUMERO) / JOUR) + 1,
+    numero,
     speciale,
-    une: articles[0] ?? null,
+    une: articles[0],
     articles,
     annonces,
     necrologie: partis.map((f) => ({ id: f.id, texte: necrologie(f, joueurs) })),
@@ -174,7 +226,7 @@ export function edition(a: Archives, fin: number, { speciale = false, veille = t
 }
 
 /** Le numéro du dimanche : le podium des sept derniers jours et ses cinq histoires. Une victoire vaut 1, un record du site vaut 3. */
-export function semaine(a: Archives, fin: number): Podium {
+export function semaine(a: Archives, fin: number, passe: Souvenir[] = []): Podium {
   const joueurs = annuaire(a);
   const faits = tousLesFaits(a, fin).filter((f) => f.le > fin - 7 * JOUR);
   const points = new Map<string, { qui: string; victoires: number; records: number }>();
@@ -187,7 +239,7 @@ export function semaine(a: Archives, fin: number): Podium {
   const total = (x: { victoires: number; records: number }) => x.victoires + 3 * x.records;
   return {
     places: [...points.values()].sort((x, y) => total(y) - total(x) || y.records - x.records || x.qui.localeCompare(y.qui)).slice(0, 3),
-    articles: articlesDe(choisir(faits, 5), joueurs, new Set()),
+    articles: articlesDe(choisir(faits, 5), joueurs, passe, numeroDe(fin)),
     duel: lignesDuels(a, fin, 1)[0] ?? null,
   };
 }

@@ -85,15 +85,15 @@ function series(parties: Partie[]): Fait[] {
       const signe = qui === c.gagnant ? 1 : -1;
       const avant = etat.get(qui)?.n ?? 0;
       if (avant >= SERIE && signe < 0) faits.push(fait("fin-serie", p.id + qui, p.le, p.jeu, [qui, c.gagnant], "honte", 46 + avant * 5, { n: avant }));
-      if (avant <= -SERIE && signe > 0) faits.push(fait("delivrance", p.id + qui, p.le, p.jeu, [qui, c.perdants[0]], "gloire", 48 + -avant * 4, { n: -avant }));
+      if (avant <= -SERIE && signe > 0) faits.push(fait("delivrance", p.id + qui, p.le, p.jeu, [qui, c.perdants[0]], "gloire", Math.min(82, 48 + -avant * 4), { n: -avant }));
       etat.set(qui, { n: Math.sign(avant) === signe ? avant + signe : signe, le: p.le, jeu: p.jeu, id: p.id, bourreau: signe < 0 ? c.gagnant : c.perdants[0] });
     }
   }
   // Une série en cours : un seul article, daté de la dernière partie.
   for (const [qui, e] of etat) {
     const avec = e.bourreau ? [qui, e.bourreau] : [qui];
-    if (e.n >= SERIE) faits.push(fait("serie-v", e.id + qui, e.le, e.jeu, avec, "gloire", 38 + e.n * 6, { n: e.n }));
-    if (e.n <= -SERIE) faits.push(fait("serie-d", e.id + qui, e.le, e.jeu, avec, "honte", 36 + -e.n * 6, { n: -e.n }));
+    if (e.n >= SERIE) faits.push(fait("serie-v", e.id + qui, e.le, e.jeu, avec, "gloire", Math.min(84, 38 + e.n * 6), { n: e.n }));
+    if (e.n <= -SERIE) faits.push(fait("serie-d", e.id + qui, e.le, e.jeu, avec, "honte", Math.min(66, 36 + -e.n * 5), { n: -e.n }));
   }
   return faits;
 }
@@ -179,8 +179,52 @@ const contrats = (a: Archives, fin: number): Fait[] =>
 /** Tous les faits connus à l'instant `fin`, du plus récent au plus ancien. Qui ne veut pas paraître n'est dans aucun. */
 export function tousLesFaits(a: Archives, fin: number): Fait[] {
   const parties = a.parties.filter((p) => p.le <= fin).sort((x, y) => x.le - y.le || hasard(x.id) - hasard(y.id));
-  const retires = new Set(a.joueurs.filter((j) => j.retire).map((j) => j.id));
-  return [...records(parties), ...series(parties), ...rivalites(parties, fin), ...matchs(parties), ...tierlists(a, fin), ...contrats(a, fin)]
-    .filter((f) => !f.qui.some((q) => retires.has(q)))
+  return sansRetires(a, [...records(parties), ...series(parties), ...rivalites(parties, fin), ...matchs(parties), ...tierlists(a, fin), ...contrats(a, fin)])
     .sort((x, y) => y.le - x.le || y.poids - x.poids);
+}
+
+/** Les petits faits : un résultat, un score, sans rien d'extraordinaire. Ils ne servent qu'à remplir un numéro mince. Pas d'écart moqueur, juste ce qui s'est passé. */
+export function petitsFaits(a: Archives, fin: number, depuis: number, racontes: string[]): Fait[] {
+  // Une partie déjà racontée en grand ne se raconte pas une deuxième fois en petit.
+  const racontees = racontes.map((id) => id.slice(id.indexOf(":") + 1));
+  const faits = a.parties.filter((p) => p.le <= fin && p.le > depuis && !racontees.some((x) => x.startsWith(p.id))).flatMap((p) => {
+    const c = confrontation(p);
+    if (c) return [fait("resultat", p.id, p.le, p.jeu, p.joueurs.length === 2 ? [c.gagnant, c.perdants[0]] : [c.gagnant, p.joueurs.find((j) => j.rang === 2)?.qui ?? c.perdants[0]], "neutre", 24)];
+    const valeur = VALEUR[p.jeu]?.(p) ?? null;
+    return valeur ? [fait("score", p.id, p.le, p.jeu, [p.joueurs[0].qui], "neutre", 18, { valeur })] : [];
+  });
+  return sansRetires(a, faits);
+}
+
+/** Le numéro où il ne reste que la rédaction elle-même. */
+export const faitRedaction = (fin: number): Fait => fait("redaction", String(Math.floor(fin / JOUR)), fin, null, [], "neutre", 10);
+
+/** Les jours calmes : ce qui reste vrai quand rien de neuf n'est arrivé. Une seule sorte de chaque, daté de l'instant du numéro. */
+export function faitsCalmes(a: Archives, fin: number, tous: Fait[], cote: { figurine: string; rang: string; cours: number }[]): Fait[] {
+  const jour = Math.floor(fin / JOUR);
+  const faits: Fait[] = [];
+  // Un grand moment d'il y a une à neuf semaines. Jamais une moquerie : elle a déjà servi une fois.
+  for (const f of tous) {
+    const age = Math.floor((fin - f.le) / JOUR);
+    if (f.ton !== "gloire" || f.poids < 60 || f.type === "delivrance" || age < 7 + (hasard(f.id) % 20) || age > 70 || f.type === "serie-v") continue;
+    faits.push({ ...fait("souvenir", f.id, fin, f.jeu, f.qui, "neutre", 14 + f.poids / 12 + (hasard(f.id + jour) % 12), { ...f.n, jours: age }, { ...f.mots, type: f.type }) });
+  }
+  for (const [jeu, [roi]] of classements(a, fin)) {
+    const jours = roi ? Math.floor((fin - roi.le) / JOUR) : 0;
+    if (jours >= 5) faits.push(fait("cavale", `${jeu}${roi.qui}${jour}`, fin, jeu, [roi.qui], "neutre", 18 + Math.min(10, jours / 4), { valeur: roi.valeur, jours }));
+  }
+  for (const d of duels(a.parties.filter((p) => p.le <= fin).sort((x, y) => x.le - y.le), fin)) {
+    if (d.suite.length < 4 || Math.abs(d.va - d.vb) > 1) continue;
+    const [x, y, vx, vy] = d.va >= d.vb ? [d.a, d.b, d.va, d.vb] : [d.b, d.a, d.vb, d.va];
+    faits.push(fait("belle", `${x}${y}${jour}`, fin, d.suite.at(-1)!.p.jeu, [x, y], "neutre", 24, { pour: vx, contre: vy }));
+  }
+  const premier = a.joueurs.find((j) => j.figurine === cote[0]?.figurine);
+  if (premier && cote[0].cours >= 50) faits.push(fait("sommet", `${premier.id}${jour}`, fin, null, [premier.id], "neutre", 17, {}, { rang: cote[0].rang }));
+  return sansRetires(a, faits);
+}
+export const CALMES: ReadonlySet<TypeFait> = new Set<TypeFait>(["souvenir", "cavale", "belle", "sommet", "redaction"]);
+
+function sansRetires(a: Archives, faits: Fait[]): Fait[] {
+  const retires = new Set(a.joueurs.filter((j) => j.retire).map((j) => j.id));
+  return faits.filter((f) => !f.qui.some((q) => retires.has(q)));
 }

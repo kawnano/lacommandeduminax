@@ -1,8 +1,8 @@
 /** Les règles du journal, vérifiées sur 40 histoires d'amis inventés : npx vitest run --root docs/explorations/2026-12-23/journal */
 import { describe, expect, it } from "vitest";
 import { inventer } from "../moteur/donnees";
-import { cours, edition, lignesDuels, lignesRecords, meteo, presences, semaine } from "../moteur/edition";
-import { tousLesFaits } from "../moteur/faits";
+import { cours, edition, lignesDuels, lignesRecords, meteo, parutions, presences, retenir, semaine } from "../moteur/edition";
+import { CALMES, tousLesFaits } from "../moteur/faits";
 import { JOUR } from "../moteur/mots";
 import type { Archives, Edition, Partie } from "../moteur/types";
 
@@ -16,6 +16,17 @@ const textes = (e: Edition) => [
 const vide = (): Archives => ({ joueurs: ["nain", "chat", "ours"].map((id) => ({ id, nom: null, figurine: id })), parties: [], classements: [], contrats: [] });
 const duel = (i: number, g: string, p: string, jours: number, plus: Partial<Partie> = {}): Partie => ({ id: `d${i}`, jeu: "lucarne", le: FIN - jours * JOUR + i, joueurs: [{ qui: g, score: 4, rang: 1, gagnant: true }, { qui: p, score: 2, rang: 2, gagnant: false }], ...plus });
 
+/** Un reproche : on ne dit jamais à quelqu'un qu'il n'est pas venu. */
+const REPROCHE = /personne n'(a|est|avait) (joué|venu|là)|aucune partie|où (êtes|sont)|reven(ez|ir jouer)|absen(t|ce)|désert|vous manquez|pas joué/i;
+const TROU = /undefined|NaN|\bnull\b|\[object|\s{2}| ,|\$\{|(?<!\p{L})(de|à) les? (?!\p{Ll})|(?<!\p{L})[Ll]a bande(?!\p{L})/u;
+/** Moins de parties, mais les mêmes amis. */
+function clairsemer(a: Archives, part: number): Archives {
+  const garde = <T,>(l: T[]) => l.filter((_, i) => (Math.imul(i + 7, 2654435761) >>> 0) / 4294967296 < part);
+  return { ...a, parties: garde(a.parties), classements: garde(a.classements), contrats: garde(a.contrats) };
+}
+/** Cinq jours sans rien. */
+const calmer = (a: Archives): Archives => ({ ...a, parties: a.parties.filter((p) => p.le < FIN - 5 * JOUR), classements: a.classements.filter((c) => c.le < FIN - 5 * JOUR), contrats: a.contrats.filter((c) => c.le < FIN - 5 * JOUR) });
+
 describe("le journal", () => {
   it("donne le même numéro à tout le monde", () => {
     for (const g of [1, 2, 3]) expect(edition(inventer(g, FIN), FIN)).toEqual(edition(inventer(g, FIN), FIN));
@@ -25,7 +36,7 @@ describe("le journal", () => {
     for (const g of GRAINES) for (const t of textes(edition(inventer(g, FIN), FIN))) {
       expect(t).not.toMatch(/\d ?h(\d\d)?\b|\d minutes|heures de jeu|temps passé|cette nuit|ce soir|soirée/i);
       expect(t).not.toMatch(/undefined|NaN|\bnull\b|\[object|\s{2}| ,|\$\{/);
-      expect(t).not.toMatch(/(?<!\p{L})(de|à) les? (?!\p{Ll})|(?<!\p{L})la bande|\p{Extended_Pictographic}/iu);
+      expect(t).not.toMatch(/(?<!\p{L})(de|à) les? (?!\p{Ll})|(?<!\p{L})la bande(?!\p{L})|\p{Extended_Pictographic}/iu);
     }
   });
 
@@ -55,12 +66,59 @@ describe("le journal", () => {
     expect(articles / GRAINES.length).toBeGreaterThan(5);
   });
 
-  it("ne raconte pas deux jours de suite la même chose", () => {
+  // Deux mois de suite, avec des amis qui jouent beaucoup, peu, ou presque jamais.
+  for (const [part, rythme] of [[1, "tous les jours"], [0.25, "de temps en temps"], [0.06, "presque jamais"]] as const) {
+    it(`tient soixante jours sans se répéter, quand on joue ${rythme}`, () => {
+      for (const g of [3, 7, 12]) {
+        const a = clairsemer(inventer(g, FIN, 102), part);
+        const numeros = parutions(a, FIN, 60);
+        const faits = new Set<string>(), vu = new Map<string, number>();
+        numeros.forEach((e, jour) => {
+          expect(e.articles.length).toBeGreaterThan(0);
+          for (const x of e.articles) {
+            expect(faits.has(x.id), `${x.id} déjà paru`).toBe(false);
+            faits.add(x.id);
+            for (const t of [x.manchette, x.titre, x.corps.join(" ")]) {
+              expect(t).not.toMatch(REPROCHE);
+              expect(t).not.toMatch(TROU);
+            }
+            // La même tournure attend au moins cinq jours, dix à vingt en général ; les légendes, qui dépendent du décor, au moins trois.
+            for (const m of x.morceaux) {
+              if (vu.has(m)) expect(jour - vu.get(m)!, m).toBeGreaterThanOrEqual(m.includes("legendes") ? 3 : 5);
+              vu.set(m, jour);
+            }
+          }
+          if (jour) expect([e.une.manchette, e.une.titre]).not.toEqual([numeros[jour - 1].une.manchette, numeros[jour - 1].une.titre]);
+        });
+      }
+    });
+  }
+
+  it("raconte la seule partie du jour, et une seule fois", () => {
     for (const g of GRAINES.slice(0, 15)) {
-      const a = inventer(g, FIN);
-      const hier = new Set(edition(a, FIN - JOUR, { veille: false }).articles.map((x) => x.id));
-      expect(edition(a, FIN).articles.filter((x) => hier.has(x.id))).toEqual([]);
+      const a = calmer(inventer(g, FIN));
+      const e = parutions({ ...a, parties: [...a.parties, duel(1, "nain", "chat", 0.2)] }, FIN, 20).at(-1)!;
+      const neufs = e.articles.filter((x) => !CALMES.has(x.fait.type));
+      expect(neufs.length).toBeGreaterThan(0);
+      for (const x of neufs) expect(x.fait.qui).toEqual(expect.arrayContaining(["nain"]));
+      expect(e.une.fait.type === "souvenir").toBe(false);
     }
+  });
+
+  it("reste vrai et léger quand personne n'a joué", () => {
+    for (const g of GRAINES.slice(0, 15)) {
+      const a = calmer(inventer(g, FIN));
+      for (const e of parutions(a, FIN, 20).slice(-3)) {
+        for (const x of e.articles) expect(CALMES.has(x.fait.type), x.titre).toBe(true);
+        for (const t of textes(e)) expect(t).not.toMatch(REPROCHE);
+      }
+    }
+  });
+
+  it("ne change pas un numéro déjà paru", () => {
+    const a = inventer(5, FIN);
+    const l = parutions(a, FIN, 10);
+    expect(edition(a, FIN, { passe: l.slice(0, -1).map(retenir) })).toEqual(l.at(-1));
   });
 
   it("oublie entièrement qui ne veut pas paraître", () => {
@@ -73,9 +131,9 @@ describe("le journal", () => {
     }
   });
 
-  it("ne paraît pas quand il ne s'est rien passé", () => {
+  it("ne parle que de lui-même le tout premier jour", () => {
     const e = edition(vide(), FIN);
-    expect(e.une).toBeNull();
+    expect(e.articles.map((x) => [x.fait.type, x.fait.qui])).toEqual([["redaction", []]]);
     expect([e.valeurDuJour, e.recherche, e.meteo.length, e.annonces.length]).toEqual([null, null, 0, 0]);
     expect(semaine(vide(), FIN).places).toEqual([]);
   });

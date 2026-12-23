@@ -44,6 +44,11 @@ const examiner = () => {
       const P = (g.closest(".photo") ?? z).getBoundingClientRect();
       if (menton > P.bottom + 1 || haut < P.top - 1) l.push(`visage hors de la photo : ${g.src.split("/").pop()} ${Math.round(P.top - haut)} ${Math.round(menton - P.bottom)}`);
     }
+    // La phrase de la une commence sous la photo, et s'arrête avant les petites nouvelles.
+    const [une, phrase, bas] = [".une-photo", ".une-titre h3", ".appels .art"].map((q) => z.querySelector(q)?.getBoundingClientRect());
+    if (une && phrase && phrase.left < une.right && phrase.top < une.bottom - 2) l.push(`phrase sur la photo : ${Math.round(une.bottom - phrase.top)} px`);
+    const fin = z.querySelector(".une-titre")?.getBoundingClientRect();
+    if (fin && bas && fin.bottom > bas.top + 2) l.push(`la une déborde sur les petites nouvelles : ${Math.round(fin.bottom - bas.top)} px`);
     // Une phrase n'est jamais coupée, un texte jamais plus petit que 13 pixels.
     for (const e of z.querySelectorAll(".corps,.petit p,.appels span,h3")) if (!e.closest(".mini") && e.checkVisibility() && e.clientHeight && getComputedStyle(e).overflowY === "hidden" && e.scrollHeight > e.clientHeight + 3) l.push(`phrase coupée : « ${e.textContent.slice(0, 30)} »`);
     for (const e of z.querySelectorAll("p,span,b,small,li,button")) if (!e.closest(".mini") && e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12.9) l.push(`trop petit à lire : « ${e.textContent.slice(0, 24)} »`);
@@ -81,9 +86,12 @@ await Promise.all(Object.entries(TAILLES).map(async ([nom, [width, height]]) => 
   }
   await page.evaluate(() => { const j = globalThis.__journal; Object.assign(j.s, { recul: 3, dimanche: true, page: 0 }); j.calculer(); j.dessiner(); });
   for (const i of [0, 1, 2].slice(0, tactile || width < 900 ? 3 : 2)) { await page.evaluate((p) => { const j = globalThis.__journal; j.s.page = p; j.dessiner(); }, i); await voir(`dimanche, vue ${i + 1}`); }
-  await page.evaluate(() => { const j = globalThis.__journal; Object.assign(j.s, { recul: 0, dimanche: false, page: 0, graine: 0, calme: true }); j.calculer(); j.dessiner(); });
-  await voir("jour calme");
-  await page.evaluate(() => { const j = globalThis.__journal; j.s.calme = false; j.calculer(); j.dessiner(); });
+  for (const calme of ["une", "aucune", "premier"]) for (const graine of [0, 1, 2]) {
+    const n = await page.evaluate(([c, g]) => { const j = globalThis.__journal; Object.assign(j.s, { recul: 0, dimanche: false, page: 0, graine: g, calme: c }); j.calculer(); j.dessiner(); return document.querySelectorAll("#points button").length; }, [calme, graine]);
+    for (let i = 0; i < n; i++) { await page.evaluate((p) => { const j = globalThis.__journal; j.s.page = p; j.dessiner(); }, i); await voir(`jour calme (${calme}), histoire ${graine}, vue ${i + 1}`); }
+    if (calme !== "une") verifier(await page.locator("#nouveau").isHidden(), `${nom} : un jour calme annonce des nouvelles`);
+  }
+  await page.evaluate(() => { const j = globalThis.__journal; Object.assign(j.s, { calme: "", graine: 0, page: 0 }); j.calculer(); j.dessiner(); });
 
   // Les gestes : ouvrir la une, réagir, répondre, retirer, la fiche, le kiosque, l'édition spéciale.
   const clic = (q) => page.locator(q).first().click();

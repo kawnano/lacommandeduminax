@@ -26,7 +26,13 @@ export type TypeFait =
   | "serie-v" | "serie-d" | "fin-serie" | "delivrance"
   | "rivalite" | "bete-noire" | "exploit" | "raclee" | "remontee"
   | "krach" | "envolee" | "modestie"
-  | "contrat" | "contrat-rate";
+  | "contrat" | "contrat-rate"
+  /** Les petits faits, pour les numéros minces : un résultat ou un score sans rien d'extraordinaire. */
+  | "resultat" | "score"
+  /** Les jours calmes : ce qui reste vrai quand rien de neuf n'est arrivé. */
+  | TypeCalme;
+/** `redaction` : plus rien à dire, même dans les archives. Le journal parle de lui-même, il ne cite personne. */
+export type TypeCalme = "souvenir" | "cavale" | "belle" | "sommet" | "redaction";
 
 /** `ton` : « honte » quand l'article se moque de son sujet. On ne se moque pas deux fois de la même personne dans un numéro. */
 export type Fait = {
@@ -62,7 +68,15 @@ export type Article = {
   legende: string;
   signature: Journaliste;
   photo: Photo;
+  /** Les tournures employées (« record.titre.3 »), pour ne pas les reprendre avant longtemps. */
+  morceaux: string[];
 };
+
+/**
+ * Ce que le journal retient d'un numéro paru. Sur le site, une ligne par jour en base : le numéro d'hier ne change plus jamais,
+ * et celui d'aujourd'hui sait ce qui a déjà été raconté.
+ */
+export type Souvenir = { numero: number; faits: { id: string; type: TypeFait; qui: string[]; n: number }[]; morceaux: string[] };
 
 /** Une photo et trois lignes, sans réactions : ce n'est pas un article. */
 export type Encart = { qui: string; manchette: string; titre: string; texte: string; photo: Photo };
@@ -78,7 +92,7 @@ export type Edition = {
   jour: string;
   numero: number;
   speciale: boolean;
-  une: Article | null;
+  une: Article;
   /** Tous les articles du numéro, la une d'abord, du plus fort au plus petit. */
   articles: Article[];
   annonces: { id: string; texte: string }[];

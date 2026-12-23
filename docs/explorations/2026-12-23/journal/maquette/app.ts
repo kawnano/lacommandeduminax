@@ -3,8 +3,8 @@ import decors from "../images/decors/decors.json";
 import { surnomDe, sansArticle } from "../../../../../src/lib/bande";
 import { titreDe } from "../../../../../src/lib/progression";
 import { inventer, FIGURINES } from "../moteur/donnees";
-import { cours, edition, lignesDuels, lignesRecords, meteo, semaine } from "../moteur/edition";
-import { tousLesFaits } from "../moteur/faits";
+import { cours, edition, lignesDuels, lignesRecords, meteo, parutions, retenir, semaine } from "../moteur/edition";
+import { CALMES, confrontation } from "../moteur/faits";
 import { JEUX, JOUR, dateLongue, hasard, jourSemaine, nomDe, nombre } from "../moteur/mots";
 import type { Archives, Article, Edition, Encart, Journaliste, LigneDuel, Meteo, Partie, Podium } from "../moteur/types";
 
@@ -16,24 +16,36 @@ const REACTIONS = { rire: "Mort de rire", respect: "Respect", choc: "Pas possibl
 type Reaction = keyof typeof REACTIONS;
 const JOURNALISTES: Record<Journaliste, string> = { rat: "Le Rat", arbitre: "L'Arbitre", controleur: "Le Contrôleur", troll: "Le Troll" };
 
-type Etat = { moi: string; graine: number; visite: number; titre: number; calme: boolean; ajouts: Partie[]; page: number; recul: number; dimanche: boolean; speciale: boolean };
-const s: Etat = { moi: "nain", graine: 0, visite: 1, titre: 0, calme: false, ajouts: [], page: 0, recul: 0, dimanche: false, speciale: false };
+type Etat = { moi: string; graine: number; visite: number; titre: number; calme: "" | "une" | "aucune" | "premier"; ajouts: Partie[]; page: number; recul: number; dimanche: boolean; speciale: boolean };
+const s: Etat = { moi: "nain", graine: 0, visite: 1, titre: 0, calme: "", ajouts: [], page: 0, recul: 0, dimanche: false, speciale: false };
 /** Ce que chacun a fait des articles : réactions, réponses, retraits. Rangé sur l'appareil, pour la maquette. */
 type Social = { reactions: Record<string, Record<string, Reaction>>; reponses: Record<string, Record<string, string>>; retraits: Record<string, string> };
 let social: Social = { reactions: {}, reponses: {}, retraits: {} };
 try { social = { ...social, ...JSON.parse(localStorage.getItem("minax-journal") ?? "{}") }; } catch { /* sans stockage, on garde en mémoire */ }
 const garder = () => { try { localStorage.setItem("minax-journal", JSON.stringify(social)); } catch { /* idem */ } };
 
+/** Les vingt derniers numéros, du plus ancien à celui du jour : chacun sait ce que les précédents ont raconté. */
+let parus: Edition[];
 let archives: Archives, numero: Edition, dimanche: Podium | null, nouveaux: Set<string>;
 const fin = () => MAINTENANT - s.recul * JOUR;
 function calculer() {
   archives = inventer(GRAINES[s.graine], MAINTENANT);
-  if (s.calme) archives = { ...archives, parties: archives.parties.filter((p) => p.le < MAINTENANT - 5 * JOUR), classements: archives.classements.filter((c) => c.le < MAINTENANT - 5 * JOUR), contrats: [] };
+  if (s.calme) {
+    const avant = MAINTENANT - 5 * JOUR;
+    const seule = s.calme === "une" ? archives.parties.filter((p) => p.le > avant && confrontation(p)).slice(-1) : [];
+    archives = s.calme === "premier" ? { ...archives, parties: [], classements: [], contrats: [] } : { ...archives, parties: [...archives.parties.filter((p) => p.le < avant), ...seule], classements: archives.classements.filter((c) => c.le < avant), contrats: archives.contrats.filter((c) => c.le < avant) };
+  }
   archives.parties.push(...s.ajouts);
-  numero = edition(archives, fin(), { speciale: s.speciale });
-  dimanche = s.dimanche ? semaine(archives, fin()) : null;
-  nouveaux = s.recul ? new Set() : new Set(tousLesFaits(archives, fin()).filter((f) => f.le > MAINTENANT - s.visite * JOUR).map((f) => f.id));
+  parus = parutions(archives, MAINTENANT, 20);
+  if (s.speciale) {
+    parus.pop();
+    parus.push(edition(archives, MAINTENANT, { speciale: true, passe: parus.map(retenir) }));
+  }
+  numero = parus.at(-1 - s.recul)!;
+  dimanche = s.dimanche ? leDimanche(s.recul) : null;
+  nouveaux = s.recul ? new Set() : new Set(numero.articles.filter((x) => !CALMES.has(x.fait.type) && x.fait.le > MAINTENANT - s.visite * JOUR).map((x) => x.id));
 }
+const leDimanche = (recul: number) => semaine(archives, MAINTENANT - recul * JOUR, parus.slice(0, parus.length - recul).map(retenir));
 
 // ——— Petits outils ———
 const $ = <T extends HTMLElement = HTMLElement>(q: string, dans: ParentNode = document) => dans.querySelector<T>(q)!;
@@ -71,6 +83,7 @@ function gens(p: Place, petit = false) {
 function cadre(p: Place) {
   const d = decors[p.decor as keyof typeof decors] as { taille: number; places: number[][] };
   const l = p.gens.map((g) => [d.places[g.place][0], d.places[g.place][1] - (d.taille / 0.5614) * (0.815 - milieuTete(g))]);
+  if (!l.length) return `class="scene n0" style="--fx:0.5;--fy:0.45"`;
   const moyenne = (i: number) => l.reduce((n, x) => n + x[i], 0) / l.length;
   return `class="scene n${l.length}" style="--fx:${moyenne(0).toFixed(3)};--fy:${((moyenne(1) + Math.min(...l.map((x) => x[1]))) / 2).toFixed(3)}"`;
 }
@@ -111,7 +124,7 @@ const signature = (x: Article) => `<p class="signature">${tete(x.signature)}<spa
 const grand = (x: Article, c = "") => ouvrir(x, `${photo(x)}<div class="texte"><h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3><div class="corps">${corps(x)}</div></div>`, `grand ${c}`);
 const petitArt = (x: Article) => ouvrir(x, `${photo(x, true)}<div class="texte"><h3>${surligne(x, titreArticle(x))}</h3><p>${retire(x) ? "" : x.corps[0]}</p></div>`, "petit");
 const encart = (e: Encart) => `<article class="art grand"><button class="toucher" data-profil="${e.qui}" aria-label="La fiche ${echapper(nom(e.qui).du)}"></button><div class="photo" role="img" aria-label="${echapper(e.titre)}"><div ${cadre(e.photo)}>${fond(e.photo.decor)}${gens(e.photo)}</div></div><div class="texte"><h2 class="manchette" style="--w:${em(e.manchette)}">${e.manchette}</h2><h3>${e.titre}</h3><div class="corps"><p>${e.texte}</p></div></div></article>`;
-const tetiere = (t: string, page: number) => `<header class="tetiere"><h1 style="--w:${em(t, "Gothique")}">${t}</h1><span>${dateLongue(numero.jour).split(" ").slice(1, 3).join(" ")}</span><b>${page}</b></header>`;
+const tetiere = (t: string, page: number | string) => `<header class="tetiere"><h1 style="--w:${em(t, "Gothique")}">${t}</h1><span>${dateLongue(numero.jour).split(" ").slice(1, 3).join(" ")}</span><b>${page}</b></header>`;
 
 function duelHTML(d: LigneDuel) {
   return `<li class="duel"><button data-profil="${d.a}">${tete(joueur(d.a).figurine)}</button><div><p><b>${d.va}</b><span>${court(d.a)} contre ${court(d.b)}</span><b>${d.vb}</b></p>
@@ -133,21 +146,20 @@ function presentateur() {
   const p: Place = { decor: "meteo", gens: [{ figurine: joueur(numero.presente).figurine, attitude: "fier", place: 0 }] };
   return `<div class="photo studio" role="img" aria-label="${echapper(nom(numero.presente).Le)} présente la météo"><div ${cadre(p)}>${fond("meteo")}${gens(p)}</div></div>`;
 }
-const vide = (t: string, p: string) => `<div class="rien"><h3>${t}</h3><p>${p}</p></div>`;
 function pages(): string[] {
   if (dimanche) return pagesDimanche(dimanche);
-  if (!numero.une) return [pageVide()];
   const reste = numero.articles.slice(1);
   const de = (r: string) => reste.filter((x) => x.rubrique === r);
   const [sports, records, bourse, divers] = [de("Sports"), de("Records"), de("La Bourse"), de("Faits divers")];
-  return [
-    pageUne(),
-    `${tetiere("Sports", 2)}<div class="contenu sports">${sports[0] ? grand(sports[0]) : ""}<div class="bas">${sports.slice(1, 3).map(petitArt).join("") || (sports[0] ? "" : vide("Terrain vide", "Aucun match depuis hier."))}</div></div>`,
-    `${tetiere("Records", 3)}<div class="contenu records">${records[0] ? grand(records[0]) : ""}<section class="tableau"><h2>À battre</h2><ul>${numero.records.map((r) => `<li><button data-profil="${r.qui}">${tete(joueur(r.qui).figurine)}<span class="qui"><b>${JEUX[r.jeu].nom}</b>${court(r.qui)}, ${r.depuis ? `depuis ${r.depuis} j` : "depuis aujourd'hui"}</span><span class="valeur">${r.valeur}</span>${r.talonne ? `<span class="talonne">${court(r.talonne.qui)} à ${r.talonne.ecart}</span>` : ""}</button></li>`).join("")}</ul></section>${records[1] ? `<div class="bas">${petitArt(records[1])}</div>` : ""}</div>`,
-    `${tetiere("La Bourse", 4)}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : numero.valeurDuJour ? encart(numero.valeurDuJour) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="var ${v.variation > 0 ? "hausse" : ""}" ${v.variation ? `role="img" aria-label="${v.variation > 0 ? "en hausse" : "en baisse"}"` : ""}>${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}</span><span class="rang r${v.rang}">${v.rang}</span></button></li>`).join("")}</ul></section></div>`,
-    `${tetiere("Faits divers", 5)}<div class="contenu divers">${divers[0] ? grand(divers[0]) : numero.recherche ? encart(numero.recherche) : ""}<div class="colonnes"><section class="annonces"><h2>Petites annonces</h2><ul>${numero.annonces.slice(0, 3).map((a) => `<li>${a.texte}</li>`).join("")}</ul></section>${numero.necrologie.length ? `<section class="necro"><h2>Ils nous ont quittés</h2>${numero.necrologie.slice(0, 1).map((a) => `<p>${a.texte}</p>`).join("")}</section>` : ""}</div></div>`,
-    `${tetiere("Météo", 6)}<div class="contenu meteo">${presentateur()}<section class="bulletins"><h2>Le temps ${jourSemaine(fin() + JOUR)}</h2><ul>${numero.meteo.map(ligneMeteo).join("")}</ul></section><section class="affiches"><h2>Ça chauffe entre eux</h2><ul>${numero.duels.slice(0, 2).map(duelHTML).join("")}</ul></section></div>`,
+  // Une page sans rien à dire n'est pas imprimée.
+  const suite: [boolean, string][] = [
+    [!!sports.length, `${tetiere("Sports", "{n}")}<div class="contenu sports">${sports[0] ? grand(sports[0]) : ""}<div class="bas">${sports.slice(1, 3).map(petitArt).join("")}</div></div>`],
+    [!!(records.length || numero.records.length), `${tetiere("Records", "{n}")}<div class="contenu records">${records[0] ? grand(records[0]) : ""}<section class="tableau"><h2>À battre</h2><ul>${numero.records.map((r) => `<li><button data-profil="${r.qui}">${tete(joueur(r.qui).figurine)}<span class="qui"><b>${JEUX[r.jeu].nom}</b>${court(r.qui)}, ${r.depuis ? `depuis ${r.depuis} j` : "depuis aujourd'hui"}</span><span class="valeur">${r.valeur}</span>${r.talonne ? `<span class="talonne">${court(r.talonne.qui)} à ${r.talonne.ecart}</span>` : ""}</button></li>`).join("")}</ul></section>${records[1] ? `<div class="bas">${petitArt(records[1])}</div>` : ""}</div>`],
+    [!!(bourse.length || numero.bourse.length), `${tetiere("La Bourse", "{n}")}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : numero.valeurDuJour ? encart(numero.valeurDuJour) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="var ${v.variation > 0 ? "hausse" : ""}" ${v.variation ? `role="img" aria-label="${v.variation > 0 ? "en hausse" : "en baisse"}"` : ""}>${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}</span><span class="rang r${v.rang}">${v.rang}</span></button></li>`).join("")}</ul></section></div>`],
+    [!!(divers.length || numero.recherche || numero.annonces.length), `${tetiere("Faits divers", "{n}")}<div class="contenu divers">${divers[0] ? grand(divers[0]) : numero.recherche ? encart(numero.recherche) : ""}<div class="colonnes">${numero.annonces.length ? `<section class="annonces"><h2>Petites annonces</h2><ul>${numero.annonces.slice(0, 3).map((a) => `<li>${a.texte}</li>`).join("")}</ul></section>` : ""}${numero.necrologie.length ? `<section class="necro"><h2>Ils nous ont quittés</h2>${numero.necrologie.slice(0, 1).map((a) => `<p>${a.texte}</p>`).join("")}</section>` : ""}</div></div>`],
+    [!!numero.meteo.length, `${tetiere("Météo", "{n}")}<div class="contenu meteo">${presentateur()}<section class="bulletins"><h2>Le temps ${jourSemaine(fin() + JOUR)}</h2><ul>${numero.meteo.map(ligneMeteo).join("")}</ul></section><section class="affiches"><h2>Ça chauffe entre eux</h2><ul>${numero.duels.slice(0, 2).map(duelHTML).join("")}</ul></section></div>`],
   ];
+  return [pageUne(), ...suite.filter(([oui]) => oui).map(([, html], i) => html.replace("{n}", String(i + 2)))];
 }
 
 const bandeau = (t: string) => `<p class="speciale">${t}</p>`;
@@ -156,14 +168,12 @@ function mat() {
   return `<header class="titre-journal"><p><span>${dateLongue(numero.jour)}</span><span>n° ${numero.numero}</span></p><h1 style="--w:${em(t, "Gothique")}">${t}</h1></header>`;
 }
 function pageUne(petit = false, ed = numero): string {
-  const x = ed.une!;
+  const x = ed.une, appels = ed.articles.slice(1, 4);
   return `<div class="une-photo ${x.photo.decor}"><div ${cadre(x.photo)}>${fond(x.photo.decor, petit)}</div></div>${mat()}
     ${retire(x) ? `<span class="tampon">Retiré</span>` : `<div class="une-photo dessus ${x.photo.decor}"><div ${cadre(x.photo)}>${gens(x.photo, petit)}</div></div>`}
-    ${ouvrir(x, `${ed.speciale ? bandeau("Édition spéciale") : ""}<h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3>${petit || retire(x) ? "" : grappe(x, 5)}`, "une-titre")}
-    <div class="appels">${ed.articles.slice(1, 4).map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : y.fait.type === "modestie" ? "malin" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b style="--w:${em(manchette(y))}">${manchette(y)}</b><span>${surligne(y, retire(y) ? "Article retiré" : y.bref)}</span></div>`)).join("")}</div>`;
+    ${ouvrir(x, `<div class="gros">${ed.speciale ? bandeau("Édition spéciale") : ""}<h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2></div><h3>${surligne(x, titreArticle(x))}</h3>${appels.length < 2 && !retire(x) ? `<div class="corps">${appels.length ? `<p>${x.corps[0]}</p>` : corps(x)}</div>` : ""}${petit || retire(x) ? "" : grappe(x, 5)}`, "une-titre")}
+    <div class="appels a${appels.length}">${appels.map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : y.fait.type === "modestie" ? "malin" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b style="--w:${em(manchette(y))}">${manchette(y)}</b><span>${surligne(y, retire(y) ? "Article retiré" : y.bref)}</span></div>`)).join("")}</div>`;
 }
-const pageVide = () => `<div class="une-photo conference"><div class="scene">${fond("conference")}<img class="fond" src="images/decors/conference-devant.webp" alt=""></div></div>${mat()}
-  <div class="art une-titre"><h2 class="manchette" style="--w:${em("Relâche")}">Relâche</h2><h3>Rien à raconter depuis hier : le journal ne paraît pas.</h3><p class="chapo">Il revient dès que quelqu'un gagne, perd ou se met en S.</p><button class="bouton" data-fermer-calme>Lancer une partie</button></div>`;
 
 function pagesDimanche(d: Podium): string[] {
   const [un, deux, trois] = d.places;
@@ -173,7 +183,7 @@ function pagesDimanche(d: Podium): string[] {
   const mots = (x: Podium["places"][number]) => [x.victoires ? `${x.victoires} victoire${x.victoires > 1 ? "s" : ""}` : "", x.records ? `${x.records} record${x.records > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
   return [
     `<div class="une-photo podium"><div ${cadre(scene)}>${fond("podium")}</div></div>${mat()}<div class="une-photo dessus podium"><div ${cadre(scene)}>${gens(scene)}</div></div>
-     <div class="art une-titre">${bandeau("Le numéro du dimanche")}<h2 class="manchette" style="--w:${em(court(un.qui))}">${court(un.qui)}</h2><h3>Sept jours, trois marches, et ${roi.le} tout en haut</h3></div>
+     <div class="art une-titre"><div class="gros">${bandeau("Le numéro du dimanche")}<h2 class="manchette" style="--w:${em(court(un.qui))}">${court(un.qui)}</h2></div><h3>Sept jours, trois marches, et ${roi.le} tout en haut</h3></div>
      <div class="appels">${d.places.map((x, i) => `<article class="art"><button class="toucher" data-profil="${x.qui}" aria-label="La fiche ${echapper(nom(x.qui).du)}"></button>${tete(joueur(x.qui).figurine, (["respect", "malin", "larmes"] as const)[i])}<div><b style="--w:3">${total(x)} pts</b><span>${mots(x)}</span></div></article>`).join("")}</div>`,
     `${tetiere("La personne de la semaine", 2)}<div class="contenu heros"><div class="pose"><img src="images/corps/${joueur(un.qui).figurine}-fier.webp" alt=""></div><h2 class="manchette" style="--w:${em(`${total(un)} points`)}">${total(un)} points</h2><h3>${roi.Le} : ${mots(un)} en sept jours</h3><div class="corps"><p>Une victoire vaut un point, un record du site en vaut trois. ${deux ? `${nom(deux.qui).Le} suit à ${total(un) - total(deux)} point${total(un) - total(deux) > 1 ? "s" : ""}.` : ""}</p></div>${d.duel ? `<section class="affiches"><h2>L'affiche de la semaine</h2><ul>${duelHTML(d.duel)}</ul></section>` : ""}</div>`,
     `${tetiere("Ce qu'on retiendra", 3)}<div class="contenu retenir">${d.articles[0] ? grand(d.articles[0]) : ""}<div class="bas">${d.articles.slice(1, 4).map(petitArt).join("")}</div></div>`,
@@ -189,7 +199,7 @@ function bande() {
   if (ancien) return `<div class="bande"><h2>${dateLongue(numero.jour).replace(/^./, (c) => c.toUpperCase())}</h2><p class="resume">Au sommaire de ce numéro.</p><ul>${l.map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul></div>`;
   const moi = l.filter(surMoi).length;
   const quand = s.visite === 1 ? "Depuis hier" : s.visite ? `Depuis ${VISITES[s.visite]}` : "Depuis ta dernière visite";
-  return `<div class="bande"><h2>${quand}</h2>${l.length ? `<p class="resume"><mark>${l.length} nouvelle${l.length > 1 ? "s" : ""}</mark>${moi ? ` ${moi === 1 ? "dont une" : `dont ${moi}`} sur toi` : " et rien sur toi"}</p><ul>${l.slice(0, 5).map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul>` : `<p class="resume">Tu as tout lu.</p>`}</div>`;
+  return `<div class="bande"><h2>${quand}</h2>${l.length ? `<p class="resume"><mark>${l.length} nouvelle${l.length > 1 ? "s" : ""}</mark>${moi ? ` ${moi === 1 ? "dont une" : `dont ${moi}`} sur toi` : " et rien sur toi"}</p><ul>${l.slice(0, 5).map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul>` : `<p class="resume">${numero.articles.every((x) => CALMES.has(x.fait.type)) ? "Rien de neuf : la rédaction a ouvert ses tiroirs." : "Tu as tout lu."}</p>`}</div>`;
 }
 const finDuJournal = () => `<div class="bande fin"><h2>C'est tout pour aujourd'hui</h2><p class="resume">Les anciens numéros t'attendent au kiosque.</p><button class="bouton second" data-ouvrir="kiosque"><img class="jouet" src="images/decors/objet-journal.webp" alt="">Aller au kiosque</button></div>`;
 
@@ -257,13 +267,13 @@ function barre() {
   document.body.classList.toggle("ancien", !!(s.recul || s.dimanche));
 }
 
-// ——— Sur l'accueil : le journal du jour dépasse. Un jour sans histoire, il n'y a rien. ———
+// ——— Sur l'accueil : le journal du jour dépasse. Le badge ne compte que les vraies nouvelles. ———
 const plie = $("#plie");
 function plier2() {
   const n = numero.articles.filter((x) => nouveaux.has(x.id)).length;
-  plie.hidden = !numero.une;
-  if (!numero.une) return;
+  plie.hidden = false;
   $(".mini", plie).innerHTML = `<section class="page p1">${pageUne(true)}</section>`;
+  tenir($(".mini", plie));
   $("#plie-nouveau").textContent = String(n);
   $("#plie-nouveau").hidden = !n;
   tailler();
@@ -371,7 +381,7 @@ function lire(id: string) {
   const apres = `${retireur ? "" : `<p class="legende">${x.legende}</p>`}
       <div class="pied">${signature(x)}<span class="gens-cites">${qui.map((q) => `<button class="puce" data-profil="${q}">${tete(joueur(q).figurine)}${court(q)}</button>`).join("")}</span></div>
       ${retireur ? (retireur === s.moi ? `<button class="bouton second petit" data-remettre>Remettre l'article</button>` : "") : `
-      <section class="reponses"><h4>Droit de réponse</h4>${rep.map(([q, t]) => t ? `<blockquote>${tete(joueur(q).figurine, x.fait.ton === "honte" && q === qui[0] ? "rage" : "malin")}<p><b>${court(q)}</b>« ${echapper(t)} »</p>${q === s.moi ? `<button class="bouton texte petit" data-effacer>Effacer</button>` : ""}</blockquote>` : q === s.moi ? `<form id="repondre">${tete(joueur(q).figurine, "rage")}<label class="cache" for="reponse">Ta réponse, 90 lettres au plus</label><input id="reponse" class="champ" maxlength="90" placeholder="Ta version, en une ligne" autocomplete="off"><button class="bouton second">Publier</button></form>` : `<p class="muet">${nom(q).Le} n'a pas encore répondu.</p>`).join("")}</section>`}`;
+      ${qui.length ? `<section class="reponses"><h4>Droit de réponse</h4>${rep.map(([q, t]) => t ? `<blockquote>${tete(joueur(q).figurine, x.fait.ton === "honte" && q === qui[0] ? "rage" : "malin")}<p><b>${court(q)}</b>« ${echapper(t)} »</p>${q === s.moi ? `<button class="bouton texte petit" data-effacer>Effacer</button>` : ""}</blockquote>` : q === s.moi ? `<form id="repondre">${tete(joueur(q).figurine, "rage")}<label class="cache" for="reponse">Ta réponse, 90 lettres au plus</label><input id="reponse" class="champ" maxlength="90" placeholder="Ta version, en une ligne" autocomplete="off"><button class="bouton second">Publier</button></form>` : `<p class="muet">${nom(q).Le} n'a pas encore répondu.</p>`).join("")}</section>` : ""}`}`;
   $(".dedans", f).innerHTML = `
     ${photo(x)}
     <div class="texte">
@@ -421,18 +431,18 @@ function kiosque() {
   const f = $<HTMLDialogElement>("#kiosque");
   const tel = innerWidth / innerHeight < 0.9;
   const d = decors[tel ? "kiosque-tel" : "kiosque"];
-  const garde = s.speciale;
-  const nums = [0, 1, 2, 3, 4, 5].map((k) => ({ k, ed: edition(archives, MAINTENANT - k * JOUR, { speciale: garde && k === 0 }) }));
+  const nums = [0, 1, 2, 3, 4, 5].map((k) => ({ k, ed: parus.at(-1 - k)! }));
   const memoire = numero;
   $(".dedans", f).innerHTML = `<img class="flou" src="images/decors/${tel ? "kiosque-tel" : "kiosque"}.webp" alt=""><div class="etal ${tel ? "tel" : ""}"><img class="mur" src="images/decors/${tel ? "kiosque-tel" : "kiosque"}.webp" alt="">${nums.map(({ k, ed }, i) => {
     const [x, y, l, h] = d.emplacements[i];
     const dim = new Date(MAINTENANT - k * JOUR).getUTCDay() === 0;
     numero = ed;
-    const page = dim ? pagesDimanche(semaine(archives, MAINTENANT - k * JOUR))[0] : ed.une ? pageUne(true, ed) : pageVide();
+    const page = dim ? pagesDimanche(leDimanche(k))[0] : pageUne(true, ed);
     return `<div class="casier" style="left:${x * 100}%;top:${y * 100}%;width:${l * 100}%;height:${h * 100}%"><span class="mini" inert><section class="page p1">${page}</section></span><button class="toucher" data-numero="${k}" data-dimanche="${dim ? 1 : ""}" aria-label="Le numéro du ${dateLongue(ed.jour)}${dim ? ", numéro du dimanche" : ""}"></button></div>`;
   }).join("")}</div>`;
   numero = memoire;
   if (!f.open) f.showModal();
+  tenir($(".dedans", f));
   // Les six numéros tiennent toujours à l'écran ; le décor remplit le reste.
   const etal = $(".etal", f);
   const [cl, ch, ratio] = [f.clientWidth, f.clientHeight, tel ? 0.6 : 4 / 3];
@@ -499,7 +509,7 @@ const EVENEMENTS: { id: string; nom: () => string; faire: () => Partie[] }[] = [
 ];
 function provoquer(id: string) {
   const e = EVENEMENTS.find((x) => x.id === id)!;
-  s.calme = false; s.recul = 0; s.dimanche = false; s.speciale = true; s.page = 0;
+  s.calme = ""; s.recul = 0; s.dimanche = false; s.speciale = true; s.page = 0;
   calculer();
   s.ajouts = e.faire();
   calculer();
@@ -510,14 +520,14 @@ function essais() {
   $("#essais .dedans").innerHTML = `<section><h3>Lire en tant que</h3><div class="membres">${FIGURINES.map((f) => `<button data-moi="${f}" aria-pressed="${f === s.moi}" aria-label="${surnomDe(f)}">${tete(f)}</button>`).join("")}</div></section>
     <section><h3>Ma dernière visite</h3><div class="cartouche">${[0, 1, 3, 7].map((v) => `<button data-visite="${v}" aria-pressed="${v === s.visite}">${v === 0 ? "Tout lu" : v === 1 ? "Hier" : v === 3 ? "3 jours" : "1 semaine"}</button>`).join("")}</div></section>
     <section><h3>Provoquer une édition spéciale</h3><div class="liste">${EVENEMENTS.map((e) => `<button class="bouton second" data-evenement="${e.id}">${e.nom()}</button>`).join("")}</div></section>
-    <section><h3>Changer d'histoire</h3><div class="liste"><button class="bouton second" data-graine>Une autre semaine d'amis inventés</button><button class="bouton second" data-calme aria-pressed="${s.calme}">Cinq jours sans partie : pas de journal</button></div></section>
+    <section><h3>Changer d'histoire</h3><div class="liste"><button class="bouton second" data-graine>Une autre semaine d'amis inventés</button><button class="bouton second" data-calme="une" aria-pressed="${s.calme === "une"}">Un jour avec une seule partie</button><button class="bouton second" data-calme="aucune" aria-pressed="${s.calme === "aucune"}">Cinq jours sans partie</button><button class="bouton second" data-calme="premier" aria-pressed="${s.calme === "premier"}">Le tout premier numéro</button></div></section>
     <section><h3>Le nom du journal</h3><div class="liste noms">${TITRES.map((t, i) => `<button data-titre="${i}" aria-pressed="${i === s.titre}">${t}</button>`).join("")}</div></section>`;
 }
 
 // ——— Les gestes ———
 const fermer = (q: string) => $<HTMLDialogElement>(q).close();
 document.addEventListener("click", (ev) => {
-  const c = (ev.target as Element).closest<HTMLElement>("[data-lire],[data-profil],[data-page],[data-numero],[data-reagir],[data-moi],[data-visite],[data-evenement],[data-graine],[data-calme],[data-titre],[data-ouvrir],[data-fermer],[data-retirer],[data-remettre],[data-effacer],[data-image],[data-defier],[data-fermer-calme],#plie,#refermer,#ouvrir-reactions,#avant,#apres,#kiosque-retour");
+  const c = (ev.target as Element).closest<HTMLElement>("[data-lire],[data-profil],[data-page],[data-numero],[data-reagir],[data-moi],[data-visite],[data-evenement],[data-graine],[data-calme],[data-titre],[data-ouvrir],[data-fermer],[data-retirer],[data-remettre],[data-effacer],[data-image],[data-defier],#plie,#refermer,#ouvrir-reactions,#avant,#apres,#kiosque-retour");
   if (ev.target instanceof HTMLDialogElement) return ev.target.close();
   // L'accueil n'est qu'une image dans la maquette : tout doigt posé ailleurs montre le journal.
   if (!c && !lecture() && !plie.hidden) { plie.classList.remove("saute"); void plie.offsetWidth; plie.classList.add("saute"); }
@@ -547,8 +557,8 @@ document.addEventListener("click", (ev) => {
   if (d.visite) { s.visite = Number(d.visite); calculer(); dessiner(); return essais(); }
   if (d.titre) { s.titre = Number(d.titre); dessiner(); return essais(); }
   if (d.evenement) { fermer("#essais"); return provoquer(d.evenement); }
-  if (d.graine !== undefined) { s.graine = (s.graine + 1) % GRAINES.length; Object.assign(s, { ajouts: [], speciale: false, calme: false, recul: 0, dimanche: false, page: 0 }); fermer("#essais"); calculer(); dessiner(); return refermer(); }
-  if (d.calme !== undefined || d.fermerCalme !== undefined) { s.calme = !s.calme; Object.assign(s, { ajouts: [], speciale: false, recul: 0, dimanche: false, page: 0 }); if ($<HTMLDialogElement>("#essais").open) fermer("#essais"); calculer(); dessiner(); return refermer(); }
+  if (d.graine !== undefined) { s.graine = (s.graine + 1) % GRAINES.length; Object.assign(s, { ajouts: [], speciale: false, calme: "", recul: 0, dimanche: false, page: 0 }); fermer("#essais"); calculer(); dessiner(); return refermer(); }
+  if (d.calme !== undefined) { s.calme = s.calme === d.calme ? "" : (d.calme as Etat["calme"]); Object.assign(s, { ajouts: [], speciale: false, recul: 0, dimanche: false, page: 0 }); if ($<HTMLDialogElement>("#essais").open) fermer("#essais"); calculer(); dessiner(); return refermer(); }
 });
 const poser2 = () => { planches = pages(); poser(s.page); };
 document.addEventListener("submit", (ev) => {

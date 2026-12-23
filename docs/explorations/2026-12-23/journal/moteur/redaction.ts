@@ -4,9 +4,10 @@
  * de réponse pour ça), on se moque du score, jamais de la personne.
  */
 import { JEUX, hasard, jourSemaine, jours, lettres, mesure, nombre, nomDe, type Nom } from "./mots";
+import { RESERVE } from "./phrases";
 import type { Article, Attitude, Decor, Encart, Fait, Joueur, Journaliste, LigneRecord, Photo, Rubrique, TypeFait, Valeur } from "./types";
 
-type C = { A: Nom; B: Nom; f: Fait; jeu: (typeof JEUX)[keyof typeof JEUX]; v: string; ancien: string; ecart: string; jour: string; m: Record<string, string>; n: Record<string, number> };
+export type C = { A: Nom; B: Nom; f: Fait; jeu: (typeof JEUX)[keyof typeof JEUX]; v: string; ancien: string; ecart: string; jour: string; m: Record<string, string>; n: Record<string, number> };
 type Plume = { manchette: string; titre: string; corps: string[]; legende: string };
 type Sorte = { rubrique: Rubrique; signature: Journaliste; /** Le décor préféré d'abord ; les autres servent quand il est déjà dans le numéro. */ decors: [Decor, ...Decor[]]; pose: [Attitude, Attitude?]; bref: (c: C) => string; plumes: ((c: C) => Plume)[] };
 
@@ -18,7 +19,7 @@ const SORTES: Record<TypeFait, Sorte> = {
       ({ A, B, v, ancien, ecart, jeu, n }) => ({
         manchette: "Coup d'État",
         titre: `${A.Le} prend le record ${jeu.de} ${B.au}`,
-        corps: [`${v}. Il a fallu ça pour faire tomber les ${ancien} ${B.du}, au sommet depuis ${jours(n.jours)}. Soit ${ecart} de mieux.`, `Le trône ${jeu.de} change donc de locataire. L'état des lieux de sortie est prévu dans la journée.`],
+        corps: [`${v}. Il a fallu ça pour faire tomber les ${ancien} ${B.du}, au sommet depuis ${jours(n.jours)}. Écart : ${ecart}.`, `Le trône ${jeu.de} change donc de locataire. L'état des lieux de sortie est prévu dans la journée.`],
         legende: `${A.Le} découvre la vue d'en haut. ${B.Le} découvre l'escalier.`,
       }),
       ({ A, B, v, ancien, ecart, jeu, n }) => ({
@@ -42,7 +43,7 @@ const SORTES: Record<TypeFait, Sorte> = {
       ({ A, B, v, ancien, ecart, jeu }) => ({
         manchette: v,
         titre: `${A.Le} place la barre ${jeu.de} un cran plus haut`,
-        corps: [`${ecart} au-dessus de l'ancienne. Celle-ci, ${ancien}, sera rendue ${B.au} dans son emballage d'origine.`, `Le Contrôleur a vérifié deux fois. Il a surtout vérifié la tête ${B.du}.`],
+        corps: [`La nouvelle marque dépasse l'ancienne de ${ecart}. Les ${ancien} seront rendus ${B.au} dans leur emballage d'origine.`, `Le Contrôleur a vérifié deux fois. Il a surtout vérifié la tête ${B.du}.`],
         legende: `Conférence de presse ${A.du}. Aucune question ${B.du}.`,
       }),
     ],
@@ -51,7 +52,7 @@ const SORTES: Record<TypeFait, Sorte> = {
     bref: ({ A }) => `${A.Le} bat son propre record`,
     rubrique: "Records", signature: "controleur", decors: ["parade", "podium", "conference"], pose: ["fier"],
     plumes: [
-      ({ A, v, ancien, jeu }) => ({ manchette: "Encore !", titre: `${A.Le} bat le record ${jeu.de}, qui était déjà à ${A.le}`, corps: [`Personne ne menaçait ses ${ancien}. Voilà quand même ${v}, au cas où.`, `La concurrence prend note, puis prend un peu de recul.`], legende: `${A.Le}, seul en tête, seul sur la photo.` }),
+      ({ A, v, ancien, jeu }) => ({ manchette: "Encore !", titre: `${A.Le} bat le record ${jeu.de}, qui était déjà le sien`, corps: [`Personne ne menaçait ses ${ancien}. Voilà quand même ${v}, au cas où.`, `La concurrence prend note, puis prend un peu de recul.`], legende: `${A.Le}, seul en tête, seul sur la photo.` }),
       ({ A, v, ancien, ecart, jeu }) => ({ manchette: "Toujours plus", titre: `${A.Le} repousse son propre record ${jeu.a}`, corps: [`De ${ancien} à ${v} : ${ecart} de gagnés contre soi-même.`, `Un duel à une seule personne, sans blessé.`], legende: `${A.Le} salue le vaincu, qui est aussi le vainqueur.` }),
       ({ A, v, ancien, jeu }) => ({ manchette: "Et rebelote", titre: `${A.Le} trouvait son record ${jeu.a} un peu bas`, corps: [`${ancien} avant, ${v} maintenant. Les autres n'avaient pas fini de lire le premier chiffre.`, `Le Contrôleur demande qu'on lui laisse le temps de changer le panneau.`], legende: `Le même défilé que la dernière fois, avec plus de confettis.` }),
     ],
@@ -79,7 +80,7 @@ const SORTES: Record<TypeFait, Sorte> = {
     bref: ({ A, n }) => `${n.n} défaites de suite pour ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["ruelle"], pose: ["larmes"],
     plumes: [
-      ({ A, B, n }) => ({ manchette: "Jusqu'à quand ?", titre: `${A.Le} s'incline pour la ${n.n}e fois de suite`, corps: [`La dernière en date face ${B.au}. Le lampadaire de la rue des Défaites reste allumé par solidarité.`, `Bonne nouvelle, d'après nos calculs : une série se termine toujours. Mauvaise nouvelle : nos calculs ne disent pas quand.`], legende: `${A.Le}, ${jourSemaineCourt()}. La pluie n'était pas prévue.` }),
+      ({ A, B, n }) => ({ manchette: "Jusqu'à quand ?", titre: `${A.Le} s'incline pour la ${n.n}e fois de suite`, corps: [`La dernière défaite est à mettre au crédit ${B.du}. Le lampadaire de la rue des Défaites reste allumé par solidarité.`, `Bonne nouvelle, d'après nos calculs : une série se termine toujours. Mauvaise nouvelle : nos calculs ne disent pas quand.`], legende: `${A.Le}, ${jourSemaineCourt()}. La pluie n'était pas prévue.` }),
       ({ A, B, n }) => ({ manchette: "Au secours", titre: `${n.n} défaites d'affilée pour ${A.le}`, corps: [`Cette fois, c'est ${B.le} qui s'est servi. On a retrouvé la confiance ${A.du} dans une poubelle, presque intacte.`, `Toute personne ayant des informations sur une victoire est priée de se manifester.`], legende: `Le moral ${A.du}, vu de face.` }),
       ({ A, n }) => ({ manchette: "Aïe", titre: `${A.Le} cherche la victoire, la victoire se cache`, corps: [`${n.n} parties perdues de suite. L'enquête privilégie la piste du manque de points.`, `Le trophée aperçu dans la ruelle appartient à quelqu'un d'autre.`], legende: `${A.Le} rentre à pied.` }),
       ({ A, B, n }) => ({ manchette: "Encore ?", titre: `${B.Le} prolonge la mauvaise passe ${A.du}`, corps: [`${n.n} défaites de rang. Le calendrier, lui, n'y est pour rien : il a été interrogé.`, `La rédaction garde une page blanche pour le jour de la victoire. Elle est très belle, cette page.`], legende: `Même le chat de gouttière a changé de trottoir.` }),
@@ -89,7 +90,7 @@ const SORTES: Record<TypeFait, Sorte> = {
     bref: ({ A, B }) => `${B.Le} stoppe ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "podium"], pose: ["choc", "fier"],
     plumes: [
-      ({ A, B, n, jeu }) => ({ manchette: "C'est fini", titre: `${B.Le} met fin à la série ${A.du}`, corps: [`Elle comptait ${n.n} victoires. Elle s'est arrêtée net ${jeu.a}, sans prévenir ses proches.`, `${B.Le} n'a pas demandé la permission.`], legende: `${A.Le} apprend qu'une série peut finir.` }),
+      ({ A, B, n, jeu }) => ({ manchette: "C'est fini", titre: `${B.Le} met fin à la série ${A.du}`, corps: [`La série comptait ${n.n} victoires. Elle s'est arrêtée net ${jeu.a}, sans prévenir ses proches.`, `${B.Le} n'a pas demandé la permission.`], legende: `${A.Le} apprend qu'une série peut finir.` }),
       ({ A, B, n, jeu }) => ({ manchette: "La chute", titre: `Après ${n.n} victoires, ${A.le} tombe sur ${B.le}`, corps: [`Tout allait très bien. Puis il y a eu cette partie ${jeu.a}.`, `Le compteur repart de zéro. Il est neuf, il marche très bien.`], legende: `Au centre, ${n.n} victoires qui s'envolent.` }),
       ({ A, B, n, jeu }) => ({ manchette: "Rideau", titre: `${B.Le} éteint la lumière sur la série ${A.du}`, corps: [`${n.n} victoires, et puis une partie ${jeu.a} de trop.`, `Une minute de silence a été observée. ${B.Le} l'a trouvée un peu courte.`], legende: `Avant, après : la même photo, pas la même tête.` }),
     ],
@@ -154,7 +155,7 @@ const SORTES: Record<TypeFait, Sorte> = {
     plumes: [
       ({ A, B, m }) => ({ manchette: "Krach !", titre: `${B.Le} fait plonger ${A.le} en ${m.rang}`, corps: [`Le titre s'échangeait en ${m.avant}. La tierlist « ${m.titre} » l'a retrouvé en ${m.rang}, sans explication écrite.`, `Les petits porteurs sont invités à garder leur calme, et leurs captures d'écran.`], legende: `${A.Le} découvre la courbe en même temps que tout le monde.` }),
       ({ A, B, m }) => ({ manchette: `Rang ${m.rang}`, titre: `Vent de panique sur la valeur ${A.du}`, corps: [`Le rang ${m.avant} semblait acquis. Voilà ${A.le} en ${m.rang}. L'ordre de vente est signé ${B.du}.`, `Le marché rouvre à la prochaine tierlist.`], legende: `La flèche est d'origine.` }),
-      ({ A, B, m }) => ({ manchette: "Tout doit partir", titre: `L'action ${A.du} finit la séance en ${m.rang}`, corps: [`Elle valait ${m.avant} à l'ouverture. « ${m.titre} », signée ${B.le}, est passée par là.`, `Le Contrôleur a proposé une chaise ${A.au}.`], legende: `La flèche descend. ${A.Le} aussi.` }),
+      ({ A, B, m }) => ({ manchette: "Tout doit partir", titre: `L'action ${A.du} finit la séance en ${m.rang}`, corps: [`Le titre valait ${m.avant} à l'ouverture. « ${m.titre} », signée ${B.le}, est passée par là.`, `Le Contrôleur a proposé une chaise ${A.au}.`], legende: `La flèche descend. ${A.Le} aussi.` }),
     ],
   },
   envolee: {
@@ -190,34 +191,89 @@ const SORTES: Record<TypeFait, Sorte> = {
     plumes: [
       ({ A, B }) => ({ manchette: "Raté", titre: `Le contrat ${A.du} sur ${B.le} tombe à l'eau`, corps: [`Délai dépassé, cible indemne. ${B.Le} ignorait courir un danger et l'apprend sans doute ici.`, `Le Parrain n'a pas souhaité commenter, ce qui est un commentaire.`], legende: `Beaucoup de préparation, peu de résultats.` }),
       ({ A, B }) => ({ manchette: "Trop tard", titre: `${B.Le} échappe ${A.au} sans même courir`, corps: [`Le délai est passé, le contrat aussi. Le tableau, les photos et la ficelle sont à récupérer à l'accueil.`, `Le Parrain a soupiré. On n'aime pas quand le Parrain soupire.`], legende: `Un plan parfait, à un détail près : le faire.` }),
-      ({ A, B }) => ({ manchette: "Non-lieu", titre: `Il ne s'est rien passé entre ${A.le} et ${B.le}`, corps: [`Et c'était bien le problème : il devait se passer quelque chose. Contrat raté, dossier refermé.`, `${B.Le} peut de nouveau marcher au milieu du trottoir.`], legende: `${A.Le} relit le contrat. Tout était écrit.` }),
+      ({ A, B }) => ({ manchette: "Non-lieu", titre: `Il ne s'est rien passé entre ${A.le} et ${B.le}`, corps: [`Il devait se passer quelque chose, il ne s'est rien passé. Contrat raté, dossier refermé.`, `${B.Le} peut de nouveau marcher au milieu du trottoir.`], legende: `${A.Le} relit le contrat. Tout était écrit.` }),
     ],
   },
+  resultat: { rubrique: "Sports", signature: "arbitre", decors: ["podium", "pesee", "parade"], pose: ["fier", "rage"], bref: ({ A, B }) => `${A.Le} bat ${B.le}`, plumes: [] },
+  score: { rubrique: "Records", signature: "controleur", decors: ["podium", "conference"], pose: ["fier"], bref: ({ A, v }) => `${v} pour ${A.le}`, plumes: [] },
+  // La photo, la pose et la rubrique d'un souvenir viennent du fait d'origine.
+  souvenir: { rubrique: "Sports", signature: "rat", decors: ["podium"], pose: ["fier"], bref: ({ n }) => `C'était il y a ${jours(n.jours)}`, plumes: [] },
+  cavale: { rubrique: "Records", signature: "controleur", decors: ["enquete", "podium"], pose: ["moqueur"], bref: ({ A }) => `${A.Le} tient bon`, plumes: [] },
+  belle: { rubrique: "Sports", signature: "arbitre", decors: ["pesee", "ruelle"], pose: ["duel-g", "duel-d"], bref: ({ A, B }) => `${A.Le} contre ${B.le}`, plumes: [] },
+  sommet: { rubrique: "La Bourse", signature: "controleur", decors: ["bourse-hausse"], pose: ["fier"], bref: ({ A }) => `${A.Le} en tête`, plumes: [] },
+  redaction: { rubrique: "Faits divers", signature: "rat", decors: ["conference"], pose: ["fier"], bref: () => "Rien à signaler", plumes: [] },
 };
 /** Pour la légende d'une rue la nuit : le jour, jamais l'heure. */
 let jourCourant = "hier";
 const jourSemaineCourt = () => jourCourant;
 
-/** `evite` : les plumes déjà prises dans ce numéro ; `hier` : celles du numéro d'avant. On ne lit pas deux fois la même phrase tant qu'il en reste une autre. */
-export function rediger(f: Fait, joueurs: Map<string, Joueur>, evite: ReadonlySet<string> = new Set(), hier: ReadonlySet<string> = new Set(), decors: Map<Decor, number> = new Map()): Article & { plume: string } {
-  const s = SORTES[f.type];
-  const [a, b] = f.qui.map((q) => joueurs.get(q)!);
-  const A = nomDe(a);
+// Les jours calmes et les petits faits n'ont pas de plumes entières : tout est dans la réserve.
+/** Un souvenir reprend la photo du fait d'origine. */
+const origine = (f: Fait): Sorte => SORTES[(f.type === "souvenir" ? f.mots!.type : f.type) as TypeFait];
+
+export const rubriqueDe = (f: Fait): Rubrique => origine(f).rubrique;
+
+type Pieces = "manchettes" | "titres" | "corps" | "legendes";
+type Pioche = { [K in Pieces]: ((c: C) => K extends "corps" ? string[] : string)[] };
+const pioche = (type: TypeFait): Pioche => {
+  const p = SORTES[type].plumes, r = RESERVE[type];
+  return {
+    manchettes: [...p.map((x) => (c: C) => x(c).manchette), ...(r?.manchettes ?? [])],
+    titres: [...p.map((x) => (c: C) => x(c).titre), ...(r?.titres ?? [])],
+    corps: [...p.map((x) => (c: C) => x(c).corps), ...(r?.corps ?? [])],
+    legendes: [...p.map((x) => (c: C) => x(c).legende), ...(r?.legendes ?? [])],
+  };
+};
+const PIOCHES = Object.fromEntries(Object.keys(SORTES).map((t) => [t, pioche(t as TypeFait)])) as Record<TypeFait, Pioche>;
+/** Combien de tournures par sorte d'événement. */
+export const reserve = () => Object.fromEntries(Object.entries(PIOCHES).map(([t, p]) => [t, Object.fromEntries(Object.entries(p).map(([k, l]) => [k, l.length]))]));
+
+const LA_REDACTION: Nom = { le: "la rédaction", Le: "La rédaction", du: "de la rédaction", au: "à la rédaction" };
+const JAMAIS = -1e9;
+/** Une légende qui parle du décor n'accompagne que lui. */
+const LIEUX: [RegExp, Decor[]][] = [
+  [/micro|salle|conférence/i, ["conference", "pesee"]],
+  [/balance|pesée/i, ["pesee"]],
+  [/défilé|cortège|confettis|\brue\b|trottoir|pavé/i, ["parade", "ruelle"]],
+  [/\bmarche\b/i, ["podium"]],
+];
+const auBonEndroit = (t: string, d: Decor) => LIEUX.every(([mot, ou]) => !mot.test(t) || ou.includes(d));
+/** Les mots forts d'une phrase : si la manchette et le titre en partagent un, la blague tombe deux fois. */
+const forts = (t: string) => new Set(t.toLowerCase().match(/\p{L}{4,}|\d+/gu));
+
+/**
+ * `usage` : le numéro où chaque tournure a servi pour la dernière fois. On prend celle qui a le plus attendu ; à égalité, le hasard du
+ * fait décide, le même pour tous les lecteurs.
+ */
+export function rediger(f: Fait, joueurs: Map<string, Joueur>, usage: ReadonlyMap<string, number> = new Map(), decors: Map<Decor, number> = new Map()): Article {
+  const s = SORTES[f.type], o = origine(f);
+  const [a, b] = f.qui.map((q) => joueurs.get(q)) as [Joueur | undefined, Joueur | undefined];
+  const A = a ? nomDe(a) : LA_REDACTION;
   const B = b ? nomDe(b) : A;
   jourCourant = jourSemaine(f.le);
-  const depart = hasard(f.id) % s.plumes.length;
-  const ordre = s.plumes.map((_, i) => (depart + i) % s.plumes.length);
-  const libre = (deja: ReadonlySet<string>) => (i: number) => !deja.has(`${f.type}${i}`);
-  const k = ordre.filter(libre(evite)).find(libre(hier)) ?? ordre.find(libre(evite)) ?? depart;
   const jeu = JEUX[f.jeu ?? "course"];
   const val = (cle: string) => (f.jeu && f.n[cle] !== undefined ? mesure(f.jeu, f.n[cle]) : "");
-  const c: C = { A, B, f, jeu, v: val("valeur"), ancien: val("ancien"), ecart: val("ecart"), jour: jourSemaine(f.le), m: f.mots ?? {}, n: f.n };
-  const p = s.plumes[k](c);
-  const [pa, pb] = s.pose;
-  const deux = pb && b;
-  const decor = [...s.decors].sort((x, y) => (decors.get(x) ?? 0) - (decors.get(y) ?? 0))[0];
-  const gens = deux ? [{ figurine: a.figurine, attitude: pa }, { figurine: b.figurine, attitude: pb }] : [{ figurine: a.figurine, attitude: pa }];
-  return { id: f.id, fait: f, rubrique: s.rubrique, signature: s.signature, plume: `${f.type}${k}`, bref: s.bref(c), ...p, photo: { decor, gens: placer(decor, gens, f.type === "record-perso") } };
+  const c: C = { A, B, f, jeu, v: val("valeur"), ancien: val("ancien"), ecart: val("ecart"), jour: jourSemaine(f.le), m: { ...f.mots }, n: f.n };
+  if (f.type === "souvenir") c.m.bref = o.bref({ ...c, A: { ...A, Le: A.le }, B: { ...B, Le: B.le } });
+  const [pa, pb] = o.pose;
+  const gens = !a ? [] : pb && b ? [{ figurine: a.figurine, attitude: pa }, { figurine: b.figurine, attitude: pb }] : [{ figurine: a.figurine, attitude: pa }];
+  const decor = [...o.decors].sort((x, y) => (decors.get(x) ?? 0) - (decors.get(y) ?? 0))[0];
+
+  const morceaux: string[] = [];
+  const tirer = <T>(sorte: Pieces, l: ((c: C) => T)[], convient: (x: T) => boolean = () => true): T => {
+    const cle = (i: number) => `${f.type}.${sorte}.${i}`;
+    const ordre = l.map((_, i) => i).sort((x, y) => (usage.get(cle(x)) ?? JAMAIS) - (usage.get(cle(y)) ?? JAMAIS) || hasard(f.id + cle(x)) - hasard(f.id + cle(y)));
+    const i = ordre.find((k) => convient(l[k](c))) ?? ordre[0];
+    morceaux.push(cle(i));
+    return l[i](c);
+  };
+  const p = PIOCHES[f.type];
+  const titre = tirer("titres", p.titres);
+  const mots = forts(titre);
+  const manchette = tirer("manchettes", p.manchettes, (x) => ![...forts(x)].some((m) => mots.has(m)));
+  const corps = tirer("corps", p.corps);
+  const legende = tirer("legendes", p.legendes, (x) => auBonEndroit(x, decor));
+  return { id: f.id, fait: f, rubrique: o.rubrique, signature: s.signature, bref: s.bref(c), manchette, titre, corps, legende, morceaux, photo: { decor, gens: placer(decor, gens, f.type === "record-perso") } };
 }
 
 /** Seul : au centre. À deux : le sujet à gauche, l'autre à droite. Sur le podium, la plus haute marche va à qui a gagné. */
@@ -238,8 +294,8 @@ export function valeurDuJour(v: Valeur | undefined): Encart | null {
   return {
     qui: v.figurine,
     manchette: monte ? "En hausse" : "En baisse",
-    titre: monte ? `Plus belle hausse du jour : ${A.le}` : `Plus forte baisse du jour : ${A.le}`,
-    texte: monte ? `Le cours du soir s'arrête en ${v.rang}. Le marché aime. Le marché peut changer d'avis à la prochaine tierlist.` : `Le cours du soir s'arrête en ${v.rang}. Le Contrôleur parle d'une correction. ${A.Le} parle d'autre chose.`,
+    titre: monte ? `Plus belle hausse au dernier relevé : ${A.le}` : `Plus forte baisse au dernier relevé : ${A.le}`,
+    texte: monte ? `Le cours s'arrête en ${v.rang}. Le marché aime. Le marché peut changer d'avis à la prochaine tierlist.` : `Le cours s'arrête en ${v.rang}. Le Contrôleur parle d'une correction. Le Troll parle d'autre chose.`,
     photo: { decor: monte ? "bourse-hausse" : "bourse", gens: [{ figurine: v.figurine, attitude: monte ? "fier" : "choc", place: 0 }] },
   };
 }

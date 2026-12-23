@@ -75,7 +75,7 @@ mark{background:none;color:inherit;background-image:linear-gradient(var(--jaune)
   #barre>[data-ouvrir=kiosque]{position:absolute;width:auto;grid-auto-flow:column;gap:6px;padding:0 16px 2px 8px}#barre>[data-ouvrir=kiosque] span{display:block;font-weight:600;font-size:.9375rem}#kiosque-retour{position:absolute}
 }
 @media (max-height:519px){#livre.simple{width:100%}#barre{padding:4px 12px max(6px,env(safe-area-inset-bottom))}#table{padding:6px max(10px,env(safe-area-inset-left)) 2px}.rond{height:46px}}
-@media (max-height:820px){.cote>.bande li:nth-child(n+5){display:none}}
+@media (max-height:820px){.cote>.bande li:nth-child(n+5){display:none}}@media (max-height:760px){.cote>.bande li:nth-child(n+4){display:none}}
 .vole{pointer-events:none}
 
 /* ——— La photo ——— */
@@ -107,18 +107,22 @@ mark{background:none;color:inherit;background-image:linear-gradient(var(--jaune)
 h3{font-weight:600;line-height:1.180;letter-spacing:-.015em;text-wrap:balance}
 .art{position:relative}
 .toucher{position:absolute;inset:0;z-index:4;border-radius:4px}
-.une-titre{position:absolute!important;z-index:3;inset:auto 0 23cqh;padding:0 4cqw;text-align:center}
+/* Le gros titre s'assoit sur le bas de la photo ; la phrase commence toujours dessous, qu'elle fasse une ligne ou trois. */
+.une-titre{position:absolute!important;z-index:3;inset:66cqh 0 auto;padding:0 4cqw;text-align:center}.une-titre .gros{position:absolute;inset:auto 4cqw 100%;margin-bottom:.8cqh}.une-titre>.toucher{top:-20cqh}
 .une-titre .manchette{font-size:min(24cqh,92cqw/var(--w));color:var(--encre);-webkit-text-stroke:.055em var(--papier);paint-order:stroke fill}
-.une-titre h3{font-size:clamp(17px,min(4.700cqw,3.400cqh),34px);margin-top:.5em}
-.une-titre .chapo{margin:.6em 0 1em}
-.page:has(.chapo) .une-titre{bottom:8cqh}
-.une-titre .grappe{justify-content:center;margin-top:.8cqh}.une-titre .grappe .tete{width:max(30px,4.600cqh);height:auto;aspect-ratio:1;margin:0 -2px;filter:drop-shadow(0 2px 2px rgb(26 20 32/.35))}
-.appels{position:absolute;z-index:3;inset:auto 0 0;height:20.500cqh;padding:0 4cqw 2cqh;display:grid;grid-template-columns:repeat(3,1fr);gap:0 3cqw}
+.une-titre h3{font-size:clamp(17px,min(4.700cqw,3.100cqh),34px);margin-top:.35em}
+/* Un numéro mince : la une garde son article sous le titre. */
+.une-titre .corps{font-size:clamp(14px,2.700cqw,18px);line-height:1.400;margin-top:.7em;text-wrap:pretty}.une-titre .corps p+p{margin-top:.4em}
+.page:has(.a0,.a1) .une-titre{bottom:13.500cqh;display:flex;flex-direction:column}.page:has(.a0) .une-titre{bottom:2cqh}.une-titre .corps{min-height:0;overflow:hidden}.une-titre :is(h3,.grappe){flex:none}
+.une-titre .grappe{justify-content:center;margin-top:.8cqh}.une-titre .grappe .tete{width:max(26px,4.200cqh);height:auto;aspect-ratio:1;margin:0 -2px;filter:drop-shadow(0 2px 2px rgb(26 20 32/.35))}
+.appels{position:absolute;z-index:3;inset:auto 0 0;height:20cqh;padding:0 4cqw 2cqh;display:grid;grid-template-columns:repeat(3,1fr);gap:0 3cqw}
+.appels.a2{grid-template-columns:repeat(2,1fr)}.appels.a1{grid-template-columns:1fr;height:13cqh}
 .appels .art{border-top:3px solid var(--encre);padding-top:1cqh;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;gap:.4cqh;min-width:0;min-height:0}
 .appels .tete{width:auto;height:100%;max-height:8.500cqh;aspect-ratio:1;min-height:0}
 .appels b{display:block;font:800 max(14px,min(28px,5.400cqw,28cqw/var(--w)))/.95 Manchette,sans-serif;text-transform:uppercase}
 .appels span{font-size:clamp(13px,2.500cqw,17px);line-height:1.170;display:block;margin-top:.15em;text-wrap:balance}
 .appels div{min-width:0;max-width:100%}
+.appels.a1 .art{grid-template:minmax(0,1fr)/auto auto;justify-content:center;align-items:center;gap:3cqw;text-align:left}
 
 /* ——— Les pages intérieures ——— */
 .tetiere{position:absolute;inset:0 4cqw auto;height:max(40px,6.500cqh);display:flex;align-items:end;gap:.8em;padding-bottom:.35em;border-bottom:3px solid var(--encre);font-size:max(13px,2.400cqw);font-weight:600}
@@ -144,7 +148,7 @@ h3{font-weight:600;line-height:1.180;letter-spacing:-.015em;text-wrap:balance}
 .contenu section h2{font:800 clamp(21px,3.700cqh,36px)/1 Manchette,sans-serif;text-transform:uppercase;letter-spacing:-.005em}
 section li>button,.tableau button,.cotes button{display:flex;align-items:center;gap:.7em;width:100%;text-align:left;min-height:44px}
 .contenu section{flex:none}
-.rien{padding:3cqh 0;text-align:center;grid-column:1/-1}
+
 
 .tableau ul{margin-top:.8cqh}
 .tableau li+li,.cotes li+li,.bulletins li+li{border-top:1px solid color-mix(in srgb,var(--encre) 28%,transparent)}
@@ -187,7 +191,7 @@ section li>button,.tableau button,.cotes button{display:flex;align-items:center;
 
 /* Petit téléphone : on montre moins, on ne serre pas. */
 @container (max-height:540px){
-  .appels .tete{display:none}.appels .art{grid-template-rows:auto}.une-titre .grappe{display:none}
+  .appels .tete{display:none}.appels .art{grid-template-rows:auto}.une-titre .grappe{display:none}.une-titre .corps p+p{display:none}
   .grand .corps{-webkit-line-clamp:2}.annonces li:nth-child(n+3),.affiches .duel:nth-child(n+2),.meteo .affiches,.tableau li:nth-child(n+3),.tetiere span{display:none}.tetiere b{margin-left:auto}.records .grand .corps{display:none}.grand .manchette{font-size:min(11cqh,88cqw/var(--w))}
   .bulletins button{min-height:40px;padding:0}.ciel{width:34px}.petit p{display:none}.contenu{gap:1.400cqh}.bourse .corps{display:none!important}.cotes button{min-height:28px}.cotes .tete{width:25px}.colonnes{font-size:13px}.heros .corps{display:none}
 }
@@ -195,9 +199,8 @@ section li>button,.tableau button,.cotes button{display:flex;align-items:center;
 @container (min-aspect-ratio:1.100){
   .une-photo{inset:0 auto 0 0;width:54cqw;height:100%}.une-photo.dessus{overflow:hidden}
   .titre-journal>p:first-child{font-size:13px}.titre-journal{inset:0 0 auto 54cqw;background:none;padding:2.500cqh 2.500cqw 0}.titre-journal h1{font-size:min(24cqh,41cqw/var(--w))}
-  .une-titre{inset:31cqh 0 auto 54cqw;padding:0 2.500cqw}.une-titre .manchette{font-size:min(25cqh,41cqw/var(--w))}.une-titre h3{font-size:17px}
-  .appels{left:54cqw;height:auto;padding:0 2.500cqw 3cqh;gap:0 1.500cqw}.appels .tete,.appels span{display:none}.appels b{font-size:min(20px,12.500cqw/var(--w))}
-  .page:has(.chapo) .une-titre{bottom:auto;top:28cqh}.une-titre .chapo{margin:.4em 0 .7em}
+  .une-titre{inset:31cqh 0 auto 54cqw;padding:0 2.500cqw}.une-titre .gros{position:static;margin:0;flex:none}.page:has(.a1) .une-titre{bottom:14cqh}.page:has(.speciale) .une-titre .grappe{display:none!important}.une-titre>.toucher{top:0}.une-titre .corps p+p{display:none}.une-titre .manchette{font-size:min(25cqh,41cqw/var(--w))}.une-titre h3{font-size:17px}
+  .appels,.appels.a1{left:54cqw;height:auto;padding:0 2.500cqw 3cqh;gap:0 1.500cqw}.appels .tete,.appels span{display:none}.appels b{font-size:min(20px,12.500cqw/var(--w))}
   .tetiere{height:36px;font-size:14px;align-items:flex-end}.contenu{inset:36px 4cqw 0;flex-direction:row;gap:3cqw;padding:3cqh 0}
   .contenu>*{flex:1 1 0!important;min-width:0;border-top:0!important;padding-top:0!important}
   .appels .art{grid-template-rows:auto}
