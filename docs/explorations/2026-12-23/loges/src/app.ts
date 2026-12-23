@@ -406,20 +406,21 @@ function demarrer() {
   const vue: Vue = { cible: [...but.cible], lacet: but.lacet, pente: but.pente, dist: 17, fov, marges: [0, 0, 0, 0] };
   let L = 1;
   let H = 1;
+  const pres = () => (L < 600 ? 0.58 : 0.72);
   function recadrer(net = false) {
     but.lacet = 0.62;
     but.pente = 0.46;
     // Au téléphone debout, on s'approche et on suit la figurine : la pièce entière y serait minuscule.
     but.suit = H > L * 1.1;
-    but.zoom = but.suit ? 0.58 : 0.96;
+    but.zoom = but.suit ? pres() : 0.9;
     if (!but.suit) but.cible = [0, 1.15, 0.1];
     if (net) (Object.assign(vue, { lacet: but.lacet, pente: but.pente }), (vue.cible = [...but.cible]), (marges = marges.map((_, i) => margesVoulues()[i]) as typeof marges), (vue.dist = distance()));
   }
   let marges: [number, number, number, number] = [0, 0, 0, 0];
   function margesVoulues(): [number, number, number, number] {
-    if (mode === "couloir") return large.matches ? [70, 0, 24, 0] : couche.matches ? [40, 0, 0, 0] : [70, 0, 90, 0];
+    if (mode === "couloir") return large.matches ? [76, 0, 96, 0] : couche.matches ? [8, 0, 0, 0] : [76, 0, 110, 0];
     if (mode === "amenager") return large.matches ? [84, 416, 24, 24] : couche.matches ? [46, Math.min(L * 0.46, 380), 0, 0] : [64, 0, $("#panneau").offsetHeight || H * 0.4, 0];
-    return large.matches ? [70, 30, 60, 30] : couche.matches ? [30, 0, 8, 0] : [70, 0, 90, 0];
+    return large.matches ? [70, 30, 60, 30] : couche.matches ? [16, 120, 8, 0] : [70, 0, 90, 0];
   }
   /** La distance pour voir toute la pièce dans la place libre. */
   function distance() {
@@ -664,8 +665,8 @@ function demarrer() {
     }
     if (vise) {
       vise = false;
-      if (H > L * 1.1) (but.suit = true), (but.zoom = 0.58);
-      else but.zoom = 0.96;
+      if (H > L * 1.1) (but.suit = true), (but.zoom = pres());
+      else but.zoom = 0.9;
     }
     const pers = quiEstLa(x, y);
     if (pers) {

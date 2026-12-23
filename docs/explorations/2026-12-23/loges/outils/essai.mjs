@@ -23,6 +23,7 @@ export async function maquette() {
     const tactile = ["tel", "petit", "couche", "tablette"].includes(taille);
     const c = await nav.newContext({ viewport: { width, height }, hasTouch: tactile, isMobile: tactile, deviceScaleFactor: finesse, reducedMotion: calme ? "reduce" : "no-preference" });
     const p = await c.newPage();
+    p.setDefaultTimeout(6000);
     p.on("pageerror", (e) => erreurs.push(`${taille} : ${e.message}`));
     p.on("console", (m) => m.type() === "error" && erreurs.push(`${taille} : ${m.text()}`));
     await p.goto(`http://localhost:${serveur.address().port}/?visages&fige&${params}`);

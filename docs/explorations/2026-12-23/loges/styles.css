@@ -42,7 +42,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .carte{background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 5px 0 var(--bord-carte),var(--ombre-carte)}
 .carte:active{translate:0 4px;box-shadow:0 1px 0 var(--bord-carte)}
 .petite{height:46px;padding:0 20px;font-size:16px;border-radius:15px}
-.rond{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 3px 0 var(--bord-carte),var(--ombre-carte);transition:translate var(--vite),box-shadow var(--vite),opacity var(--vite)}
+.rond{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 3px 0 var(--bord-carte),var(--ombre-carte);transition:translate var(--vite),box-shadow var(--vite),opacity var(--vite)}
 .rond:active{translate:0 2px;box-shadow:0 1px 0 var(--bord-carte)}
 .rond:disabled{opacity:.42;cursor:default}
 [hidden]{display:none!important}
@@ -149,7 +149,7 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   .grille{display:flex;gap:10px}
   .tuile{width:116px;flex:none;justify-content:flex-start}
   .tuile .image{width:104px;height:104px;aspect-ratio:auto}
-  .larges .tuile{width:140px}.larges .tuile .image{width:128px;height:104px;aspect-ratio:auto;background-position-y:50%}
+  .larges .tuile{width:158px}.larges .tuile .image{width:146px;height:122px;aspect-ratio:auto;background-position-y:50%}
   .trophee{padding-bottom:4px;gap:3px}
   .trophee .image{width:88px;height:88px}
   .moitie{flex-direction:column;justify-content:flex-start;align-items:center;gap:8px}
@@ -162,8 +162,8 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   #bulle .gestes{width:100%;max-width:440px}
   .outil{flex:1;height:64px;min-width:0}
   .fini{background:var(--action);color:#fff;box-shadow:0 3px 0 var(--bord-action)}
-  [data-mode=amenager] :is(#heures,#son,#portrait,h1){display:none}
-  [data-mode=amenager] #qui{pointer-events:none}
+  [data-mode=amenager] :is(#heures,#son,#qui){display:none}
+  [data-mode=amenager] header{justify-content:flex-end}
   #heures button{width:36px}
 }
 @media (max-width:420px){
@@ -173,11 +173,14 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   #heures button{width:33px}
   .action,.carte{padding:0 20px;font-size:16px}
 }
+@media (max-width:360px){[data-mode=vivre] h1{display:none}}
 /* ── Téléphone couché : tout sur le côté ── */
 @media (max-height:539px) and (orientation:landscape){
   header{padding-top:calc(8px + var(--haut));padding-bottom:6px}
   .bas{bottom:calc(12px + var(--bas));right:calc(16px + var(--droite));left:auto;gap:10px}
   .action,.carte{height:46px}
+  [data-mode=couloir] :is(#portrait,h1){display:none}
+  h1{max-width:9em}
   #panneau{top:0;left:auto;right:0;bottom:0;width:min(46%,380px);border-radius:24px 0 0 24px;translate:105% 0;padding:0 var(--droite) 0 0;flex-direction:row}
   #onglets{flex-direction:column;overflow:hidden auto;padding:8px 6px;gap:2px}
   #onglets button{min-width:66px;height:50px;flex:none;font-size:11px}

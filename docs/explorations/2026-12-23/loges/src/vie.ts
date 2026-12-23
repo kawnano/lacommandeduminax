@@ -495,7 +495,10 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
       refaire = 0;
     }
     // Où aller
-    let [x, z] = [m.x + Math.sin(m.lacet + 1.25) * 0.8, m.z + Math.cos(m.lacet + 1.25) * 0.8];
+    // À côté de sa figurine, vu d'ici : devant elle, il lui cacherait les pieds.
+    const face = l.oeil;
+    const [ga, dr] = [face - 1.35, face + 1.35].map((q) => [m.x + Math.sin(q) * 0.85, m.z + Math.cos(q) * 0.85]);
+    let [x, z] = Math.hypot(ga[0] - p.x, ga[1] - p.z) < Math.hypot(dr[0] - p.x, dr[1] - p.z) ? ga : dr;
     let vole = a.vole;
     let pres = 0.12;
     const v = cible ? l.decor.vivant(cible.i) : undefined;
