@@ -36,8 +36,16 @@
   .rejoindre-partie{padding-left:var(--e3);gap:var(--e1)}
   .rejoindre-partie button{padding-inline:var(--e2);font-size:.875rem}
   .rejoindre-partie input::placeholder{font-size:.8125rem}
+  /* Les classements : moins de marges, le nom garde la place. */
+  .classement{padding-inline:var(--e4)}
+  .classement-lignes li{grid-template-columns:1.375rem 2.25rem minmax(0,1fr) auto;gap:var(--e2)}
+  .classement-lignes img{width:2.25rem;height:2.25rem}
 }
 @media (max-width:22.49rem){
+  /* Les classements : le score sous le nom, tous les deux en entier. */
+  .classement-lignes li{grid-template-columns:1.375rem 2.25rem minmax(0,1fr);row-gap:0}
+  .classement-lignes :is(.classement-rang,img){grid-row:1/span 2}
+  .classement-nom{align-self:end}.classement-score{grid-column:3;align-self:start;font-size:var(--t-petit)}
   /* Les questions : l'assiette rend de la place à « Suivant ». */
   .ta-commande{grid-template-columns:7.75rem minmax(0,1fr)}
   .ta-commande .service.plateau{--l:7.75rem}

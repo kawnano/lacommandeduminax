@@ -21,3 +21,11 @@
 .suite-themes .rond{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
 .suite-themes .rond:disabled{box-shadow:inset 0 0 0 var(--filet) var(--creux);color:var(--trait);cursor:default}
 .suite-themes .bouton{flex:1;max-width:20rem;margin-left:auto}
+
+/* Le récap en rouge, puis les deux autres façons de revoir l'édition, sur toute la largeur au téléphone. */
+.palmares-actions{display:grid;gap:var(--e3);width:100%}
+.palmares-actions>div{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.palmares-actions>div>.bouton{flex:1 1 auto}
+@media (min-width:40rem){.palmares-actions{display:flex;align-items:center;gap:var(--e2);width:auto}.palmares-actions>div>.bouton{flex:none}}
+/* Le texte est posé sur le décor : la neige se fait discrète, comme pendant les questions. */
+body:has(.titre-edition:not([style*="display: none"]):not([style*="display: none"] *)) .neige{opacity:.3}

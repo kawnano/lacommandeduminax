@@ -10,7 +10,7 @@ const TEXTE_TAMPON: Record<Tampon, string> = {
   vote: "Au vote",
 };
 
-/** Met en valeur ce qui est entre guillemets dans une mission (« Est-ce que t'as une tour ? »). */
+/** Met en valeur ce qui est entre guillemets dans une mission (« Est-ce que t'as une tour ? »). Un guillemet ne reste jamais seul au bout d'une ligne. */
 export function Mission({ texte }: { texte: string }) {
   const morceaux = texte.split(/(«[^»]*»)/);
   return (
@@ -18,7 +18,7 @@ export function Mission({ texte }: { texte: string }) {
       {morceaux.map((m, i) =>
         m.startsWith("«") ? (
           <mark key={i} className="ct-surligne">
-            {m}
+            {m.replace(/^«\s*/, "«\u00a0").replace(/\s*»$/, "\u00a0»")}
           </mark>
         ) : (
           m

@@ -59,7 +59,7 @@ export function RangeeJeux({ cartes, membre, avant, children }: { cartes: Carte[
             <CarteJeu key={c.id} carte={c} taille="petite" tot={i < 2} vedette={i === 0} membre={!!membre} />
           ))}
           {avant}
-          <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue" aria-label="Tout voir">
+          <Link href="/jeux" prefetch={false} className="carte-jeu" data-jeu="catalogue">
             <span className="cj-mosaique" aria-hidden="true">
               {["chat", "gobelin", "ours", "nain"].map((f) => (
                 <Tete key={f} f={f} />

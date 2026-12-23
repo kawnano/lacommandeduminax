@@ -209,10 +209,10 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
   const lisibles = cartes.filter((c) => !c.fermee).length;
 
   return (
-    <div className="kc-racine">
+    <div role="main" className="kc-racine">
       <section className="kc-paquet">
         <header className="kc-entete">
-          <Link href={retour} className="kc-rond" aria-label="Retour">
+          <Link href={retour} className="rond" aria-label="Retour">
             <IconeCarte nom="gauche" />
           </Link>
           <div>
@@ -222,14 +222,14 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
             <NomJungles nom={paquet.nomEdition} annee={paquet.annee} numero={paquet.numero} forme="petit" />
             <div className="kc-s">{paquet.sousTitre}</div>
           </div>
-          <button type="button" className="kc-btn kc-doux kc-icone" aria-label="Tout exporter" onClick={() => feuille.current?.showModal()}>
+          <button type="button" className="bouton second kc-btn kc-icone" aria-label="Tout exporter" onClick={() => feuille.current?.showModal()}>
             <IconeCarte nom="tout" />
             <span className="kc-mot">Tout exporter</span>
           </button>
         </header>
 
         <div className="kc-scene">
-          <button type="button" className="kc-fleche kc-g" aria-label="Carte précédente" disabled={i === 0} onClick={() => aller(i - 1)}>
+          <button type="button" className="rond kc-fleche kc-g" aria-label="Carte précédente" disabled={i === 0} onClick={() => aller(i - 1)}>
             <IconeCarte nom="gauche" />
           </button>
           <div className="kc-rail" ref={rail} role="region" aria-roledescription="carrousel" aria-label="Paquet de cartes">
@@ -251,10 +251,10 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
                   {k === i && !c.fermee && !cach && (
                     <div className={`kc-tiroir${tiroir ? " kc-ouvert" : ""}`} role="dialog" aria-label={titreDetail(c)} aria-hidden={!tiroir}>
                       <header>
-                        <b>{titreDetail(c)}</b>
+                        <h2>{titreDetail(c)}</h2>
                         <button
                           type="button"
-                          className="kc-rond"
+                          className="rond"
                           aria-label="Fermer"
                           onClick={() => {
                             setTiroir(false);
@@ -271,7 +271,7 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
               );
             })}
           </div>
-          <button type="button" className="kc-fleche kc-d" aria-label="Carte suivante" disabled={i === n - 1} onClick={() => aller(i + 1)}>
+          <button type="button" className="rond kc-fleche kc-d" aria-label="Carte suivante" disabled={i === n - 1} onClick={() => aller(i + 1)}>
             <IconeCarte nom="droite" />
           </button>
           <div className="kc-etat" role="status">
@@ -293,16 +293,16 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
 
         <div className="kc-actions">
           {!carte.fermee && (
-            <button type="button" ref={boutonDetail} className={`kc-btn kc-doux${courante ? "" : " kc-detail-btn"}`} aria-expanded={courante ? undefined : tiroir} onClick={boutonDuDetail}>
+            <button type="button" ref={boutonDetail} className={`bouton second kc-btn${courante ? "" : " kc-detail-btn"}`} aria-expanded={courante ? undefined : tiroir} onClick={boutonDuDetail}>
               <IconeCarte nom={courante ? "droite" : "detail"} />
               {courante ? "Retourner" : carte.resume ? "Le ticket" : "Détails"}
             </button>
           )}
-          <button type="button" className="kc-btn kc-doux kc-icone" aria-label="Télécharger" disabled={bloque} onClick={() => telecharger(carte)}>
+          <button type="button" className="bouton second kc-btn kc-icone" aria-label="Télécharger" disabled={bloque} onClick={() => telecharger(carte)}>
             <IconeCarte nom="telecharger" />
             <span className="kc-mot">Télécharger</span>
           </button>
-          <button type="button" className="kc-btn kc-rouge" disabled={bloque} aria-busy={occupe || undefined} onClick={() => partager(carte)}>
+          <button type="button" className="bouton kc-btn" disabled={bloque} aria-busy={occupe || undefined} onClick={() => partager(carte)}>
             <IconeCarte nom="partager" />
             Partager
           </button>
@@ -311,12 +311,12 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
         <aside className="kc-panneau" aria-label="Le détail">
           {courante ? (
             <>
-              <b>Carte cachée</b>
+              <h2>Carte cachée</h2>
               <p className="kc-vide">Retourne-la pour voir ce qu&apos;elle cache.</p>
             </>
           ) : (
             <>
-              <b>{titreDetail(carte)}</b>
+              <h2>{titreDetail(carte)}</h2>
               <DetailCarte carte={carte} ticket={paquet.ticket} />
             </>
           )}
@@ -332,8 +332,8 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
         }}
       >
         <div className="kc-fh">
-          <b id="kc-f-titre">Exporter</b>
-          <button type="button" className="kc-rond" aria-label="Fermer" onClick={() => feuille.current?.close()}>
+          <h2 id="kc-f-titre">Exporter</h2>
+          <button type="button" className="rond" aria-label="Fermer" onClick={() => feuille.current?.close()}>
             <IconeCarte nom="fermer" />
           </button>
         </div>
@@ -382,14 +382,14 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
           <div className="kc-pied-f">
             <button
               type="button"
-              className="kc-btn kc-doux"
+              className="bouton second large kc-btn"
               onClick={() => {
                 feuille.current?.close();
                 partager(carte);
               }}
             >
               <IconeCarte nom="partager" />
-              Partager seulement « {carte.nom} »
+              Partager seulement « {carte.nom} »
             </button>
           </div>
         )}

@@ -59,9 +59,11 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
   await invite.getByRole("button", { name: "OK" }).click();
   await hote.getByRole("button", { name: "Lancer la partie" }).click();
 
+  // La révélation dure 3,5 s : quand un match de La lucarne tourne à côté, sans carte graphique, 5 s d'attente ne suffisent pas.
+  const PATIENCE = { timeout: 15_000 };
   for (let n = 1; n <= 5; n++) {
     for (const p of [hote, invite]) {
-      await expect(p.getByRole("list", { name: `Question ${n} sur 5` })).toBeVisible();
+      await expect(p.getByRole("list", { name: `Question ${n} sur 5` })).toBeVisible(PATIENCE);
       await expect(reponses(p).first()).toBeEnabled({ timeout: 6000 });
       await sansDefiler(p, `question ${n}`);
     }
@@ -71,7 +73,7 @@ test("un duel complet à deux, sans compte, par le lien", async ({ browser, page
     await reponses(invite).nth(1).click();
     // La bonne réponse s'affiche chez les deux, avec le choix de chacun.
     for (const p of [hote, invite]) {
-      await expect(p.locator(".nn-reponse[data-etat=juste]")).toHaveCount(1);
+      await expect(p.locator(".nn-reponse[data-etat=juste]")).toHaveCount(1, PATIENCE);
       await expect(p.locator(".nn-qui img")).toHaveCount(2);
       await sansDefiler(p, `révélation ${n}`);
     }
