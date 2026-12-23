@@ -18,5 +18,13 @@
  "loges": {
   "verdict": "Notre avis : à garder, la plus belle surprise",
   "texte": "On reconnaît chacun à sa pièce en une seconde, et tout se pose au doigt. Il manque une raison de revenir chez les autres : un signe sur la porte quand quelque chose a changé."
+ },
+ "rd": {
+  "verdict": "Notre classement : le pigeon d'abord",
+  "texte": "1. Le pigeon, le plus drôle : il marche sur la page d'accueil et déforme les messages. 2. Le dernier bus, le plus beau : attends le lever du soleil (la lune en bas avance l'heure). 3. Fouilles 3026. 4. Le biscuit, trop proche du Contrat."
+ },
+ "bazar": {
+  "verdict": "Notre avis : à garder, sans attendre",
+  "texte": "Les nouveaux compagnons valent ceux du site, et les voir grandir donne une vraie raison de jouer. Les chapeaux vont à presque tout le monde : il reste les oreilles du Rat et de l'Ours, et le crâne du Roi gobelin sans sa couronne."
  }
 }

@@ -43,7 +43,7 @@ const question = q => h('article.question', {},
   q.conseil && h('p.conseil', {}, 'Conseil : ' + q.conseil));
 
 const accueil = () => {
-  const prets = D.chantiers.filter(c => c.etat === 'montrable' || c.etat === 'fini').length;
+  const prets = D.chantiers.filter(c => c.prototypes?.length > 0).length;
   return [
     h('section.une', {}, h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/une-haut.webp' }), h('img', { src: 'img/une.webp', alt: 'Les figurines au vernissage, devant des tableaux' })),
       h('div', {}, h('h1', {}, 'Galerie des prototypes'),
