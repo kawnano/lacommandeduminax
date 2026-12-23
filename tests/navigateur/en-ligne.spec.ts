@@ -53,6 +53,8 @@ test("deux membres se voient, l'un défie l'autre, puis se cache", async ({ brow
     await liste.getByRole("button", { name: `Défier ${nomAmi}` }).click({ timeout: 2000 });
   }).toPass();
   await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  // Le défi ne se montre que si celui qui le lance est entré dans le salon. Rechargée avant, la page de l'ami ne relit que 20 s plus tard.
+  await expect(page.getByRole("list", { name: "Joueurs" })).toBeVisible();
   await ami.reload();
   await expect(ami.getByText(`${moi} te défie au nain`)).toBeVisible();
 });
