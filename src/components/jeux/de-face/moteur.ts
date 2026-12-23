@@ -5,6 +5,7 @@
  * Jeux : la Tierlist, Le nain et les 5 questions. Mode d'emploi : docs/design/modeles/LISEZMOI.md.
  */
 import { logiciel } from "../carte-graphique";
+import { rendreToile } from "../toile-rendue";
 import { Maille, type P3 } from "../ville3d/briques";
 import { croix, IDENTITE, mul, norme, scalaire, type Matrice } from "../plein-jour/matrices";
 import { compiler, type Programme } from "../plein-jour/programme";
@@ -108,7 +109,7 @@ export function creerDeFace(toile: HTMLCanvasElement, { forcer = false, soleil =
   const contexte = toile.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!contexte) return null;
   const gl: WebGL2RenderingContext = contexte;
-  const detruire = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  const detruire = () => rendreToile(gl);
   if (typeof DecompressionStream === "undefined" || (!forcer && logiciel(gl))) {
     detruire();
     return null;

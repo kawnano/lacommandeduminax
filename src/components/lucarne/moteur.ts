@@ -273,6 +273,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     arreter() {
       arret.abort();
       cancelAnimationFrame(image);
+      sc.detruire();
     },
   };
 

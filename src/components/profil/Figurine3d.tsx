@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { habitDeSaison } from "@/components/site/periode";
 import { rythme3d } from "@/components/site/rythme3d";
 import type { Jeu, NomExpression } from "@/lib/expressions";
@@ -101,7 +102,7 @@ export function Figurine3d({
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
-  // Une seule scène pour la vie de la toile (comme l'accueil) : la fermer rendrait la toile inutilisable au retour sur la page.
+  // Une seule scène pour la vie de la toile, rendue quand on quitte la page : au retour, il en faut une neuve (../jeux/toile-rendue.ts).
   const scene3d = useRef<Scene3d | null>(null);
   const modele = useRef<Tete | null>(null);
   const visage = useRef<{ jeu: Jeu; id: string } | null>(null);
@@ -156,10 +157,22 @@ export function Figurine3d({
     if (saut) sauter();
   }, [saut]); // eslint-disable-line react-hooks/exhaustive-deps -- seulement quand on le demande
 
+  // On quitte la page (Next la garde, cachée) : la scène et toutes les figurines téléchargées sont rendues.
+  useEffect(
+    () => () => {
+      scene3d.current?.scene.fermer();
+      scene3d.current = null;
+      modele.current = null;
+      setPrete(false);
+    },
+    [],
+  );
+
   // La scène et le modèle de la figurine montrée.
   useEffect(() => {
     const c = toile.current;
     if (!c || sans3d) return;
+    if (toileRendue(c)) return setToileNeuve((n) => n + 1);
     const arret = new AbortController();
     let scene: Scene | null =
       scene3d.current?.toile === c ? scene3d.current.scene : null;

@@ -6,6 +6,7 @@
 import { logiciel } from "@/components/jeux/carte-graphique";
 import { creerFigurines, hauteurFigurine, programme, type PosePerspective } from "@/components/jeux/figurines-perspective";
 import type { Modele } from "@/components/jeux/figurines3d";
+import { rendreToile } from "@/components/jeux/toile-rendue";
 import { preparerVisage } from "@/components/figurines/visage-jeu";
 import type { NomExpression } from "@/lib/expressions";
 import { PROPORTIONS } from "@/lib/figurines-animees";
@@ -1108,6 +1109,6 @@ export function creerScene(toile: HTMLCanvasElement) {
     return { x: ((((v[0] * x + v[4] * y + v[8] * z + v[12]) / w) * 0.5 + 0.5) * S.l) / S.dpr, y: ((0.5 - ((v[1] * x + v[5] * y + v[9] * z + v[13]) / w) * 0.5) * S.h) / S.dpr };
   }
 
-  return { S, vignette, rendre, evenement, confettis, nouveau, reprendre, distance, viser, peindre, charger, hauteur, dessus, perdue: () => gl.isContextLost(), logiciel: logiciel(gl) };
+  return { S, vignette, rendre, evenement, confettis, nouveau, reprendre, distance, viser, peindre, charger, hauteur, dessus, perdue: () => gl.isContextLost(), detruire: () => rendreToile(gl), logiciel: logiciel(gl) };
 }
 export type Scene = NonNullable<ReturnType<typeof creerScene>>;

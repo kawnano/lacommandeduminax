@@ -8,6 +8,7 @@ import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { FeuilleAide, Gestes, Indice, LegendeDemo, type Commande, type Doigt } from "@/components/jeux/aide";
 import { ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
@@ -85,6 +86,8 @@ const GESTES: Record<GesteCourse, { doigt: Doigt; touches: string[]; demo: strin
 export function CourseDuRat({ classementInitial }: { classementInitial: ClassementCourse }) {
   const scene = useRef<HTMLDivElement>(null);
   const moteur = useRef<Moteur | null>(null);
+  /** Une page retrouvée a besoin d'une toile 3D neuve (../jeux/toile-rendue.ts). */
+  const [neuve, setNeuve] = useState(0);
   const [ecran, setEcran] = useState<Ecran>("menu");
   // En pause ou à la fin, la musique se fait toute petite.
   useEffect(() => {
@@ -126,6 +129,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
 
   // Le moteur démarre une fois, avec la scène ; il prévient des changements d'écran et de la fin.
   useEffect(() => {
+    if (toileRendue(scene.current!.querySelector("canvas")!)) return setNeuve((n) => n + 1);
     const m = demarrerMoteur({
       scene: scene.current!,
       images: IMAGES,
@@ -137,13 +141,20 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
       surFin: (f) => quandFin(f),
     });
     moteur.current = m;
-    return () => m.arreter();
-  }, []);
+    return () => {
+      m.arreter();
+      // Next garde la page quittée, cachée : au retour, on repart de l'accueil du jeu, pas d'une course arrêtée.
+      setEcran("menu");
+      setDemo(null);
+      setIndice(null);
+      setAide(false);
+    };
+  }, [neuve]);
 
   // Les autres scores, pour « Prochain » pendant la course.
   useEffect(() => {
     moteur.current?.adversaires(rangs(classement, 0).filter((r) => !r.toi).map((r) => ({ nom: r.nom, tete: r.tete, magot: r.magot })));
-  }, [classement]);
+  }, [classement, neuve]);
 
   // Les petits dessins d'obstacles de « Comment jouer » se dessinent à l'ouverture.
   useEffect(() => {
@@ -182,7 +193,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
 
   return (
     <div ref={scene} className="cr-scene" data-ecran={ecran}>
-      <canvas data-rue3d className="cr-toile" aria-hidden="true" />
+      <canvas key={neuve} data-rue3d className="cr-toile" aria-hidden="true" />
       <canvas data-jeu className="cr-toile" aria-label="Le rat qui court dans la rue, le contrôleur des impôts à ses trousses" />
 
       {ecran === "menu" && (

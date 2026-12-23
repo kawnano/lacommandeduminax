@@ -2117,7 +2117,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     arreter() {
       actif = false;
       finChargement.abort();
-      rue3d?.liberer();
+      rue3d?.detruire();
+      cv.width = cv.height = 1;
       cancelAnimationFrame(image);
       clearTimeout(tBulle);
       observe.disconnect();
