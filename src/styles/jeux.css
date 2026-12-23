@@ -7,10 +7,12 @@
 /* La feuille */
 .j-aide{display:grid;gap:var(--e5);overscroll-behavior:contain;touch-action:auto;-webkit-user-select:text;user-select:text}
 .j-aide[open]{animation:j-monte var(--pose) var(--courbe)}
-.j-aide header{margin:0}
+/* Le titre et la croix restent en haut quand la feuille défile. */
+.j-aide{grid-template-columns:minmax(0,1fr);padding-top:0}
+.j-aide header{position:sticky;top:0;z-index:3;margin:0 calc(-1*var(--e5)) -14px;padding:var(--e4) var(--e5) var(--e2);background:inherit;border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0}
 .j-aide-titre{margin:0;font:400 1.375rem/1.05 var(--j-titre,var(--police));font-weight:var(--j-titre-graisse,var(--fort));letter-spacing:var(--ajuste)}
 .j-fermer{background:var(--creux);color:var(--texte)}
-.j-aide-corps{display:grid;gap:var(--e5)}
+.j-aide-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e5)}
 .j-aide-corps>p{margin:0;color:var(--texte-doux);line-height:1.45}
 .j-aide-corps .bouton{width:100%}
 @keyframes j-monte{from{translate:0 40px;opacity:0}}
@@ -118,7 +120,7 @@
 .j-code-salon{display:grid;justify-items:center;gap:var(--e2)}
 .j-code-salon h1{margin:0;font:400 clamp(3.25rem,2.6rem + 4vw,4.5rem)/.95 Bungee,var(--police);letter-spacing:.08em}
 .j-places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3) var(--e2);margin:0;padding:0;list-style:none}
-.j-places li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0}
+.j-places li{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:4px;min-width:0}
 .j-places img,.j-places i{width:3.5rem;height:3.5rem;border-radius:50%}
 .j-places img{background:var(--surface);box-shadow:0 2px 0 var(--creux);animation:j-pop var(--pose) var(--courbe)}
 .j-places i{border:var(--filet) dashed var(--trait)}

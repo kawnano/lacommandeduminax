@@ -65,8 +65,8 @@
 .lf-ticket svg{position:relative;width:64px;height:64px;padding:17px;border-radius:50%;background:var(--texte);color:var(--fond)}
 .lf-prochaine{display:grid;place-items:center;flex:1;border:var(--filet) dashed var(--trait);border-radius:16px;font-weight:var(--fort);color:var(--texte-doux)}
 .lf-genres{flex:none}
-.lf-genres button{display:grid;place-items:center;min-height:40px}
-.lf-genres svg{width:22px;height:22px}
+.lf-genres button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.lf-genres svg{flex:none;width:20px;height:20px}
 .lf-mot{display:block;flex:none}
 .lf-mot .saisie{width:100%;font-size:var(--t-sous-titre);font-weight:var(--fort)}
 .lf-membres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:none}

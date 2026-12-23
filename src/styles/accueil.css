@@ -176,8 +176,7 @@ a.carte-jeu:active{transform:scale(.97)}
 .classement-lignes li[data-toi]{border-radius:var(--r-champ);background:color-mix(in srgb,var(--jaune) 60%,transparent);border-color:transparent}
 .classement-rang{font:400 1rem/1 Bungee,var(--police);color:var(--texte-doux);text-align:center}
 .classement-lignes li[data-podium] .classement-rang{color:var(--texte)}
-.classement-lignes img,.classement-initiale{width:2.5rem;height:2.5rem;object-fit:contain}
-.classement-initiale{display:grid;place-items:center;border-radius:50%;background:var(--creux);font-style:normal;font-weight:var(--fort)}
+.classement-lignes img{border-radius:50%;width:2.5rem;height:2.5rem;object-fit:contain}
 .classement-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--fort)}
 .classement-score{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 

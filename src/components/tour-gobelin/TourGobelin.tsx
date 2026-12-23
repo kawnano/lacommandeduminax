@@ -5,15 +5,14 @@
    la boutique en bas. La partie tourne dans le navigateur (partie.ts) ; elle est gardée sur l'appareil, et sur le compte quand on en a un. */
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
-import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
-import { teteFigurine } from "@/lib/tierlist";
+import { teteFigurine, teteJoueur } from "@/lib/tierlist";
 import type { ClassementTour, OuvertureTour } from "@/lib/tour-gobelin/classement";
 import {
   a, aGagner, ameliorationsDispo, court, couronnesADepenser, couronnesTotales, dejaVus, DECRETS, gainAmelioration, METIERS, multCour, multMetier, nombre, net, prix,
@@ -29,7 +28,7 @@ import { jouerSon } from "./sons";
 const ENVOI_MS = 30_000;
 const GRANDS = /(million|milliard|billion|billiard|trillion|trilliard|quadrillion|quadrilliard|quintillion|quintilliard)s?$/;
 
-const tete = (f: string | null) => (!f ? portraitFigurine(FIGURINE_BASE, 128) : lirePerso(f) ? portraitFigurine(f, 128) : teteFigurine(f));
+const rang = (n: number) => (n === 1 ? "1er" : `${n}e`);
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 /* ---------- Les petits dessins ---------- */
@@ -403,9 +402,9 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
               <Doigt petit />+{court(p.valeurClic())} par toucher
             </span>
           )}
-          <button type="button" className="tg-pilule tg-voir-classement" aria-label={moi ? `Classement : ${moi.rang}e` : "Classement"} aria-haspopup="dialog" data-son="toucher" onClick={ouvrirClassement}>
+          <button type="button" className="tg-pilule tg-voir-classement" aria-label={moi ? `Classement : ${rang(moi.rang)}` : "Classement"} aria-haspopup="dialog" data-son="toucher" onClick={ouvrirClassement}>
             <Icone nom="trophee" />
-            {moi && `${moi.rang}e`}
+            {moi && rang(moi.rang)}
           </button>
         </span>
         {p?.enFrenesie && <span className="tg-fren">Frénésie ×7 · {Math.ceil(p.frenesie)} s</span>}
@@ -496,12 +495,29 @@ export function TourGobelin({ ouverture }: { ouverture: OuvertureTour }) {
 /* ---------- Les améliorations : ton toucher, tes gobelins ---------- */
 
 function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; dispo: Amelioration[]; icones: Image3d[]; surAcheter: (u: Amelioration) => void; surManque: (u: Amelioration) => void }) {
-  if (!dispo.length) return null;
+  // Quand la rangée dépasse, une flèche à droite dit qu'il y a une suite et y mène.
+  const rangee = useRef<HTMLDivElement>(null);
+  const [suite, setSuite] = useState(false);
+  const mesurer = useCallback(() => {
+    const r = rangee.current;
+    if (r) setSuite(r.scrollLeft + r.clientWidth < r.scrollWidth - 8);
+  }, []);
+  const nombreDispo = dispo.length;
+  useEffect(() => {
+    if (!rangee.current) return;
+    const regard = new ResizeObserver(mesurer);
+    regard.observe(rangee.current);
+    for (const g of rangee.current.children) regard.observe(g);
+    return () => regard.disconnect();
+  }, [nombreDispo, mesurer]);
+  if (!nombreDispo) return null;
   const toucher = dispo.filter((u) => u.k === undefined);
   const gobelins = dispo.filter((u) => u.k !== undefined);
   const carte = (u: Amelioration) => {
     const g = gainAmelioration(e, u);
-    const gain = g.par === "s" ? `+${court(g.valeur)}/s` : `+${court(g.valeur)} par toucher`;
+    // L'espace des milliers et celle du « k » ne se coupent pas en fin de ligne.
+    const valeur = `+${court(g.valeur)}`.replaceAll(" ", "\u00a0");
+    const gain = g.par === "s" ? `${valeur}/s` : `${valeur} par toucher`;
     const ok = e.or >= u.cout;
     return (
       <button
@@ -530,7 +546,7 @@ function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; d
       <h2 className="tg-ruban">
         <span>Améliorations</span>
       </h2>
-      <div className="tg-groupes">
+      <div ref={rangee} className="tg-groupes" onScroll={mesurer}>
         {toucher.length > 0 && (
           <div className="tg-groupe">
             <h3>Ton toucher</h3>
@@ -544,6 +560,11 @@ function Ameliorations({ e, dispo, icones, surAcheter, surManque }: { e: Etat; d
           </div>
         )}
       </div>
+      {suite && (
+        <button type="button" className="tg-suite" aria-label="Voir les autres améliorations" data-son="toucher" onClick={() => rangee.current?.scrollBy({ left: rangee.current.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+          <Icone nom="droite" />
+        </button>
+      )}
     </div>
   );
 }
@@ -579,7 +600,16 @@ function Boutique({ e, icones, surAppui, surClavier }: { e: Etat; icones: Image3
             </span>
             <span className="tg-nom">
               <b>{mystere ? "???" : m.nom}</b>
-              <small>{mystere ? "Pas encore" : `${m.quoi} +${nombre(chacun)}/s${e.b[k] ? " chacun" : ""}`}</small>
+              <small>
+                {mystere ? (
+                  "Pas encore"
+                ) : (
+                  <>
+                    {m.quoi} <span className="tg-bloc">+{nombre(chacun)}/s</span>
+                    {e.b[k] ? " chacun" : ""}
+                  </>
+                )}
+              </small>
               <span className="tg-prix">
                 <span className="tg-piece" aria-hidden="true" />
                 {net(p)}
@@ -598,13 +628,13 @@ function Boutique({ e, icones, surAppui, surClavier }: { e: Etat; icones: Image3
 
 function Classement({ c }: { c: ClassementTour }) {
   const lignes = c.moi && !c.lignes.some((l) => l.toi) ? [...c.lignes, c.moi] : c.lignes;
-  if (!lignes.length) return <p className="tg-vide">Personne n&apos;a encore de partie gardée. Connecte-toi et joue : tu seras le premier.</p>;
+  if (!lignes.length) return <p className="tg-vide">Personne encore. À toi.</p>;
   return (
     <ol className="tg-classement">
       {lignes.map((l) => (
         <li key={`${l.rang}-${l.nom}`} data-toi={l.toi || undefined}>
           <span className="tg-r">{l.rang}</span>
-          <img src={tete(l.figurine)} alt="" width={36} height={36} />
+          <img src={teteJoueur(l.figurine)} alt="" width={36} height={36} />
           <span className="tg-qui">{l.nom}</span>
           <span className="tg-score">
             <span>

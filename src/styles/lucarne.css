@@ -199,7 +199,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 /* Debout au doigt : une ligne dit que le terrain est plus grand une fois le téléphone tourné. */
 .lu-tourner{display:none}
 @media (orientation:portrait) and (max-width:47.99rem){
-  .lu-jeu[data-tactile=true] .lu-tourner{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:.875rem;color:var(--lu-doux)}
+  .lu-jeu[data-tactile=true] .lu-tourner{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:8px auto 0;padding:6px 14px;border-radius:999px;background:rgb(16 19 52/.82);font-size:.875rem;color:var(--lu-blanc)}
   .lu-tourner i{flex:none;width:12px;height:20px;border:2px solid currentColor;border-radius:4px;animation:lu-tourner 3s ease-in-out infinite}
 }
 @keyframes lu-tourner{0%,25%{rotate:0deg}50%,85%{rotate:-90deg}100%{rotate:0deg}}

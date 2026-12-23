@@ -136,9 +136,9 @@ export const NOMS_THEMES: readonly (readonly [Theme, string])[] = [
   ["mots", "Mots"],
 ];
 export const MOTS_INTRUS: readonly (readonly [MotIntrus, string])[] = [
-  ["proche", "Proche"],
+  ["proche", "Mot proche"],
   ["parfois", "Parfois rien"],
-  ["rien", "Rien"],
+  ["rien", "Toujours rien"],
 ];
 
 /** Le contenu de « Comment jouer ». */

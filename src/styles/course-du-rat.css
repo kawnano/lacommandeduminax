@@ -36,7 +36,7 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
 .cr-rangs .n{font-weight:var(--fort);color:var(--texte-doux);font-size:var(--t-petit);text-align:center}
 .cr-rangs img,.cr-initiale{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--creux);object-fit:cover}
 .cr-initiale,.cr-scene i[data-initiale]{display:grid;place-items:center;font-style:normal;font-weight:var(--fort);color:var(--texte-doux)}
-.cr-rangs .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-rangs .nom{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr-rangs .pts{font:400 1rem Bungee,var(--police)}
 .cr-rangs li.toi{background:var(--jaune);color:var(--jaune-texte);border-radius:12px;padding-right:8px;border-top-color:transparent}
 .cr-rangs li.toi+li{border-top-color:transparent}

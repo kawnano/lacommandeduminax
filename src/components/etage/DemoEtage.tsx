@@ -48,7 +48,7 @@ function Question({ n, temps, tetes }: Moment & { tetes?: boolean }) {
       </section>
       <div className="de-choix" data-etat={etatDe(temps)}>
         {q.choix.map((c, i) => (
-          <div key={i} className="de-d-choix" data-groupe={temps >= 2 && i === q.juste ? "" : undefined} data-juste={temps >= 3 && i === q.juste ? "" : undefined}>
+          <div key={`${n}-${i}`} className="de-d-choix" data-groupe={temps >= 2 && i === q.juste ? "" : undefined} data-juste={temps >= 3 && i === q.juste ? "" : undefined}>
             <span className="de-lettre">{LETTRES[i]}</span>
             <span className="de-txt">{c}</span>
             {tetes && (

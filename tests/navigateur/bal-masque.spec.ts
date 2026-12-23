@@ -187,7 +187,7 @@ test("à distance : l'un crée le salon, l'autre rejoint par le lien, chacun a s
 
   await page.locator(".bm-bas").getByRole("button", { name: "Réglages" }).click();
   await page.getByRole("radio", { name: "4", exact: true }).click();
-  await page.getByRole("radio", { name: "Rien", exact: true }).click();
+  await page.getByRole("radio", { name: "Toujours rien" }).click();
   await page.getByRole("button", { name: "OK" }).click();
   await expect(autre.locator(".bm-vides")).toContainText("+2");
   await page.getByRole("button", { name: "Lancer la partie" }).click();

@@ -204,7 +204,7 @@ function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
           { valeur: f.unanimes, nom: "à l'unanimité" },
         ]}
       />
-      <ul className="de-carte de-fin-joueurs" aria-label="Bonnes réponses" data-serre={vue.joueurs.length > 5 ? "" : undefined} style={{ "--n": Math.max(5, vue.joueurs.length) } as React.CSSProperties}>
+      <ul className="de-carte de-fin-joueurs" aria-label="Bonnes réponses" data-serre={vue.joueurs.length > 5 ? "" : undefined} style={{ "--n": vue.joueurs.length } as React.CSSProperties}>
         <li className="de-legende" aria-hidden="true">
           Bonnes réponses
         </li>
