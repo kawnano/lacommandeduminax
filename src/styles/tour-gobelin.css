@@ -1,0 +1,181 @@
+/* La tour du Roi gobelin (docs/design/tour-gobelin/) : la mine du Roi, plein écran. Classes tg-.
+   En haut le bandeau de bois et l'or, au milieu la scène (une toile), en bas les plaques de bois de la boutique.
+   L'or est l'action ; le rouge des rubans, les titres. Apparence claire : parchemin ; sombre : bois. */
+@font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
+
+.tg-page,.tg-feuille{--tg-or:#f2b632;--tg-or-fonce:#a8730c;--tg-ruban:#8e2f1c;--tg-cher:#a33a24;--tg-vert:#3f8a22;
+  --tg-fond:#f3e6c9;--tg-texte:#1f2416;--tg-doux:#5d634f;--tg-creux:#ecdfc2;--tg-plaque:#f8ead0;--tg-plaque2:#efd9ad;--tg-plaque-bord:#9b6a38;--tg-bois:#5a3a1e;
+  --tg-titre:Bungee,var(--police);-webkit-tap-highlight-color:transparent}
+:root[data-theme=sombre] :is(.tg-page,.tg-feuille){--tg-fond:#1a130c;--tg-texte:#f2e8d2;--tg-doux:#b8a98c;--tg-creux:#2c3542;--tg-plaque:#3a2a1b;--tg-plaque2:#2c1f13;--tg-plaque-bord:#6b4a2a;--tg-cher:#e0866e;--tg-vert:#8fd46a}
+/* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
+html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
+
+.tg-jeu{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(250px,42dvh) minmax(0,1fr);background:var(--tg-fond);color:var(--tg-texte);font:400 1rem/1.4 var(--police);-webkit-user-select:none;user-select:none;overflow:hidden}
+.tg-jeu button{font:inherit;color:inherit}
+.tg-jeu :focus-visible:not(dialog *){outline:3px solid var(--tg-or);outline-offset:2px}
+.tg-piece{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b0,var(--tg-or) 50%,var(--tg-or-fonce));box-shadow:inset 0 0 0 1.5px #8a5a08,inset 0 0 0 3px rgb(255 230 140/.5)}
+.tg-piece.tg-grande{width:clamp(26px,1.4rem + 1.5vw,34px);height:clamp(26px,1.4rem + 1.5vw,34px);box-shadow:inset 0 0 0 2px #8a5a08,inset 0 0 0 5px rgb(255 230 140/.55),0 3px 0 #6b4306,0 0 18px rgb(255 200 60/.45)}
+.tg-couronne{width:22px;height:22px;flex:none}
+
+/* Le bandeau : l'or, la production, ce que rapporte un toucher */
+.tg-haut{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;padding:max(10px,env(safe-area-inset-top)) 58px 9px;color:#fff;text-align:center;
+  background:repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 2px,transparent 2px 9px,rgb(0 0 0/.06) 9px 10px,transparent 10px 17px),linear-gradient(#3a2716,#22170d);
+  border-bottom:3px solid var(--tg-or-fonce);box-shadow:0 1px 0 #ffd75e66,0 6px 14px -4px rgb(0 0 0/.6)}
+.tg-total{display:flex;align-items:center;gap:10px}
+.tg-total b{font:400 clamp(1.9rem,1.4rem + 2.5vw,2.6rem)/1.05 var(--tg-titre);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#ffe9a8;text-shadow:0 2px 0 #7a4c08,0 0 22px rgb(255 190 60/.35)}
+.tg-total b.tg-bump{animation:tg-bump .22s}
+@keyframes tg-bump{40%{transform:scale(1.06)}}
+.tg-unite{margin-top:-4px;font-size:.78rem;font-weight:600;color:#e8c77a}
+.tg-unite:empty{display:none}
+.tg-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.tg-pilule{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:rgb(0 0 0/.3);box-shadow:inset 0 0 0 1px rgb(255 215 94/.2);font-size:.78rem;font-weight:600;color:#e8c77a;font-variant-numeric:tabular-nums}
+.tg-clic svg{width:15px;height:15px;margin:-2px 0}
+.tg-fren{margin-top:2px;padding:2px 12px;border-radius:999px;background:linear-gradient(#e0452c,#a8261a);box-shadow:0 0 14px rgb(255 90 40/.6);color:#fff;font-size:.8rem;font-weight:600}
+.tg-coin{position:absolute;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px}
+.tg-gauche{left:max(10px,env(safe-area-inset-left))}
+.tg-droite{right:max(10px,env(safe-area-inset-right))}
+.tg-rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.1);color:#fff;box-shadow:none;border:0}
+.tg-rond svg{width:20px;height:20px}
+.tg-trone{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 2px var(--tg-or-fonce);border:0;cursor:pointer}
+.tg-trone .tg-couronne{width:28px;height:28px}
+.tg-trone i{position:absolute;right:-6px;bottom:-4px;padding:1px 6px;border-radius:999px;background:#c8321e;color:#fff;font:400 .66rem/1.3 var(--tg-titre);font-style:normal}
+.tg-trone.tg-pret{animation:tg-appel 1.8s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--tg-or),0 0 16px rgb(255 200 60/.6)}
+/* Un halo qui respire (pas de mouvement : la cible ne bouge pas sous le doigt). */
+@keyframes tg-appel{50%{box-shadow:inset 0 0 0 2px var(--tg-or),0 0 0 5px rgb(255 200 60/.35),0 0 26px rgb(255 200 60/.8)}}
+.tg-voir-classement{border:0;cursor:pointer}
+.tg-voir-classement{min-height:22px}
+.tg-voir-classement svg{width:15px;height:15px}
+
+/* La scène */
+.tg-scene{position:relative;overflow:hidden;background:#2a1d12;touch-action:manipulation}
+.tg-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-4px}
+.tg-roi{position:absolute;left:10px;top:10px;right:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.tg-roi.tg-vu{opacity:1;transform:none}
+.tg-roi img{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(#fff3cf,#e8c77a);box-shadow:0 0 0 2.5px var(--tg-or-fonce),0 4px 10px rgb(0 0 0/.4)}
+.tg-roi p{margin:2px 0 0;padding:7px 12px;border-radius:4px 14px 14px 14px;background:#fff8e6;color:#2a1d10;border:2px solid #c99a4e;font-weight:600;font-size:.86rem;line-height:1.3;box-shadow:0 8px 20px -10px rgb(0 0 0/.6);max-width:20rem}
+.tg-sans-3d{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;background:#1c140d;color:#e8c77a;text-align:center;font-size:.85rem}
+.tg-sans-3d .tg-batir{width:auto;min-width:12rem;min-height:64px;font-size:1.2rem}
+.tg-sans-3d p{margin:0}
+.tg-chargement{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#e8c77a;font-weight:600;background:#1c140d}
+
+/* Le panneau : les améliorations puis la boutique */
+.tg-panneau{position:relative;overflow:auto;overscroll-behavior:contain;padding:12px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(120% 60% at 50% 0,rgb(255 255 255/.35),transparent 70%),var(--tg-fond);border-top:8px solid var(--tg-bois);box-shadow:inset 0 8px 12px -8px rgb(0 0 0/.5)}
+:root[data-theme=sombre] .tg-panneau{background:radial-gradient(120% 60% at 50% 0,rgb(255 200 120/.06),transparent 70%),var(--tg-fond)}
+.tg-ruban{margin:6px 0 10px;font:400 .82rem/1 var(--tg-titre);letter-spacing:.04em}
+.tg-ruban span{display:inline-block;padding:6px 18px 6px 12px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);text-shadow:0 1px 0 #4a1308}
+.tg-groupes{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.tg-groupe{flex:none;display:grid;align-content:start}
+.tg-groupe+.tg-groupe{padding-left:10px;border-left:1.5px dashed color-mix(in srgb,var(--tg-plaque-bord) 50%,transparent)}
+.tg-groupe h3{margin:0 2px 4px;font-size:.74rem;font-weight:600;color:var(--tg-doux);text-transform:uppercase;letter-spacing:.06em}
+.tg-ligne{display:flex;gap:4px;padding:2px 0 4px}
+.tg-up{flex:none;scroll-snap-align:start;width:84px;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border:0;border-radius:14px;background:none;text-align:center;cursor:pointer;animation:tg-arrive .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes tg-arrive{from{transform:scale(.6);opacity:0}}
+.tg-med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,inset 0 0 0 5px #4a453e,0 3px 0 #3a352e,0 6px 10px -4px rgb(0 0 0/.5)}
+.tg-med canvas{width:54px;height:54px;border-radius:50%}
+.tg-med svg{width:40px;height:40px}
+.tg-ruban-med{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;font:400 .66rem/1.2 var(--tg-titre);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #4a1308}
+.tg-up b{margin-top:6px;font-size:.7rem;line-height:1.15;font-weight:600}
+.tg-gain{font-style:normal;font-size:.68rem;font-weight:600;line-height:1.1;color:var(--tg-doux)}
+.tg-up.tg-ok .tg-gain{color:var(--tg-texte)}
+.tg-up small{display:flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--tg-cher);font-variant-numeric:tabular-nums}
+.tg-up small .tg-piece{width:11px;height:11px}
+.tg-up.tg-ok .tg-med{box-shadow:inset 0 0 0 3px var(--tg-or),inset 0 0 0 5px #8a5a08,0 3px 0 #6b4306,0 0 0 3px rgb(242 182 50/.3),0 0 18px rgb(255 200 60/.55);animation:tg-pret 1.6s ease-in-out infinite}
+.tg-up.tg-ok small{color:var(--tg-vert)}
+.tg-up:not(.tg-ok) .tg-med canvas{filter:saturate(.35) brightness(.8)}
+@keyframes tg-pret{50%{transform:translateY(-2px)}}
+
+/* Les plaques de bois de la boutique */
+.tg-liste{display:grid;gap:8px}
+.tg-bat{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:72px;padding:6px 14px 6px 6px;border:0;border-radius:12px;text-align:left;overflow:hidden;cursor:pointer;transition:transform .08s;touch-action:manipulation;
+  background:radial-gradient(circle at 8px 8px,var(--tg-plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) 8px,var(--tg-plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at 8px calc(100% - 8px),var(--tg-plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),var(--tg-plaque-bord) 2px,transparent 2.5px),
+    repeating-linear-gradient(0deg,transparent 0 11px,rgb(120 80 30/.06) 11px 12px),linear-gradient(var(--tg-plaque),var(--tg-plaque2));
+  box-shadow:inset 0 0 0 2px var(--tg-plaque-bord),inset 0 2px 0 3px rgb(255 255 255/.25),0 3px 0 color-mix(in srgb,var(--tg-plaque-bord) 70%,#000)}
+.tg-bat:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--tg-plaque-bord),0 1px 0 color-mix(in srgb,var(--tg-plaque-bord) 70%,#000)}
+.tg-ic{width:60px;height:60px;border-radius:10px;background:radial-gradient(circle at 50% 30%,#6a4a2c,#2a1c10 80%);display:grid;place-items:end center;overflow:hidden;box-shadow:inset 0 0 0 2px #2a1c10,inset 0 -10px 14px -8px rgb(0 0 0/.6)}
+.tg-ic canvas{width:60px;height:60px}
+.tg-nom{display:grid;line-height:1.2}
+.tg-nom b{font-size:1rem}
+.tg-nom small{font-size:.76rem;color:var(--tg-doux)}
+.tg-prix{display:flex;align-items:center;gap:5px;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--tg-cher)}
+.tg-n{font:400 1.7rem/1 var(--tg-titre);color:color-mix(in srgb,var(--tg-plaque-bord) 75%,transparent);text-align:right;min-width:2ch;text-shadow:0 1px 0 rgb(255 255 255/.35)}
+.tg-jauge{position:absolute;left:6px;bottom:4px;height:3px;background:var(--tg-or);border-radius:2px;opacity:.8}
+.tg-bat.tg-ok{box-shadow:inset 0 0 0 2px #d89a1c,inset 0 2px 0 3px rgb(255 255 255/.25),0 3px 0 #8a5a08,0 0 0 3px rgb(242 182 50/.28),0 0 16px -2px rgb(255 200 60/.45)}
+.tg-bat.tg-ok .tg-prix{color:var(--tg-vert)}
+.tg-bat.tg-ok::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 245 200/.45) 50%,transparent 60%);transform:translateX(-100%);animation:tg-reflet 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes tg-reflet{40%,100%{transform:translateX(100%)}}
+.tg-bat:not(.tg-ok) .tg-ic canvas{filter:saturate(.5) brightness(.85)}
+.tg-bat.tg-mystere{pointer-events:none;opacity:.6}
+.tg-bat.tg-mystere b{letter-spacing:.2em}
+.tg-bat.tg-mystere .tg-ic canvas{filter:brightness(0) opacity(.55)}
+.tg-sans-compte{margin:16px 2px 4px;font-size:.82rem;color:var(--tg-doux);text-align:center}
+.tg-sans-compte a{color:inherit;font-weight:600}
+
+/* Les messages */
+.tg-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:5;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:16px;background:#1f2416;color:#fff;font-weight:600;font-size:.88rem;text-align:center;box-shadow:0 10px 26px -10px rgb(0 0 0/.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.tg-toast.tg-vu{opacity:1}
+.tg-toast small{display:block;color:#e8c77a;font-weight:400}
+.tg-flash{position:fixed;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle,#fff6d0,#ffd75e 60%,#c88a10);opacity:0;animation:tg-flash 1.1s ease-out}
+@keyframes tg-flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+
+/* Les feuilles : comment jouer, classement, trône */
+.tg-feuille{--fond:var(--tg-fond);--texte:var(--tg-texte)}
+.tg-classement{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tg-classement li{display:grid;grid-template-columns:2ch 36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--tg-plaque) 70%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tg-plaque-bord) 50%,transparent)}
+.tg-classement li[data-toi]{box-shadow:inset 0 0 0 2px var(--tg-or)}
+.tg-classement img{width:36px;height:36px;border-radius:50%;background:var(--tg-creux)}
+.tg-r{font:400 1rem var(--tg-titre);text-align:right}
+.tg-qui{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg-score{display:grid;justify-items:end;line-height:1.15}
+.tg-score span{display:flex;align-items:center;gap:4px;font:400 1rem var(--tg-titre)}
+.tg-score .tg-couronne{width:18px;height:18px}
+.tg-score small{font-size:.74rem;color:var(--tg-doux)}
+.tg-vide{margin:0;color:var(--tg-doux)}
+
+.tg-sous{margin:0 2px;font-size:.8rem;color:var(--tg-doux);font-weight:600}
+.tg-tour{display:block;width:100%;height:190px;margin:6px 0;border-radius:12px;background:linear-gradient(#3a2a1b,#1e140b)}
+.tg-cour{display:flex;align-items:center;gap:6px;margin:4px 2px 10px;font-size:.95rem}
+.tg-cour b{font:400 1.2rem var(--tg-titre)}
+.tg-cour span{color:var(--tg-vert);font-weight:600;font-size:.85rem}
+.tg-neuve{padding:12px;border-radius:12px;background:linear-gradient(var(--tg-plaque),var(--tg-plaque2));box-shadow:inset 0 0 0 2px var(--tg-plaque-bord)}
+.tg-gain-neuve{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tg-gain-neuve small{font-weight:600;color:var(--tg-doux)}
+.tg-gain-neuve b{font:400 1.15rem var(--tg-titre);color:var(--tg-or-fonce);white-space:nowrap}
+.tg-jauge-neuve{height:8px;margin:8px 0 4px;border-radius:4px;background:color-mix(in srgb,var(--tg-plaque-bord) 30%,transparent);overflow:hidden}
+.tg-jauge-neuve i{display:block;height:100%;background:linear-gradient(90deg,#d89a1c,#ffd75e)}
+.tg-petit{margin:0;font-size:.76rem;color:var(--tg-doux)}
+.tg-regle{margin:8px 0 10px;font-size:.82rem}
+.tg-batir{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(#ffd75e,#d89a1c);color:#3a2408;font:400 .95rem var(--tg-titre);box-shadow:0 4px 0 #8a5a08;cursor:pointer}
+.tg-batir:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a08}
+.tg-batir.tg-sur{background:linear-gradient(#e0452c,#a8261a);color:#fff;box-shadow:0 4px 0 #5a1208}
+.tg-batir:disabled{background:var(--tg-creux);color:var(--tg-doux);box-shadow:none;cursor:default}
+.tg-dispo{display:flex;align-items:center;gap:6px;margin:0 2px 8px;font-weight:600}
+.tg-arbre{display:grid;gap:14px;padding-bottom:8px}
+.tg-rang-arbre{position:relative;display:flex;justify-content:center;gap:8px}
+.tg-rang-arbre+.tg-rang-arbre::before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:2px dashed color-mix(in srgb,var(--tg-plaque-bord) 60%,transparent)}
+.tg-dec{width:96px;display:grid;justify-items:center;align-content:start;gap:3px;padding:0;border:0;background:none;text-align:center;cursor:pointer}
+.tg-dec .tg-med{width:56px;height:56px;box-shadow:inset 0 0 0 3px #8f8a80,0 3px 0 #3a352e}
+.tg-dec .tg-med svg{width:30px;height:30px}
+.tg-dec .tg-ruban-med::before{content:"";display:inline-block;width:9px;height:8px;margin-right:3px;background:var(--tg-or);clip-path:polygon(0 100%,0 20%,30% 55%,50% 0,70% 55%,100% 20%,100% 100%)}
+.tg-dec b{margin-top:6px;font-size:.72rem;line-height:1.15}
+.tg-dec small{font-size:.66rem;line-height:1.2;color:var(--tg-doux)}
+.tg-dec.tg-ok .tg-med{box-shadow:inset 0 0 0 3px var(--tg-or),0 3px 0 #6b4306,0 0 16px rgb(255 200 60/.55);animation:tg-pret 1.6s ease-in-out infinite}
+.tg-dec.tg-pris .tg-med{background:radial-gradient(circle at 50% 35%,#ffe38a,#d89a1c 75%);box-shadow:inset 0 0 0 3px #8a5a08,0 3px 0 #6b4306}
+.tg-dec.tg-pris .tg-ruban-med{background:var(--tg-vert);color:#fff}
+.tg-dec.tg-ferme{opacity:.45}
+.tg-dec.tg-ferme .tg-med svg{filter:grayscale(1)}
+.tg-dec[aria-disabled]{cursor:default}
+
+/* Grand écran : la boutique passe à droite, la mine prend la hauteur. */
+@media (min-width:900px){
+  .tg-jeu{grid-template-columns:minmax(0,1fr) 27rem;grid-template-rows:auto minmax(0,1fr)}
+  .tg-haut{grid-column:1}
+  .tg-scene{grid-column:1;grid-row:2}
+  .tg-panneau{grid-column:2;grid-row:1/3;padding:16px;border-top:0;border-left:8px solid var(--tg-bois);box-shadow:inset 8px 0 12px -8px rgb(0 0 0/.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tg-trone.tg-pret,.tg-dec.tg-ok .tg-med,.tg-flash,.tg-up,.tg-total b.tg-bump,.tg-up.tg-ok .tg-med{animation:none}
+  .tg-bat.tg-ok::after{display:none}
+  .tg-roi{transition:none}
+  .tg-flash{display:none}
+}

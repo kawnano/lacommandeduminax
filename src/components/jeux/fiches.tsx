@@ -47,6 +47,34 @@ export const FICHES: Record<IdJeu, Fiche> = {
     ],
   },
 
+  tour: {
+    joueurs: "Seul",
+    seul: true,
+    but: {
+      image: (
+        <Ligne serre>
+          <Gros>Or</Gros>
+          <Tete f="gobelin" />
+        </Ligne>
+      ),
+      texte: "Remplir le trésor du Roi, sans fin",
+    },
+    etapes: [
+      { image: <Geste doigt="toucher" />, texte: "Touche le filon\u00a0: de l'or" },
+      {
+        image: (
+          <Ligne serre>
+            <Tete f="gobelin" taille="s" />
+            <Tete f="gobelin" taille="s" />
+            <Tete f="gobelin" taille="s" />
+          </Ligne>
+        ),
+        texte: "Recrute\u00a0: ils piochent même sans toi",
+      },
+      { image: <Gros action>×2</Gros>, texte: "Les améliorations doublent tout" },
+      { image: <Etages n={8} faits={5} />, texte: "Un milliard\u00a0: une tour neuve, des couronnes" },
+    ],
+  },
   plus: {
     joueurs: "Seul",
     seul: true,

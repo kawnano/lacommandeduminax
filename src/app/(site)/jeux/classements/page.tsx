@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { enEuros } from "@/lib/course-du-rat";
 import { enMetres } from "@/lib/neuf-vies/classement";
+import { court } from "@/lib/tour-gobelin/regles";
 import { teteFigurine } from "@/lib/tierlist";
 import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
@@ -11,6 +12,7 @@ import { classementCourse } from "@/server/course-du-rat/lecture";
 import { classementLucarne } from "@/server/lucarne/lecture";
 import { classementNeufVies } from "@/server/neuf-vies/lecture";
 import { classementPlus } from "@/server/plus-ou-moins/lecture";
+import { classementTour } from "@/server/tour-gobelin/lecture";
 
 export const metadata: Metadata = { title: "Classements" };
 
@@ -21,7 +23,7 @@ type Ligne = { rang: number; nom: string; figurine: string | null; score: string
 
 /**
  * Les classements des jeux qui en ont (le PO, 19/12 : la liste des jeux reste la liste des jeux, les classements à portée de main,
- * depuis la barre du haut de Jeux) : La course du rat (meilleur magot), La lucarne (meilleur tournoi), Plus ou moins (barre la plus lourde) et Les neuf vies (plus haute montée). Sans compte aussi.
+ * depuis la barre du haut de Jeux) : La course du rat (meilleur magot), La lucarne (meilleur tournoi), Plus ou moins (barre la plus lourde) Les neuf vies (plus haute montée) et La tour du Roi gobelin (le plus de couronnes). Sans compte aussi.
  */
 export default function PageClassements() {
   return (
@@ -40,7 +42,7 @@ export default function PageClassements() {
 }
 
 async function Tableaux() {
-  const [course, lucarne, plus, neuf] = await Promise.all([classementCourse(), classementLucarne(), classementPlus(), classementNeufVies()]);
+  const [course, lucarne, plus, neuf, tour] = await Promise.all([classementCourse(), classementLucarne(), classementPlus(), classementNeufVies(), classementTour()]);
   const lignesCourse = course.ok
     ? { lignes: course.donnees.lignes.map((l) => ({ ...l, score: enEuros(l.magot) })), moi: course.donnees.moi && { ...course.donnees.moi, score: enEuros(course.donnees.moi.magot) } }
     : null;
@@ -55,12 +57,18 @@ async function Tableaux() {
   const lignesNeuf = neuf.ok
     ? { lignes: neuf.donnees.lignes.map((l) => ({ ...l, score: enMetres(l.hauteur) })), moi: neuf.donnees.moi && { ...neuf.donnees.moi, score: enMetres(neuf.donnees.moi.hauteur) } }
     : null;
+  // Les couronnes d'abord ; sans couronne, l'or gagné depuis le début.
+  const couronnes = (c: number, vie: number) => (c ? (c === 1 ? "1 couronne" : `${c.toLocaleString("fr-FR")} couronnes`) : `${court(vie)} or`);
+  const lignesTour = tour.ok
+    ? { lignes: tour.donnees.lignes.map((l) => ({ ...l, score: couronnes(l.couronnes, l.vie) })), moi: tour.donnees.moi && { ...tour.donnees.moi, score: couronnes(tour.donnees.moi.couronnes, tour.donnees.moi.vie) } }
+    : null;
   return (
     <div className="classements-grille">
       <Tableau titre="La course du rat" sous="Meilleur magot" jeu="course" href="/jeux/course-du-rat" donnees={lignesCourse} />
       <Tableau titre="La lucarne" sous="Meilleur tournoi" jeu="lucarne" href="/jeux/lucarne" donnees={lignesLucarne} />
       <Tableau titre="Plus ou moins" sous="Barre la plus lourde" jeu="plus" href="/jeux/plus-ou-moins" donnees={lignesPlus} />
       <Tableau titre="Les neuf vies" sous="Plus haute montée" jeu="neuf" href="/jeux/neuf-vies" donnees={lignesNeuf} />
+      <Tableau titre="La tour du Roi gobelin" sous="Le plus de couronnes" jeu="tour" href="/jeux/tour-gobelin" donnees={lignesTour} />
     </div>
   );
 }

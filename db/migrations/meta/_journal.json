@@ -218,6 +218,13 @@
       "when": 1797975658951,
       "tag": "0030_tierlists_importees",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797978262533,
+      "tag": "0031_tour_gobelin",
+      "breakpoints": true
     }
   ]
 }

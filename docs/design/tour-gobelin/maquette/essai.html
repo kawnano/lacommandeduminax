@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body style="margin:0;background:#cfe3ef">
+<div id="z" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end"></div>
+<script src="moteur.js"></script><script src="roi.js"></script>
+<script>
+(async()=>{
+const roi=window.ROI_GLSL;
+const t0=performance.now();
+try{Moteur.init(roi)}catch(e){document.title='ERR '+e.message;console.log(e.message);return}
+const z=document.getElementById('z');const add=c=>{c.style.width=(c.width/2)+'px';z.appendChild(c)};
+const P=new URLSearchParams(location.search).get('q')||'g';
+if(P==='g'){
+ const L=[{pas:-1},{pas:1},{pas:-1,out:1,pose:.3},{porte:1,pas:-1},{porte:2,pas:1},{porte:3},{porte:4},{porte:5},{porte:6,pas:1}];
+ for(const g of L)add(Moteur.piece(g,220,1));
+}else{
+ for(const [m,p] of (P==='e'?[[10,2],[0,0],[1,1],[2,2],[-1,0]]:[[3,0],[4,1],[5,2],[9,0]])){const c=Moteur.etage(m,p,180,1,.6);c.style.width=(c.width/2)+'px';c.style.display='block';z.appendChild(c)}
+}
+document.title='OK '+Math.round(performance.now()-t0);
+})();
+</script></body></html>

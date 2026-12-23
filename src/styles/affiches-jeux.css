@@ -9,6 +9,7 @@
 @font-face{font-family:"Titre etage";src:url(/polices/titres/etage.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Titre nain";src:url(/polices/titres/nain.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Titre neuf";src:url(/polices/titres/neuf.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre tour";src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Titre plus";src:url(/polices/titres/plus.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Titre poids";src:url(/polices/titres/poids.woff2) format("woff2");font-display:swap}
 .carte-jeu[data-jeu=contrat]{--fond-affiche:#1b1210;--encre:#f5ecd6;--titre:#ffc861;--voile:rgb(30 13 8 / .97);--taille-nom:11.5cqi;--relief:0 .4cqi 0 #8f1d14;--net:64%;--fondu:88%}
@@ -22,6 +23,9 @@
 .carte-jeu[data-jeu=plus] .carte-jeu-nom{font-family:"Titre plus",Bungee,var(--police)}
 .carte-jeu[data-jeu=neuf]{--fond-affiche:#1b1546;--encre:#fff8ea;--titre:#fff3cf;--voile:rgb(24 17 66 / .95);--taille-nom:15cqi;--relief:0 .4cqi 0 #a03a52;--net:60%;--fondu:88%}
 .carte-jeu[data-jeu=neuf] .carte-jeu-nom{font-family:"Titre neuf",Bungee,var(--police)}
+/* La tour du Roi gobelin : image rendue par le moteur 3D du jeu (la mine, le filon, le Roi sur son trésor), pas encore par l'atelier. */
+.carte-jeu[data-jeu=tour]{--fond-affiche:#241810;--encre:#fbefd5;--titre:#ffe9a8;--voile:rgb(36 24 16 / .97);--taille-nom:11.5cqi;--relief:0 .4cqi 0 #7a4c08;--net:56%;--fondu:72%}
+.carte-jeu[data-jeu=tour] .carte-jeu-nom{font-family:"Titre tour",Bungee,var(--police)}
 .carte-jeu[data-jeu=balance]{--fond-affiche:#eef7ef;--encre:#1c2f50;--titre:#1c2f50;--voile:rgb(240 176 102 / .97);--taille-nom:11cqi;--relief:0 .4cqi 0 #fff8e6;--net:72%;--fondu:94%}
 .carte-jeu[data-jeu=etage]{--fond-affiche:#3b0c16;--encre:#f8efdc;--titre:#f2d690;--voile:rgb(38 6 13 / .97);--taille-nom:11.3cqi;--relief:0 .4cqi 0 #7a4a16}
 .carte-jeu[data-jeu=etage] .carte-jeu-nom{font-family:"Titre etage",Bungee,var(--police)}

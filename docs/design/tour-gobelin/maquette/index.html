@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La tour du Roi gobelin</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu idle simple : le filon du Roi gobelin. On touche un filon d'or, on recrute des gobelins qui piochent et des métiers qui rapportent de l'or au Roi, des améliorations apparaissent une par une, une pépite dorée passe de temps en temps.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;
+  --fond:#f3e6c9;--surface:#fffaf0;--creux:#ecdfc2;--texte:#1f2416;--doux:#5d634f;
+  --or:#f2b632;--or-fonce:#a8730c;--vert:#3f8a22;--vert-clair:#e3f2d6;--cher:#a33a24;
+  --bois:#5a3a1e;--bois-clair:#7a5130;--plaque:#f8ead0;--plaque2:#efd9ad;--plaque-bord:#9b6a38;--ruban:#8e2f1c;
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;--titre:Bungee,var(--police)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fond:#141a22;--surface:#1f2630;--creux:#2c3542;--texte:#f2e8d2;--doux:#b8a98c;--vert-clair:#22351c;--fond:#1a130c;--plaque:#3a2a1b;--plaque2:#2c1f13;--plaque-bord:#6b4a2a;--cher:#e0866e;--vert:#8fd46a}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--texte);font:16px/1.4 var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+.piece{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b0,var(--or) 50%,var(--or-fonce));box-shadow:inset 0 0 0 1.5px #8a5a08,inset 0 0 0 3px rgb(255 230 140/.5)}
+.piece.grande{width:clamp(26px,1.4rem + 1.5vw,34px);height:clamp(26px,1.4rem + 1.5vw,34px);box-shadow:inset 0 0 0 2px #8a5a08,inset 0 0 0 5px rgb(255 230 140/.55),0 3px 0 #6b4306,0 0 18px rgb(255 200 60/.45)}
+
+#jeu{height:100%;display:grid;grid-template-rows:auto minmax(250px,42vh) minmax(0,1fr)}
+/* Le compteur */
+#haut{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;padding:max(10px,env(safe-area-inset-top)) 60px 9px;color:#fff;text-align:center;
+  background:repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 2px,transparent 2px 9px,rgb(0 0 0/.06) 9px 10px,transparent 10px 17px),linear-gradient(#3a2716,#22170d);
+  border-bottom:3px solid #a8730c;box-shadow:0 1px 0 #ffd75e66,0 6px 14px -4px rgb(0 0 0/.6)}
+#total{display:flex;align-items:center;gap:10px}
+#vOr{font:400 clamp(1.9rem,1.4rem + 2.5vw,2.6rem)/1.05 var(--titre);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#ffe9a8;text-shadow:0 2px 0 #7a4c08,0 0 22px rgb(255 190 60/.35)}
+#vOr.bump{animation:bump .22s}
+@keyframes bump{40%{transform:scale(1.06)}}
+#vNom{margin-top:-4px;font-size:.78rem;font-weight:600;color:#e8c77a}
+#vNom:empty{display:none}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#vClic{display:inline-flex;align-items:center;gap:4px}#vClic svg{width:15px;height:15px;margin:-2px 0}
+#vClic.bump{animation:bump .3s}
+#vPs,#vClic{padding:2px 12px;border-radius:999px;background:rgb(0 0 0/.3);box-shadow:inset 0 0 0 1px rgb(255 215 94/.2);font-size:.8rem;font-weight:600;color:#e8c77a;font-variant-numeric:tabular-nums}
+#fren{margin-top:2px;padding:2px 12px;border-radius:999px;background:linear-gradient(#e0452c,#a8261a);box-shadow:0 0 14px rgb(255 90 40/.6);color:#fff;font-size:.8rem;font-weight:600}
+#fren[hidden]{display:none}
+#son{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.1);color:#fff}
+#son svg{width:20px;height:20px}
+#son.coupe .ondes{display:none}
+
+/* La scène */
+#scene{position:relative;overflow:hidden;background:#2a1d12;touch-action:manipulation}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#roi{position:absolute;left:10px;top:10px;right:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+#roi.vu{opacity:1;transform:none}
+#roi img{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(#fff3cf,#e8c77a);box-shadow:0 0 0 2.5px #a8730c,0 4px 10px rgb(0 0 0/.4)}
+#roi p{margin:2px 0 0;padding:7px 12px;border-radius:4px 14px 14px 14px;background:#fff8e6;color:#2a1d10;border:2px solid #c99a4e;font-weight:600;font-size:.86rem;line-height:1.3;box-shadow:0 8px 20px -10px rgb(0 0 0/.6);max-width:20rem}
+
+/* Le panneau : améliorations puis boutique */
+#panneau{position:relative;overflow:auto;overscroll-behavior:contain;padding:12px 12px max(14px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 60% at 50% 0,rgb(255 255 255/.35),transparent 70%),var(--fond);border-top:8px solid var(--bois);box-shadow:inset 0 8px 12px -8px rgb(0 0 0/.5)}
+@media (prefers-color-scheme:dark){#panneau{background:radial-gradient(120% 60% at 50% 0,rgb(255 200 120/.06),transparent 70%),var(--fond)}}
+#panneau h2{margin:6px 0 10px;font:400 .82rem/1 var(--titre);letter-spacing:.04em}
+#panneau h2 span{display:inline-block;padding:6px 18px 6px 12px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);text-shadow:0 1px 0 #4a1308}
+#amelio[hidden]{display:none}
+#amelio .ligne{display:flex;gap:4px;padding:2px 0 4px}
+.up{flex:none;scroll-snap-align:start;width:84px;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border-radius:14px;text-align:center;animation:arrive .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes arrive{from{transform:scale(.6);opacity:0}}
+.up .med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,inset 0 0 0 5px #4a453e,0 3px 0 #3a352e,0 6px 10px -4px rgb(0 0 0/.5)}
+.up .med canvas{width:54px;height:54px;border-radius:50%}
+.up .med svg{width:40px;height:40px}
+.up .ruban{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;font:400 .66rem/1.2 var(--titre);white-space:nowrap;box-shadow:0 2px 0 #4a1308}
+.up b{margin-top:6px;font-size:.7rem;line-height:1.15;font-weight:600}
+.up .gain{font-style:normal;font-size:.68rem;font-weight:600;line-height:1.1;color:var(--doux)}
+.up.ok .gain{color:var(--texte)}
+#amelio .groupes{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+#amelio .groupe{flex:none;display:grid;align-content:start}#amelio .groupe[hidden]{display:none}
+#amelio .groupe+.groupe{padding-left:10px;border-left:1.5px dashed color-mix(in srgb,var(--plaque-bord) 50%,transparent)}
+#amelio h3{display:flex;align-items:center;gap:8px;margin:0 2px 4px;font-size:.74rem;font-weight:600;color:var(--doux);text-transform:uppercase;letter-spacing:.06em}
+
+.up small{display:flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--cher);font-variant-numeric:tabular-nums}
+.up small .piece{width:11px;height:11px}
+.up.ok .med{box-shadow:inset 0 0 0 3px #f2b632,inset 0 0 0 5px #8a5a08,0 3px 0 #6b4306,0 0 0 3px rgb(242 182 50/.3),0 0 18px rgb(255 200 60/.55);animation:pret 1.6s ease-in-out infinite}
+.up.ok small{color:var(--vert)}
+.up:not(.ok) .med canvas{filter:saturate(.35) brightness(.8)}
+@keyframes pret{50%{transform:translateY(-2px)}}
+.liste{display:grid;gap:8px}
+.bat{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:72px;padding:6px 14px 6px 6px;border-radius:12px;text-align:left;overflow:hidden;transition:transform .08s;
+  background:radial-gradient(circle at 8px 8px,var(--plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) 8px,var(--plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at 8px calc(100% - 8px),var(--plaque-bord) 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),var(--plaque-bord) 2px,transparent 2.5px),
+    repeating-linear-gradient(0deg,transparent 0 11px,rgb(120 80 30/.06) 11px 12px),linear-gradient(var(--plaque),var(--plaque2));
+  box-shadow:inset 0 0 0 2px var(--plaque-bord),inset 0 2px 0 3px rgb(255 255 255/.25),0 3px 0 color-mix(in srgb,var(--plaque-bord) 70%,#000)}
+.bat:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--plaque-bord),0 1px 0 color-mix(in srgb,var(--plaque-bord) 70%,#000)}
+.bat .ic{width:60px;height:60px;border-radius:10px;background:radial-gradient(circle at 50% 30%,#6a4a2c,#2a1c10 80%);display:grid;place-items:end center;overflow:hidden;box-shadow:inset 0 0 0 2px #2a1c10,inset 0 -10px 14px -8px rgb(0 0 0/.6)}
+.bat .ic canvas{width:60px;height:60px}
+.bat .nom{display:grid;line-height:1.2}
+.bat .nom b{font-size:1rem}
+.bat .nom small{font-size:.76rem;color:var(--doux)}
+.bat .prix{display:flex;align-items:center;gap:5px;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--cher)}
+.bat .n{font:400 1.7rem/1 var(--titre);color:color-mix(in srgb,var(--plaque-bord) 75%,transparent);text-align:right;min-width:2ch;text-shadow:0 1px 0 rgb(255 255 255/.35)}
+.bat .jauge{position:absolute;left:6px;right:auto;bottom:4px;height:3px;background:var(--or);border-radius:2px;opacity:.8}
+.bat.ok{box-shadow:inset 0 0 0 2px #d89a1c,inset 0 2px 0 3px rgb(255 255 255/.25),0 3px 0 #8a5a08,0 0 0 3px rgb(242 182 50/.28),0 0 16px -2px rgb(255 200 60/.45)}
+.bat.ok .prix{color:var(--vert)}
+.bat.ok::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 245 200/.45) 50%,transparent 60%);transform:translateX(-100%);animation:reflet 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes reflet{40%,100%{transform:translateX(100%)}}
+.bat:not(.ok) .ic canvas{filter:saturate(.5) brightness(.85)}
+.bat.mystere{pointer-events:none;opacity:.6}
+.bat.mystere b{letter-spacing:.2em}
+.bat.mystere .ic canvas{filter:brightness(0) opacity(.55)}
+.bat.neuf{animation:arrive .4s cubic-bezier(.2,.8,.3,1)}
+
+
+/* Le trône */
+#trone{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 2px #a8730c}
+#trone[hidden]{display:none}
+#trone .ic{width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 24 3 10l7 6 6-9 6 9 7-6-2 14z' fill='%23f2b632' stroke='%237a4c08' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M6 27h20' stroke='%237a4c08' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='18' r='2.2' fill='%23c8321e'/%3E%3C/svg%3E") center/contain no-repeat}
+#trBadge{position:absolute;right:-6px;bottom:-4px;padding:1px 6px;border-radius:999px;background:#c8321e;color:#fff;font:400 .66rem/1.3 var(--titre);font-style:normal}
+#trBadge:empty{display:none}
+#trone.pret{animation:appel 1.8s ease-in-out infinite;box-shadow:inset 0 0 0 2px #f2b632,0 0 16px rgb(255 200 60/.6)}
+@keyframes appel{50%{transform:scale(1.08)}}
+#ecranTrone{position:fixed;inset:0;z-index:8;display:grid;place-items:start center;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 10px 24px;background:rgb(15 9 4/.72)}
+#ecranTrone[hidden]{display:none}
+#ecranTrone .carte{position:relative;width:min(100%,30rem);padding:14px 14px 18px;border-radius:16px;background:var(--fond);box-shadow:inset 0 0 0 3px var(--plaque-bord),0 20px 50px -10px #000;animation:arrive .3s cubic-bezier(.2,.8,.3,1)}
+#ecranTrone h2{margin:6px 0 8px;font:400 .82rem/1 var(--titre);letter-spacing:.04em}
+#ecranTrone h2 span{display:inline-block;padding:6px 18px 6px 12px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%)}
+#fermerTrone{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--creux)}
+#fermerTrone svg{width:20px;height:20px}
+#ecranTrone .sous{margin:0 2px;font-size:.8rem;color:var(--doux);font-weight:600}
+#tourCv{display:block;width:100%;height:190px;margin:6px 0;border-radius:12px;background:linear-gradient(#3a2a1b,#1e140b)}
+#ecranTrone .cour{display:flex;align-items:center;gap:6px;margin:4px 2px 10px;font-size:.95rem}
+#ecranTrone .cour svg,#ecranTrone .dispo svg{width:22px;height:22px}
+#ecranTrone .cour b{font:400 1.2rem var(--titre)}
+#ecranTrone .cour span{color:var(--vert);font-weight:600;font-size:.85rem}
+.neuve{padding:12px;border-radius:12px;background:linear-gradient(var(--plaque),var(--plaque2));box-shadow:inset 0 0 0 2px var(--plaque-bord)}
+.neuve .gain{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.neuve .gain small{font-weight:600;color:var(--doux)}
+.neuve .gain b{font:400 1.15rem var(--titre);color:var(--or-fonce);white-space:nowrap}
+.neuve .jauge{height:8px;margin:8px 0 4px;border-radius:4px;background:color-mix(in srgb,var(--plaque-bord) 30%,transparent);overflow:hidden}
+.neuve .jauge i{display:block;height:100%;background:linear-gradient(90deg,#d89a1c,#ffd75e)}
+.neuve .petit{margin:0;font-size:.76rem;color:var(--doux)}
+.neuve .regle{margin:8px 0 10px;font-size:.82rem}
+#batir{width:100%;min-height:48px;border-radius:12px;background:linear-gradient(#ffd75e,#d89a1c);color:#3a2408;font:400 .95rem var(--titre);box-shadow:0 4px 0 #8a5a08}
+#batir:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a08}
+#batir.sur{background:linear-gradient(#e0452c,#a8261a);color:#fff;box-shadow:0 4px 0 #5a1208}
+#batir:disabled{background:var(--creux);color:var(--doux);box-shadow:none}
+#ecranTrone .dispo{display:flex;align-items:center;gap:6px;margin:0 2px 8px;font-weight:600}
+#arbre{display:grid;gap:14px}
+#arbre .rang{display:flex;justify-content:center;gap:8px;position:relative}
+#arbre .rang+.rang::before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:2px dashed color-mix(in srgb,var(--plaque-bord) 60%,transparent)}
+.dec{width:96px;display:grid;justify-items:center;align-content:start;gap:3px;text-align:center}
+.dec .med{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,0 3px 0 #3a352e}
+.dec .med svg{width:30px;height:30px}
+.dec .ruban{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:4px;background:linear-gradient(#a83a24,var(--ruban));color:#ffe9b0;font:400 .66rem/1.3 var(--titre);font-style:normal;white-space:nowrap}
+.dec .ruban::before{content:"";display:inline-block;width:9px;height:8px;margin-right:3px;background:#f2b632;clip-path:polygon(0 100%,0 20%,30% 55%,50% 0,70% 55%,100% 20%,100% 100%)}
+.dec b{margin-top:6px;font-size:.72rem;line-height:1.15}
+.dec small{font-size:.66rem;line-height:1.2;color:var(--doux)}
+.dec.ok .med{box-shadow:inset 0 0 0 3px #f2b632,0 3px 0 #6b4306,0 0 16px rgb(255 200 60/.55);animation:pret 1.6s ease-in-out infinite}
+.dec.pris .med{background:radial-gradient(circle at 50% 35%,#ffe38a,#d89a1c 75%);box-shadow:inset 0 0 0 3px #8a5a08,0 3px 0 #6b4306}
+.dec.pris .ruban{background:var(--vert);color:#fff}
+.dec.ferme{opacity:.45}
+.dec.ferme .med svg{filter:grayscale(1)}
+#flash{position:fixed;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle,#fff6d0,#ffd75e 60%,#c88a10);opacity:0}
+#flash.vu{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+#maquette{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0 4px}
+#maquette button{padding:6px 14px;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--doux);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--texte) 25%,transparent)}
+
+/* Les messages */
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:16px;background:#1f2416;color:#fff;font-weight:600;font-size:.88rem;box-shadow:0 10px 26px -10px rgb(0 0 0/.55);opacity:0;pointer-events:none;transition:opacity .25s;width:max-content;max-width:calc(100% - 24px);text-align:center;z-index:5}
+#toast.vu{opacity:1}
+#toast small{display:block;color:#e8c77a;font-weight:400}
+#chargement{position:fixed;inset:0;display:grid;place-items:center;background:#1c140d;color:#e8c77a;font-weight:600;z-index:9}
+#chargement[hidden]{display:none}
+
+@media (min-width:900px){
+  #jeu{grid-template-columns:minmax(0,1fr) 27rem;grid-template-rows:auto minmax(0,1fr)}
+  #haut{grid-column:1}#scene{grid-column:1;grid-row:2}
+  #panneau{grid-column:2;grid-row:1/3;padding:16px;border-top:0;border-left:8px solid var(--bois);box-shadow:inset 8px 0 12px -8px rgb(0 0 0/.5)}
+}
+@media (prefers-reduced-motion:reduce){#trone.pret,.dec.ok .med,#flash.vu{animation:none}.up,.bat.neuf,#vOr.bump,.up.ok .med,.bat.ok::after{animation:none}.bat.ok::after{display:none}#roi{transition:none}}
+</style>
+</head>
+<body>
+<div id="jeu">
+  <header id="haut">
+    <span id="total"><span class="piece grande"></span><b id="vOr" aria-live="off">0</b></span><span id="vNom"></span>
+    <span id="stats"><span id="vPs">0 par seconde</span><span id="vClic" title="Ce que rapporte un toucher sur le filon"></span></span>
+    <span id="fren" hidden></span>
+    <button id="trone" hidden aria-label="Le trône : tour neuve et décrets"><span class="ic"></span><i id="trBadge"></i></button>
+    <button id="son" class="coupe" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="ondes"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></svg></button>
+  </header>
+  <section id="scene" aria-label="Le filon du Roi gobelin">
+    <canvas id="cv" role="button" tabindex="0" aria-label="Le filon : touche pour piocher de l'or"></canvas>
+    <div id="roi" aria-live="polite"><img src="img/tete-gobelin.webp" alt="Le Roi gobelin"><p></p></div>
+  </section>
+  <section id="panneau">
+    <div id="amelio" hidden><h2><span>Améliorations</span></h2><div class="groupes"><div class="groupe" id="gToucher"><h3>Ton toucher</h3><div class="ligne"></div></div><div class="groupe" id="gGob"><h3>Tes gobelins</h3><div class="ligne"></div></div></div></div>
+    <h2><span>Recruter</span></h2>
+    <div class="liste" id="liste"></div>
+    <div id="maquette"><button id="avance">Maquette : 10 min plus tard</button><button id="saut">Maquette : sauter loin</button><button id="efface">Maquette : tout effacer</button></div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="ecranTrone" role="dialog" aria-modal="true" aria-labelledby="trTitre" hidden>
+  <div class="carte">
+    <button id="fermerTrone" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="trTitre"><span>Le trône</span></h2>
+    <p id="trTours" class="sous"></p>
+    <canvas id="tourCv" aria-label="Ta tour : un étage par métier recruté. À droite, la tour neuve."></canvas>
+    <p id="trCour" class="cour"></p>
+    <section class="neuve">
+      <div class="gain"><small>Bâtir une tour neuve</small><b id="trGain"></b></div>
+      <div class="jauge"><i id="trJauge"></i></div>
+      <p id="trProchaine" class="petit"></p>
+      <p class="regle">Tu repars de zéro : or, gobelins, améliorations. Tu gardes tes couronnes et tes décrets.</p>
+      <button id="batir">Bâtir la tour neuve</button>
+    </section>
+    <h2><span>Décrets du Roi</span></h2>
+    <p id="trDispo" class="dispo"></p>
+    <div id="arbre"></div>
+  </div>
+</div>
+
+<p id="chargement">Les gobelins se préparent…</p>
+
+<script src="moteur.js"></script>
+<script src="roi.js"></script>
+<script>
+{
+const M=window.Moteur,$=i=>document.getElementById(i);
+const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TEST=location.search.includes("test");
+
+/* ---------- Les règles : une seule ressource, l'or ---------- */
+const CROIT=1.15;
+const BAT=[
+  {nom:"Gobelin à la pioche",quoi:"Il pioche le filon.",cout:15,prod:.1,tenue:[.42,.3,.14]},
+  {nom:"Porteur",quoi:"Il ramasse les éclats tombés.",cout:100,prod:1,tenue:[.35,.38,.18]},
+  {nom:"Fondeur",quoi:"Il fond les éclats en lingots.",cout:1100,prod:8,tenue:[.5,.2,.08]},
+  {nom:"Forgeron",quoi:"Il forge des épées pour les héros.",cout:12000,prod:47,tenue:[.2,.2,.22]},
+  {nom:"Brasseur",quoi:"Il brasse une bière verte qui se vend bien.",cout:130000,prod:260,tenue:[.55,.4,.15]},
+  {nom:"Contrebandier",quoi:"Il revend tout ce qui a été volé.",cout:1.4e6,prod:1400,tenue:[.15,.12,.2]},
+  {nom:"Alchimiste",quoi:"Il change le plomb en or. Parfois.",cout:20e6,prod:7800,tenue:[.25,.15,.35]},
+];
+// chaque métier a quatre améliorations ×2, à 1, 5, 25 et 50 recrues
+const NOMS_UP=[["Pioches en fer","Pioches en acier","Pioches en or","Pioches en mithril"],["Sacs plus grands","Brouettes","Brouettes doubles","Brouettes volantes"],["Soufflets","Creusets","Lave fraîche","Feu de dragon"],
+  ["Marteaux lourds","Enclumes doubles","Trempe à la bave","Lames qui chantent"],["Houblon des marais","Tonneaux plus gros","Recette du Roi","Bière qui pétille"],["Faux poids","Revendeurs","Contrebande","Tout le monde paie"],
+  ["Plomb choisi","Grand chaudron","Formule exacte","Pierre presque philosophale"]];
+const SEUILS=[1,5,25,50],MULT_UP=[10,50,500,5000];
+const UPS=[];
+BAT.forEach((b,k)=>SEUILS.forEach((s,j)=>UPS.push({id:"b"+k+j,nom:NOMS_UP[k][j],eff:`${b.nom.split(" ")[0]}s ×2`,cout:b.cout*MULT_UP[j],k,cond:()=>S.b[k]>=s})));
+UPS.push({id:"c0",nom:"Doigts de troll",eff:"Toucher ×2",cout:100,clic:1,cond:()=>S.b[0]>=1});
+UPS.push({id:"c1",nom:"Poigne de fer",eff:"Toucher ×2",cout:500,clic:1,cond:()=>S.b[0]>=5});
+UPS.push({id:"c2",nom:"Coup de génie",eff:"Toucher ×2",cout:10000,clic:1,cond:()=>S.b[0]>=10});
+UPS.push({id:"p0",nom:"Toucher en or",eff:"+1 % de la production",cout:50000,pct:1,cond:()=>S.clics>=200&&S.b[2]>=1});
+UPS.push({id:"p1",nom:"Main du Roi",eff:"+1 % de la production",cout:5e6,pct:1,cond:()=>S.clics>=500&&S.b[4]>=1});
+UPS.sort((a,b)=>a.cout-b.cout);
+const R={pepite:[70,150],pepiteVie:13,frenesie:30,frenMult:7};
+// les décrets du Roi : pouvoirs permanents, payés en couronnes, gardés à chaque tour neuve
+const DECRETS=[
+  {id:"d1",nom:"Doigts bénis",eff:"Toucher ×3",cout:1,req:[],rang:0},
+  {id:"d2",nom:"Recrues fidèles",eff:"Chaque tour neuve commence avec 10 piocheurs",cout:3,req:["d1"],rang:1},
+  {id:"d3",nom:"Pluie de pépites",eff:"La pépite vient deux fois plus souvent",cout:3,req:["d1"],rang:1},
+  {id:"d4",nom:"Longue absence",eff:"Tes gobelins travaillent 24 h sans toi au lieu de 8",cout:5,req:["d1"],rang:1},
+  {id:"d5",nom:"Marchands du Roi",eff:"Les recrues coûtent 10 % de moins",cout:10,req:["d2"],rang:2},
+  {id:"d6",nom:"Frénésie tenace",eff:"La pépite reste deux fois plus longtemps, la frénésie dure 60 s",cout:10,req:["d3"],rang:2},
+  {id:"d7",nom:"Métiers connus",eff:"Les métiers déjà vus sont dévoilés dès le départ",cout:25,req:["d5"],rang:3},
+  {id:"d8",nom:"Couronne lourde",eff:"Chaque couronne donne +2 % au lieu de +1 %",cout:50,req:["d6"],rang:3}];
+
+/* ---------- L'état ---------- */
+const CLE="tour-gobelin-v5";
+const neuf=()=>({or:0,total:0,vie:0,clics:0,b:BAT.map(()=>0),up:[],vus:1,vu:Date.now(),pepVue:0,dits:{},couronnes:0,decrets:[],tours:0,vusMax:1});
+let S;
+function charger(){try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.b){S=Object.assign(neuf(),x);if(!x.vie)S.vie=S.total;while(S.b.length<BAT.length)S.b.push(0);return}}catch(e){}S=neuf()}
+function sauver(){S.vu=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
+
+/* ---------- Les calculs ---------- */
+const a=id=>id[0]==="d"?S.decrets.includes(id):S.up.includes(id);
+const multCour=()=>1+S.couronnes*(a("d8")?.02:.01);
+const multBat=k=>2**UPS.filter(u=>u.k===k&&a(u.id)).length;
+const prodBat=k=>BAT[k].prod*S.b[k]*multBat(k);
+const prodBase=()=>BAT.reduce((s,_,k)=>s+prodBat(k),0)*multCour();
+let frenesie=0;
+const prod=()=>prodBase()*(frenesie>0?R.frenMult:1);
+const valeurClic=()=>2**UPS.filter(u=>u.clic&&a(u.id)).length*(a("d1")?3:1)+prod()*.01*UPS.filter(u=>u.pct&&a(u.id)).length;
+const prix=k=>Math.ceil(BAT[k].cout*CROIT**S.b[k]*(a("d5")?.9:1));
+const vieP=()=>R.pepiteVie*(a("d6")?2:1);
+function gagner(g){S.or+=g;S.total+=g;S.vie+=g}
+
+/* ---------- Les nombres, à la française ---------- */
+const groupes=n=>String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+function nombre(n){if(n<1e6)return n<10&&n%1?n.toFixed(1).replace(".",","):groupes(n);const m=["million","milliard","billion","billiard","trillion"];let i=0;n/=1e6;while(+n.toFixed(3)>=1000&&i<m.length-1){n/=1000;i++}return n.toFixed(n<10?3:n<100?2:1).replace(".",",")+" "+m[i]+(n>=2?"s":"")}
+const net=n=>nombre(n).replace(/(,\d*?)0+ /,"$1 ").replace(", "," ");
+const court=n=>{if(n<1e4)return nombre(n);const s=[""," k"," M"," Md"," T"];let i=0;while(n>=1000&&i<s.length-1){n/=1000;i++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n)+"").replace(".",",")+s[i]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Les images 3D, faites une fois au démarrage ---------- */
+let DPR=Math.min(2,devicePixelRatio||1);const IM={};
+const PROFIL=-1.15,POSES=[.05,.55,1];
+function alea(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+const PEAUX=[[.15,.36,.085],[.2,.4,.1],[.3,.42,.12],[.12,.3,.1],[.32,.4,.1],[.18,.3,.22]];
+function look(k,v=0){const r=alea(k*97+v*31+7);const pk=a=>a[Math.floor(r()*a.length)];
+  return{peau:k===0?pk(PEAUX):[.15,.36,.085],tenue:BAT[k].tenue,tenue2:pk([[.25,.2,.12],[.6,.15,.1],[.15,.15,.2]]),coif:k===0?pk([0,0,2,4,1]):k===2?2:k===5?4:0,nez:Math.floor(r()*3),dent:Math.floor(r()*3),or:Math.floor(r()*4),ventre:r()*.5,taille:.94+r()*.12}}
+let echG=0;
+function preparer(){
+  echG=Math.max(.8,roc.r/95);const ppm=78*DPR*echG;
+  IM.pioche=POSTES.map((p,v)=>[0,1,2].map(j=>M.piece(Object.assign(look(0,v),{out:1,outM:[.5,.5,.52],pose:POSES[j]}),ppm*p[2],1.3,PROFIL)));
+  IM.porte=BAT.map((b,k)=>k?[0,1].map(j=>M.piece(Object.assign(look(k),{porte:k,pas:j?1:-1}),ppm*.8,1.3,PROFIL)):null);
+  if(!IM.icone)IM.icone=BAT.map((b,k)=>M.piece(Object.assign(look(k,1),k?{porte:k,pas:0}:{out:1,outM:[.5,.5,.52],pose:.15},{boite:[-.82,.82,.55,2.25]}),130/1.64,1.5,-.5));
+  IM.filon=M.piece({obj:7,ech:1},roc.r*.98*DPR,1.4,-.4);
+  IM.pepD=M.piece({obj:5,ech:.9},120*DPR*Math.min(1.4,echG),1.4);
+  // le Roi : trois regards (vers le filon, de face, vers son trésor)
+  const pr=roiP.h*DPR/2.3;IM.roi=[.65,.1,-.45].map(a=>M.piece({obj:1,ech:1},pr,1.3,a));
+  // le trésor : quatre tailles, de la poignée de pièces à la montagne
+  IM.tresor=[0,.33,.66,1].map(f=>M.piece({obj:8,ech:1,fill:f},roiP.h*DPR*.62,1.3,0));
+  IM.rat=[1.5,-1.5].map(a=>M.piece({obj:6,ech:1},roiP.h*DPR*.55,1.3,a));
+  decor=null}
+
+/* ---------- La scène ---------- */
+const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,sol=0,roc={x:0,y:0,r:0},roiP={x:0,y:0,h:0},decor=null;
+function taille(){const r=$("scene").getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+  sol=H*.86;const rr=Math.min(W*.24,H*.3,170);roc={x:W*(W>700?.42:.36),y:sol-rr*.62,r:rr};const rh=Math.min(H*.46,W*.34,rr*1.9);roiP={x:Math.min(W-rh*.42-8,roc.x+rr*2.3),y:sol+4,h:rh};decor=null}
+// le décor fixe, peint une fois : mur de pierres, entrée de mine, sol
+function peindreDecor(){const c=document.createElement("canvas");c.width=W*DPR;c.height=H*DPR;const x=c.getContext("2d");x.scale(DPR,DPR);const r=alea(42);
+  let g=x.createLinearGradient(0,0,0,sol);g.addColorStop(0,"#2c1f14");g.addColorStop(1,"#3d2b1b");x.fillStyle=g;x.fillRect(0,0,W,sol);
+  // mur de pierres
+  const hb=Math.max(22,H*.085);for(let y=-hb*.3,l=0;y<sol;y+=hb,l++){let xx=-(l%2)*hb*.8;while(xx<W){const w=hb*(1.3+r()*1.1),t=.75+r()*.35;
+    x.fillStyle=`rgb(${Math.round(70*t)},${Math.round(52*t)},${Math.round(36*t)})`;x.beginPath();x.roundRect(xx+2,y+2,w-4,hb-4,6);x.fill();
+    x.fillStyle="rgba(255,225,170,.07)";x.fillRect(xx+5,y+3,w-10,2);x.fillStyle="rgba(0,0,0,.18)";x.fillRect(xx+5,y+hb-6,w-10,2);xx+=w}}
+  // l'entrée de la mine derrière le filon
+  const ew=roc.r*2.9,eh=roc.r*2.35,ex=roc.x,ey=sol;
+  x.save();x.beginPath();x.moveTo(ex-ew/2,ey);x.lineTo(ex-ew/2,ey-eh*.84);x.lineTo(ex+ew/2,ey-eh*.84);x.lineTo(ex+ew/2,ey);x.closePath();
+  g=x.createRadialGradient(ex,ey-eh*.35,roc.r*.2,ex,ey-eh*.4,eh);g.addColorStop(0,"#0a0604");g.addColorStop(1,"#1a110a");x.fillStyle=g;x.fill();x.restore();
+  const bw=Math.max(10,roc.r*.16);
+  const poutre=(x0,y0,w,h)=>{const gg=x.createLinearGradient(x0,0,x0+w,0);gg.addColorStop(0,"#5a3a1e");gg.addColorStop(.5,"#7a5130");gg.addColorStop(1,"#4a2f17");x.fillStyle=gg;x.fillRect(x0,y0,w,h);
+    x.strokeStyle="rgba(30,18,8,.35)";x.lineWidth=1;for(let i=1;i<3;i++){x.beginPath();x.moveTo(x0+w*i/3,y0+4);x.lineTo(x0+w*i/3+(r()-.5)*3,y0+h-4);x.stroke()}x.strokeStyle="#2a1a0c";x.lineWidth=2;x.strokeRect(x0,y0,w,h)};
+  poutre(ex-ew/2-bw*.5,ey-eh*.8,bw,eh*.8);poutre(ex+ew/2-bw*.5,ey-eh*.8,bw,eh*.8);
+  {const y0=ey-eh*.86,hh=bw*1.05;const gg=x.createLinearGradient(0,y0,0,y0+hh);gg.addColorStop(0,"#7a5130");gg.addColorStop(1,"#4a2f17");x.fillStyle=gg;x.fillRect(ex-ew/2-bw,y0,ew+bw*2,hh);x.strokeStyle="#2a1a0c";x.lineWidth=2;x.strokeRect(ex-ew/2-bw,y0,ew+bw*2,hh);
+   x.fillStyle="#2a1a0c";for(const dx of[-ew/2,ew/2]){x.beginPath();x.arc(ex+dx,y0+hh/2,2.5,0,7);x.fill()}}
+  // le sol : terre, cailloux, paillettes d'or
+  g=x.createLinearGradient(0,sol,0,H);g.addColorStop(0,"#4a3420");g.addColorStop(1,"#241810");x.fillStyle=g;x.fillRect(0,sol,W,H-sol);
+  x.fillStyle="rgba(255,220,160,.12)";x.fillRect(0,sol,W,2);
+  for(let i=0;i<W*.5;i++){const px=r()*W,py=sol+4+r()*(H-sol-4),s=1+r()*2.5;x.fillStyle=r()<.08?"rgba(242,182,50,.8)":`rgba(${20+r()*40|0},${14+r()*25|0},8,.6)`;x.beginPath();x.ellipse(px,py,s*1.4,s*.7,0,0,7);x.fill()}
+  decor=c}
+const TORCHES=()=>[[roc.x-roc.r*1.45-Math.max(10,roc.r*.16)*.1,sol-roc.r*2.35*.62],[roc.x+roc.r*1.45,sol-roc.r*2.35*.62]];
+function lumieres(){for(const [tx,ty] of TORCHES()){const fl=reduit?1:1+.07*Math.sin(tps*11+tx)+.04*Math.sin(tps*23+ty);
+    const rg=cx.createRadialGradient(tx,ty,2,tx,ty,H*.6*fl);rg.addColorStop(0,"rgba(255,170,70,.32)");rg.addColorStop(.5,"rgba(255,140,40,.08)");rg.addColorStop(1,"rgba(255,140,40,0)");cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+    cx.fillStyle="#3a2412";cx.fillRect(tx-3,ty,6,18);cx.fillStyle="#2a1a0c";cx.fillRect(tx-5,ty-2,10,5);
+    const f=cx.createRadialGradient(tx,ty-6,1,tx,ty-8,11*fl);f.addColorStop(0,"#fff3b0");f.addColorStop(.45,"#ffb43c");f.addColorStop(1,"rgba(230,80,20,0)");cx.fillStyle=f;cx.beginPath();cx.ellipse(tx,ty-9,7*fl,13*fl,Math.sin(tps*7)*.08,0,7);cx.fill()}}
+// les gobelins qui piochent : de chaque côté du filon, tournés vers lui
+const POSTES=[[-1.08,.02,1],[1.08,.02,1],[-.94,-.3,.86],[.96,-.28,.86],[-1.22,.28,1.06],[1.22,.28,1.06],[-.8,-.5,.76],[.82,-.48,.76]];
+const piocheurs=POSTES.map((p,i)=>({ph:Math.random(),d:p,coup:0}));
+let marcheurs=[],parts=[],textes=[],ondes=[],tps=0,ecrase=0,pep=null,secoue=0,hopRoi=0;
+// le trésor du Roi : un tas de pièces en 3D qui grossit avec tout l'or gagné, et qui scintille
+const ETINC=Array.from({length:7},(_,i)=>({a:i*1.9,ph:i*.37}));
+function niveauTresor(){const t=Math.log10(S.total+10);return t<3?0:t<5?1:t<7.5?2:3}
+function tresor(){const im=IM.tresor&&IM.tresor[niveauTresor()];if(!im)return sol;const w=im.width/DPR,h=im.height/DPR,x=roiP.x+roiP.h*.06,y=sol+6;
+  cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cx.ellipse(x,y,w*.42,w*.07,0,0,7);cx.fill();
+  const gl=cx.createRadialGradient(x,y-h*.4,4,x,y-h*.4,w*.7);gl.addColorStop(0,"rgba(255,200,70,.22)");gl.addColorStop(1,"rgba(255,180,50,0)");cx.fillStyle=gl;cx.fillRect(x-w,y-h*1.5,w*2,h*2);
+  cx.drawImage(im,x-w*im.cx,y-h*(1-im.pied),w,h);
+  const f=[0,.33,.66,1][niveauTresor()],top=.68*(.5+.7*f)*roiP.h*.62/1;
+  if(!reduit)for(const e of ETINC){const k=Math.max(0,Math.sin(tps*1.6+e.ph*9));if(k<.25)continue;const px=x+Math.cos(e.a*3.7)*w*.3,py=y-top*(.25+.6*Math.abs(Math.sin(e.a*2.1))),s=(3+5*k)*(echG||1);
+    cx.fillStyle=`rgba(255,250,220,${k})`;cx.beginPath();cx.moveTo(px,py-s);cx.lineTo(px+s*.25,py-s*.25);cx.lineTo(px+s,py);cx.lineTo(px+s*.25,py+s*.25);cx.lineTo(px,py+s);cx.lineTo(px-s*.25,py+s*.25);cx.lineTo(px-s,py);cx.lineTo(px-s*.25,py-s*.25);cx.fill()}
+  return y-top*.55}
+// le Roi surveille : ses gobelins, la pépite, les rats qui en veulent à son or
+const roi={regard:0,t:2,tourne:0,agite:0,alerte:0};
+function regarder(r){if(roi.regard!==r){roi.regard=r;roi.tourne=1}}
+let rat=null,tRat=80;
+function scene(){
+  if(!decor)peindreDecor();cx.drawImage(decor,0,0,W,H);lumieres();
+  const yRoi=tresor();
+  // le Roi respire, et sautille quand on lui apporte de l'or
+  if(rat)dessinerRat();
+  {const im=IM.roi[roi.regard],w=im.width/DPR,h=im.height/DPR,b=reduit?0:Math.sin(tps*2.2)*.012,hp=Math.sin(Math.min(1,hopRoi)*Math.PI)*roiP.h*.06,
+    rz=(reduit?0:Math.sin(tps*19)*.07*Math.min(1,roi.agite*2))+(roi.regard===0?-.025:0),sx=1-roi.tourne*.1;
+    cx.save();cx.translate(roiP.x,yRoi-hp);cx.rotate(rz);cx.scale((1-b*.5)*sx,1+b);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore();
+    if(roi.alerte>0){const k=Math.min(1,roi.alerte*3),y=yRoi-h*1.02-hp-(1-k)*8;cx.globalAlpha=k;cx.font="400 26px Bungee,sans-serif";cx.textAlign="center";cx.lineWidth=5;cx.strokeStyle="#2a1406";cx.strokeText("!",roiP.x+w*.05,y);cx.fillStyle="#ff5a3c";cx.fillText("!",roiP.x+w*.05,y);cx.globalAlpha=1}}
+  // les porteurs
+  for(const m of marcheurs){const im=IM.porte[m.k][(m.ph*2|0)%2];if(!im)continue;const s=.9,w=im.width/DPR*s,h=im.height/DPR*s;cx.fillStyle="rgba(0,0,0,.28)";cx.beginPath();cx.ellipse(m.x,m.y,w*.28,w*.07,0,0,7);cx.fill();
+    cx.save();cx.translate(m.x,m.y+(reduit?0:-Math.abs(Math.sin(m.ph*Math.PI*2))*2.5));cx.rotate(reduit?0:Math.sin(m.ph*Math.PI*2)*.04);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore()}
+  // les piocheurs de derrière, puis le filon, puis ceux de devant
+  const n=Math.min(S.b[0],POSTES.length);
+  const gob=i=>{const p=piocheurs[i],d=p.d,c=(p.ph%1),f=c<.45?0:c<.55?1:c<.8?2:c<.9?1:0,im=IM.pioche[i]&&IM.pioche[i][f];if(!im)return;const w=im.width/DPR,h=im.height/DPR,x=roc.x+d[0]*roc.r+(f===2&&c<.62?Math.sign(-d[0])*2:0),y=sol+d[1]*roc.r*.3;
+    cx.fillStyle="rgba(0,0,0,.32)";cx.beginPath();cx.ellipse(x,y,w*.3,w*.08,0,0,7);cx.fill();cx.save();cx.translate(x,y);if(d[0]>0)cx.scale(-1,1);cx.drawImage(im,-w*im.cx,-h*(1-im.pied),w,h);cx.restore()};
+  for(let i=0;i<n;i++)if(piocheurs[i].d[1]<0)gob(i);
+  const f=IM.filon;if(f){const sc=1+ecrase*.05,sy=1-ecrase*.09,w=f.width/DPR,h=f.height/DPR,sx=secoue?Math.sin(tps*70)*secoue:0;
+    cx.fillStyle="rgba(0,0,0,.4)";cx.beginPath();cx.ellipse(roc.x,sol+2,roc.r*1.2,roc.r*.2,0,0,7);cx.fill();
+    const lu=(frenesie>0?.75:.28)+(reduit?0:.08*Math.sin(tps*2.5))+ecrase*.3;const gl=cx.createRadialGradient(roc.x,roc.y,roc.r*.3,roc.x,roc.y,roc.r*1.8);gl.addColorStop(0,`rgba(255,200,70,${lu})`);gl.addColorStop(1,"rgba(255,170,40,0)");cx.fillStyle=gl;cx.fillRect(roc.x-roc.r*2,roc.y-roc.r*2,roc.r*4,roc.r*4);
+    cx.save();cx.translate(roc.x+sx,sol);cx.scale(sc,sy);cx.drawImage(f,-w*f.cx,-h*(1-f.pied),w,h);cx.restore()}
+  for(let i=0;i<n;i++)if(piocheurs[i].d[1]>=0)gob(i);
+  for(const o of ondes){const u=o.t/.45;cx.strokeStyle=`rgba(255,215,94,${(1-u)*.7})`;cx.lineWidth=3*(1-u)+1;cx.beginPath();cx.ellipse(o.x,o.y,roc.r*(.3+u*.9),roc.r*(.2+u*.6),0,0,7);cx.stroke()}
+  if(S.b[0]>POSTES.length){cx.font="600 12px Geologica,sans-serif";const t=`et ${S.b[0]-POSTES.length} autres`,w=cx.measureText(t).width+16,ty=Math.min(H-24,sol+roc.r*.32);cx.fillStyle="rgba(20,12,6,.75)";rr(roc.x-w/2,ty,w,20,10);cx.fill();cx.fillStyle="#e8c77a";cx.textAlign="center";cx.fillText(t,roc.x,ty+14)}
+  // la pépite dorée
+  if(pep){const im=IM.pepD;const w=im.width/DPR,h=im.height/DPR,b=reduit?0:Math.sin(tps*3)*5,al=Math.min(1,pep.t*3,(vieP()-pep.t)*1.5);cx.save();cx.globalAlpha=Math.max(0,al);cx.translate(pep.x,pep.y+b);
+    if(!reduit){cx.save();cx.rotate(tps*.8);cx.fillStyle="rgba(255,230,140,.25)";for(let i=0;i<8;i++){cx.rotate(Math.PI/4);cx.beginPath();cx.moveTo(0,0);cx.lineTo(w*1.1,-w*.12);cx.lineTo(w*1.1,w*.12);cx.fill()}cx.restore()}
+    const gl=cx.createRadialGradient(0,0,4,0,0,w*.9);gl.addColorStop(0,"rgba(255,230,120,.85)");gl.addColorStop(1,"rgba(255,200,60,0)");cx.fillStyle=gl;cx.beginPath();cx.arc(0,0,w*.9,0,7);cx.fill();cx.rotate(Math.sin(tps*2)*.15);cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}
+  // éclats et pièces
+  for(const p of parts){cx.globalAlpha=Math.max(0,1-p.t/p.vie);if(p.couronne){cx.save();cx.translate(p.x,p.y);cx.rotate(Math.sin(p.t*5)*.3);cx.fillStyle="#f2b632";cx.strokeStyle="#7a4c08";cx.lineWidth=2;cx.beginPath();cx.moveTo(-11,7);cx.lineTo(-13,-7);cx.lineTo(-5,-1);cx.lineTo(0,-10);cx.lineTo(5,-1);cx.lineTo(13,-7);cx.lineTo(11,7);cx.closePath();cx.fill();cx.stroke();cx.restore()}else if(p.piece){const g=cx.createLinearGradient(p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r);g.addColorStop(0,"#fff0a8");g.addColorStop(1,"#d8960f");cx.fillStyle=g;cx.strokeStyle="#8a5a08";cx.lineWidth=1.2;cx.beginPath();cx.ellipse(p.x,p.y,p.r,p.r*Math.max(.25,Math.abs(Math.cos(p.t*12))),0,0,7);cx.fill();cx.stroke()}else{cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}cx.globalAlpha=1;
+  cx.textAlign="center";for(const t of textes){const u=t.t/t.vie,sc=u<.12?.6+u/.12*.5:u<.22?1.1-(u-.12)*1:1;cx.globalAlpha=u>.6?(1-u)/.4:1;cx.save();cx.translate(t.x,t.y);cx.scale(sc,sc);cx.font=`400 ${t.taille||20}px Bungee,sans-serif`;cx.lineWidth=5;cx.lineJoin="round";cx.strokeStyle="rgba(28,16,6,.9)";cx.strokeText(t.txt,0,0);cx.fillStyle=t.c||"#ffe38a";cx.fillText(t.txt,0,0);cx.restore()}cx.globalAlpha=1;
+  // un voile sombre sur les bords
+  const vg=cx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.max(W,H)*.8);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,5,0,.55)");cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function eclats(x,y,n,c){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=60+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:500,r:1.5+Math.random()*2,c:c||["#f2b632","#ffe38a","#8a7a68"][i%3],t:0,vie:.6})}}
+function pieces(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=150+Math.random()*120;parts.push({piece:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:700,r:5,t:0,vie:.9})}}
+
+/* ---------- Le temps qui passe ---------- */
+let tPep=R.pepite[0],tMarche=[];
+function avancer(dt){
+  tps+=dt;const p=prod();if(p>0){gagner(p*dt)}
+  if(frenesie>0){frenesie=Math.max(0,frenesie-dt)}
+  ecrase=Math.max(0,ecrase-dt*7);secoue=Math.max(0,secoue-dt*20);hopRoi=Math.max(0,hopRoi-dt*3);for(const o of ondes)o.t+=dt;ondes=ondes.filter(o=>o.t<.45);
+  // les piocheurs frappent le filon : un éclat à chaque coup
+  const n=Math.min(S.b[0],POSTES.length);for(let i=0;i<n;i++){const q=piocheurs[i],av=q.ph%1;q.ph+=dt*(1.1+i*.07)*(frenesie>0?2:1);if(av<.55&&q.ph%1>=.55&&W){const d=q.d;eclats(roc.x+d[0]*roc.r*.8,sol-roc.r*.22+d[1]*roc.r*.3,3)}}
+  // chaque métier envoie ses porteurs au Roi, plus souvent quand il y en a beaucoup
+  for(let k=1;k<BAT.length;k++){if(!S.b[k])continue;tMarche[k]=(tMarche[k]??Math.random()*2)-dt;if(tMarche[k]<=0&&marcheurs.length<12){tMarche[k]=Math.max(.9,7/Math.sqrt(S.b[k]))*(.7+Math.random()*.6);marcheurs.push({k,x:roc.x+roc.r*(.2+Math.random()*.3),y:sol-2-Math.random()*roc.r*.12,v:(30+Math.random()*12)*Math.max(1,echG),ph:Math.random()})}}
+  for(const m of marcheurs){m.x+=m.v*dt;m.ph+=dt*m.v/(26*Math.max(1,echG));if(m.x>=roiP.x-roiP.h*.32){m.fini=1;pieces(m.x,m.y-20,1);if(hopRoi<=0)hopRoi=1}}marcheurs=marcheurs.filter(m=>!m.fini);
+  for(const q of parts){q.t+=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}parts=parts.filter(q=>q.t<q.vie);
+  for(const t of textes){t.t+=dt;t.y-=40*dt}textes=textes.filter(t=>t.t<t.vie);
+  // le Roi : il regarde surtout ses gobelins, parfois devant lui, et la pépite quand elle passe
+  roi.tourne=Math.max(0,roi.tourne-dt*6);roi.agite=Math.max(0,roi.agite-dt);roi.alerte=Math.max(0,roi.alerte-dt);roi.t-=dt;
+  if(rat)regarder(2);else if(pep)regarder(pep.x<roiP.x?0:2);else if(roi.t<=0){roi.t=2.5+Math.random()*3.5;regarder(Math.random()<.62?0:Math.random()<.7?1:2)}
+  // un rat vient parfois lorgner le trésor : le Roi le chasse tout seul
+  if(S.total>=300){if(!rat){tRat-=dt;if(tRat<=0&&!pep){tRat=70+Math.random()*60;rat={x:W+30,v:-70*Math.max(1,echG),ph:0,etat:"vient"}}}
+    else{rat.x+=rat.v*dt;rat.ph+=dt*9;
+      if(rat.etat==="vient"&&rat.x<Math.min(W-30,roiP.x+roiP.h*.55)){rat.etat="vu";rat.v=0;roi.agite=1.1;roi.alerte=1.4;rat.t=.7;son("rat")}
+      else if(rat.etat==="vu"){rat.t-=dt;if(rat.t<=0){rat.etat="file";rat.v=260*Math.max(1,echG)}}
+      else if(rat.etat==="file"&&rat.x>W+40)rat=null}}
+  // la pépite dorée : rare, elle passe toute seule
+  if(S.total>=2000){if(pep){pep.t+=dt;if(pep.t>vieP())pep=null}else{tPep-=dt;if(tPep<=0){tPep=(R.pepite[0]+Math.random()*(R.pepite[1]-R.pepite[0]))/(a("d3")?2:1);pep={x:W*(.15+Math.random()*.55),y:H*(.2+Math.random()*.35),t:0};son("pepite");if(!S.pepVue)dire("Une pépite dorée ! Touche-la avant qu'elle file.",4)}}}
+}
+
+function dessinerRat(){const im=IM.rat[rat.v>0?1:0],w=im.width/DPR,h=im.height/DPR,y=sol+10,b=rat.v?Math.abs(Math.sin(rat.ph))*3:0;
+  cx.fillStyle="rgba(0,0,0,.3)";cx.beginPath();cx.ellipse(rat.x,y,w*.3,w*.06,0,0,7);cx.fill();cx.drawImage(im,rat.x-w*im.cx,y-h*(1-im.pied)-b,w,h)}
+
+/* ---------- Toucher le filon ---------- */
+function toucherScene(x,y){
+  if(rat&&rat.etat!=="file"&&Math.abs(x-rat.x)<40&&Math.abs(y-sol)<40){rat.etat="file";rat.v=280*Math.max(1,echG);roi.alerte=0;hopRoi=1;son("rat");return}
+  if(pep&&Math.hypot(x-pep.x,y-pep.y)<44){attraper();return}
+  const dx=(x-roc.x)/(roc.r*1.2),dy=(y-roc.y)/(roc.r*.85);if(dx*dx+dy*dy>1.25)return;
+  const v=valeurClic();gagner(v);S.clics++;ecrase=1;eclats(x,y,6);pieces(x,y,v>=10?3:2);ondes.push({x,y,t:0});
+  textes.push({txt:"+"+court(v),x:x+(Math.random()-.5)*24,y:y-14,t:0,vie:.9,taille:22});son("clic");bump()}
+cv.addEventListener("pointerdown",e=>{debloquerSon();const r=cv.getBoundingClientRect();toucherScene(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();toucherScene(roc.x,roc.y)}});
+function attraper(){const x=pep.x,y=pep.y;pep=null;S.pepVue=1;son("grand");secoue=4;
+  if(Math.random()<.6){frenesie=R.frenesie*(a("d6")?2:1);textes.push({txt:"Frénésie ×7",x,y,t:0,vie:1.6,taille:22,c:"#ffd23f"});dire("Frénésie ! Tout rapporte sept fois plus pendant "+frenesie+" secondes.",3.5)}
+  else{const g=Math.max(13,Math.min(S.or*.15,prodBase()*900));gagner(g);pieces(x,y,12);textes.push({txt:"+"+court(g),x,y,t:0,vie:1.6,taille:24,c:"#ffd23f"})}
+  sauver()}
+let bumpT=0;function bump(){if(tps-bumpT<.1)return;bumpT=tps;const b=$("vOr");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
+
+/* ---------- La boutique : elle se dévoile au fil de la partie ---------- */
+let sigListe="",sigUps="";
+function dejaVus(){if(a("d7"))S.vus=Math.max(S.vus,S.vusMax||1);for(let k=0;k<BAT.length;k++)if(S.b[k]>0||S.total>=BAT[k].cout*.5)S.vus=Math.max(S.vus,k+1);return S.vus}
+const DOIGT=(or,petit)=>`<svg viewBox="${petit?"10 8 28 34":"0 0 48 48"}" aria-hidden="true">${petit?"":`<circle cx="24" cy="15" r="9" fill="none" stroke="#ffd75e" stroke-width="2.5" opacity=".7"/><circle cx="24" cy="15" r="15" fill="none" stroke="#ffd75e" stroke-width="2" opacity=".3"/>`}<path d="M21 15v15l-4-3c-2-1.5-4.5.6-3 2.6l6 8.4h13c2 0 3.2-1.2 3.2-3.2V26c0-2.2-3.4-2.2-3.4 0v-1.2c0-2.2-3.4-2.2-3.4 0v-1c0-2.2-3.4-2.2-3.4 0V15c0-2.6-4-2.6-4 0z" fill="${or?"#f2b632":"#7fc24e"}" stroke="${or?"#7a4c08":"#24400f"}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function majBoutique(force){
+  const vus=dejaVus(),L=$("liste");
+  const sig=vus+"|"+(vus<BAT.length?1:0);
+  if(force||sig!==sigListe){const neufs=sigListe&&+sigListe.split("|")[0]<vus;sigListe=sig;
+    L.innerHTML=BAT.slice(0,Math.min(BAT.length,vus+1)).map((b,k)=>{const myst=k>=vus;
+      return`<button class="bat ${myst?"mystere":""} ${neufs&&k===vus-1?"neuf":""}" data-k="${k}" ${myst?'aria-disabled="true"':""}><span class="ic"><canvas data-ic="${k}" width="120" height="120"></canvas></span>
+      <span class="nom"><b>${myst?"???":esc(b.nom)}</b><small>${myst?"Pas encore":esc(b.quoi)}</small><span class="prix"><span class="piece"></span><span class="p"></span></span></span><span class="n"></span><i class="jauge"></i></button>`}).join("");
+    L.querySelectorAll("[data-ic]").forEach(c=>{const im=IM.icone[+c.dataset.ic];if(im){const x=c.getContext("2d");const s=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*s)/2,c.height-im.height*s,im.width*s,im.height*s)}})}
+  L.querySelectorAll(".bat").forEach(el=>{const k=+el.dataset.k,p=prix(k),ok=S.or>=p&&!el.classList.contains("mystere");el.classList.toggle("ok",ok);
+    el.querySelector(".p").textContent=net(p);el.querySelector(".n").textContent=S.b[k]||"";el.querySelector(".jauge").style.width=ok?"0":Math.min(100,S.or/p*100)+"%";
+    if(!el.classList.contains("mystere")){const pk=BAT[k].prod*multBat(k);el.querySelector("small").textContent=S.b[k]?`${esc(BAT[k].quoi)} +${nombre(pk)}/s chacun`:`${BAT[k].quoi} +${nombre(pk)}/s`}})
+  // les améliorations : seulement celles qu'on peut viser maintenant
+  const dispo=UPS.filter(u=>!a(u.id)&&u.cond()),box=$("amelio");box.hidden=!dispo.length;
+  const su=dispo.map(u=>u.id).join();if(force||su!==sigUps){const avant=sigUps;sigUps=su;
+    const carte=u=>`<button class="up" data-u="${u.id}" title="${esc(u.nom)} : ${esc(u.eff)}"><span class="med">${u.k!=null?`<canvas data-ic="${u.k}" width="108" height="108"></canvas>`:DOIGT(u.pct)}<i class="ruban">${u.pct?"+1 %":"×2"}</i></span><b>${esc(u.nom)}</b><em class="gain"></em><small><span class="piece"></span>${court(u.cout)}</small></button>`;
+    const gt=dispo.filter(u=>u.k==null),gg=dispo.filter(u=>u.k!=null);
+    $("gToucher").hidden=!gt.length;$("gToucher").querySelector(".ligne").innerHTML=gt.map(carte).join("");
+    $("gGob").hidden=!gg.length;$("gGob").querySelector(".ligne").innerHTML=gg.map(carte).join("");
+    box.querySelectorAll("[data-ic]").forEach(c=>{const im=IM.icone[+c.dataset.ic];if(im){const x=c.getContext("2d");const s=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*s)/2,c.height-im.height*s,im.width*s,im.height*s)}});
+    if(avant!==undefined&&dispo.length&&!S.dits.up){S.dits.up=1;dire("Une amélioration ! Elle double ce que rapporte ton toucher ou le travail de tes gobelins.",4)}}
+  // ce que chaque amélioration ajoute, calculé maintenant
+  const base=2**UPS.filter(u=>u.clic&&a(u.id)).length;
+  box.querySelectorAll(".up").forEach(el=>{const u=UPS.find(u=>u.id===el.dataset.u);const g=u.k!=null?`+${court(prodBat(u.k))}/s`:u.pct?`+${court(prodBase()*.01)} par toucher`:`+${court(base)} par toucher`;const e=el.querySelector(".gain");if(e.textContent!==g)e.textContent=g;el.setAttribute("aria-label",`${u.nom}, ${g}, ${court(u.cout)} or`)});
+  box.querySelectorAll(".up").forEach(el=>{const u=UPS.find(u=>u.id===el.dataset.u);el.classList.toggle("ok",S.or>=u.cout)});
+}
+function acheter(k){const p=prix(k);if(S.or<p||k>=dejaVus())return false;S.or-=p;S.b[k]++;son("achat");if(hopRoi<=0)hopRoi=1;regarder(0);roi.t=2;
+  if(k===0&&S.b[0]===1)dire("Ton premier gobelin. Il piochera même quand tu ne touches pas.",4);
+  if(k>0&&S.b[k]===1)dire(["","Un porteur. Il rapporte les éclats jusqu'à mon trésor.","Un fondeur ! Les éclats deviennent des lingots.","Un forgeron. Les héros paieront cher leurs propres épées.","Un brasseur. Ça sent la bière verte jusqu'ici.","Un contrebandier. Ne me dis pas d'où ça vient.","Un alchimiste. Il a déjà fait exploser deux tables."][k],4);
+  const i=Math.min(S.b[0],POSTES.length)-1;if(k===0&&i>=0){const d=POSTES[i];eclats(roc.x+d[0]*roc.r*1.22,sol-20,6,"#ffe38a")}
+  majBoutique();sauver();return true}
+function acheterUp(id){const u=UPS.find(u=>u.id===id);if(!u||a(id)||S.or<u.cout)return;S.or-=u.cout;S.up.push(id);son("grand");secoue=3;
+  textes.push({txt:u.pct?"Toucher +1 %":"×2",x:roc.x,y:roc.y-roc.r*.4,t:0,vie:1.4,taille:30,c:"#ffd23f"});
+  if(u.k==null){haut();const b=$("vClic");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
+  toast(u.nom,u.eff);majBoutique(true);sauver()}
+// garder le doigt sur une ligne : on recrute en rafale
+let rafale=null;
+$("liste").addEventListener("pointerdown",e=>{const b=e.target.closest(".bat:not(.mystere)");if(!b)return;debloquerSon();const k=+b.dataset.k;finRafale();rafale={k,n:0,t:setTimeout(function tic(d=160){if(!rafale)return;if(acheter(k))rafale.n++;rafale.t=setTimeout(()=>tic(Math.max(45,d*.85)),d)},420)}});
+addEventListener("pointerup",()=>{if(rafale&&!rafale.n){const k=rafale.k;finRafale();acheter(k)}else finRafale()});
+addEventListener("pointercancel",finRafale);$("panneau").addEventListener("scroll",finRafale);
+function finRafale(){if(rafale){clearTimeout(rafale.t);rafale=null}}
+$("liste").addEventListener("keydown",e=>{const b=e.target.closest(".bat");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();acheter(+b.dataset.k)}});
+$("amelio").addEventListener("click",e=>{const b=e.target.closest(".up");if(b){debloquerSon();if(b.classList.contains("ok"))acheterUp(b.dataset.u);else{const u=UPS.find(u=>u.id===b.dataset.u);toast(u.nom,`${u.eff} · il manque ${nombre(u.cout-S.or)} or`)}}});
+
+/* ---------- Le Roi parle, rarement ---------- */
+let bulleT=0;function dire(t,d=3.5){$("roi").querySelector("p").textContent=t;$("roi").classList.add("vu");bulleT=d}
+let toastT=0;function toast(t,s){$("toast").innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:"");$("toast").classList.add("vu");toastT=2.6}
+
+/* ---------- Le haut de l'écran ---------- */
+function haut(){$("vOr").textContent=nombre(S.or).replace(/ (million|milliard|billion|billiard|trillion)s?$/,"");const m=nombre(S.or).match(/(million|milliard|billion|billiard|trillion)s?$/);$("vNom").textContent=m?m[0]+" d'or":"";
+  $("vPs").textContent=`${nombre(prod())} par seconde`;const vc="+"+court(valeurClic())+" par toucher";if(haut.vc!==vc){haut.vc=vc;$("vClic").innerHTML=DOIGT(0,1)+esc(vc)}$("fren").hidden=frenesie<=0;if(frenesie>0)$("fren").textContent=`Frénésie ×7 · ${Math.ceil(frenesie)} s`;
+  const tv=troneVisible();$("trone").hidden=!tv;if(tv){const g=aGagner();$("trBadge").textContent=g?"+"+g:"";$("trone").classList.toggle("pret",g>0);if(!S.dits.troneVu){S.dits.troneVu=1;dire("Un milliard ! Ma tour est trop petite. Viens au trône, en haut à gauche.",6)}}}
+
+/* ---------- Le son ---------- */
+let AC=null,maitre=null,sonOn=true;
+function debloquerSon(){if(AC||!sonOn)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();maitre=AC.createGain();maitre.gain.value=.18;maitre.connect(AC.destination);$("son").classList.remove("coupe")}catch(e){}}
+function note(f,t,d,v=.3,type="triangle"){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(maitre);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.start(t);o.stop(t+d+.02)}
+function son(n){if(!AC||!sonOn)return;const t=AC.currentTime;
+  if(n==="clic"){note(520+Math.random()*120,t,.08,.25);note(1300+Math.random()*200,t,.05,.08,"sine")}
+  if(n==="achat"){note(988,t,.12,.22,"sine");note(1319,t+.06,.16,.2,"sine")}
+  if(n==="grand"){[523,659,784,1047].forEach((f,i)=>note(f,t+i*.07,.3,.18,"square"))}
+  if(n==="tour"){[392,523,659,784,1047,1319].forEach((f,i)=>note(f,t+i*.09,.6,.16,"square"))}
+  if(n==="rat"){note(1800,t,.06,.1,"square");note(2200,t+.07,.06,.08,"square")}
+  if(n==="pepite"){[1568,2093,2637].forEach((f,i)=>note(f,t+i*.05,.5,.12,"sine"))}}
+$("son").addEventListener("click",()=>{if(!AC){sonOn=true;debloquerSon();return}sonOn=!sonOn;$("son").classList.toggle("coupe",!sonOn)});
+
+/* ---------- L'absence ---------- */
+function absence(sec,vrai){if(sec<30)return;sec=Math.min(sec,(a("d4")?24:8)*3600);const g=prodBase()*sec;if(g<1)return;gagner(g);
+  toast(vrai?`Pendant ton absence : +${nombre(g)} or`:`10 minutes plus tard : +${nombre(g)} or`,vrai?"Tes gobelins n'ont pas arrêté.":"");sauver();majBoutique()}
+$("avance").addEventListener("click",()=>absence(600,false));
+$("saut").addEventListener("click",()=>{const cible=Math.max(1e9,S.vie*10),g=cible-S.vie;gagner(g);toast(`Maquette : +${net(g)} or`,"");majBoutique()});
+$("efface").addEventListener("click",()=>{localStorage.removeItem(CLE);location.reload()});
+$("trone").addEventListener("click",ouvrirTrone);$("fermerTrone").addEventListener("click",fermerTrone);$("batir").addEventListener("click",batir);
+$("ecranTrone").addEventListener("click",e=>{if(e.target.id==="ecranTrone")fermerTrone();const d=e.target.closest(".dec");if(d)acheterDecret(d.dataset.d)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ecranTrone").hidden)fermerTrone()});
+function construireArbre(){if($("arbre").children.length)return;$("arbre").innerHTML=[0,1,2,3].map(r=>`<div class="rang">${DECRETS.filter(d=>d.rang===r).map(d=>`<button class="dec" data-d="${d.id}" aria-label="${esc(d.nom)} : ${esc(d.eff)}, ${d.cout} couronne${d.cout>1?"s":""}"><span class="med">${ICONES_D[d.id]}<i class="ruban">${d.cout}</i></span><b>${esc(d.nom)}</b><small>${esc(d.eff)}</small></button>`).join("")}</div>`).join("");}
+
+
+
+/* ---------- La tour neuve et les décrets ---------- */
+// les couronnes : racine cubique de tout l'or gagné depuis le début, en milliards
+const couronnesTotales=()=>Math.floor(Math.cbrt(S.vie/1e9));
+const aGagner=()=>Math.max(0,couronnesTotales()-S.couronnes);
+const prochaine=()=>(couronnesTotales()+1)**3*1e9-S.vie;
+const dispoCour=()=>S.couronnes-S.decrets.reduce((s,id)=>s+DECRETS.find(d=>d.id===id).cout,0);
+const troneVisible=()=>S.vie>=1e9||S.tours>0;
+const COURONNE=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 24 3 10l7 6 6-9 6 9 7-6-2 14z" fill="#f2b632" stroke="#7a4c08" stroke-width="2" stroke-linejoin="round"/><path d="M6 27h20" stroke="#7a4c08" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="18" r="2.2" fill="#c8321e"/></svg>`;
+function ouvrirTrone(){if(!troneVisible())return;construireArbre();S.dits.trone=1;$("ecranTrone").hidden=false;majTrone();$("fermerTrone").focus()}
+function fermerTrone(){$("ecranTrone").hidden=true;confirme=0;$("trone").focus()}
+let confirme=0;
+function majTrone(){if($("ecranTrone").hidden)return;const g=aGagner(),c=S.couronnes;
+  $("trTours").textContent=S.tours?`${S.tours+1}e tour`:"Ta première tour";
+  $("trCour").innerHTML=`${COURONNE}<b>${c}</b> couronne${c>1?"s":""} <span>+${c*(a("d8")?2:1)} % de production</span>`;
+  $("trGain").textContent=g?`+${g} couronne${g>1?"s":""}`:"Pas encore";
+  $("trProchaine").textContent=`Prochaine couronne : encore ${net(prochaine())} or`;
+  const base=couronnesTotales()**3*1e9,fin=(couronnesTotales()+1)**3*1e9;$("trJauge").style.width=Math.min(100,(S.vie-base)/(fin-base)*100)+"%";
+  const bt=$("batir");bt.disabled=g<1;bt.textContent=confirme?"Sûr ? Touche encore pour bâtir":"Bâtir la tour neuve";bt.classList.toggle("sur",!!confirme);
+  $("trDispo").innerHTML=`${COURONNE}${dispoCour()} à dépenser`;
+  $("arbre").querySelectorAll(".dec").forEach(el=>{const d=DECRETS.find(d=>d.id===el.dataset.d),pris=a(d.id),ouvert=d.req.every(a);
+    el.classList.toggle("pris",pris);el.classList.toggle("ferme",!ouvert&&!pris);el.classList.toggle("ok",!pris&&ouvert&&dispoCour()>=d.cout);el.setAttribute("aria-disabled",pris||!ouvert?"true":"false")});
+  dessinerTour()}
+function batir(){const g=aGagner();if(g<1)return;if(!confirme){confirme=1;majTrone();setTimeout(()=>{confirme=0;majTrone()},3000);return}
+  confirme=0;const garde={vie:S.vie,couronnes:S.couronnes+g,decrets:S.decrets,tours:S.tours+1,dits:S.dits,pepVue:S.pepVue,vusMax:Math.max(S.vusMax||1,dejaVus()),clicsVie:(S.clicsVie||0)+S.clics};
+  S=Object.assign(neuf(),garde);if(a("d2"))S.b[0]=10;if(a("d7"))S.vus=S.vusMax;
+  frenesie=0;pep=null;rat=null;marcheurs=[];parts=[];tPep=R.pepite[0];
+  fermerTrone();sigListe="";sigUps=undefined;majBoutique(true);sauver();
+  $("flash").classList.remove("vu");void $("flash").offsetWidth;$("flash").classList.add("vu");son("tour");secoue=6;hopRoi=1;
+  for(let i=0;i<g&&i<24;i++)parts.push({couronne:1,x:W*(.1+Math.random()*.8),y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*40,vy:40+Math.random()*60,g:260,r:12,t:0,vie:2.4});
+  textes.push({txt:`+${g} couronne${g>1?"s":""}`,x:W/2,y:H*.35,t:0,vie:2.4,taille:28,c:"#ffd23f"});
+  dire(S.tours===1?`Une tour neuve ! Chaque couronne fait travailler tes gobelins 1 % plus vite, pour toujours.`:`Tour ${S.tours+1}. Plus haute que l'ancienne, évidemment.`,5)}
+function acheterDecret(id){const d=DECRETS.find(d=>d.id===id);if(!d||a(id)||!d.req.every(a)||dispoCour()<d.cout)return;S.decrets.push(id);son("grand");
+  toast(d.nom,d.eff);majTrone();majBoutique(true);sauver()}
+// la tour : un étage par métier recruté ; la tour neuve en pointillés, plus haute
+function dessinerTour(){const c=$("tourCv"),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;const x=c.getContext("2d");x.scale(d,d);const w=r.width,h=r.height;
+  const et=BAT.map((b,k)=>k).filter(k=>S.b[k]>0),n=Math.max(1,et.length),n1=n+2,pas=Math.min(24,(h-50)/(n1+2.2)),lw=Math.min(110,w*.32),cx0=w*.36,sol=h-14;
+  x.fillStyle="#6b4a2a";x.fillRect(0,sol,w,3);
+  // la tour actuelle
+  x.fillStyle="#7d6a55";x.fillRect(cx0-lw/2-6,sol-pas*.8,lw+12,pas*.8);
+  et.forEach((k,i)=>{const y=sol-pas*.8-(i+1)*pas,t=BAT[k].tenue.map(v=>Math.round(Math.min(1,v*1.6+.1)*255));x.fillStyle=`rgb(${t})`;x.fillRect(cx0-lw/2,y,lw,pas-2);
+    x.fillStyle="rgba(0,0,0,.25)";x.fillRect(cx0-lw/2,y+pas-5,lw,3);x.fillStyle="#2a1a0c";x.fillRect(cx0-lw*.36,y+pas*.25,pas*.4,pas*.45);x.fillRect(cx0+lw*.36-pas*.4,y+pas*.25,pas*.4,pas*.45);
+    x.fillStyle="#fff";x.font=`600 ${Math.min(12,pas*.5)}px Geologica,sans-serif`;x.textAlign="center";x.fillText(S.b[k],cx0,y+pas*.62)});
+  const yt=sol-pas*.8-et.length*pas;x.fillStyle="#8e2f1c";x.beginPath();x.moveTo(cx0-lw/2-10,yt);x.lineTo(cx0,yt-pas*1.6);x.lineTo(cx0+lw/2+10,yt);x.fill();
+  x.strokeStyle="#3a2412";x.lineWidth=2;x.beginPath();x.moveTo(cx0,yt-pas*1.6);x.lineTo(cx0,yt-pas*2.5);x.stroke();x.fillStyle="#f2b632";x.beginPath();x.moveTo(cx0,yt-pas*2.5);x.lineTo(cx0+16,yt-pas*2.2);x.lineTo(cx0,yt-pas*1.9);x.fill();
+  // la tour neuve, en pointillés, plus haute
+  const cx1=w*.76,lw1=lw*.8,p1=pas;x.setLineDash([5,4]);x.strokeStyle=aGagner()?"#d89a1c":"rgba(140,110,70,.5)";x.lineWidth=2;
+  x.strokeRect(cx1-lw1/2,sol-n1*p1,lw1,n1*p1);x.beginPath();x.moveTo(cx1-lw1/2-8,sol-n1*p1);x.lineTo(cx1,sol-n1*p1-p1*1.6);x.lineTo(cx1+lw1/2+8,sol-n1*p1);x.stroke();x.setLineDash([]);
+  x.fillStyle=aGagner()?"#a8730c":"rgba(140,110,70,.7)";x.font="600 11px Geologica,sans-serif";x.textAlign="center";x.fillText("Tour neuve",cx1,sol-n1*p1-p1*2)}
+const ICONES_D={
+  d1:DOIGT(1),
+  d2:`<svg viewBox="0 0 32 32"><path d="M6 9c6-5 14-5 20 0" fill="none" stroke="#c9c2b4" stroke-width="3.5" stroke-linecap="round"/><path d="M16 7v20" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/></svg>`,
+  d3:`<svg viewBox="0 0 32 32"><path d="M9 18l4-8 8-1 4 7-3 8-9 1z" fill="#f2b632" stroke="#7a4c08" stroke-width="2" stroke-linejoin="round"/><path d="M5 6l2 2M26 5l-1 3M27 26l-2-2" stroke="#ffe38a" stroke-width="2" stroke-linecap="round"/></svg>`,
+  d4:`<svg viewBox="0 0 32 32"><path d="M20 5a11 11 0 1 0 7 17A9 9 0 0 1 20 5z" fill="#e8d9a8" stroke="#6b5a2a" stroke-width="2"/></svg>`,
+  d5:`<svg viewBox="0 0 32 32"><path d="M11 9h10l-2 3c6 3 8 8 6 12-2 4-16 4-18 0-2-4 0-9 6-12z" fill="#b07a3a" stroke="#4a2f17" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="20" r="3.5" fill="#f2b632" stroke="#7a4c08" stroke-width="1.5"/></svg>`,
+  d6:`<svg viewBox="0 0 32 32"><path d="M16 4c2 6 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 3 5-1-5 0-9 1-12z" fill="#ff8a2a" stroke="#8a2a08" stroke-width="2" stroke-linejoin="round"/><path d="M16 17c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe38a"/></svg>`,
+  d7:`<svg viewBox="0 0 32 32"><rect x="7" y="6" width="18" height="20" rx="2" fill="#f3e2bd" stroke="#6b4a2a" stroke-width="2"/><path d="M11 12h10M11 16h10M11 20h6" stroke="#6b4a2a" stroke-width="2" stroke-linecap="round"/></svg>`,
+  d8:COURONNE};
+
+/* ---------- La boucle ---------- */
+let dernier=0;
+function boucle(now){const dt=Math.min(.1,(now-(dernier||now))/1000);dernier=now;
+  avancer(dt);cx.setTransform(DPR,0,0,DPR,0,0);scene();haut();
+  if((tps*4|0)!==boucle.k){boucle.k=tps*4|0;majBoutique();majTrone()}
+  if(bulleT>0){bulleT-=dt;if(bulleT<=0)$("roi").classList.remove("vu")}
+  if(toastT>0){toastT-=dt;if(toastT<=0)$("toast").classList.remove("vu")}
+  requestAnimationFrame(boucle)}
+addEventListener("resize",()=>{taille();if(IM.pioche&&Math.abs(roc.r/95-echG)/echG>.25)preparer()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)sauver()});
+addEventListener("beforeunload",sauver);
+(()=>{charger();
+  let ok=false;try{ok=M.init(window.ROI_GLSL||"")}catch(e){console.error(e)}
+  if(!ok){$("chargement").textContent="Cet appareil ne sait pas dessiner en 3D.";return}
+  taille();preparer();$("chargement").hidden=true;majBoutique(true);
+  absence((Date.now()-S.vu)/1000,true);
+  if(!S.total)dire("Touche le filon. Tout ce qui brille est à moi. Enfin, à nous.",5);
+  setInterval(sauver,5000);
+  if(TEST)window.__jeu={S:()=>S,set:o=>Object.assign(S,o),acheter,acheterUp,avancer,toucher:()=>toucherScene(roc.x,roc.y),roc:()=>roc,absence,UPS,BAT,pepite:()=>{tPep=0;avancer(.01);return pep},batir,ouvrirTrone,acheterDecret,aGagner,rat:()=>{tRat=0;S.total=Math.max(S.total,300)},etatRat:()=>rat&&rat.etat,attraper:()=>pep&&attraper(),prod};
+  requestAnimationFrame(boucle)})();
+}
+</script>
+</body>
+</html>
