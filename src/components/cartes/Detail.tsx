@@ -74,10 +74,10 @@ export function Ticket({ ticket, cacherSecrets = false }: { ticket: TicketDTO; c
       </div>
       {ticket.sections.map((s) => (
         <section key={s.nom}>
-          <h4>
+          <h3>
             {s.nom}
             <span>{s.lignes.length}</span>
-          </h4>
+          </h3>
           {s.lignes.map((l, k) => (
             <div className="kc-tl" key={k} data-secret={l.secret ? "" : undefined}>
               <span className="kc-k">{l.libelle}</span>
