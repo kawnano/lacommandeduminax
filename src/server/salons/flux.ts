@@ -15,18 +15,34 @@ export const MAX_FLUX = 12;
 
 type Flux = { jeton: string; fermer: () => void };
 const CLE = Symbol.for("minax.salons.flux");
-type Etat = { ouverts: Map<string, Flux> };
+type Etat = { ouverts: Map<string, Flux>; arret: boolean };
 type AvecEtat = typeof globalThis & { [CLE]?: Etat };
 
-const etat = (): Etat => ((globalThis as AvecEtat)[CLE] ??= { ouverts: new Map() });
+function etat(): Etat {
+  const g = globalThis as AvecEtat;
+  if (!g[CLE]) {
+    g[CLE] = { ouverts: new Map(), arret: false };
+    // Une mise à jour du site : le serveur attend la fin des requêtes en cours pour s'arrêter, et un flux ne finit jamais.
+    process.once("SIGTERM", fermerTout);
+  }
+  return g[CLE];
+}
 
-export const sansFlux = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+/** Le serveur s'arrête : tous les flux se ferment, aucun ne s'ouvre plus. Les écrans se reconnectent d'eux-mêmes. */
+export function fermerTout() {
+  const e = etat();
+  e.arret = true;
+  for (const f of [...e.ouverts.values()]) f.fermer();
+}
+
+export const sansFlux = (statut = 404) => new Response(null, { status: statut, headers: { "Cache-Control": "no-store", ...(statut === 503 ? { Connection: "close" } : {}) } });
 
 const estImage = (message: unknown) => typeof message === "string" && message.startsWith('{"k":"m"');
 
 /** Ouvre le flux. `present` : ce joueur est-il toujours dans ce salon ? `ecouter` : l'inscrit au moteur du jeu (une vue, ou un message déjà en texte). */
 export function ouvrirFlux<T>(requete: Request, jeton: string, present: () => boolean, ecouter: (recevoir: (message: T) => void) => () => void): Response {
   const e = etat();
+  if (e.arret) return sansFlux(503);
   const siens = [...e.ouverts.values()].filter((f) => f.jeton === jeton);
   if (siens.length >= MAX_FLUX) siens[0].fermer();
   const id = randomUUID();
@@ -98,7 +114,8 @@ export function ouvrirFlux<T>(requete: Request, jeton: string, present: () => bo
       "Content-Type": "text/event-stream; charset=utf-8",
       // « no-transform » : aucune compression ne retient les messages.
       "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
+      // Un flux fini ne laisse pas sa connexion ouverte : elle retiendrait un serveur qui s'arrête.
+      Connection: "close",
       "X-Accel-Buffering": "no",
     },
   });

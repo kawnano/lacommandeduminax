@@ -1,4 +1,4 @@
-/** Le flux commun à tous les salons (src/server/salons/flux.ts) : le retard, les onglets. */
+/** Le flux commun à tous les salons (src/server/salons/flux.ts) : le retard, les onglets, l'arrêt du serveur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as flux from "@/server/salons/flux";
 
@@ -10,6 +10,8 @@ describe("flux d'un salon", () => {
     vi.useFakeTimers();
   });
   afterEach(() => {
+    flux.fermerTout();
+    process.removeListener("SIGTERM", flux.fermerTout);
     delete (globalThis as Record<symbol, unknown>)[CLE];
     vi.useRealTimers();
   });
@@ -79,5 +81,13 @@ describe("flux d'un salon", () => {
     const autre = ecran({ jeton: "b" });
     expect(siens.map((e) => e.inscrit).filter((x) => !x)).toHaveLength(2);
     expect([siens[0].inscrit, siens.at(-1)!.inscrit, autre.inscrit]).toEqual([false, true, true]);
+  });
+
+  it("quand le serveur s'arrête, tous les flux se ferment et aucun ne s'ouvre plus", async () => {
+    const a = ecran();
+    process.emit("SIGTERM");
+    await attendre(0);
+    expect([a.fini, a.inscrit]).toEqual([true, false]);
+    expect(ecran().reponse.status).toBe(503);
   });
 });
