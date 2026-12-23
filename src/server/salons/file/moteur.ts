@@ -637,9 +637,11 @@ export function pret(code: string, jeton: string, estPret: boolean) {
 }
 
 /** L'hôte n'attend plus : on passe à l'étape suivante (quelqu'un est parti faire un café). */
-export function passer(code: string, jeton: string) {
+export function passer(code: string, jeton: string, vue?: PhaseFile) {
   const s = salonDe(code);
   exigerHote(s, joueurDe(s, jeton));
+  // Deuxième appui du même doigt : l'étape qu'il voulait passer l'est déjà.
+  if (vue && vue !== s.phase) return;
   exigerPhase(s, "ecrire", "ranger");
   if (s.phase === "ecrire") versRanger(s);
   else versAppel(s);

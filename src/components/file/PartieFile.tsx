@@ -258,7 +258,7 @@ function Passer({ vue, agir }: { vue: VueFile; agir: Agir }) {
   // Seulement tant qu'on attend quelqu'un d'autre.
   if (!vue.joueurs.some((j) => j.id !== vue.moi && j.joue && j.enLigne && !(vue.phase === "ecrire" ? j.valide : j.pret))) return null;
   return (
-    <button type="button" className="bl-passer" onClick={() => void agir({ type: "passer" })}>
+    <button type="button" className="bl-passer" onClick={() => void agir({ type: "passer", phase: vue.phase })}>
       Ne plus attendre
     </button>
   );

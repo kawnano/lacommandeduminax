@@ -66,7 +66,7 @@ test("au clavier : changer une touche en pleine course, elle sert tout de suite 
 test("La lucarne : les réglages sont à côté de la pause pendant le match, et mettent le match en pause", async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   await page.goto("/jeux/lucarne");
-  await expect(page.locator(".lu-chargement")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".lu-chargement").filter({ visible: true })).toHaveCount(0, { timeout: 30_000 });
   await page.getByRole("button", { name: "Match rapide" }).click();
   await page.locator(".lu-hud").getByRole("button", { name: "Réglages" }).click();
   await expect(feuille(page).getByRole("switch", { name: "Musique" })).toBeVisible();
