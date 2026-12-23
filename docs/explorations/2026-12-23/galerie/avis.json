@@ -34,5 +34,13 @@
  "photomaton": {
   "verdict": "Notre avis : à garder",
   "texte": "Les plus belles images de la session. Les souvenirs composés tout seuls après une partie sont la meilleure idée : à commencer par là, le studio complet vient ensuite."
+ },
+ "ux": {
+  "verdict": "Notre avis : à mettre sur le site en premier",
+  "texte": "Des boutons étaient hors de l'écran dans plusieurs jeux, surtout téléphone couché. Glisse le rideau : la différence se voit tout de suite. Restent à venir des propositions visuelles à manipuler."
+ },
+ "technique": {
+  "verdict": "Notre avis : à mettre sur le site en premier",
+  "texte": "C'est ce que tes amis sentiront le plus sans le voir : un téléphone qui chauffe moins, et une partie qui reprend quand le wifi lâche. À intégrer avant toute nouveauté."
  }
 }

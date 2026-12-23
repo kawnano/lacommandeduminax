@@ -8,6 +8,6 @@
  {"id":"secrets","equipe":10,"titre":"Les secrets du site","attente":"Cinquante surprises cachées.","fond":["#6d62c9","#352b7d"],"figurines":["@fantome"],"objet":"bouton-haut"},
  {"id":"rd","equipe":11,"titre":"La R&D libre","attente":"Des idées que personne n'attend.","fond":["#5cc3ec","#2682b8"],"figurines":["@astronaute","durag"]},
  {"id":"progression","equipe":8,"titre":"Progression et économie","attente":"Un an de niveaux, de Minax et d'événements.","fond":["#8ed081","#43934b"],"figurines":["gobelin"],"objet":"trophee"},
- {"id":"ux","equipe":4,"titre":"Tous les écrans au peigne fin","attente":"Ce qui déborde, ce qui gêne, avant et après.","fond":["#d9dfe2","#a9b6bc"],"figurines":["fee","base"]},
- {"id":"technique","equipe":7,"titre":"Vitesse et fiabilité","attente":"Mesures avant et après, bugs corrigés.","fond":["#ffbd80","#e07f2e"],"figurines":["@ninja"],"objet":"reglages"}
+ {"id":"ux","correctif":true,"equipe":4,"titre":"Tous les écrans au peigne fin","attente":"Ce qui déborde, ce qui gêne, avant et après.","fond":["#d9dfe2","#a9b6bc"],"figurines":["fee","base"]},
+ {"id":"technique","correctif":true,"equipe":7,"titre":"Vitesse et fiabilité","attente":"Mesures avant et après, bugs corrigés.","fond":["#ffbd80","#e07f2e"],"figurines":["@ninja"],"objet":"reglages"}
 ]

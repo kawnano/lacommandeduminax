@@ -33,6 +33,12 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   };
   const avis = lire(join(ici, 'avis.json'), {})[c.id];
   if (!f) return { ...c, etat: 'attente', prototypes: [], avis, apercu: image('apercu.png', 'apercu') };
+  // Les paires avant / après : ma légende d'abord, celle de l'équipe si elle en donne une. Sans légende, la paire n'est pas montrée.
+  const paires = join(d, 'avant-apres'), legendes = { ...lire(join(ici, 'avant-apres.json'), {}), ...lire(join(paires, 'legendes.json'), {}) };
+  const avantApres = Object.entries(legendes).filter(([n]) => ['avant', 'apres'].every(m => existsSync(join(paires, `${n}-${m}.jpg`)))).map(([n, legende]) => {
+    const [avant, apres] = ['avant', 'apres'].map(m => reduire(join(paires, `${n}-${m}.jpg`), `${c.id}-${n}-${m}`, '1100x1100>'));
+    return { avant, apres, mini: reduire(join(paires, `${n}-apres.jpg`), `${c.id}-${n}-mini`, 'x150'), legende: texte(legende), taille: execFileSync('identify', ['-format', '%w %h', join(paires, `${n}-avant.jpg`)], { encoding: 'utf8' }).split(' ').map(Number) };
+  });
   const ranger = [], fouiller = (dossier, n = 0) => { for (const x of existsSync(dossier) ? readdirSync(dossier, { withFileTypes: true }) : []) { const p = join(dossier, x.name); if (x.isDirectory() && n < 1 && /capture/i.test(x.name)) fouiller(p, n + 1); else if (/\.(png|jpe?g|webp)$/i.test(x.name) && !/^(apercu|vignette)/.test(x.name)) ranger.push(p); } };
   fouiller(d);
   return {
@@ -43,7 +49,7 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
     decisions: (f.decisions_po || []).map(q => ({ id: `${c.id}-${q.id || cle(texte(q.question ?? q))}`, question: texte(q.question ?? q), options: tableau(q.options).length ? tableau(q.options) : ['Oui', 'Non'], conseil: texte(q.conseil) })),
     ressources: tableau(f.ressources), code: texte(f.code), tests: texte(f.tests), complexite: texte(f.complexite), dependances: tableau(f.dependances), bugs: tableau(f.bugs_corriges), reste: tableau(f.reste_a_faire),
     pr: (Array.isArray(f.pr) ? f.pr : f.pr ? [f.pr] : []).map(p => { const n = String(p?.numero ?? p?.lien ?? p).match(/(\d+)\D*$/)?.[1]; return { nom: p?.titre ? `${n} · ${p.titre}` : n || texte(p), lien: n && `https://github.com/kawnano/lacommandeduminax/pull/${n}` }; }),
-    avis,
+    avis, avantApres,
   };
 });
 const maj = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date());
