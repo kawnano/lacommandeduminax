@@ -15,3 +15,6 @@
 ## Pour reprendre
 - Tests : `tests/navigateur/ux-jeux-solo.spec.ts` (8 tests, tous en échec sur l'ancien code). Deux textes changés dans `lucarne.spec.ts` (« En attente de… »).
 - **Le record gardé sur l'appareil n'est pas repris à l'inscription.** L'envoyer depuis le navigateur noterait la partie une deuxième fois (et ses XP). La reprise se fait dans `src/server/progression/visiteur.ts` : pour chaque jeu, prendre la meilleure des parties reprises et appeler `enregistrer` du service du jeu. En attendant, la phrase de fin parle des « prochains » magots et records.
+
+## Ajout de 16 h : le résultat fait sans compte suit l'inscription
+`src/server/progression/visiteur.ts` : à la création du compte, la meilleure partie de l'appareil entre au classement de La course du rat, Les neuf vies, Plus ou moins et du tournoi de La lucarne. La partie n'est pas notée une deuxième fois, donc pas de double XP. Test dans `tests/unitaires/back/progression.test.ts`. Se connecter à un compte qui existe déjà ne reprend rien : à trancher par le PO.

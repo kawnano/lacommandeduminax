@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { jourParis } from "@/lib/jour";
 import { BONUS_COMMANDE, cadeauDe, chemin, defisDuJour, etatDesDefis, etatDesExploits, gainsVisiteur, MINAX_BIENVENUE, niveauDe, palier, PLAFOND_VISITEUR, titreDe, type PartieDuJour } from "@/lib/progression";
+import { pointsVictoire } from "@/lib/lucarne/tournoi";
 import { avecBase } from "./outils-base";
 
 const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
@@ -245,6 +246,29 @@ describe.skipIf(!avecBase)("progression (base réelle)", async () => {
     expect((await service.avancer(a, midi)).faits).toBe(defis.filter((d) => d.fait).length);
     expect((await service.avancer(b, midi)).progression.xp).toBe(0);
     expect((await visiteur.commandeAppareil(midi)).aGarder).toBe(0);
+    cookie.valeur = undefined;
+  });
+
+  it("sans compte : le meilleur score de l'appareil entre au classement du compte créé, sans noter la partie deux fois", async () => {
+    const [course, neuf, plus, lucarne] = await Promise.all([import("@/server/course-du-rat/service"), import("@/server/neuf-vies/service"), import("@/server/plus-ou-moins/service"), import("@/server/lucarne/service")]);
+    cookie.valeur = randomBytes(24).toString("base64url");
+    const appareil = await jetonAppareil();
+    const debut = new Date(midi.getTime() - 90_000);
+    const noter = async (jeu: "course" | "neuf" | "plus" | "lucarne", score: number, resultat: Record<string, unknown>, reglages: Record<string, unknown> | null = null) =>
+      parties.push(await enregistrerPartie({ jeu, debut, fin: midi, reglages, resultat, joueurs: [{ compteId: null, appareil, nom: "Sans compte", figurine: "nain", score }] }));
+    for (const magot of [120, 302, 45]) await noter("course", magot, { magot, billets: 9 });
+    for (const hauteur of [70, 12]) await noter("neuf", hauteur, { hauteur, sardines: 3 });
+    for (const kilos of [40, 90]) await noter("plus", kilos, { kilos, bonnes: 4 }, { sujet: "tout" });
+    await noter("lucarne", 3, { adversaire: "ours", buts: 3, encaisses: 1, points: pointsVictoire(0, 2) }, { mode: "tournoi", tour: 0 });
+    await noter("lucarne", 9, { adversaire: "ours", buts: 9, encaisses: 0 }, { mode: "rapide" });
+
+    const id = await compteDeTest("records");
+    await visiteur.reprendreAppareil(id, midi);
+    expect((await course.classement(id)).moi?.magot).toBe(302);
+    expect((await neuf.classement(id)).moi?.hauteur).toBe(70);
+    expect((await plus.classement(id)).moi?.kilos).toBe(90);
+    expect((await lucarne.classement(id)).moi?.points).toBe(pointsVictoire(0, 2));
+    expect(await db().select().from(schema.partieJoueur).where(eq(schema.partieJoueur.compteId, id))).toHaveLength(9);
     cookie.valeur = undefined;
   });
 
