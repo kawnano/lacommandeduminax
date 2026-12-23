@@ -1,15 +1,15 @@
 {
  "soiree": {
-  "verdict": "Notre avis : à garder",
-  "texte": "Complet et drôle, on comprend tout sans explication. À retravailler : « Un, deux, trois, contrôle » est encore trop plat, et la photo de fin peut être bien plus belle."
+  "verdict": "Notre avis : à garder, le plus complet",
+  "texte": "Drôle, et on comprend tout sans explication. Le contrôleur qui se retourne, le ring vu d'en haut et la photo du podium sont les grands moments. Il manque le vrai essai : une télé et vos téléphones, un soir."
  },
  "journal": {
-  "verdict": "Notre avis : à garder",
-  "texte": "Une des plus belles pages du projet, drôle dès le titre. À retravailler : une même histoire revient trop souvent dans un numéro, et un titre cache un visage."
+  "verdict": "Notre avis : à garder, prêt à construire",
+  "texte": "Une des plus belles pages du projet, drôle dès le titre. Glissé derrière le menu de l'accueil, il donne une raison de venir chaque matin."
  },
  "secrets": {
   "verdict": "Notre avis : à garder, par petites doses",
-  "texte": "C'est l'âme du site : la roue du Rat, la porte du Dealer, la bataille de neige. Pour entrer chez le Dealer, le mot de passe est « habiboo ». À retravailler : la nuit assombrit trop le site."
+  "texte": "C'est l'âme du site : la roue du Rat, la porte du Dealer, la bataille de neige. Touche « Montrer », tout se joue seul."
  },
  "jeux": {
   "verdict": "Notre avis : deux jeux à garder",
@@ -17,7 +17,7 @@
  },
  "loges": {
   "verdict": "Notre avis : à garder, la plus belle surprise",
-  "texte": "On reconnaît chacun à sa pièce en une seconde, et tout se pose au doigt. Il manque une raison de revenir chez les autres : un signe sur la porte quand quelque chose a changé."
+  "texte": "On reconnaît chacun à sa pièce en une seconde, et tout se pose au doigt. Un écriteau « Nouveau » sur la porte donne envie de repasser, et le coucou laisse une trace à celui qui rentre."
  },
  "rd": {
   "verdict": "Notre classement : le pigeon d'abord",
@@ -26,5 +26,9 @@
  "bazar": {
   "verdict": "Notre avis : à garder, sans attendre",
   "texte": "Les nouveaux compagnons valent ceux du site, et les voir grandir donne une vraie raison de jouer. Les chapeaux vont à presque tout le monde : il reste les oreilles du Rat et de l'Ours, et le crâne du Roi gobelin sans sa couronne."
+ },
+ "progression": {
+  "verdict": "Notre avis : à garder, en trois étapes",
+  "texte": "Le Bazar est vide au bout de dix semaines : on le voit tout de suite. Commence par un nouvel objet chaque semaine, puis la caisse qu'on remplit en jouant et qu'on ouvre ensemble le dimanche. La statue du groupe peut attendre."
  }
 }
