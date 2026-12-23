@@ -1,6 +1,6 @@
 /** Les secrets de l'accueil. Chacun reçoit la page entière et la rend comme il l'a trouvée. */
 import {
-  aCote, arc, attenuer, blocs, borne, choisir, demander, direHeure, Doublure, doux, el, elastique, entre, glisse, grain, H, hasard, L, maintenant, mix, note, ordi, papiers, poussiere, secouer,
+  aCote, arc, attenuer, blocs, borne, calme, choisir, demander, direHeure, Doublure, doux, el, elastique, entre, glisse, grain, H, hasard, L, maintenant, mix, note, ordi, papiers, poussiere, secouer,
   sol, son, sort, T, trouver, type Acteur, type Id, type Scene,
 } from "./noyau";
 import { figurine } from "./loge";
@@ -328,6 +328,7 @@ export async function neige(c: Scene) {
     b.src = "images/boule-de-neige.webp";
     b.alt = "";
     b.style.width = `${taille}px`;
+    b.style.transform = "translate(-999px,0)"; // pas encore lancée
     return b;
   };
   const poser = (b: HTMLElement, x: number, y: number, s: number, a: number) => (b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`);
@@ -388,6 +389,17 @@ export async function neige(c: Scene) {
       }),
     );
   });
+  // Une boule ratée ne doit pas ouvrir ce qu'il y a derrière. Le menu, lui, marche toujours.
+  c.ecouter(
+    window,
+    "click",
+    (e) => {
+      if ((e.target as Element).closest("nav,header.haut,.bi-dessus")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
   const MOTS = ["Raté.", "Dans ta tête.", "Trop lent.", "T'as froid ?", "Prends ça."];
   /** Un tour : il sort de la neige, vise, lance, se cache. */
   const sortir = async (a: Acteur) => {
@@ -535,8 +547,8 @@ export async function tapis(c: Scene) {
   let flash = 0;
   const flashs = c.toujours((dt) => {
     flash -= dt;
-    if (flash > 0) return;
-    flash = hasard(0.12, 0.4);
+    if (flash > 0 || calme()) return;
+    flash = hasard(0.36, 0.8); // moins de trois éclairs par seconde
     const f = c.poser(el("flash"));
     Object.assign(f.style, { left: `${hasard(0, L())}px`, top: `${S - hasard(t, t * 3)}px` });
     note(5200, 0, 0.03, 0.05, { forme: "square", filtre: [6000] });

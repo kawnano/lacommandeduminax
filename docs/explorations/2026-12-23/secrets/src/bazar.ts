@@ -1,10 +1,12 @@
 /** Derrière le Bazar : on frappe trois coups sur l'enseigne, un judas s'ouvre, et derrière la porte Le Dealer vend ce que le Bazar refuse. */
-import { aCote, arc, borne, choisir, direHeure, doux, elastique, el, entre, glisse, grain, H, habiboo, hasard, L, mix, note, ordi, papiers, secouer, son, sort, T, type Acteur, type Scene } from "./noyau";
+import { aCote, arc, borne, choisir, direHeure, doux, elastique, el, entre, glisse, grain, H, habiboo, hasard, L, mix, montrerDoigt, note, ordi, papiers, secouer, son, sort, T, type Acteur, type Scene } from "./noyau";
 
 const MOTS_JUSTES = ["habiboo", "habibo", "abiboo", "habibou"];
-const REFUS = ["Non.", "Encore non.", "Demande au Chat.", "C'est ce que dit le Chat. Tout le temps.", "Ha… bi…"];
+const REFUS = ["Non.", "Demande au Chat.", "C'est ce que dit le Chat. Tout le temps.", "Ha… bi…"];
+/** Ce qu'on vient voir : le mot de passe s'écrit alors tout seul, et l'objet demandé est essayé sous nos yeux. */
+export type Visite = "entrer" | "coffre" | "o-bouton" | "o-oeuf";
 
-export async function porte(c: Scene) {
+export async function porte(c: Scene, visite?: Visite) {
   // Le cadre de la porte : 1000 x 1500, judas en (500, 592), baie de x 189 à 811 et de y 316 à 1318.
   const k0 = Math.max(H() / 1500, Math.min(L() / 640, H() / 1180));
   const l = 1000 * k0;
@@ -43,7 +45,7 @@ export async function porte(c: Scene) {
   const champ = boite.querySelector("input")!;
   const part = c.poser(el("rond sortir", "Partir", "button"));
   part.type = "button";
-  if (ordi()) champ.focus({ preventScroll: true });
+  if (ordi() && !visite) champ.focus({ preventScroll: true });
   let essais = 0;
   const entree = await c.geste<boolean>(180000, (ok) => {
     part.onclick = () => ok(false);
@@ -57,6 +59,19 @@ export async function porte(c: Scene) {
       dealer.dire(mot ? REFUS[Math.min(essais++, REFUS.length - 1)] : "J'entends rien.");
       champ.select();
     };
+    if (visite)
+      aCote(
+        (async () => {
+          await c.attendre(900);
+          for (const lettre of "HABIBOO") {
+            champ.value += lettre;
+            note(900 + champ.value.length * 40, 0, 0.03, 0.08, { forme: "square", filtre: [2400] });
+            await c.attendre(130);
+          }
+          await c.attendre(450);
+          ok(true);
+        })(),
+      );
   });
   boite.remove();
   part.remove();
@@ -109,9 +124,12 @@ export async function porte(c: Scene) {
   c.dessus.prepend(table);
 
   const planches = large ? [340, 582, 822] : [398, 642, 884];
-  const colonnes = large ? [295, 565, 1635, 1905] : [240, 500, 760];
+  // Une fenêtre moins large coupe les étagères : les objets se serrent vers le milieu, et rapetissent s'il le faut.
+  const bord = large ? Math.max(295, -ox / z + 128) : 240;
+  const pres = Math.min(655, Math.max(565, bord + 236));
+  const colonnes = large ? [bord, pres, 2200 - pres, 2200 - bord] : [240, 500, 760];
   const place = (i: number) => (large ? { x: colonnes[i % 4], y: planches[Math.floor(i / 4)] } : { x: colonnes[i % 3], y: planches[Math.floor(i / 3)] });
-  const cote = (large ? 236 : 262) * z;
+  const cote = (large ? Math.min(236, pres - bord) : 262) * z;
   const T0 = large ? 150 * z : 185 * z;
   const comptoir = oy + (large ? 1004 : 1500) * z;
   const x0 = L() / 2;
@@ -149,6 +167,19 @@ export async function porte(c: Scene) {
   let occupe = false;
   let coups = 0;
   const etats: Record<string, number> = {};
+  if (visite && visite !== "entrer")
+    aCote(
+      (async () => {
+        await c.attendre(1700);
+        const b = visite === "coffre" ? coffre : poses[OBJETS.findIndex((o) => o.image === visite)];
+        // Le coffre se fâche au troisième essai, l'œuf se fêle au troisième.
+        for (let i = 0; i < (visite === "o-bouton" ? 1 : 3); i++) {
+          await montrerDoigt(c, b);
+          b.click();
+          await c.attendre(visite === "o-oeuf" ? 2700 : 1700);
+        }
+      })(),
+    );
   const fin = await c.geste<"sortir" | "coffre">(600000, (ok) => {
     sortie.onclick = () => ok("sortir");
     coffre.onclick = () => {

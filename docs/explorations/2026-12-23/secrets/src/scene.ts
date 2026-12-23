@@ -315,9 +315,9 @@ export class Scene {
   ensuite(f: () => void) {
     this.apres.push(f);
   }
-  ecouter<K extends keyof WindowEventMap>(cible: Window | HTMLElement, type: K, f: (e: WindowEventMap[K]) => void) {
-    cible.addEventListener(type, f as EventListener);
-    this.apres.push(() => cible.removeEventListener(type, f as EventListener));
+  ecouter<K extends keyof WindowEventMap>(cible: Window | HTMLElement, type: K, f: (e: WindowEventMap[K]) => void, avant = false) {
+    cible.addEventListener(type, f as EventListener, avant);
+    this.apres.push(() => cible.removeEventListener(type, f as EventListener, avant));
   }
 
   /** Une figurine 3D, dans son habit de saison s'il existe. */
@@ -550,6 +550,7 @@ export function grandBloc(): HTMLElement | null {
 
 /** Une secousse : tout saute, plus fort près du choc, puis se repose. `sauf` garde sa rotation (l'affiche qui pend). */
 export function secouer(c: Scene, x: number, y: number, force = 1, sauf?: HTMLElement) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const l = blocs().map((e) => {
     const r = e.getBoundingClientRect();
     const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);

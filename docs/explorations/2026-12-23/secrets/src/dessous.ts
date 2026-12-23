@@ -1,8 +1,10 @@
 /** Sous le plancher : on tire la page plus loin que le bas, elle se soulève. Le Rat fait tourner le site. */
-import { aCote, borne, doux, elastique, el, entre, glisse, grain, H, hasard, L, maintenant, mix, note, ordi, papiers, sol, son, type Scene } from "./noyau";
+import { aCote, calme, borne, doux, elastique, el, entre, glisse, grain, H, hasard, L, maintenant, mix, note, ordi, papiers, sol, son, type Scene } from "./noyau";
 
 export async function sousSol(c: Scene) {
-  const h = Math.round(ordi() ? Math.min(H() * 0.72, L() * 0.4375) : Math.min(H() * 0.56, 470));
+  // Un téléphone couché : presque tout l'écran, sinon on ne verrait que le plafond.
+  const couche = !ordi() && L() > H() * 1.4;
+  const h = Math.round(ordi() ? Math.min(H() * 0.72, L() * 0.4375) : couche ? Math.min(H() * 0.92, L() * 0.4375) : Math.min(H() * 0.56, 470));
   const e = h / 1050; // l'image fait 2400 x 1050, l'axe de la roue est en (1200, 532)
   const larg = Math.max(2400 * e, L());
   const ech = larg / 2400;
@@ -21,7 +23,7 @@ export async function sousSol(c: Scene) {
   const X = L() / 2;
   const [rat, ctl] = await Promise.all([
     c.figurine("rat", { taille: t, x: X, y: H() * 2, angle: 1.05, humeur: "effort" }),
-    c.figurine("controleur", { taille: t * (ordi() ? 1.12 : 0.8), x: ordi() ? X + 640 * ech : L() * 0.86, y: H() * 2, angle: -0.7, humeur: "blase" }),
+    c.figurine("controleur", { taille: t * (ordi() || couche ? 1.12 : 0.8), x: ordi() || couche ? X + 640 * ech : L() * 0.86, y: H() * 2, angle: -0.7, humeur: "blase" }),
   ]);
   // Au téléphone, le menu est fixé dans l'en-tête : on déplace ses morceaux un par un, sinon il quitterait le bas de l'écran.
   const eclater = (x: Element): HTMLElement[] => (getComputedStyle(x).display === "contents" ? [...x.children].flatMap(eclater) : x instanceof HTMLElement ? [x] : []);
@@ -63,7 +65,7 @@ export async function sousSol(c: Scene) {
       rat.marche = 4 + v * 13;
       rat.humeur = v > 1.7 ? "crie" : v > 0.85 ? "effort" : v > 0.4 ? "fatigue" : "ko";
       rat.penche = -0.06 * v;
-      const g = v < 0.35 ? 0.78 + 0.22 * Math.sign(Math.sin(maintenant() * 31) + 0.3) : 1;
+      const g = v < 0.35 && !calme() ? 0.86 + 0.14 * Math.sign(Math.sin(maintenant() * 14) + 0.3) : 1; // deux battements par seconde
       root.style.setProperty("--courant", (borne(0.3 + v * 0.75, 0.3, 1.45) * g).toFixed(3));
     }
     roue.style.rotate = roue2.style.rotate = `${angle}deg`;

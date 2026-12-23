@@ -17,7 +17,7 @@ Exploration de l'équipe 10 (23/12). Rien n'est branché sur le site.
 - Un secret ne part jamais d'un appui utile : appui long, geste répété, attente, ou endroit sans fonction.
 - Un seul à la fois. Échap ou un changement de page le coupe, et la page revient exactement comme avant.
 - Rien ne se charge avant le geste. Aucun gain de Minax ni d'XP.
-- Avec « mouvements réduits », pas de tremblement ni de clignotement.
+- Avec « mouvements réduits », pas de tremblement ni de clignotement, et rien ne part tout seul. Pour tout le monde, jamais plus de trois éclairs par seconde.
 
 ## Pour l'intégrer
 

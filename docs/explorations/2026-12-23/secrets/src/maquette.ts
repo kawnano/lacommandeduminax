@@ -1,18 +1,24 @@
 /** Branche chaque secret sur le geste qui le déclenche, dans une copie des vraies pages du site. */
 import { deverrouiller } from "@/components/son/moteur";
 import { arreter as arreterBouton, lancer } from "@/components/bouton-inutile/lancer";
-import { aller, arreter, choisirHeure, estNuit, jouer, laPage, note, occupe, ordi, pageDe, quandCestFini, quandLaPageChange, son, trouve, trouver, type Page, type Scene } from "./noyau";
+import { aller, arreter, calme, choisirHeure, estNuit, finirLaNuit, jouer, laPage, laScene, montrerDoigt, note, occupe, ordi, pageDe, quandCestFini, quandLaPageChange, son, trouve, trouver, type Page, type Scene } from "./noyau";
 import * as A from "./accueil";
 import * as D from "./dates";
 import { code } from "./jeux";
 import { cavale } from "./jeux";
 import { sousSol } from "./dessous";
-import { porte } from "./bazar";
+import { porte, type Visite } from "./bazar";
 import * as Loge from "./loge";
 
 type Secret = { page: Page; jouer: () => void };
 const scene = (id: string, page: Page, f: (c: Scene) => Promise<void>, ancre?: () => HTMLElement | null): Secret => ({ page, jouer: () => void jouer(id, f, ancre?.()) });
 const bi = () => trouver(".bi");
+/** Ce qui part tout seul se passe d'un toucher, n'importe où ; le toucher garde son effet sur la page. Sur le site : une fois par jour au plus. */
+const passable = (f: (c: Scene) => Promise<void>) => (c: Scene) => {
+  c.ecouter(window, "pointerdown", () => setTimeout(arreter), true);
+  return f(c);
+};
+const visiter = (v: Visite) => scene("porte", "bazar", (c) => porte(c, v));
 const mot = (m: string) => scene(m === "IMPOTS" ? "codes" : `code-${m}`, "jeux", (c) => code(c, m));
 
 /** Ce que « Montrer » lance. */
@@ -28,14 +34,12 @@ const SECRETS: Record<string, Secret> = {
   tetes: scene("tetes", "accueil", A.tetes),
   piece: scene("piece", "accueil", A.piece),
   rouge: scene("rouge", "accueil", A.rouge, bi),
-  condoleances: scene("condoleances", "accueil", A.condoleances),
-  tapis: scene("tapis", "accueil", A.tapis),
+  condoleances: scene("condoleances", "accueil", passable(A.condoleances)),
+  tapis: scene("tapis", "accueil", passable(A.tapis)),
   apparition: scene("apparition", "accueil", A.apparition),
   somnambule: scene("somnambule", "accueil", async (c) => {
-    if (!estNuit()) {
-      choisirHeure(3.2);
-      c.ensuite(() => choisirHeure(null));
-    }
+    document.documentElement.setAttribute("data-nuit", "");
+    c.ensuite(finirLaNuit);
     await D.somnambule(c);
   }),
   souris: scene("souris", "accueil", A.souris),
@@ -43,9 +47,34 @@ const SECRETS: Record<string, Secret> = {
   codes: mot("IMPOTS"),
   "sous-sol": scene("sous-sol", "jeux", sousSol),
   porte: scene("porte", "bazar", porte),
+  "porte:entrer": visiter("entrer"),
+  "porte:coffre": visiter("coffre"),
+  "porte:bouton": visiter("o-bouton"),
+  "porte:oeuf": visiter("o-oeuf"),
   avril: scene("avril", "jeux", D.avril),
   impots: scene("impots", "accueil", D.impots),
 };
+
+/** Après « Montrer », le geste à faire, si ça se joue : où appuyer, et jusqu'où tirer. */
+const GESTES: Record<string, [string, string?, number?]> = { tetes: [".tete-balle:last-of-type", ".panier"], guirlande: [".lampe.appelle"], rouge: [".interdit"], neige: [".banc", undefined, 90], "sous-sol": [".dessous .roue"] };
+let aide = 0;
+function aider(id: string) {
+  clearTimeout(aide);
+  const g = GESTES[id];
+  if (!g) return;
+  const attendre = (reste: number) => {
+    aide = window.setTimeout(() => {
+      const de = document.querySelector(g[0]);
+      const c = laScene();
+      if (!c || !reste) return;
+      if (!de) return attendre(reste - 1);
+      montrerDoigt(c, de, g[1] ? (document.querySelector(g[1]) ?? undefined) : undefined, g[2]).catch(() => {});
+      if (reste > 5) attendre(5);
+    }, 1900);
+  };
+  attendre(8);
+}
+addEventListener("pointerdown", () => clearTimeout(aide), true);
 
 function montrer(id: string) {
   arreterBouton();
@@ -55,6 +84,7 @@ function montrer(id: string) {
   const change = laPage() !== s.page;
   if (change || (id === "nuit" && s.page === "profil")) aller(s.page);
   setTimeout(s.jouer, change ? 450 : 60);
+  aider(id);
 }
 
 // --- Les gestes, comme sur le site ---
@@ -150,7 +180,7 @@ let bouge = performance.now();
 let deja = false;
 for (const n of ["pointermove", "pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(n, () => (bouge = performance.now()), { passive: true });
 setInterval(() => {
-  if (deja || occupe() || laPage() !== "accueil" || estNuit() || document.hidden || !document.hasFocus()) return;
+  if (deja || calme() || occupe() || laPage() !== "accueil" || estNuit() || document.hidden || !document.hasFocus()) return;
   if (performance.now() - bouge > 10000) {
     deja = true;
     SECRETS.soleil.jouer();
@@ -247,6 +277,7 @@ addEventListener("message", (e) => {
   if ("heure" in d) {
     choisirHeure(d.heure);
     if (laPage() === "profil") aller("profil");
+    else if (estNuit() && laPage() === "accueil") SECRETS.somnambule.jouer();
   }
   if (d.figurine) {
     Loge.choisirFigurine(d.figurine);

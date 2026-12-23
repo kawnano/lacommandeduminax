@@ -46,6 +46,7 @@ export function aller(p: Page) {
 
 let enCours: Scene | null = null;
 export const occupe = () => enCours !== null;
+export const laScene = () => enCours;
 const auRepos: (() => void)[] = [];
 /** Appelé chaque fois qu'un secret est fini : la loge se remet en place. */
 export const quandCestFini = (f: () => void) => void auRepos.push(f);
@@ -96,6 +97,8 @@ export function trouve(id: string) {
 
 /** L'heure du site : la vraie, ou celle choisie dans la maquette. */
 let heureChoisie: number | null = null;
+/** La nuit ne se vit qu'une fois : après, la lumière revient, même à minuit. */
+let nuitVecue = false;
 export const heure = () => heureChoisie ?? new Date().getHours() + new Date().getMinutes() / 60;
 export const direHeure = () => {
   const h = heure();
@@ -103,9 +106,14 @@ export const direHeure = () => {
 };
 export const choisirHeure = (h: number | null) => {
   heureChoisie = h;
+  nuitVecue = false;
   document.documentElement.toggleAttribute("data-nuit", estNuit());
 };
-export const estNuit = () => heure() < 5.5 || heure() >= 23.5;
+export const finirLaNuit = () => {
+  nuitVecue = true;
+  document.documentElement.removeAttribute("data-nuit");
+};
+export const estNuit = () => !nuitVecue && (heure() < 5.5 || heure() >= 23.5);
 
 /** Deux ou trois réponses sous la figurine qui parle. Rend celle qu'on a prise, ou undefined si on ne répond pas. */
 export async function demander(c: Scene, reponses: readonly string[], x: number, y: number, ms = 12000): Promise<string | undefined> {
@@ -122,4 +130,21 @@ export async function demander(c: Scene, reponses: readonly string[], x: number,
   });
   boite.remove();
   return r;
+}
+
+const centre = (e: Element) => {
+  const r = e.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+/** Un doigt appuie sur `de`, ou le tire jusqu'à `vers` : dans la maquette, il montre le geste à faire. */
+export async function montrerDoigt(c: Scene, de: Element, vers?: Element, plusHaut = 0) {
+  const { el } = await import("./scene");
+  const d = c.poser(el("doigt"));
+  const a = centre(de);
+  a.y -= plusHaut;
+  const b = vers ? centre(vers) : a;
+  const placer = (k: number, appui: number) => (d.style.transform = `translate(${a.x + (b.x - a.x) * k}px,${a.y + (b.y - a.y) * k - (vers ? arc(k) * 90 : 0)}px) scale(${1.5 - 0.5 * appui})`);
+  await c.faire(260, (k) => ((d.style.opacity = `${k}`), placer(0, k)));
+  if (vers) await c.faire(620, (k) => placer(k * k * (3 - 2 * k), 1));
+  aCote(c.faire(260, (k) => ((d.style.opacity = `${1 - k}`), placer(1, 1 - k))).then(() => d.remove()));
 }

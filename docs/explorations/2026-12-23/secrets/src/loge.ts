@@ -2,7 +2,7 @@
  * Sur le profil, la figurine est vivante : on la touche, on l'attrape, on la lance. Elle a sa patience.
  * Son compagnon a son propre tour. La nuit, tout le monde dort.
  */
-import { aCote, arc, borne, choisir, demander, direHeure, doux, el, elastique, entre, estNuit, glisse, grain, H, habiboo, hasard, heure, installer, L, laPage, mix, note, papiers, poussiere, son, sort, trouve, trouver, type Acteur, type Id, type Scene } from "./noyau";
+import { aCote, arc, borne, choisir, demander, direHeure, doux, el, elastique, entre, estNuit, finirLaNuit, glisse, grain, H, habiboo, hasard, heure, installer, L, laPage, mix, note, papiers, poussiere, son, sort, trouve, trouver, type Acteur, type Id, type Scene } from "./noyau";
 
 type Repliques = { tete: string; ventre: string; ennui: string; colere: string; pose: string; chute: string };
 /** Ce que chacune dit quand on la dérange. */
@@ -211,6 +211,7 @@ async function vivre(c: Scene) {
 
   const reveiller = async () => {
     trouve("nuit");
+    finirLaNuit();
     etat = "occupe";
     a.humeur = "surpris";
     a.penche = 0;
@@ -456,7 +457,7 @@ const TOURS: Record<string, Tour> = {
       ami.taille = mix(t * 1.9, t, k);
     }, doux);
   },
-  /** Il éternue : la figurine finit en charbon. */
+  /** Il éternue : la figurine sort rouge comme un fer, et elle fume. */
   async dragon(c, a, ami) {
     await ami.tourner(-1.15);
     ami.dire("A… a…");
@@ -469,23 +470,25 @@ const TOURS: Record<string, Tour> = {
     a.humeur = "choque";
     await c.faire(620, (k) => {
       for (let i = 0; i < 5; i++) grain({ x: ami.x - ami.taille * 0.7, y: ami.y - ami.taille * 1.25 + hasard(-8, 8), vx: hasard(-620, -300), vy: hasard(-130, 60), g: -120, r: hasard(9, 22), vie: hasard(0.35, 0.7), c: choisir(["#ff8a1f", "#ffcf3d", "#ff5a1a", "#fff2a8"]) });
-      const n = Math.max(0.1, 1 - k * 1.5);
-      a.teinte = [n, n * 0.96, n * 0.94];
+      const q = Math.min(1, k * 1.5);
+      a.teinte = [mix(1, 1.5, q), mix(1, 0.5, q), mix(1, 0.34, q)];
     });
     ami.ecrase = 0;
     ami.taire();
     a.humeur = "blase";
     await c.attendre(700);
-    a.dire("Merci.");
-    fumee(a.x, a.haut(), 6);
-    await c.attendre(1300);
+    a.dire("On est bien.");
+    for (let i = 0; i < 4; i++) {
+      fumee(a.x, a.haut(), 4);
+      await c.attendre(330);
+    }
     a.taire();
     ami.humeur = "neutre";
     ami.dire("Pardon.");
     await c.faire(800, (k) => {
       a.angle = 0.18 + Math.sin(k * 40) * 0.5 * (1 - k);
-      a.teinte = [mix(0.1, 1, k), mix(0.1, 1, k), mix(0.1, 1, k)];
-      if (Math.random() < 0.6) grain({ x: a.x + hasard(-40, 40), y: a.y - hasard(10, a.taille * 2.4), vx: hasard(-160, 160), vy: hasard(-60, 40), g: 300, r: hasard(3, 8), vie: 0.7, c: "#3a3432" });
+      a.teinte = [mix(1.5, 1, k), mix(0.5, 1, k), mix(0.34, 1, k)];
+      if (Math.random() < 0.6) grain({ x: a.x + hasard(-40, 40), y: a.y - hasard(10, a.taille * 2.4), vx: hasard(-160, 160), vy: hasard(-60, 40), g: 300, r: hasard(3, 8), vie: 0.7, c: "#ff9a3c" });
     });
     await c.attendre(400);
     ami.taire();
