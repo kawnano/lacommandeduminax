@@ -1,0 +1,96 @@
+/* Perdre la boule : la vitrine du pâtissier. Rose dragée, crème, framboise et chocolat ; des lettres gonflées comme de la meringue. */
+@font-face{font-family:"Cherry Bomb One";src:url(images/cherry-bomb-one.woff2) format("woff2");font-display:swap}
+:root{--nuit:#5a1f2e;--encre:#4a1a22;--titre:"Cherry Bomb One",cursive;--contour:10px #7a1f35;--creme:#fff6ea;--framboise:#e8395a;--choco:#5a2a1a;--miel:#ffc94a}
+body{background:#f7a9ae}
+.jeu{color:var(--encre);background:linear-gradient(#a9d3f0,#f9b8b4 55%,#f08d95)}
+.jeu .rond{background:var(--creme);color:var(--choco);box-shadow:inset 0 2px #fff,inset 0 -3px #e9c9b4,0 6px 14px rgb(120 30 40/.28)}
+.jeu .rond:not(:disabled):active{box-shadow:inset 0 2px #fff,inset 0 -1px #e9c9b4}
+.jeu .rond.ici{background:var(--miel);box-shadow:inset 0 2px #ffe79b,inset 0 -3px #d48e18,0 6px 14px rgb(120 30 40/.28)}
+@media (hover:hover){.jeu .rond:not(.ici,:disabled):hover{background:#fff}}
+.jeu :focus-visible{outline:3px solid #7a1f35;outline-offset:3px}
+.jeu ol,.jeu p,.jeu h1,.jeu h2{margin:0;padding:0;list-style:none}
+
+/* En haut : le gâteau, les coups (une perle de sucre par coup, vide tant qu'il reste) */
+.plaque{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px 2px;border-radius:22px;background:var(--creme);box-shadow:inset 0 2px #fff,inset 0 -3px #e9c9b4,0 6px 14px rgb(120 30 40/.28)}
+.no{font-weight:600;font-size:.9375rem;color:#9a5a55}.no b{font-family:var(--titre);font-weight:400;font-size:1.5rem;color:var(--framboise)}
+.coups{display:flex;gap:5px}
+.coups i{width:15px;height:15px;border-radius:50%;background:#f3dccb;box-shadow:inset 0 2px 2px rgb(120 50 30/.25)}
+.coups .fait{background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--framboise) 30%);box-shadow:0 2px 0 #a31d3c;animation:perle .3s cubic-bezier(.2,1.8,.4,1)}
+.coups .fait.trop{background:radial-gradient(circle at 35% 30%,#d9a582 0 12%,var(--choco) 34%);box-shadow:0 2px 0 #2e120a}
+@keyframes perle{from{scale:0}}
+[data-ecran=accueil] .plaque,[data-ecran=fin] .plaque,[data-ecran=accueil] .haut>.rond,[data-ecran=fin] .haut>.rond{visibility:hidden}
+
+/* À quatre : la file des têtes, avec leur total */
+.rangs{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 72px);display:flex;justify-content:center;gap:8px;z-index:3;pointer-events:none}
+.rang{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 4px;border-radius:20px;background:rgb(255 246 234/.92);box-shadow:0 4px 10px rgb(120 30 40/.22)}
+.rang:first-child{background:var(--miel)}
+.rang .tete{width:32px;height:32px}
+.rang b{font-variant-numeric:tabular-nums;font-size:1.0625rem;min-width:1ch;text-align:center}
+.rang.fini{box-shadow:0 0 0 3px #46b99f,0 4px 10px rgb(120 30 40/.22)}
+
+/* La force, autour de la tête, et la cerise qui montre le trou quand il est hors de vue */
+.force{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;pointer-events:none;--c:color-mix(in oklab,#ffd54a,#e3203f calc(var(--f)*100%));background:conic-gradient(var(--c) calc(var(--f)*360deg),rgb(255 246 234/.75) 0);-webkit-mask:radial-gradient(closest-side,transparent 81%,#000 83%,#000 98%,transparent);mask:radial-gradient(closest-side,transparent 81%,#000 83%,#000 98%,transparent)}
+.force.plein{animation:bat .25s ease-in-out infinite alternate}
+@keyframes bat{to{scale:1.1}}
+.cap{position:absolute;left:-24px;top:-24px;width:48px;height:48px;pointer-events:none;z-index:2}
+.cap b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 40%,#ffb3bf 0 5%,transparent 6%),radial-gradient(circle at 50% 54%,var(--framboise) 0 27%,#a31d3c 28% 31%,var(--creme) 32%);box-shadow:inset 0 -3px #e9c9b4,0 5px 12px rgb(120 30 40/.35)}
+.cap i{position:absolute;left:50%;top:50%;width:0;height:0;rotate:var(--a)}
+.cap i::before{content:"";position:absolute;left:18px;top:-11px;border:11px solid transparent;border-left:15px solid var(--creme)}
+/* Le geste, montré une fois : un doigt qui tire et lâche */
+.geste{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.geste i{position:absolute;left:-6px;top:20px;width:12px;height:0;border-radius:6px;background:linear-gradient(transparent,#fff);animation:elan 1.9s ease-in-out infinite}
+.geste b{position:absolute;left:-23px;top:-3px;width:46px;height:46px;border-radius:50%;background:rgb(255 255 255/.9);box-shadow:0 0 0 6px rgb(255 255 255/.4),0 8px 16px rgb(90 20 30/.35);animation:tire 1.9s ease-in-out infinite}
+@keyframes tire{0%,10%{translate:0 20px;scale:1.25;opacity:0}22%{translate:0 20px;scale:1;opacity:1}68%{translate:0 118px;scale:1;opacity:1}80%,100%{translate:0 118px;scale:1.5;opacity:0}}
+@keyframes elan{0%,22%{height:0;opacity:1}68%{height:118px;opacity:1}76%,100%{height:118px;opacity:0}}
+.conseil{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);translate:-50% 0;padding:11px 22px 13px!important;border-radius:999px;background:var(--creme);font-weight:600;font-size:1.125rem;white-space:nowrap;box-shadow:0 8px 20px rgb(120 30 40/.35);pointer-events:none;z-index:4}
+
+.annonce{top:27%}
+/* Le nom du gâteau, sous le trou : on le voit dès le départ. */
+.annonce.nom{top:73%}
+.annonce b{color:var(--creme);-webkit-text-stroke:0;font-size:clamp(2.6rem,min(12.5vw,14vh),5.4rem);letter-spacing:-.01em;text-shadow:var(--glace)}
+.annonce span{background:var(--creme);color:var(--encre);box-shadow:0 6px 0 #e9c9b4}
+.jeu,.annonce{--glace:0 3px 0 #f4b9c2,0 6px 0 #e8395a,0 10px 0 #a31d3c,0 18px 26px rgb(90 15 35/.45)}
+
+/* L'accueil et la fin */
+.panneau{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.panneau h1{padding:calc(env(safe-area-inset-top) + 62px) 0 0!important;text-align:center;font-size:clamp(3.9rem,min(21.5vw,13vh),8.2rem);line-height:.84;color:var(--creme)}
+.panneau h1 span{display:inline-block;text-shadow:var(--glace)}
+.panneau h1 .vide{width:.28em}
+.l0{rotate:-5deg}.l1{rotate:3deg;translate:0 .04em}.l2{rotate:-2deg;translate:0 -.03em;color:#ffe6ec}.l3{rotate:6deg;color:#fff0c4}
+.panneau h2{padding:calc(env(safe-area-inset-top) + 60px) 12px 0!important;text-align:center;font-size:clamp(3rem,min(14vw,12vh),6rem);line-height:.9;color:var(--creme);font-weight:400;text-shadow:var(--glace)}
+.reglages{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 12px calc(env(safe-area-inset-bottom) + 12px);padding:16px;border-radius:28px;background:var(--creme);box-shadow:inset 0 3px #fff,inset 0 -5px #efd3c0,0 14px 30px rgb(120 30 40/.32)}
+.jeu .bouton{background:var(--framboise);color:#fff;box-shadow:inset 0 2px rgb(255 255 255/.35),inset 0 -4px #a31d3c,0 6px 14px rgb(160 30 60/.3)}
+.jeu .bouton.second{background:#fbe0d3;color:var(--encre);box-shadow:inset 0 2px #fff,inset 0 -4px #e0b9a4}
+.jeu .bouton:not(:disabled):active{box-shadow:inset 0 2px rgb(255 255 255/.35),inset 0 -1px #a31d3c}
+@media (hover:hover){.jeu .bouton:not(.second):hover{background:#f24b6b}.jeu .bouton.second:hover{background:#ffeadf}}
+.visage{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.visage b{font-size:1.25rem;font-weight:600}
+.jeu .fleche{background:#fbe0d3;box-shadow:inset 0 2px #fff,inset 0 -3px #e0b9a4}
+.fleche i{width:11px;height:11px;border:solid currentColor;border-width:3px 3px 0 0;rotate:45deg;margin-left:-4px;border-radius:2px}.fleche.avant i{rotate:-135deg;margin:0 0 0 4px}
+.modes,.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes .pastille{display:flex;align-items:center;justify-content:center;min-height:48px;background:#fbe0d3;color:var(--encre);box-shadow:inset 0 2px #fff,inset 0 -3px #e0b9a4}
+.modes .pastille.ici{background:var(--miel);box-shadow:inset 0 2px #ffe79b,inset 0 -3px #d48e18}
+@media (hover:hover){.modes .pastille:not(.ici):hover{background:#ffeadf!important}}
+.record{text-align:center;font-weight:600;color:#9a4a50}
+.carte{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.carte li{display:grid;justify-items:center;padding:5px 0 7px;border-radius:12px;background:#fbe0d3}
+.carte small{font-size:.75rem;color:#8a5048;font-weight:600}.carte b{font-family:var(--titre);font-weight:400;font-size:1.625rem;line-height:1}
+.carte .mieux{background:#b9e8d3;color:#0d5a43}.carte .mieux small{color:#0d5a43}.carte .plus b{color:#b3243f}
+.total{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.total b{font-family:var(--titre);font-weight:400;font-size:3.4rem;line-height:1;color:var(--framboise)}
+.neuf{font-style:normal;padding:4px 12px 5px;border-radius:999px;background:var(--miel)}
+.classement{display:grid;gap:6px}
+.classement li{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 14px;border-radius:16px;background:#fbe0d3;font-weight:600}
+.classement .moi{background:var(--miel)}
+.classement span,.classement li b{font-family:var(--titre);font-weight:400;font-size:1.5rem}.classement li b{margin-left:auto}
+@media (orientation:landscape){
+ .panneau{justify-content:center;align-items:flex-end;gap:clamp(14px,4vh,36px);padding:0 clamp(16px,5vw,80px) 0 0}
+ .panneau>*{width:min(40vw,30rem)}
+ .panneau h1,.panneau h2{padding:0!important;font-size:clamp(3rem,min(8.6vw,17vh),8.4rem)}.panneau h2{font-size:clamp(2.6rem,min(6.6vw,14vh),6rem)}
+ .reglages{margin:0;gap:min(12px,2vh);padding:min(16px,3vh)}
+ .rangs{top:calc(env(safe-area-inset-top) + 12px);left:auto;right:128px;justify-content:flex-end}
+ .haut .plaque{margin-right:auto}
+}
+@media (orientation:landscape) and (max-height:430px){.record{display:none}.classement li{height:38px}.classement .tete{width:32px;height:32px}}
+@media (max-width:350px){.reglages{padding:12px;gap:9px}.carte{gap:3px}.rang{padding-right:8px}}
+@media (prefers-reduced-motion:reduce){.geste *{animation-duration:4s}.coups .fait,.force{animation:none}}
