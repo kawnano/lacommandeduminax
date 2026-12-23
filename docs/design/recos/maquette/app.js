@@ -11,7 +11,6 @@ const NOMS={nain:'Le Nain',gobelin:'Le Roi gobelin',chat:'Le Chat',parrain:'Le P
 const COURT={gobelin:'Gobelin',chat:'Chat',parrain:'Parrain',randonneur:'Randonneur',coureur:'Mercato',gorille:'Gorille',ours:'Ours',durag:'Dealer'};
 const MOI='nain',nom=f=>f===MOI?'Toi':NOMS[f];
 const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],vetement:['Vêtement','cintre']};
-const FILTRES=[['tout','Tout'],['film','Films',['film']],['serie','Séries',['serie','anime']],['musique','Musique',['musique']],['jeu','Jeux',['jeu']],['livre','Livres',['livre']],['resto','Restos',['resto']],['vetement','Vêtements',['vetement']]];
 const TETE=f=>`<img class="tete" src="img/p-${f}.webp" alt="${net(nom(f))}">`;
 const O=Object.fromEntries(OEUVRES.map(o=>[o.id,{...o,image:`img/${o.id}.webp`}]));
 
@@ -33,6 +32,23 @@ const RECOS=[
  {id:13,o:'anderson',de:'durag',quand:'vendredi',dit:"D'une traite, sans sauter un son.",reac:{},mots:[]},
  {id:14,o:'interstellar',de:'randonneur',quand:'vendredi',dit:'Mets le son à fond.',reac:{gorille:'aime'},mots:[]},
 ];
+/* Le mur : tout ce qui a été conseillé avant, sans date limite. [œuvre, qui, quand, sa phrase, j'aime, nul, je note] */
+const MUR=[
+ ['lahaine','parrain','en octobre','Le film que tout le monde cite et que personne n\'a vu.'],
+ ['dune2','randonneur','en novembre','Prends la plus grande salle.','ours chat'],['parasite','chat','en octobre','Ne regarde pas la bande-annonce.','gorille durag'],['gladiator','gorille','en septembre','Je pleure à chaque fois.','ours'],
+ ['heat','durag','cet été','La fusillade, volume à fond.','parrain'],['montecristo','ours','en novembre','Trois heures, zéro pipi.','chat randonneur parrain'],['spiderverse','coureur','en octobre','Chaque image est un poster.','','gobelin'],
+ ['shogun','randonneur','en novembre','Accroche-toi deux épisodes.','parrain'],['andor','chat','en octobre','Même si tu détestes Star Wars.'],['adolescence','ours','en septembre','Quatre épisodes, quatre plans.','gorille chat'],['peaky','durag','cet été','Pour la démarche.','parrain','chat'],['breakingbad','gobelin','cet été','Oui, encore.','ours durag coureur'],['arcane','nain','en novembre','La saison 2 m\'a cassé.','chat'],
+ ['soprano','parrain','en septembre','On ne discute pas.','ours'],['truedetective','gorille','en octobre','La saison 1. Que la 1.','','','durag'],['fargo','parrain','cet été','Il neige et ça tire.'],['bref','coureur','en novembre','Tu te reconnais dans dix minutes.','gorille ours'],
+ ['frieren','randonneur','en octobre','Il ne se passe rien et je pleure.','chat gobelin'],['vinland','gorille','en novembre','Je n\'ai pas d\'ennemis.','ours'],['hxh','gobelin','cet été','L\'arc des fourmis.','coureur'],['monster','durag','en septembre','Tu vas fermer ta porte à clé.'],['bebop','chat','cet été','Rien que pour le générique.','parrain'],
+ ['discovery','gobelin','cet été','Le ménage passe tout seul.','chat ours'],['deuxfreres','coureur','en septembre','La 4. Merci.','durag'],['butterfly','chat','en octobre','Lis les paroles en même temps.'],['chromakopia','gorille','en novembre','Mieux à la troisième écoute.','','coureur'],['ipseite','durag','cet été','Dans la voiture, la nuit.','coureur'],['jvlivs','parrain','en septembre','Du cinéma sans image.','durag ours'],['gnx','coureur','en novembre','Pour courir.','gorille'],['civilisation','ours','en octobre','Jusqu\'au bout, le dernier titre.'],['ram','randonneur','cet été','Avec de vraies enceintes.','chat'],['graduation','gorille','en octobre','Avant chaque séance.','coureur'],
+ ['etranger','chat','en septembre','Cent pages, deux heures.','randonneur'],['alchimiste','coureur','cet été','Ma mère me l\'a offert.','','parrain'],['hobbit','gobelin','en octobre','Mes cousins sont mal décrits.','randonneur'],['shoedog','coureur','en novembre','L\'histoire de Nike, par son patron.'],
+ ['expedition33','nain','en novembre','La musique, déjà.','chat randonneur'],['silksong','chat','en octobre','J\'ai cassé une manette.','','ours'],['eldenring','gobelin','cet été','Demande-moi de l\'aide.','chat'],['hades2','durag','en octobre','Une partie, vingt minutes.'],['ittakestwo','ours','en septembre','À deux, sur le canapé.','coureur'],['rdr2','ours','cet été','Je n\'ai fait que pêcher.','parrain randonneur'],
+ ['sushi','randonneur','en novembre','Prenez le menu du midi.','chat'],['veste','coureur','en octobre','Friperie, au fond à gauche.']];
+const VIDE={cinema:'Un film',salon:'Une série',disques:'Un album',biblio:'Un livre',arcade:'Un jeu',resto:'Un resto',cabine:'Un vêtement'};
+MUR.forEach(([o,de,quand,dit,aime='',nul='',note=''],i)=>RECOS.push({id:20+i,o,de,quand,dit,vieux:1,mots:[],reac:Object.fromEntries([[aime,'aime'],[nul,'nul'],[note,'note']].flatMap(([l,v])=>l.split(' ').filter(Boolean).map(f=>[f,v])))}));
+/* Le fil est court : trois recos choisies pour moi depuis ma dernière visite, puis une ancienne que tout le monde a laissée passer. */
+const CHOIX={2:'Pour toi',1:'La plus aimée',4:'Ça divise',20:'Ressortie du mur'};
+let filet=[2,1,4,20];
 const LISTE=[14,11,8,13];for(const i of LISTE)RECOS.find(r=>r.id===i).reac.nain='note';
 const REAC=[['aime',"J'aime",'jaime'],['nul','Nul','nul'],['note','Je note','signet']];
 /* Des mots tout prêts, envoyés d'un toucher ; le même toucher les retire. */
@@ -46,10 +62,10 @@ const REAGIT={
  aime:{ours:'Je le savais !',gorille:'Voilà.',parrain:'Tu as du goût, petit.',chat:'Enfin quelqu\'un.',durag:'De rien.',coureur:'Bonne recrue.',randonneur:'Ravi.',gobelin:'Le roi a toujours raison.'},
  nul:{ours:'Tu me fais de la peine.',gorille:'Refais une série.',parrain:'On en reparlera.',chat:'Tu n\'as rien compris.',durag:'Pas remboursé.',coureur:'Je te vends.',randonneur:'Dommage.',gobelin:'Au cachot.'}};
 
-let vue='fil',filtre='tout',neuve=null;
+let vue='fil',neuve=null;const etales=new Set;
 const reco=id=>RECOS.find(r=>r.id===+id),oeuvre=r=>O[r.o];
-const fil=()=>RECOS.filter(r=>!r.muet);
 const genre=t=>({musique:'disque',livre:'livre',jeu:'boite',resto:'photo',vetement:'photo'}[t]||'affiche');
+const NOMLIEU={cinema:'Le cinéma',salon:'Le salon',disques:'Les disques',biblio:'La biblio',arcade:"L'arcade",resto:'Le resto',cabine:'La cabine'};
 const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',livre:'biblio',jeu:'arcade',resto:'resto',vetement:'cabine'};
 
 /* Les morceaux d'une reco, les mêmes dans les trois présentations. */
@@ -76,53 +92,77 @@ function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=
  let h=large?Math.min(place,.58*H)*(carre?.84:1):Math.min(place,(carre?.76:.68)*L/ratio),dh=Math.max(h/d.h,L/1.5);h=dh*d.h;
  const w=h*ratio,x=(L-w)/2,y=Math.min(haut+Math.max(0,place-h)*.5,d.y*dh),k=$('.decor',s).style,o=$('.oeuvre',s).style;
  k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px';s.style.setProperty('--fin',Math.min(100,(y-d.y*dh+dh)/H*100)+'%');s.style.setProperty('--milieu',y+h/2+'px')}
+/* Le même lieu, dans une vignette de n'importe quelle taille : la pièce autour, l'œuvre dans son cadre. */
+const scene=(o,n=LIEU[o.type])=>`<span class="scene" data-lieu="${n}"><img class="decor" src="img/d-${n}.webp" alt=""><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span>`;
+function cadrer(s){const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=s.clientHeight;if(!L)return;const ratio=1.5*d.l/d.h,p=+getComputedStyle(s).getPropertyValue('--part')||.78;
+ const h=Math.max(Math.min(H*p,L*p/ratio),d.h*H,d.h*L/1.5),dh=h/d.h,w=h*ratio,x=Math.min(d.x*dh*1.5,Math.max((L-w)/2,L-dh*1.5+d.x*dh*1.5)),y=Math.min(d.y*dh,Math.max((H-h)/2,H-dh+d.y*dh)),k=$('.decor',s).style,o=$('.oeuvre',s).style;
+ k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px'}
+const cadrerTout=()=>document.querySelectorAll('.scene').forEach(cadrer);
+new ResizeObserver(cadrerTout).observe(document.body);
 new ResizeObserver(()=>document.querySelectorAll('.lieu').forEach(caler)).observe(document.body);
 
 /* Une reco dans le fil : l'œuvre d'un côté, qui la conseille et ce qu'on en dit de l'autre, comme un billet. */
-const avis=(r,vif)=>REAC.map(([v,t,i])=>{const g=Object.keys(r.reac).filter(f=>r.reac[f]===v),fige=r.de===MOI,b=fige?'div':'button';
- return `<${b} class="avis${vif===v?' vif':''}"${fige?'':` data-reagir="${v}" aria-pressed="${r.reac[MOI]===v}"`} title="${net(g.map(nom).join(', '))}"><img src="img/${i}.webp" alt=""><span>${t}</span>${g.length?`<b>${g.length}</b>`:''}</${b}>`}).join('');
 const reponses=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-2),n=r.mots.length-l.length;return (n?`<li class="suite"><button data-tous>Voir ${n===1?'le mot précédent':`les ${n} mots précédents`}</button></li>`:'')+l.map((m,i)=>`<li${m[2]&&i===l.length-1?' class="arrive"':''}>${TETE(m[0])}<p><b>${net(nom(m[0]))}</b> ${net(m[1])}</p></li>`).join('')};
-const pourQui=r=>r.a?`<span class="pourqui">Pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}</span>`:'';
-const post=r=>{const o=oeuvre(r);return `<article class="post ${genre(o.type)}${neuve===r.id?' neuve':''}" data-carte="${r.id}">
- <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></button>
- <div class="corps-post"><header>${TETE(r.de)}<b>${net(nom(r.de))}</b>${pourQui(r)}<small>${net(r.quand)}</small></header>
+const etiquette=r=>{const t=r.a?`Pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:CHOIX[r.id];return t?`<span class="etiquette${r.vieux?' or':''}">${t}</span>`:''};
+const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'');
+const post=r=>{const o=oeuvre(r);return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
+ <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand">${scene(o)}</button>
+ <div class="corps-post"><header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}</small></p>${etiquette(r)}</header>
  ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}
- <div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${ic(TYPES[o.type][1])}${o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'')}</small></div>
- <div class="reac" role="group" aria-label="Réagir">${avis(r)}</div>
+ <div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${ic(TYPES[o.type][1])}${precision(o)}</small></div>
+ <div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div>
  <div class="echange"><ul class="mots">${reponses(r)}</ul>${ecrire_(r)}</div></div></article>`};
+
+/* La conversation autour du fil : on me dit ce qui m'attend, et je réponds. Ce sont les seules « commandes » de la page. */
+const dialogue=(t,b,a,f='gobelin')=>`<div class="dialogue"><p class="d-eux">${TETE(f)}<span>${t}</span></p><p class="d-moi"><button ${a}>${b}</button>${TETE(MOI)}</p></div>`;
+const portes=()=>`<ul class="portes-mur">${Object.entries(NOMLIEU).map(([n,t])=>`<li><button data-lieu-mur="${n}">${scene(oeuvre(vedette(n)),n)}<b>${t}</b></button></li>`).join('')}</ul>`;
+
+/* Le mur : un pan par lieu, peint de sa couleur. La pièce s'ouvre dans le mur avec une reco que personne n'a encore essayée ; les autres sont collées autour. */
+const dans=n=>RECOS.filter(r=>!r.muet&&LIEU[oeuvre(r).type]===n&&!filet.includes(r.id));
+const poids=r=>Object.values(r.reac).reduce((s,v)=>s+(v==='aime'?2:v==='note'?1:0),0);
+const essais=r=>Object.keys(r.reac).length;
+const vedette=n=>{const l=dans(n);return l.filter(r=>r.vieux&&r.de!==MOI).sort((a,b)=>essais(a)-essais(b))[0]||l[0]};
+const affiche=(r,i)=>{const o=oeuvre(r),m=r.reac[MOI],c=Object.values(r.reac).filter(v=>v==='aime').length;return `<li style="--i:${(i*37%7)-3}"><button class="collee ${genre(o.type)}" data-voir="${r.id}" aria-label="${net(o.titre)}, par ${net(nom(r.de))}"><img src="${net(o.image)}" alt="" loading="lazy"${o.dessin?' class="dessin"':''}><img class="tete" src="img/p-${r.de}.webp" alt="">${m||c>1?`<img class="colle" src="img/${{aime:'jaime',nul:'nul',note:'signet'}[m||'aime']}.webp" alt="">`:''}</button></li>`};
+const pan=n=>{const v=vedette(n),l=dans(n).filter(r=>r!==v).sort((a,b)=>(b.id===neuve)-(a.id===neuve)||poids(b)-poids(a)),tout=etales.has(n)||l.length<=7,vus=tout?l:l.slice(0,6),reste=l.length-vus.length;
+ return `<section class="pan" id="pan-${n}" style="background-image:url(img/m-${n}.webp)" aria-label="${NOMLIEU[n]}"><h2>${NOMLIEU[n]}</h2>
+ <button class="piece-mur" data-voir="${v.id}" aria-label="${net(oeuvre(v).titre)}, en grand">${scene(oeuvre(v),n)}<span class="etiquette or">${essais(v)?'À ressortir':'Personne n\'a répondu'}</span></button>
+ <ul class="affiches">${vus.map(affiche).join('')}${reste?`<li><button class="tas" data-etaler="${n}" aria-label="Étaler les ${reste} autres">${l.slice(6,9).reverse().map(r=>`<img src="${net(oeuvre(r).image)}" alt="" loading="lazy">`).join('')}<b>Fouiller</b></button></li>`:''}<li><button class="place" data-poser="${n}"><img src="img/p-nain.webp" alt=""><b>${VIDE[n]} ?</b></button></li></ul></section>`};
+
 const enCeMoment=()=>Object.entries(MOMENTS).map(([f,m])=>{const [v,i]=Object.entries(m)[0],o=O[i];return `<li><button data-moment="${f}">${TETE(f)}<span><b>${f===MOI?'Toi':net(NOMS[f])}</b><small>${VERBES[v][0]} ${net(o.titre)}</small></span><img class="vignette" src="${net(o.image)}" alt="" loading="lazy"></button></li>`}).join('');
 
 /* La même reco peut être affichée deux fois (le fil et la fenêtre) : on met à jour ses morceaux partout, sans redessiner. */
 const partout=(id,f)=>document.querySelectorAll(`[data-carte="${id}"]:not(.part)`).forEach(f);
-const majReac=(r,vif)=>partout(r.id,c=>{const v=document.activeElement?.closest?.('[data-reagir]')?.dataset.reagir,la=c.contains(document.activeElement);$('.reac',c).innerHTML=(c.matches('.post')?avis:reactions)(r,vif);if(la&&v)$(`[data-reagir="${v}"]`,c)?.focus({preventScroll:true})});
+const majReac=(r,vif)=>partout(r.id,c=>{const v=document.activeElement?.closest?.('[data-reagir]')?.dataset.reagir,la=c.contains(document.activeElement);$('.reac',c).innerHTML=reactions(r,vif);if(la&&v)$(`[data-reagir="${v}"]`,c)?.focus({preventScroll:true})});
 const majMots=(r,tout)=>partout(r.id,c=>{$('.mots',c).innerHTML=(c.matches('.post')?reponses:mots)(r,tout||'tout' in c.dataset);c.querySelectorAll('[data-pret]').forEach(b=>b.setAttribute('aria-pressed',r.mots.some(m=>m[0]===MOI&&m[1]===b.textContent)))});
 
 /* La page. */
 const compte=()=>$('#nb').textContent=LISTE.length||'';
+const MAX=6;
 function dessiner(){compte();document.body.dataset.vue=vue;
  document.querySelectorAll('button[data-vue]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vue===vue));
- const ok=FILTRES.find(f=>f[0]===filtre)[2],base=vue==='fil'?fil():LISTE.map(reco),l=base.filter(r=>!ok||ok.includes(oeuvre(r).type));
- $('#filtres').innerHTML=FILTRES.filter(f=>vue==='fil'||f[0]==='tout'||f[0]===filtre||base.some(r=>f[2].includes(oeuvre(r).type))).map(f=>`<button class="pastille" data-filtre="${f[0]}" aria-pressed="${f[0]===filtre}">${f[1]}</button>`).join('');
- $('#moments').innerHTML=enCeMoment();
- $('#page').innerHTML=vue==='fil'?(l.length?l.map(post).join(''):vide("Personne n'en a encore conseillé.",'Recommander','data-ouvrir')):
- l.length?`${l.length>1?`<div class="tirage"><b>Tu n'arrives pas à choisir ?</b><button class="bouton sombre" data-tirage>Tirer au sort</button></div>`:''}<ul class="etagere">${l.map(r=>`<li data-id="${r.id}"><button class="voir" data-voir="${r.id}" aria-label="${net(oeuvre(r).titre)}, en grand"><img src="${net(oeuvre(r).image)}" alt=""${oeuvre(r).dessin?' class="dessin"':''}></button><div class="texte"><b>${net(oeuvre(r).titre)}</b><small>${TETE(r.de)}${net(NOMS[r.de])}</small></div><div class="vu"><button data-ranger="aime" aria-label="J'aime"><img src="img/jaime.webp" alt=""></button><button data-ranger="nul" aria-label="Nul"><img src="img/nul.webp" alt=""></button></div></li>`).join('')}</ul>`:vide('Ta liste est vide.','Voir le fil','data-vue="fil"');
- neuve=null}
-const vide=(t,b,a)=>`<div class="rien"><img src="img/recos.webp" alt=""><b>${t}</b><button class="bouton second" ${a}>${b}</button></div>`;
+ $('#moments').innerHTML=enCeMoment();const l=LISTE.map(reco),reste=RECOS.some(r=>!r.vieux&&!r.muet&&!filet.includes(r.id));
+ $('#page').innerHTML=vue==='fil'?`${dialogue(DEPUIS,'Moi, je conseille… <i class="curseur"></i>','data-ouvrir id="ouvrir"')}${filet.map(i=>post(reco(i))).join('')}
+  ${reste&&filet.length<MAX?dialogue("C'est tout. Le reste t'attend sur le mur.","Allez, une dernière.",'data-encore'):dialogue("Va vivre. Le reste ne bouge pas du mur.","Je passe quand même voir.",'data-vue="mur"')}${portes()}`:
+ vue==='mur'?Object.keys(NOMLIEU).map(pan).join(''):
+ l.length?`${l.length>1?`<button class="de" data-tirage><img src="img/de.webp" alt=""><b>Le dé choisit pour toi</b></button>`:''}<ul class="affiches liste">${l.map((r,i)=>`<li data-id="${r.id}" style="--i:${(i*37%7)-3}"><button class="collee ${genre(oeuvre(r).type)}" data-voir="${r.id}" aria-label="${net(oeuvre(r).titre)}, en grand"><img src="${net(oeuvre(r).image)}" alt=""${oeuvre(r).dessin?' class="dessin"':''}><img class="tete" src="img/p-${r.de}.webp" alt="${net(NOMS[r.de])}"></button><b>${net(oeuvre(r).titre)}</b><div class="vu"><button data-ranger="aime" aria-label="Vu, j'aime"><img src="img/jaime.webp" alt=""></button><button data-ranger="nul" aria-label="Vu, nul"><img src="img/nul.webp" alt=""></button></div></li>`).join('')}</ul>`:vide('Ta liste est vide.','Va fouiller le mur.','data-vue="mur"');
+ cadrerTout();neuve=null}
+const DEPUIS='Douze jours sans toi. Je t\'en ai gardé quatre.';
+const vide=(t,b,a)=>`<div class="rien"><img src="img/recos.webp" alt=""><b>${t}</b><button class="geste" ${a}>${b}</button></div>`;
 
 /* Réagir : un toucher. Le même toucher l'enlève. */
 const dite=(c,r,t=r.dit)=>c.matches('.post')?net(t):phrase(r,t);
 function reagir(id,v){const r=reco(id),avant=r.reac[MOI],met=avant!==v;if(met)r.reac[MOI]=v;else delete r.reac[MOI];
  const i=LISTE.indexOf(r.id);if(met&&v==='note'){if(i<0)LISTE.unshift(r.id)}else if(i>=0)LISTE.splice(i,1);
  r.frais=MOI;majReac(r,met?v:null);delete r.frais;compte();if(!met)return;
- partout(r.id,c=>{const z=$('.oeuvre,.visuel',c);z.querySelectorAll('.jete').forEach(x=>x.remove());z.insertAdjacentHTML('beforeend',`<span class="jete ${v}"><img src="img/${{aime:'jaime',nul:'nul',note:'signet'}[v]}.webp" alt=""></span>`);const x=z.lastElementChild;setTimeout(()=>x.remove(),1500);
-  const d=$('.dit',c);clearTimeout(r.t);if(v!=='note'){if(d){d.innerHTML=dite(c,r,REAGIT[v][r.de]);d.classList.add('reagit')}}r.t=setTimeout(()=>partout(r.id,k=>{const d=$('.dit',k);if(!d)return;d.innerHTML=dite(k,r);d.classList.remove('reagit')}),2800)})}
+ partout(r.id,c=>{const z=$('.oeuvre',c);z.querySelectorAll('.jete').forEach(x=>x.remove());z.insertAdjacentHTML('beforeend',`<span class="jete ${v}"><img src="img/${{aime:'jaime',nul:'nul',note:'signet'}[v]}.webp" alt=""></span>`);const x=z.lastElementChild;setTimeout(()=>x.remove(),1500);
+  const d=$('.dit',c);clearTimeout(r.t);if(v!=='note'){if(d){d.innerHTML=dite(c,r,REAGIT[v][r.de]);d.classList.add('reagit')}}if(r.vieux&&!r.remonte&&v!=='nul'){r.remonte=1;setTimeout(()=>dire('Elle ressort pour les autres.',r.de),1300)}r.t=setTimeout(()=>partout(r.id,k=>{const d=$('.dit',k);if(!d)return;d.innerHTML=dite(k,r);d.classList.remove('reagit')}),2800)})}
 function ecrire(id,t){const r=reco(id);if(!t)return;r.mots.push([MOI,t,1]);majMots(r);r.mots.at(-1).length=2}
 
 /* Les feuilles. */
 const F=$('#feuille');
 function feuille(html,pleine=false){F.classList.remove('grand');F.classList.toggle('pleine',pleine);F.innerHTML=html;if(!F.open)F.showModal();F.scrollTop=0}
 const fermer=()=>F.close();
-F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML='';if(vue!=='fil')dessiner();else $('#moments').innerHTML=enCeMoment()});
+F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML='';if(vue!=='fil'){const y=scrollY;dessiner();scrollTo(0,y)}else $('#moments').innerHTML=enCeMoment()});
 F.addEventListener('click',e=>{if(e.target===F)fermer()});
 const croix=`<button class="rond fermer flotte" data-fermer aria-label="Fermer">${ic('croix')}</button>`;
 let minuteur;
@@ -130,14 +170,14 @@ function dire(t,f){const m=$('#mot');m.innerHTML=(f?`<img src="img/p-${f}.webp" 
 
 function moment(f){const m=MOMENTS[f],moi=f===MOI;
  feuille(`<div class="corps"><div class="haut-feuille">${TETE(f)}<h2>${moi?'Toi, en ce moment':net(NOMS[f])}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
- <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="bouton second petit" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
+ <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
  const r=RECOS.find(x=>x.o===o.id&&x.de===f),g=r&&LISTE.includes(r.id);
- return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="bouton second petit" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="bouton second petit${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}">${ic('signet')}Je note</button>`}</div>`}).join('')}</div></div>`)}
+ return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div></div>`)}
 
 /* Recommander : chercher, puis faire parler sa figurine. */
 let mode=null,choisi=null,pour=null;
 function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
- feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Recommander'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
+ feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Tu conseilles quoi ?'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie">${ic('recherche')}<input id="q" type="search" placeholder="${{regarde:'Un film, une série',ecoute:'Un album, un artiste',lit:'Un livre',joue:'Un jeu'}[verbe]||'Un film, un album, un jeu, un livre'}" aria-label="Chercher" autocomplete="off" enterkeyhint="search"></label>
  ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="vetement"><img src="img/tshirt.webp" alt="">Un vêtement</button></div>`}
  <div class="resultats" id="res"></div></div>`,true);resultats('');$('#q').focus({preventScroll:true})}
@@ -147,13 +187,13 @@ function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Ob
 function alamain(type,n=''){const t={resto:['Un resto','Le nom','La ville, le quartier'],vetement:['Un vêtement','Ce que c\'est','Le lien ou la boutique']}[type]||['Ajouter','Le titre','Une précision'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div><div class="saisie"><input id="ms" aria-label="${t[2]}" placeholder="${t[2]}" maxlength="60" autocomplete="off"></div></div></div>
- <button class="bouton large">Continuer</button></form>`,true)}
+ <button class="geste suite-f">Continuer${ic('droite')}</button></form>`,true)}
 function composer(o){choisi=o;pour??='';
- feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea></div>
- <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div><button class="bouton large" data-publier>Publier</button></div>`);
+ feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" data-publier aria-label="Envoyer">${ic('fleche')}</button></div>
+ <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div></div>`);
  qui();$('#phrase').focus({preventScroll:true})}
 const qui=()=>{const d=$('#pour').scrollLeft;$('#pour').innerHTML=`<button data-pour="" aria-pressed="${!pour}"><span class="tete tous">Tous</span>Tout le monde</button>`+Object.keys(COURT).map(f=>`<button data-pour="${f}" aria-pressed="${pour===f}"><img class="tete" src="img/p-${f}.webp" alt="">${COURT[f]}</button>`).join('');$('#pour').scrollLeft=d};
-function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);neuve=id;vue='fil';filtre='tout';fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est publié.");
+function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);filet.unshift(id);neuve=id;vue='fil';fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
  const f=pour||'chat';setTimeout(()=>{r.reac[f]='note';r.frais=f;majReac(r);delete r.frais},3600);setTimeout(()=>{r.mots.push([f,'Je note.',1]);majMots(r);r.mots.at(-1).length=2},5600)}
 
 /* Le tirage au sort dans sa liste. */
@@ -163,22 +203,25 @@ function tirage(){const l=LISTE.map(reco);let i=Math.floor(Math.random()*l.lengt
  feuille(`<div class="corps">${tete('Tirage au sort')}<div class="roue"></div></div>`);
  const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const tourner=()=>{if(!F.open)return;const r=l[i%l.length],o=oeuvre(r);
-  if(calme||tour>=fin){$('.corps',F).innerHTML=`${tete('Ce sera ça')}<div style="border-radius:24px;overflow:hidden">${vitrine(o)}</div>${quoi(o)}${parole(r)}<div class="deux"><button class="bouton second" data-tirage>Un autre</button><button class="bouton" data-va="${r.id}">Va pour ça</button></div>`;return}
+  if(calme||tour>=fin){$('.corps',F).innerHTML=`${tete('Ce sera ça')}<div style="border-radius:24px;overflow:hidden">${vitrine(o)}</div>${quoi(o)}${parole(r)}<div class="deux"><button class="geste" data-tirage><img src="img/de.webp" alt="">Relancer</button><button class="geste" data-va="${r.id}"><img src="img/jaime.webp" alt="">Va pour ça</button></div>`;return}
   $('.roue',F).className='roue';void F.offsetWidth;$('.roue',F).className='roue tourne';$('.roue',F).innerHTML=objet(o);i++;tour++;roule=setTimeout(tourner,70+tour*tour*1.5)};tourner()}
 
 /* Les gestes. */
 const id=e=>e.closest('[data-carte]')?.dataset.carte;
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if('hors' in d){e.preventDefault();dire('La maquette montre seulement Recos.')}
- else if(d.vue){e.preventDefault();vue=d.vue;filtre='tout';dessiner();if(scrollY>90)scrollTo(0,0)}
- else if(d.filtre){filtre=d.filtre;const x=$('#filtres').scrollLeft;dessiner();$('#filtres').scrollLeft=x}
+ else if(d.vue){e.preventDefault();vue=d.vue;dessiner();scrollTo(0,0)}
  else if(d.reagir)reagir(id(b),d.reagir)
  else if('pret' in d){const r=reco(id(b)),i=r.mots.findIndex(m=>m[0]===MOI&&m[1]===b.textContent);if(i<0)ecrire(r.id,b.textContent);else{r.mots.splice(i,1);majMots(r)}}
  else if('tous' in d){const c=b.closest('[data-carte]');b.closest('.mots').innerHTML=(c.matches('.post')?reponses:mots)(reco(id(b)),1)}
  else if(d.voir){feuille(lieu(reco(d.voir)),true);F.classList.add('grand');caler($('.lieu',F))}
  else if(d.ranger){const i=b.closest('[data-id]').dataset.id;reagir(i,d.ranger);dessiner();dire(d.ranger==='aime'?'Validé.':'Nul, noté.',reco(i).de)}
+ else if('encore' in d){const r=RECOS.filter(r=>!r.vieux&&!r.muet&&r.de!==MOI&&!filet.includes(r.id)).sort((a,b)=>poids(b)-poids(a))[0];filet.push(r.id);neuve=r.id;const y=scrollY;dessiner();scrollTo(0,y);$(`[data-carte="${r.id}"]`).scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(d.lieuMur){vue='mur';dessiner();$('#pan-'+d.lieuMur).scrollIntoView()}
+ else if(d.etaler){etales.add(d.etaler);const y=scrollY;dessiner();scrollTo(0,y)}
+ else if(d.poser){d.poser==='resto'||d.poser==='cabine'?alamain(d.poser==='resto'?'resto':'vetement'):chercher()}
  else if('fermer' in d)fermer()
- else if(b.id==='ouvrir'||'ouvrir' in d)chercher()
+ else if('ouvrir' in d)chercher()
  else if(d.moment)moment(d.moment)
  else if(d.changer)chercher(d.changer)
  else if(d.prendre){let r=RECOS.find(x=>x.o===d.prendre&&x.de===d.chez);if(!r){r={id:++suite,o:d.prendre,de:d.chez,quand:'en ce moment',dit:'',reac:{},mots:[],muet:1};RECOS.push(r)}reagir(r.id,'note');const g=LISTE.includes(r.id);b.classList.toggle('ici',g);b.setAttribute('aria-pressed',g)}

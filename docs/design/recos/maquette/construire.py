@@ -28,7 +28,7 @@ for n in ("index.html", "app.css", "app.js"):
 
 for m in ("maison", "trophee", "manette", "bazar", "reglages"):
     shutil.copy(f"{R}/public/menu/{m}.webp", f"{OUT}/img/")
-for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "bulle"):
+for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "de"):
     shutil.copy(f"{ICI}/images/{m}.webp", f"{OUT}/img/")
 shutil.copy(f"{R}/public/bande/portraits/gobelin-256.webp", f"{OUT}/img/tete-gobelin.webp")
 for f in "nain gobelin chat parrain randonneur coureur gorille ours durag".split():
@@ -50,6 +50,13 @@ for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine"):
     im = Image.open(f"{D}/{n}.png").convert("RGB")
     im.save(f"{OUT}/img/d-{n}.webp", quality=80, method=6)
     decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
+
+# Le mur de briques, peint d'une couleur par lieu.
+MURS = dict(cinema="#8f2129", salon="#4d3596", disques="#22408a", biblio="#2a6650", arcade="#8a2c86", resto="#b9592a", cabine="#c9587f")
+brique = Image.open(f"{D}/mur.png").convert("L").resize((900, 600))
+for n, c in MURS.items():
+    teinte = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    Image.merge("RGB", [brique.point([min(255, int(t * (.66 + min(v, 105) / 210))) for v in range(256)]) for t in teinte]).save(f"{OUT}/img/m-{n}.webp", quality=72, method=6)
 
 oeuvres = json.loads(lire(f"{SRC}/oeuvres.json"))
 for o in oeuvres:

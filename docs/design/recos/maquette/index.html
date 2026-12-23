@@ -20,15 +20,12 @@
 </header>
 <nav class="barre onglets fixe" aria-label="Navigation principale" data-nav></nav>
 <main class="recos contenu">
-  <div class="tete-page">
-    <h1>Recos</h1>
-    <div class="cartouche" role="group" aria-label="Affichage">
-      <button aria-pressed="true" data-vue="fil">Le fil</button>
-      <button aria-pressed="false" data-vue="liste">Ma liste <b class="compte" id="nb"></b></button>
-    </div>
-  </div>
-  <div class="invite"><img class="tete" src="img/p-nain.webp" alt=""><button class="amorce" data-ouvrir tabindex="-1" aria-hidden="true"><span class="long">Un film, un son, un resto…</span><span class="court">Une idée ?</span></button><button class="bouton" id="ouvrir">Recommander</button></div>
-  <div class="filtres" id="filtres" role="group" aria-label="Trier"></div>
+  <h1 class="cache">Recos</h1>
+  <nav class="titres" aria-label="Recos">
+    <button aria-pressed="true" data-vue="fil">Le fil</button>
+    <button aria-pressed="false" data-vue="mur">Le mur</button>
+    <button aria-pressed="false" data-vue="liste">Ma liste<sup id="nb"></sup></button>
+  </nav>
   <section id="page"></section>
   <aside class="cote"><h2>En ce moment</h2><ul id="moments"></ul></aside>
 </main>

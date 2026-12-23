@@ -55,6 +55,16 @@ if quoi in('jaime','nul','signet','bulle'):              # les réactions
     for o in L:o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in((14,0,0) if quoi=='nul' else (-6,-7 if quoi!='bulle' else -4,-20))])
     camera((0,-9,.4),(0,0,0),92)
+if quoi=='de':                                               # le tirage au sort
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e)
+    L=[boite((1.9,1.9,1.9),matiere('#fff3dc',.25,vernis=.7),(0,0,0),(0,0,0),.34)];n=matiere('#d92a1c',.3,vernis=.5)
+    k=.5
+    for x,z in((-k,k),(k,k),(0,0),(-k,-k),(k,-k)):L.append(sphere(.2,n,(x,-.93,z),(0,0,0),(1,.45,1)))
+    for y,z in((-k,k),(0,0),(k,-k)):L.append(sphere(.2,n,(.93,y,z),(0,0,0),(.45,1,1)))
+    for x,y in((-k,-k),(k,k)):L.append(sphere(.2,n,(x,y,.93),(0,0,0),(1,1,.45)))
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in(24,-12,-32)])
+    camera((0,-9,.6),(0,0,0),88)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)
