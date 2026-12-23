@@ -128,6 +128,7 @@ function ouvrirGateau() {
   apres = 0;
   scene.commencer(partie);
   annoncer(partie.g.nom, `Par ${partie.g.par}`, 1700);
+  document.querySelector(".annonce")?.classList.add("nom");
   ecrire();
 }
 const total = (s: number[]) => s.reduce((a, b) => a + (b ?? 0), 0);
@@ -345,7 +346,7 @@ function reperer() {
   const t = scene.trou();
   const [l, h] = [page.clientWidth, page.clientHeight];
   const hautLibre = (rangs.hidden ? 66 : 118) + 8;
-  const loin = partie.joueurs[0].etat === "vise" && !scene.enVol() && (t.x < 8 || t.x > l - 8 || t.y < hautLibre || t.y > h - 8);
+  const loin = partie.joueurs[0].etat === "vise" && !scene.enVol() && (t.x < 0 || t.x > l || t.y < 36 || t.y > h);
   cap.hidden = !loin;
   if (!loin) return;
   const x = Math.max(46, Math.min(l - 46, t.x));

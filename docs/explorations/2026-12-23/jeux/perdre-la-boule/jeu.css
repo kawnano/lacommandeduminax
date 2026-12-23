@@ -45,6 +45,8 @@ body{background:#f7a9ae}
 .conseil{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);translate:-50% 0;padding:11px 22px 13px!important;border-radius:999px;background:var(--creme);font-weight:600;font-size:1.125rem;white-space:nowrap;box-shadow:0 8px 20px rgb(120 30 40/.35);pointer-events:none;z-index:4}
 
 .annonce{top:27%}
+/* Le nom du gâteau, sous le trou : on le voit dès le départ. */
+.annonce.nom{top:73%}
 .annonce b{color:var(--creme);-webkit-text-stroke:0;font-size:clamp(2.6rem,min(12.5vw,14vh),5.4rem);letter-spacing:-.01em;text-shadow:var(--glace)}
 .annonce span{background:var(--creme);color:var(--encre);box-shadow:0 6px 0 #e9c9b4}
 .jeu,.annonce{--glace:0 3px 0 #f4b9c2,0 6px 0 #e8395a,0 10px 0 #a31d3c,0 18px 26px rgb(90 15 35/.45)}
