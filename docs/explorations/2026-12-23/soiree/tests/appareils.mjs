@@ -36,7 +36,10 @@ function relais(port) {
   return {
     couper() {
       mode = "coupe";
-      for (const p of paires) p.a.destroy(), p.b.destroy();
+      for (const p of paires) {
+        p.a.destroy();
+        p.b.destroy();
+      }
     },
     geler() {
       mode = "gele";

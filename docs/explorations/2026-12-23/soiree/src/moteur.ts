@@ -38,7 +38,7 @@ export const GRACE_MS = 4_000;
 export const GRACE_ECRAN_MS = 2_500;
 const PASSE_LA_MAIN_MS = 20_000;
 /** Une image du jeu en direct toutes les … ms. */
-const IMAGE_MS = 33;
+const IMAGE_MS = 30;
 const VIDE: Required<Faits> = { rapide: 0, bonnes: 0, pris: 0, voix: 0, vols: 0, partages: 0, premierDehors: 0, sortis: 0, cadran: 0 };
 const DUREE: Record<Exclude<Phase, "salon" | "jeu" | "souvenir">, number> = { tirage: 4_600, regle: 12_000, bilan: 6_800, surprise: 6_500, ceremonie: 0, photo: 13_000 };
 

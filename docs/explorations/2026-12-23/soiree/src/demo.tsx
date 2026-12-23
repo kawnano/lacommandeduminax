@@ -80,7 +80,7 @@ function Demo() {
       Object.assign(window, { gsSoiree: soiree, gsBattre: battre });
       return;
     }
-    const i = setInterval(battre, 25);
+    const i = setInterval(battre, 16);
     return () => clearInterval(i);
   }, [session, soiree]);
 

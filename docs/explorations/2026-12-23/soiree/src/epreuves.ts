@@ -225,7 +225,7 @@ function balance(c: Contexte): Epreuve {
     prive: (id) => ({ id: "balance", donneur: id === donneur.id, cible: id === donneur.id || etape === "revele" ? cible : null, mien: places.get(id) ?? null, valide: valides.has(id) }),
     geste: (id, g) => {
       if (g.type === "indice" && id === donneur.id) {
-        const t = g.texte.replace(/\s+/g, " ").trim().slice(0, 40);
+        const t = String(g.texte ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
         if (t) donner(t);
       } else if (g.type === "aiguille") placer(id, g.position, g.valide);
     },

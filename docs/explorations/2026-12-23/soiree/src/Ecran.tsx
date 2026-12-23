@@ -238,12 +238,12 @@ function Noms({ vue, refNoms }: { vue: VueEcran; refNoms: RefObject<HTMLDivEleme
   const gains = j && "gains" in j ? j.gains : null;
   const courts = sigles(vue.joueurs);
   return (
-    <div className="gs-noms" ref={refNoms} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
+    <div className="gs-noms" ref={refNoms} data-court={vue.joueurs.length > 8 || undefined} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
       {vue.joueurs.map((x) => {
         const g = vue.phase === "bilan" ? x.gain : gains ? (gains[x.id] ?? 0) : null;
         return (
           <div key={x.id} data-id={x.id} className="gs-place">
-            <span className="gs-nom" style={couleurDe(x)} data-absent={!x.enLigne || undefined} data-long={x.nom.length > 8 || undefined}>
+            <span className="gs-nom" style={couleurDe(x)} data-absent={!x.enLigne || undefined} data-long={x.nom.length > 8 || undefined} data-equipe={x.equipe ?? undefined}>
               <span>{x.nom}</span>
               <abbr>{courts.get(x.id)}</abbr>
             </span>
@@ -275,11 +275,11 @@ function Reperes({ vue }: { vue: VueEcran }) {
           <li key={i} data-etat={i < faites ? "faite" : i === faites && enCours ? "ici" : undefined} data-finale={i === vue.total - 1 || undefined} />
         ))}
       </ol>
-      {vue.equipes && vue.phase !== "ceremonie" && (
+      {vue.equipes && vue.phase !== "ceremonie" && vue.phase !== "photo" && (
         <div className="gs-equipes">
           {vue.equipes.map((e) => (
             <span key={e.nom} style={{ "--mq": e.couleur } as CSSProperties}>
-              {e.nom} <b>{e.points ?? "?"}</b>
+              {e.nom.replace(/^Équipe (.)/, (_, l: string) => l.toUpperCase())} <b>{e.points ?? "?"}</b>
             </span>
           ))}
         </div>
@@ -612,7 +612,7 @@ function Ceremonie({ vue }: { vue: VueEcran }) {
     <div className="gs-podium" data-premier={rang === 0 || undefined} key={c.pas}>
       <p>{rang ? `${ordinal(rang + 1)} place` : "Gagne la soirée"}</p>
       <h2 style={couleurDe(j)}>{j?.nom}</h2>
-      {rang === 0 && vue.equipes && <p>{[...vue.equipes].sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0].nom} gagnent par équipes</p>}
+      {rang === 0 && vue.equipes && <p>{[...vue.equipes].sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0].nom.replace("É", "L'é")} gagne aussi</p>}
     </div>
   );
 }

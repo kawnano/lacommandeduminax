@@ -150,6 +150,12 @@
 .gs-place>.gs-nom{position:absolute;transform:translate(-50%,-50%);max-width:calc(var(--large)*100cqw);overflow:hidden;text-overflow:ellipsis;font-size:max(8.5px,calc(var(--u)*1.32))}
 .gs-place>.gs-nom[data-long]{font-size:max(7px,calc(var(--u)*1.12))}
 .gs-place abbr{display:none}
+.gs-noms[data-court] .gs-nom{max-width:none;font-size:max(8.5px,calc(var(--u)*1.32));padding-inline:.45em}
+.gs-noms[data-court] .gs-nom>span{display:none}
+.gs-noms[data-court] abbr{display:inline}
+.gs-nom[data-equipe]::before{content:"";align-self:center;flex:none;width:.72em;height:.72em;border-radius:50%;background:#ff9a2e;box-shadow:0 0 0 .14em #fff}
+.gs-nom[data-equipe="1"]::before{background:#2f7be6}
+.gs-dalle .gs-tete>b{max-width:calc(var(--t)*2.3)}
 .gs-gain{position:absolute;left:0;top:var(--haut,-9em);transform:translate(-50%,-100%);font:400 calc(var(--u)*3.1)/1 var(--titre);color:#fff;text-shadow:0 .08em 0 var(--nuit),0 0 .35em var(--nuit);animation:gs-gain .6s var(--rebond) both}
 .gs-gain[data-perte]{color:#ff9384}
 @keyframes gs-gain{from{transform:translate(-50%,0) scale(.3);opacity:0}}
@@ -159,6 +165,8 @@
 .gs-bulle p{position:relative;padding:.7em .8em .62em;border-radius:1.1em;background:var(--creme);color:var(--encre);font-size:calc(var(--u)*1.55);font-weight:600;line-height:1.22;box-shadow:0 .3em 0 #c9a55a}
 .gs-bulle p::after{content:"";position:absolute;left:32%;top:calc(100% - .1em);border:.7em solid #0000;border-top-color:#c9a55a;border-left-width:.2em}
 @keyframes gs-bulle{from{transform:scale(.4);opacity:0}}
+.gs-tele[data-phase=bilan] .gs-bulle{width:calc(var(--u)*14.2)}
+.gs-tele[data-phase=bilan] .gs-bulle p{font-size:calc(var(--u)*1.42)}
 .gs-tele[data-phase=ceremonie] .gs-bulle,.gs-tele[data-phase=photo] .gs-bulle,.gs-tele[data-phase=surprise] .gs-bulle{display:none}
 .gs-commentaire{position:absolute;left:calc(var(--u)*2);bottom:calc(var(--u)*2);max-width:calc(var(--u)*52);display:flex;align-items:center;gap:.7em;padding:.35em 1em .35em .4em;border-radius:9em;background:var(--creme);color:var(--encre);font-size:calc(var(--u)*1.7);font-weight:600;line-height:1.15;animation:gs-monte .3s both}
 .gs-commentaire img{width:2.7em;height:2.7em;border-radius:50%;background:var(--mq,#c8d4ff)}
@@ -172,7 +180,7 @@
 .gs-avancee li[data-etat=ici]{box-shadow:inset 0 0 0 calc(var(--u)*.3) var(--soleil);animation:gs-ici 1.2s infinite alternate}
 @keyframes gs-ici{to{background:#8a6a14}}
 .gs-equipes{position:absolute;right:calc(var(--u)*1.6);top:calc(var(--u)*5.2);display:grid;gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.5);font-weight:600}
-.gs-equipes span{display:flex;justify-content:space-between;gap:.8em;padding:.3em .7em .24em;border-radius:.5em;background:var(--mq);color:var(--encre)}
+.gs-equipes span{display:flex;white-space:nowrap;justify-content:space-between;gap:.8em;padding:.3em .7em .24em;border-radius:.5em;background:var(--mq);color:var(--encre)}
 .gs-haut{position:absolute;inset:0;pointer-events:none;--d:var(--u)}
 .gs-haut ol{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*4.4);display:flex;gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.5)}
 .gs-haut .gs-tete{animation:gs-pouf .3s var(--rebond) both}
@@ -289,7 +297,7 @@
 .gs-verdict{font:400 2.75rem/1 var(--titre);color:var(--soleil);animation:gs-pouf .35s var(--rebond) both}
 .gs-verdict[data-rate]{font-size:1.75rem;color:#cfdbff}
 
-.gs-rejoindre{align-items:center;justify-content:center;gap:.875rem;padding:1.25rem 1rem;overflow:hidden auto}
+.gs-rejoindre{align-items:center;justify-content:safe center;gap:.875rem;padding:1.25rem 1rem;overflow:hidden auto}
 .gs-code-tel{padding:.3em .6em .2em;border-radius:.35em;background:var(--creme);color:var(--nuit);font:400 1.75rem/1 var(--titre);letter-spacing:.12em;box-shadow:0 4px 0 #c9a55a}
 .gs-moi{flex:0 1 13rem;min-height:4rem;width:auto;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 10px 10px #0b174366)}
 .gs-figurines{display:grid;grid-template-columns:repeat(5,3.25rem);justify-content:center;gap:.5rem}
@@ -445,6 +453,8 @@
   .gs-balance svg{max-height:52cqh}
 }
 @container tel (max-height:420px){
+  .gs-moi{display:none}
+  .gs-rejoindre{gap:.6rem;padding-block:.75rem}
   .gs-poses{grid-template-columns:repeat(4,1fr);gap:.25rem;max-width:20rem}
   .gs-tel main{gap:.5rem}
 }

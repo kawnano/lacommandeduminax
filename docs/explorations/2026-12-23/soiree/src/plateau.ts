@@ -241,7 +241,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
         case "surprise": {
           const s = n.surprise;
           const dedans = s && (s.de === a.j.id || s.vers === a.j.id);
-          if (s?.id !== "rideau" && a.j.points !== null) h = M.COLONNE.bas + (M.COLONNE.haut - M.COLONNE.bas) * 0.3 * (a.j.points / maxi);
+          if (s?.id !== "rideau" && a.j.points !== null) h = 0.87 + 0.12 * (a.j.points / maxi);
           humeur = s?.id === "impots" ? (s.de === a.j.id ? "rage" : s.vers === a.j.id ? "victoire" : "rire") : s?.id === "choix" ? (dedans ? "malicieux" : "peur") : s?.id === "alliance" ? (dedans ? "gene" : "sceptique") : "choque";
           if (nouvelle && s?.vers === a.j.id) sauter(a, 0.9, 0.7);
           break;
@@ -553,10 +553,9 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
         const q = r.projeter([M.PISTE.x0 - 1.35, 0.1, z]);
         return { id: a.j.id, x: q.x, y: q.y, haut: q.y, visible: true };
       });
-    const serre = 12.4 / Math.max(1, n) < 1.42;
-    return acteurs.map((a, i) => {
+    return acteurs.map((a) => {
       const q = r.projeter([a.x, 0.02, 1.75]);
-      return { id: a.j.id, x: q.x, y: q.y + (serre && i % 2 ? r.projeter([0, 0, 1.75]).y - r.projeter([0, 0.62, 1.75]).y : 0), haut: r.projeter([a.x, a.h + HAUTEUR + 0.12, a.z]).y, visible: a.h > -0.5 };
+      return { id: a.j.id, x: q.x, y: q.y, haut: r.projeter([a.x, a.h + HAUTEUR + 0.12, a.z]).y, visible: a.h > -0.5 };
     });
   }
   const bouche = () => r.projeter([L_IA.x, 0.5 + HAUTEUR * 1.12 + 0.12, L_IA.z]);

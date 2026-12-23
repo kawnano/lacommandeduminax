@@ -80,7 +80,7 @@ async function telephone(i: number) {
   }, (n) => (mesures.octetsTel += n), () => fini, lien);
   return { envoyer, lien };
 }
-const tels = [];
+const tels: Awaited<ReturnType<typeof telephone>>[] = [];
 for (let i = 0; i < Number(nombre); i++) tels.push(await telephone(i));
 await tels[0].envoyer({ type: "regler", reglages: { nombre: Number(epreuves) as 3 | 4 | 6 } });
 await tels[0].envoyer({ type: "lancer" });

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { creerManette } from "@/lib/poids-lourd/melee";
 import { surnomDe } from "@/lib/bande";
 import { IDS as FIGURINES } from "@/lib/poids-lourd/regles";
-import { DUREES, EPREUVES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, nomCourt } from "./commun";
+import { DUREES, EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, nomCourt } from "./commun";
 import { Affiche, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
 import { part, surCadran, Zones } from "./Ecran";
 
@@ -66,6 +66,7 @@ export function Manette({ vue, envoyer, photo, surEnregistrer, coupe }: { vue: V
         <p>
           <b>{moi.nom}</b>
           {vue.phase !== "salon" && moi.points !== null && <span>{moi.points} points</span>}
+          {moi.equipe !== null && <span>{EQUIPES[moi.equipe].nom}</span>}
         </p>
         {vue.phase !== "salon" && moi.place > 0 && vue.numero > 0 && <strong>{ordinal(moi.place)}</strong>}
         {moi.hote && vue.phase !== "salon" && vue.phase !== "souvenir" && (
@@ -511,7 +512,6 @@ function Course({ p, envoyer }: { p: Prive<"controle">; envoyer: Envoyer }) {
       removeEventListener("keydown", f);
       removeEventListener("keyup", f);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dire` ne lit que des références
   }, []);
   if (p.etat === "arrive") return <Regarde texte="Passé" />;
   return (

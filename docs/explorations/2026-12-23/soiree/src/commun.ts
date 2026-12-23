@@ -29,8 +29,8 @@ export const SURPRISES: Record<IdSurprise, { nom: string; texte: string }> = {
 export const POINTS_PLACES = [100, 80, 65, 52, 42, 34, 26, 20, 15, 10, 10, 10];
 export const DUREES = [3, 4, 6] as const;
 export const EQUIPES = [
-  { nom: "Les Orange", couleur: "#ff9a2e" },
-  { nom: "Les Bleus", couleur: "#4aa3ff" },
+  { nom: "Équipe orange", couleur: "#ff9a2e" },
+  { nom: "Équipe bleue", couleur: "#4aa3ff" },
 ] as const;
 /** Les poses de la photo : des expressions de src/lib/expressions.ts. */
 export const POSES: { id: NomExpression; nom: string }[] = [
