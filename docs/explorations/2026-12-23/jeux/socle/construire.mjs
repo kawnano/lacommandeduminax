@@ -40,8 +40,9 @@ writeFileSync(
   }),
 );
 for (const p of polices) cpSync(join(racine, "public/polices", p), join(sortie, "polices", p.replaceAll("/", "-")));
-for (const id of reglages.figurines ?? []) cpSync(join(racine, `public/bande/visages/${id}.corps`), join(sortie, `modeles/${id}.corps`));
-for (const id of reglages.tetes ?? []) cpSync(join(racine, `public/bande/visages/tetes/${id}.corps`), join(sortie, `modeles/tetes/${id}.corps`));
+const enTexte = (de, vers) => writeFileSync(join(sortie, `modeles/${vers}.json`), JSON.stringify(readFileSync(join(racine, "public/bande/visages", `${de}.corps`)).toString("base64")));
+for (const id of reglages.figurines ?? []) enTexte(id, id);
+for (const id of reglages.tetes ?? []) enTexte(`tetes/${id}`, `tetes/${id}`);
 for (const id of reglages.portraits ?? reglages.figurines ?? []) cpSync(join(racine, `public/bande/portraits/${id}-256.webp`), join(sortie, `portraits/${id}.webp`));
 if (existsSync(join(dossier, "images"))) cpSync(join(dossier, "images"), join(sortie, "images"), { recursive: true });
 writeFileSync(join(sortie, "index.html"), readFileSync(join(dossier, "index.html"), "utf8"));

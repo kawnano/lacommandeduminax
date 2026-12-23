@@ -1,12 +1,21 @@
 /** Les figurines d'un prototype, appelées par leur nom : en entier ou la tête seule. Les modèles sont ceux du site, rangés à côté de la page. */
 import { preparerVisage } from "@/components/figurines/visage-jeu";
 import { PROPORTIONS, type IdAnimable } from "@/lib/figurines-animees";
+import { deballer } from "@/components/jeux/figurines3d";
 import type { ModeleFigurine, PoseFigurine } from "./figurines";
 import type { PleinJour } from "./moteur";
 
 /** Les membres jouables, dans l'ordre où on les montre. */
 export const FIGURINES = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"] as const satisfies readonly IdAnimable[];
 export type Figurine = (typeof FIGURINES)[number];
+
+/** Un modèle rangé en texte (`modeles/<nom>.json`) : une page partagée par un lien public ne sert pas les fichiers inconnus. */
+async function lire(cle: string) {
+  const r = await fetch(`modeles/${cle}.json`);
+  if (!r.ok) throw new Error(`Modèle introuvable : ${cle}`);
+  const texte = atob((await r.json()) as string);
+  return deballer(Uint8Array.from(texte, (c) => c.charCodeAt(0)).buffer);
+}
 
 /** `hauteur` : celle de toutes les figurines, en unités de scène. */
 export function creerTroupe(moteur: PleinJour, hauteur: number, arret?: AbortSignal) {
@@ -17,7 +26,7 @@ export function creerTroupe(moteur: PleinJour, hauteur: number, arret?: AbortSig
     if (modeles.has(cle)) return;
     modeles.set(cle, null);
     attente.push(
-      moteur.charger(`modeles/${cle}.corps`, arret, preparerVisage(id)).then(
+      moteur.charger(() => lire(cle), arret, preparerVisage(id)).then(
         (m) => void modeles.set(cle, m),
         (e: unknown) => console.warn("Figurine absente", cle, e),
       ),

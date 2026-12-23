@@ -163,7 +163,7 @@ export function creerFigurines(gl: WebGL2RenderingContext) {
   const L = lumiere([0.58, 0.55, 0.47]);
   const R = new Float32Array(27);
 
-  async function charger(adresse: string, signal?: AbortSignal, preparer?: Preparateur): Promise<ModeleFigurine> {
+  async function charger(adresse: Parameters<typeof ouvrirModele>[1], signal?: AbortSignal, preparer?: Preparateur): Promise<ModeleFigurine> {
     const { m, visage } = await ouvrirModele(gl, adresse, preparer, signal);
     const echelle = m.echelle / 2047;
     let bas = 1e9;
