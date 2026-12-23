@@ -2,12 +2,12 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { aUneTete, LONGUEUR_NOM, TEINTES_MOTS, type CarteDTO, type Places, type TierlistDTO } from "@/lib/tierlist";
 import { lireRapide } from "@/lib/figurine-rapide";
 import { portraitRapide } from "@/server/figurine-rapide";
 import { imageAServir } from "@/server/catalogue/images";
+import { reponsePng } from "@/server/dessin";
 import { texteSur } from "@/server/palmares/texte";
 
 /**
@@ -65,14 +65,14 @@ async function visuel(c: CarteDTO): Promise<string | null> {
   return null;
 }
 
-export async function imageTierlist(t: TierlistDTO, places: Places, signature: string | null, entetes: Record<string, string> = {}): Promise<ImageResponse> {
+export async function imageTierlist(t: TierlistDTO, places: Places, signature: string | null, entetes: Record<string, string> = {}): Promise<Response> {
   const placees = t.cartes.filter((c) => places[c.id] !== undefined);
   const images = new Map(await Promise.all(placees.map(async (c) => [c.id, await visuel(c)] as const)));
   const rangs = t.lignes.map((l, n) => ({ l, n, cartes: placees.filter((c) => places[c.id] === n) }));
   const hauteurRang = (nb: number) => Math.max(1, Math.ceil(nb / PAR_LIGNE)) * (CARTE + ECART) + 28;
   const hauteur = 48 + 150 + rangs.reduce((s, r) => s + hauteurRang(r.cartes.length), 0) + 110;
 
-  return new ImageResponse(
+  return reponsePng(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: S.bois, padding: 14 }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", background: S.fond, color: S.craie, borderRadius: 18, padding: "34px 34px 24px" }}>
