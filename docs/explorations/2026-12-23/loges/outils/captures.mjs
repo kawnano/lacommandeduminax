@@ -23,6 +23,7 @@ const file = [
   ["pc", "ordinateur-couloir", "moi=coureur&mode=couloir", 3, async (p) => { await p.evaluate(() => window.loges.couloir.vers(6)); }],
   ["pc", "ordinateur-compagnons", "moi=parrain&mode=amenager", 5, async (p) => { await p.click("[data-rayon=compagnon]"); await p.click('[data-compagnon="cactus-3"]'); }],
   ["pc", "ordinateur-coucou", "moi=nain", 0, visite(7)],
+  ["tel", "telephone-sans-3d", "moi=nain", 0, async (p) => { await p.evaluate(() => window.ouvrirLoges({ moi: "nain", hote: "ours", mode: "couloir", rayon: "ambiances", passe: [], futur: [] }, true)); await p.waitForTimeout(500); }],
   ["tel", "telephone-coucou", "moi=nain", 0, visite(4)],
   ["tel", "telephone-mine", "moi=nain", 8, geste("wagonnet")],
   ["tel", "telephone-amenager", "moi=parrain&mode=amenager", 2, async (p) => { await p.evaluate(() => { const L = window.loges; L.choisir(L.etat().loge.objets.find((o) => o.m.startsWith("bureau")).i); }); }],

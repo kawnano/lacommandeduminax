@@ -13,8 +13,9 @@ Ordinateur : panneau à droite, on tire une vignette dans la pièce, molette, cl
 ## Lancer
 ```
 node construire.mjs            → dist/ (à servir par n'importe quel serveur de fichiers)
-node outils/verifier.mjs       les essais, dans un vrai navigateur (amenagement, vie, cadres)
+node outils/verifier.mjs       les essais, dans un vrai navigateur (amenagement, vie, cadres, secours, memoire, lecture)
 node outils/captures.mjs <dossier>
+node outils/photos.mjs            la photo de chaque loge, si une loge a changé
 node outils/loge.mjs <ambiance>   regarder une ambiance        node outils/planche.mjs   tous les meubles
 node outils/vignettes.mjs [rayon] recalculer les vignettes
 npx tsc -p tsconfig.json
@@ -33,8 +34,19 @@ Aucune dépendance ajoutée : esbuild et Playwright sont déjà ceux du site. Aj
 | `src/pieces.ts`, `src/raretes.json` | Les modèles du Bazar, animés pièce par pièce |
 | `src/ambiances.ts`, `src/profils.ts` | Les 14 loges prêtes, les profils et scores fictifs |
 | `src/couloir.ts`, `src/app.ts` | Le couloir, l'interface |
+| `src/plat.ts`, `src/parler.ts`, `src/carnet.ts` | La loge sans 3D, la loge en mots, ce qu'on retient des visites |
 
 Les figurines, leurs visages, les affiches, les portraits et les couleurs sont ceux du site. Les 8 compagnons sont recalculés en 3D depuis leurs sculptures (`compagnons/`).
+
+## Quand la 3D n'est pas là, ou s'en va
+- **Pas de 3D** (iPhone en mode isolement, très vieux téléphone) : `src/plat.ts` montre la photo de chaque loge et un couloir en images. On visite, on fait coucou, on voit ce qui est nouveau ; on n'aménage pas. Sur le site, la photo se prend en fermant « Aménager » (`photo()` dans `app.ts`) et s'enregistre avec la loge ; elle peut aussi servir d'image au profil. Pour l'essayer : toucher son portrait, puis « Voir sans la 3D ».
+- **Safari reprend la 3D** (`webglcontextlost`) : la loge se rouvre au même endroit, dans le même mode, et on peut encore annuler. Trois fois en une minute : la photo prend le relais, avec un bouton « Essayer la 3D ».
+- **Arrière-plan** : un meuble tenu revient à sa place, le son se tait, rien ne se dessine.
+- **Mémoire** : en changeant de loge, on rend les meubles, les modèles et les images de la précédente. Après dix visites : 35 Mo, contre 121 avant ce ménage.
+- **Démonter** : `demarrer()` rend `arreter()`, qui coupe tout (écoutes, boucle, 3D). C'est ce qu'un composant React appelle en partant.
+
+## Sans la souris, sans l'écran
+Un vrai bouton invisible est posé sur chaque chose de la pièce et chaque porte. Tab y entre, les flèches passent de l'un à l'autre, Entrée s'en sert. En aménageant : Entrée choisit, les flèches poussent, R tourne, Suppr range, et la place de l'objet se dit à voix haute. La loge se décrit en deux phrases (`src/parler.ts`), les couleurs ont un nom. Contrôle automatique (axe, WCAG 2.2 AA) sans défaut sur chaque écran, avec et sans 3D.
 
 ## Vitesse
 Mesuré sans carte graphique : 0,9 à 1 Mo à la première visite, 38 à 46 dessins et 230 000 à 330 000 triangles par image, 0,3 à 1,9 ms de calcul par image. Les ombres des meubles ne sont recalculées que si un meuble bouge ; la netteté baisse toute seule si l'appareil peine. **Pas encore essayé sur un vrai iPhone ni dans Safari.**
@@ -45,7 +57,13 @@ Complexité moyenne à forte, en trois étapes :
 2. Les scores réels à la place de `profils.ts` : ils existent déjà pour les statistiques et les exploits.
 3. L'écran `/profil/<pseudo>/loge`, chargé à la demande ; le moteur peut rejoindre celui des autres jeux en 3D.
 
-À prévoir : l'accès au clavier et au lecteur d'écran (la pièce est un dessin, seuls les boutons sont lus), et un repli sans 3D (la photo de la loge).
+## À voir sur un vrai iPhone
+Safari n'existe pas dans l'environnement où la maquette a été faite : tout ce qui précède est simulé dans Chromium. À essayer, dix minutes suffisent :
+1. La fluidité, surtout en glissant un meuble et dans le couloir.
+2. Passer sur une autre appli une minute, puis revenir ; verrouiller l'écran, puis revenir.
+3. Visiter les dix loges d'affilée : la page ne doit pas se recharger.
+4. VoiceOver : balayer dans la pièce, double toucher un canapé.
+5. Les bruitages, et le bouton silencieux.
 
 ## À décider par le PO
 Voir `decisions_po` dans la fiche de la galerie : place de la loge dans le profil, façon d'obtenir les meubles, ce qu'un visiteur peut laisser.

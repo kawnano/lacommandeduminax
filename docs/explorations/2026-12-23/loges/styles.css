@@ -32,7 +32,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 :focus-visible{outline:3px solid var(--or-trait);outline-offset:3px}
 #toile{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px;-webkit-user-select:none;user-select:none}
 /* Ce qui se lit sans se voir. */
-.lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lu{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Un bouton invisible sur chaque chose de la pièce : le clavier et les lecteurs d'écran s'en servent, les doigts passent au travers. */
 #choses{position:absolute;inset:0;pointer-events:none;overflow:hidden;overflow:clip;z-index:1}
 #choses button{position:absolute;left:0;top:0;font-size:12px;color:transparent;overflow:hidden;border-radius:18px;outline-offset:-3px}
@@ -55,7 +55,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .action,.carte{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:18px;font-weight:600;font-size:17px;white-space:nowrap;transition:translate var(--vite),box-shadow var(--vite),background-color var(--vite)}
 .action{background:var(--action);color:#fff;box-shadow:0 5px 0 var(--bord-action),var(--ombre-action)}
 .action:active{translate:0 4px;box-shadow:0 1px 0 var(--bord-action);background:var(--action-presse)}
-.carte{background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 5px 0 var(--bord-carte),var(--ombre-carte)}
+.carte{position:relative;background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 5px 0 var(--bord-carte),var(--ombre-carte)}
 .carte:active{translate:0 4px;box-shadow:0 1px 0 var(--bord-carte)}
 .petite{height:46px;padding:0 20px;font-size:16px;border-radius:15px}
 .rond{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--carte);box-shadow:inset 0 1px 0 var(--carte-filet),0 3px 0 var(--bord-carte),var(--ombre-carte);transition:translate var(--vite),box-shadow var(--vite),opacity var(--vite)}

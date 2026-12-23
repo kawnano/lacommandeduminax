@@ -1,5 +1,9 @@
-// Essaie la maquette comme une personne : souris, doigt, clavier. node outils/verifier.mjs [amenagement|vie|cadres]    (après node construire.mjs)
+// Essaie la maquette comme une personne : souris, doigt, clavier. node outils/verifier.mjs [amenagement|vie|cadres|secours|memoire|lecture]    (après node construire.mjs)
+import fs from "node:fs";
+import path from "node:path";
+import { RACINE } from "./empaqueter.mjs";
 import { maquette, TAILLES } from "./essai.mjs";
+import { compter } from "./memoire.mjs";
 
 const m = await maquette();
 const bilan = [];
@@ -220,9 +224,173 @@ async function cadres(taille) {
     D(`${mode} : tout tient à l'écran, boutons assez grands`, !d.length && !q.length && (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)), [...d, ...q].join(", "));
   }
 }
+/** Ce que fait Safari : reprendre la 3D, la rendre ou non, geler l'appli en arrière-plan. */
+async function secours(taille) {
+  const D = (q, ok, plus) => dire(taille, q, ok, plus);
+  const p = await m.page(taille, "moi=nain");
+  await p.pret();
+  const perdre = (rendre) => p.evaluate((rendre) => {
+    const x = window.loges.moteur.gl.getExtension("WEBGL_lose_context");
+    x.loseContext();
+    if (rendre) setTimeout(() => x.restoreContext(), 200);
+  }, rendre);
+  const cacher = (oui) => p.evaluate((oui) => (Object.defineProperty(document, "hidden", { configurable: true, get: () => oui }), document.dispatchEvent(new Event("visibilitychange"))), oui);
+  // Le doigt tient un meuble quand l'appli passe en arrière-plan
+  await p.click("#amenager");
+  await vider(p, [{ i: 1, m: "canape", x: -1, z: -1 }]);
+  await p.avancer(2.5);
+  await p.waitForTimeout(350);
+  await p.click("[data-rayon=piece]");
+  await p.click('[data-mur="briques"]');
+  const a = await point(p, 1);
+  const c = await p.context().newCDPSession(p);
+  await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: a[0], y: a[1] }] });
+  await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: a[0] + 60, y: a[1] + 30 }] });
+  await p.avancer(0.2);
+  const tenu = await p.evaluate(() => window.loges.decor.vivant(1).tenu);
+  await cacher(true);
+  D("parti en tenant un meuble : il revient à sa place", tenu && (await objet(p, 1)).x === -1 && !(await p.evaluate(() => window.loges.decor.vivant(1).tenu)));
+  // La 3D tombe pendant ce temps, et n'est pas rendue
+  await perdre(false);
+  await p.waitForTimeout(1600);
+  D("en arrière-plan, on ne rouvre rien", await p.evaluate(() => window.loges.moteur.perdue()));
+  await cacher(false);
+  await p.waitForFunction(() => !window.loges.moteur.perdue());
+  await p.pret();
+  let e = await etat(p);
+  D("au retour, la loge est là, encore en train d'aménager", e.mode === "amenager" && e.loge.mur === "briques" && e.loge.objets.length === 1);
+  await p.waitForTimeout(350);
+  await p.click("#defaire");
+  D("et on peut toujours annuler", (await etat(p)).loge.mur !== "briques");
+  await p.click("#fini");
+  // Elle tombe en visite, et Safari la rend
+  await p.click("#visiter");
+  await p.waitForTimeout(600);
+  await p.evaluate(() => window.loges.entrer(7));
+  await p.waitForFunction(() => window.loges.etat().mode === "visite");
+  await p.pret();
+  await perdre(true);
+  await p.waitForTimeout(700);
+  await p.pret();
+  e = await etat(p);
+  D("perdue puis rendue en visite : on est toujours chez l'Ours", e.mode === "visite" && e.hote === "ours" && !(await p.evaluate(() => window.loges.moteur.perdue())));
+  // Une troisième fois : la photo
+  await perdre(false);
+  await p.waitForFunction(() => document.documentElement.hasAttribute("data-sans3d"));
+  D("trois pertes en une minute : la photo prend le relais", (await p.locator("#plat > img").count()) === 1 && /La loge de l'Ours/.test(await p.getAttribute("#plat > img", "alt")));
+  await p.click("#coucou");
+  D("sans 3D : faire coucou", /saura en rentrant/.test(await p.textContent("#mot")));
+  await p.click("#retour");
+  D("sans 3D : dix portes en images", (await p.locator("#plat .portes button").count()) === 10);
+  await p.locator(".portes button:has(.neuf)").first().click();
+  D("sans 3D : ce qui est nouveau se dit", /Nouveau chez/.test(await p.textContent("#mot")));
+  await p.click("#maison");
+  await p.click("#encore");
+  await p.pret();
+  D("« Essayer la 3D » la ramène", !(await p.evaluate(() => document.documentElement.hasAttribute("data-sans3d"))) && (await etat(p)).mode === "vivre");
+  // Un appareil qui n'a pas la 3D du tout
+  const q = await p.context().newPage();
+  await q.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...o) { return /webgl/.test(t) ? null : f.call(this, t, ...o); }; });
+  await q.goto(p.url());
+  await q.waitForSelector("#plat > img");
+  D("un appareil sans 3D voit sa loge en photo, sans « Aménager »", !(await q.isVisible("#amenager")) && (await q.isVisible("#visiter")));
+}
+/** Dix visites de suite : la mémoire ne doit pas monter. */
+async function memoire(taille) {
+  const p = await m.page(taille, "moi=nain");
+  await p.addInitScript(compter);
+  await p.reload();
+  await p.pret();
+  const c = await p.context().newCDPSession(p);
+  const mo = [];
+  for (let i = 1; i <= 10; i++) {
+    await p.click("#visiter");
+    await p.waitForFunction(() => window.loges.etat().mode === "couloir");
+    await p.avancer(0.4);
+    await p.evaluate((i) => window.loges.entrer(i), (i % 9) + 1);
+    await p.waitForFunction(() => window.loges.etat().mode === "visite");
+    await p.waitForTimeout(400);
+    await p.pret();
+    await c.send("HeapProfiler.collectGarbage");
+    const { usedSize, backingStorageSize = 0 } = await c.send("Runtime.getHeapUsage");
+    mo.push(Math.round(((await p.evaluate(() => window.memoire.octets)) + usedSize + backingStorageSize) / 1e6));
+    await p.click("#maison");
+    await p.waitForFunction(() => window.loges.etat().mode === "vivre");
+    await p.pret();
+  }
+  dire(taille, "dix visites de suite : la mémoire reste la même", Math.max(...mo.slice(3)) < 60 && mo[9] < mo[2] * 1.35, `${mo.join(", ")} Mo`);
+}
+/** Au clavier et au lecteur d'écran, sans jamais toucher la souris. */
+async function lecture(taille) {
+  const D = (q, ok, plus) => dire(taille, q, ok, plus);
+  const p = await m.page(taille, "moi=randonneur");
+  await p.pret();
+  const foyer = () => p.evaluate(() => { const a = document.activeElement; return a === document.body ? "" : a.id || a.dataset.cle || a.dataset.rayon || a.dataset.geste || a.dataset.objet || a.textContent; });
+  const vers = async (voulu, touche = "Tab", max = 40) => { for (let k = 0; k < max; k++) { if (voulu(await foyer())) return true; await p.keyboard.press(touche); } return false; };
+  const axe = fs.readFileSync(path.join(RACINE, "node_modules/axe-core/axe.min.js"), "utf8");
+  const controler = async (ou) => {
+    await p.evaluate((axe) => window.axe || (0, eval)(axe), axe);
+    const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((q) => `${q.id} : ${q.nodes.slice(0, 2).map((n) => n.target).join(" ")}`));
+    D(`contrôle d'accessibilité, ${ou}`, !v.length, v.join(" | "));
+  };
+  D("la loge se décrit en mots", /La loge du Randonneur, .*Murs : .*objets/.test(await p.getAttribute("#toile", "aria-label")), await p.getAttribute("#toile", "aria-label"));
+  await controler("chez soi");
+  D("Tab atteint les choses de la pièce", await vers((f) => f.startsWith("qui:")));
+  for (let k = 0; k < 40 && !/^Canapé/.test(await p.evaluate(() => document.activeElement.textContent)); k++) await p.keyboard.press("ArrowRight");
+  const nom = await p.evaluate(() => document.activeElement.textContent);
+  D("les flèches vont jusqu'au canapé", /^Canapé/.test(nom));
+  await p.keyboard.press("Enter");
+  D("Entrée : la figurine va s'y asseoir", await jusqua(p, () => window.loges.gens()[0].mode() === "fait", 10), nom);
+  // Aménager
+  await p.focus("#amenager");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(400);
+  await p.avancer(1);
+  D("« Aménager » donne la main aux rayons", (await foyer()) === "ambiances", await foyer());
+  await controler("aménager");
+  await vers((f) => f.startsWith("objet:"));
+  const cle = await foyer();
+  const i = +cle.split(":")[1];
+  await p.keyboard.press("Enter");
+  await p.avancer(0.5);
+  D("Entrée choisit l'objet, et le garde en main", (await etat(p)).choisi === i && (await foyer()) === cle);
+  const o0 = await objet(p, i);
+  for (const t of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]) (await p.keyboard.press(t), await p.waitForTimeout(420));
+  const dit = await p.textContent("#dit");
+  D("les flèches le poussent, et on entend où il est", /mur|Bloqué|sur/.test(dit), dit);
+  await p.keyboard.press("r");
+  await p.waitForTimeout(420);
+  D("R le tourne, et on entend vers où", o0.mur || ((await objet(p, i)).r ?? 0) !== (o0.r ?? 0) ? true : /place/.test(await p.textContent("#dit")), await p.textContent("#dit"));
+  await p.keyboard.press("Tab");
+  D("Tab passe à ses réglages", await p.evaluate(() => !!document.activeElement.closest("#bulle")), await foyer());
+  await controler("un objet choisi");
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  D("Échap repose, puis termine", (await etat(p)).mode === "vivre");
+  // Couloir et visite
+  await p.focus("#visiter");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(700);
+  await p.avancer(1);
+  D("le couloir donne la main à une porte", (await foyer()).startsWith("porte:"), await foyer());
+  await controler("le couloir");
+  await vers((f) => f === "porte:gorille", "ArrowRight", 9);
+  D("la porte dit qui, et s'il y a du nouveau", (await p.evaluate(() => document.activeElement.textContent)) === "Entrer chez le Gorille, nouveau");
+  await p.keyboard.press("Enter");
+  await p.avancer(1.5);
+  await p.waitForFunction(() => window.loges.etat().mode === "visite");
+  await p.waitForTimeout(700);
+  D("on entre, la main est sur « Faire coucou »", (await foyer()) === "coucou", await foyer());
+  D("et la loge se raconte", /La loge du Gorille/.test(await p.textContent("#dit")), await p.textContent("#dit"));
+  await controler("en visite");
+  await p.evaluate(() => { history.replaceState(null, "", location.search + "&sans3d"); });
+  await p.reload();
+  await p.waitForSelector("#plat > img");
+  await controler("sans la 3D");
+}
 // Peu de pages à la fois : sans carte graphique, chacune occupe un processeur entier.
-const essais = { amenagement: ["pc", "tel"], vie: ["pc", "tel"], cadres: Object.keys(TAILLES).filter((t) => t !== "apercu") };
-const faire = { amenagement, vie, cadres };
+const essais = { amenagement: ["pc", "tel"], vie: ["pc", "tel"], cadres: Object.keys(TAILLES).filter((t) => t !== "apercu"), secours: ["tel"], memoire: ["tel"], lecture: ["pc", "tel"] };
+const faire = { amenagement, vie, cadres, secours, memoire, lecture };
 const voulu = process.argv[2];
 const file = Object.entries(essais).filter(([k]) => !voulu || k === voulu).flatMap(([k, tt]) => tt.map((t) => [k, t]));
 await Promise.all([0, 1, 2].map(async () => {

@@ -187,17 +187,19 @@ function demarrer(reprise?: Reprise) {
     const o = p.neuf && neufs(moi).has(hote) ? loge.objets.find((q) => q.m === p.neuf!.m) : undefined;
     if (!o) return;
     neuf = o.i;
-    setTimeout(() => {
+    const montrer = () => {
       const v = decor.vivant(o.i);
       if (tour !== arrivee || !v) return;
+      if (coucou) return void setTimeout(montrer, 1500); // une chose à la fois
       vuChez(p.id);
       const m = meubleDe(o);
-      if (!coucou) cadrer([v.x, v.y + m.h * 0.5, v.z], H > L ? 0.36 : 0.42, 3.6);
+      cadrer([v.x, v.y + m.h * 0.5, v.z], H > L ? 0.36 : 0.42, 3.6);
       dire(`<b>${m.nom}</b>Nouveau chez ${surnomDe(hote).replace(/^L(?=e |a |')/, "l")}`, { html: true, ms: 3400 });
       sons.magie();
       v.secoue = 1;
       gerbe.lancer("etincelle", v.x, v.y + m.h * 0.7, v.z, 14, { taille: 0.09, force: 0.9, monte: 0.5 });
-    }, 1900);
+    };
+    setTimeout(montrer, 1900);
   }
   /** Chez soi, on apprend qui est passé. */
   function accueillir(tour: number) {
@@ -238,8 +240,8 @@ function demarrer(reprise?: Reprise) {
     p.ressentir("surpris", temps, 1);
     cadrer([x, 0.85, z], H > L ? 0.36 : 0.44, 9);
     // Le compagnon reste du côté de l'hôte, jamais entre les deux.
-    const dehors = [1.75, 2.2, 1.4].find((k) => libreIci(lieu.sol, x + cx * cote * k, z + cz * cote * k)) ?? 1.5;
-    ami?.attendre(x + cx * cote * dehors, z + cz * cote * dehors, 9);
+    const dehors = [2.5, 2.9, 2.1].find((k) => libreIci(lieu.sol, x - cx * cote * k, z - cz * cote * k)) ?? 2.3;
+    ami?.attendre(x - cx * cote * dehors, z - cz * cote * dehors, 9);
     let la = 0;
     const pret = () => {
       if (++la < 2 || tour !== arrivee) return;
@@ -441,7 +443,7 @@ function demarrer(reprise?: Reprise) {
     const n = neufs(moi).size;
     $("#neufs").hidden = !n;
     $("#neufs").textContent = String(n);
-    $("#visiter").setAttribute("aria-label", n ? `Le couloir, ${n} nouveautés` : "Le couloir");
+    $("#combien").textContent = n ? `${n} nouveautés` : "";
     racine.dataset.mode = mode;
     racine.dataset.theme = mode !== "couloir" && loge.heure === "nuit" ? "sombre" : "clair";
     racine.toggleAttribute("data-choisi", mode === "amenager" && choisi !== null);
@@ -924,6 +926,8 @@ function demarrer(reprise?: Reprise) {
   const cadre = $("#choses");
   let choses: Chose[] = [];
   let rendez = "";
+  /** La dernière chose tenue au clavier : Tab y revient. */
+  let tenue = "";
   const auMilieu = (v: Vivant) => ({ p: [v.x, v.y + (v.o.mur ? 0 : v.m.pose === "plafond" ? -v.m.h / 2 : v.m.h / 2), v.z] as P3, r: Math.max(v.m.l, v.m.h) / 2 });
   function enumerer(): Chose[] {
     if (mode === "couloir")
@@ -962,7 +966,6 @@ function demarrer(reprise?: Reprise) {
     const foyer = cadre.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.cle : undefined;
     const rang = [...cadre.children].findIndex((b) => (b as HTMLElement).dataset.cle === foyer);
     const anciens = new Map([...cadre.querySelectorAll<HTMLButtonElement>("button")].map((b) => [b.dataset.cle, b]));
-    const arret = [...anciens.values()].find((b) => b.tabIndex === 0)?.dataset.cle;
     cadre.setAttribute("aria-label", mode === "couloir" ? "Les portes" : mode === "amenager" ? "Les objets de la loge" : "Dans la loge");
     const liste = choses.map((c) => {
       const b = anciens.get(c.cle) ?? Object.assign(document.createElement("button"), { type: "button" });
@@ -975,7 +978,7 @@ function demarrer(reprise?: Reprise) {
     // On ne déplace que ce qui change de place, sinon le bouton choisi perdrait la main.
     for (const [k, b] of anciens) if (!choses.some((c) => c.cle === k)) b.remove();
     liste.forEach((b, i) => cadre.children[i] !== b && cadre.insertBefore(b, cadre.children[i] ?? null));
-    const debut = liste.find((b) => b.dataset.cle === (foyer ?? arret)) ?? (mode === "couloir" ? liste[couloir.but()] : liste[0]);
+    const debut = liste.find((b) => b.dataset.cle === (foyer ?? tenue)) ?? (mode === "couloir" ? liste[couloir.but()] : liste[0]);
     for (const b of liste) b.tabIndex = b === debut ? 0 : -1;
     if (foyer && document.activeElement !== debut) (debut && foyer === debut.dataset.cle ? debut : liste[Math.min(Math.max(0, rang), liste.length - 1)])?.focus({ preventScroll: true });
     placerChoses();
@@ -997,6 +1000,7 @@ function demarrer(reprise?: Reprise) {
   });
   ecouter(cadre, "focusin", (e) => {
     for (const b of cadre.querySelectorAll("button")) b.tabIndex = b === e.target ? 0 : -1;
+    tenue = (e.target as HTMLElement).dataset.cle ?? "";
     if (mode === "couloir") couloir.vers(choses.findIndex((c) => c.cle === (e.target as HTMLElement).dataset.cle));
     placerChoses();
   });

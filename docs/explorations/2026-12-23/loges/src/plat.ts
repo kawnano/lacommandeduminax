@@ -52,7 +52,8 @@ export function ouvrirPlat({ moi, hote = moi, mode: depart = "vivre", encore }: 
     $("#retour").setAttribute("aria-label", mode === "visite" ? "Retourner dans le couloir" : "Rentrer dans ma loge");
     $("#neufs").hidden = !nouveaux.size;
     $("#neufs").textContent = String(nouveaux.size);
-    $("#visiter").setAttribute("aria-label", nouveaux.size ? `Le couloir, ${nouveaux.size} nouveautés` : "Le couloir");
+    $("#combien").textContent = nouveaux.size ? `${nouveaux.size} nouveautés` : "";
+    cadre.tabIndex = mode === "couloir" ? -1 : 0; // la photo peut déborder : elle défile aussi au clavier
     $("#encore").hidden = !encore;
     $<HTMLButtonElement>("#coucou").disabled = false;
     if (mode === "couloir")
