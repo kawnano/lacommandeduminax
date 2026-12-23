@@ -202,9 +202,9 @@ function dessiner() {
   $("#nouveau").textContent = String(n);
   $("#nouveau").hidden = !n;
   $<HTMLImageElement>("#ma-tete").src = `images/portraits/${joueur(s.moi).figurine}.webp`;
-  document.title = TITRES[s.titre];
   barre();
   prechauffer();
+  if (!s.recul) plier2();
 }
 /** Les images des autres pages arrivent d'avance : une page qui tourne n'est jamais vide. */
 const chaudes = new Map<string, HTMLImageElement>();
@@ -232,6 +232,36 @@ function barre() {
   $<HTMLButtonElement>("#apres").disabled = s.page >= n - 1;
   $("#kiosque-retour").hidden = !(s.recul || s.dimanche);
   document.body.classList.toggle("ancien", !!(s.recul || s.dimanche));
+}
+
+// ——— Sur l'accueil : le journal du jour dépasse. Un jour sans histoire, il n'y a rien. ———
+const plie = $("#plie");
+function plier2() {
+  const n = numero.articles.filter((x) => nouveaux.has(x.id)).length;
+  plie.hidden = !numero.une;
+  if (!numero.une) return;
+  $(".mini", plie).innerHTML = `<section class="page p1">${pageUne(true)}</section>`;
+  $("#plie-nouveau").textContent = String(n);
+  $("#plie-nouveau").hidden = !n;
+  tailler();
+}
+const tailler = () => plie.style.setProperty("--z", String(plie.offsetWidth / 420));
+const lecture = () => document.body.classList.contains("lecture");
+/** Le journal quitte l'accueil en tournant et s'ouvre en grand. */
+function deplier() {
+  const de = plie.getBoundingClientRect();
+  document.body.classList.add("lecture");
+  const droite = $("#livre .droite");
+  if (calme() || !de.width) return;
+  const a = droite.getBoundingClientRect();
+  const [x, y] = [de.left + de.width / 2 - (a.left + a.width / 2), de.top + de.height / 2 - (a.top + a.height / 2)];
+  droite.animate([{ transform: `translate(${x}px,${y}px) rotate(-6deg) scale(${plie.offsetWidth / a.width})` }, { transform: `translate(${x * 0.3}px,${y * 0.3 - 40}px) rotate(300deg) scale(.7)`, offset: 0.55 }, { transform: "rotate(364deg) scale(1.03)", offset: 0.85 }, { transform: "rotate(360deg)" }], { duration: 900, easing: "cubic-bezier(.3,.6,.3,1)" });
+  $(".gauche .bande")?.animate([{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 0, transform: "translateX(-40px)", offset: 0.5 }, {}], { duration: 1300, easing: "ease-out" });
+}
+function refermer() {
+  if (s.recul || s.dimanche || s.page) { Object.assign(s, { recul: 0, dimanche: false, page: 0 }); calculer(); dessiner(); }
+  document.body.classList.remove("lecture");
+  tailler();
 }
 
 type Tour = { feuille: HTMLElement; sens: 1 | -1; vers: number };
@@ -294,6 +324,7 @@ function aller(vers: number) {
 // ——— L'arrivée du journal : il tourne sur lui-même et se pose ———
 function arriver() {
   const l = $("#livre");
+  document.body.classList.add("lecture");
   if (calme()) return;
   l.classList.add("vole");
   $(".gauche .bande")?.animate([{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 0, transform: "translateX(-40px)", offset: 0.6 }, {}], { duration: 1500, easing: "ease-out" });
@@ -452,17 +483,21 @@ function essais() {
   $("#essais .dedans").innerHTML = `<section><h3>Lire en tant que</h3><div class="membres">${FIGURINES.map((f) => `<button data-moi="${f}" aria-pressed="${f === s.moi}" aria-label="${surnomDe(f)}">${tete(f)}</button>`).join("")}</div></section>
     <section><h3>Ma dernière visite</h3><div class="cartouche">${[0, 1, 3, 7].map((v) => `<button data-visite="${v}" aria-pressed="${v === s.visite}">${v === 0 ? "Tout lu" : v === 1 ? "Hier" : v === 3 ? "3 jours" : "1 semaine"}</button>`).join("")}</div></section>
     <section><h3>Provoquer une édition spéciale</h3><div class="liste">${EVENEMENTS.map((e) => `<button class="bouton second" data-evenement="${e.id}">${e.nom()}</button>`).join("")}</div></section>
-    <section><h3>Changer d'histoire</h3><div class="liste"><button class="bouton second" data-graine>Une autre semaine d'amis inventés</button><button class="bouton second" data-calme aria-pressed="${s.calme}">Cinq jours sans aucune partie</button></div></section>
+    <section><h3>Changer d'histoire</h3><div class="liste"><button class="bouton second" data-graine>Une autre semaine d'amis inventés</button><button class="bouton second" data-calme aria-pressed="${s.calme}">Cinq jours sans partie : pas de journal</button></div></section>
     <section><h3>Le nom du journal</h3><div class="liste noms">${TITRES.map((t, i) => `<button data-titre="${i}" aria-pressed="${i === s.titre}">${t}</button>`).join("")}</div></section>`;
 }
 
 // ——— Les gestes ———
 const fermer = (q: string) => $<HTMLDialogElement>(q).close();
 document.addEventListener("click", (ev) => {
-  const c = (ev.target as Element).closest<HTMLElement>("[data-lire],[data-profil],[data-page],[data-numero],[data-reagir],[data-moi],[data-visite],[data-evenement],[data-graine],[data-calme],[data-titre],[data-ouvrir],[data-fermer],[data-retirer],[data-remettre],[data-effacer],[data-image],[data-defier],[data-fermer-calme],#ouvrir-reactions,#avant,#apres,#kiosque-retour");
+  const c = (ev.target as Element).closest<HTMLElement>("[data-lire],[data-profil],[data-page],[data-numero],[data-reagir],[data-moi],[data-visite],[data-evenement],[data-graine],[data-calme],[data-titre],[data-ouvrir],[data-fermer],[data-retirer],[data-remettre],[data-effacer],[data-image],[data-defier],[data-fermer-calme],#plie,#refermer,#ouvrir-reactions,#avant,#apres,#kiosque-retour");
   if (ev.target instanceof HTMLDialogElement) return ev.target.close();
+  // L'accueil n'est qu'une image dans la maquette : tout doigt posé ailleurs montre le journal.
+  if (!c && !lecture() && !plie.hidden) { plie.classList.remove("saute"); void plie.offsetWidth; plie.classList.add("saute"); }
   if (!c || c.closest("[inert]")) return;
   const d = c.dataset;
+  if (c.id === "plie") return deplier();
+  if (c.id === "refermer") return refermer();
   if (c.id === "avant") return aller(s.page - 1);
   if (c.id === "apres") return aller(s.page + 1);
   if (c.id === "kiosque-retour") { s.recul = 0; s.dimanche = false; s.page = 0; calculer(); dessiner(); return arriver(); }
@@ -485,8 +520,8 @@ document.addEventListener("click", (ev) => {
   if (d.visite) { s.visite = Number(d.visite); calculer(); dessiner(); return essais(); }
   if (d.titre) { s.titre = Number(d.titre); dessiner(); return essais(); }
   if (d.evenement) { fermer("#essais"); return provoquer(d.evenement); }
-  if (d.graine !== undefined) { s.graine = (s.graine + 1) % GRAINES.length; Object.assign(s, { ajouts: [], speciale: false, calme: false, recul: 0, dimanche: false, page: 0 }); fermer("#essais"); calculer(); dessiner(); return arriver(); }
-  if (d.calme !== undefined || d.fermerCalme !== undefined) { s.calme = !s.calme; Object.assign(s, { ajouts: [], speciale: false, recul: 0, dimanche: false, page: 0 }); if ($<HTMLDialogElement>("#essais").open) fermer("#essais"); calculer(); dessiner(); return arriver(); }
+  if (d.graine !== undefined) { s.graine = (s.graine + 1) % GRAINES.length; Object.assign(s, { ajouts: [], speciale: false, calme: false, recul: 0, dimanche: false, page: 0 }); fermer("#essais"); calculer(); dessiner(); return refermer(); }
+  if (d.calme !== undefined || d.fermerCalme !== undefined) { s.calme = !s.calme; Object.assign(s, { ajouts: [], speciale: false, recul: 0, dimanche: false, page: 0 }); if ($<HTMLDialogElement>("#essais").open) fermer("#essais"); calculer(); dessiner(); return refermer(); }
 });
 const poser2 = () => { planches = pages(); poser(s.page); };
 document.addEventListener("submit", (ev) => {
@@ -498,7 +533,8 @@ document.addEventListener("submit", (ev) => {
   lire(lu.id);
 });
 document.addEventListener("keydown", (ev) => {
-  if (document.querySelector("dialog[open]")) return;
+  if (document.querySelector("dialog[open]") || !lecture()) return;
+  if (ev.key === "Escape") refermer();
   if (ev.key === "ArrowRight") aller(Math.min(nbVues() - 1, s.page + 1));
   if (ev.key === "ArrowLeft") aller(Math.max(0, s.page - 1));
 });
@@ -524,8 +560,10 @@ document.addEventListener("keydown", (ev) => {
     if (e.pointerId !== id) return;
     id = -1;
     if (!suit) return;
-    addEventListener("click", (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
-    setTimeout(() => {}, 0);
+    // Le clic qui suit le geste n'ouvre pas l'article sous le doigt ; celui d'après, si.
+    const avaler = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+    addEventListener("click", avaler, { capture: true, once: true });
+    setTimeout(() => removeEventListener("click", avaler, { capture: true }), 60);
     lacher(p, p > 0.22 && e.type === "pointerup");
   };
   zone.addEventListener("pointerup", lache);
@@ -537,11 +575,10 @@ if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) =>
   document.documentElement.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
 }, { passive: true });
 let etaitLarge = large();
-addEventListener("resize", () => { if (large() !== etaitLarge) { etaitLarge = large(); s.page = 0; } if (!tour) { poser(s.page); barre(); } });
+addEventListener("resize", () => { tailler(); if (large() !== etaitLarge) { etaitLarge = large(); s.page = 0; } if (!tour) { poser(s.page); barre(); } });
 
 await Promise.race([Promise.all(["800 100px Manchette", "800 100px Gothique"].map((p) => document.fonts.load(p, "Aé"))), new Promise((ok) => setTimeout(ok, 2500))]);
 calculer();
 dessiner();
-arriver();
 // Pour les captures et les essais automatiques.
-Object.assign(globalThis, { __journal: { s, calculer, dessiner, provoquer, lire, profil, kiosque, aller, image: () => image(numero.une!), articles: () => numero.articles, nombre } });
+Object.assign(globalThis, { __journal: { s, calculer, dessiner, deplier, refermer, provoquer, lire, profil, kiosque, aller, image: () => image(numero.une!), articles: () => numero.articles, nombre } });

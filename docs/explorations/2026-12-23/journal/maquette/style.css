@@ -314,3 +314,38 @@ dialog[open]{animation:pose .32s cubic-bezier(.2,1.250,.4,1)}
 .noms button{font:800 1.500rem/1 Gothique,serif;min-height:56px}
 :is(.cartouche,.noms) [aria-pressed=true],.liste [aria-pressed=true]{background:var(--or-ici);color:#221a0a;box-shadow:inset 0 -3px var(--or-bord)}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+
+/* ——— L'accueil du site (captures du vrai accueil), avec le journal glissé derrière le menu ou la commande du jour ——— */
+:root{--acc-o:url(images/accueil/ordi-clair.webp);--acc-od:url(images/accueil/ordi-clair-devant.webp);--acc-t:url(images/accueil/tel-clair.webp);--acc-td:url(images/accueil/tel-clair-devant.webp)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--acc-o:url(images/accueil/ordi-sombre.webp);--acc-od:url(images/accueil/ordi-sombre-devant.webp);--acc-t:url(images/accueil/tel-sombre.webp);--acc-td:url(images/accueil/tel-sombre-devant.webp)}}
+:root[data-theme=dark]{--acc-o:url(images/accueil/ordi-sombre.webp);--acc-od:url(images/accueil/ordi-sombre-devant.webp);--acc-t:url(images/accueil/tel-sombre.webp);--acc-td:url(images/accueil/tel-sombre-devant.webp)}
+#accueil{position:fixed;inset:0;z-index:40;background:var(--fond);display:grid;justify-items:center;overflow:hidden}
+.lecture #accueil{visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+body:not(.lecture) :is(#table,#barre){visibility:hidden}
+/* Un em = un pixel de la capture. */
+#scene-accueil{--l:min(100vw,100dvh*.5);position:relative;width:var(--l);height:100%;font-size:calc(var(--l)/390)}
+@media (max-width:480px){#scene-accueil{--l:100vw}}
+.vue{position:absolute;inset:0;background:var(--acc-t) top center/100% auto no-repeat}
+#accueil .devant{position:absolute;pointer-events:none;left:0;bottom:0;width:390em;height:112.797em;background:var(--acc-td) 0 0/100% 100% no-repeat;z-index:3}
+#plie{position:absolute;z-index:2;left:13em;bottom:24em;width:122em;height:122em;rotate:-6deg;transition:translate .3s cubic-bezier(.2,1.500,.4,1);filter:drop-shadow(0 .400em .300em rgb(26 38 44/.35)) drop-shadow(0 9em 9em rgb(26 38 44/.35));animation:livre .7s cubic-bezier(.2,1.300,.4,1) .7s backwards}
+#plie .mini{overflow:hidden;height:100%;transform:none;width:100%;border-radius:12px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.4)}
+#plie .page{inset:0 auto auto 0;width:420px;height:588px;transform-origin:0 0;transform:scale(var(--z,.5))}
+#plie[hidden]{display:none!important}
+@keyframes livre{from{transform:translateY(130%) rotate(14deg)}}
+.saute{animation:saute .5s!important}@keyframes saute{30%{transform:translateY(-14%) rotate(-4deg)}60%{transform:translateY(3%) rotate(2deg)}}
+#plie:active{translate:0 -8em}
+#plie b{position:absolute;right:-12px;top:-12px;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:var(--jaune);color:var(--encre);font-size:.9375rem;line-height:30px;box-shadow:0 0 0 3px var(--fond)}
+.essai-accueil{position:absolute;z-index:4;right:calc(var(--l)*.031);bottom:calc(var(--l)*.262);min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:16px;background:var(--fond);border:2px dashed color-mix(in srgb,var(--texte) 45%,transparent);font-weight:600;font-size:.875rem;color:var(--texte-doux)}
+@media (min-aspect-ratio:1.100){
+  #accueil{align-items:center}
+  #scene-accueil{--l:min(100vw,160dvh);height:calc(var(--l)*.625);font-size:calc(var(--l)/1440)}
+  .vue{background:var(--acc-o) 0 0/100% 100% no-repeat}
+  #accueil .devant{left:867.840em;top:590.560em;bottom:auto;width:562.160em;height:301.440em;background-image:var(--acc-od)}
+  #plie{left:1200em;top:500em;bottom:auto;width:176em;height:246.400em;rotate:5deg}
+  .essai-accueil{right:auto;left:calc(var(--l)*.628);top:calc(var(--l)*.366);bottom:auto}
+}
+@media (hover:hover){#plie:hover{translate:0 -16em}}
+@media (max-height:519px){.essai-accueil{font-size:12px;top:auto;bottom:calc(var(--l)*.24)}#plie b{min-width:22px;height:22px;line-height:22px;font-size:12px;right:-8px;top:-8px}}
+.lecture #barre .essai{display:none}
+@media (min-width:900px) and (min-height:520px){.lecture #barre .essai{display:grid}#barre>#refermer{position:absolute;left:20px}#barre>[data-ouvrir=kiosque]{left:84px}#kiosque-retour{left:148px}}
+@media (max-width:360px){#barre{gap:4px;padding-inline:6px}#barre .rond{width:44px;height:44px}#points button{min-width:24px}#points{gap:1px}}

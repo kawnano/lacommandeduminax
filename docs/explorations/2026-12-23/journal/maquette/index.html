@@ -23,9 +23,14 @@
   <symbol id="i-dents" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.600"/><circle cx="10" cy="16" r="2.600"/></g></symbol>
 </svg>
 
+<section id="accueil" aria-label="L'accueil du site">
+  <div id="scene-accueil"><div class="vue"></div><button id="plie" aria-label="Ouvrir le journal"><span class="mini" inert></span><b id="plie-nouveau"></b></button><div class="devant"></div>
+  <button class="essai-accueil" data-ouvrir="essais"><svg class="ic"><use href="#i-dents"/></svg>Essayer</button></div>
+</section>
 <main id="table"><div id="livre" class="simple"></div></main>
 
 <nav id="barre" aria-label="Le journal">
+  <button class="rond" id="refermer" aria-label="Refermer le journal"><svg class="ic"><use href="#i-croix"/></svg></button>
   <button class="rond" data-ouvrir="kiosque" aria-label="Le kiosque"><img src="images/decors/objet-journal.webp" alt=""></button>
   <button class="rond quoi" data-ouvrir="nouvelles" aria-label="Depuis ta dernière visite"><img id="ma-tete" alt=""><b id="nouveau"></b></button>
   <div id="pages"><button id="avant" class="rond" aria-label="Page précédente"><svg class="ic"><use href="#i-gauche"/></svg></button><div id="points"></div><button id="apres" class="rond" aria-label="Page suivante"><svg class="ic"><use href="#i-droite"/></svg></button></div>

@@ -53,6 +53,10 @@ await Promise.all(Object.entries(TAILLES).map(async ([nom, [width, height]]) => 
   page.on("request", (r) => !/^(http:\/\/localhost|data:|blob:)/.test(r.url()) && erreurs.push(`ressource externe : ${r.url()}`));
   await page.goto(adresse);
   await page.waitForFunction(() => globalThis.__journal);
+  if (await page.locator("#plie").isHidden()) erreurs.push(`${nom} : pas de journal sur l'accueil`);
+  const p = await page.locator("#plie").boundingBox();
+  await page.mouse.click(p.x + p.width * 0.5, p.y + p.height * 0.22);
+  verifier(await page.evaluate(() => document.body.classList.contains("lecture")), `${nom} : le journal ne s'ouvre pas depuis l'accueil`);
   const voir = async (ou) => { for (const x of await page.evaluate(examiner)) erreurs.push(`${nom}, ${ou} : ${x}`); };
   for (const graine of [0, 1, 2, 3, 4, 5]) {
     const n = await page.evaluate((g) => { const j = globalThis.__journal; j.s.graine = g; j.s.page = 0; j.calculer(); j.dessiner(); return document.querySelectorAll("#points button").length; }, graine);
@@ -81,7 +85,7 @@ await Promise.all(Object.entries(TAILLES).map(async ([nom, [width, height]]) => 
   await page.locator(".casier [data-numero]").nth(3).click();
   verifier(await page.locator("#livre .speciale").first().textContent() === "Le numéro du dimanche", `${nom} : le dimanche n'est pas au kiosque`);
   await clic("#kiosque-retour");
-  await clic("#barre [data-ouvrir=essais]");
+  await page.evaluate(() => document.querySelector("#barre [data-ouvrir=essais]").click());
   await voir("panneau d'essai");
   await clic("[data-evenement=raclee]");
   verifier(await page.locator("#livre .speciale").first().textContent() === "Édition spéciale", `${nom} : pas d'édition spéciale`);
@@ -107,6 +111,8 @@ await Promise.all(Object.entries(TAILLES).map(async ([nom, [width, height]]) => 
   verifier(await page.locator("dialog[open]").count() === 0, `${nom} : tourner la page ouvre un article`);
   await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(150);
   verifier((await vue()) === 0, `${nom} : la flèche ne revient pas`);
+  await clic("#refermer");
+  verifier(await page.locator("#plie").isVisible(), `${nom} : refermer ne ramène pas à l'accueil`);
   await page.close();
 }).map((essai, i) => essai.catch((e) => erreurs.push(`${Object.keys(TAILLES)[i]} : ${e.message.split("\n").slice(0, 3).join(" ")}`))));
 await navigateur.close();
