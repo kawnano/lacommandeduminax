@@ -8,14 +8,14 @@ import type { V3 } from "./lumiere";
 /** Du fichier à la sculpture : `x * K`, `y * K + C`, `z * K`. */
 export const K = 0.8 / 0.9, C = 1.15 / 0.9;
 
-export type Bras = { E: V3; a: number; b: number; r: number; main: number; peau: V3 };
+export type Bras = { E: V3; a: number; b: number; /** Rayons à l'épaule, au coude et au poignet. */ r: readonly number[]; main: number; peau: V3 };
 /** D'après figurines/sculptures.mjs, écrit par construire.mjs. */
 export type Squelette = Record<string, Bras>;
 
 /** La direction des bras dans les modèles. */
 export const D: V3 = [0.9063, -0.4226, 0];
-/** Les os : le tronc, la tête, les deux bras (haut et avant-bras), les deux jambes. */
-export const OS = { tronc: 0, tete: 1, brasG: 2, avantG: 3, brasD: 4, avantD: 5, jambeG: 6, jambeD: 7 } as const;
+/** Les os du corps. Les bras sont un modèle à part, avec leurs deux os. */
+export const OS = { tronc: 0, tete: 1, jambeG: 2, jambeD: 3 } as const;
 export const NB_OS = 8;
 
 const lire = async (adresse: string) => {
@@ -56,6 +56,17 @@ export async function lireDecor(adresse: string): Promise<Decor> {
   return { t, P, N, C: couleur, L, I, E, echelle: t.echelle, centre: t.centre, lum: t.lum };
 }
 
+/** Le quadrillage des directions autour de la tête : 24 en tour, 12 en hauteur. */
+const TOURS = 24, ETAGES = 12;
+const case_ = (d: readonly number[], l: number) => { const u = Math.floor(((Math.atan2(d[0], d[2]) / Math.PI + 1) / 2) * TOURS) % TOURS, v = Math.min(ETAGES - 1, Math.floor((Math.asin(d[1] / l) / Math.PI + 0.5) * ETAGES)); return [u, v] as const; };
+/** Jusqu'où va la tête dans une direction, aux alentours de la largeur d'une main. */
+export function bordTete(t: NonNullable<Corps["tete"]>, d: readonly number[]) {
+  const [u, v] = case_(d, Math.hypot(...d));
+  let m = 0;
+  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (v + j >= 0 && v + j < ETAGES) m = Math.max(m, t.loin[(v + j) * TOURS + ((u + i + TOURS) % TOURS)] * (i && j ? 0.96 : 1));
+  return m;
+}
+
 const pente = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export type Corps = {
@@ -67,54 +78,68 @@ export type Corps = {
   cou: number; hanche: number; haut: number;
   /** Le tour du tronc par hauteur (pas de 0,05) : demi-largeur, devant. */
   tour: { large: number[]; devant: number[] };
+  /** La tête vue de son milieu : jusqu'où elle va dans chaque direction (0 où il n'y a rien). */
+  tete?: { milieu: V3; loin: Float32Array };
 };
 
-/** Une figurine : son visage, et ses os. `bras` absent : ses bras sont soudés (le modèle du site, dans sa pose d'origine). */
-export async function lireFigurine(adresse: string, id: string, bras?: Bras, oter?: (x: number, y: number, z: number, r: number, v: number, b: number) => boolean): Promise<Corps> {
+/** Une figurine : son visage, et ses os. */
+export async function lireFigurine(adresse: string, id: string, oter?: (x: number, y: number, z: number, r: number, v: number, b: number) => boolean): Promise<Corps> {
   const nu = await deballer(await lire(adresse));
   const visage = VISAGES[id] ? creerVisage3d(nu, VISAGES[id]) : undefined, m: Maillage = visage ?? nu;
   const p = PROPORTIONS[id as keyof typeof PROPORTIONS] ?? PROPORTIONS.arbitre, zmin = ("zmin" in p ? p.zmin : -0.45) * K, zmax = ("zmax" in p ? (p as { zmax: number }).zmax : 0.45) * K;
   const cou = p.cou * K + C, hanche = p.hanche * K + C, larg = p.larg * K, pas = (m.echelle / 2047) * K;
   const os = new Uint8Array(m.n * 4), tour = { large: new Array(48).fill(0), devant: new Array(48).fill(0) };
+  const [et, , yt, zt] = VISAGES[id]?.place ?? [1, 0, 0, 0], milieu: V3 = [0, 1.36 * et + yt, zt], loin = new Float32Array(TOURS * ETAGES);
   let haut = 0;
   for (let i = 0; i < m.n; i++) {
     const x = m.points[i * 4] * pas, y = m.points[i * 4 + 1] * pas + C, z = m.points[i * 4 + 2] * pas, g = x >= 0;
     if (oter?.(x, y, z, m.couleurs[i * 4] / 255, m.couleurs[i * 4 + 1] / 255, m.couleurs[i * 4 + 2] / 255)) m.reste[i * 12 + 11] = -127;
     haut = Math.max(haut, y);
-    let A = 0, B = 0, w = 1;
-    if (bras) {
-      const ax = Math.abs(x), s = (ax - bras.E[0]) * D[0] + (y - bras.E[1]) * D[1], d = Math.hypot(ax - bras.E[0] - s * D[0], y - bras.E[1] - s * D[1], z - bras.E[2]);
-      const tenu = pente(-0.03, 0.1, s) * (1 - pente(bras.r * 1.35, bras.r * 1.75, d));
-      if (tenu > 0.02) {
-        const pli = pente(bras.a - 0.07, bras.a + 0.07, s);
-        if (pli > 0.001 && tenu > 0.98) { A = g ? OS.avantG : OS.avantD; B = g ? OS.brasG : OS.brasD; w = pli; }
-        else { A = g ? OS.brasG : OS.brasD; B = OS.tronc; w = tenu; }
+    let A = 0, B = 0, w = 1; // un os, un autre, et le poids du premier
+    const t = pente(cou - 0.045, cou + 0.045, y);
+    if (t > 0) { A = OS.tete; w = t; if (t > 0.5 && m.reste[i * 12 + 11] >= 0) { const d = [x, y - milieu[1], z - milieu[2]], l = Math.hypot(...d); if (l < 0.95 * et && l > 0.05) { const [u, v] = case_(d, l); loin[v * TOURS + u] = Math.max(loin[v * TOURS + u], l); } } }
+    else {
+      const l = (1 - pente(hanche - 0.09, hanche + 0.02, y)) * (1 - pente(larg, larg + 0.09, Math.abs(x))) * pente(zmin - 0.07, zmin, z) * (1 - pente(zmax, zmax + 0.07, z));
+      if (l > 0) {
+        const milieu = pente(-0.035, 0.035, x);
+        if (l > 0.98 && milieu > 0.001 && milieu < 0.999) { A = OS.jambeG; B = OS.jambeD; w = milieu; }
+        else { A = g ? OS.jambeG : OS.jambeD; w = l; }
       }
     }
-    if (!A) {
-      const t = pente(cou - 0.045, cou + 0.045, y);
-      if (t > 0) { A = OS.tete; w = t; }
-      else {
-        const l = (1 - pente(hanche - 0.09, hanche + 0.02, y)) * (1 - pente(larg, larg + 0.09, Math.abs(x))) * pente(zmin - 0.07, zmin, z) * (1 - pente(zmax, zmax + 0.07, z));
-        if (l > 0) {
-          const milieu = pente(-0.035, 0.035, x);
-          if (l > 0.98 && milieu > 0.001 && milieu < 0.999) { A = OS.jambeG; B = OS.jambeD; w = milieu; }
-          else { A = g ? OS.jambeG : OS.jambeD; w = l; }
-        }
-      }
-      if (y < cou) {
-        const j = Math.floor(y / 0.05);
-        if (j >= 0 && Math.abs(z) < 0.2) tour.large[j] = Math.max(tour.large[j], Math.abs(x));
-        if (j >= 0 && Math.abs(x) < 0.14) tour.devant[j] = Math.max(tour.devant[j], z);
-      }
+    if (y < cou) {
+      const j = Math.floor(y / 0.05);
+      if (j >= 0 && Math.abs(z) < 0.2) tour.large[j] = Math.max(tour.large[j], Math.abs(x));
+      if (j >= 0 && Math.abs(x) < 0.14) tour.devant[j] = Math.max(tour.devant[j], z);
     }
     os[i * 4] = A; os[i * 4 + 1] = B; os[i * 4 + 2] = Math.round(w * 255);
   }
-  return { m, os, visage, cou, hanche, haut, tour };
+  return { m, os, visage, cou, hanche, haut, tour, tete: { milieu, loin } };
+}
+
+/** Un bras gauche tendu : il se plie au coude. */
+export async function lireBras(adresse: string, bras: Bras): Promise<Corps> {
+  const m = await deballer(await lire(adresse)), os = new Uint8Array(m.n * 4), pas = (m.echelle / 2047) * K;
+  for (let i = 0; i < m.n; i++) {
+    const s = (m.points[i * 4] * pas - bras.E[0]) * D[0] + (m.points[i * 4 + 1] * pas + C - bras.E[1]) * D[1];
+    os[i * 4] = 1; os[i * 4 + 2] = Math.round(pente(bras.a - 0.07, bras.a + 0.07, s) * 255);
+  }
+  return { m, os, cou: 0, hanche: 0, haut: 0, tour: { large: [], devant: [] } };
 }
 
 /** Une main ou un objet : d'un seul tenant. */
 export async function lireObjet(adresse: string): Promise<Corps> {
   const m = await deballer(await lire(adresse));
   return { m, cou: 0, hanche: 0, haut: 0, tour: { large: [], devant: [] } };
+}
+
+/** Un compagnon : ses pièces mobiles sont ses os (le numéro de pièce est à la toute fin du fichier, un octet par point). */
+export async function lireCompagnon(adresse: string, mobile: boolean): Promise<Corps> {
+  const brut = await lire(adresse), m = await deballer(brut.slice(0)), os = new Uint8Array(m.n * 4);
+  if (mobile) {
+    const o = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), p = o.subarray(o.length - m.n);
+    for (let i = 0; i < m.n; i++) os[i * 4] = Math.min(NB_OS - 1, p[i]);
+  }
+  let haut = 0;
+  for (let i = 0; i < m.n; i++) { os[i * 4 + 2] = 255; haut = Math.max(haut, (m.points[i * 4 + 1] * m.echelle * K) / 2047 + C); }
+  return { m, os, cou: 0, hanche: 0, haut, tour: { large: [], devant: [] } };
 }

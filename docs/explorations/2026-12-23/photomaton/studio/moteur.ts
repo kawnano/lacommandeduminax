@@ -54,8 +54,11 @@ vec3 miroir(vec3 d,float r){vec2 u=vec2(atan(d.x,d.z)/6.2831853+.5,acos(clamp(d.
 float brillant(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(l-v);float a=max(r*r,.03),a2=a*a,c=max(dot(n,h),0.),d=c*c*(a2-1.)+1.;return a2/(3.14159*d*d)*.25;}
 float bruit(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 // Le ciel vu d'ici : une direction par pose, un peu brouillée d'un pixel à l'autre pour que les ombres se fondent.
-float cielvu(vec3 W,vec3 n,float flou){float k=max(dot(n,ciel),0.);if(k<=0.)return 0.;vec3 q=(omb[4]*vec4(W+n*.03,1)).xyz;float a=bruit(gl_FragCoord.xy+graine*7.)*6.2832,r=sqrt(bruit(gl_FragCoord.yx+graine*13.+31.));q.xy+=vec2(cos(a),sin(a))*r*flou;q.z-=.0015+flou*.12;
- return 4.*k*(any(greaterThan(abs(q.xy-.5),vec2(.5)))?1.:texture(ombres,vec4(q.xy,4.,q.z)));}`;
+float cielvu(vec3 W,vec3 n,float flou){float k=max(dot(n,ciel),0.);if(k<=0.)return 0.;vec3 q=(omb[4]*vec4(W+n*.03,1)).xyz;if(any(greaterThan(abs(q.xy-.5),vec2(.5))))return 4.*k;
+ // d'une pose à l'autre, chaque pixel suit sa propre suite bien répartie : le grain disparaît au lieu de se figer en trame
+ float a=fract(bruit(gl_FragCoord.xy)+graine*.618034)*6.2832,r=fract(bruit(gl_FragCoord.yx+47.)+graine*.754878),t=0.;q.z-=.0015+flou*.12;
+ for(int i=0;i<4;i++){float b=a+float(i)*1.5708;t+=texture(ombres,vec4(q.xy+vec2(cos(b),sin(b))*sqrt(fract(r+float(i)*.25))*flou,4.,q.z));}
+ return k*t;}`;
 const PS_CORPS = `${COMMUN}
 in vec3 W,N,D,Q;in vec4 C;in float V,J;uniform vec3 teinte;uniform sampler2D ecrit;uniform vec4 panneau;uniform float lueur,reflet;
 void main(){if(J<0.)discard;vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-oeil),C1=C.rgb*teinte;float g=C.a;

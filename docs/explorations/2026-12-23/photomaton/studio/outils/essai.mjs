@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-const ici = path.join(import.meta.dirname, ".."), page0 = "/tmp/page-essai";
+const ici = path.join(import.meta.dirname, ".."), page0 = "/tmp/page-essai-" + process.pid;
 execFileSync("node", [path.join(ici, "construire.mjs")], { env: { ...process.env, ENTREE: "essai.ts", SORTIE: page0, LISIBLE: "1" }, stdio: "inherit" });
 fs.writeFileSync(page0 + "/index.html", '<!doctype html><meta charset="utf-8"><canvas></canvas><script src="studio.js"></script>');
 const serveur = http.createServer((q, r) => { const f = path.join(page0, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html" : f.endsWith(".js") ? "text/javascript" : "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0);
@@ -22,3 +22,4 @@ for (const [i, c] of cas.entries()) {
   console.log(c.nom ?? i, "charge", Math.round(r.charge), "dessin", Math.round(r.dessin), "erreur", r.err);
 }
 await nav.close(); serveur.close();
+fs.rmSync(page0, { recursive: true, force: true });

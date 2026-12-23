@@ -1,5 +1,6 @@
 /** Le photomaton : les trois façons de prendre une photo (studio, cabine, souvenirs), et ce qu'on en fait ensuite. */
 import { surnomDe } from "@/lib/bande";
+import { ACCESSOIRES, COMPAGNONS, ENDROITS, GESTES, type Endroit, type Geste } from "./bazar";
 import { EXPRESSIONS, type NomExpression } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 import { creerMoteur, projection, type Vue } from "./moteur";
@@ -37,7 +38,9 @@ let mode: Mode = "studio", s: Scene, choisi: number | null = null, onglet = "qui
 const passe: string[] = [], photos: Photo[] = [];
 const elu = () => s.acteurs.find((a) => a.cle === choisi) ?? null;
 const rapport = () => FORMATS[s.format].l / FORMATS[s.format].h;
-const haut = (a: Acteur) => (st.haut(a.cle) + (a.id === "chat" ? 0.02 : 0)) * 1.125;
+const haut = (a: Acteur) => (st.haut(a.cle) + (a.id === "chat" ? 0.02 : 0)) * 1.125 + (a.tenue?.crane ? 0.22 * a.taille : 0);
+/** Son nom et sa tête, figurine ou compagnon. */
+const nomDe = (id: string) => COMPAGNONS[id]?.nom ?? surnomDe(id), teteDe = (id: string) => `${COMPAGNONS[id] ? "bazar" : "portraits"}/${id}.webp`;
 
 /** Un changement : on le garde pour pouvoir revenir en arrière. */
 let derniereCle = "";
@@ -176,14 +179,16 @@ const lampeDe = (l: NomLumiere) => { const x = (LUMIERES[l].lampes as readonly {
 /* ---------- Les outils ---------- */
 type Onglet = { id: string; nom: string; icone: NomIcone };
 const SCENE: Onglet[] = [{ id: "qui", nom: "Qui", icone: "gens" }, { id: "place", nom: "Placer", icone: "place" }, { id: "decor", nom: "Décor", icone: "decor" }, { id: "lumiere", nom: "Lumière", icone: "lampe" }, { id: "cadre", nom: "Cadre", icone: "cadre" }, { id: "tirage", nom: "Tirage", icone: "couleurs" }];
-const FIGURINE: Onglet[] = [{ id: "pose", nom: "Pose", icone: "pose" }, { id: "visage", nom: "Visage", icone: "visage" }, { id: "objet", nom: "Objet", icone: "objet" }, { id: "regler", nom: "Régler", icone: "regler" }];
+const FIGURINE: Onglet[] = [{ id: "pose", nom: "Pose", icone: "pose" }, { id: "visage", nom: "Visage", icone: "visage" }, { id: "tenue", nom: "Tenue", icone: "chapeau" }, { id: "objet", nom: "Objet", icone: "objet" }, { id: "regler", nom: "Régler", icone: "regler" }];
+const COMPAGNON: Onglet[] = [{ id: "pose", nom: "Geste", icone: "pose" }, { id: "regler", nom: "Régler", icone: "regler" }];
+let famille: "figurines" | "compagnons" = "figurines", endroit: Endroit = "crane";
 const NU: [number, number, number] = [0.72, 0.76, 0.8];
 
 const yeux = (a: Acteur) => { const [e, , y] = VISAGES[a.id].place ?? [1, 0, 0]; return (1.32 * e + y) * 1.125; };
 /** La figurine choisie, seule, avec un choix à essayer. */
 function portrait(a: Acteur, plus: Partial<Acteur>, plan: "corps" | "tete") {
-  const b = { ...a, x: 0, y: 0, z: 0, taille: 1, lacet: plan === "tete" ? 0 : -10, regarde: true, tourne: 0, penche: 0, ...plus }, h = haut(a);
-  const z: Scene = { ...s, decor: "studio", fond: undefined, format: "carre", lumiere: "studio", force: 1, lampe: undefined, tirage: "naturel", acteurs: [b], cadre: { azimut: 0, hauteur: 4, distance: plan === "tete" ? 3.7 : 4.7, cible: [0, plan === "tete" ? yeux(a) : Math.max(1.25, h * 0.5 + 0.12), 0], focale: plan === "tete" ? 68 : 45, incline: 0, flou: 0 } };
+  const petit = COMPAGNONS[a.id], b = { ...a, x: 0, y: 0, z: 0, taille: 1, lacet: plan === "tete" ? 0 : -10, regarde: true, tourne: 0, penche: 0, ...plus }, h = haut(a);
+  const z: Scene = { ...s, decor: "studio", fond: undefined, format: "carre", lumiere: "studio", force: 1, lampe: undefined, tirage: "naturel", acteurs: [b], cadre: { azimut: 0, hauteur: 4, distance: plan === "tete" ? 3.7 : petit ? h * 1.9 + 0.5 : 4.7, cible: [0, plan === "tete" ? yeux(a) : petit ? h * 0.6 : Math.max(1.25, h * 0.5 + 0.12), 0], focale: plan === "tete" ? 68 : 45, incline: 0, flou: 0 } };
   const r = st.vue(z, 1, Infinity, true);
   visagePrete = true;
   return r && m.vignette(r.v, 144, 144, NU);
@@ -193,11 +198,13 @@ const curseur = (id: string, nom: string, v: number, a: number, b: number, pas: 
 const bascule = (id: string, nom: string, oui: boolean) => `<button type="button" class="bascule" role="switch" aria-checked="${oui}" id="${id}"><span>${nom}</span><i></i></button>`;
 
 function contenu(): string {
-  const a = elu();
+  const a = elu(), boutons = `<div class="boutons"><button type="button" class="bouton second petit" id="doubler">${icone("double")}Doubler</button><button type="button" class="bouton second petit" id="enlever">${icone("sortir")}Enlever</button></div>`;
+  if (a && COMPAGNONS[a.id]) return onglet === "regler" ? `<div class="curseurs">${curseur("lacet", "Tourner", a.lacet, -180, 180, 1, ["tourneG", "tourneD"])}${curseur("taille", "Taille", a.taille, 0.6, 1.8, 0.01, ["petit", "grand"])}</div><div class="suite">${boutons}</div>` : `<div class="rayon">${Object.entries(GESTES).map(([k, g]) => tuile(`g/${a.id}/${k}`, g.nom, (a.geste ?? "repos") === k, k)).join("")}</div>`;
   if (a) switch (onglet) {
+    case "tenue": { const la = a.tenue?.[endroit]; return `<div class="cartouche" role="group" aria-label="Où">${(Object.keys(ENDROITS) as Endroit[]).map((k) => `<button type="button" data-endroit="${k}" aria-pressed="${endroit === k}">${ENDROITS[k]}</button>`).join("")}</div><div class="rayon">${tuile("", "Rien", !la, "", false, "rien")}${Object.entries(ACCESSOIRES).filter(([, x]) => x.ou === endroit).map(([k, x]) => `<button type="button" class="tuile" aria-pressed="${la === k}" data-choix="${k}"><img class="objet" src="bazar/${k}.webp" alt="" loading="lazy"><span>${html(x.nom)}</span></button>`).join("")}</div>`; }
     case "visage": return `<div class="rayon">${Object.entries(EXPRESSIONS).map(([k, e]) => tuile(`v/${a.id}/${k}`, e.nom, a.visage === k, k)).join("")}</div>`;
     case "objet": return `<div class="rayon">${tuile(`o/${a.id}/-`, "Mains libres", !a.objet, "")}${Object.entries(OBJETS).map(([k, o]) => tuile(`o/${a.id}/${k}`, o.nom, a.objet === k, k)).join("")}</div>${a.objet ? `<div class="suite">${bascule("gaucher", "Dans l'autre main", !!a.gaucher)}${a.objet === "pancarte" ? `<label class="champ"><span>Sur la pancarte</span><input id="pancarte" maxlength="40" value="${html(s.pancarte)}"></label>` : ""}</div>` : ""}`;
-    case "regler": return `<div class="curseurs">${curseur("lacet", "Tourner", a.lacet, -180, 180, 1, ["tourneG", "tourneD"])}${curseur("taille", "Taille", a.taille, 0.6, 1.5, 0.01, ["petit", "grand"])}${curseur("tourne", "Tête", a.tourne ?? 0, -45, 45, 1, ["tourneG", "tourneD"])}${curseur("penche", "Pencher", a.penche ?? 0, -28, 28, 1, ["tourneG", "tourneD"])}</div><div class="suite">${bascule("regarde", "Regarde l'appareil", a.regarde)}<div class="boutons"><button type="button" class="bouton second petit" id="doubler">${icone("double")}Doubler</button><button type="button" class="bouton second petit" id="enlever">${icone("sortir")}Enlever</button></div></div>`;
+    case "regler": return `<div class="curseurs">${curseur("lacet", "Tourner", a.lacet, -180, 180, 1, ["tourneG", "tourneD"])}${curseur("taille", "Taille", a.taille, 0.6, 1.5, 0.01, ["petit", "grand"])}${curseur("tourne", "Tête", a.tourne ?? 0, -45, 45, 1, ["tourneG", "tourneD"])}${curseur("penche", "Pencher", a.penche ?? 0, -28, 28, 1, ["tourneG", "tourneD"])}</div><div class="suite">${bascule("regarde", "Regarde l'appareil", a.regarde)}${boutons}</div>`;
     default: return `<div class="rayon"><button type="button" class="tuile" aria-pressed="${a.pose === "origine"}" data-choix="origine"><img class="entiere" src="origine/${a.id}.webp" alt=""><span>La sienne</span></button>${Object.entries(POSES).map(([k, p]) => tuile(`p/${a.id}/${k}`, p.nom, a.pose === k, k)).join("")}</div>`;
   }
   switch (onglet) {
@@ -206,7 +213,7 @@ function contenu(): string {
     case "lumiere": return `<div class="rayon">${Object.entries(LUMIERES).map(([k, l]) => tuile(`l/${empreinte()}/${k}`, l.nom, s.lumiere === k, k)).join("")}</div><div class="curseurs">${curseur("force", "Force", s.force, 0.4, 1.8, 0.02, ["lune", "lampe"])}${lampeDe(s.lumiere) ? `<p class="aide">Glisser dans le décor déplace la lampe.</p>` : ""}</div>`;
     case "cadre": return `<div class="cartouche formats" role="group" aria-label="Format">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" data-format="${k}" aria-pressed="${s.format === k}"><i style="--r:${f.l / f.h}"></i>${f.nom}</button>`).join("")}</div><div class="rayon mots">${Object.entries(PLANS).map(([k, n]) => `<button type="button" class="pastille" data-choix="${k}">${n}</button>`).join("")}</div><div class="curseurs">${curseur("distance", "Distance", s.cadre.distance, 2.4, 11, 0.05, ["grand", "petit"])}${curseur("flou", "Flou du fond", s.cadre.flou, 0, 1, 0.02, ["net", "flou"])}${curseur("incline", "Incliner", s.cadre.incline, -20, 20, 0.5, ["tourneG", "tourneD"])}</div>`;
     case "tirage": return `<div class="rayon">${Object.entries(TIRAGES).map(([k, t]) => tuile(`t/${empreinte()}/${k}`, t.nom, s.tirage === k, k)).join("")}</div><div class="cartouche" role="group" aria-label="Bord">${[["aucun", "Sans bord"], ["blanc", "Bord blanc"], ["legende", "Avec légende"]].map(([k, n]) => `<button type="button" data-bord="${k}" aria-pressed="${s.bord === k}">${n}</button>`).join("")}</div>`;
-    default: return `<div class="troupe">${FIGURINES.map((id) => { const n = s.acteurs.filter((x) => x.id === id).length; return `<button type="button" class="membre" aria-pressed="${n > 0}" data-choix="${id}"><img src="portraits/${id}.webp" alt=""><span>${html(surnomDe(id))}</span></button>`; }).join("")}</div>`;
+    default: return `<div class="cartouche" role="group" aria-label="Qui">${([["figurines", "Figurines"], ["compagnons", "Compagnons"]] as const).map(([k, n]) => `<button type="button" data-famille="${k}" aria-pressed="${famille === k}">${n}</button>`).join("")}</div><div class="troupe${famille === "compagnons" ? " amis" : ""}">${(famille === "compagnons" ? Object.keys(COMPAGNONS) : FIGURINES).map((id) => { const n = s.acteurs.filter((x) => x.id === id).length; return `<button type="button" class="membre" aria-pressed="${n > 0}" data-choix="${id}"><img src="${teteDe(id)}" alt=""><span>${html(nomDe(id))}</span></button>`; }).join("")}</div>`;
   }
 }
 const NOMS_FONDS = ["ivoire", "rouge", "jaune", "vert", "bleu", "violet", "rose", "noir"];
@@ -217,10 +224,10 @@ const empreinte = () => { let h = 0; for (const c of JSON.stringify([s.decor, s.
 function dessinerOutils(garde = false) {
   const o = $("outils"), a = elu();
   if (mode === "cabine") return dessinerCabine();
-  const liste = a ? FIGURINE : SCENE;
+  const liste = a ? (COMPAGNONS[a.id] ? COMPAGNON : FIGURINE) : SCENE;
   if (!liste.some((x) => x.id === onglet)) onglet = liste[0].id;
   const ou = garde ? o.querySelector(".rayon")?.scrollLeft ?? 0 : 0, hautDe = garde ? o.querySelector(".tiroir")?.scrollTop ?? 0 : 0;
-  o.innerHTML = `<div class="entete">${a ? `<button type="button" class="rond" id="fermer" aria-label="Revenir à la scène">${icone("retour")}</button><img src="portraits/${a.id}.webp" alt=""><b>${html(surnomDe(a.id))}</b>` : `<b>La scène</b>`}<button type="button" class="rond" id="hasard" aria-label="Au hasard">${icone("des")}</button><button type="button" class="rond" id="annuler" aria-label="Revenir en arrière" ${passe.length ? "" : "disabled"}>${icone("annule")}</button></div>
+  o.innerHTML = `<div class="entete">${a ? `<button type="button" class="rond" id="fermer" aria-label="Revenir à la scène">${icone("retour")}</button><img src="${teteDe(a.id)}" alt=""><b>${html(nomDe(a.id))}</b>` : `<b>La scène</b>`}<button type="button" class="rond" id="hasard" aria-label="Au hasard">${icone("des")}</button><button type="button" class="rond" id="annuler" aria-label="Revenir en arrière" ${passe.length ? "" : "disabled"}>${icone("annule")}</button></div>
   <div class="onglets" role="tablist">${liste.map((x) => `<button type="button" role="tab" aria-selected="${x.id === onglet}" data-onglet="${x.id}">${icone(x.icone)}<span>${x.nom}</span></button>`).join("")}</div>
   <div class="tiroir" role="tabpanel">${contenu()}</div>`;
   const ray = o.querySelector<HTMLElement>(".rayon"), choix = ray?.querySelector<HTMLElement>("[aria-pressed=true]");
@@ -238,6 +245,7 @@ function remplirVignettes() {
         return r2 && m.vignette(r2.v, l, Math.round(l / r));
       }
       if (!a) return null;
+      if (sorte === "g") return portrait(a, { geste: k as Geste, moment: 0 }, "corps");
       if (sorte === "v") return portrait(a, { visage: k as NomExpression, pose: "naturelle", objet: undefined }, "tete");
       if (sorte === "o") return portrait(a, { objet: k === "-" ? undefined : k, pose: k === "-" ? "naturelle" : "contraposto", gaucher: false }, "corps");
       return portrait(a, { pose: k as NomPose, objet: undefined }, "corps");
@@ -254,15 +262,19 @@ $("outils").addEventListener("click", async (e) => {
   if (b.id === "fermer") { choisi = null; onglet = "qui"; dessinerOutils(); return reperer(); }
   if (b.id === "annuler") return revenir();
   if (b.id === "hasard") return auHasard();
+  if (b.dataset.famille) { famille = b.dataset.famille as typeof famille; return dessinerOutils(); }
+  if (b.dataset.endroit) { endroit = b.dataset.endroit as Endroit; return dessinerOutils(); }
   if (b.dataset.fond) { changer(() => { s.fond = b.dataset.fond; }); return marquer(b); }
   if (b.dataset.format) { changer(() => { s.format = b.dataset.format as Format; s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), azimut: s.cadre.azimut, hauteur: s.cadre.hauteur, flou: s.cadre.flou }; }); tailler(); return dessinerOutils(true); }
   if (b.dataset.bord) { changer(() => { s.bord = b.dataset.bord as Scene["bord"]; }); tailler(); return marquer(b); }
   if (b.id === "regarde" && a) { changer(() => { a.regarde = !a.regarde; }); return dessinerOutils(true); }
   if (b.id === "gaucher" && a) { changer(() => { a.gaucher = !a.gaucher; }); return dessinerOutils(true); }
-  if (b.id === "doubler" && a) { if (s.acteurs.length >= 9) return; const c = { ...a, cle: nouvelleCle(), x: a.x + 1.1 * (a.x > 0 ? -1 : 1) }; changer(() => s.acteurs.push(c)); choisi = c.cle; await charger(); return dessinerOutils(true); }
+  if (b.id === "doubler" && a) { if (s.acteurs.length >= 10) return; const c = { ...a, cle: nouvelleCle(), x: a.x + 1.1 * (a.x > 0 ? -1 : 1) }; changer(() => s.acteurs.push(c)); choisi = c.cle; await charger(); return dessinerOutils(true); }
   if (b.id === "enlever" && a) { changer(() => { s.acteurs = s.acteurs.filter((x) => x !== a); }); choisi = null; onglet = "qui"; charger(); return dessinerOutils(); }
   if (k === undefined) return;
+  if (a && COMPAGNONS[a.id]) { const g = k as Geste; changer(() => { a.moment = (a.geste ?? "repos") === g ? (a.moment ?? 0) + 1 : 0; a.geste = g; }); return marquer(b); }
   if (a) {
+    if (onglet === "tenue") { changer(() => { a.tenue = { ...a.tenue, [endroit]: k || undefined }; }); marquer(b); return charger(); }
     if (onglet === "visage") { changer(() => { a.visage = k as NomExpression; }); return marquer(b); }
     if (onglet === "objet") { changer(() => { a.objet = k || undefined; if (k && a.pose === "origine") a.pose = "naturelle"; }); await charger(); return dessinerOutils(true); }
     if (onglet === "pose") { changer(() => { a.pose = k as Acteur["pose"]; if (k === "origine") a.objet = undefined; }); marquer(b); return charger(); }
@@ -280,8 +292,8 @@ $("outils").addEventListener("click", async (e) => {
   if (onglet === "place") { changer(() => { s.acteurs = placer(s.acteurs, k as Placement, st.decor(s.decor)!, Math.floor(Math.random() * 1e6)); if (k === "serres" && s.acteurs.length > 1) s.acteurs.forEach((x) => { if (!x.objet) x.pose = "epaule"; }); s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), flou: s.cadre.flou, azimut: s.cadre.azimut }; }); return charger(); }
   if (onglet === "qui") {
     const la = s.acteurs.filter((x) => x.id === k);
-    if (!la.length && s.acteurs.length >= 9) return;
-    changer(() => { if (la.length) s.acteurs = s.acteurs.filter((x) => x.id !== k); else s.acteurs.push(acteur(k, { visage: "content" })); s.acteurs = placer(s.acteurs, s.acteurs.length > 6 ? "rangs" : "ligne", st.decor(s.decor)!); });
+    if (!la.length && s.acteurs.length >= 10) return;
+    changer(() => { if (la.length) s.acteurs = s.acteurs.filter((x) => x.id !== k); else s.acteurs.push(acteur(k, COMPAGNONS[k] ? { geste: "joie" } : { visage: "content" })); s.acteurs = placer(s.acteurs, s.acteurs.filter((x) => !COMPAGNONS[x.id]).length > 6 ? "rangs" : "ligne", st.decor(s.decor)!); });
     b.setAttribute("aria-pressed", String(!la.length));
     await charger();
     s.cadre = { ...cadrer(s, s.acteurs, "pied", st.decor(s.decor)!, haut), flou: s.cadre.flou, azimut: s.cadre.azimut }; sale = true;
@@ -301,8 +313,11 @@ $("legende").addEventListener("input", (e) => changer(() => { s.legende = (e.tar
 function auHasard() {
   const r = Math.random, un = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)], a = elu();
   const poses = Object.keys(POSES) as NomPose[], visages = Object.keys(EXPRESSIONS) as NomExpression[];
+  const gestes = Object.keys(GESTES) as Geste[], auPif = (x: Acteur) => { x.geste = un(gestes.filter((g) => g !== x.geste)); x.moment = Math.floor(r() * 3); };
+  if (a && COMPAGNONS[a.id]) { changer(() => auPif(a)); return dessinerOutils(true); }
+  if (a && onglet === "tenue") { changer(() => { a.tenue = {}; for (const ou of Object.keys(ENDROITS) as Endroit[]) if (ou === "crane" || r() < 0.45) a.tenue[ou] = un(Object.keys(ACCESSOIRES).filter((k) => ACCESSOIRES[k].ou === ou)); }); charger(); return dessinerOutils(true); }
   if (a) { changer(() => { if (onglet === "visage") a.visage = un(visages); else { a.pose = un(poses.filter((p) => p !== a.pose)); a.visage = un(visages); } }); charger(); return dessinerOutils(true); }
-  changer(() => { for (const x of s.acteurs) { x.pose = un(poses); x.visage = un(visages); } if (onglet === "place") s.acteurs = placer(s.acteurs, un(["v", "cercle", "ligne"] as const), st.decor(s.decor)!, Math.floor(r() * 1e6)); });
+  changer(() => { for (const x of s.acteurs) { x.pose = un(poses); x.visage = un(visages); if (COMPAGNONS[x.id]) auPif(x); } if (onglet === "place") s.acteurs = placer(s.acteurs, un(["v", "cercle", "ligne"] as const), st.decor(s.decor)!, Math.floor(r() * 1e6)); });
   charger();
 }
 
@@ -471,9 +486,9 @@ addEventListener("keydown", (e) => {
 
 /** La scène qui attend à l'ouverture. */
 function depart(): Scene {
-  try { const j = localStorage.getItem("photomaton"); if (j && !essai.has("neuf")) { const z = JSON.parse(j) as Scene; if (z.acteurs?.every((a) => FIGURINES.includes(a.id) && (a.pose === "origine" || a.pose in POSES)) && z.decor in DECORS) { z.acteurs.forEach((a) => { a.cle = nouvelleCle(); }); return z; } } } catch { /* une scène neuve */ }
+  try { const j = localStorage.getItem("photomaton"); if (j && !essai.has("neuf")) { const z = JSON.parse(j) as Scene; if (z.acteurs?.every((a) => (FIGURINES.includes(a.id) || a.id in COMPAGNONS) && Object.values(a.tenue ?? {}).every((x) => !x || x in ACCESSOIRES) && (a.pose === "origine" || a.pose in POSES)) && z.decor in DECORS) { z.acteurs.forEach((a) => { a.cle = nouvelleCle(); }); return z; } } } catch { /* une scène neuve */ }
   const A = (id: string, x: number, z: number, lacet: number, pose: NomPose, visage: NomExpression, plus: Partial<Acteur> = {}) => acteur(id, { x, z, lacet, pose, visage, ...plus });
-  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.55, -0.35, 14, "contraposto", "malicieux", { objet: "sceptre" }), A("nain", -0.55, 0.75, 6, "pouce", "content"), A("gorille", 0.1, -0.75, 0, "muscles", "fier"), A("fee", 1.0, 0.65, -8, "paix", "content"), A("chat", 1.75, -0.3, -14, "salut", "rire")], cadre: { azimut: 0, hauteur: 4, distance: 9.3, cible: [0.05, 1.36, 0.3], focale: 50, incline: 0, flou: 0.24 } });
+  return scene({ fond: "#f2b632", acteurs: [A("gobelin", -1.2, -0.45, 12, "contraposto", "malicieux", { y: 0.62, objet: "sceptre" }), A("nain", -0.72, 0.8, 6, "pouce", "content"), A("gorille", 0.05, -0.6, 0, "muscles", "fier", { y: 0.62 }), A("fee", 0.72, 0.75, -8, "paix", "content"), A("chat", 1.25, -0.45, -12, "salut", "rire", { y: 0.62 })], cadre: { azimut: 0, hauteur: 4, distance: 7.6, cible: [0.03, 1.5, 0.3], focale: 50, incline: 0, flou: 0.24 } });
 }
 vignetteAlbum();
 document.fonts?.load('400 40px "Bowlby One"').then(() => { sale = true; }).catch(() => {});

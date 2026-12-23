@@ -67,3 +67,11 @@ V2("ballon", neuf(`vec3 b=p-vec3(0,.12,.1);float r=.2,d=length(b)-r;U(h,d,1);vec
 V2("coeur", neuf(`vec3 b=p-vec3(0,.27,0);vec2 k=vec2(abs(b.x),b.y+.16)/.3;float c=k.x+k.y>1.?length(k-vec2(.25,.75))-.353553:min(length(k-vec2(0,1)),length(k-.5*max(k.x+k.y,0.)))*sign(k.x-k.y);c*=.3;U(h,length(vec2(max(c+.055,0.),b.z))-.055+min(c+.055,0.)*0.,1);U(h,cap(p,vec3(0,-.16,0),vec3(0,.13,0),.018),2);`,
   "if(m==1){g=.85;return vec3(.78,.03,.06);}if(m==2){g=.5;return vec3(.85,.83,.8);}"));
 export const ECHELLE_MAIN = GRANDE;
+
+// La caisse où l'on monte au second rang : trois planches par face, un cadre, des clous. Posée au sol (y = 0 en sculpture), haute de 0,55.
+V2("caisse", neuf(
+  "vec3 b=p-vec3(0,-1.00278,0);float ci=box(b,vec3(.5,.255,.4),.02);float ry=abs(fract(b.y/.17+.5)-.5)*.17;ci=min(max(ci,.01-ry),box(b,vec3(.485,.24,.385),.02));U(h,ci,1);" +
+  "vec3 k=abs(b);float ca=box(k-vec3(.485,0,.385),vec3(.05,.272,.05),.014);ca=min(ca,box(k-vec3(0,.237,.4),vec3(.53,.038,.03),.012));ca=min(ca,box(k-vec3(.5,.237,0),vec3(.03,.038,.43),.012));U(h,ca,2);" +
+  "float to=box(b-vec3(0,.245,0),vec3(.525,.028,.425),.012);U(h,max(to,.008-abs(fract(b.z/.17+.5)-.5)*.17),1);" +
+  "U(h,length(vec3(k.x-.485,abs(k.y-.13)-.05,k.z-.437))-.014,3);",
+  "if(m==1){g=.35;return vec3(.56,.33,.14)*(.92+.08*sin(p.x*9.+p.y*31.));}if(m==2){g=.35;return vec3(.4,.21,.075);}if(m==3){g=.8;return vec3(.55,.5,.42);}"), { zoom: 6, vue: [0.9, 8.5, 0.35] });

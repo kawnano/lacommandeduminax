@@ -124,3 +124,8 @@ dialog::backdrop{background:rgb(12 13 16 / .8)}
 @media (hover:hover){.tuile:hover canvas,.tuile:hover img{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--trait)}.tuile[aria-pressed=true]:hover canvas,.tuile[aria-pressed=true]:hover img{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}.membre:hover img{opacity:1;filter:none}.tirage-papier:hover{translate:0 -5px;rotate:0deg}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 .tuile img.entiere{object-fit:contain;padding:4px}
+.tuile img.objet{object-fit:contain;padding:9px}
+.tuile.rien{align-content:center;height:92px;background:var(--creux);font-weight:600}.tuile.rien[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
+.amis .membre img{object-fit:contain;border-radius:16px;filter:none;opacity:.8;padding:3px}
+@media (min-width:960px){.tuile.rien{height:auto;aspect-ratio:1}}
+.tiroir{mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}

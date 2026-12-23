@@ -1,5 +1,6 @@
 /** La photo une fois prise : elle se révèle, se garde sur l'appareil, ou se prépare pour Discord. Rien n'est jamais envoyé d'ici. */
 import { surnomDansPhrase } from "@/lib/bande";
+import { COMPAGNONS } from "./bazar";
 import { DECORS, type Scene } from "./scene";
 import { icone } from "./icones";
 
@@ -45,9 +46,10 @@ async function enregistrer(p: Photo) {
   const a = document.createElement("a"); a.href = p.url; a.download = p.nom; document.body.append(a); a.click(); a.remove();
 }
 
+const nommer = (id: string, debut: boolean) => { const c = COMPAGNONS[id]; return c ? (debut ? c.nom : c.nom.replace(/^L/, "l")) : surnomDansPhrase(id, { debut }); };
 /** Le message proposé : qui est sur la photo, et où. */
 function message(s: Scene, bande: boolean) {
-  const noms = [...new Set(s.acteurs.map((a) => a.id))].map((id, i) => surnomDansPhrase(id, { debut: i === 0 })), qui = noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}` : noms[0] ?? "";
+  const noms = [...new Set(s.acteurs.map((a) => a.id))].map((id, i) => nommer(id, i === 0)), qui = noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}` : noms[0] ?? "";
   if (bande) return `${qui}, quatre poses dans le photomaton.`;
   if (s.legende.trim() && s.bord === "legende") return `${s.legende.trim()}. Sur la photo : ${qui.replace(/^(Le|La|L') ?/, (x) => x.toLowerCase())}.`;
   const jeu = DECORS[s.decor].jeu;
@@ -84,7 +86,7 @@ export function ouvrirTirage(o: { apercu: string; rapport: number; scene: Scene;
   function preparer(b: HTMLElement) {
     const z = q(".discord"), ouvre = z.hidden; z.hidden = !ouvre; b.setAttribute("aria-expanded", String(ouvre)); d.classList.toggle("vers-discord", ouvre);
     if (!ouvre || z.innerHTML) return;
-    z.innerHTML = `<div class="salon"><img src="portraits/${html(o.scene.acteurs[0]?.id ?? "nain")}.webp" alt=""><div><b>Toi</b><textarea id="mot" rows="2" maxlength="300" aria-label="Le message">${html(message(o.scene, !!o.bande))}</textarea><img class="jointe" src="${photo!.url}" alt="La photo jointe"></div></div><button type="button" class="bouton second large" data-copier>${icone("copier")}<span>Copier le texte</span></button><p class="aide">Enregistre la photo, puis dépose-la dans le salon avec le texte. Rien ne part d'ici tout seul.</p>`;
+    z.innerHTML = `<div class="salon"><img src="portraits/${html(o.scene.acteurs.find((a) => !COMPAGNONS[a.id])?.id ?? "nain")}.webp" alt=""><div><b>Toi</b><textarea id="mot" rows="2" maxlength="300" aria-label="Le message">${html(message(o.scene, !!o.bande))}</textarea><img class="jointe" src="${photo!.url}" alt="La photo jointe"></div></div><button type="button" class="bouton second large" data-copier>${icone("copier")}<span>Copier le texte</span></button><p class="aide">Enregistre la photo, puis dépose-la dans le salon avec le texte. Rien ne part d'ici tout seul.</p>`;
     z.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   return {

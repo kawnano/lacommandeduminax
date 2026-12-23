@@ -2,8 +2,10 @@
 import { EXPRESSIONS, etatDe, traits, type NomExpression } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 import { ajouterFond, ajouterLampe, recu, type V3 } from "./lumiere";
-import { lireDecor, lireFigurine, lireObjet, type Corps, type Squelette } from "./modeles";
+import { aCacher, ACCESSOIRES, AJUSTEMENTS, COMPAGNONS, GESTES, pieces, teteNue, type Endroit, type Geste, type Tenue } from "./bazar";
+import { C, K, lireBras, lireCompagnon, lireDecor, lireFigurine, lireObjet, NB_OS, OS, type Corps, type Squelette } from "./modeles";
 import { axes, projection, type Camera, type Lampe, type Modele, type ModeleDecor, type Moteur, type Objet, type Tirage, type Vue } from "./moteur";
+import { echelle, ID, mul, suite, tourY, translation } from "@/components/jeux/matrices";
 import { poser, type Corpulence, type Os, type Pose } from "./corps";
 import { OBJETS, POSES, type NomPose } from "./poses";
 import donnees from "./squelette.json";
@@ -11,7 +13,8 @@ import donnees from "./squelette.json";
 export type Acteur = {
   cle: number; id: string; x: number; y: number; z: number; /** En degrés. */ lacet: number; taille: number;
   pose: NomPose | "origine"; visage: NomExpression; /** Il regarde l'appareil. */ regarde: boolean; /** La tête, à la main : degrés. */ tourne?: number; penche?: number;
-  objet?: string; gaucher?: boolean;
+  objet?: string; gaucher?: boolean; /** Chapeau, lunettes… */ tenue?: Tenue;
+  /** Pour un compagnon : ce qu'il fait, et à quel instant. */ geste?: Geste; moment?: number;
 };
 export type Format = "portrait" | "carre" | "paysage" | "histoire";
 export const FORMATS: Record<Format, { nom: string; l: number; h: number }> = {
@@ -25,7 +28,8 @@ export type Scene = {
 
 export const DECORS = {
   studio: { nom: "Le studio", jeu: "" }, cabine: { nom: "Le photomaton", jeu: "" }, theatre: { nom: "Le théâtre", jeu: "The Jungles" }, stade: { nom: "Le stade", jeu: "La lucarne" }, ring: { nom: "Le ring", jeu: "Le poids lourd" },
-  ascenseur: { nom: "L'ascenseur", jeu: "Dernier étage" }, mine: { nom: "La mine", jeu: "Le nain et les 5 questions" }, poste: { nom: "Le poste", jeu: "La balance" }, rue: { nom: "Les toits, la nuit", jeu: "Les neuf vies" },
+  ascenseur: { nom: "L'ascenseur", jeu: "Dernier étage" }, mine: { nom: "La mine", jeu: "Le nain et les 5 questions" }, poste: { nom: "Le poste", jeu: "La balance" }, rue: { nom: "La vieille ville", jeu: "Les neuf vies" },
+  bal: { nom: "Le bal", jeu: "Le bal masqué" }, manege: { nom: "Le manège", jeu: "La file" }, bureau: { nom: "Le bureau", jeu: "Le contrat" }, classe: { nom: "La classe", jeu: "Tierlist" },
 } as const;
 export type NomDecor = keyof typeof DECORS;
 export const FONDS = ["#e9e5dc", "#e63b2e", "#f2b632", "#2f8f5b", "#2b6fd6", "#6a4bd8", "#f08fb0", "#23262e"];
@@ -70,26 +74,49 @@ export function cameraDe(s: Scene, rapport: number): Camera {
   return { oeil, cible: c.cible, focale: f, incline: c.incline * rad, ouverture: c.flou * 0.24, nette: c.distance };
 }
 
+/** Du fichier à la sculpture, et retour. */
+const FICHIER = suite(translation(0, C, 0), echelle(K, K, K)), SCULPTURE = suite(echelle(1 / K, 1 / K, 1 / K), translation(0, -C, 0));
+/** Au second rang, on monte sur une caisse. */
+const HAUT_CAISSE = 0.55, surCaisse = (s: Scene, a: Acteur) => a.y > 0.2 && s.decor !== "theatre";
+/** Un compagnon dans la scène : ses pièces là où son geste les met. */
+function compagnon(a: Acteur, sol: number): Os {
+  const c = COMPAGNONS[a.id], k = (a.taille * c.taille) / K, g = a.geste ?? "repos", quand = GESTES[g].quand, os = new Float32Array(16 * NB_OS);
+  const base = suite(translation(a.x, a.y + sol, a.z), tourY(a.lacet * rad), echelle(k, k, k));
+  pieces(c, g, quand[(a.moment ?? 0) % quand.length], NB_OS).forEach((M, i) => os.set(mul(mul(base, M), FICHIER), i * 16));
+  return { os, bras: [ID, ID], mains: [ID, ID], objet: ID, base, tete: base, epaules: [[a.x, a.y, a.z], [a.x, a.y, a.z]] };
+}
+
 type Place = { a: Acteur; /** La pose en cours de route, de l'ancienne à la nouvelle. */ de?: Os; depuis: number };
 export type Studio = ReturnType<typeof creerStudio>;
 
 /** Les modèles, chargés une seule fois, et de quoi passer d'une scène à une image. */
 export function creerStudio(m: Moteur, racine: string) {
   const decors = new Map<string, Promise<ModeleDecor>>(), objets = new Map<string, Promise<Modele>>(), objetsPrets = new Map<string, Modele>();
-  const acteurs = new Map<number, { id: string; sorte: string; mod: Modele; q: Corpulence; visage: string }>();
+  const acteurs = new Map<number, { id: string; sorte: string; mod: Modele; /** Absent pour un compagnon. */ q?: Corpulence; haut: number; visage: string }>();
   const prets = new Map<string, ModeleDecor>();
   let ecrit: WebGLTexture | null = null, texteEcrit = "";
 
-  const objet = (nom: string) => { let p = objets.get(nom); if (!p) objets.set(nom, (p = lireObjet(`${racine}modeles/${nom}.corps`).then((c) => { const x = m.envoyer(c); objetsPrets.set(nom, x); return x; }))); return p; };
+  const objet = (nom: string, dossier = "modeles") => { let p = objets.get(nom); if (!p) objets.set(nom, (p = lireObjet(`${racine}${dossier}/${nom}.corps`).then((c) => { const x = m.envoyer(c); objetsPrets.set(nom, x); return x; }))); return p; };
+  /** Le bras d'une figurine, à gauche ou à droite : un seul modèle, sauf si un côté porte quelque chose. */
+  const DISSEMBLABLES = ["coureur"], nomBras = (id: string, droit: boolean) => `bras-${id}${!droit && DISSEMBLABLES.includes(id) ? "-g" : ""}`;
+  const membre = (nom: string, id: string) => { let p = objets.get(nom); if (!p) objets.set(nom, (p = lireBras(`${racine}modeles/${nom}.corps`, SQUELETTE[id]).then((c) => { const x = m.envoyer(c); objetsPrets.set(nom, x); return x; }))); return p; };
   async function acteur(a: Acteur) {
-    const sorte = a.pose === "origine" ? "origine" : "bras", deja = acteurs.get(a.cle);
+    const deja = acteurs.get(a.cle), ami = COMPAGNONS[a.id];
+    if (ami) {
+      if (deja?.id === a.id) return;
+      const c = await lireCompagnon(`${racine}bazar/${a.id}.corps`, !!ami.pieces);
+      if (deja) m.oublier(deja.mod);
+      acteurs.set(a.cle, { id: a.id, sorte: "", mod: m.envoyer(c), haut: c.haut * ami.taille, visage: "" });
+      return;
+    }
+    const origine = a.pose === "origine", nue = teteNue(a.id, a.tenue), cacher = aCacher(a.id, a.tenue), sorte = [origine, nue, !!cacher].join();
     if (deja && deja.id === a.id && deja.sorte === sorte) return;
-    const b = SQUELETTE[a.id], adresse = sorte === "origine" ? `${racine}origine/${a.id}.corps` : `${racine}modeles/${a.id}.corps`;
+    const b = SQUELETTE[a.id];
     // deux fois la même figurine : chacune a son visage
-    const c = await lireFigurine(adresse, a.id, sorte === "origine" ? undefined : b);
+    const c = await lireFigurine(`${racine}${origine ? "origine" : "modeles"}/${a.id}${nue ? "-nu" : ""}.corps`, a.id, cacher);
     if (deja) m.oublier(deja.mod);
     const v = VISAGES[a.id], place = v.place ?? [1, 0, 0, 0];
-    acteurs.set(a.cle, { id: a.id, sorte, mod: m.envoyer(c), q: { bras: b, corps: c, tete: place, bouche: [v.bouche[0], v.bouche[1], v.oeil[2]] }, visage: "" });
+    acteurs.set(a.cle, { id: a.id, sorte, mod: m.envoyer(c), q: { bras: b, corps: c, tete: place, bouche: [v.bouche[0], v.bouche[1], v.oeil[2]] }, haut: c.haut, visage: "" });
   }
 
   function chargerDecor(nom: string) {
@@ -101,7 +128,7 @@ export function creerStudio(m: Moteur, racine: string) {
   async function preparer(s: Scene, suivre?: () => void, encore = () => true) {
     const taches: Promise<unknown>[] = [chargerDecor(s.decor)];
     for (const nom of ["main-ouverte", "main-detendue", "main-poing", "main-pouce", "main-victoire", "main-index"]) taches.push(objet(nom));
-    for (const a of s.acteurs) { if (a.objet) taches.push(objet(OBJETS[a.objet].modele)); }
+    for (const a of s.acteurs) { if (SQUELETTE[a.id] && a.pose !== "origine") for (const d of [false, true]) taches.push(membre(nomBras(a.id, d), a.id)); if (a.objet) taches.push(objet(OBJETS[a.objet].modele)); for (const x of Object.values(a.tenue ?? {})) if (x) taches.push(objet(x, "bazar")); if (surCaisse(s, a)) taches.push(objet("caisse")); }
     await Promise.all(taches);
     for (const a of s.acteurs) { if (!encore()) return; if (!s.acteurs.includes(a)) continue; await acteur(a); suivre?.(); } // un visage à la fois : la page garde la main
     for (const [cle, x] of acteurs) if (!s.acteurs.some((a) => a.cle === cle)) { m.oublier(x.mod); acteurs.delete(cle); }
@@ -130,7 +157,7 @@ export function creerStudio(m: Moteur, racine: string) {
   /** Les poses en route : la durée du passage d'une pose à l'autre. */
   const places = new Map<number, Place & { cleDe: string; dernier: Os }>();
   const DUREE = 420;
-  const cleDe = (a: Acteur) => [a.id, a.pose, a.objet, a.gaucher, a.regarde, a.tourne, a.penche, Math.round(a.lacet), a.taille].join();
+  const cleDe = (a: Acteur) => [a.id, a.pose, a.objet, a.gaucher, a.regarde, a.tourne, a.penche, Math.round(a.lacet), a.taille, a.geste, a.moment].join();
   const ressort = (x: number) => (x >= 1 ? 1 : 1 - (1 - x) ** 3 * Math.cos(x * 5));
 
   /** Tout ce qu'il faut pour dessiner. `essai` : une vignette, qui ne dérange pas les gestes en cours. `t` : l'heure, pour les gestes en cours (Infinity : tout est arrivé). `bouge` dit s'il reste du mouvement. */
@@ -143,10 +170,11 @@ export function creerStudio(m: Moteur, racine: string) {
     // les épaules des voisins, pour les bras autour du cou : à la pose tranquille
     const presents = s.acteurs.filter((a) => acteurs.has(a.cle));
     const reglage = (a: Acteur) => ({ x: a.x, y: a.y + sol, z: a.z, lacet: a.lacet * rad, taille: a.taille });
-    const epaules = new Map(presents.map((a) => { const q = acteurs.get(a.cle)!.q; return [a.cle, poser(q, reglage(a), POSES.hanches).epaules] as const; }));
+    const epaules = new Map(presents.filter((a) => acteurs.get(a.cle)!.q).map((a) => { const q = acteurs.get(a.cle)!.q!; return [a.cle, poser(q, reglage(a), POSES.hanches).epaules] as const; }));
     for (const a of presents) {
       const x = acteurs.get(a.cle)!, q = x.q;
-      if (x.visage !== `${a.visage}/${a.regarde}`) { x.visage = `${a.visage}/${a.regarde}`; m.visage(x.mod, q.corps, traits(VISAGES[a.id], etatDe(EXPRESSIONS[a.visage].r), 0.35)); }
+      if (surCaisse(s, a)) { const mod = objetsPrets.get("caisse"); if (mod) liste.push({ mod, os: suite(translation(a.x, sol, a.z), tourY(a.lacet * rad), echelle(1 / K, a.y / HAUT_CAISSE, 1 / K), FICHIER) }); }
+      if (q && x.visage !== `${a.visage}/${a.regarde}`) { x.visage = `${a.visage}/${a.regarde}`; m.visage(x.mod, q.corps, traits(VISAGES[a.id], etatDe(EXPRESSIONS[a.visage].r), 0.35)); }
       const p: Pose = a.pose === "origine" ? { nom: "", g: { main: "poing" }, d: { main: "poing" } } : POSES[a.pose];
       let voisins: [V3 | undefined, V3 | undefined] = [undefined, undefined];
       if (p.g.vers === "voisin" || p.d.vers === "voisin") {
@@ -154,14 +182,14 @@ export function creerStudio(m: Moteur, racine: string) {
         voisins = [1, -1].map((sens) => {
           let mieux: V3 | undefined, loin = 2.4;
           for (const b of presents) {
-            if (b === a) continue;
+            if (b === a || !epaules.has(b.cle)) continue;
             const d = ((b.x - a.x) * cote[0] + (b.z - a.z) * cote[2]) * sens, h = Math.hypot(b.x - a.x, b.z - a.z);
             if (d > 0.35 && h < loin) { loin = h; const e = epaules.get(b.cle)!; mieux = [...e].sort((i, j) => Math.hypot(i[0] - a.x, i[2] - a.z) - Math.hypot(j[0] - a.x, j[2] - a.z))[0]; }
           }
           return mieux;
         }) as [V3 | undefined, V3 | undefined];
       }
-      const o = poser(q, reglage(a), p, { regard: a.regarde ? cam.oeil : undefined, voisins, tenue: a.objet && a.pose !== "origine" ? OBJETS[a.objet].tenue : undefined, gaucher: a.gaucher, tete: { tourne: (a.tourne ?? 0) * rad, penche: (a.penche ?? 0) * rad, hoche: 0 } });
+      const o = !q ? compagnon(a, sol) : poser(q, reglage(a), p, { regard: a.regarde ? cam.oeil : undefined, voisins, tenue: a.objet && a.pose !== "origine" ? OBJETS[a.objet].tenue : undefined, gaucher: a.gaucher, tete: { tourne: (a.tourne ?? 0) * rad, penche: (a.penche ?? 0) * rad, hoche: 0 } });
       // d'une pose à l'autre : les os glissent, avec un petit rebond
       let place = essai ? { a, depuis: -1e9, cleDe: cleDe(a), dernier: o } as Place & { cleDe: string; dernier: Os } : places.get(a.cle);
       const cle = cleDe(a);
@@ -171,16 +199,23 @@ export function creerStudio(m: Moteur, racine: string) {
       let vu = o;
       if (k < 1 && place.de && place.de.os.length === o.os.length) {
         const w = ressort(k), mele = (A: Float32Array, B: Float32Array) => A.map((q0, i) => q0 + (B[i] - q0) * w), dy = Math.sin(Math.PI * Math.min(1, k)) * 0.1;
-        vu = { ...o, os: mele(place.de.os, o.os), mains: [mele(place.de.mains[0], o.mains[0]), mele(place.de.mains[1], o.mains[1])], objet: mele(place.de.objet, o.objet) };
-        for (const M of [vu.os, vu.mains[0], vu.mains[1], vu.objet]) for (let i = 13; i < M.length; i += 16) M[i] += dy;
+        vu = { ...o, os: mele(place.de.os, o.os), bras: [mele(place.de.bras[0], o.bras[0]), mele(place.de.bras[1], o.bras[1])], mains: [mele(place.de.mains[0], o.mains[0]), mele(place.de.mains[1], o.mains[1])], objet: mele(place.de.objet, o.objet) };
+        for (const M of [vu.os, vu.bras[0], vu.bras[1], vu.mains[0], vu.mains[1], vu.objet]) for (let i = 13; i < M.length; i += 16) M[i] += dy;
         bouge = true;
       }
       place.dernier = vu;
       os.set(a.cle, o);
       liste.push({ mod: x.mod, os: vu.os });
+      if (!q) continue;
+      for (const [ou, nom] of Object.entries(a.tenue ?? {}) as [Endroit, string | undefined][]) {
+        const mod = nom && objetsPrets.get(nom), os0 = (ou === "crane" || ou === "yeux" ? OS.tete : OS.tronc) * 16;
+        if (mod) liste.push({ mod, os: suite(vu.os.slice(os0, os0 + 16), SCULPTURE, Float32Array.from(AJUSTEMENTS[a.id][ou]), FICHIER) });
+      }
       if (a.pose === "origine") continue;
       const tenue = a.objet ? OBJETS[a.objet].tenue : undefined, cote = a.gaucher ? 0 : 1;
       for (const i of [0, 1] as const) {
+        const bras = objetsPrets.get(nomBras(a.id, i === 1));
+        if (bras) liste.push({ mod: bras, os: vu.bras[i] });
         const b = tenue ? (i === cote ? tenue.bras : tenue.deux ?? (i ? p.d : p.g)) : i ? p.d : p.g, mod = objetsPrets.get(`main-${b.main}`);
         if (mod) liste.push({ mod, os: vu.mains[i], teinte: q.bras.peau });
       }
@@ -211,7 +246,7 @@ export function creerStudio(m: Moteur, racine: string) {
       bouge, os,
       v: {
         camera: cam, decor, objets: liste, L, lampes, ambiance: E.ambiance, teinteFond: fond, tirage: { ...TIRAGES[s.tirage], expo: TIRAGES[s.tirage].expo * (E.expo ?? 1) * expoDecor * EXPO[s.decor] },
-        pieds: presents.map((a) => [a.x, a.z, 0.62 * a.taille, a.y + sol] as [number, number, number, number]),
+        pieds: presents.map((a) => [a.x, a.z, (acteurs.get(a.cle)!.q ? 0.62 : 0.34) * a.taille, a.y + sol] as [number, number, number, number]),
       },
     };
   }
@@ -222,7 +257,7 @@ export function creerStudio(m: Moteur, racine: string) {
     const sol = prets.get(s.decor)?.d.t.zone.y ?? 0;
     let mieux: Acteur | undefined, z = 1e9;
     for (const a of s.acteurs) {
-      const h = (acteurs.get(a.cle)?.q.corps.haut ?? 1.9) * a.taille * 1.125, bas = vers([a.x, a.y + sol, a.z]), haut = vers([a.x, a.y + sol + h, a.z]), r = (0.62 * a.taille * P[5]) / rapport / bas[2];
+      const h = (acteurs.get(a.cle)?.haut ?? 1.9) * a.taille * 1.125, bas = vers([a.x, a.y + sol, a.z]), haut = vers([a.x, a.y + sol + h, a.z]), r = ((COMPAGNONS[a.id] ? 0.36 : 0.62) * a.taille * P[5]) / rapport / bas[2];
       if (Math.abs(u - (bas[0] + haut[0]) / 2) < r && w > bas[1] - 0.03 && w < haut[1] + 0.03 && bas[2] < z) { mieux = a; z = bas[2]; }
     }
     return mieux;
@@ -234,7 +269,7 @@ export function creerStudio(m: Moteur, racine: string) {
     const k = (y - c.oeil[1]) / d[1];
     return [c.oeil[0] + d[0] * k, c.oeil[2] + d[2] * k];
   }
-  return { preparer, vue, sous, auSol, chargerDecor, decor: (nom: string) => prets.get(nom)?.d.t, charge: (cle: number) => acteurs.has(cle), haut: (cle: number) => acteurs.get(cle)?.q.corps.haut ?? 1.9 };
+  return { preparer, vue, sous, auSol, chargerDecor, decor: (nom: string) => prets.get(nom)?.d.t, charge: (cle: number) => acteurs.has(cle), haut: (cle: number) => acteurs.get(cle)?.haut ?? 1.9 };
 }
 /** Le temps de pose de chaque décor. */
-const EXPO: Record<NomDecor, number> = { studio: 1, cabine: 1, theatre: 1, stade: 1, ring: 1, ascenseur: 1, mine: 1, poste: 1, rue: 1.15 };
+const EXPO: Record<NomDecor, number> = { studio: 1, cabine: 1, theatre: 1, stade: 1, ring: 1, ascenseur: 1, mine: 1, poste: 1, rue: 1.15, bal: 1.05, manege: 1, bureau: 1.1, classe: 1.15 };

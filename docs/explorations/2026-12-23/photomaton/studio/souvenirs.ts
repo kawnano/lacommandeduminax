@@ -3,6 +3,7 @@ import type { NomExpression } from "@/lib/expressions";
 import { FORMATS, type Acteur, type Cadre, type Format, type NomDecor, type NomLumiere, type NomTirage, type Scene } from "./scene";
 import type { NomPose } from "./poses";
 import type { Decor } from "./modeles";
+import { COMPAGNONS, type Tenue } from "./bazar";
 
 type T = Decor["t"];
 export const hasard = (graine: number) => { let a = (graine * 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -11,7 +12,14 @@ const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 /** Les façons de se placer. */
 export const PLACEMENTS = { ligne: "En ligne", serres: "Serrés", v: "En V", rangs: "Deux rangs", cercle: "En désordre", podium: "Podium" } as const;
 export type Placement = keyof typeof PLACEMENTS;
-export function placer(acteurs: Acteur[], comment: Placement, t: T, graine = 1): Acteur[] {
+export function placer(tous: Acteur[], comment: Placement, t: T, graine = 1): Acteur[] {
+  // les compagnons se glissent devant, une fois les figurines en place
+  const amis = tous.filter((a) => COMPAGNONS[a.id]), acteurs = amis.length === tous.length ? tous : tous.filter((a) => !COMPAGNONS[a.id]);
+  if (acteurs !== tous && amis.length) {
+    const la = placer(acteurs, comment, t, graine), bord = Math.max(...la.map((a) => Math.abs(a.x))), devant = borne(Math.max(...la.map((a) => (a.y ? -9 : a.z))) + 0.95, t.zone.z[0], t.zone.z[1] + 0.35);
+    const places = amis.map((_, i) => (la.length % 2 ? 0.62 : 0) + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 1.2);
+    return [...la, ...amis.map((a, i) => ({ ...a, y: 0, x: comment === "podium" ? (i % 2 ? -1 : 1) * (0.9 + i * 0.5) : borne(places[i], -bord - 0.5, bord + 0.5), z: devant, lacet: -places[i] * 6 }))];
+  }
   const n = acteurs.length, zone = t.zone, zc = borne(0.2, zone.z[0], zone.z[1]), large = zone.x[1] - zone.x[0], r = hasard(graine);
   const pas = Math.min(1.3, (large + 0.5) / Math.max(1, n - 1));
   return acteurs.map((a, i) => {
@@ -57,14 +65,16 @@ const MILIEU: Role = { pose: ["croises", "hausse", "contraposto", "pensif", "sel
 const PERDU: Role = { pose: ["facepalm", "abattu", "peur", "hausse"], visage: ["larmes", "decu", "colere", "triste", "ko", "degoute"] };
 
 /** Une partie finie : le jeu, et les joueurs du premier au dernier. */
-export type Partie = { jeu: string; decor: NomDecor; phrase: string; ordre: string[]; objet?: string; lumiere?: NomLumiere; tirage?: NomTirage; format?: Format; duel?: boolean; ensemble?: boolean; quand: string };
+export type Partie = { jeu: string; decor: NomDecor; phrase: string; ordre: string[]; objet?: string; lumiere?: NomLumiere; tirage?: NomTirage; format?: Format; duel?: boolean; ensemble?: boolean; /** Ce que chacun porte. */ tenues?: Record<string, Tenue>; quand: string };
 /** Des résultats inventés, pour la démonstration. */
 export const PARTIES: Partie[] = [
   { jeu: "La lucarne", decor: "stade", phrase: "5 à 2, la lucarne à la dernière seconde", ordre: ["coureur", "ours"], objet: "ballon", duel: true, quand: "il y a 2 min" },
   { jeu: "Le poids lourd", decor: "ring", phrase: "Le dernier debout", ordre: ["gorille", "gobelin", "parrain", "chat", "durag"], quand: "il y a 20 min", format: "paysage" },
+  { jeu: "Le bal masqué", decor: "bal", phrase: "Personne ne l'avait vue venir", ordre: ["fee", "parrain", "gobelin", "gorille"], tenues: { fee: { cou: "collier-fleurs" }, parrain: { yeux: "monocle" }, gobelin: { crane: "haut-de-forme", cou: "noeud-papillon" } }, quand: "tout à l'heure" },
   { jeu: "Dernier étage", decor: "ascenseur", phrase: "15 étages sur 15, tous ensemble", ordre: ["fee", "randonneur", "nain", "durag"], ensemble: true, quand: "hier" },
   { jeu: "Le nain et les 5 questions", decor: "mine", phrase: "5 sur 5, sans trembler", ordre: ["parrain", "chat"], duel: true, objet: "casque", quand: "hier" },
   { jeu: "La balance", decor: "poste", phrase: "C'était lui depuis le début", ordre: ["ours", "nain", "coureur", "durag"], quand: "lundi", lumiere: "dessous" },
+  { jeu: "La file", decor: "manege", phrase: "Tous montés avant la fermeture", ordre: ["chat", "coureur", "ours", "fee", "nain"], ensemble: true, quand: "samedi", format: "paysage" },
   { jeu: "Les neuf vies", decor: "rue", phrase: "412 mètres sur une seule vie", ordre: ["chat"], quand: "dimanche" },
 ];
 
@@ -75,7 +85,7 @@ export function finDePartie(p: Partie, t: T, prise = 1, haut?: (a: Acteur) => nu
   const unique = <X extends string>(liste: readonly X[], deja: Set<string>) => { let x = tirer(r, liste); for (let i = 0; i < 6 && deja.has(x); i++) x = tirer(r, liste); deja.add(x); return x; };
   let acteurs = p.ordre.map((id, i) => {
     const role = p.ensemble ? (i === 0 ? GAGNE : r() < 0.5 ? GAGNE : PRESQUE) : i === 0 ? GAGNE : i === n - 1 ? PERDU : i === 1 && n > 3 ? PRESQUE : MILIEU;
-    return acteur(id, { pose: unique(role.pose, poses), visage: unique(role.visage, visages), regarde: i === 0 || r() < 0.7, objet: i === 0 ? p.objet : undefined });
+    return acteur(id, { pose: unique(role.pose, poses), visage: unique(role.visage, visages), regarde: i === 0 || r() < 0.7, objet: i === 0 ? p.objet : undefined, tenue: p.tenues?.[id] });
   });
   if (acteurs[0].objet && ["muscles", "dab", "saut"].includes(acteurs[0].pose)) acteurs[0].pose = "hanches";
   if (p.ensemble && prise % 2) { acteurs = placer(acteurs, "serres", t).map((a) => ({ ...a, pose: "epaule" as const })); }

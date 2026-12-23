@@ -4,7 +4,7 @@ import type { Pose, PoseBras, Tenue } from "./corps";
 const long: PoseBras = { u: [0.42, -0.9, 0.05], f: [0.22, -0.95, 0.22], main: "detendue", paume: [-0.6, 0, 0.5] };
 const hanche: PoseBras = { vers: "hanche", main: "poing" };
 const ciel: PoseBras = { u: [0.72, 0.68, 0.08], f: [0.38, 0.92, 0.08], main: "ouverte", paume: [0, 0, 1] };
-const muscle: PoseBras = { u: [0.97, 0.2, 0.08], f: [-0.12, 0.98, 0.1], main: "poing", paume: [-1, 0, 0.3] };
+const muscle: PoseBras = { u: [0.98, 0.02, 0.12], f: [0.16, 0.97, 0.14], main: "poing", paume: [-1, 0, 0.3] };
 
 export const POSES = {
   naturelle: { nom: "Naturelle", famille: "Tranquille", g: long, d: long },
@@ -35,7 +35,7 @@ export const POSES = {
   assis: { nom: "Assis", famille: "Au sol", g: { vers: "genou", main: "detendue" }, d: { vers: "genou", main: "detendue" }, assis: true, jambes: { ecart: 0.14 } },
   assisCool: { nom: "Assis, en arrière", famille: "Au sol", g: { u: [0.6, -0.65, -0.55], f: [0.25, -0.9, -0.35], main: "ouverte", paume: [0, 0.2, 1] }, d: { u: [0.6, -0.65, -0.55], f: [0.25, -0.9, -0.35], main: "ouverte", paume: [0, 0.2, 1] }, assis: true, jambes: { ecart: 0.2, g: 0.12 }, tronc: { avance: -0.2 }, tete: { hoche: 0.12 } },
   peur: { nom: "Oh non", famille: "Drame", g: { vers: "joue", main: "ouverte" }, d: { vers: "joue", main: "ouverte" }, tete: { hoche: 0.04 } },
-  facepalm: { nom: "La main au visage", famille: "Drame", g: { vers: "front", main: "ouverte", paume: [-0.3, 0, -1] }, d: long, tete: { hoche: 0.24, penche: 0.08 }, tronc: { avance: 0.08 } },
+  facepalm: { nom: "La main au visage", famille: "Drame", g: { vers: "yeux", main: "detendue" }, d: long, tete: { hoche: 0.26, penche: -0.1, tourne: 0.1 }, tronc: { avance: 0.08 } },
   abattu: { nom: "Abattu", famille: "Drame", g: { u: [0.2, -0.97, 0.12], f: [0.02, -0.98, 0.2], main: "detendue", paume: [-1, 0, 0] }, d: { u: [0.2, -0.97, 0.12], f: [0.02, -0.98, 0.2], main: "detendue", paume: [-1, 0, 0] }, tete: { hoche: 0.32 }, tronc: { avance: 0.16 } },
   hausse: { nom: "Aucune idée", famille: "Drame", g: { u: [0.75, -0.6, 0.2], f: [0.85, 0.42, 0.35], main: "ouverte", paume: [0, 1, 0.25] }, d: { u: [0.75, -0.6, 0.2], f: [0.85, 0.42, 0.35], main: "ouverte", paume: [0, 1, 0.25] }, tete: { penche: 0.18 } },
   combat: { nom: "En garde", famille: "Drame", g: { u: [0.5, -0.5, 0.65], f: [-0.25, 0.75, 0.62], main: "poing", paume: [-1, 0, -0.2] }, d: { u: [0.55, -0.4, 0.75], f: [-0.2, 0.55, 0.82], main: "poing", paume: [-1, 0, -0.2] }, tronc: { avance: 0.08, tourne: 0.3 }, jambes: { g: 0.25, d: -0.25 } },
