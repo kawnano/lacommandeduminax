@@ -94,6 +94,8 @@ type Salon = {
 /** Limites du serveur. */
 export const MAX_SALONS = 50;
 const VIDE_APRES_MS = 15 * 60_000;
+/** Plus de place pour un nouveau salon : ceux où il n'y a personne ferment plus tôt. */
+const VIDE_SI_PLEIN_MS = 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 /** Un joueur sans connexion passe hors ligne après ce délai (le flux se reconnecte vite après une veille). */
 const GRACE_HORS_LIGNE_MS = 4_000;
@@ -123,9 +125,10 @@ function etat(): Etat {
 }
 
 function menage(maintenant = Date.now()) {
+  const patience = etat().salons.size < MAX_SALONS ? VIDE_APRES_MS : VIDE_SI_PLEIN_MS;
   for (const [code, s] of etat().salons) {
     const connectes = [...s.joueurs.values()].some((j) => j.connexions > 0);
-    if ((!connectes && maintenant - s.actifLe > VIDE_APRES_MS) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
+    if ((!connectes && maintenant - s.actifLe > patience) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
   }
 }
 

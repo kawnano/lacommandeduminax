@@ -66,6 +66,8 @@ type Salon = {
 
 export const MAX_SALONS = 80;
 const VIDE_APRES_MS = 15 * 60_000;
+/** Plus de place pour un nouveau salon : ceux où il n'y a personne ferment plus tôt. */
+const VIDE_SI_PLEIN_MS = 60_000;
 const SEUL_VIDE_APRES_MS = 3 * 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 const GRACE_HORS_LIGNE_MS = 4_000;
@@ -96,9 +98,10 @@ function etat(): Etat {
 }
 
 function menage(maintenant = Date.now()) {
+  const plein = etat().salons.size >= MAX_SALONS;
   for (const [code, s] of etat().salons) {
     const vide = ![...s.joueurs.values()].some((j) => j.connexions > 0);
-    if ((vide && maintenant - s.actifLe > (s.seul ? SEUL_VIDE_APRES_MS : VIDE_APRES_MS)) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
+    if ((vide && maintenant - s.actifLe > (plein ? VIDE_SI_PLEIN_MS : s.seul ? SEUL_VIDE_APRES_MS : VIDE_APRES_MS)) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
   }
 }
 

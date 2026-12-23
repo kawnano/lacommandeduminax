@@ -17,6 +17,7 @@ type Moteur = {
   existe: (code: string) => boolean;
   _vue: (code: string, jeton: string) => Vue;
   _toutFermer: () => void;
+  MAX_SALONS: number;
 };
 const JEUX: [string, Moteur][] = [
   ["La balance", { ...balance, creerSalon: () => balance.creerSalon(0) }],
@@ -73,6 +74,19 @@ describe.each(JEUX)("%s : les absents", (_nom, m) => {
     m.ecouter(code, "a", () => {});
     vi.advanceTimersByTime(60_000);
     expect(joueur(code, "b", "Un").hote).toBe(true);
+  });
+
+  it("plus de place : les salons sans personne ferment pour en ouvrir un nouveau, pas les autres", () => {
+    vi.setSystemTime(0);
+    const habite = m.creerSalon();
+    m.rejoindre(habite, "a", qui("Un"));
+    m.ecouter(habite, "a", () => {});
+    for (let i = 1; i < m.MAX_SALONS; i++) m.creerSalon();
+    vi.setSystemTime(30_000);
+    expect(() => m.creerSalon()).toThrow(/Trop de/);
+    vi.setSystemTime(61_000);
+    const neuf = m.creerSalon();
+    expect([m.existe(habite), m.existe(neuf)]).toEqual([true, true]);
   });
 });
 
