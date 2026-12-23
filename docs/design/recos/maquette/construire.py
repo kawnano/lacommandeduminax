@@ -46,11 +46,10 @@ D = os.path.join(SRC, "../decors")
 decors = {}
 # La couleur qui prolonge chaque lieu vers le bas, sous les textes.
 SOLS = dict(cinema="#1c0508", salon="#1f1040", disques="#0b0b30", biblio="#231006", arcade="#0d0730", resto="#4a1c0c", cabine="#43102c")
-for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine", "mur", "rayon"):
+for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine"):
     im = Image.open(f"{D}/{n}.png").convert("RGB")
     im.save(f"{OUT}/img/d-{n}.webp", quality=80, method=6)
-    if n not in ("mur", "rayon"):
-        decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
+    decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
 
 oeuvres = json.loads(lire(f"{SRC}/oeuvres.json"))
 for o in oeuvres:
