@@ -46,8 +46,10 @@ export function Ardoise({ lignes, cartes, places, surLigne, surCarte, choisie, s
       for (const l of e.querySelectorAll<HTMLElement>(".tl-cartes")) {
         const n = l.childElementCount;
         const { paddingLeft, paddingRight } = getComputedStyle(l);
-        const place = l.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-        if (n) l.style.setProperty("--cote", `${coteDesCartes(n, place, l.clientHeight, PLUS_GRANDE[innerWidth < 760 ? 0 : 1])}px`);
+        // La vraie taille, à la fraction de pixel : arrondie, la dernière carte d'une ligne pleine passait au rang suivant.
+        const { width, height } = l.getBoundingClientRect();
+        const place = width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        if (n) l.style.setProperty("--cote", `${coteDesCartes(n, place, height, PLUS_GRANDE[innerWidth < 760 ? 0 : 1])}px`);
       }
     };
     ajuster();
