@@ -1,0 +1,5 @@
+patrick-hand.woff2 (l'écriture des messages)
+Copyright (c) 2010-2012 Patrick Wagesreiter
+caveat-700.woff2 (l'écriture de ceux qui trafiquent)
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Fichiers latins repris des paquets npm @fontsource/patrick-hand et @fontsource/caveat (5.3.1). SIL Open Font License, Version 1.1.

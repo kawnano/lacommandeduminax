@@ -1,0 +1,111 @@
+@font-face{font-family:Chiffres;src:url(/polices/big-shoulders-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--encre:#2c1a0c;--papier:#fff8e8;--pierre:#f3ead9;--carte:#fffaf0;--bord-carte:#d9c6a3;--carte-survol:#fdf0d8;--texte:#2c1a0c;--texte-doux:#7a5a3a}
+html,body{overflow:hidden;background:#d9a05c}
+#page{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.toile{outline-offset:-6px}
+#page[data-ecran=creuse] .toile{cursor:grab}
+#page[data-ecran=creuse] .toile:active{cursor:grabbing}
+.son{top:max(12px,env(safe-area-inset-top));background:rgb(44 26 12/.5)}
+.vers-musee{position:absolute;z-index:5;left:12px;top:max(12px,env(safe-area-inset-top));gap:8px;font-size:15px}
+.vers-musee b{font:800 19px/1 Chiffres,sans-serif;color:var(--action);letter-spacing:.02em}
+
+/* Le geste, au tout début. */
+.geste{position:absolute;z-index:4;left:50%;bottom:max(26px,env(safe-area-inset-bottom));translate:-50%;margin:0;display:flex;align-items:center;gap:12px;padding:10px 22px 10px 16px;border-radius:99px;background:rgb(44 26 12/.78);color:#fff3da;font-weight:600;font-size:18px;white-space:nowrap;pointer-events:none;animation:monte .5s both}
+.geste svg{width:54px;height:24px;fill:none;stroke:#ffc765;stroke-width:4;stroke-linecap:round;stroke-dasharray:110;animation:trace 1.5s ease-in-out infinite}
+@keyframes trace{from{stroke-dashoffset:110}60%,to{stroke-dashoffset:0}}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}}
+
+/* Ce que dit L'IA. */
+.bulle-ia{position:relative;background:var(--papier);color:var(--encre);border-radius:22px;padding:16px 20px;font-weight:600;font-size:19px;line-height:1.32;box-shadow:inset 0 -4px #ead8b4,0 14px 30px -10px rgb(60 30 8/.55);text-wrap:pretty}
+.bulle-ia::before{content:"";position:absolute;width:24px;height:24px;background:inherit;border-radius:5px 0 0 0;transform:rotate(45deg)}
+.bulle-ia p{margin:0;min-height:3.96em;display:grid;align-content:center}
+.bulle-ia p>span{display:block}
+.savant{display:block;min-height:1.05em;font:400 26px/1.05 "Rozha One",serif;color:#a3281a;margin-bottom:5px;text-wrap:balance}
+.savant:not(:empty){animation:monte .35s both}
+.bulle-ia i.m{font-style:normal;opacity:0;animation:mot .16s forwards}
+@keyframes mot{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+.vol{position:absolute;z-index:4;left:0;top:0;margin:0;padding:11px 16px 13px;font-size:16px;border-radius:18px;pointer-events:none;box-shadow:inset 0 -3px #ead8b4,0 10px 22px -8px rgb(60 30 8/.5)}
+.vol::before{width:16px;height:16px;right:-6px;top:calc(50% - 8px);border-radius:0 4px 0 0}
+.vol[data-pose=dessous]::before{right:26px;top:-6px;border-radius:4px 0 0 0}
+#page.fache .bulle-ia:not(.vol){animation:fache .4s}
+@keyframes fache{20%{transform:translateX(-7px) rotate(-.6deg)}45%{transform:translateX(6px) rotate(.6deg)}70%{transform:translateX(-3px)}}
+
+.panneau{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:0 16px max(18px,env(safe-area-inset-bottom));display:grid;gap:14px;animation:monte .45s both}
+.actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;transition:opacity .25s}
+.actions .bouton{padding-inline:10px;font-size:17px;white-space:nowrap}
+.actions.attend{opacity:0;pointer-events:none}
+#expert .bulle-ia::before,#finale .bulle-ia::before{top:-9px;right:66px}
+#finale .bulle-ia::before{right:calc(50% - 12px)}
+#finale .bulle-ia p{text-align:center}
+
+/* Le tampon. */
+.cachet{position:absolute;right:14px;bottom:8px;font:800 34px/1 Chiffres,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:#c62a1b;border:4px solid;border-radius:10px;padding:5px 12px 6px;rotate:-11deg;opacity:0;mix-blend-mode:multiply;pointer-events:none}
+.tamponne .cachet{animation:tamponne .22s cubic-bezier(.3,0,.9,.4) .2s both}
+@keyframes tamponne{from{opacity:0;scale:2.6}70%{opacity:1}to{opacity:.88;scale:1}}
+
+.etiquette{position:absolute;z-index:4;margin:0;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));translate:-50%;display:grid;justify-items:center;gap:1px;padding:9px 20px 11px;background:#7b4a22;color:#fff0d2;border-radius:12px;box-shadow:inset 0 -3px #5a3314,0 10px 20px -8px rgb(60 30 8/.6);white-space:nowrap;animation:pend .7s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% -40px}
+.etiquette b{font-weight:600;font-size:18px}
+.etiquette span{font-size:14px;color:#f5cf98}
+@keyframes pend{from{opacity:0;transform:rotate(-9deg) translateY(-24px)}}
+
+/* Le musée : une plaque de pierre gravée. */
+#page[data-ecran=musee] .son,#page[data-ecran=finale] .son{background:rgb(70 56 42/.42)}
+.fiche{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--pierre);border-radius:20px;padding:12px 8px 14px;box-shadow:inset 0 2px #fff,inset 0 -4px #d3c3a6,0 16px 32px -14px rgb(60 36 16/.55)}
+.lire{display:grid;gap:3px;align-content:center;min-height:142px;background:none;text-align:center;padding:4px 2px;border-radius:12px;color:var(--encre)}
+.lire .date{font-size:14px;color:#94602c;font-weight:600}
+.lire .nom{font:400 26px/1.05 "Rozha One",serif;text-wrap:balance}
+.lire .texte{font-size:16px;line-height:1.35;margin-top:4px;text-wrap:pretty}
+.fiche .rond{background:#fffaf0;color:#7a4a1e}
+.fiche.change .lire{animation:grave .35s both}
+@keyframes grave{from{opacity:0;transform:translateY(6px)}}
+
+#finale h2{position:absolute;z-index:4;left:0;right:0;top:max(70px,calc(env(safe-area-inset-top) + 62px));padding:0 20px;text-align:center;display:grid;gap:6px;color:#43230d;text-shadow:0 0 18px rgb(255 240 214/.9),0 0 6px rgb(255 240 214/.8)}
+#finale h2 b{font:400 clamp(38px,11vw,76px)/.98 "Rozha One",serif;text-wrap:balance;animation:lettres 1.4s cubic-bezier(.2,.8,.3,1) both}
+#finale h2 span{font-weight:600;font-size:clamp(16px,4.3vw,22px);color:#7c3f14;animation:monte .7s .9s both;text-wrap:balance}
+@keyframes lettres{from{opacity:0;letter-spacing:.12em;transform:translateY(-12px)}}
+
+.voile{position:absolute;inset:0;z-index:8;background:#f0dcb8;opacity:0;pointer-events:none;transition:opacity .42s}
+.voile.la{opacity:1}
+
+/* Écran large : L'IA et ses mots à droite, la scène garde le reste. */
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  .panneau{left:auto;right:clamp(18px,3.4vw,64px);bottom:auto;top:50%;translate:0 -50%;width:clamp(330px,29vw,440px);padding:0}
+  .bulle-ia:not(.vol){font-size:clamp(19px,1.65vw,24px);padding:22px 26px}.savant{font-size:clamp(28px,2.5vw,38px);margin-bottom:9px}
+  #expert .bulle-ia::before{top:calc(50% - 12px);left:-9px;right:auto;border-radius:0 0 0 5px}
+  .actions{gap:12px}
+  .lire{min-height:200px}
+  .lire .nom{font-size:32px}
+  .lire .texte{font-size:18px}
+  .fiche{padding:20px 10px 22px}
+  .etiquette{left:calc((100% - clamp(330px,29vw,440px))*.36);top:auto;bottom:clamp(20px,7vh,76px)}
+  .etiquette b{font-size:21px}.etiquette span{font-size:16px}
+  .vol{font-size:18px}
+  .geste{font-size:20px;bottom:30px}
+  .vers-musee{left:20px;top:20px}.son{right:20px;top:20px}
+  #finale h2{top:clamp(16px,5vh,56px)}
+  #finale .panneau{top:auto;bottom:clamp(16px,5vh,48px);right:auto;left:50%;translate:-50%;width:min(560px,60vw)}
+  #finale .bulle-ia p{min-height:2.64em}
+}
+/* Téléphone couché ou petit écran : tout se resserre. */
+@media (max-height:480px){
+  .panneau{gap:8px;width:clamp(300px,40vw,380px);right:14px}
+  .bulle-ia:not(.vol){font-size:17px;padding:12px 18px 14px;border-radius:18px}.savant{font-size:23px;margin-bottom:3px}
+  .lire{min-height:112px;padding:0 2px}.lire .nom{font-size:23px}.lire .texte{font-size:15px;line-height:1.28;margin-top:1px}
+  .fiche{padding:8px 6px 10px}
+  .etiquette{bottom:12px;left:29%;padding:6px 16px 8px}.etiquette b{font-size:16px}.etiquette span{font-size:14px}
+  #page[data-ecran=musee] .panneau,#page[data-ecran=expert] .panneau{top:calc(50% + 22px)}
+  #finale h2{top:8px;gap:0}#finale h2 b{font-size:34px}#finale h2 span{font-size:15px}
+  #finale .panneau{width:min(520px,70vw);bottom:10px}#finale .bulle-ia p{min-height:0}
+  .geste{bottom:12px;font-size:16px;padding-block:6px}
+  .vers-musee{left:12px;top:10px}.son{right:12px;top:10px}
+}
+@media (max-height:700px) and (max-width:759px){
+  .bulle-ia:not(.vol){font-size:17px;padding:12px 16px 14px}.savant{font-size:23px;margin-bottom:3px}
+  .lire{min-height:118px}.lire .nom{font-size:23px}.lire .texte{font-size:15px}
+  .panneau{gap:10px;padding-bottom:12px}
+  .etiquette{top:60px;padding:6px 16px 8px}.etiquette b{font-size:16px}
+  #finale h2{top:58px}
+}
+@media (max-width:359px){.actions .bouton{font-size:15px;padding-inline:4px}.vol{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;animation-delay:0s!important}.geste svg{animation:none}}

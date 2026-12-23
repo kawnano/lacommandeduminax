@@ -1,0 +1,70 @@
+@font-face{font-family:"Rozha One";src:url(/polices/rozha-one.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Big Shoulders";src:url(/polices/big-shoulders-800.woff2) format("woff2");font-weight:800;font-display:block}
+:root{color-scheme:dark;--encre:#5a0d18;--creme:#fbf1da;--creme-bord:#dcc391;--doree:#ffd98a}
+body{background:#0b0607;color:var(--creme);overflow:hidden;position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jeu{position:absolute;inset:0;pointer-events:none}
+.jeu button{pointer-events:auto}
+.nom,.jour{position:absolute;margin:0;font-family:"Rozha One",serif;font-weight:400;color:var(--doree);text-shadow:0 2px 0 #4a0a12,0 6px 26px #000a;letter-spacing:0;line-height:1;white-space:nowrap;transition:opacity .3s}
+.nom{left:50%;top:clamp(56px,9vh,104px);transform:translateX(-50%);font-size:clamp(3.2rem,16vw,5.6rem)}
+.jour{left:138px;right:66px;top:18px;width:max-content;margin:0 auto;padding:8px 15px 9px;font-size:1.55rem;border-radius:10px;background:linear-gradient(#3b181b,#241013);box-shadow:inset 0 0 0 1.5px #c9953c,0 6px 16px #0008;text-shadow:none}
+.jour.neuf{animation:neuf .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes neuf{from{transform:scale(1.6);opacity:0}}
+.jeu:not([data-ecran=biscuit]) .nom{opacity:0;visibility:hidden}
+
+.bas{position:absolute;left:0;right:0;bottom:0;padding:0 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+.dit{margin:0;max-width:26rem;padding:11px 18px 12px;background:linear-gradient(#fff8e6,var(--creme));color:var(--encre);font-weight:600;font-size:1.0625rem;line-height:1.3;text-align:center;text-wrap:balance;border-radius:5px;box-shadow:0 0 0 1px var(--creme-bord),0 10px 30px -6px #000b;transform:rotate(-.6deg)}
+.dit.neuf{animation:glisse .32s cubic-bezier(.2,1.2,.4,1)}
+@keyframes glisse{from{transform:translateY(14px) rotate(1.5deg);opacity:0}}
+.actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:min(100%,22rem)}
+.actions:empty{display:none}
+.actions .bouton{width:100%;font-size:1.0625rem}
+.actions.cote{flex-direction:row}
+.actions .bouton.second{--carte:#fff6e2;--carte-filet:#fff;--bord-carte:#d9bd86;--carte-survol:#fffdf5;--texte:#4a0c16;color:#4a0c16}
+.approche{justify-content:flex-start;gap:12px;text-align:left;line-height:1.15;padding-inline:16px}
+.approche svg{width:30px;height:30px;flex:none;color:#a5121f}
+.actions.neuf .bouton{animation:monte .34s cubic-bezier(.2,1.3,.4,1) backwards}
+.actions.neuf .bouton:nth-child(2){animation-delay:.06s}.actions.neuf .bouton:nth-child(3){animation-delay:.12s}
+@keyframes monte{from{transform:translateY(24px);opacity:0}}
+.tenir{overflow:hidden;touch-action:none}
+.tenir i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--tenu,0));background:#ffffff38}
+.tenir span{position:relative}
+
+.parole{position:absolute;left:0;top:0;width:max-content;max-width:min(15.5rem,72vw);z-index:2;will-change:transform}
+.parole span{display:block;padding:9px 15px 11px;background:#fff;color:#1d1213;border-radius:18px;font-weight:600;font-size:1rem;line-height:1.25;text-align:center;text-wrap:balance;box-shadow:0 8px 24px -6px #000a}
+.parole::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% + var(--pointe,0px) - 9px);border:9px solid transparent;border-top:12px solid #fff;border-bottom:0}
+.parole.neuf span{animation:gonfle .26s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gonfle{from{transform:scale(.4);opacity:0}}
+
+.tetes button{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px;border-radius:50%;background:none;padding:0}
+.touche-papier{position:absolute;background:none;padding:0;border-radius:8px}
+.cases button{position:absolute;background:none;padding:0;border-radius:4px}
+.classeur{position:absolute;left:12px;top:12px;width:44px;height:44px;--carte:#a5121f;--carte-filet:#d8505a;--bord-carte:#5f0812;color:#ffe3a8}
+.classeur svg{width:24px;height:24px}
+.classeur b{position:absolute;right:-5px;top:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--doree);color:var(--encre);font-size:.8125rem;line-height:21px;font-weight:600}
+
+.noir{position:absolute;inset:0;background:#0b0607;opacity:0;pointer-events:none;transition:opacity .22s}.noir.la{opacity:1}
+
+/* Téléphone couché : tout à droite, la table à gauche */
+.jeu.couche .bas{left:auto;right:0;width:330px;padding:0 60px 14px 0;gap:9px}
+.jeu.couche .dit{font-size:.9375rem;padding:8px 13px 9px}
+.jeu.couche .actions{gap:7px}
+.jeu.couche .actions .bouton{min-height:46px;font-size:.9375rem}
+.jeu.couche .jour{left:auto;right:72px;top:16px;margin:0;font-size:1.4rem}
+.jeu.couche .nom{left:24px;top:auto;bottom:18px;transform:none;font-size:2.9rem}
+/* Ordinateur : la colonne du papier, à droite */
+.jeu.pc .bas{left:auto;right:56px;width:430px;bottom:auto;top:var(--haut-bas,420px);padding:0;gap:18px}
+.jeu.pc .dit{font-size:1.25rem;padding:16px 24px 18px;max-width:none}
+.jeu.pc .actions{width:360px;gap:12px}
+.jeu.pc .actions .bouton{font-size:1.125rem}
+.jeu.pc .jour{left:auto;right:56px;width:430px;text-align:center;top:var(--haut-jour,70px);margin:0;padding:0;background:none;box-shadow:none;font-size:4rem;text-shadow:0 2px 0 #4a0a12,0 6px 26px #000a}
+.jeu.pc .parole{max-width:19rem}.jeu.pc .parole span{font-size:1.1875rem;padding:12px 19px 14px;border-radius:22px}
+.jeu.pc .tetes button{width:104px;height:104px;margin:-52px}
+.jeu.pc .nom{left:56px;top:auto;bottom:44px;transform:none;font-size:clamp(4rem,6.2vw,6.4rem)}
+.jeu.pc[data-ecran=biscuit] .bas,.jeu.couche[data-ecran=biscuit] .bas{left:0;right:0;width:auto;top:auto;bottom:0;padding:0 0 34px}
+.jeu.couche[data-ecran=biscuit] .bas{padding-bottom:14px}
+.jeu.pc[data-ecran=collection] .bas{left:0;right:0;width:auto;top:auto;bottom:0;padding-bottom:30px}
+.jeu.couche[data-ecran=collection] .bas{padding-bottom:14px}
+.jeu.pc .classeur{left:24px;top:20px;width:52px;height:52px}
+@media (max-width:340px),(max-height:660px) and (orientation:portrait){.dit{font-size:1rem;padding:9px 14px 10px}.bas{gap:10px;padding-bottom:14px}.nom{top:52px}.jour{font-size:1.35rem}}
+@media (prefers-reduced-motion:reduce){.neuf,.neuf span,.neuf .bouton{animation:none!important}}
+@media (max-width:340px){.jour{left:128px;right:58px;font-size:1.1rem;padding:9px 11px}}

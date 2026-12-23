@@ -1,0 +1,65 @@
+<div id="scene"><canvas class="toile" id="toile" aria-hidden="true"></canvas></div>
+<h1 class="lecteur">Le pigeon</h1>
+
+<section class="panneau" id="qui" hidden>
+  <h2>Pour qui ?</h2>
+  <div class="immeuble"></div>
+</section>
+
+<section class="panneau" id="ecrire" hidden>
+  <p class="pour"></p>
+  <div class="place-pli"></div>
+  <div class="outils">
+    <button class="bouton second petit" id="autre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6M20 5v6h-6"/></svg>Un autre</button>
+    <button class="bouton second petit" id="mien"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Le mien</button>
+  </div>
+  <button class="bouton large" id="confier">Confier au pigeon</button>
+</section>
+
+<section class="panneau" id="recu" hidden>
+  <h2></h2>
+  <div class="place-pli"></div>
+  <div class="actions"></div>
+</section>
+
+<main id="site" hidden>
+  <header class="s-haut">
+    <span class="s-logo"><img src="/bande/figurines/gobelin.webp" alt=""><b>La Commande<br>du Minax</b></span>
+    <span class="s-pieces"><i>M</i>100</span>
+    <span class="s-rond"><img src="/menu/inviter.webp" alt=""></span>
+  </header>
+  <section class="s-jungles" data-voisin>
+    <b class="s-titre">The Jungles</b><span class="s-an">2026</span>
+    <img src="/bande/entiere/gorille.webp" alt="">
+    <span class="s-agir">Proposer mes candidats</span>
+  </section>
+  <section class="s-jeux">
+    <article style="--t:#c81e14;--v:255 196 46;--r:#fff3c4"><img src="/jeux/affiches/course.webp" alt=""><b>La course<br>du rat</b></article>
+    <article style="--t:#fff4e0;--v:30 8 42;--r:#e23a28"><img src="/jeux/affiches/poids.webp" alt=""><b style="font-family:'Titre poids'">Le poids<br>lourd</b></article>
+    <article style="--t:#ffd64d;--v:179 35 74;--r:#5f1240"><img src="/jeux/affiches/file.webp" alt=""><b>La file</b></article>
+    <article style="--t:#ffd45a;--v:5 40 48;--r:#8a4a08"><img src="/jeux/affiches/tour.webp" alt=""><b>La tour du<br>Roi gobelin</b></article>
+    <article style="--t:#1c2f50;--v:240 176 102;--r:#fff8e6"><img src="/jeux/affiches/balance.webp" alt=""><b>La balance</b></article>
+    <article style="--t:#fff3cf;--v:24 17 66;--r:#a03a52"><img src="/jeux/affiches/neuf.webp" alt=""><b style="font-family:'Titre neuf'">Les neuf vies</b></article>
+  </section>
+  <nav class="s-menu">
+    <span class="s-ici"><img src="/menu/maison.webp" alt="">Accueil</span>
+    <span><img src="/menu/trophee.webp" alt="">The Jungles</span>
+    <span><img src="/menu/manette.webp" alt="">Jeux</span>
+    <span><img src="/menu/bazar.webp" alt="">Bazar</span>
+  </nav>
+  <div class="s-traces"></div>
+  <div class="s-voile"></div>
+</main>
+
+<section id="trafic" hidden>
+  <p class="pour"></p>
+  <div class="place-pli"></div>
+  <div class="choix-mots"></div>
+  <button class="bouton large" id="relacher" disabled>Relâcher le pigeon</button>
+</section>
+<canvas id="calque" hidden aria-hidden="true"></canvas>
+<button id="attraper" aria-label="Attraper le pigeon" hidden></button>
+<div id="nouvelle" role="status"></div>
+<div id="bulles" aria-live="polite"></div>
+<div id="rideau"></div>
+<button class="son"></button>
