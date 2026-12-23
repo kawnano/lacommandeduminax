@@ -6,7 +6,7 @@ import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Nom, Tete } from "@/components/jeux/marque";
-import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil, flechesChoix } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { useAmbiance } from "@/components/son/useAmbiance";
@@ -25,12 +25,14 @@ export function SalonEtage({ code, compte, present }: { code: string; compte: Co
   const [rejoint, setRejoint] = useState(present);
   const [vue, setVue] = useState<VueEtage | null>(null);
   const [ferme, setFerme] = useState(false);
+  /** Plus une place : on le dit, au lieu d'attendre pour rien. */
+  const [complet, setComplet] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
   useSonsEtage(vue);
   useAmbiance("etage");
 
-  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerEtage(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerEtage(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), complet: () => setComplet(true), erreur: setErreur });
 
   const coupe = useFlux(
     rejoint ? `/api/etage/${code}/flux` : null,
@@ -55,15 +57,15 @@ export function SalonEtage({ code, compte, present }: { code: string; compte: Co
   );
 
   let ecran: React.ReactNode;
-  if (ferme) ecran = <SalonFerme entre={vue !== null} nouveau="/jouer/etage" texte="Ouvrir une cabine" classeTitre="de-titre" />;
-  else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
+  if (ferme || complet) ecran = <SalonFerme raison={!ferme ? "complet" : vue ? "fini" : "inconnu"} code={code} nouveau="/jouer/etage" texte="Ouvrir une cabine" classeTitre="de-titre" />;
+  else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} onComplet={() => setComplet(true)} />;
   else if (!vue) ecran = <Attendre />;
   else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
   else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} />;
   else ecran = <PartieEtage vue={vue} agir={agir} decalage={decalage} />;
 
   return (
-    <div className="bl-plein de">
+    <div className="bl-plein de" onKeyDown={flechesChoix}>
       {ecran}
       <Coupure oui={coupe} />
       {erreur && (
@@ -88,7 +90,7 @@ function Attendre() {
 
 // --- Qui es-tu ? (sans compte) ---------------------------------------------------------------
 
-function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
+function Rejoindre({ code, onRejoint, onFerme, onComplet }: { code: string; onRejoint: () => void; onFerme: () => void; onComplet: () => void }) {
   return (
     <EcranQui
       jeu="Dernier étage"
@@ -101,6 +103,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
           return { ok: true };
         }
         if (r.erreur === "INTROUVABLE") onFerme();
+        if (r.erreur === "INTERDIT") onComplet();
         return { ok: false, message: r.message };
       }}
     />
@@ -127,35 +130,43 @@ function Lobby({ vue, agir }: { vue: VueEtage; agir: Agir }) {
       <LigneReglages onOuvrir={() => setReglages(true)}>
         Temps {NOM_RYTHME[r.rythme].toLowerCase()} · {r.jokers ? "avec" : "sans"} jokers
       </LigneReglages>
-      <FeuilleAide ouverte={reglages} surFermer={() => setReglages(false)} titre="Réglages" className="de">
-        <div className="de-reglages">
-          <div className="de-reglage">
-            <span id="de-r-rythme">Temps</span>
-            <div className="bl-segments" role="radiogroup" aria-labelledby="de-r-rythme">
-              {CHOIX_RYTHME.map((t) => (
-                <button key={t} type="button" role="radio" aria-checked={r.rythme === t} disabled={!hote && r.rythme !== t} onClick={() => hote && void agir({ type: "regler", reglages: { rythme: t } })}>
-                  {NOM_RYTHME[t]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="de-reglage">
-            <span id="de-r-jokers">Jokers</span>
-            <div className="bl-segments" role="radiogroup" aria-labelledby="de-r-jokers">
-              {[true, false].map((d) => (
-                <button key={String(d)} type="button" role="radio" aria-checked={r.jokers === d} disabled={!hote && r.jokers !== d} onClick={() => hote && void agir({ type: "regler", reglages: { jokers: d } })}>
-                  {d ? "Avec" : "Sans"}
-                </button>
-              ))}
-            </div>
-          </div>
-          <SurAccueil code={vue.code} hote={hote} className="de-reglage" />
-        </div>
-        <button type="button" className="bouton second" onClick={() => setReglages(false)}>
-          OK
-        </button>
-      </FeuilleAide>
+      <Reglages vue={vue} agir={agir} hote={hote} ouverte={reglages} fermer={() => setReglages(false)} />
     </CadreSalon>
+  );
+}
+
+/** Les réglages de la cabine, au salon et à la fin : seul l'hôte les change, tout le monde les voit. */
+function Reglages({ vue, agir, hote, ouverte, fermer }: { vue: VueEtage; agir: Agir; hote: boolean; ouverte: boolean; fermer: () => void }) {
+  const r = vue.reglages;
+  return (
+    <FeuilleAide ouverte={ouverte} surFermer={fermer} titre="Réglages" className="de">
+      <div className="de-reglages">
+        <div className="de-reglage">
+          <span id="de-r-rythme">Temps</span>
+          <div className="bl-segments" role="radiogroup" aria-labelledby="de-r-rythme">
+            {CHOIX_RYTHME.map((t) => (
+              <button key={t} type="button" role="radio" aria-checked={r.rythme === t} disabled={!hote && r.rythme !== t} onClick={() => hote && void agir({ type: "regler", reglages: { rythme: t } })}>
+                {NOM_RYTHME[t]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="de-reglage">
+          <span id="de-r-jokers">Jokers</span>
+          <div className="bl-segments" role="radiogroup" aria-labelledby="de-r-jokers">
+            {[true, false].map((d) => (
+              <button key={String(d)} type="button" role="radio" aria-checked={r.jokers === d} disabled={!hote && r.jokers !== d} onClick={() => hote && void agir({ type: "regler", reglages: { jokers: d } })}>
+                {d ? "Avec" : "Sans"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <SurAccueil code={vue.code} hote={hote} className="de-reglage" />
+      </div>
+      <button type="button" className="bouton second" onClick={fermer}>
+        OK
+      </button>
+    </FeuilleAide>
   );
 }
 
@@ -164,6 +175,7 @@ function Lobby({ vue, agir }: { vue: VueEtage; agir: Agir }) {
 function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
   const f = vue.fin;
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
+  const [reglages, setReglages] = useState(false);
   if (!f) return null;
   const sur =
     f.comment === "sommet"
@@ -182,7 +194,7 @@ function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
       etiquette="Fin de partie"
       className="de de-fin"
       coin={<Coin agir={agir} />}
-      bas={<Rejouer hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} onRejouer={() => void agir({ type: "lancer" })} />}
+      bas={<Rejouer hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} onRejouer={() => void agir({ type: "lancer" })} onSalon={() => setReglages(true)} />}
     >
       <Bilan
         tampon={tampon}
@@ -216,6 +228,7 @@ function Fin({ vue, agir }: { vue: VueEtage; agir: Agir }) {
           </li>
         ))}
       </ul>
+      <Reglages vue={vue} agir={agir} hote={hote} ouverte={reglages} fermer={() => setReglages(false)} />
     </CadreSalon>
   );
 }

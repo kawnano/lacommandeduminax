@@ -160,7 +160,11 @@ export function creerPartie(hote: HTMLElement, racine: HTMLElement, { calme, lie
       marques.replaceChildren();
       conduire = null;
       numero = 0;
-      S.podium = [...vue.joueurs].sort((a, b) => b.score - a.score).slice(0, 3).map((j) => j.figurine);
+      // À égalité, la même marche et le même chiffre.
+      S.podium = [...vue.joueurs]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map((j) => ({ figurine: j.figurine, marche: vue.joueurs.filter((x) => x.score > j.score).length }));
       scene.confettis(0, 5, 1, 70);
       cadrer(true);
       return;

@@ -3,7 +3,10 @@
 /* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Icone } from "@/components/ui/Icone";
+import { BoutonAide } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
+import { BoutonQuitter } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { useTicFinal } from "./sons";
 import { texteSecondes, type GesteFile, type ReponseFile } from "@/lib/file";
@@ -134,23 +137,28 @@ export function Reponse({ reponse, noms, vide = "…" }: { reponse: ReponseFile 
   );
 }
 
-/** Quitter le salon pour de bon, retour aux jeux. Les réglages (son, apparence) restent à portée, à côté. */
-export function Quitter({ agir }: { agir?: Agir }) {
+/** Quitter le salon pour de bon, retour aux jeux. Comment jouer et les réglages (son, apparence) restent à portée, à côté ; en partie, la place manque pour l'aide. */
+export function Quitter({ agir, enPartie }: { agir?: Agir; enPartie?: boolean }) {
   const router = useRouter();
   return (
     <span className="bl-coin">
+      {!enPartie && (
+        <BoutonAide className="bl-rond" classeFeuille="lf">
+          <FicheJeu fiche={FICHES.file} />
+        </BoutonAide>
+      )}
       <BoutonReglages className="bl-rond" />
-      <button
-        type="button"
-        className="bl-rond"
-        aria-label="Quitter le salon"
-        onClick={async () => {
+      <BoutonQuitter
+        libelle="Quitter le salon"
+        question="Quitter la partie ?"
+        texte="Les autres continuent sans toi."
+        enPartie={enPartie}
+        classeFeuille="lf"
+        quitter={async () => {
           if (agir) await agir({ type: "quitter" });
           router.push("/jeux");
         }}
-      >
-        <Icone nom="sortie" />
-      </button>
+      />
     </span>
   );
 }

@@ -21,13 +21,14 @@ export function useFlux(adresse: string | null, recu: (donnees: string) => void,
 }
 
 /** Avec un compte, on entre tout seul. Le réseau peut manquer à ce moment-là : on réessaie, l'écran n'a pas de bouton. */
-export function useEntrerSeul(actif: boolean, entrer: () => Promise<Resultat<unknown>>, { entre, ferme, erreur }: { entre: () => void; ferme: () => void; erreur: (texte: string | null) => void }) {
+export function useEntrerSeul(actif: boolean, entrer: () => Promise<Resultat<unknown>>, { entre, ferme, complet, erreur }: { entre: () => void; ferme: () => void; complet?: () => void; erreur: (texte: string | null) => void }) {
   const essayer = useEffectEvent(entrer);
   const finir = useEffectEvent((r: Resultat<unknown>): boolean => {
     if (r.ok) {
       erreur(null);
       entre();
     } else if (r.erreur === "INTROUVABLE") ferme();
+    else if (r.erreur === "INTERDIT" && complet) complet();
     else erreur(r.message);
     // « INVALIDE » : la réponse n'est pas arrivée jusqu'ici (un membre n'a rien à remplir).
     return r.ok || r.erreur !== "INVALIDE";

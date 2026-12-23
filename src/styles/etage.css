@@ -326,8 +326,35 @@
 }
 @media (max-height:620px){
   .de-enonce{min-height:0}
+  /* Petit téléphone : les quatre réponses tiennent au-dessus des joueurs, même quand l'interphone parle longtemps. */
+  .de-partie{gap:6px 8px}
+  .de-partie .de-zone{gap:6px}
+  .de-partie .de-question{gap:5px;padding:7px 12px 8px}
+  .de-partie .de-grille{display:none}
+  .de-partie .de-choix{gap:6px}
+  .de-partie .de-sous:empty{display:none}
+  .de-partie .de-bas{gap:5px}
   .de-titre small{display:none}
   .de-entree{grid-template-rows:auto auto minmax(6.5rem,1fr) auto auto}
+}
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* Téléphone couché : la question et ses réponses à gauche, le cadran, les joueurs et les jokers à droite. */
+  .de-partie{max-width:none;grid-template-columns:30px minmax(0,1fr) 15rem;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"puits zone haut" "puits zone bas";column-gap:12px}
+  .de-partie .de-haut{grid-template-columns:auto minmax(0,1fr) auto;justify-items:center}
+  .de-partie .de-cadran{width:84px;height:47px}
+  .de-partie .de-cadran b{bottom:8px;font-size:1.125rem}
+  .de-partie .de-choix{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .de-partie .de-choix button{min-height:clamp(48px,17dvh,68px)}
+  .de-partie .de-bas{align-content:end}
+  .de-partie .de-joueurs{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}
+  .de-partie .de-t{width:min(36px,100%)}
+  .de-partie .de-jokers{gap:6px}
+  .de-partie .de-jokers button{flex-direction:column;gap:2px;min-height:52px;padding:4px 2px}
+  /* La fin : le résultat à gauche, chacun à droite. */
+  .de-fin .j-salon-col{max-width:48rem}
+  .de-fin .j-salon-milieu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;align-content:safe center}
+  .de-fin .j-bilan{gap:var(--e2)}
+  .de-fin .j-stats div{padding:8px}
 }
 @media (prefers-reduced-motion:reduce){
   .de *,.de *::before,.de *::after,.de-partie[data-secoue]{animation:none!important;transition-duration:.01ms!important}
