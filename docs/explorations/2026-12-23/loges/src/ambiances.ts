@@ -184,7 +184,7 @@ export const AMBIANCES: readonly Ambiance[] = [
     { m: "lampe-evantail", x: 3, z: 0, mur: "fond", y: 2.625 },
     { m: "porte-bagages", x: 3.125, z: -2.625 },
     { m: "boule-disco", x: 1.25, z: 0.25, c: 1 },
-    { m: "tapis-etoile", x: 1.25, z: 0.25, c: 2 },
+    { m: "tapis-rond", x: 1.25, z: 0.25, c: 1 },
     { m: "fauteuil-club", x: -3.125, z: 0.25, r: 2 },
     { m: "fauteuil-club", x: -2.875, z: 2.125, r: 2 },
     { m: "table-basse", x: -1.375, z: 1.125, c: 1 },

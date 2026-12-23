@@ -6,7 +6,7 @@ import { ICI } from "./empaqueter.mjs";
 import { lancer } from "./navigateur.mjs";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" };
-export const TAILLES = { tel: [390, 844], petit: [320, 640], couche: [844, 390], tablette: [820, 1180], pc: [1440, 900], portable: [1280, 720], grand: [1920, 1080] };
+export const TAILLES = { tel: [390, 844], petit: [320, 640], couche: [844, 390], tablette: [820, 1180], pc: [1440, 900], portable: [1280, 720], grand: [1920, 1080], apercu: [1200, 800] };
 export async function maquette() {
   const D = path.join(ICI, "dist");
   const serveur = http.createServer((q, r) => {

@@ -188,7 +188,7 @@ async function cadres(taille) {
   }
 }
 // Peu de pages à la fois : sans carte graphique, chacune occupe un processeur entier.
-const essais = { amenagement: ["pc", "tel"], vie: ["pc", "tel"], cadres: Object.keys(TAILLES) };
+const essais = { amenagement: ["pc", "tel"], vie: ["pc", "tel"], cadres: Object.keys(TAILLES).filter((t) => t !== "apercu") };
 const faire = { amenagement, vie, cadres };
 const voulu = process.argv[2];
 const file = Object.entries(essais).filter(([k]) => !voulu || k === voulu).flatMap(([k, tt]) => tt.map((t) => [k, t]));

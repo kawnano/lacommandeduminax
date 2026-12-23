@@ -325,7 +325,11 @@ function demarrer() {
         const ici = b.dataset.rayon === rayon;
         b.setAttribute("aria-selected", String(ici));
         b.tabIndex = ici ? 0 : -1;
-        if (ici && !memeRayon) b.scrollIntoView({ block: "nearest", inline: "center", behavior: calme ? "auto" : "smooth" });
+        if (ici && !memeRayon) {
+          // Seule la rangée d'onglets défile, jamais l'écran entier.
+          const r = $("#onglets");
+          r.scrollTo({ left: b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - r.offsetTop - (r.clientHeight - b.offsetHeight) / 2, behavior: calme ? "auto" : "smooth" });
+        }
       }
     }
     const r = reglages();
@@ -418,9 +422,9 @@ function demarrer() {
   }
   let marges: [number, number, number, number] = [0, 0, 0, 0];
   function margesVoulues(): [number, number, number, number] {
-    if (mode === "couloir") return large.matches ? [76, 0, 96, 0] : couche.matches ? [8, 0, 0, 0] : [76, 0, 110, 0];
+    if (mode === "couloir") return large.matches ? [70, 0, 150, 0] : couche.matches ? [8, 0, 0, 0] : [76, 0, 110, 0];
     if (mode === "amenager") return large.matches ? [84, 416, 24, 24] : couche.matches ? [46, Math.min(L * 0.46, 380), 0, 0] : [64, 0, $("#panneau").offsetHeight || H * 0.4, 0];
-    return large.matches ? [70, 30, 60, 30] : couche.matches ? [16, 120, 8, 0] : [70, 0, 90, 0];
+    return large.matches ? [72, 30, 104, 30] : couche.matches ? [34, 70, 4, 40] : [70, 0, 90, 0];
   }
   /** La distance pour voir toute la pièce dans la place libre. */
   function distance() {
@@ -731,7 +735,7 @@ function demarrer() {
     e.stopPropagation();
     rayon = RAYONS[(RAYONS.findIndex((r) => r[0] === rayon) + d + RAYONS.length) % RAYONS.length][0];
     peindre();
-    $(`[data-rayon="${rayon}"]`).focus();
+    $(`[data-rayon="${rayon}"]`).focus({ preventScroll: true });
   });
   let glisse = false;
   $("#contenu").addEventListener("click", (e) => {
@@ -1009,7 +1013,7 @@ function demarrer() {
   void HUITIEME;
   // Pour les essais automatiques et les captures.
   Object.assign(window, {
-    loges: { avancer, decor, moteur, mesures, etat: () => ({ mode, loge, choisi, moi, hote, passe: passe.length }), gens: () => gens, ami: () => ami, lieu, vue, but, couloir, ajouter, changer, viserLa: (x: number, y: number, z: number, zoom: number) => ((vise = true), (but.suit = false), (but.cible = [x, y, z]), (but.zoom = zoom)), projeter: moteur.projeter, triangles: decor.triangles, entrer },
+    loges: { avancer, decor, moteur, mesures, etat: () => ({ mode, loge, choisi, moi, hote, passe: passe.length }), gens: () => gens, ami: () => ami, lieu, vue, but, couloir, ajouter, changer, choisir, viserLa: (x: number, y: number, z: number, zoom: number) => ((vise = true), (but.suit = false), (but.cible = [x, y, z]), (but.zoom = zoom)), projeter: moteur.projeter, triangles: decor.triangles, entrer },
   });
 }
 demarrer();

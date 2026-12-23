@@ -44,7 +44,7 @@ export type Vivant = {
 export const HEURES: Record<Heure, { clair: P3; sombre: P3; lampes: number; halo: number }> = {
   jour: { clair: [1.05, 1.0, 0.93], sombre: [0.62, 0.64, 0.74], lampes: 0.32, halo: 0.12 },
   soir: { clair: [0.98, 0.62, 0.42], sombre: [0.42, 0.34, 0.46], lampes: 0.75, halo: 0.26 },
-  nuit: { clair: [0.24, 0.28, 0.5], sombre: [0.13, 0.15, 0.31], lampes: 1, halo: 0.36 },
+  nuit: { clair: [0.31, 0.36, 0.6], sombre: [0.17, 0.19, 0.36], lampes: 1, halo: 0.36 },
 };
 /** Ce qui tremble comme une flamme. */
 const FLAMMES = new Set(["cheminee", "chandelier", "lustre", "lanterne-mine"]);

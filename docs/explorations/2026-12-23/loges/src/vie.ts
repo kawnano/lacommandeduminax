@@ -376,8 +376,10 @@ export function creerPersonne(id: string, modele: ModeleFigurine, proportions: P
       q.ecrase = l.calme ? 0 : Math.sin(t * 2.1) * 0.013;
       humeur = depuis % 11 < 6 ? "content" : depuis % 11 < 8.5 ? "neutre" : "sourire";
       if (regard) {
-        const a = Math.atan2(regard[0] - p.x, regard[2] - p.z);
-        p.lacet = versAngle(p.lacet, a, 1 - Math.exp(-dt * 4));
+        // Il suit l'objet des yeux sans nous tourner tout à fait le dos.
+        const vers = Math.atan2(regard[0] - p.x, regard[2] - p.z);
+        const e = versAngle(0, vers - l.oeil, 1);
+        p.lacet = versAngle(p.lacet, l.oeil + Math.max(-0.85, Math.min(0.85, e)), 1 - Math.exp(-dt * 4));
       } else if (vise !== null) p.lacet = versAngle(p.lacet, vise, 1 - Math.exp(-dt * 7));
       if (l.amenage) {
         // Un meuble vient d'être posé sur lui : il s'écarte.
@@ -391,6 +393,16 @@ export function creerPersonne(id: string, modele: ModeleFigurine, proportions: P
             mode = "descend";
             depuis = 0;
             ressentir("surpris", t, 0.9);
+          }
+        } else if (regard) {
+          // Il se trouve entre nous et l'objet choisi : il fait un pas de côté.
+          const [sx, cx] = [Math.sin(l.oeil), Math.cos(l.oeil)];
+          const [ox, oz] = [p.x - regard[0], p.z - regard[2]];
+          const devant = ox * sx + oz * cx;
+          const cote = ox * cx - oz * sx;
+          if (devant > 0.1 && devant < 2 && Math.abs(cote) < 0.75 && depuis > 0.5) {
+            const s = cote < 0 ? -1 : 1;
+            partir(l, regard[0] + (cx * s + sx * 0.25) * 1.35, regard[2] + (cx * 0.25 - sx * s) * 1.35);
           }
         }
       } else if (!regard && (attente -= dt) < 0) {
@@ -500,7 +512,7 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
     const [ga, dr] = [face - 1.35, face + 1.35].map((q) => [m.x + Math.sin(q) * 0.85, m.z + Math.cos(q) * 0.85]);
     let [x, z] = Math.hypot(ga[0] - p.x, ga[1] - p.z) < Math.hypot(dr[0] - p.x, dr[1] - p.z) ? ga : dr;
     let vole = a.vole;
-    let pres = 0.12;
+    const pres = 0.12;
     const v = cible ? l.decor.vivant(cible.i) : undefined;
     if (cible && !v) quand = 0;
     if (envie === "tourne") [x, z] = [m.x + Math.sin(t * 2.4) * 1.05, m.z + Math.cos(t * 2.4) * 1.05];
