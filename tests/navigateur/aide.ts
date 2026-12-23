@@ -49,7 +49,8 @@ export async function creerCompte(page: Page, prefixe = "essai", longueur?: numb
   }).toPass();
   await motDePasse.fill(MOT_DE_PASSE);
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
-  await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
+  // Le mot de passe est chiffré exprès lentement, puis l'accueil se charge : 5 s ne suffisent pas quand un autre jeu tourne à côté.
+  await expect(connecteEnTantQue(page, pseudo)).toBeVisible({ timeout: 15_000 });
   return pseudo;
 }
 
