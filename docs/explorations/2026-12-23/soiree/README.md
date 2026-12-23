@@ -47,7 +47,7 @@ Le serveur décide de tout, les écrans montrent. Chaque appareil garde un flux 
 
 - **Le téléphone ne reçoit que ce qui le regarde.** La cible de La balance, le choix du coffre, les votes en cours ne partent jamais vers la télé avant la révélation.
 - **Le grand écran a un léger retard voulu** (80 ms) pendant la course, pour glisser entre deux images au lieu de sauter.
-- **Le retard de la télé ne pénalise personne.** Certaines télés affichent avec un dixième de seconde de retard ou plus hors mode jeu. La question du quiz s'affiche donc aussi sur le téléphone, et la course laisse un court délai de grâce après le « Stop ».
+- **Le retard de la télé ne pénalise personne.** Certaines télés affichent avec un dixième de seconde de retard ou plus hors mode jeu. Les réponses du quiz arrivent donc aussi sur le téléphone, et la course laisse un quart de seconde de grâce après le « Stop ».
 - **Les gestes d'un même téléphone partent dans l'ordre.** « Lâcher » n'arrive jamais avant « tenir ».
 
 Mesuré sur une soirée de six épreuves, huit téléphones simulés, serveur et téléphones sur la même machine (`tests/charge.ts`) :
@@ -93,7 +93,7 @@ Sans 3D, ou si l'image traîne, l'écran passe tout seul à un plateau dessiné 
 3. **Deux pages** : `/soiree/ecran` (`Ecran.tsx`) et `/soiree/CODE` (`Manette.tsx`).
 4. **Les autres jeux du site ensuite.** Comme chaque salon reconnaît l'appareil par le même cookie, une soirée peut asseoir tout le monde dans un salon existant (Le bal masqué, Dernier étage) et reprendre la main à la fin, à partir du classement déjà enregistré.
 
-À savoir : les salons vivent en mémoire, donc une mise à jour du site pendant une soirée l'arrête. En HTTPS, l'écran du téléphone peut rester allumé ; en local, non.
+À savoir : les salons vivent en mémoire, donc une mise à jour du site pendant une soirée l'arrête. Sur le site (HTTPS), on pourra demander aux téléphones de rester allumés ; en local, le navigateur le refuse.
 
 ## Les fichiers
 
