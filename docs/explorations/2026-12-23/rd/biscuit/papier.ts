@@ -101,9 +101,22 @@ export function encrer(g: CanvasRenderingContext2D, { t, ton }: Tampon, x: numbe
   g.restore();
 }
 /** Où se pose le tampon sur une face, en parts du papier. */
-export const COUP = { x: 0.745, y: 0.795, l: 0.4, a: -0.09 };
+export const COUP = { x: 0.755, y: 0.79, l: 0.36, a: -0.07 };
 const poserTampon = (g: CanvasRenderingContext2D, q: Tampon) => encrer(g, q, FORMAT.l * COUP.x, FORMAT.h * COUP.y, FORMAT.l * COUP.l, COUP.a);
 
+/** La case du tampon, en pointillés : on voit tout de suite qu'il manque quelque chose. */
+function caseTampon(g: CanvasRenderingContext2D, couleur: string) {
+  const [l, h] = [FORMAT.l * COUP.l, FORMAT.l * COUP.l * 0.3];
+  g.save();
+  g.translate(FORMAT.l * COUP.x, FORMAT.h * COUP.y);
+  g.strokeStyle = couleur;
+  g.lineWidth = 3;
+  g.setLineDash([12, 11]);
+  g.beginPath();
+  g.roundRect(-l / 2, -h / 2, l, h, 14);
+  g.stroke();
+  g.restore();
+}
 export function imprimerDevant(g: CanvasRenderingContext2D, texte: string, chiffres: string, tampon?: Tampon) {
   const { l, h } = FORMAT;
   matierePapier(g, CREME, ["#c9a56a", "#e7cf9a", "#b9854e", "#fff"]);
@@ -124,8 +137,9 @@ export function imprimerDevant(g: CanvasRenderingContext2D, texte: string, chiff
     g.fillRect(-8, -8, 16, 16);
     g.restore();
   }
-  ecrire(g, texte, { x: 90, y: 62, l: l - 180, h: 336, police: TITRE, max: 104, min: 40, couleur: "#6d0f1b", interligne: 1.06 });
-  ecrire(g, chiffres, { x: 90, y: h - 140, l: l - 180, h: 56, police: TEXTE, max: 38, couleur: "#a35a34" });
+  ecrire(g, texte, { x: 90, y: 60, l: l - 180, h: 300, police: TITRE, max: 100, min: 40, couleur: "#6d0f1b", interligne: 1.06 });
+  ecrire(g, chiffres, { x: 84, y: h - 186, l: 590, h: 120, police: TEXTE, max: 40, couleur: "#96502c", interligne: 1.24 });
+  if (!tampon) caseTampon(g, "#d9b27c");
   if (tampon) poserTampon(g, tampon);
 }
 /** Le dos : l'ordre, et le visage de la personne visée. `visage` à null : c'est moi. */
@@ -163,8 +177,9 @@ export function imprimerDos(g: CanvasRenderingContext2D, texte: string, visage: 
   g.beginPath();
   g.arc(cx, cy, r + 3, 0, 7);
   g.stroke();
-  ecrire(g, texte, { x: 388, y: 60, l: l - 388 - 70, h: 344, police: TITRE, max: 92, min: 40, couleur: "#fff1d2", interligne: 1.08 });
-  ecrire(g, "Personne ne doit savoir.", { x: 388, y: h - 138, l: l - 388 - 70, h: 56, police: TEXTE, max: 38, couleur: "#ffc9a3" });
+  ecrire(g, texte, { x: 388, y: 54, l: l - 388 - 70, h: 306, police: TITRE, max: 92, min: 40, couleur: "#fff1d2", interligne: 1.08 });
+  ecrire(g, "Personne ne doit savoir.", { x: 374, y: h - 182, l: 316, h: 120, police: TEXTE, max: 40, couleur: "#ffc9a3", interligne: 1.24 });
+  if (!tampon) caseTampon(g, "#d3525a");
   if (tampon) poserTampon(g, tampon);
 }
 

@@ -8,20 +8,20 @@ body{background:#0a080d;color:#fff4de}
 .bulles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .dit{position:absolute;left:0;top:0;max-width:min(15.5rem,62vw);padding:.5rem .85rem .6rem;border-radius:16px;background:#fff3da;color:#241a2c;font-weight:600;font-size:.9375rem;line-height:1.25;text-align:center;text-wrap:balance;box-shadow:0 8px 22px -8px rgb(0 0 0/.7),inset 0 -3px rgb(120 70 20/.16);transform-origin:50% 100%;animation:sort .22s cubic-bezier(.3,1.5,.5,1) both;will-change:transform}
 .dit::after{content:"";position:absolute;left:calc(50% + var(--pointe,0px) - 7px);bottom:-6px;width:14px;height:14px;background:inherit;border-radius:3px;transform:rotate(45deg)}
+.dit.dos::after{bottom:auto;top:-6px}
 .dit.moi{background:#f5d77e}
 @keyframes sort{from{opacity:0;scale:.6}}
-
-.indice{position:absolute;left:0;top:0;margin:0;padding:.4rem .9rem .5rem;border-radius:999px;background:rgb(18 14 24/.62);color:#fff4de;font-weight:600;font-size:.9375rem;white-space:nowrap;pointer-events:none;animation:vient .6s ease-out both}
-@keyframes vient{from{opacity:0}}
 
 /* En bas : l'heure à gauche, le son à droite, l'action au milieu. */
 .bas{position:absolute;inset:auto 0 0;padding:0 14px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;pointer-events:none}
 .bas>*,.bas button,.bas input{pointer-events:auto}
 .nuit{grid-column:1;justify-self:start;display:flex;align-items:center;gap:10px;pointer-events:none}
-.heure{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:22px;background:rgb(12 9 18/.55);color:#ffe3ae;font-weight:600;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);transition:background .15s}
+.heure{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:22px;background:rgb(12 9 18/.55);color:#ffe3ae;font-weight:600;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
 .heure svg{width:20px;height:20px;fill:#ffd274}
 .heure[aria-expanded=true]{background:#f5d77e;color:#221a0a}.heure[aria-expanded=true] svg{fill:#221a0a}
 .bas .son{position:static;grid-column:3;justify-self:end;background:rgb(12 9 18/.55);color:#ffe3ae}
+.heure,.bas .son{transition:opacity .8s}
+.efface .heure:not(:focus-visible),.efface .son:not(:focus-visible){opacity:0}
 .monter,.refaire{grid-column:2;grid-row:1;min-width:10rem}
 .bas.ouvert{grid-template-columns:1fr auto}
 .bas.ouvert .nuit{grid-column:1;justify-self:stretch}.bas.ouvert .son{grid-column:2}
@@ -32,4 +32,5 @@ body{background:#0a080d;color:#fff4de}
 .glisse::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#ffd274}
 .sans{position:absolute;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;margin:0}
 @media (max-width:340px){.monter,.refaire{min-width:0;padding-inline:1.1rem}.heure{padding:0 11px 0 9px}}
-@media (max-height:460px){.bas{padding-bottom:8px}}
+/* Téléphone couché : le bouton se range à droite, il ne cache personne. */
+@media (max-height:460px){.bas{padding-bottom:8px}.bas:not(.ouvert){grid-template-columns:auto 1fr auto}.monter,.refaire{justify-self:end}}

@@ -1,13 +1,13 @@
 /** La tablée : les neuf amis assis, leurs regards en coin, le plateau qui tourne, la lumière qui baisse quand on lit un secret. */
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import type { Ambiance, Objet, PanneauPose, PleinJour } from "@/components/jeux/plein-jour/moteur";
-import { echelle, suite, tourY, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
+import { appliquer, echelle, suite, tourY, tourZ, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
 import { ecrire, type Panneau } from "@/components/jeux/plein-jour/panneaux";
 import type { NomExpression } from "@/lib/expressions";
 import { INTERIEUR, type Acteur } from "../commun/plateau";
 import { borne, calme, doux, lisse } from "../commun/kit";
 import * as D from "./decor";
-import { AMIS, JOURS, type Ami } from "./textes";
+import { AMIS, JOURS, JOUEUR, type Ami } from "./textes";
 
 const TAU = Math.PI * 2;
 export const PAS_JOUR = TAU / 6;
@@ -46,22 +46,34 @@ type Convive = {
   parle: number;
   /** De combien il se pousse pour laisser voir son voisin. */
   pousse: number;
+  /** Le long de la table, vers son voisin de droite. */
+  tx: number;
+  tz: number;
 };
 
 const AIRS: NomExpression[] = ["suspicieux", "malicieux", "sceptique", "siffle", "pensif", "blase", "neutre", "suspicieux", "inquiet"];
 
 export function creerTablee(moteur: PleinJour) {
-  const convives: Convive[] = AMIS.map((qui, i) => {
-    const a = (i - 4) * 0.47;
-    const face = -a * (0.72 - 0.16 * Math.abs(a));
-    return { qui, a, x: Math.sin(a) * D.TABLE.sieges, z: -Math.cos(a) * D.TABLE.sieges, face, humeur: AIRS[i], regard: 0, vise: 0, prochain: i * 0.35, tenu: false, lacet: face, lacetBut: face, leve: 0, leveBut: 0, avance: 0, avanceBut: 0, roulis: 0, roulisBut: 0, saut: 0, lum: 1, parle: 0, pousse: 0 };
-  });
+  let forme = D.RONDE;
+  const convives: Convive[] = AMIS.map((qui, i) => ({ qui, a: 0, x: 0, z: 0, tx: 1, tz: 0, face: 0, humeur: AIRS[i], regard: 0, vise: 0, prochain: i * 0.35, tenu: false, lacet: 0, lacetBut: 0, leve: 0, leveBut: 0, avance: 0, avanceBut: 0, roulis: 0, roulisBut: 0, saut: 0, lum: 1, parle: 0, pousse: 0 }));
+  /** Chacun à sa place, selon la forme de la table. */
+  function former(f: D.Forme) {
+    if (f === forme && convives[0].x) return;
+    forme = f;
+    convives.forEach((c, i) => {
+      const [p, q] = [f.places[Math.max(0, i - 1)], f.places[Math.min(8, i + 1)]];
+      const l = Math.hypot(q.x - p.x, q.z - p.z);
+      Object.assign(c, f.places[i], { tx: (q.x - p.x) / l, tz: (q.z - p.z) / l, lacet: f.places[i].face, lacetBut: f.places[i].face });
+    });
+  }
+  former(D.RONDE);
   const de = (qui: Ami) => convives[AMIS.indexOf(qui)];
 
   const m = {
     salle: moteur.mailler(D.salle()),
     murs: [moteur.mailler(D.murDeCote(-1)), moteur.mailler(D.murDeCote(1))],
-    table: moteur.mailler(D.table(convives.map((c) => c.a))),
+    tables: new Map([D.RONDE, D.LONGUE].map((f) => [f, moteur.mailler(D.table(f))] as const)),
+    paravent: moteur.mailler(D.paravent()),
     plateau: moteur.mailler(D.plateau()),
     tabouret: moteur.mailler(D.tabouret()),
     ouvert: moteur.mailler(D.biscuitOuvert()),
@@ -81,6 +93,60 @@ export function creerTablee(moteur: PleinJour) {
     dessin();
     return { p, dessin };
   });
+  // Les papiers qu'on n'a pas encore eus : face contre le paravent, un coin qui rebique
+  const vierges = [0, 1, 2].map((k) => {
+    const p = moteur.panneau(620, 290);
+    const { g } = p;
+    const pli = [92, 128, 70][k];
+    const gauche = k === 1;
+    g.save();
+    if (gauche) g.setTransform(-1, 0, 0, 1, 620, 0);
+    const bord = () => {
+      g.beginPath();
+      g.moveTo(6, 6);
+      g.lineTo(614, 6);
+      g.lineTo(614, 284 - pli);
+      g.lineTo(614 - pli, 284);
+      g.lineTo(6, 284);
+      g.closePath();
+    };
+    bord();
+    g.fillStyle = "#741420";
+    g.fill();
+    g.save();
+    g.clip();
+    g.strokeStyle = "#611019";
+    g.lineWidth = 3;
+    for (let y = 0; y < 8; y++)
+      for (let x = -1; x < 15; x++)
+        for (const d of [23, 15, 7]) {
+          g.beginPath();
+          g.arc(x * 47 + (y % 2) * 23, 290 - y * 42 + 22, d, Math.PI, 0);
+          g.stroke();
+        }
+    g.restore();
+    g.strokeStyle = "#c08d43";
+    g.lineWidth = 3;
+    g.setLineDash([11, 9]);
+    g.beginPath();
+    g.arc(310, 145, 62, 0, 7);
+    g.stroke();
+    g.setLineDash([]);
+    // Le coin plié laisse voir la prédiction, côté crème
+    g.beginPath();
+    g.moveTo(614, 284 - pli);
+    g.lineTo(614 - pli, 284);
+    g.lineTo(614 - pli * 0.94, 284 - pli * 0.9);
+    g.closePath();
+    g.fillStyle = "#fbeed0";
+    g.shadowColor = "#30030a";
+    g.shadowBlur = 12;
+    g.fill();
+    g.restore();
+    p.maj();
+    return p;
+  });
+  const plaque = moteur.panneau(480, 120);
   // Une bouffée de vapeur, un cône de lumière, un souffle de poussière
   const doux1 = (l: number, h: number, f: (g: CanvasRenderingContext2D) => void): Panneau => {
     const p = moteur.panneau(l, h);
@@ -141,8 +207,11 @@ export function creerTablee(moteur: PleinJour) {
     figes: false,
     couverts: new Set<Ami>(),
     trahi: null as Ami | null,
-    /** Devant le paravent : la table n'est plus là. */
-    mur: false,
+    /** Devant le grand paravent de la collection : la table n'est plus là. */
+    mur: null as D.Mural | null,
+    /** Deux curieux passent la tête, et regardent ce papier-là. */
+    curieux: [] as Ami[],
+    interet: null as number | null,
     /** En plein duel : ses voisins s'écartent, on ne voit que lui. */
     duel: null as Ami | null,
   };
@@ -177,10 +246,10 @@ export function creerTablee(moteur: PleinJour) {
       c.saut = Math.max(0, c.saut - dt * 2.2);
       c.parle = Math.max(0, c.parle - dt);
       const sujet = S.duel ?? S.lampe;
-      const ecart = sujet ? c.a - de(sujet).a : 0;
-      c.pousse = doux(c.pousse, ecart && Math.abs(ecart) < 1 ? Math.sign(ecart) * (S.duel ? 0.2 : 0.08) : 0, dt, 5);
-      const vu = !S.lampe || S.lampe === c.qui;
-      c.lum = doux(c.lum, (vu ? 1 : 0.62 - S.secretBut * 0.36) * (1 - (vu && S.lampe ? 0 : S.secretBut * 0.45)), dt, 6);
+      const ecart = sujet ? AMIS.indexOf(c.qui) - AMIS.indexOf(sujet) : 0;
+      c.pousse = doux(c.pousse, ecart && Math.abs(ecart) < 3 ? Math.sign(ecart) * (S.duel ? 0.6 : 0.2) : 0, dt, 5);
+      // La salle s'éteint, pas les visages : chacun garde ses couleurs, à peine plus doux quand on en éclaire un autre
+      c.lum = doux(c.lum, !S.lampe ? 1.06 - S.secretBut * 0.06 : S.lampe === c.qui ? 1.14 : 0.94, dt, 6);
     }
   }
   function angleVers(c: Convive, x: number, z: number) {
@@ -190,46 +259,75 @@ export function creerTablee(moteur: PleinJour) {
     return d;
   }
 
+  /** Ceux qui regardent la collection : à côté du paravent, ou juste au-dessus quand l'écran est étroit. */
+  function curieux(M: D.Mural): Acteur[] {
+    const { haut, demi } = D.mesures(M);
+    const dessus = M.portrait;
+    const cible = S.interet === null ? null : D.caseMurale(S.interet, M).p;
+    return S.curieux.map((qui, i) => {
+      const c = i ? 1 : -1;
+      const souffle = calme ? 0 : Math.sin(S.t * 1.7 + i * 2) * 0.035;
+      const base = { qui, humeur: de(qui).humeur, teinte: [1.08, 1.06, 1.04] as const, ecrase: souffle * 0.25 };
+      if (dessus) return { ...base, x: c * demi * 0.58, y: haut - 0.7 + souffle, z: D.MURAL.z - 0.75, lacet: -c * 0.12, tangage: 0.24, regard: cible ? borne((cible[0] - c * demi * 0.56) * 0.35, -0.5, 0.5) : 0 };
+      const x = c * (demi + 0.95);
+      return { ...base, x, y: D.MURAL.bas - 0.45, z: D.MURAL.z + 0.7, lacet: -c * 0.62, tangage: 0.02, regard: cible ? borne(-c * 0.25 + (cible[0] - x) * 0.05, -0.6, 0.6) : -c * 0.35 };
+    });
+  }
+
   const acteurs = (): Acteur[] =>
+    S.mur ? curieux(S.mur) :
     convives.map((c) => {
       const saut = calme ? 0 : Math.sin(c.saut * Math.PI) * 0.24 * (c.saut > 0 ? 1 : 0);
       const l = c.lum;
       const froid = S.vent;
+      // Se pousser, c'est aussi reculer un peu sa chaise
+      const recul = Math.abs(c.pousse) * 0.45;
       return {
         qui: c.qui,
-        x: Math.sin(c.a + c.pousse) * (D.TABLE.sieges + Math.abs(c.pousse) * 1.4 - c.leve * 0.06),
-        z: -Math.cos(c.a + c.pousse) * (D.TABLE.sieges + Math.abs(c.pousse) * 1.4 - c.leve * 0.06),
+        x: c.x + c.tx * c.pousse + Math.sin(c.a) * recul,
+        z: c.z + c.tz * c.pousse - Math.cos(c.a) * recul,
         y: ASSIS + (DEBOUT - ASSIS) * c.leve + saut,
         jA: -1.45 * (1 - c.leve),
         jB: -1.45 * (1 - c.leve),
         lacet: c.lacet,
-        tangage: c.avance * 0.32,
+        // Vus de haut, ils lèvent le nez : on lit les visages, pas les chapeaux
+        tangage: c.avance * 0.32 - (forme === D.LONGUE ? 0.2 : 0),
         roulis: c.roulis * 0.2,
         regard: c.regard,
         ecrase: calme ? 0 : Math.sin(S.t * 1.9 + c.a * 3) * 0.008 + (c.parle > 0 ? Math.sin(S.t * 17) * 0.012 : 0),
-        teinte: [l * (1.12 - froid * 0.42), l * (0.98 - froid * 0.22), l * (0.86 + froid * 0.12)] as const,
+        teinte: [l * (1.03 - froid * 0.06), l, l * (0.98 + froid * 0.05)] as const,
         humeur: c.humeur,
         parle: c.parle > 0,
       };
     });
+
+  const socle = () => suite(translation(0, 0, forme.plateau.z), echelle(forme.plateau.k));
+  const place = (n: number) => (S.mur ? D.caseMurale(n, S.mur) : D.casePapier(n));
+  let grand: { M: D.Mural; maille: ReturnType<PleinJour["mailler"]> } | null = null;
 
   function objets(): Objet[] {
     const liste: Objet[] = [{ maille: m.salle }];
     // La caméra recule parfois plus loin que le mur : celui de son côté s'efface
     if (S.lacet > -0.25) liste.push({ maille: m.murs[0], sansOmbre: true });
     if (S.lacet < 0.25) liste.push({ maille: m.murs[1], sansOmbre: true });
+    if (S.mur) {
+      if (grand?.M !== S.mur) grand = { M: S.mur, maille: moteur.mailler(D.mural(S.mur)) };
+      liste.push({ maille: grand.maille });
+    } else liste.push({ maille: m.paravent });
     for (const e of epingles) if (e.entree > 0.5) {
-      const c = D.casePapier(e.n);
+      const c = place(e.n);
       liste.push({ maille: m.punaise, M: suite(translation(...c.p), tourY(c.ry), translation(0, c.h / 2 - 0.045, 0.012)), sansOmbre: true });
     }
     if (S.mur) return liste;
-    liste.push({ maille: m.table }, { maille: m.plateau, M: tourY(S.angle) });
+    liste.push({ maille: m.tables.get(forme)! }, { maille: m.plateau, M: suite(socle(), tourY(S.angle)) });
     for (const c of convives) {
       liste.push({ maille: m.tabouret, M: translation(c.x, ASSIS + 0.17, c.z) });
       if (!S.couverts.has(c.qui)) continue;
-      const M = suite(translation(Math.sin(c.a) * 2.03, 0.01, -Math.cos(c.a) * 2.03), tourY(-c.a + 0.6));
+      const [ax, az] = D.devant(forme, c);
+      const [px, pz] = D.devant(forme, c, -0.4, 0.1);
+      const M = suite(translation(ax, 0.01, az), tourY(-c.a + 0.6));
       liste.push({ maille: m.ouvert, M });
-      liste.push({ maille: S.trahi === c.qui ? m.rouge : m.creme, M: suite(translation(Math.sin(c.a - 0.2) * 1.93, 0.05, -Math.cos(c.a - 0.2) * 1.93), tourY(-c.a + 0.35)) });
+      liste.push({ maille: S.trahi === c.qui ? m.rouge : m.creme, M: suite(translation(px, 0.05, pz), tourY(-c.a + 0.35)) });
     }
     LANTERNES.forEach((l, i) => {
       const b = calme ? 0 : (0.02 + S.vent * 0.3) * Math.sin(S.t * (0.9 + S.vent * 1.6) + i * 1.9);
@@ -244,8 +342,18 @@ export function creerTablee(moteur: PleinJour) {
 
   function panneaux(lacet: number, pente: number): PanneauPose[] {
     const liste: PanneauPose[] = [];
+    if (S.mur) {
+      const { haut } = D.mesures(S.mur);
+      liste.push({ p: plaque, M: suite(translation(0, haut + 0.06, D.MURAL.z + 0.21), echelle(0.94, 0.235, 1)), lueur: 0.8 });
+      const pris = new Set(epingles.map((e) => e.n));
+      for (let n = 0; n < D.NB_CASES; n++) {
+        if (pris.has(n)) continue;
+        const c = place(n);
+        liste.push({ p: vierges[(n * 7) % 3], M: suite(translation(...c.p), tourY(c.ry), tourZ(Math.sin(n * 4.7) * 0.035), echelle(c.l * 0.95, c.h * 0.95, 1)), lueur: 0.12 });
+      }
+    }
     for (const e of epingles) {
-      const c = D.casePapier(e.n);
+      const c = place(e.n);
       const k = lisse(e.entree);
       liste.push({ p: e.p, M: suite(translation(c.p[0], c.p[1], c.p[2] + (1 - k) * 0.8), tourY(c.ry), echelle(c.l * (0.6 + 0.4 * k), c.h * (0.6 + 0.4 * k), 1)), opacite: k, lueur: 0.28 });
     }
@@ -256,7 +364,7 @@ export function creerTablee(moteur: PleinJour) {
       const a = S.angle + k * PAS_JOUR;
       const n = nomJour + ecart;
       if (n >= JOURS.length) continue;
-      liste.push({ p: jours[n].p, M: suite(tourY(a), translation(0, 0.146, 1.368), tourX(-Math.PI / 2 + 0.13), echelle(0.92, 0.23, 1)), lueur: ecart ? 0.12 : 0.75, opacite: ecart ? 0.55 : 1 });
+      liste.push({ p: jours[n].p, M: suite(socle(), tourY(a), translation(0, 0.146, 1.368), tourX(-Math.PI / 2 + 0.13), echelle(0.92, 0.23, 1)), lueur: ecart ? 0.12 : 0.75, opacite: ecart ? 0.55 : 1 });
     }
     const vers = (p: P3, l: number, h: number, opacite: number, p2: Panneau): PanneauPose => ({ p: p2, M: suite(translation(...p), tourY(lacet), tourX(-pente), echelle(l, h, 1)), opacite, lueur: 1 });
     const L = S.lampe ? de(S.lampe) : null;
@@ -266,7 +374,8 @@ export function creerTablee(moteur: PleinJour) {
       for (let i = 0; i < 9; i++) {
         const u = (S.t * 0.16 + i / 9) % 1;
         const [x, z] = i % 3 === 0 ? [Math.sin(S.angle + 1.57) * 0.45, Math.cos(S.angle + 1.57) * 0.45] : [Math.sin(S.angle + (i % 3 === 1 ? 0 : 3) * PAS_JOUR) * 0.83, Math.cos(S.angle + (i % 3 === 1 ? 0 : 3) * PAS_JOUR) * 0.83];
-        liste.push(vers([x + Math.sin(u * 5 + i) * 0.1 + S.vent * u * 1.6, 0.5 + u * 1.25, z], 0.35 + u * 0.8, 0.4 + u * 0.95, Math.sin(u * Math.PI) * 0.15 * (1 - S.secret * 0.4), vapeur));
+        const [bx, , bz] = appliquer(socle(), [x, 0, z]);
+        liste.push(vers([bx + Math.sin(u * 5 + i) * 0.1 + S.vent * u * 1.6, 0.5 + u * 1.25, bz], 0.35 + u * 0.8, 0.4 + u * 0.95, Math.sin(u * Math.PI) * 0.15 * (1 - S.secret * 0.4), vapeur));
       }
     return liste;
   }
@@ -280,12 +389,13 @@ export function creerTablee(moteur: PleinJour) {
     const k = (a: P3, b: P3, c: P3): P3 => a.map((x, i) => (x * (1 - s) + b[i] * s) * (1 - v) + c[i] * v) as P3;
     return {
       ...INTERIEUR,
-      soleil: [-0.34, 0.86, 0.5],
-      cSoleil: k([2.5, 1.95, 1.3], [0.75, 0.45, 0.32], [0.55, 0.75, 1.25]),
-      ciel: k([0.56, 0.47, 0.45], [0.2, 0.15, 0.2], [0.22, 0.32, 0.5]),
-      sol: k([0.46, 0.27, 0.2], [0.17, 0.08, 0.08], [0.12, 0.17, 0.26]),
+      // De face et large : les ombres tombent derrière eux, pas sur les visages
+      soleil: [-0.26, 0.66, 0.71],
+      cSoleil: k([1.85, 1.42, 0.98], [0.42, 0.25, 0.19], [0.42, 0.6, 1.0]),
+      ciel: k([0.5, 0.42, 0.42], [0.15, 0.11, 0.16], [0.22, 0.32, 0.5]),
+      sol: k([0.4, 0.24, 0.19], [0.12, 0.06, 0.07], [0.12, 0.17, 0.26]),
       brume: k([0.045, 0.028, 0.032], [0.012, 0.006, 0.01], [0.02, 0.035, 0.06]),
-      densite: 0.05,
+      densite: 0.012,
       haut: [0.02, 0.01, 0.015],
       bas: [0.04, 0.02, 0.025],
     };
@@ -293,6 +403,16 @@ export function creerTablee(moteur: PleinJour) {
 
   return {
     S,
+    former,
+    /** Le milieu du plateau, sur la table. */
+    milieu: (): P3 => [0, 0.15, forme.plateau.z],
+    /** Où est épinglé le papier `n`, selon le paravent qu'on regarde. */
+    place,
+    compte(texte: string) {
+      plaque.g.clearRect(0, 0, 480, 120);
+      ecrire(plaque.g, texte, { x: 10, y: 8, l: 460, h: 104, police: '400 $ "Rozha One", serif', max: 82, couleur: "#ffdc8f" });
+      plaque.maj();
+    },
     convives,
     de,
     avancer,
@@ -308,7 +428,7 @@ export function creerTablee(moteur: PleinJour) {
     },
     airs() {
       convives.forEach((c, i) => {
-        c.humeur = AIRS[(i + Math.floor(S.t)) % AIRS.length];
+        c.humeur = c.qui === JOUEUR ? "neutre" : AIRS[(i + Math.floor(S.t)) % AIRS.length];
         Object.assign(c, { tenu: false, lacetBut: c.face, leveBut: 0, avanceBut: 0, roulisBut: 0 });
       });
     },
@@ -333,6 +453,12 @@ export function creerTablee(moteur: PleinJour) {
       const c = de(qui);
       c.tenu = true;
       c.vise = c.x > 0 ? 0.7 : -0.7;
+    },
+    /** Il se tourne du côté où `autre` n'est pas. */
+    fuir(qui: Ami, autre: Ami) {
+      const c = de(qui);
+      const sens = AMIS.indexOf(qui) > AMIS.indexOf(autre) ? 1 : -1;
+      Object.assign(c, { tenu: true, vise: sens * 0.75, lacetBut: c.face + sens * 0.4 });
     },
     regarder(qui: Ami, autre: Ami) {
       const c = de(qui);

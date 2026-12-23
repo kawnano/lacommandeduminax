@@ -238,9 +238,31 @@ function terminus() {
   return m;
 }
 
-/** Où le nom s'allume dans chaque décor. */
-const ENSEIGNE: Record<Arret, [number, number]> = { "La Mine": [0, 5], "Le Ring": [0, 4.62], "Vieille Ville": [2.4, 2.7], "Le Grand Huit": [-0.4, 7.75], "Le Stade": [0, 5.6], Terminus: [6.4, 3.35] };
+/** Le premier bus : le même que le nôtre, vu de dehors, allumé, avec les mêmes places. Centré en 0, posé sur la route de notre côté. */
+export const JUMEAU = { z: -5.9, vitre: -4.72, ecart: 1.95, demi: 11.7, bas: 3.17, haut: 5.54, pieds: 2.57, taille: 1.12 };
+function jumeau() {
+  const m = new Maille();
+  const { demi, bas, haut, ecart } = JUMEAU;
+  m.peindre("#d8482f", { brille: 0.7, braise: 0.06 }).boite(0, (SOL + 0.35 + bas) / 2, -6.2, demi, (bas - SOL - 0.35) / 2, 1.5, 0.16, "z-");
+  m.peindre("#f3e3bd", { brille: 0.5, braise: 0.12 }).boite(0, bas - 0.12, -4.72, demi, 0.12, 0.09, 0.04, "z-");
+  m.peindre("#c9a873", { brille: 0.5, braise: 0.02 }).boite(0, haut + 0.62, -6.2, demi, 0.62, 1.5, 0.2, "z-");
+  // Dedans : une paroi chaude, le tube, les dossiers.
+  m.peindre("#c98f4e", { braise: 0.16 }).boite(0, 4.7, -7.75, demi - 0.1, 1.5, 0.05, 0, "z-");
+  for (let x = -demi + 1.6; x < demi - 1; x += 3.4) m.peindre("#fff0cf", { braise: 1 }).boite(x, haut - 0.16, -6.4, 1.3, 0.09, 0.12, 0.04, "z-");
+  m.peindre("#f5b21a", { brille: 0.8, braise: 0.12 }).tube([[-demi, haut - 0.42, -5.1], [demi, haut - 0.42, -5.1]], 0.06, 6);
+  for (let i = -5; i <= 5; i++) m.peindre("#2f3a78", { braise: 0.1 }).boite(i * ecart, bas + 0.45, -6.75, ecart / 2 - 0.08, 0.95, 0.1, 0.1, "z-");
+  for (let i = -5; i <= 4; i += 3) m.peindre("#23242b", { brille: 0.6 }).boite((i + 0.5) * ecart, (bas + haut) / 2, -4.74, 0.1, (haut - bas) / 2, 0.08, 0.03, "z-");
+  for (const x of [-7.6, 7.2]) m.poser(x, SOL + 0.62, -4.62, { rx: Math.PI / 2 }, () => m.peindre("#17181c", { brille: 0.3 }).tour(0, -0.2, 0, [[0.62, 0], [0.62, 0.26], [0.36, 0.3]], 18).peindre("#c4c8cf", { brille: 1 }).tour(0, 0.1, 0, [[0.34, 0], [0.3, 0.05], [0, 0.07]], 14));
+  m.peindre("#fff4d2", { braise: 1 }).boite(demi, SOL + 1.1, -4.95, 0.06, 0.2, 0.24, 0.05, "");
+  m.peindre("#ff2a1f", { braise: 0.8 }).boite(-demi, SOL + 1.2, -4.95, 0.06, 0.24, 0.16, 0.05, "");
+  return m;
+}
+
+/** Où le nom s'allume dans chaque décor ; au terminus, l'afficheur du bus le dit déjà. */
+const ENSEIGNE: Partial<Record<Arret, [number, number]>> = { "La Mine": [0, 5], "Le Ring": [0, 4.62], "Vieille Ville": [2.4, 2.7], "Le Grand Huit": [-0.4, 7.75], "Le Stade": [0, 5.6] };
 export type Decor = { nom: Arret; x: number };
+/** Le bus d'à côté : où il en est, qui est dedans, et jusqu'où ils ont essuyé leur vitre (0 à 1). */
+export type Jumeau = { x: number; poses: Pose[]; places: number[]; essuye: number; /** Où il s'arrête à côté de nous. */ la: number };
 type Voiture = { modele: number; z: number; v: number; x: number };
 
 export function creerVille(r: Rendu) {
@@ -270,6 +292,36 @@ export function creerVille(r: Rendu) {
   const enseignes = ENSEIGNES.map((e) => ({ ...e, image: neon(e.texte, e.c, 640), rgb: [1, 3, 5].map((i) => (parseInt(e.c.slice(i, i + 2), 16) / 255) ** 2.2) as P3 }));
   const NOMS: Record<Arret, string> = { "La Mine": "#ffc257", "Le Ring": "#ff5a4a", "Vieille Ville": "#c89bff", "Le Grand Huit": "#ff6fa8", "Le Stade": "#8dffb0", Terminus: "#ffd9a0" };
   const noms = Object.fromEntries(Object.entries(NOMS).map(([k, c]) => [k, neon(k.toUpperCase(), c, 768)])) as Record<Arret, ReturnType<typeof neon>>;
+  const autre = r.mailler(jumeau());
+  const nomAutre = neon("LE PREMIER BUS", "#ff3205", 768);
+  // Sa vitre : la buée, et un rond essuyé devant chaque tête.
+  const vitre = r.image(1024, 124);
+  let vitreFaite = "";
+  function embuer(j: Jumeau) {
+    const cle = `${j.places.join()}:${Math.round(j.essuye * 14)}`;
+    if (cle === vitreFaite) return;
+    vitreFaite = cle;
+    const { g, l, h: H } = vitre;
+    const u = l / (2 * JUMEAU.demi);
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, l, H);
+    g.fillStyle = "rgb(70 52 44 / .62)";
+    g.fillRect(0, 0, l, H);
+    g.globalCompositeOperation = "destination-out";
+    g.lineCap = g.lineJoin = "round";
+    g.lineWidth = 0.62 * u;
+    j.places.forEach((p, i) => {
+      const cx = (p + JUMEAU.demi) * u, n = Math.round(26 * Math.min(1, j.essuye * 1.25 - (i % 3) * 0.1));
+      if (n < 2) return;
+      g.beginPath();
+      for (let k = 0; k <= n; k++) {
+        const a = k * 0.62 + i, R = (0.12 + 0.44 * (k / 26)) * u;
+        g.lineTo(cx + Math.cos(a) * R * 1.1, H * 0.47 + Math.sin(a) * R);
+      }
+      g.stroke();
+    });
+    vitre.maj();
+  }
   const voitures: Voiture[] = [
     { modele: 0, z: -11, v: -8, x: 10 },
     { modele: 1, z: -14, v: 10, x: -20 },
@@ -282,7 +334,7 @@ export function creerVille(r: Rendu) {
   return {
     voitures,
     /** Tout ce qu'on voit dehors. `mer` : où la ville s'arrête. `coureurs` : ceux qui courent après le bus. */
-    image({ avance, t, nuit, pluie: force, decors, mer, regard, coureurs, vite }: { avance: number; t: number; nuit: number; pluie: number; decors: Decor[]; mer: number; regard: number; coureurs: Pose[]; vite: number }) {
+    image({ avance, t, nuit, pluie: force, decors, mer, regard, coureurs, vite, jumeau: j }: { avance: number; t: number; nuit: number; pluie: number; decors: Decor[]; mer: number; regard: number; coureurs: Pose[]; vite: number; jumeau: Jumeau | null }) {
       const objets: Objet[] = [];
       const panneaux: Panneau[] = [];
       const halos: Halo[] = [];
@@ -316,7 +368,9 @@ export function creerVille(r: Rendu) {
         const X = x + regard * 0.62;
         const z = -17.2;
         objets.push({ maille: arrets[d.nom], M: translation(X, SOL, z) });
-        const [px, py] = ENSEIGNE[d.nom];
+        const ou = ENSEIGNE[d.nom];
+        if (!ou) continue;
+        const [px, py] = ou;
         const L = d.nom === "Le Stade" ? 3.8 : 4.6;
         objets.push({ maille: pancarte, M: suite(translation(X + px, SOL + py, z + 2.6), echelle(L + 0.3, L * 0.2, 1)) });
         if (py < 3) for (const s of [-1, 1]) objets.push({ maille: mat, M: suite(translation(X + px + s * L * 0.42, SOL, z + 2.5), echelle(1, py, 1)) });
@@ -340,6 +394,22 @@ export function creerVille(r: Rendu) {
         halos.push({ x: regard + (p.x - 0.5) * 34, y, z: p.z, rx: 0.014, ry: 0.34, c: [0.16 * force, 0.19 * force, 0.27 * force].map((q) => q * (0.5 + 0.5 * nuit)) as P3, trait: true });
       }
       void vite;
+      if (j) {
+        embuer(j);
+        // Pas de reflet pour lui : il est trop près, on ne voit pas la route entre nous.
+        objets.push({ maille: autre, M: translation(j.x, 0, 0), sansOmbre: true });
+        // Son nom tombe entre deux de nos barres.
+        const baie = (Math.floor(j.la / 3.24) + 0.5) * 3.24;
+        const nom = regard + (baie - regard) * 1.42 - j.la;
+        for (const s of [nom - 7.8, nom, nom + 7.8]) {
+          if (Math.abs(s) > JUMEAU.demi - 2.3) continue;
+          objets.push({ maille: pancarte, M: suite(translation(j.x + s, JUMEAU.haut + 0.4, -4.62), echelle(3.6, 0.6, 1)), sansOmbre: true });
+          panneaux.push({ image: nomAutre, M: suite(translation(j.x + s, JUMEAU.haut + 0.4, -4.55), echelle(3.3, 0.55, 1)), lueur: 1 });
+        }
+        panneaux.push({ image: vitre, M: suite(translation(j.x, (JUMEAU.bas + JUMEAU.haut) / 2, JUMEAU.vitre), echelle(2 * JUMEAU.demi, JUMEAU.haut - JUMEAU.bas, 1)), lueur: 0.6 });
+        halos.push({ x: j.x + JUMEAU.demi + 0.6, y: SOL + 1.1, z: -4.6, rx: 2.4, ry: 1.7, c: [1.2, 1, 0.7] });
+        return { objets, panneaux, halos: halos.filter((q) => !q.trait || q.z > -4.5), figurines: [...coureurs, ...j.poses] };
+      }
       return { objets, panneaux, halos, figurines: coureurs };
     },
   };

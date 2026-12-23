@@ -163,7 +163,8 @@ void main(){
  vec4 b=porte>.5?vec4(.5,0,0,0):texture(buee,u);float px=1.6/1536.;
  vec2 pente=porte>.5?vec2(0):vec2(texture(buee,u+vec2(px,0)).r-texture(buee,u-vec2(px,0)).r,texture(buee,u+vec2(0,px*3.4)).r-texture(buee,u-vec2(0,px*3.4)).r);
  // La buée est plus épaisse en bas et dans les coins, avec le grain des gouttelettes.
- float ep=mix(.86,1.,br(P*.9+3.))*mix(1.,.9,smoothstep(.2,.9,u.y));float f=b.r*ep*(1.-nette);
+ float ep=mix(.86,1.,br(P*.9+3.))*mix(1.,.9,smoothstep(.2,.9,u.y));// Au matin, la buée n'est plus qu'une brume dorée, percée seulement là où l'on a dessiné.
+ float f=mix(b.r,1.-b.a,porte>.5?0.:nette)*ep*(1.-nette*(porte>.5?1.:.62));pente*=1.-nette;
  float grain=br(P*34.)*.6+br(P*71.)*.4,tour=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
  vec3 g=posees(P,2.3)+posees(P+7.3,4.7)*.8;vec4 w=coulent(P,1.)+coulent(P+vec2(3.3,1.7),1.6)*.7;
  float eau=clamp((g.z+w.z)*pluie,0.,1.);vec2 dev=(g.xy+w.xy)*pluie*.16;
@@ -179,6 +180,7 @@ void main(){
  float arete=clamp(dot(pente,vec2(-.35,-.94))*1.6,0.,1.)*(1.-smoothstep(.5,.95,f));c+=arete*(vec3(.1,.095,.085)*tube+rue*.35);
  c+=vec3(.5,.52,.55)*tube*smoothstep(.35,.0,length(g.xy/max(g.z,.01)-vec2(-.35,.5)))*g.z*pluie*.35*(1.-f);
  // À l'aube, tout ce que des doigts ont dessiné dans la nuit reparaît dans le soleil.
+ if(porte<.5)c*=1.-.34*aube*max(texture(buee,u+vec2(-.0016,.011)).a-b.a,0.);
  float mem=b.a*aube;c=mix(c,mix(c*.6+vec3(1.7,.95,.4),vec3(.95,.34,.05),smoothstep(.75,1.5,dot(c,vec3(.33)))),mem*.92);
  // Le reflet du tube dans la vitre.
  c+=vec3(1.,.86,.62)*tube*.035*smoothstep(.5,0.,abs(P.y-6.05-.05*sin(P.x*.8)))*(1.-f*.6);

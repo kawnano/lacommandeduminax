@@ -7,6 +7,8 @@ import { surnomDe } from "@/lib/bande";
 
 export const AMIS = ["coureur", "durag", "ours", "nain", "gobelin", "chat", "parrain", "randonneur", "gorille"] as const;
 export type Ami = (typeof AMIS)[number];
+/** La figurine de celui qui joue : assise avec les autres, jamais visée ni soupçonnée. Dans le site, ce sera celle du compte. */
+export const JOUEUR: Ami = "nain";
 
 const petit = (nom: string) => nom.charAt(0).toLowerCase() + nom.slice(1);
 const formes = (qui: string) => {
@@ -33,9 +35,11 @@ export type Papier = {
   /** Le même ordre, quand la personne visée, c'est moi. */
   surToi: string;
   approches: readonly [Approche, Approche, Approche];
-  /** Le complice se prépare (`louche`) ; s'il n'y est pour rien, il s'explique (`alibi`). */
+  /** Quelqu'un a l'air de préparer cette prédiction-là (`louche`), et son excuse (`alibi`). Vraie ou fausse : rien ne le dit. */
   louche: string;
   alibi: string;
+  /** Un deuxième air louche sur le même sujet, chez quelqu'un d'autre : un seul des deux est le bon. */
+  double: readonly [louche: string, alibi: string];
   /** Comment la prédiction se réalise. Entre guillemets : quelqu'un parle. */
   arrive: readonly string[];
   aveu: string;
@@ -55,6 +59,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} te propose une partie. Il a l'air calme. Trop calme.",
     alibi: "« Moi, calme ? Je digérais. »",
+    double: ["{C} s'échauffe les pouces. Puis il bâille.", "« J'ai mal dormi. Et mal aux pouces. »"],
     arrive: ["Tu gagnes 5 à 0. Toi.", "« Bien joué », disent-ils tous. Tous."],
     aveu: "J'ai perdu exprès. Tu crois que c'était facile ?",
   },
@@ -71,6 +76,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} demande ton fruit préféré. Il note la réponse.",
     alibi: "« C'était pour la salade de fruits. »",
+    double: ["{C} cache une banane dans sa poche.", "« C'est mon goûter. Pas touche. »"],
     arrive: ["« C'est quoi, déjà, le truc long et jaune ? »", "Tu as répondu « une banane ». Quelqu'un a souri."],
     aveu: "BANANE ! Tu l'as dit ! Quatre jours que j'attends.",
   },
@@ -87,6 +93,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} te donne rendez-vous à 19 h 07. Précisément.",
     alibi: "« 19 h 07, c'est mon bus. »",
+    double: ["{C} demande si ta montre marche. Deux fois.", "« La mienne retarde. Depuis 2019. »"],
     arrive: ["Tu arrives à l'heure. Il n'y a personne.", "« Mais… c'était à 20 h. »"],
     aveu: "Je t'ai menti d'une heure. C'était pour ton bien.",
   },
@@ -103,6 +110,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} s'isole pour parler à son téléphone. Longtemps.",
     alibi: "« Je dictais mes courses. J'ai beaucoup de courses. »",
+    double: ["{C} s'éclaircit la voix. Rien ne vient.", "« J'avais avalé de travers. »"],
     arrive: ["Un vocal. Six minutes quarante.", "« Alors, pour comprendre, il faut remonter à lundi. »"],
     aveu: "Six minutes quarante. J'ai décrit une lampe.",
   },
@@ -119,6 +127,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} te regarde, ouvre la bouche, la referme. Trois fois.",
     alibi: "« Un noyau de litchi. C'est passé. »",
+    double: ["{C} te regarde des pieds à la tête. Il approuve.", "« T'avais une étiquette qui dépassait. »"],
     arrive: ["« Franchement, heureusement que t'es là. »", "Personne n'a ri. C'est ça qui est louche."],
     aveu: "Je l'ai répété devant ma glace. Je le pensais presque.",
   },
@@ -135,6 +144,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} compte les raviolis. Puis les invités. Puis toi.",
     alibi: "« J'en avais vu un tomber. »",
+    double: ["{C} n'a presque rien mangé. Lui.", "« J'ai mangé avant. Et pendant. »"],
     arrive: ["Il reste un ravioli. Personne n'y touche. Personne.", "« Vas-y, prends. » Ils te regardent tous mâcher."],
     aveu: "Ce ravioli, j'en ai rêvé toute la nuit.",
   },
@@ -151,6 +161,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} chantonne. Quand tu arrives, il tousse.",
     alibi: "« Non mais j'ai vraiment un rhume. »",
+    double: ["{C} s'est assis sur la télécommande. Il le sait.", "« Je m'assois toujours dessus. »"],
     arrive: ["« C'est un film de sous-marin. »", "Douzième minute : le capitaine chante."],
     aveu: "Le sous-marin, c'était moi. L'idée, pas le rôle.",
   },
@@ -167,6 +178,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} n'est pas d'accord avec toi. Sur la météo.",
     alibi: "« Il pleuvait. J'avais raison. »",
+    double: ["{C} est d'accord avec toi. Sur tout. Depuis ce matin.", "« J'avais la flemme de débattre. »"],
     arrive: ["Le débat dure depuis 1 h 10. On ferme.", "« Bon… t'as raison. » C'est ta voix, ça."],
     aveu: "« T'as raison » ! J'ai noté la date et l'heure.",
   },
@@ -183,6 +195,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} fixe tes pieds. Il compte jusqu'à quatre.",
     alibi: "« T'as un lacet défait depuis mardi. »",
+    double: ["{C} cherche une chanson. Il te regarde. Il cherche encore.", "« C'était pour mon réveil. »"],
     arrive: ["Ta chanson. Au rayon surgelés.", "Quatre secondes. Quelqu'un filmait."],
     aveu: "Quatre secondes. J'ai la vidéo. Et une copie.",
   },
@@ -199,6 +212,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} arrive avec un sac. Il repart sans.",
     alibi: "« C'était la poubelle. De rien. »",
+    double: ["{C} demande si t'as rien perdu, par hasard.", "« Je demande à tout le monde. C'est poli. »"],
     arrive: ["Ton chargeur est revenu. Au milieu de la table.", "« Il a toujours été là. » Non."],
     aveu: "Je l'avais depuis deux ans. Pardon pour le câble.",
   },
@@ -215,6 +229,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} chuchote. Il s'arrête quand tu passes.",
     alibi: "« On parlait de ton cadeau. Enfin, qu'on n'en a pas. »",
+    double: ["{C} vérifie que personne n'écoute. Il te parle météo.", "« Il allait pleuvoir. C'est sensible. »"],
     arrive: ["« Tu le gardes pour toi. J'apprends l'accordéon. »", "Il n'y a pas d'accordéon. Il n'y en a jamais eu."],
     aveu: "L'accordéon, c'était faux. Tu as tenu onze minutes.",
   },
@@ -231,6 +246,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} fait défiler ses photos. Il en est à 2016.",
     alibi: "« Je cherchais une recette. De 2016. »",
+    double: ["{C} demande si tu as toujours ton poncho.", "« Il fait froid. Je pensais à toi. »"],
     arrive: ["Une photo dans la conversation. Toi. 2016. En poncho.", "Onze cœurs. Aucun n'est sincère."],
     aveu: "J'ai remonté huit mille photos. Le poncho les valait.",
   },
@@ -247,6 +263,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} surveille ta tasse. Pas toi. Ta tasse.",
     alibi: "« Normal. C'est la mienne. »",
+    double: ["{C} ne lâche plus la théière. À deux mains.", "« J'avais froid aux doigts. »"],
     arrive: ["Sixième tasse de thé. Tu n'as rien demandé.", "« T'avais soif, non ? » Il est 3 h, tu ne dors pas."],
     aveu: "Six tasses. Je ne sens plus mon bras.",
   },
@@ -263,6 +280,7 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} écrit. Efface. Écrit. Ton téléphone se tait.",
     alibi: "« Je jouais aux échecs. J'ai perdu. »",
+    double: ["{C} relit une vieille conversation. Il grimace.", "« J'avais envoyé un pouce. À tort. »"],
     arrive: ["Un message : « Oui carrément ! »", "Tu remontes. Ta question date du 4 mars."],
     aveu: "Neuf mois. Je voulais choisir mes mots.",
   },
@@ -279,12 +297,13 @@ export const PAPIERS: readonly Papier[] = [
     ],
     louche: "{C} soupire en te voyant. Un soupir préparé.",
     alibi: "« J'ai monté trois étages. »",
+    double: ["{C} dit qu'il te doit quelque chose. Il ne dit pas quoi.", "« Douze euros. Voilà. T'es content ? »"],
     arrive: ["Un mot sur ta porte : « Pardon. Vraiment. »", "Pardon de quoi ? Tu as vérifié le frigo."],
     aveu: "Je n'ai rien fait. C'est ça, la mission.",
   },
 ];
 
-/** Les airs louches de ceux qui n'y sont pour rien, et leur excuse, un jour ou deux après. */
+/** Des airs louches sans aucun rapport, et leur excuse, un jour ou deux après. */
 export const FAUSSES_PISTES: readonly (readonly [louche: string, alibi: string])[] = [
   ["{C} plie sa serviette. La déplie. Te regarde.", "« Je fais un cygne. Laisse-moi. »"],
   ["{C} change de sujet quand tu arrives.", "« On cherchait ta date d'anniversaire. Personne ne l'a. »"],
@@ -299,6 +318,18 @@ export const FAUSSES_PISTES: readonly (readonly [louche: string, alibi: string])
   ["{C} transpire dès que tu parles.", "« C'est la soupe. Elle est très chaude. »"],
   ["{C} répète une phrase devant la vitre.", "« Je m'entraîne à dire non. Ça ne marche pas. »"],
 ];
+
+/**
+ * Ce qu'un voisin pense d'une excuse. `ferme` : elle est vraie, à coup sûr. `mou` et `doute` ne prouvent rien : le complice en a toujours
+ * un des deux (ou pas d'excuse du tout), mais il n'est pas le seul. `note` : ce qu'on s'en rappelle le dimanche.
+ */
+export type Avis = "ferme" | "mou" | "doute";
+export const AVIS: Record<Avis, { dit: readonly string[]; note: string }> = {
+  ferme: { dit: ["C'est vrai. J'y étais.", "Je confirme. J'ai la photo.", "Exact. Hélas."], note: "{C} a confirmé son excuse." },
+  mou: { dit: ["Vrai. Enfin, j'étais aux toilettes.", "C'est ce qu'il m'a dit de dire.", "Oui. Je crois. Non ?"], note: "{C} a confirmé. Mollement." },
+  doute: { dit: ["Ah bon ? À moi, il a dit autre chose.", "Première nouvelle.", "Mouais."], note: "{C} n'a pas cru son excuse." },
+};
+export const SANS_EXCUSE = "Il ne s'est pas expliqué.";
 
 /** Pendant ce temps, les autres font leurs missions. */
 export const PENDANT_CE_TEMPS: readonly string[] = [

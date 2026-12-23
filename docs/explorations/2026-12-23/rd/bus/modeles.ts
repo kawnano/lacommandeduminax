@@ -12,12 +12,13 @@ export const Z_ASSIS = -0.2;
 export const PORTE = { x: 7.95, demi: 0.98, haut: 6.2 };
 export const BARRES = [-3.24, 0, 3.24];
 /** La hauteur du bouton d'arrêt sur chaque barre. */
-export const Y_BOUTON = 3.72;
-export const Z_BARRE = 1.15;
+export const Y_BOUTON = 4;
+/** Les barres montent derrière les dossiers, contre la vitre : devant personne, et elles s'arrêtent sous les affiches. */
+export const Z_BARRE = -0.74;
 /** La barre où pendent les poignées. */
 export const RAIL = { y: 6.72, z: 1.15 };
 /** Les affiches au-dessus de la vitre : leur centre, leur taille. */
-export const AFFICHES = { y: 7.28, z: -0.62, l: 2.5, h: 0.86, pente: 0.3, x: [-5.2, -2.6, 0, 2.6, 5.2] };
+export const AFFICHES = { y: 7.28, z: -0.5, l: 2.5, h: 0.86, pente: 0.3, x: [-4.39, -1.79, 0.81, 3.41, 6.01] };
 export const AFFICHEUR = { l: 3.8, h: 0.58, points: [132, 20] as [number, number] };
 
 const CREME = "#d6c096", PETROLE = "#1d5a5c", JAUNE = "#f5b21a", CAOUTCHOUC = "#26272d", CORAIL = "#d8482f";
@@ -59,9 +60,9 @@ export function caisse() {
   // Les barres, le long rail, leurs attaches.
   m.peindre(JAUNE, { brille: 0.9 });
   for (const x of BARRES) {
-    m.tube([[x, 0, Z_BARRE], [x, 8.6, Z_BARRE]], 0.066, 10);
-    m.tour(x, 0, Z_BARRE, [[0.2, 0], [0.2, 0.05], [0.09, 0.12]], 14);
-    m.boule(x, RAIL.y, Z_BARRE, 0.12, 0.12, 0.12, 10);
+    m.tube([[x, 0, Z_BARRE], [x, 6.5, Z_BARRE]], 0.066, 10);
+    m.boule(x, 6.5, Z_BARRE, 0.13, 0.09, 0.13, 10);
+    m.boule(x, 2.74, Z_BARRE, 0.13, 0.08, 0.13, 10);
   }
   m.tube([[-10, RAIL.y, RAIL.z], [11, RAIL.y, RAIL.z]], 0.06, 10);
   return m;

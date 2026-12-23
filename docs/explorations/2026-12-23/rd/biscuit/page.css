@@ -35,6 +35,11 @@ body{background:#0b0607;color:var(--creme);overflow:hidden;position:fixed;inset:
 .parole.neuf span{animation:gonfle .26s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gonfle{from{transform:scale(.4);opacity:0}}
 
+.dit small{display:block;margin-top:5px;font-size:.9375rem;font-weight:600;color:#a5121f}
+.toi{position:absolute;left:0;top:0;margin:0;z-index:2}
+.toi span{display:block;padding:5px 14px 7px;border-radius:14px;background:var(--doree);color:var(--encre);font-weight:700;font-size:1rem;line-height:1.2;box-shadow:0 6px 18px -4px #000a;animation:gonfle .4s cubic-bezier(.2,1.6,.4,1) backwards}
+.toi::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% - 8px);border:8px solid transparent;border-top:10px solid var(--doree);border-bottom:0}
+.jeu.pc .toi span{font-size:1.25rem;padding:7px 18px 9px;border-radius:17px}
 .tetes button{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px;border-radius:50%;background:none;padding:0}
 .touche-papier{position:absolute;background:none;padding:0;border-radius:8px}
 .cases button{position:absolute;background:none;padding:0;border-radius:4px}

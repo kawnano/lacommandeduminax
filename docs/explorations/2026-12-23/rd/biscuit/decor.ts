@@ -22,13 +22,13 @@ export const RONDE: Forme = {
   }),
 };
 export const LONGUE: Forme = {
-  rx: 2.08,
+  rx: 1.86,
   rz: 2.95,
   z0: -0.4,
   n: 2.7,
-  plateau: { k: 0.8, z: -0.62 },
-  couvert: 0.82,
-  places: ([[-2.48, 0.72, -1.5, 0.62], [-2.5, -0.9, -1.4, 0.6], [-2.28, -2.5, -1.05, 0.48], [-1.18, -3.62, -0.4, 0.2], [0, -3.82, 0, 0], [1.18, -3.62, 0.4, -0.2], [2.28, -2.5, 1.05, -0.48], [2.5, -0.9, 1.4, -0.6], [2.55, 0.78, 1.5, -0.66]] as const).map(([x, z, a, face]) => ({ x, z, a, face })),
+  plateau: { k: 0.71, z: -0.55 },
+  couvert: 0.8,
+  places: ([[-2.2, 0.85, -1.5, 0.55], [-2.24, -0.85, -1.4, 0.5], [-2.12, -2.5, -1.05, 0.4], [-1.13, -3.66, -0.4, 0.18], [0, -3.86, 0, 0], [1.13, -3.66, 0.4, -0.18], [2.12, -2.55, 1.05, -0.4], [2.24, -0.95, 1.4, -0.5], [2.3, 0.95, 1.5, -0.55]] as const).map(([x, z, a, face]) => ({ x, z, a, face })),
 };
 /** Mon assiette, au premier plan. */
 export const ASSIETTE: P3 = [0, 0.045, 1.98];
@@ -245,6 +245,11 @@ export function salle() {
   const S = TABLE.sol;
   // Le parquet, sombre, plus clair autour de la table
   for (let i = -16; i < 16; i++) m.peindre(nuance("#3b1d17", 0.85 + 0.3 * Math.abs(Math.sin(i * 12.9))), { brille: 0.35 }).boite(i * 0.72 + 0.36, S - 0.05, 8, 0.352, 0.05, 17, 0, "x-x+y-z-");
+  // Un grand tapis sous la table, bleu nuit à galons
+  tourner(m, [0, S + 0.012, -0.3], [[0.02, 0], [3.1, 0], [3.2, 0], [3.3, 0], [3.42, 0], [4.05, 0], [4.15, 0], [4.25, 0]], 96, (a, u) => {
+    const j = Math.round(u * 7);
+    return j === 2 || j === 6 ? "#b98a3c" : j === 4 || j === 5 ? (Math.sin(a * 48) > 0 ? "#3f1019" : "#4a141d") : "#112536";
+  }, { brille: 0.06 });
   // Le mur du fond : un vert profond, une plinthe, une cimaise dorée
   m.peindre("#0f403d", { brille: 0.15 }).boite(0, 3, -6.6, 13, 5, 0.2, 0, "z-x-x+y-");
   m.peindre("#0b2f2e", { brille: 0.2 }).boite(0, S + 0.85, -6.38, 13, 0.85, 0.08, 0, "z-y-");
@@ -316,8 +321,8 @@ export function paravent() {
 }
 
 /** Le grand paravent de la collection : autant de battants que de colonnes, posé en accordéon. */
-export type Mural = { cols: number; rangs: number };
-const PAS = { x: 1.62, y: 0.83 };
+export type Mural = { cols: number; rangs: number; portrait?: boolean };
+const PAS = { x: 1.6, y: 0.765 };
 export const MURAL = { z: -4.3, bas: -1.45, pli: 0.09, l: 1.5, h: 1.5 / (1240 / 580) };
 /** Le haut et la demi-largeur du grand paravent. */
 export const mesures = ({ cols, rangs }: Mural) => ({ haut: MURAL.bas + rangs * PAS.y + 0.18, demi: (cols * PAS.x) / 2 });
@@ -332,7 +337,7 @@ export function mural(M: Mural) {
   const [y, h] = [(haut + MURAL.bas) / 2, (haut - MURAL.bas) / 2 + 0.06];
   for (let c = 0; c < M.cols; c++)
     m.poser((c - (M.cols - 1) / 2) * PAS.x, 0, MURAL.z, { ry: (c % 2 ? -1 : 1) * MURAL.pli }, () => {
-      m.peindre("#5d111c", { brille: 0.6 }).boite(0, y, -0.02, PAS.x / 2, h, 0.035, 0, "");
+      m.peindre("#2c0f15", { brille: 0.7 }).boite(0, y, -0.02, PAS.x / 2, h, 0.035, 0, "");
       m.peindre("#3a0d14", { brille: 0.7 });
       for (const s of [-1, 1]) m.boite((s * PAS.x) / 2, y, 0, 0.045, h + 0.05, 0.06, 0.02, "");
       m.boite(0, haut + 0.06, 0, PAS.x / 2, 0.055, 0.065, 0.02, "").boite(0, MURAL.bas - 0.06, 0, PAS.x / 2, 0.055, 0.065, 0.02, "");
@@ -340,8 +345,8 @@ export function mural(M: Mural) {
       for (const s of [-1, 1]) m.boite((s * PAS.x) / 2, haut + 0.16, 0, 0.05, 0.045, 0.065, 0.02, "").boite((s * PAS.x) / 2, MURAL.bas - 0.3, 0, 0.035, 0.18, 0.04, 0.02, "");
     });
   // La plaque du compte, au milieu du linteau
-  m.peindre(OR, { brille: 0.8 }).boite(0, haut + 0.06, MURAL.z + 0.16, 0.66, 0.2, 0.03, 0.02, "");
-  m.peindre("#2a1114", { brille: 0.7 }).boite(0, haut + 0.06, MURAL.z + 0.185, 0.62, 0.165, 0.02, 0.01, "");
+  m.peindre(OR, { brille: 0.8 }).boite(0, haut + 0.06, MURAL.z + 0.16, 0.52, 0.17, 0.03, 0.02, "");
+  m.peindre("#2a1114", { brille: 0.7 }).boite(0, haut + 0.06, MURAL.z + 0.185, 0.485, 0.135, 0.02, 0.01, "");
   return m;
 }
 /** Le mur de gauche (-1) ou de droite (1), qu'on voit quand la caméra se penche. */

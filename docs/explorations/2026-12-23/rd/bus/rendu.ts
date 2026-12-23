@@ -12,7 +12,7 @@ import * as G from "./nuanceurs";
 
 export type Envoi = { vao: WebGLVertexArrayObject; nb: number };
 /** `allume` : force de la lumière propre du modèle (1 par défaut). */
-export type Objet = { maille: Envoi; M?: Matrice; allume?: number; sansOmbre?: boolean };
+export type Objet = { maille: Envoi; M?: Matrice; allume?: number; sansOmbre?: boolean; /** Demi-largeur : hors de la vue, on ne le dessine pas. */ large?: number };
 export type Image2D = { g: CanvasRenderingContext2D; l: number; h: number; texture: WebGLTexture; maj: () => void };
 /** Un panneau : une image à sa place ; `boite` en prend un morceau ; `points` en fait un afficheur à points. */
 export type Panneau = { image: Image2D; M: Matrice; boite?: [number, number, number, number]; points?: [number, number]; decale?: number; lueur?: number };
@@ -67,6 +67,8 @@ export type Scene = {
   ville: { objets: Objet[]; panneaux: Panneau[]; halos: Halo[]; figurines: Pose[] };
   portes: Vitre[];
   traits: Trait[];
+  /** Les dessins de la nuit, remis en page une fois, juste avant l'aube. */
+  memoire: Trait[] | null;
   /** La buée qui revient depuis la dernière image, en 255es ; négatif : tout effacer (nouvelle nuit). */
   buee: number;
 };
@@ -95,6 +97,9 @@ function rotation(lacet: number, tangage: number, roulis: number) {
 }
 const melange3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
+/** Ce que l'on accepte de calculer ; baisse quand l'appareil peine. */
+export type Qualite = { ville: number; reflet: boolean; ombres: number; lissage: number };
+
 export type Rendu = NonNullable<ReturnType<typeof creerRendu>>;
 
 export function creerRendu(toile: HTMLCanvasElement) {
@@ -119,6 +124,13 @@ export function creerRendu(toile: HTMLCanvasElement) {
     revient: compiler(gl, G.VS_PLEIN, G.FS_REVIENT),
     perle: compiler(gl, G.VS_PERLE, G.FS_PERLE),
     voile: compiler(gl, G.VS_PLEIN, G.FS_VOILE),
+  };
+  const qualite: Qualite = { ville: 1, reflet: true, ombres: 1, lissage: 4 };
+  /** Ce qu'a coûté la dernière image. */
+  const compte = { dessins: 0, triangles: 0 };
+  const dessine = (triangles: number) => {
+    compte.dessins++;
+    compte.triangles += triangles;
   };
   // Chaque genre d'image garde sa place, une fois pour toutes.
   for (const { p, u } of Object.values(P)) {
@@ -155,9 +167,9 @@ export function creerRendu(toile: HTMLCanvasElement) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
   // La ville : dessinée lissée, puis recopiée dans une image avec ses versions floues.
-  let ville: { tex: WebGLTexture; lisse: WebGLFramebuffer; simple: WebGLFramebuffer; tampons: WebGLRenderbuffer[]; l: number; h: number } | null = null;
+  let ville: { tex: WebGLTexture; lisse: WebGLFramebuffer; simple: WebGLFramebuffer; tampons: WebGLRenderbuffer[]; l: number; h: number; n: number } | null = null;
   function taillerVille(l: number, h: number) {
-    if (ville && ville.l === l && ville.h === h) return ville;
+    if (ville && ville.l === l && ville.h === h && ville.n === qualite.lissage) return ville;
     if (ville) {
       gl.deleteTexture(ville.tex);
       gl.deleteFramebuffer(ville.lisse);
@@ -174,7 +186,7 @@ export function creerRendu(toile: HTMLCanvasElement) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     const lisse = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, lisse);
-    const nb = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, FORMAT, gl.SAMPLES)?.[0] ?? 0);
+    const nb = Math.min(qualite.lissage, gl.getInternalformatParameter(gl.RENDERBUFFER, FORMAT, gl.SAMPLES)?.[0] ?? 0);
     const tampons = [FORMAT, gl.DEPTH_COMPONENT24].map((f, i) => {
       const b = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, b);
@@ -183,7 +195,7 @@ export function creerRendu(toile: HTMLCanvasElement) {
       return b;
     });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return (ville = { tex, lisse, simple, tampons, l, h });
+    return (ville = { tex, lisse, simple, tampons, l, h, n: qualite.lissage });
   }
 
   const tampon = (d: BufferSource, cible: number = gl.ARRAY_BUFFER, usage: number = gl.STATIC_DRAW) => {
@@ -330,6 +342,7 @@ export function creerRendu(toile: HTMLCanvasElement) {
       if (u.allume) gl.uniform1f(u.allume, o.allume ?? 1);
       gl.bindVertexArray(o.maille.vao);
       gl.drawElements(gl.TRIANGLES, o.maille.nb, gl.UNSIGNED_INT, 0);
+      dessine(o.maille.nb / 3);
     }
   };
   function figurines(u: Programme["u"], vp: Matrice, liste: readonly Pose[], teinte: P3, ombre = false) {
@@ -356,6 +369,7 @@ export function creerRendu(toile: HTMLCanvasElement) {
       }
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.nb, gl.UNSIGNED_SHORT, 0);
+      dessine(m.nb / 3);
     }
   }
   function dessinerHalos(vp: Matrice, liste: readonly Halo[], sorti: boolean, biais = 0) {
@@ -376,12 +390,13 @@ export function creerRendu(toile: HTMLCanvasElement) {
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.depthMask(false);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nb);
+    dessine(nb * 2);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }
 
-  function essuyer(traits: readonly Trait[], n: number, tirage: number) {
-    if (!traits.length && !n) return;
+  function essuyer(traits: readonly Trait[], n: number, tirage: number, memoire: readonly Trait[] | null) {
+    if (!traits.length && !n && !memoire) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, cadreBuee);
     gl.viewport(0, 0, BUEE.l, BUEE.h);
     gl.disable(gl.DEPTH_TEST);
@@ -397,7 +412,18 @@ export function creerRendu(toile: HTMLCanvasElement) {
       gl.uniform1f(P.revient.u.tirage, tirage % 97);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    if (traits.length) {
+    if (memoire) {
+      // Seule la mémoire change : la buée, elle, reste comme elle est.
+      gl.colorMask(false, false, false, true);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      tracer(memoire);
+      gl.colorMask(true, true, true, true);
+    }
+    if (traits.length) tracer(traits);
+    gl.disable(gl.BLEND);
+  }
+  function tracer(traits: readonly Trait[]) {
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const { p, u } = P.trait;
@@ -409,16 +435,15 @@ export function creerRendu(toile: HTMLCanvasElement) {
         gl.uniform1f(u.force, s.force);
         gl.uniform1f(u.garde, s.garde);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        dessine(2);
       }
-    }
-    gl.disable(gl.BLEND);
   }
 
   function dessinerVille(s: Scene, lv: number) {
     const lw = (lv * (D + 0.92)) / D + Math.abs(s.vue.coteV) * 0.06;
     const cx = s.vue.x - s.vue.coteV * 0.04;
     cadreV = new Float32Array([cx, lw, BANDE.y0, BANDE.y1]);
-    const l = Math.min(1600, Math.round(L * finesse * (finesse > 1.3 ? 0.62 : 0.9)));
+    const l = Math.min(1600, Math.round(L * finesse * (finesse > 1.3 ? 0.62 : 0.9) * qualite.ville));
     const v = taillerVille(l, Math.max(16, Math.round((l * (BANDE.y1 - BANDE.y0)) / (2 * lw))));
     const eye: P3 = [cx + s.vue.coteV * 1.4, 4.75, FOV_VILLE + VITRE.z];
     const n = 0.8, k = n / FOV_VILLE;
@@ -463,8 +488,8 @@ export function creerRendu(toile: HTMLCanvasElement) {
     // La même ville renversée sous le sol mouillé, étirée comme un reflet de pluie.
     const miroir: Matrice = new Float32Array([1, 0, 0, 0, 0, -1.25, 0, 0, 0, 0, 1, 0, 0, 1.3 * 2.25, 0, 1]);
     gl.uniform1f(P.ville.u.miroir, 1);
-    objets(P.ville.u, vp, s.ville.objets, false, miroir);
-    dessinerHalos(vp, s.ville.halos.filter((h) => !h.trait).map((h) => ({ ...h, y: 2.925 - h.y * 1.25, ry: h.ry * 3.2, rx: h.rx * 0.55, c: h.c.map((x) => x * 0.8) as P3 })), true);
+    if (qualite.reflet) objets(P.ville.u, vp, s.ville.objets.filter((o) => !o.sansOmbre), false, miroir);
+    if (qualite.reflet) dessinerHalos(vp, s.ville.halos.filter((h) => !h.trait).map((h) => ({ ...h, y: 2.925 - h.y * 1.25, ry: h.ry * 3.2, rx: h.rx * 0.55, c: h.c.map((x) => x * 0.8) as P3 })), true);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(P.sol.p);
@@ -480,7 +505,8 @@ export function creerRendu(toile: HTMLCanvasElement) {
       gl.useProgram(P.figurine.p);
       gl.uniform1f(P.figurine.u.dehors, 1);
       gl.uniform3fv(P.figurine.u.oeil, eye);
-      figurines(P.figurine.u, vp, s.ville.figurines, melange3([0.75, 0.62, 0.6], [1, 0.9, 0.85], aube));
+      // Dehors aussi, seulement ceux que l'on voit.
+      figurines(P.figurine.u, vp, s.ville.figurines.filter((f) => Math.abs(f.x - cx) < (lw * (eye[2] - f.z)) / FOV_VILLE + 1.3), melange3([0.75, 0.62, 0.6], [1, 0.9, 0.85], aube));
     }
     if (s.ville.panneaux.length) panneaux(vp, s.ville.panneaux, [1, 1, 1], [0, 0, 0], true);
     dessinerHalos(vp, s.ville.halos, true, 0.12);
@@ -514,15 +540,21 @@ export function creerRendu(toile: HTMLCanvasElement) {
       gl.uniform1f(u.decale, q.decale ?? 0);
       gl.uniform1f(u.lueur, q.lueur ?? 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      dessine(2);
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.disable(gl.BLEND);
   }
 
   let tirage = 0;
+  let LVP: Matrice = IDENTITE;
   function rendre(s: Scene, tissu: Image2D, bercement: number) {
+    compte.dessins = compte.triangles = 0;
     const { lv } = cadrer(s.vue, bercement);
-    essuyer(s.traits, s.buee, tirage++);
+    // Ce qui est hors de la vue ne coûte rien ; un peu de marge pour les ombres qui y entrent.
+    const vus = s.objets.filter((o) => !o.large || !o.M || Math.abs(o.M[12] - s.vue.x) < lv * 1.05 + o.large + 0.4);
+    const gens = s.figurines.filter((f) => Math.abs(f.x - s.vue.x) < lv * 1.05 + 1.7);
+    essuyer(s.traits, s.buee, tirage++, s.memoire);
     dessinerVille(s, lv);
 
     // Les ombres du réverbère d'en face.
@@ -530,20 +562,23 @@ export function creerRendu(toile: HTMLCanvasElement) {
     const centre: P3 = [s.vue.x, 2.4, 0];
     const lum = norme([s.lampe[0] - centre[0], s.lampe[1] - centre[1], s.lampe[2]]);
     const rayon = Math.min(9, lv + 1.2);
-    const LVP = mul(new Float32Array([1 / rayon, 0, 0, 0, 0, 1 / rayon, 0, 0, 0, 0, -1 / 24, 0, 0, 0, -1, 1]), regarder([centre[0] + lum[0] * 24, centre[1] + lum[1] * 24, lum[2] * 24], centre));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cadreOmbre);
-    gl.viewport(0, 0, COTE_OMBRE, COTE_OMBRE);
+    const neuve = !(tirage % qualite.ombres) || LVP === IDENTITE;
+    if (neuve) LVP = mul(new Float32Array([1 / rayon, 0, 0, 0, 0, 1 / rayon, 0, 0, 0, 0, -1 / 24, 0, 0, 0, -1, 1]), regarder([centre[0] + lum[0] * 24, centre[1] + lum[1] * 24, lum[2] * 24], centre));
     gl.enable(gl.DEPTH_TEST);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    if (forte) {
+    if (neuve) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cadreOmbre);
+      gl.viewport(0, 0, COTE_OMBRE, COTE_OMBRE);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
+    if (forte && neuve) {
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.5, 3);
       gl.useProgram(P.ombre.p);
-      objets(P.ombre.u, LVP, s.objets, true);
+      objets(P.ombre.u, LVP, vus, true);
       gl.useProgram(P.figurine.p);
-      figurines(P.figurine.u, LVP, s.figurines, [1, 1, 1], true);
+      figurines(P.figurine.u, LVP, gens, [1, 1, 1], true);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -573,10 +608,10 @@ export function creerRendu(toile: HTMLCanvasElement) {
     gl.uniform1fv(uD.assis, s.assis);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, tissu.texture);
-    objets(uD, VP, s.objets);
+    objets(uD, VP, vus);
     const uF = commun(P.figurine);
     gl.uniform1f(uF.dehors, 0);
-    figurines(uF, VP, s.figurines, melange3(melange3([0.24, 0.28, 0.46], [0.86, 0.7, 0.56], s.tube), [0.8, 0.56, 0.5], s.aube * 0.85));
+    figurines(uF, VP, gens, melange3(melange3([0.24, 0.28, 0.46], [0.86, 0.7, 0.56], s.tube), [0.8, 0.56, 0.5], s.aube * 0.85));
 
     // La vitre, puis celles des portes.
     const uV = commun(P.vitre);
@@ -608,6 +643,7 @@ export function creerRendu(toile: HTMLCanvasElement) {
         gl.uniform2f(u.forme, ...q.forme);
         gl.uniform1f(u.bulle, q.bulle ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        dessine(2);
       }
       gl.depthMask(true);
       gl.disable(gl.BLEND);
@@ -631,12 +667,15 @@ export function creerRendu(toile: HTMLCanvasElement) {
     image,
     charger,
     mesures,
+    poids: () => [...modeles].map(([k, m]) => `${k} ${m ? Math.round(m.nb / 3000) : 0}k`),
     prete: (...ids: IdAnimable[]) => ids.every((i) => modeles.get(i)),
     taille,
     projeter,
     viser,
     rendre,
     echelle: () => px,
+    qualite,
+    compte: () => ({ dessins: compte.dessins, triangles: Math.round(compte.triangles) }),
     perdue: () => gl.isContextLost(),
   };
 }

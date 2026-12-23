@@ -9,12 +9,12 @@ import { Maille, type P3 } from "@/components/jeux/ville3d/briques";
 import { creerPieces } from "@/components/jeux/plein-jour/pieces";
 import { surnomDe } from "@/lib/bande";
 import type { NomExpression } from "@/lib/expressions";
-import { ASSIETTE, casePapier, NB_CASES, PARAVENT } from "./decor";
+import { ASSIETTE, LONGUE, mesures, NB_CASES, MURAL, RONDE, type Mural } from "./decor";
 import { COUPS, creerGateau } from "./gateau";
 import { creerPapeterie, imprimerDevant, imprimerDos, insecable, RAPPORT, type Ruban, type Tampon } from "./papier";
 import * as son from "./sons";
 import { creerTablee, PAS_JOUR } from "./tablee";
-import { AMIS, citer, DUEL, FAUSSES_PISTES, GRILLE, JOURS, MOI, PAPIERS, PENDANT_CE_TEMPS, VEXE, VRAI, type Ami, type Papier } from "./textes";
+import { AMIS, AVIS, citer, DUEL, FAUSSES_PISTES, GRILLE, JOUEUR, JOURS, MOI, PAPIERS, PENDANT_CE_TEMPS, SANS_EXCUSE, VEXE, VRAI, type Ami, type Avis, type Papier } from "./textes";
 
 declare global {
   interface Window {
@@ -26,10 +26,6 @@ declare global {
   }
 }
 window.__pret = false;
-// Sans carte graphique, le moteur irait chercher des figurines au visage fixe, que cette page n'embarque pas : on garde les vraies.
-try {
-  if (!new URLSearchParams(location.search).has("visages")) history.replaceState(null, "", `?${[...new URLSearchParams(location.search).keys(), "visages"].join("&")}`);
-} catch {}
 
 const page = $(".jeu");
 const dit = $(".dit");
@@ -39,6 +35,7 @@ const etiquette = $(".jour");
 const tetes = $(".tetes");
 const touche = $<HTMLButtonElement>(".touche-papier");
 const cases = $(".cases");
+const toi = $(".toi");
 const classeur = $<HTMLButtonElement>(".classeur");
 const toile = $<HTMLCanvasElement>("#toile");
 const force = () => window.__force ?? {};
@@ -49,6 +46,8 @@ type Ecran = "biscuit" | "papier" | "semaine" | "accuser" | "fin" | "collection"
 let ecran: Ecran = "biscuit";
 let cadrage: "biscuit" | "table" | "plateau" | "qui" | "face" | "mur" = "biscuit";
 let vedette: Ami = "ours";
+/** Sur un téléphone tenu debout : près de quelqu'un, ou assez loin pour voir tout le monde. */
+let pres = false;
 
 const plateau = creerPlateau(toile, {
   hauteur: 2.12,
@@ -78,6 +77,7 @@ let range = false;
 let marge = 0;
 function placer() {
   const [L, H, m] = [innerWidth, innerHeight, mode()];
+  table.former(m === "haut" ? LONGUE : RONDE);
   page.classList.toggle("pc", m === "pc");
   page.classList.toggle("couche", m === "couche");
   const bas = $(".bas").offsetHeight;
@@ -119,6 +119,26 @@ function placer() {
   touche.setAttribute("aria-label", range && m !== "pc" && r === mien ? "Relire mon papier" : "Retourner le papier");
   cadrer();
 }
+/** Le grand paravent prend la forme de l'écran : autant de colonnes qu'il faut pour que les papiers soient les plus grands possible. */
+const FORMES: readonly Mural[] = [{ cols: 2, rangs: 8 }, { cols: 3, rangs: 5 }, { cols: 4, rangs: 4 }, { cols: 5, rangs: 3 }];
+const TETE = 1.22;
+function etendue(M: Mural) {
+  const { haut, demi } = mesures(M);
+  return { demiL: demi + (M.portrait ? 0.06 : 1.75), bas: MURAL.bas - (M.portrait ? 0.1 : 0.3), haut: haut + (M.portrait ? TETE : 0.34) };
+}
+function choisirMural(): Mural {
+  const portrait = mode() === "haut";
+  const [L, H] = [innerWidth, innerHeight - (portrait ? 58 : 12) - (portrait ? 90 : 84)];
+  const taille = (M: Mural) => {
+    const e = etendue(M);
+    return Math.min(L / (2 * e.demiL), H / (e.haut - e.bas));
+  };
+  return FORMES.map((f) => ({ ...f, portrait })).sort((a, b) => taille(b) - taille(a))[0];
+}
+function cadreMural() {
+  const e = etendue(table.S.mur ?? choisirMural());
+  return { cible: [0, (e.haut + e.bas) / 2, MURAL.z] as P3, demiL: e.demiL, demiH: (e.haut - e.bas) / 2 };
+}
 function cadrer(sec = false) {
   const [H, m] = [innerHeight, mode()];
   const droite = m === "pc" ? 500 : m === "couche" ? 330 : 0;
@@ -128,25 +148,45 @@ function cadrer(sec = false) {
     Object.assign(c, { cible: [0, 0.3, ASSIETTE[2]], pente: m === "haut" ? 0.3 : 0.24, demiL: 0.6, demiH: m === "haut" ? 0.55 : 0.5, fov: m === "haut" ? 0.86 : 0.62, marges: [m === "haut" ? H * 0.36 : H * 0.3, 0, bas, 0] });
   } else if (cadrage === "mur") {
     const bas = m === "haut" ? 90 : 84;
-    Object.assign(c, { cible: [0, PARAVENT.y + PARAVENT.h / 2 + 0.06, PARAVENT.z], pente: 0.02, demiL: 2.52, demiH: 2.32, fov: 0.3, marges: [m === "haut" ? 66 : 14, 0, bas, 0] });
+    Object.assign(c, { ...cadreMural(), pente: 0.02, fov: 0.3, marges: [m === "haut" ? 58 : 12, 0, bas, 0] });
   } else if (cadrage === "face") {
     const t = table.tete(vedette);
     Object.assign(c, { cible: [t[0] * 0.93, t[1] - 0.1, t[2] * 0.93], pente: 0.04, lacet: -table.de(vedette).a * 0.8, demiL: m === "haut" ? 0.84 : 0.95, demiH: 0.95, fov: m === "haut" ? 1.25 : 0.85, marges: [m === "haut" ? 90 : 60, droite, m === "haut" ? marge : 20, 0], vite: 2.6 });
   } else {
-    const large = m === "haut" ? 3.5 : 3.8;
-    Object.assign(c, { cible: [0, m === "haut" ? 0.5 : 0.22, m === "haut" ? -0.35 : -0.5], pente: m === "haut" ? 0.68 : 0.4, demiL: large, demiH: m === "haut" ? 2.35 : 2.12, fov: 0.42, marges: [m === "haut" ? 92 : m === "pc" ? 70 : 24, droite, m === "haut" ? marge : m === "pc" ? 30 : 4, 0] });
-    if (cadrage === "plateau") Object.assign(c, { cible: [0, 0.3, m === "haut" ? -0.25 : -0.35], demiL: m === "haut" ? 2.45 : 3.1, demiH: m === "haut" ? 1.7 : 1.75, pente: m === "haut" ? 0.72 : 0.5 });
-    if (cadrage === "qui") {
-      const t = table.tete(vedette);
-      const k = m === "haut" ? 0.8 : 0.5;
-      Object.assign(c, { cible: [t[0] * k, 0.22 + (t[1] - 0.22) * k * 0.7, -0.4 + (t[2] + 0.4) * k * 0.8], lacet: -table.de(vedette).a * (m === "haut" ? 0.42 : 0.2), demiL: large * (m === "haut" ? 0.55 : 0.68), demiH: 2.2 * (m === "haut" ? 0.55 : 0.68), pente: m === "haut" ? 0.42 : 0.38 });
+    if (m === "haut") {
+      // Debout : la table est en longueur, elle remplit l'écran, et les neuf restent dans l'image
+      const v = cadrage === "qui" ? table.de(vedette) : null;
+      const k = !v ? 0 : pres ? 0.6 : 0.1;
+      const z = cadrage === "plateau" ? 0.88 : pres && v ? 0.7 : 1;
+      Object.assign(c, {
+        cible: [(v?.x ?? 0) * k, 0.3, -0.62 + ((v?.z ?? -0.62) + 0.62) * k],
+        pente: 0.66,
+        lacet: v ? -v.a * k * 0.4 : 0,
+        demiL: 3.12 * z,
+        demiH: (cadrage === "plateau" ? 2.4 : 2.72) * z,
+        fov: 0.5,
+        // Ce qui reste de hauteur va au paravent et aux lanternes, pas au sol
+        marges: [74 + Math.max(0, H - 74 - marge - innerWidth * 0.98) * 0.7, 0, marge, 0],
+      });
+    } else {
+      Object.assign(c, { cible: [0, 0.22, -0.5], pente: 0.4, demiL: 3.8, demiH: 2.12, fov: 0.42, marges: [m === "pc" ? 70 : 24, droite, m === "pc" ? 30 : 4, 0] });
+      if (cadrage === "plateau") Object.assign(c, { cible: [0, 0.3, -0.35], demiL: 3.1, demiH: 1.75, pente: 0.5 });
+      if (cadrage === "qui") {
+        const t = table.tete(vedette);
+        const k = 0.5;
+        Object.assign(c, { cible: [t[0] * k, 0.22 + (t[1] - 0.22) * k * 0.7, -0.4 + (t[2] + 0.4) * k * 0.8], lacet: -table.de(vedette).a * 0.2, demiL: 3.8 * (m === "pc" ? 0.84 : 0.72), demiH: 2.2 * 0.72, pente: 0.38 });
+      }
     }
   }
   P.viser(c, sec || calme);
   table.S.lacetBut = c.lacet ?? 0;
   if (sec) table.S.lacet = table.S.lacetBut;
 }
-addEventListener("resize", () => (placer(), cadrer(true)));
+addEventListener("resize", () => {
+  if (table.S.mur) table.S.mur = choisirMural();
+  placer();
+  cadrer(true);
+});
 
 // --- Dire ---
 let parleur: Ami | null = null;
@@ -162,10 +202,11 @@ function rejouer(e: Element) {
   void (e as HTMLElement).offsetWidth;
   e.classList.add("neuf");
 }
-function legende(texte: string | null) {
+function legende(texte: string | null, note?: string) {
   dit.hidden = !texte;
   if (texte) {
     dit.textContent = insecable(texte);
+    if (note) dit.append(Object.assign(document.createElement("small"), { textContent: insecable(note) }));
     rejouer(dit);
   }
   placer();
@@ -239,8 +280,9 @@ function aller(e: Ecran, c: typeof cadrage) {
   etiquette.hidden = e !== "semaine" && e !== "accuser";
   placer();
 }
-function regarderQui(qui: Ami | null, lampe = true) {
+function regarderQui(qui: Ami | null, lampe = true, proche = false) {
   cadrage = qui ? "qui" : "table";
+  pres = proche;
   if (qui) vedette = qui;
   table.S.lampe = qui && lampe ? qui : null;
   cadrer();
@@ -285,7 +327,7 @@ function epingler(id: string, sec = false) {
 let tournable: ((sens: 1 | -1) => void) | null = null;
 let glisse: { a: number; id: number } | null = null;
 const angleDuDoigt = (e: PointerEvent) => {
-  const c = P.projeter([0, 0.15, 0]);
+  const c = P.projeter(table.milieu());
   return Math.atan2(e.clientX - c.x, (e.clientY - c.y) / 0.6);
 };
 toile.addEventListener("pointerdown", (e) => {
@@ -422,6 +464,7 @@ async function casser() {
   await new Promise<void>((fini) => {
     surCoup = () => {
       poser();
+      toi.hidden = true;
       table.tousVers(null);
       const c = auHasard(table.convives.slice(2, 7));
       c.saut = 0.6;
@@ -435,6 +478,7 @@ async function casser() {
     poser();
   });
   classeur.hidden = true;
+  toi.hidden = true;
   rien();
   table.convives.forEach((c, i) => {
     c.humeur = i % 2 ? "choque" : "surpris";
@@ -443,7 +487,9 @@ async function casser() {
 }
 
 // --- 2. Lire, et retourner ---
-type Manche = { sort: Papier; mission: Papier; cible: Ami; complice: Ami | null; suspects: { qui: Ami; louche: string; alibi: string }[]; souvenirs: Map<Ami, string>; dos?: Tampon };
+type Manche = { sort: Papier; mission: Papier; cible: Ami; complice: Ami | null; suspects: Suspect[]; temoins: Ami[]; souvenirs: Map<Ami, { fait: string; note?: string }>; dos?: Tampon };
+/** Quelqu'un de louche. `avis` : ce qu'un voisin pense de son excuse ; sans avis, il ne s'explique pas. */
+type Suspect = { qui: Ami; louche: string; alibi: string; avis: Avis | null };
 async function lireLePapier(M: Manche) {
   imprimer(mien, M.sort, { texte: citer(M.mission.dos, M.cible), cible: M.cible });
   await attendre(calme ? 100 : 420);
@@ -518,22 +564,30 @@ async function tourner(n: number) {
 /** Quelqu'un a un drôle d'air. */
 async function faireLouche(M: Manche, s: Manche["suspects"][number]) {
   son.louche();
-  regarderQui(s.qui, true);
+  regarderQui(s.qui, true, true);
   table.humeur(s.qui, auHasard(["malicieux", "suspicieux", "siffle"] as const));
   table.fixer(s.qui, true);
   if (Math.random() < 0.5) table.detourner(s.qui);
   table.de(s.qui).avanceBut = 0.6;
-  M.souvenirs.set(s.qui, s.louche);
+  M.souvenirs.set(s.qui, { fait: s.louche, note: SANS_EXCUSE });
   await raconter(s.louche);
   table.de(s.qui).avanceBut = 0;
   remettre(s.qui, false);
 }
-/** … et il s'explique. */
-async function sExpliquer(s: Manche["suspects"][number]) {
-  regarderQui(s.qui, true);
+/** … et il s'explique. Un voisin donne son avis : franc, il est sûr ; mou ou moqueur, il ne prouve rien. */
+async function sExpliquer(M: Manche, s: Suspect) {
+  if (!s.avis) return;
+  regarderQui(s.qui, true, true);
   table.humeur(s.qui, auHasard(["blase", "boude", "gene"] as const));
   table.fixer(s.qui, true);
   await raconter(s.alibi, s.qui);
+  const t = M.temoins.pop()!;
+  table.regarder(t, s.qui);
+  regarderQui(t, true, true);
+  table.humeur(t, s.avis === "ferme" ? "content" : s.avis === "mou" ? "gene" : "sceptique");
+  await raconter(`« ${auHasard(AVIS[s.avis].dit)} »`, t);
+  M.souvenirs.set(s.qui, { fait: s.louche, note: citer(AVIS[s.avis].note, t) });
+  remettre(t, false);
   remettre(s.qui, false);
 }
 const OEIL = [
@@ -723,49 +777,67 @@ let surTemps: ((dt: number) => void) | null = null;
 async function semaine(M: Manche) {
   aller("semaine", "table");
   titreJour(0);
-  const innocents = M.suspects.filter((s) => s.qui !== M.complice);
-  const libres = melanger(AMIS.filter((a) => a !== M.cible && !M.suspects.some((s) => s.qui === a)));
+  const [s1, s2, s3, s4] = M.suspects;
   const faites = new Set<number>();
+  const expliques = new Set<Suspect>();
+  const expliquer = async (...qui: Suspect[]) => {
+    for (const s of qui) if (!expliques.has(s)) {
+      expliques.add(s);
+      await sExpliquer(M, s);
+    }
+  };
 
   await tourner(1);
-  const [a, b] = libres;
-  regarderQui(a, true);
+  const [a, b] = M.temoins;
+  regarderQui(a, true, true);
   table.regarder(a, b);
   table.regarder(b, a);
   table.humeur(a, "malicieux");
   table.humeur(b, "surpris");
   const vu = citer(auHasard(PENDANT_CE_TEMPS), a, b);
-  M.souvenirs.set(a, vu);
+  M.souvenirs.set(a, { fait: vu });
   await raconter(vu);
   table.lacher();
-  await faireLouche(M, M.suspects[0]);
+  await faireLouche(M, s1);
 
   await tourner(2);
-  await faireLouche(M, M.suspects[1]);
+  await faireLouche(M, s2);
   let regle = await mission(M, faites);
 
   await tourner(3);
   if (!regle) regle = await mission(M, faites);
-  await faireLouche(M, M.suspects[2]);
-  await sExpliquer(innocents[0]);
+  else await expliquer(s1);
+  await faireLouche(M, s3);
+  await expliquer(s1);
 
   await tourner(4);
-  for (const s of innocents.slice(1)) await sExpliquer(s);
+  await faireLouche(M, s4);
+  await expliquer(s2, s3, s4);
   // Et là, ça m'arrive
-  regarderQui(null);
+  regarderQui(JOUEUR, true);
+  table.humeur(JOUEUR, "surpris");
   table.S.secretBut = 0.4;
   son.jour();
   for (const t of M.sort.arrive) await raconter(t);
   table.S.secretBut = 0;
-  table.tousVers(null);
-  table.convives.forEach((c) => (c.humeur = auHasard(["malicieux", "siffle", "neutre", "suspicieux", "pensif"] as const)));
-  range = false;
-  montrerFace(0);
-  legende(null);
+  // Tout le monde me regarde. Sauf deux : le complice, et un autre qui n'y est pour rien. C'est le seul indice que personne ne commente.
+  regarderQui(null);
+  table.tousVers(JOUEUR);
+  table.humeur(JOUEUR, "choque");
+  table.de(JOUEUR).saut = 0.9;
+  const ailleurs = melanger(AMIS.filter((q) => q !== JOUEUR && !M.suspects.some((s) => s.qui === q)));
+  const fuyants = M.complice ? [M.complice, ailleurs[0]] : ailleurs.slice(0, 2);
+  for (const c of table.convives) if (c.qui !== JOUEUR) {
+    c.humeur = auHasard(["surpris", "sourire", "neutre"] as const);
+    if (!fuyants.includes(c.qui)) continue;
+    c.humeur = "siffle";
+    table.fuir(c.qui, JOUEUR);
+  }
+  legende("Tout le monde te regarde. Enfin, presque.");
   await demander([{ t: "C'est arrivé !" }]);
   montrerFace(0);
+  legende(null);
   son.reussi();
-  range = true;
 }
 
 // --- 4. Accuser ---
@@ -778,7 +850,10 @@ async function accuser(M: Manche): Promise<Ami | null> {
   titreJour(5);
   table.lacher();
   const airs = melanger(["suspicieux", "malicieux", "sceptique", "siffle", "gene", "blase", "inquiet", "pensif", "neutre"] as const);
-  table.convives.forEach((c, i) => (c.humeur = airs[i]));
+  table.convives.forEach((c, i) => {
+    remettre(c.qui);
+    c.humeur = airs[i];
+  });
   legende("Qui était ton complice ?");
   const reponse = await new Promise<Ami | null>((fini) => {
     const destin: Bouton = { t: "Personne. C'est le destin.", cls: "second" };
@@ -786,12 +861,23 @@ async function accuser(M: Manche): Promise<Ami | null> {
     choisir = () => fini(null);
     toucher = (qui) => {
       if (table.S.lampe && table.S.lampe !== qui) remettre(table.S.lampe);
+      if (qui === JOUEUR) {
+        table.S.lampe = qui;
+        table.humeur(qui, "blase");
+        table.de(qui).saut = 0.7;
+        taire();
+        legende("Ça, c'est toi. Tu t'en souviendrais.");
+        boutons([destin]);
+        choisir = () => fini(null);
+        return;
+      }
       table.S.lampe = qui;
       table.fixer(qui, true);
       table.de(qui).saut = 0.7;
       table.humeur(qui, auHasard(["surpris", "gene", "inquiet", "sceptique", "choque"] as const));
       dire(qui, auHasard(MOI));
-      legende(M.souvenirs.get(qui) ?? auHasard(["Rien à signaler. C'est bien ça qui est louche.", "Il n'a rien fait de la semaine. Trop facile.", "Aucun souvenir de lui. Pratique."]));
+      const su = M.souvenirs.get(qui);
+      legende(su?.fait ?? auHasard(["Rien à signaler. C'est bien ça qui est louche.", "Il n'a rien fait de la semaine. Trop facile.", "Aucun souvenir de lui. Pratique."]), su?.note);
       const cote = zone.childElementCount;
       boutons([{ t: "C'est toi" }, destin]);
       if (cote > 1) zone.classList.remove("neuf");
@@ -832,7 +918,7 @@ async function reveler(M: Manche, choix: Ami | null): Promise<Tampon> {
   table.S.secretBut = 1;
   regarderQui(null);
   // La lampe hésite, passe de l'un à l'autre, ralentit
-  const tour = melanger(AMIS.filter((a) => a !== complice && a !== choix)).slice(0, calme ? 2 : 7);
+  const tour = melanger(AMIS.filter((a) => a !== complice && a !== choix && a !== JOUEUR)).slice(0, calme ? 2 : 6);
   await attendre(calme ? 50 : 500);
   for (const [i, qui] of tour.entries()) {
     table.S.lampe = qui;
@@ -878,6 +964,9 @@ async function reveler(M: Manche, choix: Ami | null): Promise<Tampon> {
     dire(complice, M.sort.aveu);
     await lire(dureeLecture(M.sort.aveu) + 0.3);
     taire();
+    // Ce qu'il fallait voir
+    legende(M.suspects.find((s) => s.qui === complice)?.avis ? "Son excuse était inventée. Et samedi, il regardait ailleurs." : "Pas d'excuse. Et samedi, il regardait ailleurs.");
+    await lire(3);
     table.S.secretBut = 0.8;
     legende("Son papier, depuis mardi.");
     imprimer(sien, M.sort, { texte: M.sort.surToi, cible: null });
@@ -951,7 +1040,7 @@ async function finir(M: Manche, devant: Tampon) {
   await attendre(calme ? 100 : 500);
   const n = await demander([{ t: "Un autre biscuit" }, { t: "Mes papiers", cls: "second" }]);
   // Il file s'épingler au paravent
-  const c = P.projeter(casePapier(rang(M.sort.id)).p);
+  const c = P.projeter(table.place(rang(M.sort.id)).p);
   montrerFace(0);
   mien.vite = 6;
   touche.hidden = true;
@@ -978,15 +1067,23 @@ async function dansLeNoir(f: () => void) {
 async function voirPapiers() {
   rien();
   legende(null);
+  const ids = Object.keys(collection);
+  // Celui que visait le dernier papier vient voir, avec un curieux
+  const dernier = collection[ids[ids.length - 1]]?.cible ?? "ours";
+  const autre = auHasard(AMIS.filter((a) => a !== dernier && a !== JOUEUR && a !== "gorille"));
   await dansLeNoir(() => {
-    table.S.mur = true;
+    table.S.mur = choisirMural();
+    table.S.curieux = [dernier, autre];
+    table.S.interet = ids.length - 1;
+    table.humeur(dernier, ids.length === NB_CASES ? "victoire" : "malicieux");
+    table.humeur(autre, "emerveille");
+    table.compte(`${ids.length} sur ${NB_CASES}`);
     aller("collection", "mur");
   });
   classeur.hidden = true;
+  toi.hidden = true;
   mien.montre = sien.montre = false;
   table.S.secretBut = 0;
-  const ids = Object.keys(collection);
-  legende(ids.length === NB_CASES ? "Les 15. Tout est arrivé." : `${ids.length} sur ${NB_CASES}`);
   cases.replaceChildren(
     ...ids.map((id) => {
       const b = document.createElement("button");
@@ -996,10 +1093,12 @@ async function voirPapiers() {
         const g = collection[id];
         const p = papierDe(id)!;
         imprimer(sien, p, { texte: missionDe(g.mission, g.cible), cible: g.cible }, g.devant, g.dos);
-        const c = P.projeter(casePapier(rang(id)).p);
+        const c = P.projeter(table.place(rang(id)).p);
         Object.assign(sien, { montre: true, x: c.x, y: c.y, l: b.offsetWidth, alpha: 1, roule: 0, tour: 0, coin: 0, penche: 0, vite: 8 });
         Object.assign(sien.but, { alpha: 1, roule: 0, tour: 0, coin: 1, penche: -0.02 });
         son.papier();
+        table.S.interet = rang(id);
+        table.humeur(table.S.curieux[1], auHasard(["rire", "surpris", "malicieux", "emerveille"] as const));
         cases.hidden = true;
         placer();
       });
@@ -1016,7 +1115,7 @@ async function voirPapiers() {
   surRetourne = null;
   legende(null);
   await dansLeNoir(() => {
-    table.S.mur = false;
+    table.S.mur = null;
     aller("biscuit", "biscuit");
   });
 }
@@ -1050,14 +1149,14 @@ function image(t: number, dt: number) {
 
   const objets = [...table.objets(), ...(table.S.mur ? [] : gateau.objets())];
   if (!table.S.mur && gateau.entier() && sortie > 0.02) objets.push({ maille: languette, M: gateau.fente(sortie) });
-  const pres = cadrage === "biscuit";
+  const auBiscuit = cadrage === "biscuit";
   return {
     objets,
     panneaux: table.panneaux(0, 0.4),
-    acteurs: table.S.mur ? [] : table.acteurs(),
+    acteurs: table.acteurs(),
     pieces: miettes.toutes(),
     ambiance: table.ambiance(),
-    ombre: { centre: (table.S.mur ? [0, 2, -4.6] : pres ? [0, 0.4, 1.1] : [0, 0.3, -0.6]) as P3, rayon: pres ? 2.6 : 5.4 },
+    ombre: { centre: (table.S.mur ? [0, 2, -4.6] : auBiscuit ? [0, 0.4, 1.1] : [0, 0.3, -0.6]) as P3, rayon: auBiscuit ? 2.6 : 5.6 },
   };
 }
 // Le papier se dessine après la scène, et l'interface suit la caméra
@@ -1080,6 +1179,11 @@ function suivre() {
     bulle.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     bulle.style.setProperty("--pointe", `${borne(q.x - x - l / 2, -l / 2 + 20, l / 2 - 20).toFixed(1)}px`);
   }
+  if (!toi.hidden) {
+    const p = table.tete(JOUEUR);
+    const q = P.projeter([p[0], p[1] + 0.66, p[2]]);
+    toi.style.transform = `translate(${(q.x - toi.offsetWidth / 2).toFixed(1)}px,${Math.max(mode() === "haut" ? $(".nom").getBoundingClientRect().bottom + 2 : 8, q.y - toi.offsetHeight - 8).toFixed(1)}px)`;
+  }
   if (!tetes.hidden)
     for (const b of tetes.children as HTMLCollectionOf<HTMLElement>) {
       const q = P.projeter(table.tete(b.dataset.qui as Ami));
@@ -1087,7 +1191,7 @@ function suivre() {
     }
   if (!cases.hidden)
     for (const b of cases.children as HTMLCollectionOf<HTMLElement>) {
-      const c = casePapier(rang(b.dataset.id!));
+      const c = table.place(rang(b.dataset.id!));
       const a = P.projeter([c.p[0] - c.l / 2, c.p[1] + c.h / 2, c.p[2]]);
       const z = P.projeter([c.p[0] + c.l / 2, c.p[1] - c.h / 2, c.p[2]]);
       Object.assign(b.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${z.x - a.x}px`, height: `${z.y - a.y}px` });
@@ -1108,15 +1212,21 @@ function tirer(): Manche {
   if (!sorts.length) sorts = premiere ? [...melanger([true, false, false]), false] : melanger([true, false, false, false]);
   premiere = false;
   const destin = force().destin ?? sorts.pop()!;
-  const [cible, ...autres] = melanger(AMIS).sort((a, b) => Number(b === force().cible) - Number(a === force().cible));
-  const [x, y, z] = autres;
+  const [cible, ...autres] = melanger(AMIS.filter((a) => a !== JOUEUR)).sort((a, b) => Number(b === force().cible) - Number(a === force().cible));
+  const [x, y, z, w, ...temoins] = autres;
   const pistes = melanger(FAUSSES_PISTES);
-  const suspects = melanger([
-    { qui: x, louche: citer(sort.louche, x), alibi: sort.alibi },
-    { qui: y, louche: citer(pistes[0][0], y), alibi: pistes[0][1] },
-    { qui: z, louche: citer(pistes[1][0], z), alibi: pistes[1][1] },
+  // Deux suspects collent à la prédiction, deux n'ont rien à voir. Le complice est l'un des deux premiers : son excuse ne tient jamais tout à
+  // fait, mais celle de l'autre non plus. Seul un « j'y étais » innocente vraiment, et un des quatre, n'importe lequel, refuse de s'expliquer.
+  const [l1, l2] = melanger([[sort.louche, sort.alibi], sort.double] as const);
+  const [v1, v2] = melanger(["mou", "doute"] as const);
+  const muet = auHasard([x, w, w]);
+  const suspects: Suspect[] = melanger([
+    { qui: x, louche: citer(l1[0], x), alibi: l1[1], avis: muet === x ? null : v1 },
+    { qui: y, louche: citer(l2[0], y), alibi: l2[1], avis: v2 },
+    { qui: z, louche: citer(pistes[0][0], z), alibi: pistes[0][1], avis: "ferme" },
+    { qui: w, louche: citer(pistes[1][0], w), alibi: pistes[1][1], avis: muet === w ? null : v1 },
   ]);
-  return { sort, mission: auHasard(PAPIERS.filter((p) => p !== sort)), cible, complice: destin ? null : x, suspects, souvenirs: new Map() };
+  return { sort, mission: auHasard(PAPIERS.filter((p) => p !== sort)), cible, complice: destin ? null : x, suspects, temoins, souvenirs: new Map() };
 }
 let courante: Manche | null = null;
 window.__etat = () => ({ ecran, coups: gateau.coups(), complice: courante?.complice, cible: courante?.cible, sort: courante?.sort.id, dos: courante?.dos?.t, boutons: [...zone.querySelectorAll("button")].map((b) => b.textContent), dit: dit.hidden ? null : dit.textContent, bulle: bulle.hidden ? null : bulle.textContent });
@@ -1164,5 +1274,6 @@ void (async () => {
   window.__pret = true;
   placer();
   cadrer(true);
+  toi.hidden = false;
   void jouer();
 })();

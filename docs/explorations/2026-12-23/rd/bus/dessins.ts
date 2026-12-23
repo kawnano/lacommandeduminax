@@ -1,7 +1,7 @@
 /** Ce que chacun dessine dans la buée : des traits, en unités de vitre, centrés en 0. La main tremble, sauf celle de L'IA. */
 import type { Point } from "./buee";
 
-type Dessin = { traits: Point[][]; tremble?: number; vite?: number; y?: number; /** La largeur du doigt. */ fin?: number };
+export type Dessin = { traits: Point[][]; tremble?: number; vite?: number; y?: number; /** La largeur du doigt. */ fin?: number };
 const arc = (x: number, y: number, rx: number, ry: number, a: number, b: number, n = 14): Point[] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = a + ((b - a) * i) / n;
@@ -56,6 +56,12 @@ export const DESSINS: Record<string, Dessin> = {
 };
 /** Le visage commencé au-dessus de ma place : il lui manque la bouche. */
 export const VISAGE: Point[][] = [arc(0, 0, 0.72, 0.68, 1.7, 7.9, 26), [[-0.25, 0.22], [-0.25, 0.1]], [[0.25, 0.22], [0.25, 0.1]]];
+
+/** La bouche : l'ami en a tracé le début (`AMORCE`), le reste attend un doigt. */
+export const BOUCHE: Point[] = arc(0, -0.1, 0.36, 0.3, PI + 0.3, 2 * PI - 0.3, 16);
+export const AMORCE = 0.28;
+/** Un dessin entier à sa taille, trait par trait : ce que la vitre garde pour l'aube. */
+export const lignesDe = (d: Dessin, x: number, y: number, e: number): Point[][] => d.traits.map((t) => t.map(([a, b]) => [x + a * e, y + b * e]));
 
 /** Le trait suivi à la main : des petits pas réguliers, un peu tremblés. */
 export function aplanir(d: Dessin): { x: number; y: number; leve: boolean }[] {

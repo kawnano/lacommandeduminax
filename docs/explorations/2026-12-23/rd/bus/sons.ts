@@ -85,6 +85,8 @@ export const sons = {
     souffle(0.16, 0.2, { type: "lowpass", f: 240, dans: 0.5 });
   },
   bip: () => [0, 0.16].forEach((d) => note(1760, 0.08, 0.035, { forme: "square", dans: d })),
+  /** Le bus d'à côté dit bonjour. */
+  klaxon: () => [0, 0.3].forEach((d) => [349, 440].forEach((f) => note(f, d ? 0.42 : 0.16, 0.035, { forme: "triangle", dans: 0.5 + d, attaque: 0.02, echo: true }))),
   frein: () => note(1450, 1.1, 0.011, { vers: 1180, attaque: 0.4, echo: true }),
   assis: () => souffle(0.16, 0.12, { type: "lowpass", f: 380, vers: 150 }),
   pas: () => souffle(0.05, 0.045, { type: "lowpass", f: 420 }),

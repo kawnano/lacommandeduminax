@@ -5,7 +5,7 @@ import { VITRE, type Perle, type Trait } from "./rendu";
 
 /** En combien de secondes un trait s'est refermé. */
 const RETOUR = 34;
-const DOIGT = 0.125;
+export const DOIGT = 0.125;
 type Coulure = { x: number; y: number; r: number; v: number; attend: number; reste: number; phase: number };
 
 export function creerBuee() {
@@ -20,9 +20,9 @@ export function creerBuee() {
     coulures.push({ x, y, r: 0.018 + Math.random() * 0.018, v: 0, attend: 0.25 + Math.random() * 1.6, reste: (0.2 + Math.random() ** 2 * 1.7) * fort, phase: Math.random() * 6 });
   };
   /** Un bout de trait. `x, y` sur la vitre. */
-  function tracer(x0: number, y0: number, x1: number, y1: number, r = DOIGT, coule = true) {
+  function tracer(x0: number, y0: number, x1: number, y1: number, r = DOIGT, coule = true, garde = 1) {
     const d = Math.hypot(x1 - x0, y1 - y0);
-    traits.push({ x0, y0, x1, y1, r, force: 1, garde: 1 });
+    traits.push({ x0, y0, x1, y1, r, force: 1, garde });
     depuis += d;
     if (!coule) return;
     // L'eau poussée par le doigt s'amasse sous le trait, puis coule.
@@ -43,7 +43,7 @@ export function creerBuee() {
     },
     dans: (x: number, y: number) => x > VITRE.x0 + 0.05 && x < VITRE.x1 - 0.05 && y > VITRE.y0 + 0.02 && y < VITRE.y1 - 0.05,
     /** `secousse` : un coup de frein décroche les gouttes. Rend ce qu'il faut dessiner cette image. */
-    avancer(dt: number, t: number, secousse: number) {
+    avancer(dt: number, t: number, secousse: number, fige = false) {
       for (const c of coulures) {
         c.attend -= dt * (1 + Math.abs(secousse) * 2);
         if (c.attend > 0) continue;
@@ -58,7 +58,8 @@ export function creerBuee() {
         c.y = y;
       }
       coulures = coulures.filter((c) => c.reste > 0 && c.y > VITRE.y0 + 0.03);
-      reste += (dt * 255) / RETOUR;
+      // Quand il y a quelque chose à voir, elle attend.
+      if (!fige) reste += (dt * 255) / RETOUR;
       const n = vider ? -1 : Math.floor(reste);
       if (n > 0) reste -= n;
       vider = false;

@@ -1,14 +1,16 @@
 /** Le dernier bus : la page. Monte le rendu, la ville et le voyage, écoute les doigts, pose les bulles. */
-import { $, borne, boucle, calme, doux, lisse, netteteSuivie, PAS_A_PAS, reglages } from "../commun/kit";
+import { $, borne, boucle, calme, doux, lisse, PAS_A_PAS, reglages } from "../commun/kit";
 import { boutonSon } from "../commun/son";
 import { echelle, suite, tourY, tourZ, translation, type Matrice } from "@/components/jeux/plein-jour/matrices";
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import type { IdAnimable } from "@/lib/figurines-animees";
 import { creerTexteAPoints, peindreAffiches } from "./affiches";
-import { creerBuee } from "./buee";
+import { creerBuee, DOIGT } from "./buee";
 import * as V from "./modeles";
-import { creerRendu, VITRE, type Halo, type Objet, type Panneau, type Rendu, type Vitre } from "./rendu";
+import { suivreQualite } from "./qualite";
+import { creerRendu, VITRE, type Halo, type Objet, type Panneau, type Rendu, type Trait, type Vitre } from "./rendu";
 import { regler as reglerSon, sons } from "./sons";
+import { creerSouvenirs } from "./souvenirs";
 import { creerVille, PAS } from "./ville";
 import { creerVoyage, type Passager } from "./voyage";
 
@@ -35,7 +37,8 @@ const tourX = (a: number): Matrice => new Float32Array([1, 0, 0, 0, 0, Math.cos(
 function demarrer(r: Rendu) {
   boutonSon();
   const buee = creerBuee();
-  const voyage = creerVoyage({ rendu: r, buee, moi: MOI });
+  const souvenirs = creerSouvenirs();
+  const voyage = creerVoyage({ rendu: r, buee, souvenirs, moi: MOI });
   const ville = creerVille(r);
   const tissu = r.image(512, 512, { boucle: true });
   V.peindreTissu(tissu);
@@ -52,8 +55,10 @@ function demarrer(r: Rendu) {
   let muet = false;
 
   // --- La vue : la rangée entière sur un écran large, un peu moins de trois places au téléphone -----------------
-  const nettete = netteteSuivie();
+  const qualite = suivreQualite(r.qualite);
   let L = 1, H = 1;
+  /** Les dessins de la nuit sont à remettre en page. */
+  let aRanger = true;
   let vue = { demiL: 2.25, demiH: 3.3, haut: 8.8, y: 4.05, libre: true, min: 0, max: 0, milieu: 1.02 };
   function tailler() {
     L = toile.clientWidth;
@@ -64,11 +69,12 @@ function demarrer(r: Rendu) {
     const [hv, lv] = [H / 2 / px, L / 2 / px];
     const y = hv > 4.4 ? 4.05 : hv > 3.7 ? 3.95 : 3.75;
     vue = { demiL, demiH: 3.3, y, haut: y + hv, libre: lv < 7.4, min: -7.2 + lv, max: 9.1 - lv, milieu: 1.02 };
-    r.taille(L, H, nettete.valeur());
+    r.taille(L, H, qualite.nettete());
+    aRanger = true;
   }
   new ResizeObserver(tailler).observe(toile);
   tailler();
-  const camera = { x: 1.2, but: 1.2, elan: 0, cote: 0, coteBut: 0, suivre: true };
+  const camera = { x: V.siege(4), but: V.siege(4), elan: 0, cote: 0, coteBut: 0, suivre: true };
   const cadrer = (x: number) => (vue.libre ? borne(x, vue.min, vue.max) : vue.milieu);
 
   // --- Ce qui pend et ce qui roule -------------------------------------------------------------------------------
@@ -112,6 +118,7 @@ function demarrer(r: Rendu) {
     const d = Math.hypot(v.x - a.x, v.y - a.y);
     if (g.dernier && d < 0.012) return;
     buee.tracer(a.x, a.y, v.x, v.y);
+    souvenirs.doigt(v.x, v.y, !g.dernier);
     g.dernier = v;
     g.fait += d;
     frotte = Math.min(1, frotte + d * 1.6);
@@ -179,10 +186,8 @@ function demarrer(r: Rendu) {
     if (g.genre === "dessin") {
       if (g.dernier) voyage.noter(g.dernier.x);
       if (g.dernier && g.fait > 0.2) buee.lever(g.dernier.x, g.dernier.y);
-      if (visage === 1) {
-        if (g.fait > 0.35) finirVisage();
-        else dessine = false;
-      }
+      if (visage < 2 && g.fait > 0.3) finirVisage();
+      else if (visage === 1) dessine = false;
     } else if (g.genre === "tape" && g.fait < 9 && e.type === "pointerup") {
       if (g.qui) voyage.toucher(g.qui);
       else if (g.place !== undefined && voyage.libre(g.place)) {
@@ -195,10 +200,9 @@ function demarrer(r: Rendu) {
   toile.addEventListener("pointercancel", lever);
   toile.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  const indice = $(".indice");
   function finirVisage() {
     visage = 2;
-    indice.hidden = true;
+    voyage.bravo();
     voyage.mien.humeur = "sourire";
     voyage.mien.humeurFin = temps + 3.5;
     for (const p of voyage.presents())
@@ -210,6 +214,8 @@ function demarrer(r: Rendu) {
 
   // --- Les boutons de la page -------------------------------------------------------------------------------------
   const bas = $(".bas");
+  let touche = -9;
+  for (const e of ["pointerdown", "pointermove", "keydown"] as const) addEventListener(e, () => (touche = temps), { passive: true });
   const monter = $<HTMLButtonElement>(".monter");
   const refaire = $<HTMLButtonElement>(".refaire");
   const heure = $<HTMLButtonElement>(".heure");
@@ -228,7 +234,6 @@ function demarrer(r: Rendu) {
     voyage.preparer();
     visage = 0;
     dessine = false;
-    indice.hidden = true;
     // Elle n'attend pas : on remonte aussitôt.
     partir();
   });
@@ -250,7 +255,6 @@ function demarrer(r: Rendu) {
   glisse.addEventListener("input", () => {
     ouverte = temps + 7;
     if (visage === 1) visage = 2;
-    indice.hidden = true;
     refaire.hidden = true;
     voyage.regler(Number(glisse.value));
   });
@@ -278,7 +282,9 @@ function demarrer(r: Rendu) {
       const cle = `${b.qui}:${b.texte}`;
       const p = voyage.tous.find((q) => q.qui === b.qui)!;
       const [x, y, z] = voyage.tete(p);
-      const e = r.projeter([x, y + 0.78, z]);
+      // Celui qui est debout parle devant la vitre : sa bulle descend, pour ne rien cacher de ce qu'on y voit.
+      const dos = p.ou === "debout";
+      const e = r.projeter([x, dos ? y - 0.85 : y + 0.78, z]);
       if (e.x < -40 || e.x > L + 40) continue;
       la.add(cle);
       let el = dits.get(cle);
@@ -291,7 +297,8 @@ function demarrer(r: Rendu) {
       }
       const l = el.offsetWidth, h = el.offsetHeight;
       const X = borne(e.x - l / 2, 8, L - l - 8);
-      let Y = Math.max(8, e.y - h - 10);
+      let Y = dos ? e.y + 8 : Math.max(8, e.y - h - 10);
+      el.classList.toggle("dos", dos);
       for (const q of prises) if (Math.abs(q.x - X) < (q.l + l) / 2 + 8 && Math.abs(q.y - Y) < h + 10) Y = q.y - h - 12;
       prises.push({ x: X, y: Y, l, h });
       el.style.setProperty("--pointe", `${borne(e.x - X - l / 2, -l / 2 + 18, l / 2 - 18)}px`);
@@ -311,6 +318,26 @@ function demarrer(r: Rendu) {
   let bercement = 0;
   /** Depuis combien de temps le jour est levé. */
   let matin = 0;
+  /** Depuis quand une goutte montre où mettre la bouche. */
+  let appel = 0;
+  let memoire: Trait[] | null = null;
+  /** La vue de la fin : sur un écran large, on s'approche de la vitre ; au téléphone, elle est déjà là. */
+  const rapproche = () => (vue.libre ? 0 : lisse((matin - 1.2) / 4.5));
+  const FIN_L = 7.6;
+  function cadreFinal() {
+    const px = Math.min(L / (2 * (vue.libre ? vue.demiL : Math.min(vue.demiL, FIN_L))), H / 6.6);
+    const l = L / 2 / px - 0.12, x = vue.libre ? cadrer(V.siege(4)) : 0.1;
+    const place = voyage.mien.place < 0 ? 4 : voyage.mien.place;
+    return {
+      x0: Math.max(VITRE.x0 + 0.25, x - l), x1: Math.min(VITRE.x1 - 0.25, x + l), y0: VITRE.y0 + 0.28, y1: VITRE.y1 - 0.12,
+      evite: [
+        { x0: V.siege(place) - 0.95, x1: V.siege(place) + 0.95, y0: 0, y1: 3.62 },
+        ...V.BARRES.map((b) => ({ x0: b - 0.1, x1: b + 0.1, y0: 0, y1: 9 })),
+        ...V.BARRES.map((b) => ({ x0: b - 0.32, x1: b + 0.32, y0: V.Y_BOUTON - 0.42, y1: V.Y_BOUTON + 0.42 })),
+        ...X_POIGNEES.map((p) => ({ x0: p - 0.3, x1: p + 0.3, y0: 5.62, y1: 9 })),
+      ],
+    };
+  }
   const lire = (h: number) => {
     const m = Math.floor(h * 60 + 0.001);
     return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -319,7 +346,6 @@ function demarrer(r: Rendu) {
 
   function pas(dt: number) {
     temps += dt;
-    if (nettete.mesurer(dt)) tailler();
     voyage.pas(dt);
     const { bus, mien } = voyage;
     const f = calme ? 0.35 : 1;
@@ -361,23 +387,26 @@ function demarrer(r: Rendu) {
     bercement = (Math.sin(temps * 0.9) * 0.0022 * (bus.v / 7) + bus.a * 0.0014) * f;
 
     // Le visage à finir, au-dessus de ma place : retracé tant que personne n'y a mis la bouche.
-    if (visage === 0 && mien.ou === "assis" && !dessine && !voyage.fini() && voyage.heure() < 24.5) visage = 1;
-    if (visage === 1 && (voyage.fini() || voyage.heure() > 24.6)) {
-      visage = 2;
-      indice.hidden = true;
+    if (visage === 0 && mien.ou === "assis" && !dessine && !voyage.fini() && voyage.heure() < 24.5) {
+      visage = 1;
+      visageDans = 5;
+      appel = -0.6;
     }
+    if (visage === 1 && (voyage.fini() || voyage.heure() > 24.8)) visage = 2;
     if (visage === 1) {
+      appel += dt;
       if ((visageDans -= dt) < 0 && !dessine) {
-        const premiere = visageDans < -0.5 || indice.hidden;
         visageDans = 6;
-        for (const l of voyage.visage()) l.forEach(([x, y], i) => buee.tracer(...(l[Math.max(0, i - 1)] as [number, number]), x, y, 0.085, false));
-        if (premiere) {
-          indice.textContent = "Et son sourire ?";
-          indice.hidden = false;
-        }
+        voyage.retracer();
       }
     }
-    const neufs = buee.avancer(dt, temps, bus.a + voyage.secousse() * 1.5);
+    // Juste avant le jour, les dessins de la nuit se rangent dans ce que l'écran montrera.
+    if (voyage.heure() < 28.15) aRanger = true;
+    else if (aRanger && L > 1) {
+      aRanger = false;
+      memoire = souvenirs.composer(cadreFinal(), voyage.centre, DOIGT);
+    }
+    const neufs = buee.avancer(dt, temps, bus.a + voyage.secousse() * 1.5, voyage.croise());
     traites = { traits: [...(neufs.buee < 0 ? [] : traites.traits), ...neufs.traits], buee: neufs.buee < 0 || traites.buee < 0 ? -1 : traites.buee + neufs.buee, perles: neufs.perles };
     frotte = doux(frotte, 0, dt, 9);
     const aube = lisse((voyage.heure() - 28.2) / 0.8);
@@ -385,6 +414,8 @@ function demarrer(r: Rendu) {
     tube = doux(tube, but, dt, voyage.noir() ? 60 : 14);
     reglerSon(temps, { vitesse: borne(bus.v / 7), pluie: pluie(), mer: voyage.fini() ? 1 : 0, doigt: frotte, marche: voyage.fini() ? 0 : 1 });
 
+    // L'image de la fin se regarde seule : l'heure et le son s'effacent, un geste les ramène.
+    bas.classList.toggle("efface", matin > 9 && temps - touche > 5);
     if (ouverte && temps > ouverte && !glisse.hidden) fermerHeure();
     const h = lire(voyage.heure());
     if (chiffres.textContent !== h) chiffres.textContent = h;
@@ -406,33 +437,42 @@ function demarrer(r: Rendu) {
 
   function dessinerScene() {
     if (r.perdue() || muet) return;
+    if (!PAS_A_PAS && qualite.mesurer(performance.now())) tailler();
     const { bus } = voyage;
     const h = voyage.heure();
+    const pres = rapproche();
+    const milieu = vue.milieu + (0.1 - vue.milieu) * pres;
+    const demiL = vue.demiL + (Math.min(vue.demiL, FIN_L) - vue.demiL) * pres;
+    const hv = H / 2 / Math.min(L / (2 * demiL), H / 6.6);
+    const yVue = vue.y + (hv > 4.4 ? 0.3 : 0) * pres;
+    const haut = yVue + hv;
+    const xVue = vue.libre ? camera.x : milieu;
     const aube = lisse((h - 28.2) / 0.8);
     const nuit = 1 - 0.93 * aube;
     const objets: Objet[] = [{ maille: M.caisse, sansOmbre: true }, { maille: M.tube, allume: tube * 1.1, sansOmbre: true }, { maille: M.parapluie }];
-    places.forEach((s, i) => objets.push({ maille: M.siege, M: suite(translation(V.siege(i), 0, 0), echelle(1 - s.e * 0.3, 1 + s.e, 1)) }));
-    for (const p of poignees) objets.push({ maille: M.poignee, M: suite(translation(p.x, V.RAIL.y, V.RAIL.z), tourZ(p.a)) });
+    places.forEach((s, i) => objets.push({ maille: M.siege, large: 0.8, M: suite(translation(V.siege(i), 0, 0), echelle(1 - s.e * 0.3, 1 + s.e, 1)) }));
+    for (const p of poignees) objets.push({ maille: M.poignee, large: 0.6, M: suite(translation(p.x, V.RAIL.y, V.RAIL.z), tourZ(p.a)) });
     const o = lisse(bus.portes);
-    for (const s of [-1, 1]) objets.push({ maille: M.battants[s < 0 ? 0 : 1], M: suite(translation(V.PORTE.x + s * (0.5 + o * 0.62), 0, -0.98 - o * 0.1), echelle(1 - o * 0.72, 1, 1)) });
+    for (const s of [-1, 1]) objets.push({ maille: M.battants[s < 0 ? 0 : 1], large: 0.6, M: suite(translation(V.PORTE.x + s * (0.5 + o * 0.62), 0, -0.98 - o * 0.1), echelle(1 - o * 0.72, 1, 1)) });
     const allume = voyage.demande.oui ? 1 : 0;
     const halos: Halo[] = [];
     for (const x of V.BARRES) {
-      objets.push({ maille: M.boitier, M: translation(x, V.Y_BOUTON, V.Z_BARRE) });
-      objets.push({ maille: M.champignon, M: translation(x, V.Y_BOUTON + 0.07, V.Z_BARRE + 0.18 - voyage.demande.enfonce * 0.07), allume: 0.6 + allume * 3 });
+      objets.push({ maille: M.boitier, large: 0.4, M: translation(x, V.Y_BOUTON, V.Z_BARRE) });
+      objets.push({ maille: M.champignon, large: 0.4, M: translation(x, V.Y_BOUTON + 0.07, V.Z_BARRE + 0.18 - voyage.demande.enfonce * 0.07), allume: 0.6 + allume * 3 });
       if (allume) halos.push({ x, y: V.Y_BOUTON + 0.07, z: V.Z_BARRE + 0.36, rx: 0.75, ry: 0.75, c: [0.5, 0.05, 0.03] });
     }
     // La canette, et les affiches.
-    objets.push({ maille: M.canette, M: suite(translation(canette.x, 0.15, 2.75), tourZ(-canette.x / 0.13)) });
+    objets.push({ maille: M.canette, large: 0.4, M: suite(translation(canette.x, 0.15, 2.75), tourZ(-canette.x / 0.13)) });
     const panneaux: Panneau[] = [];
-    V.AFFICHES.x.forEach((x, i) => {
+    // L'afficheur glisse le long du plafond avec la vue : on le lit de partout.
+    const xA = vue.libre ? camera.x : milieu;
+    const yA = Math.min(8.05, haut - 0.58 - (haut - yVue) * 0.075);
+    // Une vue trop basse : l'afficheur prend la place des affiches, plutôt que de les couper.
+    if (yA > 7.8) V.AFFICHES.x.forEach((x, i) => {
       const M0 = suite(translation(x, V.AFFICHES.y, V.AFFICHES.z), tourX(V.AFFICHES.pente));
-      objets.push({ maille: M.cadre, M: M0, sansOmbre: true });
+      objets.push({ maille: M.cadre, large: 1.4, M: M0, sansOmbre: true });
       panneaux.push({ image: affiches[i], M: suite(M0, translation(0, 0, 0.01), echelle(V.AFFICHES.l, V.AFFICHES.h, 1)) });
     });
-    // L'afficheur glisse le long du plafond avec la vue : on le lit de partout.
-    const xA = vue.libre ? camera.x : vue.milieu;
-    const yA = Math.min(8.05, vue.haut - 0.58 - (vue.haut - vue.y) * 0.075);
     const balance = suite(translation(xA, yA + 1.4, 1.75), tourZ(poignees[2].a * 0.14), translation(0, -1.4, 0));
     objets.push({ maille: M.afficheur, M: balance, sansOmbre: true });
     const [cols] = V.AFFICHEUR.points;
@@ -456,10 +496,19 @@ function demarrer(r: Rendu) {
     }
     portes.push({ x0: V.PORTE.x - 1.1, x1: V.PORTE.x + 1.1, y0: 0, y1: V.PORTE.haut, z: -1.45 });
 
+    // Une goutte de lumière glisse le long du sourire qui manque, et recommence.
+    const perles = [...traites.perles, ...voyage.bullesDeNez()];
+    if (visage === 1 && !dessine && appel > 0) {
+      const c = calme ? 1.1 : appel % 2.7;
+      const [x, y] = voyage.bouche(lisse((c - 0.5) / 1.35));
+      const f = lisse(c / 0.35) * (1 - lisse((c - 2.1) / 0.4));
+      perles.push({ x, y, z: VITRE.z + 0.03, r: 0.1 * f + 0.001, forme: [1, 1.08] });
+      halos.push({ x, y, z: VITRE.z + 0.06, rx: 0.42, ry: 0.42, c: [0.95 * f, 0.66 * f, 0.26 * f] });
+    }
     r.rendre(
       {
         t: temps,
-        vue: { x: camera.x, y: vue.y + (calme ? 0 : voyage.secousse() * 0.05 * Math.sin(temps * 30)), demiL: vue.demiL, demiH: vue.demiH, coteV: camera.cote },
+        vue: { x: xVue, y: yVue + (calme ? 0 : voyage.secousse() * 0.05 * Math.sin(temps * 30)), demiL, demiH: vue.demiH, coteV: camera.cote },
         avance: bus.s,
         pas: PAS,
         mer: voyage.mer(),
@@ -474,23 +523,20 @@ function demarrer(r: Rendu) {
         objets,
         figurines: voyage.poses(),
         panneaux,
-        perles: [...traites.perles, ...voyage.bullesDeNez()],
+        perles,
         halos,
-        ville: ville.image({ avance: bus.s, t: temps, nuit, pluie: pluie(), decors: voyage.decors(), mer: voyage.mer(), regard: camera.x, coureurs: voyage.coureurs(), vite: bus.v }),
+        ville: ville.image({ avance: bus.s, t: temps, nuit, pluie: pluie(), decors: voyage.decors(), mer: voyage.mer(), regard: xVue, coureurs: voyage.coureurs(), vite: bus.v, jumeau: voyage.jumeau() }),
         portes,
         traits: traites.traits,
         buee: traites.buee,
+        memoire,
       },
       tissu,
       bercement,
     );
     traites = { ...traites, traits: [], buee: 0 };
     poserBulles();
-    if (!indice.hidden) {
-      const p = r.projeter([V.ECART, 4.0, VITRE.z]);
-      const l = indice.offsetWidth;
-      indice.style.transform = `translate(${borne(p.x - l / 2, 8, L - l - 8).toFixed(1)}px,${p.y.toFixed(1)}px)`;
-    }
+    memoire = null;
   }
 
   // --- Départ : dès que les premiers assis sont là ----------------------------------------------------------------------
@@ -523,7 +569,7 @@ function demarrer(r: Rendu) {
     muet = false;
     if (montrer) for (let i = 0; i < 7; i++) window.__avance?.(1 / 30);
   };
-  window.__bus = { sauter, voyage, r, buee, camera, V };
+  window.__bus = { sauter, voyage, r, buee, camera, V, souvenirs, qualite };
   void tourY;
   boucle(pas, dessinerScene);
 }

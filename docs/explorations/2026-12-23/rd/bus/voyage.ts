@@ -9,13 +9,14 @@ import type { P3 } from "@/components/jeux/ville3d/briques";
 import { attendre, borne, calme, doux, lisse } from "../commun/kit";
 import { dureeVoix, parler } from "../commun/son";
 import type { Buee } from "./buee";
-import { aplanir, DESSINS, VISAGE } from "./dessins";
+import { AMORCE, aplanir, BOUCHE, DESSINS, lignesDe, VISAGE } from "./dessins";
 import { ASSISE, ECART, PLACES, PORTE, siege, Z_ASSIS } from "./modeles";
 import type { Perle, Pose, Rendu } from "./rendu";
 import { VITRE } from "./rendu";
 import { BONSOIRS, ENCORE, EXCUSES, FAUX_ARRETS, MON_ARRET, RANCUNES, REACTIONS, SURSAUTS, VOISINS, type Reaction } from "./repliques";
 import { sons } from "./sons";
-import { ARRETS, PAS, SOL_VILLE, type Arret, type Decor } from "./ville";
+import type { Souvenirs } from "./souvenirs";
+import { ARRETS, JUMEAU, PAS, SOL_VILLE, type Arret, type Decor, type Jumeau } from "./ville";
 
 export const DEBUT = 23;
 export const FIN = 29;
@@ -49,6 +50,8 @@ export type Passager = {
   humeurFin: number;
   parleFin: number;
   nuque: P3;
+  /** Debout : où il tient sa tête. */
+  tient: P3;
   roulis: number;
   roulisV: number;
   tangage: number;
@@ -68,16 +71,18 @@ export type Passager = {
   ronfle: number;
   essoufle: number;
 };
+/** L'heure du bus d'à côté. */
+const HEURE_JUMEAU = [26.6, 27.95];
 type Bulle = { qui: IdAnimable; texte: string; fin: number };
 
-export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; moi: IdAnimable }) {
+export function creerVoyage({ rendu, buee, souvenirs, moi }: { rendu: Rendu; buee: Buee; souvenirs: Souvenirs; moi: IdAnimable }) {
   let t = 0;
   let heure = DEBUT;
   let generation = 0;
   let demarre = false;
   let fini = false;
   const nouveau = (qui: IdAnimable, i: number): Passager => ({
-    qui, ou: "absent", place: -1, p: [0, 0, 0], lacet: 0, lacetBut: 0, plie: 0, chemin: [], vitesse: 3.5, saut: null, humeur: "neutre", humeurFin: 0, parleFin: 0, nuque: [0, 0, 0],
+    qui, ou: "absent", place: -1, p: [0, 0, 0], lacet: 0, lacetBut: 0, plie: 0, chemin: [], vitesse: 3.5, saut: null, humeur: "neutre", humeurFin: 0, parleFin: 0, nuque: [0, 0, 0], tient: [0, 0, 0],
     roulis: 0, roulisV: 0, tangage: 0, ecrase: 0, ecraseV: 0, eveilFin: 0, dort: false, cote: 0, tombe: 0, phase: i * 1.7 + 0.4, vise: null, viseFin: 0, touches: 0, occupe: false, ronfle: 0, essoufle: 0,
   });
   const tous: Passager[] = [moi, ...MEMBRES.filter((m) => m !== moi), "rat" as const, "controleur" as const].map(nouveau);
@@ -122,7 +127,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
   let iArret = 2;
   let derniere = false;
   const demande = { oui: false, n: 0, dans: 0, enfonce: 0 };
-  const faits = { course: false, rat: false, controle: false };
+  const faits = { course: false, rat: false, controle: false, jumeau: false };
   let elan = 0;
   let cahot = 3;
   let camera = { secousse: 0 };
@@ -198,6 +203,8 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     p.arrive = arrive;
   };
   function seposer(p: Passager, apres?: () => void) {
+    // Par le plus court : personne ne fait un tour complet pour s'asseoir.
+    p.lacet = Math.atan2(Math.sin(p.lacet), Math.cos(p.lacet));
     p.lacetBut = 0;
     sauter(p, placeAssise(p), {
       haut: 0.55,
@@ -351,7 +358,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
         await attendre(900);
         if (!encore()) return;
       }
-      if (!faits.rat && heure > 25) {
+      if (!faits.rat && heure > 24.6) {
         faits.rat = true;
         const place = placeLibre(mien.place);
         if (place >= 0) {
@@ -552,6 +559,8 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     bouger();
     demande.enfonce = 1;
     sons.clac();
+    // Le bus d'à côté est là : ce n'est pas le moment de descendre.
+    if (autre) return sons.ding();
     if (fini || derniere || bus.nom === "Terminus") {
       sons.ding();
       if (!fini) annoncer("Prochain arrêt : le bout");
@@ -599,6 +608,11 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
 
   // --- Dessiner sur la vitre --------------------------------------------------------------------------------------
   let prochainDessin = 9;
+  const E_DESSIN = 0.8;
+  const garder = (qui: IdAnimable, x: number) => {
+    const d = DESSINS[qui];
+    if (d) souvenirs.ajouter(qui, lignesDe(d, borne(x, VITRE.x0 + 1.3, VITRE.x1 - 1.3), 4.95 + (d.y ?? 0), E_DESSIN), d.fin ?? 0.085);
+  };
   /** Où il y a déjà un dessin frais : on ne dessine pas sur celui d'un autre. */
   let frais: { x: number; t: number }[] = [];
   const pris = (x: number) => frais.some((f) => t - f.t < 26 && Math.abs(f.x - x) < 1.75);
@@ -616,7 +630,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     const points = aplanir(d);
     const x = borne(p.p[0], VITRE.x0 + 1.3, VITRE.x1 - 1.3);
     const y = 4.95 + (d.y ?? 0);
-    const e = 0.8;
+    const e = E_DESSIN;
     frais = [...frais.filter((f) => t - f.t < 26), { x, t }];
     const pas = Math.max(1, Math.round((d.vite ?? 1) * 1.6));
     for (let i = 0; i < points.length && suite(); i += pas) {
@@ -624,12 +638,13 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
         const b = points[k];
         const a = b.leve || !k ? b : points[k - 1];
         buee.tracer(x + a.x * e, y + a.y * e, x + b.x * e, y + b.y * e, d.fin ?? 0.085);
-        p.nuque = [-0.35 - b.y * 0.2, -b.x * 0.35, 0];
+        p.tient = [-0.35 - b.y * 0.2, -b.x * 0.35, 0];
       }
       if (i % 12 === 0) p.ecraseV += 0.5;
       await attendre(34);
     }
     if (!suite()) return void (p.occupe = false);
+    garder(p.qui, x);
     const fin = points[points.length - 1];
     buee.lever(x + fin.x * e, y + fin.y * e);
     await attendre(350);
@@ -640,6 +655,210 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
       exprimer(p, p.qui === "parrain" ? "gene" : "fier", 3.5);
       p.eveilFin = t + 8;
     });
+  }
+
+  // --- Le visage à finir : un ami le dessine devant ma place, et me laisse la bouche ---------------------------------
+  const CENTRE: [number, number] = [siege(4), 4.95];
+  let artiste: Passager | null = null;
+  const EBAUCHE = aplanir({ traits: VISAGE, tremble: 0.012 });
+  const ETAPES = aplanir({ traits: [BOUCHE] });
+  const debutBouche = ETAPES.slice(0, Math.ceil(ETAPES.length * AMORCE));
+  const poserTraits = (l: typeof EBAUCHE, i: number, r = 0.085) => {
+    const b = l[i], a = b.leve || !i ? b : l[i - 1];
+    buee.tracer(CENTRE[0] + a.x, CENTRE[1] + a.y, CENTRE[0] + b.x, CENTRE[1] + b.y, r, false, 0);
+  };
+  const ebauche = () => [EBAUCHE, debutBouche].forEach((l) => l.forEach((_, i) => poserTraits(l, i)));
+  /** Avant de monter, il est debout sur ma place et montre comment on fait. */
+  async function ebaucher() {
+    const g = generation;
+    const p = artiste;
+    if (!p) return;
+    const la = () => g === generation && !demarre && p === artiste;
+    Object.assign(p, { ou: "debout", occupe: true, p: [siege(4), ASSISE + 0.02, -0.12], lacet: Math.PI, lacetBut: Math.PI, plie: 0 });
+    setPlie(p, 0);
+    for (let tour = 0; la(); tour++) {
+      for (const l of [EBAUCHE, debutBouche]) {
+        for (let i = 0; i < l.length && la(); i += 2) {
+          for (let k = i; k < Math.min(l.length, i + 2); k++) poserTraits(l, k);
+          p.tient = [-0.35 - l[i].y * 0.2, -l[i].x * 0.45, 0];
+          if (i % 12 === 0) p.ecraseV += 0.4;
+          await attendre(tour ? 50 : 34);
+        }
+        await attendre(260);
+      }
+      if (!la()) return;
+      // Il se retourne vers toi, puis vers la vitre : à toi.
+      for (let k = 0; k < 3 && la(); k++) {
+        p.lacetBut = Math.PI * 2 - 0.35;
+        p.tient = [0, 0, 0.12];
+        exprimer(p, k ? "malicieux" : "sourire", 1.6);
+        await attendre(1700);
+        if (!la()) return;
+        p.lacetBut = Math.PI;
+        p.tient = [-0.42, 0, 0];
+        await attendre(1200);
+      }
+    }
+  }
+  /** Je suis assis : depuis sa place, il regarde le visage, puis moi, puis le visage. */
+  async function inviter() {
+    const g = generation;
+    const p = artiste;
+    if (!p || p.ou !== "assis") return;
+    const la = () => g === generation && p === artiste && p.ou === "debout";
+    p.occupe = true;
+    p.ou = "debout";
+    p.dort = false;
+    setPlie(p, 0);
+    const cote = p.p[0] > siege(4) ? -1 : 1;
+    p.lacetBut = cote * 2.5;
+    sauter(p, [p.p[0], ASSISE + 0.02, -0.12], { haut: 0.3, duree: 0.4 });
+    for (let k = 0; k < 6; k++) {
+      await attendre(1500);
+      if (!la()) return;
+      p.lacetBut = cote * (k % 2 ? 2.5 : 0.85);
+      p.tient = k % 2 ? [-0.4, 0, 0] : [0.05, 0, cote * -0.14];
+      exprimer(p, k % 2 ? "pensif" : "sourire", 1.6);
+      p.ecraseV += 0.9;
+    }
+    await attendre(1300);
+    if (la()) ranger(p);
+  }
+  function ranger(p: Passager) {
+    if (p === artiste) artiste = null;
+    p.lacetBut = 0;
+    seposer(p, () => {
+      p.occupe = false;
+      p.eveilFin = t + 8;
+    });
+  }
+  /** La bouche est faite : il saute de joie. */
+  async function bravo() {
+    const g = generation;
+    const p = artiste;
+    if (!p || p.ou !== "debout") return;
+    if (!demarre) {
+      p.ecraseV = 5;
+      return exprimer(p, "content", 2);
+    }
+    artiste = null;
+    p.lacetBut = p.p[0] > siege(4) ? -0.85 : 0.85;
+    p.tient = [0, 0, 0];
+    p.ecraseV = 5;
+    dire(p, "Ah. Il sourit.", "content");
+    await attendre(1500);
+    if (g === generation && p.ou === "debout") ranger(p);
+  }
+
+  // --- Vers trois heures, un autre bus roule à côté du nôtre --------------------------------------------------------
+  let autre: { t: number; x: number; essuye: number; signe: number } | null = null;
+  const DUREE_JUMEAU = 13.5;
+  async function croiser() {
+    const g = generation;
+    const encore = () => g === generation;
+    faits.jumeau = true;
+    // On roule assez longtemps, et personne ne dessine pendant ce temps.
+    const loin = caler(bus.s + 104);
+    decors = decors.map((d) => (d.x === bus.but ? { ...d, x: loin } : d));
+    bus.but = loin;
+    bus.prevu = true;
+    prochainDessin = 22;
+    autre = { t: 0, x: -36, essuye: 0, signe: 0 };
+    sons.klaxon();
+    annoncer("À côté : le premier bus", 5);
+    // Tout le monde se lève pour voir, sauf le plus gros dormeur.
+    const l = assis().filter((p) => !p.occupe).sort((a, b) => Math.abs(a.p[0] - mien.p[0]) - Math.abs(b.p[0] - mien.p[0]));
+    const gros = [...l].reverse().find((p) => p.dort && Math.abs(p.p[0] - mien.p[0]) > 3) ?? null;
+    const debouts = l.filter((p) => p !== gros);
+    await attendre(1000);
+    if (!encore()) return;
+    for (const [i, p] of debouts.entries()) {
+      p.dort = false;
+      p.tombe = 0;
+      p.eveilFin = t + 16;
+      p.occupe = p !== mien;
+      p.ou = "debout";
+      setPlie(p, 0);
+      p.lacetBut = Math.PI * (i % 2 ? 1 : -1);
+      p.tient = [-0.1, 0, 0];
+      exprimer(p, "surpris", 5);
+      sauter(p, [p.p[0], ASSISE + 0.02, -0.12], { haut: 0.4, duree: 0.45 });
+      void essuyerVitre(p, 0.75 + i * 0.12);
+      await attendre(110);
+      if (!encore()) return;
+    }
+    await attendre(2500);
+    if (!encore() || !autre) return;
+    autre.signe = 1;
+    debouts.forEach((p) => exprimer(p, "waouh", 1.8));
+    await attendre(900);
+    const autres = debouts.filter((p) => p !== mien);
+    const suite: [Passager | undefined, string, NomExpression][] = [
+      [autres[0], "C'est nous, ça ?", "choque"],
+      [autres[1] ?? autres[0], "Oui. Mais eux, ils vont au travail.", "decu"],
+      [mien, "Personne ne bouge. On dort.", "gene"],
+    ];
+    for (const [p, texte, humeur] of suite) {
+      if (!p || !encore()) return;
+      const d = dire(p, texte, humeur);
+      if (humeur === "choque") debouts.forEach((q) => q !== p && exprimer(q, "sourire", 5));
+      await attendre(1000 * d + 550);
+    }
+    if (!encore()) return;
+    // Tous retombent et font semblant ; en face, ils dorment aussi, forcément.
+    if (autre) autre.signe = 0;
+    for (const p of debouts) {
+      if (p.ou !== "debout") continue;
+      p.lacetBut = 0;
+      seposer(p, () => {
+        p.occupe = false;
+        p.dort = p !== mien;
+        p.cote = p.phase % 2 > 1 ? 1 : -1;
+        p.ronfle = 2;
+        exprimer(p, "dort", 3.4);
+        p.eveilFin = t + 12;
+      });
+    }
+    if (!(await jusque(() => !autre, 8))) return;
+    await attendre(900);
+    if (!encore()) return;
+    const p = autres.find((q) => q.ou === "assis");
+    if (p) {
+      reveiller(p, "", false);
+      dire(p, "Ils sont partis ?", "suspicieux", 0.7);
+    }
+    exprimer(mien, "malicieux", 2.4);
+  }
+  /** Un grand coup de manche, devant soi. Rien de tout ça ne reste pour l'aube. */
+  async function essuyerVitre(p: Passager, dans: number) {
+    const g = generation;
+    await attendre(dans * 1000);
+    let a: [number, number] | null = null;
+    for (let i = 0; i <= 34 && g === generation && p.ou === "debout"; i++) {
+      const u = i / 34;
+      const b: [number, number] = [p.p[0] + Math.sin(u * 21) * 0.72, 6.2 - u * 2.9];
+      buee.tracer(...(a ?? b), ...b, 0.36, i % 9 === 0, 0);
+      a = b;
+      p.tient = [-0.35 + u * 0.4, -Math.sin(u * 21) * 0.35, 0];
+      if (i % 6 === 0) sons.couic(0.4);
+      await attendre(34);
+    }
+    if (p.ou === "debout") p.tient = [-0.08, 0, 0];
+  }
+  function rouler(dt: number) {
+    if (!autre) {
+      const pret = demarre && !faits.jumeau && !derniere && !course && heure > HEURE_JUMEAU[0] && heure < HEURE_JUMEAU[1] && bus.etat === "roule" && bus.but - bus.s > 34;
+      if (pret && mien.ou === "assis" && controleur.ou === "absent" && rat.ou !== "cache" && !presents().some((p) => p.ou === "marche" || p.ou === "debout")) void croiser();
+      return;
+    }
+    const a = autre;
+    a.t += dt;
+    const la = mien.p[0];
+    if (a.t < 4.2) a.x = la - 36 * (1 - lisse(a.t / 4.2)) ** 1.6;
+    else if (a.signe || a.t < 9) a.x = la + Math.sin((a.t - 4.2) * 0.7) * 0.35;
+    else a.x += (2 + (a.x - la) * 1.5) * dt;
+    a.essuye = borne((a.t - 3.7) / 1.3);
+    if (a.x > la + 40 || a.t > DUREE_JUMEAU + 9) autre = null;
   }
 
   // --- Moi : si je ne touche plus à rien, je m'endors aussi --------------------------------------------------------
@@ -754,9 +973,10 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
         vite = 3.2;
       }
     } else if (p.ou === "debout") {
-      nuque = p.nuque;
+      nuque = p.tient;
+      vite = 13;
     } else if (p === controleur && !p.chemin.length) nuque = [0.12 + Math.sin(t * 1.7) * 0.05, 0, 0];
-    if (p.ou !== "debout") p.nuque = p.nuque.map((x, i) => doux(x, nuque[i], dt, vite)) as P3;
+    p.nuque = p.nuque.map((x, i) => doux(x, nuque[i], dt, vite)) as P3;
 
     p.roulisV += ((but - p.roulis) * (p.dort ? 16 : 46) - p.roulisV * (p.dort ? 4.5 : 6)) * dt;
     p.roulis += p.roulisV * dt;
@@ -803,13 +1023,15 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     heure = DEBUT;
     demarre = fini = derniere = false;
     mer = 1e9;
-    Object.assign(faits, { course: false, rat: false, controle: false });
+    Object.assign(faits, { course: false, rat: false, controle: false, jumeau: false });
     Object.assign(demande, { oui: false, n: 0, dans: 0 });
     Object.assign(bus, { s: 5, v: 0, a: 0, etat: "arret", but: 5, nom: "Vieille Ville", prevu: true, portes: 0, portesBut: 0 });
     decors = [{ nom: "Vieille Ville", x: 5 }];
     iArret = 2;
     elan = 0;
     vider();
+    autre = null;
+    souvenirs.vider();
     mien.ou = "absent";
     mien.place = -1;
     annonces.length = 0;
@@ -821,6 +1043,8 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     const debut: [IdAnimable, number][] = [["ours", 3], ["chat", 1], ["coureur", 5], ["gobelin", 7]];
     for (const [qui, i] of debut) if (qui !== moi) placer(qui, i);
     buee.nouvelleNuit();
+    artiste = tous.find((p) => p.ou === "assis" && p.place === 5) ?? autres()[0] ?? null;
+    void ebaucher();
   }
   async function embarquer() {
     if (demarre) return;
@@ -828,6 +1052,13 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     const g = generation;
     sons.portes(true);
     bus.portesBut = 1;
+    // Il me rend ma place, le visage presque fini.
+    const p0 = artiste;
+    if (p0?.ou === "debout") {
+      ebauche();
+      p0.lacetBut = 0;
+      seposer(p0, () => (p0.occupe = false));
+    }
     await attendre(550);
     if (g !== generation) return;
     monter(moi, 4, { texte: "Tu montes · Vieille Ville" });
@@ -841,6 +1072,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     }
     if (!(await jusque(() => mien.ou === "assis", 8))) return;
     exprimer(mien, "content", 1.8);
+    void inviter();
     sons.portes(false);
     bus.portesBut = 0;
     await attendre(700);
@@ -852,11 +1084,17 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
   let noir = 0;
   function regler(h: number) {
     if (!demarre) return;
+    const avant = heure;
     const saute = Math.abs(h - heure) > 0.45 || fini || (h < DERNIERS) !== (heure < DERNIERS);
     heure = borne(h, DEBUT, FIN - 0.02);
     bouger();
     if (!saute) return;
     generation++;
+    artiste = null;
+    autre = null;
+    // Pendant les heures sautées, ils ont dessiné quand même.
+    const mains = MEMBRES.filter((m) => m !== moi && DESSINS[m]).sort(() => Math.random() - 0.5);
+    for (let k = avant + 0.4; k < Math.min(heure, DERNIERS) && mains.length; k += 0.62) garder(mains.pop()!, siege(Math.floor(Math.random() * PLACES)));
     noir = 0.42;
     sons.tube();
     if (mien.ou !== "assis") {
@@ -865,7 +1103,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     }
     fini = derniere = false;
     mer = 1e9;
-    Object.assign(faits, { course: heure > 25.4, rat: heure > 27.3, controle: false });
+    Object.assign(faits, { course: heure > 25.4, rat: heure > 27.3, controle: false, jumeau: heure > HEURE_JUMEAU[1] });
     bus.portesBut = 0;
     elan = 5;
     if (heure >= DERNIERS) {
@@ -918,6 +1156,7 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     }
     if (fini) heure = FIN;
     conduire(dt);
+    rouler(dt);
     noir = Math.max(0, noir - dt);
     demande.enfonce = doux(demande.enfonce, 0, dt, 7);
     for (const p of tous) vivre(p, dt);
@@ -930,8 +1169,10 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
     prochainDessin -= dt;
     if (demarre && !derniere && prochainDessin < 0 && bus.etat === "roule") {
       const libres = assis().filter((p) => p !== mien && !p.dort && !p.occupe && !p.saut && DESSINS[p.qui] && p !== dernierDessin && t > p.humeurFin && !pris(p.p[0]));
-      const p = libres.sort((a, b) => Math.abs(a.p[0] - mien.p[0]) - Math.abs(b.p[0] - mien.p[0]))[0];
-      prochainDessin = p ? 12 + Math.random() * 6 : 3;
+      // D'abord ceux qui n'ont encore rien laissé pour l'aube, puis les plus proches.
+      const rang = (p: Passager) => (souvenirs.a(p.qui) ? 100 : 0) + Math.abs(p.p[0] - mien.p[0]);
+      const p = libres.sort((a, b) => rang(a) - rang(b))[0];
+      prochainDessin = p ? 7 + Math.random() * 4 : 1.5;
       if (p && (heure - (COUCHER[p.qui] ?? 26)) / 1.1 < 1) {
         dernierDessin = p;
         void dessiner(p);
@@ -1039,7 +1280,39 @@ export function creerVoyage({ rendu, buee, moi }: { rendu: Rendu; buee: Buee; mo
       });
     },
     /** Le visage à finir, au-dessus de ma place. */
-    visage: () => VISAGE.map((l) => l.map(([x, y]) => [siege(4) + x, 4.95 + y] as [number, number])),
+    retracer: ebauche,
+    centre: CENTRE,
+    /** Le chemin de la bouche, du bout de l'amorce (0) au coin (1). */
+    bouche(u: number): [number, number] {
+      const k = (AMORCE + borne(u) * (1 - AMORCE)) * (BOUCHE.length - 1);
+      const i = Math.min(BOUCHE.length - 2, Math.floor(k));
+      const [a, b] = [BOUCHE[i], BOUCHE[i + 1]];
+      return [CENTRE[0] + a[0] + (b[0] - a[0]) * (k - i), CENTRE[1] + a[1] + (b[1] - a[1]) * (k - i)];
+    },
+    bravo: () => void bravo(),
+    croise: () => !!autre,
+    /** Le bus d'à côté : les mêmes gens, aux mêmes places, avec les mêmes têtes que les nôtres. */
+    jumeau(): Jumeau | null {
+      const a = autre;
+      if (!a) return null;
+      const la = presents().filter((p) => p !== controleur && p !== rat && p.place >= 0);
+      const X = (i: number) => (i - mien.place) * JUMEAU.ecart;
+      const poses = la.map((p, i): Pose => {
+        const s = a.signe && !p.dort ? 1 : 0;
+        const f = t * (p === mien ? 9 : 7.4) + i * 1.3;
+        return {
+          qui: p.qui, x: a.x + X(p.place), y: JUMEAU.pieds + s * Math.abs(Math.sin(f)) * 0.2 * (calme ? 0.3 : 1), z: JUMEAU.z, taille: JUMEAU.taille, teinte: [1.75, 1.45, 1.15],
+          lacet: s ? Math.sin(f * 0.5) * 0.12 : 0, roulis: s * Math.sin(f) * 0.17 * (calme ? 0.3 : 1), ecrase: s * Math.sin(f * 2) * 0.05,
+          nuque: p.dort || p.ou === "assis" ? p.nuque : [0, 0, s * Math.sin(f + 0.6) * 0.16],
+        };
+      });
+      // Au fond, le Contrôleur et le Rat dorment l'un sur l'autre.
+      const duo = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i - 0.5).find((i) => libre(i - 0.5) && libre(i + 0.5));
+      const c = duo ?? (mien.place < 4 ? mien.place + 5.5 : mien.place - 5.5);
+      for (const [p, k] of [[controleur, -1], [rat, 1]] as const)
+        if (p.ou === "absent") poses.push({ qui: p.qui, x: a.x + X(c) + k * 0.84, y: JUMEAU.pieds, z: JUMEAU.z, taille: JUMEAU.taille, teinte: [1.75, 1.45, 1.15], roulis: k * 0.1, nuque: [0.1 + Math.sin(t * 1.5) * 0.03, 0, k * 0.4], humeur: { nom: "dort", t: t * 1000, qui: `autre-${p.qui}` } });
+      return { x: a.x, poses, places: poses.map((p) => p.x - a.x), essuye: a.essuye, la: mien.p[0] };
+    },
     ECART,
   };
 }
