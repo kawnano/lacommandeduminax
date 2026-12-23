@@ -5,8 +5,8 @@
 import { surnomDansPhrase } from "./bande";
 import { FIGURINES_BANDE } from "./tierlist";
 
-/** Les cinq rangs, quel que soit le nom des lignes : la première compte comme S, la dernière comme F. */
-export const RANGS = ["S", "A", "B", "C", "F"] as const;
+/** Les cinq rangs, quel que soit le nom des lignes : la première compte comme S, la dernière comme D (le PO, 23/12 : les mêmes lettres que la page Tierlist). */
+export const RANGS = ["S", "A", "B", "C", "D"] as const;
 const DERNIER = RANGS.length - 1;
 
 /** Un classement : qui l'a fait, et où il a mis chaque membre (figurine → index de la ligne). */

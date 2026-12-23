@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { enEuros } from "@/lib/course-du-rat";
 import { enMetres } from "@/lib/neuf-vies/classement";
 import { court } from "@/lib/tour-gobelin/regles";
-import { teteFigurine } from "@/lib/tierlist";
+import { teteJoueur } from "@/lib/tierlist";
 import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
 import { classementCourse } from "@/server/course-du-rat/lecture";
@@ -107,7 +107,7 @@ function LigneClassement({ l }: { l: Ligne }) {
   return (
     <li data-toi={l.toi || undefined} data-podium={l.rang <= 3 ? l.rang : undefined}>
       <span className="classement-rang">{l.rang}</span>
-      {l.figurine ? <img src={teteFigurine(l.figurine)} alt="" width={96} height={96} loading="lazy" /> : <i className="classement-initiale">{l.nom.slice(0, 1).toUpperCase()}</i>}
+      <img src={teteJoueur(l.figurine)} alt="" width={96} height={96} loading="lazy" />
       <span className="classement-nom">{l.toi ? `${l.nom} (toi)` : l.nom}</span>
       <b className="classement-score">{l.score}</b>
     </li>

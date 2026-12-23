@@ -7,14 +7,13 @@ import { Sigle, teinte, type JoueurMarque } from "@/components/jeux/marque";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES as FICHES_JEUX } from "@/components/jeux/fiches";
 import { actionAppuyee, ecrireTouche, useTouches, type TableTouches } from "@/components/jeux/touches";
-import { habitDeSaison } from "@/components/site/periode";
 import { portraitNet } from "@/lib/figurines";
 import { FICHES, IDS, OBJETS, vitesseMax, type IdLutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import { demarrerMoteur, type Annonce, type Bouton, type Conseil, type Moteur, type Sens, type Tableau } from "./moteur";
 import { COULEURS } from "./scene";
 
-/** Le portrait d'une figurine, habit de saison compris, à étaler sur un `<img>` : net sur les écrans fins. */
-export const net = (id: IdLutteur) => portraitNet(id, 128, habitDeSaison());
+/** Le portrait d'une figurine, à étaler sur un `<img>` : net sur les écrans fins, sans bonnet de Noël comme sur le ring (le PO, 23/12). */
+export const net = (id: IdLutteur) => ({ ...portraitNet(id, 128), "data-sans-habit": "" });
 
 /** `couleur` : en salon, celle du joueur ; l'ordinateur n'en a pas. */
 export function Tete({ id, nom, couleur }: { id: IdLutteur; nom?: string; couleur?: number | null }) {

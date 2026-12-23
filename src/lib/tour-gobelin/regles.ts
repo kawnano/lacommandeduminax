@@ -64,9 +64,9 @@ export const AMELIORATIONS: readonly Amelioration[] = ([
   { id: "c0", nom: "Doigts de troll", eff: "Toucher ×2", cout: 100, clic: true, cond: (e: Etat) => e.b[0] >= 1 },
   { id: "c1", nom: "Poigne de fer", eff: "Toucher ×2", cout: 500, clic: true, cond: (e: Etat) => e.b[0] >= 5 },
   { id: "c2", nom: "Coup de génie", eff: "Toucher ×2", cout: 10_000, clic: true, cond: (e: Etat) => e.b[0] >= 10 },
-  { id: "p0", nom: "Toucher en or", eff: "+1 % de la production", cout: 50_000, pct: true, cond: (e: Etat) => e.clics >= 200 && e.b[2] >= 1 },
-  { id: "p1", nom: "Main du Roi", eff: "+1 % de la production", cout: 5e6, pct: true, cond: (e: Etat) => e.clics >= 500 && e.b[4] >= 1 },
-  { id: "p2", nom: "Poigne d'or", eff: "+1 % de la production", cout: 5e8, pct: true, cond: (e: Etat) => e.clics >= 1000 && e.b[6] >= 1 },
+  { id: "p0", nom: "Toucher en or", eff: "+1 % de la production", cout: 50_000, pct: true, cond: (e: Etat) => e.clics >= 200 && e.b[2] >= 1 },
+  { id: "p1", nom: "Main du Roi", eff: "+1 % de la production", cout: 5e6, pct: true, cond: (e: Etat) => e.clics >= 500 && e.b[4] >= 1 },
+  { id: "p2", nom: "Poigne d'or", eff: "+1 % de la production", cout: 5e8, pct: true, cond: (e: Etat) => e.clics >= 1000 && e.b[6] >= 1 },
 ] satisfies Amelioration[]).sort((a, b) => a.cout - b.cout);
 
 /** Les décrets du Roi : pouvoirs permanents, payés en couronnes, gardés à chaque tour neuve. rang : la ligne de l'arbre. */
@@ -75,11 +75,11 @@ export const DECRETS: readonly Decret[] = [
   { id: "d1", nom: "Doigts bénis", eff: "Toucher ×3", cout: 1, req: [], rang: 0 },
   { id: "d2", nom: "Recrues fidèles", eff: "Chaque tour neuve commence avec 10 piocheurs", cout: 3, req: ["d1"], rang: 1 },
   { id: "d3", nom: "Pluie de pépites", eff: "La pépite vient deux fois plus souvent", cout: 3, req: ["d1"], rang: 1 },
-  { id: "d4", nom: "Longue absence", eff: "Tes gobelins travaillent 24 h sans toi au lieu de 8", cout: 5, req: ["d1"], rang: 1 },
-  { id: "d5", nom: "Marchands du Roi", eff: "Les recrues coûtent 10 % de moins", cout: 10, req: ["d2"], rang: 2 },
-  { id: "d6", nom: "Frénésie tenace", eff: "La pépite reste deux fois plus longtemps, la frénésie dure 60 s", cout: 10, req: ["d3"], rang: 2 },
+  { id: "d4", nom: "Longue absence", eff: "Tes gobelins travaillent 24 h sans toi au lieu de 8", cout: 5, req: ["d1"], rang: 1 },
+  { id: "d5", nom: "Marchands du Roi", eff: "Les recrues coûtent 10 % de moins", cout: 10, req: ["d2"], rang: 2 },
+  { id: "d6", nom: "Frénésie tenace", eff: "La pépite reste deux fois plus longtemps, la frénésie dure 60 s", cout: 10, req: ["d3"], rang: 2 },
   { id: "d7", nom: "Métiers connus", eff: "Les métiers déjà vus sont dévoilés dès le départ", cout: 25, req: ["d5"], rang: 3 },
-  { id: "d8", nom: "Couronne lourde", eff: "Chaque couronne donne +2 % au lieu de +1 %", cout: 50, req: ["d6"], rang: 3 },
+  { id: "d8", nom: "Couronne lourde", eff: "Chaque couronne donne +2 % au lieu de +1 %", cout: 50, req: ["d6"], rang: 3 },
 ];
 
 /** Réglages du rythme. */
@@ -280,7 +280,7 @@ export function nombre(n: number): string {
 }
 /** Le même, sans les zéros inutiles (pour les prix) : « 1,4 million ». */
 export const net = (n: number) => nombre(n).replace(/(,\d*?)0+ /, "$1 ").replace(", ", " ");
-/** Court : 12,3 k, 4,56 M, 7 Md, 1,2 T… */
+/** Court, sans les zéros inutiles : 12,3 k, 10 k, 4,56 M, 7 Md, 1,2 T… */
 export function court(n: number): string {
   if (n < 1e4) return nombre(n);
   const s = ["", " k", " M", " Md", " T", " P", " E"];
@@ -290,5 +290,5 @@ export function court(n: number): string {
     i++;
   }
   if (n >= 1000) return n.toExponential(1).replace(".", ",");
-  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : String(Math.floor(n))).replace(".", ",") + s[i];
+  return String(+(n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n))).replace(".", ",") + s[i];
 }

@@ -59,7 +59,7 @@
 .nn-galerie-bloc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;width:100%}
 .nn-galerie{position:relative;grid-area:1/1;min-height:0;border-radius:18px 18px 6px 6px;background:linear-gradient(#1b0f09 0,#4a2e1e 100%);box-shadow:inset 0 0 0 6px #7a5230,inset 0 -10px 0 #7a5230}
 .nn-mineurs{grid-area:1/1/3/2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:subgrid;margin:0;padding:0;list-style:none;pointer-events:none}
-.nn-mineur{position:relative;grid-row:1/-1;display:grid;grid-template-rows:subgrid;justify-items:center;min-width:0}
+.nn-mineur{position:relative;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;justify-items:center;min-width:0}
 .nn-mineur[data-qui=toi]{grid-column:1}
 .nn-mineur[data-qui=adv]{grid-column:3}
 .nn-tete{align-self:end;width:min(100%,5.25rem);margin-bottom:12px}
@@ -87,8 +87,10 @@
 .nn-nain>img[data-humeur=boude]{animation:nn-boude .7s ease-in-out}
 .nn-bulle{position:absolute;left:50%;bottom:calc(var(--tete-joueur,56%) + 6px);translate:-50% 0;z-index:2;width:max-content;max-width:min(17rem,64vw);margin:0;padding:8px 14px 9px;border-radius:16px;background:var(--texte);color:#2c1604;font-weight:var(--fort);font-size:.9375rem;line-height:1.25;text-align:center;text-wrap:balance;box-shadow:0 8px 18px -8px rgb(0 0 0 / .7)}
 .nn-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--texte);border-bottom:0}
+/* Rien à dire (avant la question) : pas de bulle vide. */
+.nn-bulle:has(>span:empty){visibility:hidden}
 .nn-bulle span{display:block;animation:nn-dit .3s var(--courbe)}
-@keyframes nn-dit{from{opacity:0;transform:scale(.92)}}
+@keyframes nn-dit{from{opacity:.4;transform:scale(.92)}}
 @keyframes nn-parle{25%{transform:scale(1.04,.95)}55%{transform:translateY(-6%) scale(.98,1.03)}}
 @keyframes nn-saute{20%{transform:scale(1.08,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}80%{transform:scale(1.04,.96)}}
 @keyframes nn-boude{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
@@ -177,13 +179,13 @@
 .nn-joue .nn-qui{right:3px}
 .nn-joue .nn-qui .mq-tete{width:30px}
 .nn .j-salon-demo:has(>.nn-demo){position:static}
-.nn .j-salon-avec-demo:has(.nn-demo) .j-salon-col{background:color-mix(in srgb,var(--fond) 95%,transparent)}
+.nn .j-salon-avec-demo:has(.nn-demo) .j-salon-col{background:color-mix(in srgb,var(--fond) 95%,transparent);box-shadow:0 0 0 100vmax color-mix(in srgb,var(--fond) 95%,transparent);clip-path:inset(-100vmax)}
 @container (max-width:40rem) and (min-height:34rem){
   .nn-joue{grid-template-rows:minmax(0,46cqw) auto auto auto;align-content:center}
 }
 @container (max-height:23rem){
   .nn-joue .nn-choix{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e2)}
-  .nn-joue .nn-reponse{height:2.75rem;padding:4px;font-size:1rem}
+  .nn-joue .nn-reponse{height:2.75rem;padding:4px 2px;font-size:clamp(.8125rem,4.1cqw,1rem)}
   .nn-joue .nn-lettre{display:none}
   .nn-joue{gap:6px}
   .nn-joue .nn-texte{font-size:1.125rem}

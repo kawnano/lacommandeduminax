@@ -113,6 +113,8 @@ function HautPartie({ vue, agir, vu, voir, boulons }: { vue: VueFile; agir: Agir
 // --- Écrire sa réponse ------------------------------------------------------------------------
 
 type Genre = ReponseFile["genre"];
+/** La sorte d'œuvre que la carte demande, pour que la recherche s'ouvre dessus. */
+const sorteOeuvre = (question: string) => (/jeu/i.test(question) ? "jeu" : /anime/i.test(question) ? "anime" : /album|musique|chanson/i.test(question) ? "album" : /livre|manga/i.test(question) ? "livre" : "film");
 
 function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; voir: () => void }) {
   const m = vue.manche!;
@@ -166,13 +168,14 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
               <div className="bl-segments lf-genres" role="radiogroup" aria-label="Sorte de réponse">
                 {(
                   [
-                    ["mot", "Un mot", Mot],
-                    ["membre", "Un membre", Membre],
-                    ["oeuvre", "Une œuvre", Affiche],
+                    ["mot", "Mot", Mot],
+                    ["membre", "Membre", Membre],
+                    ["oeuvre", "Œuvre", Affiche],
                   ] as const
                 ).map(([g, t, Dessin]) => (
-                  <button key={g} type="button" role="radio" aria-checked={genre === g} aria-label={t} title={t} disabled={valide} onClick={() => setGenre(g)}>
+                  <button key={g} type="button" role="radio" aria-checked={genre === g} disabled={valide} onClick={() => setGenre(g)}>
                     <Dessin />
+                    {t}
                   </button>
                 ))}
               </div>
@@ -198,7 +201,7 @@ function Ecrire({ vue, agir, noms, decalage, vu, voir }: Props & { vu: boolean; 
                   </div>
                 ) : (
                   <div className="lf-oeuvre">
-                    <ChercherOeuvre choisie={oeuvre} onChoisir={setOeuvre} />
+                    <ChercherOeuvre depart={sorteOeuvre(m.carte.question)} choisie={oeuvre} onChoisir={setOeuvre} />
                   </div>
                 ))}
             </>

@@ -179,6 +179,9 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche{padding:1.25rem 1rem 1rem}
   .gs-affiche .nom-edition-tampon{right:-1.95em;bottom:-.8em}
   .gs-bulle{left:max(5.75rem,calc(50% + (var(--x) - .5)*100cqw));max-width:none;white-space:nowrap;font-size:.75rem;padding:.3rem .6rem;animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both,bulle-part .3s 3.4s forwards}
+  /* Le Roi parle à côté de sa tête, sur deux lignes : au-dessus, sa bulle couvrait le titre (le PO, 23/12). */
+  .gs-bulle[data-membre=gobelin]{--x:.4;--y:.49;left:calc(var(--x)*100cqw);translate:0 -50%;max-width:6.5rem;white-space:normal}
+  .gs-bulle[data-membre=gobelin]::after{left:-4px;bottom:.5rem;width:11px;height:11px;translate:none}
   .editions .gs-affiche{--gens:41vw;padding-top:3.75rem}
   .editions .gs-affiche .nom-edition{width:66%}
   .editions .gs-affiche .etiquette-edition{top:-2.75rem}
@@ -196,7 +199,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .accueil .gs-scene img{aspect-ratio:1/.7}
   .accueil .gs-scene::after{height:calc(100% - 43cqw);background:linear-gradient(transparent,rgb(12 14 44 / .85) 2rem,#0c1030 3.25rem)}
   .accueil .gs-affiche .affiche-actions{gap:.25rem}
-  .accueil .gs-bulle[data-membre=gobelin]{--x:.33;--y:.376}
+  .accueil .gs-bulle[data-membre=gobelin]{--x:.4;--y:.39}
   .accueil .gs-bulle[data-membre=chat]{--x:.23;--y:.4}
 }
 /* Très petit téléphone : le numéro et l'année laissent lire le titre, les trois temps tiennent sur la ligne. */
