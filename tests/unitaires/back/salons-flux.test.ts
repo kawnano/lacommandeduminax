@@ -1,5 +1,7 @@
-/** Le flux commun à tous les salons (src/server/salons/flux.ts) : le retard, les onglets, l'arrêt du serveur. */
+/** Le flux commun à tous les salons (src/server/salons/flux.ts) : la réponse des écrans, le retard, les onglets, l'arrêt du serveur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/flux/route";
+import { configurationSite } from "@/server/auth/requete";
 import * as flux from "@/server/salons/flux";
 
 const CLE = Symbol.for("minax.salons.flux");
@@ -19,7 +21,7 @@ describe("flux d'un salon", () => {
   /** Un écran : ce qu'il a reçu, et de quoi lui envoyer un message. `lire: false` : il ne prend rien. */
   function ecran({ jeton = "a", present = () => true, lire = true }: { jeton?: string; present?: () => boolean; lire?: boolean } = {}) {
     let envoyer: (m: unknown) => void = () => {};
-    const e = { recu: "", fini: false, inscrit: true, envoyer: (m: unknown) => envoyer(m) };
+    const e = { recu: "", fini: false, inscrit: true, envoyer: (m: unknown) => envoyer(m), id: () => /event: la\ndata: (.*)\n/.exec(e.recu)?.[1] ?? "" };
     const reponse = flux.ouvrirFlux(new Request("http://x"), jeton, present, (recevoir: (m: unknown) => void) => {
       envoyer = recevoir;
       return () => (e.inscrit = false);
@@ -45,6 +47,26 @@ describe("flux d'un salon", () => {
     expect(a.recu).toContain('data: {"phase":"attente"}\n\n');
     expect(a.recu).toContain('data: {"k":"m","t":1}\n\n');
     expect(a.reponse.headers.get("cache-control")).toContain("no-transform");
+  });
+
+  it("garde un écran qui répond, et compte parti celui qui a cessé de répondre", async () => {
+    const la = ecran({ jeton: "a" });
+    const muet = ecran({ jeton: "b" });
+    await attendre(0);
+    expect(flux.repondu(la.id()) && flux.repondu(muet.id())).toBe(true);
+    for (let i = 0; i < 6; i++) {
+      await attendre(flux.BATTEMENT_MS);
+      flux.repondu(la.id());
+    }
+    expect([la.inscrit, muet.inscrit]).toEqual([true, false]);
+    expect(flux.repondu(muet.id())).toBe(false);
+  });
+
+  it("l'adresse de réponse : 204 pour un flux connu, 404 sinon (l'écran en ouvre un autre), 403 depuis un autre site", async () => {
+    const a = ecran();
+    await attendre(0);
+    const dire = async (id: unknown, origin = configurationSite().origine) => (await POST(new Request("http://x", { method: "POST", headers: { origin }, body: JSON.stringify({ id }) }))).status;
+    expect([await dire(a.id()), await dire("inconnu"), await dire(3), await dire(a.id(), "https://ailleurs.example")]).toEqual([204, 404, 404, 403]);
   });
 
   it("un salon fermé ou quitté ailleurs le dit à l'écran, puis se tait", async () => {
