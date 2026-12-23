@@ -2,6 +2,7 @@
 import type { DefiDTO } from "@/lib/progression";
 import { Icone } from "@/components/ui/Icone";
 import { teteFigurine } from "@/lib/tierlist";
+import { imageSite } from "@/lib/images";
 
 /** Le ballon de cuir (dessin de Codex, docs/design/navigation/maquette/). */
 export function Ballon({ or = false }: { or?: boolean }) {
@@ -41,7 +42,7 @@ export const Cadran = () => (
 /** Le dessin d'un défi sur son carré de couleur : le jeu où il se fait. */
 export function Vignette({ defi }: { defi: Pick<DefiDTO, "id" | "jeu"> }) {
   const dessin =
-    defi.id === "billets" ? <Billets /> : defi.jeu === "lucarne" ? <Ballon /> : defi.jeu === "etage" ? <Cadran /> : defi.jeu ? <img src={teteFigurine(defi.jeu === "course" ? "coureur" : defi.jeu === "plus" ? "gorille" : defi.jeu === "neuf" ? "chat" : "gobelin")} alt="" width={96} height={96} /> : <img src="/menu/manette.webp" alt="" width={160} height={160} />;
+    defi.id === "billets" ? <Billets /> : defi.jeu === "lucarne" ? <Ballon /> : defi.jeu === "etage" ? <Cadran /> : defi.jeu ? <img src={teteFigurine(defi.jeu === "course" ? "coureur" : defi.jeu === "plus" ? "gorille" : defi.jeu === "neuf" ? "chat" : "gobelin")} alt="" width={96} height={96} /> : <img src={imageSite("/menu/manette.webp")} alt="" width={160} height={160} />;
   return (
     <span className="vignette-defi" data-teinte={defi.jeu ?? "tous"} aria-hidden="true">
       {dessin}
