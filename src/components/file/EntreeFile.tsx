@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AccueilJeu, SaisieCode, JaiUnCode } from "@/components/jeux/accueil";
 import { FicheJeu } from "@/components/jeux/fiche";
 import { FICHES } from "@/components/jeux/fiches";
+import { useDepart } from "@/components/jeux/useDepart";
 import type { Resultat } from "@/lib/types";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { DemoFile } from "./DemoFile";
@@ -14,10 +15,10 @@ import { Jouet } from "@/components/site/Jouet";
 export function EntreeFile() {
   const router = useRouter();
   const [erreur, setErreur] = useState<string | null>(null);
-  const [cree, setCree] = useState(false);
+  const { enCours: cree, commencer, renoncer } = useDepart();
 
   async function creer() {
-    setCree(true);
+    commencer();
     try {
       const r = (await (await fetch("/api/file", { method: "POST" })).json()) as Resultat<{ code: string }>;
       if (r.ok) return router.push(`/jouer/${r.donnees.code}`);
@@ -25,7 +26,7 @@ export function EntreeFile() {
     } catch {
       setErreur("Réseau coupé. Réessaie.");
     }
-    setCree(false);
+    renoncer();
   }
   const bouton = (
     <button type="button" className="bouton large" aria-busy={cree} disabled={cree} onClick={creer}>
