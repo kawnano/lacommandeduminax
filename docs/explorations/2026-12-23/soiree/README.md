@@ -27,7 +27,7 @@ La commande affiche deux adresses. Le grand écran s'ouvre sur l'ordinateur reli
 | Épreuve | Voir ci-dessous. | 50 à 90 s |
 | Bilan | Les colonnes montent. | 7 s |
 | Surprise | Contrôle des impôts, Le dernier décide, Rideau, L'alliance. | 7 s |
-| Cérémonie | Trophées tirés de ce qui s'est vraiment passé, troisième, deuxième, premier. | 25 s |
+| Cérémonie | Trophées tirés de ce qui s'est vraiment passé, troisième, deuxième, premier. | moins de 30 s |
 | Photo | Chacun choisit sa pose, la photo part sur tous les téléphones avec le classement. | 13 s |
 
 Quatre épreuves durent 7 à 8 minutes (vingt soirées simulées). La finale compte double.
