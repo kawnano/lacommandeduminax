@@ -11,6 +11,19 @@ async function sansDefiler(page: Page, etape: string) {
   expect(l.haut, `${etape} : l'écran défile`).toBeLessThanOrEqual(0);
   expect(l.large, `${etape} : l'écran défile de côté`).toBeLessThanOrEqual(0);
 }
+/** Le PO, 23/12 : ce qu'on compare se voit sans chercher, et le Gorille passe après les cartes. */
+async function questionEtCartesDAbord(page: Page) {
+  // L'arrivée de la question et des cartes finie.
+  await page.waitForFunction(() => document.getAnimations().every((a) => !(a.effect as KeyframeEffect | null)?.target?.matches(".pm-question, .pm-carte") || a.playState === "finished"));
+  const m = await page.evaluate(() => {
+    const boite = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    const [q, carte, gorille] = [boite(".pm-question"), boite(".pm-carte"), boite(".pm-porteur")];
+    return { taille: parseFloat(getComputedStyle(document.querySelector(".pm-question")!).fontSize), ecart: carte.top - q.bottom, carte: carte.width * carte.height, gorille: gorille.width * gorille.height };
+  });
+  expect(m.taille, "la question est écrite trop petit").toBeGreaterThanOrEqual(20);
+  expect(Math.abs(m.ecart), "la question n'est pas juste au-dessus des cartes").toBeLessThanOrEqual(24);
+  expect(m.carte, "le Gorille prend plus de place qu'une carte").toBeGreaterThan(m.gorille * 2);
+}
 const chrono = (page: Page) => page.getByRole("timer", { name: "Temps restant" });
 const kilos = async (page: Page) => Number(await page.locator(".pm-kilos b").innerText());
 const fin = (page: Page) => page.getByRole("region", { name: "Résultat" });
@@ -57,6 +70,7 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(page.getByText("Celle-ci ?")).toBeVisible();
   await expect(page.locator(".pm-carte").nth(1).locator(".pm-val")).toHaveText("?");
   await sansDefiler(page, "partie");
+  await questionEtCartesDAbord(page);
 
   // Les réglages arrêtent le temps et cachent les cartes.
   await page.getByRole("button", { name: "Réglages" }).click();

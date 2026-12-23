@@ -18,6 +18,8 @@ Sur le site, les valeurs sont dans `REGLES`, en haut de `src/lib/plus-ou-moins.t
 ## Les écrans
 Modèle commun des jeux (`docs/design/accueil-jeux/README.md`) : l'accueil joue tout seul, un bouton rouge « Soulever », l'aide sous « ? ». Rien ne défile. Clavier : flèches haut et bas. Le temps s'arrête et les cartes se cachent quand une feuille est ouverte.
 
+**En jeu, depuis le 23/12** (`docs/decisions/validees/2026-12-23-plus-ou-moins-question-et-cartes.md`, la maquette montre encore l'ancienne place) : la question en plaque dorée juste au-dessus des cartes, puis les deux cartes, qui prennent la place, puis les réponses. Le Gorille est petit : en haut au téléphone, entre les deux cartes sur ordinateur et téléphone couché. Un dessin sur une carte haute garde son sujet entier, son ciel et son sol s'étirent.
+
 ## Le contenu
 Avis du PO le 22/12 : « Entre nous » enlevé (« j'aime pas »), Pays et Monuments gardés (« c'est déjà cool »), les bases de films, séries et musique du site doivent rendre le jeu presque infini. Puis : « ça doit être plus varié, on peut faire des comparaisons sur toutes les métriques possibles, note du public, recette, longueur » ; « sur le reste j'aime beaucoup ».
 

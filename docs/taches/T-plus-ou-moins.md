@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front, dev-back, designer)
-statut: construit, en préproduction à la fusion de la PR 108 ; retours du PO attendus
+statut: en préproduction ; premier retour du PO (23/12) traité, la suite de ses retours attendue
 dépend de: rien
 branche: claude/project-thread-ekxm23
 ---
@@ -16,5 +16,6 @@ Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plu
 - [x] Le jeu, sans compte et avec, téléphone et ordinateur, clair et sombre.
 - [x] Classement, affiche, fiche « Comment jouer », défis du jour, touches au choix.
 - [x] Tests : règles, tirage, lecture des catalogues, réserve, partie, navigateur.
+- [x] Retour du PO du 23/12 : la question en grand, les cartes agrandies, le Gorille en petit.
 - [ ] Vérifier en préproduction que la réserve se remplit (TMDB et Deezer sont injoignables depuis le cloud).
 - [ ] La musique, après la planche d'écoute.
