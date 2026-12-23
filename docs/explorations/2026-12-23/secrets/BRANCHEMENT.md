@@ -30,7 +30,7 @@ Un seul composant, `src/components/secrets/Guetteur.tsx`, posé dans `src/app/(s
 | La figurine qu'on attrape | Tenir 0,35 s, ou tirer vers le haut à la souris, sur `.pf-figurine` | `profil/Figurine3d.tsx` : le glissé de côté la fait déjà tourner, il reste tel quel |
 | Le sous-sol | Continuer à descendre une fois en bas de la page | rien d'autre que le guetteur |
 | L'arrière-boutique | Trois appuis sur l'enseigne, `.bazar-etal > header` | rien d'autre que le guetteur |
-| Un deux trois soleil | 45 s sans toucher à rien | `quand.ts` : une fois par jour |
+| Un deux trois soleil | 40 s sans toucher à rien | `quand.ts` : une fois par jour |
 | La bataille de neige | Un appui sur la neige posée en haut de `.affiche` | seulement pendant la période de Noël (`site/periode.ts`) |
 | Condoléances | Revenir à l'accueil après trois défaites de suite | une lecture de plus côté serveur : les trois dernières parties gagnées ou perdues (l'historique existe, `server/activite`), puis `quand.ts` |
 
