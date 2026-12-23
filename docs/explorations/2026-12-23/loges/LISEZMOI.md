@@ -16,6 +16,7 @@ node construire.mjs            → dist/ (à servir par n'importe quel serveur d
 node outils/verifier.mjs       les essais, dans un vrai navigateur (amenagement, vie, cadres, secours, memoire, lecture)
 node outils/captures.mjs <dossier>
 node outils/photos.mjs            la photo de chaque loge, si une loge a changé
+node outils/decors.mjs            quatre loges en décors pour le photomaton (src/cuisson.ts, outils/decors.py ; dans decors/, hors du dépôt)
 node outils/loge.mjs <ambiance>   regarder une ambiance        node outils/planche.mjs   tous les meubles
 node outils/vignettes.mjs [rayon] recalculer les vignettes
 npx tsc -p tsconfig.json
