@@ -40,8 +40,10 @@ function fin(id, situation) {
       ${gros !== undefined ? `<div class="score"><b${typeof gros === "string" && gros.length > 7 ? ` class="mot"` : ""}><span data-compte="${typeof gros === "number" ? gros : ""}">${gros.toLocaleString("fr-FR")}</span>${typeof gros === "number" ? `<small>${j.u(gros)}</small>` : ""}</b><span>${sous}</span></div>` : ""}
       ${lignes ? `<ol class="rang">${lignes.map(([r, nom, v, m], i) => `<li class="${m ? "moi" : ""}" style="--n:${i}"><i>${r}</i>${tete(nom)}<span>${m ? "Toi" : nom}</span><b>${v}</b></li>`).join("")}</ol>` : ""}
       ${sans ? `<div class="garder"><span>Crée ton compte, ${solo ? `ce ${j.quoi === "barre" || j.quoi === "montée" ? "score" : j.quoi}` : "cette partie"} te suit.</span><button class="btn court">Créer mon compte</button></div>` : ""}
-      <div class="boutons"><button class="btn action" data-rejouer>Rejouer</button><button class="btn">${solo ? "Classement" : "Le salon"}</button></div>
-    </div></div>`;
+      <div class="boutons"><button class="btn action" data-rejouer>Rejouer</button>${solo ? `<button class="btn">Classement</button>` : `<button class="btn" data-autres aria-expanded="false">Autre jeu</button>`}</div>
+    </div>
+    ${solo ? "" : `<div class="tiroir" role="dialog" aria-label="On joue à quoi ?" hidden><div class="tiroir-haut"><span class="grand-titre">On joue à quoi ?</span><button class="rond" data-autres aria-label="Fermer">${ic("croix")}</button></div>
+      <div class="affiches">${Object.keys(JEUX).filter((k) => JEUX[k].places && k !== id).map((k, i) => `<button data-ensemble="${k}" style="--n:${i}" ><img src="img/mini-${k}.webp" alt=""><span>${k === "nain" ? "Le nain" : JEUX[k].nom}</span></button>`).join("")}</div></div>`}</div>`;
 }
 function animerScore(racine) {
   const b = racine.querySelector("[data-compte]"), n = Number(b?.dataset.compte);
@@ -71,7 +73,7 @@ function salon(id, role) {
     <div class="panneau">
       <div class="grand-titre gros">${j.nom}</div>
       ${hote ? `<button class="regle">${ic("reglages")}<span>${REGLES[id]}</span>${ic("droite")}</button>` : `<div class="regle">${ic("reglages")}<span>${REGLES[id]}</span></div>`}
-      ${hote ? `<button class="btn action" ${manque ? "disabled" : ""}>${manque ? "Il manque un joueur" : `Lancer à ${presents}`}</button>` : `<button class="btn" disabled>Mirabelle lance la partie</button>`}
+      ${hote ? `<button class="btn action" data-lancer ${manque ? "disabled" : ""}>${manque ? "Il manque un joueur" : `Lancer à ${presents}`}</button>` : `<button class="btn" disabled>Mirabelle lance la partie</button>`}
     </div></div>`;
 }
 

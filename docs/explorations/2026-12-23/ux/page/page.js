@@ -35,18 +35,18 @@
   // ——— Les maquettes ———
   const APPAREILS = { tel: ["Téléphone", 390, 760, 44], couche: ["Couché", 844, 390, 38], ordi: ["Ordinateur", 1280, 760, 16] };
   const VUES = {
-    fin: { titre: "Une seule fin de partie", phrase: "Dix jeux, dix univers, les mêmes gestes au même endroit.", liste: Object.keys(JEUX), situations: [["bien", "Record ou victoire"], ["rate", "Raté"], ["sans", "Sans compte"]], capture: (id) => `captures/fin-${id}.jpg`,
-      points: ["« Rejouer » toujours en bas, à gauche, au même mot. Aujourd'hui : Rejouer, Revanche ou Regrimper, à quatre endroits.", "On voit tout de suite qui on peut dépasser.", "Sans compte, une seule ligne, et le score suit vraiment."],
+    fin: { titre: "Une seule fin de partie", phrase: "Dix jeux, dix univers, les mêmes gestes au même endroit. À plusieurs, touche « Autre jeu ».", liste: Object.keys(JEUX), situations: [["bien", "Record ou victoire"], ["rate", "Raté"], ["sans", "Sans compte"]], capture: (id) => `captures/fin-${id}.jpg`,
+      points: ["« Rejouer » toujours en bas, à gauche, au même mot. Aujourd'hui : Rejouer, Revanche ou Regrimper, à quatre endroits.", "On voit tout de suite qui on peut dépasser.", "« Autre jeu » : tout le groupe passe au jeu suivant, sans nouveau code.", "Sans compte, une seule ligne, et le score suit vraiment."],
       dessiner: () => fin(etat.fin.id, etat.fin.s) },
-    salon: { titre: "Un seul salon", phrase: "Touche une place vide pour faire arriver un ami, touche le code pour le copier.", liste: Object.keys(JEUX).filter((k) => JEUX[k].places), situations: [["hote", "J'ouvre le salon"], ["invite", "Je suis invité"]], capture: (id) => `captures/salon-${id}.jpg`,
+    salon: { titre: "Un seul salon", phrase: "Touche une place vide pour faire arriver un ami, puis lance la partie.", liste: Object.keys(JEUX).filter((k) => JEUX[k].places), situations: [["hote", "J'ouvre le salon"], ["invite", "Je suis invité"]], capture: (id) => `captures/salon-${id}.jpg`,
       points: ["Les figurines arrivent dans le décor du jeu.", "Le code entier se touche pour être copié.", "Le bouton dit ce qui manque, ou qui va lancer."],
       dessiner: () => salon(etat.salon.id, etat.salon.s) },
     "sans-compte": { titre: "Sans compte, une vraie invitation", phrase: "Quatre pages aujourd'hui vides : « Connecte-toi pour continuer. »", liste: Object.keys(VISITEUR), situations: [], capture: (id) => `captures/visiteur-${id}.jpg`,
       points: ["On touche déjà quelque chose avant de s'inscrire.", "La figurine choisie ici est gardée à l'inscription.", "Créer un compte d'abord, se connecter ensuite."],
       dessiner: () => visiteur(etat["sans-compte"].id) },
   };
-  const etat = { fin: { id: "lucarne", s: "bien" }, salon: { id: "poids", s: "hote" }, "sans-compte": { id: "profil", s: "" }, appareil: innerWidth < 700 ? "tel" : "ordi", actuel: false };
-  let vue = "fin";
+  const etat = { fin: { id: innerWidth < 700 ? "course" : "poids", s: "bien" }, salon: { id: "file", s: "hote" }, "sans-compte": { id: "profil", s: "" }, appareil: innerWidth < 700 ? "tel" : "ordi", actuel: false };
+  let vue = "fin", ensemble = false;
 
   function tailler() {
     const [, w, h, r] = APPAREILS[etat.actuel ? "tel" : etat.appareil];
@@ -87,6 +87,10 @@
   $("ecran").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.rejouer !== undefined) dessiner();
+    else if (b.dataset.autres !== undefined) { const t = $("ecran").querySelector(".tiroir"); t.hidden = !t.hidden; $("ecran").querySelector(".boutons [data-autres]").setAttribute("aria-expanded", !t.hidden); (t.hidden ? $("ecran").querySelector(".boutons [data-autres]") : t.querySelector(".affiches button")).focus({ preventScroll: true }); }
+    // Le même groupe continue : du classement au salon du jeu choisi, puis du salon à la fin de partie.
+    else if (b.dataset.ensemble) { etat.salon = { id: b.dataset.ensemble, s: "hote" }; ensemble = true; location.hash = "salon"; }
+    else if (b.dataset.lancer !== undefined) { etat.fin = { id: etat.salon.id, s: "bien" }; ensemble = true; location.hash = "fin"; }
     else if (b.dataset.arrive !== undefined) { presents++; dessiner(); $("ecran").querySelectorAll(".fig").forEach((f, i, t) => { if (i < t.length - 1) f.classList.remove("saute"); }); }
     else if (b.dataset.code !== undefined) { navigator.clipboard?.writeText("KPMZ").catch(() => {}); b.classList.remove("fait"); void b.offsetWidth; b.classList.add("fait"); const u = b.querySelector("use"); u.setAttribute("href", "#i-coche"); setTimeout(() => u.setAttribute("href", "#i-copier"), 1400); }
     else if (b.dataset.figurine) { figurine = b.dataset.figurine; dessiner(); $("ecran").querySelector(`[data-figurine="${figurine}"]`).focus({ preventScroll: true }); }
@@ -97,9 +101,10 @@
     const h = location.hash.slice(1); vue = VUES[h] || h === "avant-apres" ? h : "fin";
     $("onglets").querySelectorAll("a").forEach((a) => (a.hash.slice(1) === vue ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     $("vue-avant-apres").hidden = vue !== "avant-apres"; $("vue-maquette").hidden = vue === "avant-apres";
-    etat.actuel = false; presents = 1; ouvert = false;
+    etat.actuel = false; presents = ensemble ? 3 : 1; ouvert = false;
     if (vue === "avant-apres") comparer(); else tout();
-    scrollTo(0, 0);
+    if (!ensemble) scrollTo(0, 0);
+    ensemble = false;
   }
   addEventListener("hashchange", aller);
   addEventListener("resize", () => (vue === "avant-apres" ? cadrer() : tailler()));

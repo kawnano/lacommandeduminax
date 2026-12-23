@@ -11,7 +11,7 @@ PR 197 (jeux à plusieurs), 206 (jeux solo, meilleur score gardé à l'inscripti
 `docs/explorations/2026-12-23/ux/` : fin de partie commune, salon commun, pages sans compte.
 
 ## Choix du PO
-1. La même fin de partie dans les dix jeux ? Conseil : oui, jeux solo d'abord.
+1. La même fin de partie dans les dix jeux, avec « Autre jeu » pour garder le groupe ? Conseil : oui, jeux solo d'abord.
 2. Des figurines dans le décor à la place des listes dans les salons ? Conseil : oui.
 3. De vraies pages d'invitation sans compte ? Conseil : oui, en premier.
 4. Reprendre aussi le meilleur score en se connectant à un compte existant ? Conseil : non.

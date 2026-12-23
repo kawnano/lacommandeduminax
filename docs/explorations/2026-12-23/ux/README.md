@@ -6,7 +6,7 @@ Page à manipuler : https://claude.ai/artifact/F6mgPzmmLVoWeNpqrrM3U9 (privée).
 
 | Proposition | Ce qui change | À intégrer dans | Taille |
 |---|---|---|---|
-| Fin de partie | Titre, score, classement, « Rejouer » à gauche : pareil dans dix jeux, chacun dans son décor | l'écran de fin de chaque jeu, un par un | moyenne |
+| Fin de partie | Titre, score, classement, « Rejouer » à gauche : pareil dans dix jeux, chacun dans son décor. « Autre jeu » emmène tout le groupe au salon suivant (un changement côté serveur) | l'écran de fin de chaque jeu, un par un | moyenne |
 | Salon | Les figurines arrivent dans le décor ; le code entier se touche ; le bouton dit ce qui manque | le salon des sept jeux à plusieurs, après les PR 197 et 202 | moyenne |
 | Sans compte | Profil, Bazar, contrat, palmarès : on touche quelque chose avant de s'inscrire | les quatre pages qui affichent « Connecte-toi pour continuer » | faible |
 
