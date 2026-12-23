@@ -141,6 +141,7 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
   const [neuve, relancer] = useRelance(() => demo?.surPanne());
   const enPanne = useEffectEvent(relancer);
   const enDemo = useEffectEvent(() => demo !== undefined);
+  const figee = useEffectEvent(() => demo?.figee);
   const pose = useRef(0);
   /** Le temps passe dans la mine ; dans une démo figée, il s'arrête une fois la réponse posée. */
   const avancer = useEffectEvent((dt: number) => {
@@ -164,6 +165,7 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
       const t = monterToile<SceneMine>(fond()!, {
         jeu: "nain",
         classe: "nn-toile",
+        immobile: figee(),
         creer: (c, forcer) => creerMine(c, { forcer, calme }),
         pas: (dt) => avancer(dt),
         surTaille: () => montrer(),

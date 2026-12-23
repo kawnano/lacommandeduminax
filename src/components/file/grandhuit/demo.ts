@@ -34,7 +34,7 @@ export function creerDemoFile(hote: HTMLElement, { libre, calme, surLegende, sur
   let legende: LegendeFile | null = null;
   let boucle = false;
 
-  const m = monterToile(hote, { ...toileFile(calme), pas: (dt) => pas(Math.min(dt, 0.1)), surTaille: () => cadrer(true), surPanne });
+  const m = monterToile(hote, { ...toileFile(calme), immobile: calme, pas: (dt) => pas(Math.min(dt, 0.1)), surTaille: () => cadrer(true), surPanne });
   if (!m) return null;
   const { scene, taille } = m;
 

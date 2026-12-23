@@ -30,7 +30,7 @@ export function creerDemoPoste(hote: HTMLElement, { libre, calme, surLegende, su
   let conduire: ((t: number) => boolean) | null = null;
   let legende: LegendePoste | null = null;
 
-  const m = monterToile(hote, { ...toilePoste(calme), pas, surTaille: () => scene().viser({ ...scene().cadre(), marges: margesAutour(hote, libre, 4) }, true), surPanne });
+  const m = monterToile(hote, { ...toilePoste(calme), immobile: calme, pas, surTaille: () => scene().viser({ ...scene().cadre(), marges: margesAutour(hote, libre, 4) }, true), surPanne });
   if (!m) return null;
   function scene() {
     return m!.scene;

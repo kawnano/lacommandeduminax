@@ -53,6 +53,7 @@ export function creerDemoTierlist(
   const m = monterToile<SalleTierlist>(hote, {
     jeu: "tierlist",
     classe: "tl3-toile",
+    immobile: calme,
     creer: (toile, forcer) => creerSalle(toile, { forcer, calme, sons: { pose() {}, ligne() {} } }),
     pas,
     surTaille: () => montrer(null),

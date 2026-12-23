@@ -28,7 +28,7 @@ export function creerDemoEtage(
   let t = 0;
   let temps: Temps | null = null;
 
-  const m = monterToile(hote, { ...toileCabine, pas, surTaille: cadrer, surPanne: (perdue) => (regard.disconnect(), surPanne(perdue)) });
+  const m = monterToile(hote, { ...toileCabine, immobile: calme, pas, surTaille: cadrer, surPanne: (perdue) => (regard.disconnect(), surPanne(perdue)) });
   // La carte de la question peut changer de hauteur sans que l'écran change : on suit aussi la place qui reste.
   const regard = new ResizeObserver(cadrer);
   if (!m) return null;

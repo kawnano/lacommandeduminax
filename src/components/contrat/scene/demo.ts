@@ -103,6 +103,7 @@ export function creerDemoContrat(hote: HTMLElement, { habit, libre, calme, surLe
   let legende: LegendeContrat | null = null;
   const m = monterToile(hote, {
     jeu: "contrat",
+    immobile: calme,
     classe: "ctd-toile",
     creer: (toile, forcer) => creerScene(toile, { forcer, calme, habit }),
     pas,
