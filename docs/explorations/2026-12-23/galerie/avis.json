@@ -1,3 +1,18 @@
 {
- "soiree": {"verdict": "Notre avis : à garder", "texte": "Complet et drôle, on comprend tout sans explication. À retravailler : « Un, deux, trois, contrôle » est encore trop plat, et la photo de fin peut être bien plus belle."}
+ "soiree": {
+  "verdict": "Notre avis : à garder",
+  "texte": "Complet et drôle, on comprend tout sans explication. À retravailler : « Un, deux, trois, contrôle » est encore trop plat, et la photo de fin peut être bien plus belle."
+ },
+ "journal": {
+  "verdict": "Notre avis : à garder",
+  "texte": "Une des plus belles pages du projet, drôle dès le titre. À retravailler : une même histoire revient trop souvent dans un numéro, et un titre cache un visage."
+ },
+ "secrets": {
+  "verdict": "Notre avis : à garder, par petites doses",
+  "texte": "C'est l'âme du site : la roue du Rat, la porte du Dealer, la bataille de neige. Pour entrer chez le Dealer, le mot de passe est « habiboo ». À retravailler : la nuit assombrit trop le site."
+ },
+ "jeux": {
+  "verdict": "Notre avis : deux jeux à garder",
+  "texte": "« Pas un geste » donne envie de relancer tout de suite : trente secondes, une règle évidente. « Le magot » est le plus beau, mais les visages qui trahissent un mensonge doivent se remarquer plus vite. Il sera meilleur à plusieurs."
+ }
 }
