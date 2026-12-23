@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import postgres from "postgres";
 import { inventer } from "../moteur/donnees";
-import { edition } from "../moteur/edition";
+import { edition, lignesRecords } from "../moteur/edition";
 import type { Archives } from "../moteur/types";
 import { lire } from "./lire";
 
@@ -35,13 +35,26 @@ async function principal() {
       ids.set(n, c.id);
     }
     for (const c of a.contrats) {
-      const [{ id: n }] = await tx`insert into contrat ${tx({ tueur_id: id(c.tueur), cible_id: id(c.cible), texte: "Une mission secrète", sorte: "vraie_vie", etat: c.etat, resolu_le: new Date(c.le) })} returning id`;
+      const [{ id: n }] = await tx`insert into contrat ${tx({ tueur_id: id(c.tueur), cible_id: id(c.cible), texte: "Une mission secrète", sorte: "vraie_vie", etat: "rempli", resolu_le: new Date(c.le) })} returning id`;
       ids.set(n, c.id);
     }
   });
+  // Ce qui ne doit jamais paraître, ou qui a piégé une première version.
+  const [x, y] = [id("nain"), id("chat")];
+  const rate = await sql<{ id: string }[]>`insert into contrat ${sql({ tueur_id: x, cible_id: y, texte: "Une mission secrète", sorte: "vraie_vie", etat: "rate", resolu_le: new Date(fin - 1000) })} returning id`;
+  const [quittee] = await sql<{ id: string }[]>`insert into partie ${sql({ jeu: "lucarne", debut_le: new Date(fin - 9000), fin_le: new Date(fin - 1000), duree: 8, resultat: sql.json({ abandon: true }) })} returning id`;
+  await sql`insert into partie_joueur ${sql([x, y].map((compte_id, place) => ({ partie_id: quittee.id, place, compte_id, nom: "x", score: place, rang: place + 1, gagnant: !place })))}`;
+  // Un record posé avant que l'historique existe : il ne vit que dans la table du jeu.
+  await sql`truncate score_neuf_vies`;
+  await sql`insert into score_neuf_vies ${sql({ compte_id: y, hauteur: 9000, sardines: 1, duree: 60, fait_le: new Date(fin - 100 * 86_400_000) })}`;
   const debut = performance.now();
   const lu = await lire(sql);
   const milieu = performance.now();
+  assert.ok(!lu.contrats.some((c) => c.id === rate[0].id) && !lu.parties.some((p) => p.id === quittee.id));
+  assert.deepEqual(lignesRecords(lu, fin).find((r) => r.jeu === "neuf"), { ...lignesRecords(lu, fin).find((r) => r.jeu === "neuf")!, qui: y, depuis: 100 });
+  lu.parties = lu.parties.filter((p) => !p.id.startsWith("score-"));
+  await sql`update compte set visible_en_ligne = false where id = ${y}`;
+  assert.deepEqual((await lire(sql)).joueurs.filter((j) => j.retire).map((j) => j.id), [y]);
   // On remet les surnoms : ce qui est lu doit être exactement ce qui a été inventé.
   const f = new Map(comptes.map((c) => [c.id, c.figurine]));
   const rendu: Archives = {

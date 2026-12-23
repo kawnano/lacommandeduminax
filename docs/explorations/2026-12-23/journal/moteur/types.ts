@@ -18,7 +18,8 @@ export type Partie = {
 };
 /** Une tierlist sur les membres : figurine → rang, de 0 (S) à 4 (D). */
 export type Classement = { id: string; titre: string; par: string; le: number; places: Record<string, number> };
-export type Contrat = { id: string; tueur: string; cible: string; etat: "rempli" | "rate"; le: number };
+/** Seulement les contrats remplis, déjà publics sur le site. Un contrat raté cache son tueur, même à sa cible : il n'entre jamais ici. */
+export type Contrat = { id: string; tueur: string; cible: string; le: number };
 export type Archives = { joueurs: Joueur[]; parties: Partie[]; classements: Classement[]; contrats: Contrat[] };
 
 export type TypeFait =
@@ -26,7 +27,7 @@ export type TypeFait =
   | "serie-v" | "serie-d" | "fin-serie" | "delivrance"
   | "rivalite" | "bete-noire" | "exploit" | "raclee" | "remontee"
   | "krach" | "envolee" | "modestie"
-  | "contrat" | "contrat-rate"
+  | "contrat"
   /** Les petits faits, pour les numéros minces : un résultat ou un score sans rien d'extraordinaire. */
   | "resultat" | "score"
   /** Les jours calmes : ce qui reste vrai quand rien de neuf n'est arrivé. */

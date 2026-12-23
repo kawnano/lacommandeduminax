@@ -26,7 +26,7 @@ export const presences = (faits: Fait[]) => {
 /** Ces histoires-là durent : on n'y revient que si elles ont vraiment avancé, ou au bout d'un moment. */
 const FEUILLETONS: Partial<Record<TypeFait, { repos: number; pas: number }>> = {
   "serie-v": { repos: 10, pas: 3 }, "serie-d": { repos: 14, pas: 4 }, "bete-noire": { repos: 14, pas: 3 }, rivalite: { repos: 10, pas: 4 },
-  souvenir: { repos: 90, pas: Infinity }, cavale: { repos: 21, pas: Infinity }, belle: { repos: 14, pas: 2 }, sommet: { repos: 14, pas: Infinity },
+  cavale: { repos: 21, pas: Infinity }, belle: { repos: 14, pas: 2 }, sommet: { repos: 14, pas: Infinity },
 };
 /** Un seul par numéro : deux scores ordinaires ou deux souvenirs côte à côte, et le numéro a l'air vide. */
 const UNIQUES: ReadonlySet<TypeFait> = new Set<TypeFait>(["score", "souvenir", "cavale", "belle", "record-soi"]);
@@ -40,10 +40,12 @@ function dejaDit(f: Fait, passe: Souvenir[], numero: number): boolean {
   for (const s of passe) for (const x of s.faits) {
     if (x.id === f.id) return true;
     if (!regle || x.type !== f.type || numero - s.numero >= regle.repos) continue;
-    if (f.type === "souvenir" ? x.id === f.id : (f.type === "serie-v" || f.type === "serie-d" ? x.qui[0] === f.qui[0] : memePersonnes(x.qui, f.qui)) && mesureDe(f) < x.n + regle.pas) return true;
+    if ((f.type.startsWith("serie-") ? x.qui[0] === f.qui[0] : memePersonnes(x.qui, f.qui)) && mesureDe(f) < x.n + regle.pas) return true;
   }
   return false;
 }
+/** Un record déjà repassé à quelqu'un, ou déjà amélioré, n'est plus une nouvelle : seul le dernier de chaque jeu paraît. */
+const perime = (f: Fait, faits: Fait[]) => RECORDS.has(f.type) && faits.some((x) => x.le > f.le && x.jeu === f.jeu && RECORDS.has(x.type) && (x.type !== "record-perso" || x.qui[0] === f.qui[0]) && (f.type !== "record-perso" || x.qui[0] === f.qui[0]));
 /** Ce qu'on perd à refaire la une d'hier : la même personne, la même sorte d'histoire. */
 function lassitude(f: Fait, passe: Souvenir[], numero: number): number {
   let n = f.ton === "honte" ? 8 : 0;
@@ -165,7 +167,7 @@ export function edition(a: Archives, fin: number, { speciale = false, passe = []
   const neuf = (l: Fait[]) => l.filter((f) => !dejaDit(f, passe, numero));
   // Ceux du jour et de la veille d'abord ; s'ils ne remplissent pas le numéro, on remonte jusqu'à trois jours. Un numéro trop mince accepte
   // une troisième présence.
-  const depuis = (jours: number) => neuf(faits.filter((f) => f.le > fin - jours * JOUR));
+  const depuis = (jours: number) => neuf(faits.filter((f) => f.le > fin - jours * JOUR && !perime(f, faits)));
   const frais = depuis(1.5);
   const vedette = speciale ? [...frais].sort((x, y) => y.le - x.le || y.poids - x.poids)[0] : null;
   const las = (f: Fait) => lassitude(f, passe, numero);

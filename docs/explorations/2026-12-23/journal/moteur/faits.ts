@@ -174,7 +174,7 @@ function tierlists(a: Archives, fin: number): Fait[] {
 const contrats = (a: Archives, fin: number): Fait[] =>
   a.contrats
     .filter((c) => c.le <= fin)
-    .map((c) => (c.etat === "rempli" ? fait("contrat", c.id, c.le, null, [c.cible, c.tueur], "honte", 58) : fait("contrat-rate", c.id, c.le, null, [c.tueur, c.cible], "honte", 42)));
+    .map((c) => fait("contrat", c.id, c.le, null, [c.cible, c.tueur], "honte", 58));
 
 /** Tous les faits connus à l'instant `fin`, du plus récent au plus ancien. Qui ne veut pas paraître n'est dans aucun. */
 export function tousLesFaits(a: Archives, fin: number): Fait[] {

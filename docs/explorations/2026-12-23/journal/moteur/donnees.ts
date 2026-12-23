@@ -60,7 +60,7 @@ export function inventer(graine: number, fin: number, nbJours = 42): Archives {
     }
     if (r() < 0.16) {
       const [t, c] = [FIGURINES[ent(9)], FIGURINES[ent(9)]];
-      if (t !== c) contrats.push({ id: `c${n++}`, tueur: t, cible: c, etat: r() < 0.7 ? "rempli" : "rate", le: soir() });
+      if (t !== c && r() < 0.7) contrats.push({ id: `c${n++}`, tueur: t, cible: c, le: soir() });
     }
   }
   return { joueurs, parties, classements, contrats };

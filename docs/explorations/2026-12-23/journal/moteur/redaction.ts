@@ -185,15 +185,6 @@ const SORTES: Record<TypeFait, Sorte> = {
       ({ A, B, jour }) => ({ manchette: "Affaire classée", titre: `${A.Le} était la cible ${B.du}, et ne l'est plus`, corps: [`Contrat rempli ${jour}. Le Rat a suivi la ficelle jusqu'au bout : elle était attachée ${A.au}.`, `La mission ne sera pas révélée. On peut toujours demander gentiment ${B.au}.`], legende: `Pièce à conviction numéro un : cette tête.` }),
     ],
   },
-  "contrat-rate": {
-    bref: ({ A, B }) => `${A.Le} rate ${B.le}`,
-    rubrique: "Faits divers", signature: "rat", decors: ["enquete", "ruelle"], pose: ["larmes"],
-    plumes: [
-      ({ A, B }) => ({ manchette: "Raté", titre: `Le contrat ${A.du} sur ${B.le} tombe à l'eau`, corps: [`Délai dépassé, cible indemne. ${B.Le} ignorait courir un danger et l'apprend sans doute ici.`, `Le Parrain n'a pas souhaité commenter, ce qui est un commentaire.`], legende: `Beaucoup de préparation, peu de résultats.` }),
-      ({ A, B }) => ({ manchette: "Trop tard", titre: `${B.Le} échappe ${A.au} sans même courir`, corps: [`Le délai est passé, le contrat aussi. Le tableau, les photos et la ficelle sont à récupérer à l'accueil.`, `Le Parrain a soupiré. On n'aime pas quand le Parrain soupire.`], legende: `Un plan parfait, à un détail près : le faire.` }),
-      ({ A, B }) => ({ manchette: "Non-lieu", titre: `Il ne s'est rien passé entre ${A.le} et ${B.le}`, corps: [`Il devait se passer quelque chose, il ne s'est rien passé. Contrat raté, dossier refermé.`, `${B.Le} peut de nouveau marcher au milieu du trottoir.`], legende: `${A.Le} relit le contrat. Tout était écrit.` }),
-    ],
-  },
   resultat: { rubrique: "Sports", signature: "arbitre", decors: ["podium", "pesee", "parade"], pose: ["fier", "rage"], bref: ({ A, B }) => `${A.Le} bat ${B.le}`, plumes: [] },
   score: { rubrique: "Records", signature: "controleur", decors: ["podium", "conference"], pose: ["fier"], bref: ({ A, v }) => `${v} pour ${A.le}`, plumes: [] },
   // La photo, la pose et la rubrique d'un souvenir viennent du fait d'origine.
@@ -322,7 +313,6 @@ const ANNONCES: Partial<Record<TypeFait, ((c: { A: Nom; B: Nom; f: Fait }) => st
   krach: [({ A }) => `Rang S à louer, belle vue, libre tout de suite. Ancien locataire : ${A.le}.`],
   modestie: [({ A }) => `Vends miroir, a beaucoup servi. ${A.Le}.`],
   raclee: [({ B }) => `Cède surplus de buts, lot de ${lettres(5)}. Prix d'ami. ${B.Le}.`],
-  "contrat-rate": [({ A }) => `Recherche complice sérieux, références exigées. ${A.Le}, boîte postale du Parrain.`],
   contrat: [({ A }) => `Achète yeux derrière la tête, même d'occasion. ${A.Le}.`],
   "record-perso": [({ A }) => `Cherche échelle un peu plus grande. ${A.Le}.`],
   delivrance: [({ A }) => `Donne vieux mouchoirs, ne servent plus. ${A.Le}.`],

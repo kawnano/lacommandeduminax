@@ -228,12 +228,6 @@ export const RESERVE: Partial<Record<TypeFait, Reserve>> = {
     corps: [({ A, B }) => [`${B.Le} a rendu son dossier au Parrain, tamponné « fait ». Dedans, une photo ${A.du}, entourée de rouge.`, `Le reste du dossier est classé. Le Rat a essayé de lire par-dessus l'épaule.`], ({ A }) => [`Il y avait un contrat, il manquait un nom. Il ne manque plus : ${A.le}.`, `La mission reste entre les mains du Parrain, qui les garde dans ses poches.`]],
     legendes: [({ B }) => `${B.Le} ne dit rien. C'est écrit sur son visage.`],
   },
-  "contrat-rate": {
-    manchettes: [() => "Loupé", () => "Sans suite"],
-    titres: [({ A, B }) => `${B.Le} s'en sort, ${A.le} s'explique avec le Parrain`],
-    corps: [({ A, B }) => [`Le temps était compté, il est écoulé. ${B.Le} garde sa tranquillité, ${A.le} garde le mode d'emploi.`, `Le Parrain a noté quelque chose dans son carnet. On n'a pas pu lire quoi.`]],
-    legendes: [({ A }) => `${A.Le} range les punaises, une par une.`],
-  },
 
   // ——— Les jours calmes : ce qui reste vrai quand rien de neuf n'est arrivé. On ne dit jamais que les gens ne sont pas venus. ———
   souvenir: {
