@@ -1,0 +1,99 @@
+{
+// Tout le texte vient des fiches des équipes : il est posé comme texte, jamais comme code.
+const D = self.GALERIE, vue = document.getElementById('vue');
+const h = (balise, attrs = {}, ...enfants) => {
+  const [nom, ...cl] = balise.split('.'), e = document.createElement(nom || 'div');
+  if (cl.length) e.className = cl.join(' ');
+  for (const [c, v] of Object.entries(attrs)) if (v != null && v !== false) c.startsWith('on') ? e.addEventListener(c.slice(2), v) : e.setAttribute(c, v === true ? '' : v);
+  e.append(...enfants.flat(3).filter(x => x != null && x !== false && x !== ''));
+  return e;
+};
+const surLien = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+const ETATS = { attente: 'En préparation', 'en cours': 'En cours', montrable: 'À essayer', fini: 'Fini' };
+const etat = c => h('span.etat.' + c.etat.replace(' ', '-'), {}, ETATS[c.etat] || c.etat);
+const vignette = (c, image, avecEtat) => h('div.vignette', { style: `--c1:${c.fond[0]};--c2:${c.fond[1]}` },
+  image ? h('img.pleine', { src: image, alt: '', loading: 'lazy' })
+    : [c.figurines.map(f => h('img.fig' + (c.figurines.length > 1 ? '.deux' : ''), { src: `img/${f.replace('@', 'c-')}.webp`, alt: '' })), c.objet && h('img.objet', { src: `img/o-${c.objet}.webp`, alt: '' })],
+  avecEtat && etat(c));
+const liste = (titre, xs) => xs?.length ? h('section.partie', {}, h('h2', {}, titre), h('ul.points', {}, xs.map(x => h('li', {}, x)))) : null;
+
+// Les réponses du PO : gardées avec la page (lisibles par l'équipe), et sur l'appareil en secours.
+let choix = {}, base = null;
+try { choix = JSON.parse(localStorage.getItem('choix-23-12') || '{}'); } catch {}
+const compter = () => { const n = questions().filter(q => !choix[q.id]).length, b = document.getElementById('nb'); b.hidden = !n; b.textContent = n; };
+const questions = () => D.chantiers.flatMap(c => (c.decisions || []).map(q => ({ ...q, c })));
+const repondre = (q, option) => {
+  choix[q.id] = choix[q.id] === option ? undefined : option;
+  try { localStorage.setItem('choix-23-12', JSON.stringify(choix)); } catch {}
+  marquer(); compter();
+  const doc = base?.doc('choix/' + q.id);
+  if (doc) (choix[q.id] ? doc.set({ question: q.question, choix: choix[q.id], chantier: q.c.id, le: new Date().toISOString() }) : doc.delete()).catch(() => {});
+};
+const marquer = () => document.querySelectorAll('.option').forEach(b => b.setAttribute('aria-pressed', choix[b.dataset.q] === b.dataset.o));
+const question = (q, avecChantier) => h('article.question', {},
+  avecChantier && h('a.doux', { href: '#' + q.c.id }, q.c.titre),
+  h('h3', {}, q.question),
+  h('div.options', {}, q.options.map(o => h('button.option', { type: 'button', 'data-q': q.id, 'data-o': o, 'aria-pressed': 'false', onclick: () => repondre(q, o) }, o))),
+  q.conseil && h('p.conseil', {}, 'Conseil : ' + q.conseil));
+
+const accueil = () => {
+  const prets = D.chantiers.filter(c => c.etat === 'montrable' || c.etat === 'fini').length;
+  return [
+    h('section.une', {}, h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/une-haut.webp' }), h('img', { src: 'img/une.webp', alt: 'Les figurines au vernissage, devant des tableaux' })),
+      h('div', {}, h('h1', {}, 'Galerie des prototypes'),
+        h('p', {}, prets ? `${prets} chantier${prets > 1 ? 's' : ''} sur ${D.chantiers.length} à essayer. Rien n'est encore sur le site.` : `${D.chantiers.length} chantiers ont démarré le 23 décembre. Leurs prototypes arrivent ici.`))),
+    h('section.grille', { 'aria-label': 'Les chantiers' }, D.chantiers.map(c => h('a.chantier', { href: '#' + c.id }, vignette(c, c.apercu, true),
+      h('div.corps', {}, h('h2', {}, c.titre), h('p.doux', {}, c.resume || c.attente)))),
+      h('a.chantier.or', { href: '#bilan' }, h('div.vignette', {}, h('img.fig', { src: 'img/parrain.webp', alt: '' }), h('img.objet', { src: 'img/o-liste.webp', alt: '' })),
+        h('div.corps', {}, h('h2', {}, 'Le bilan de la session'), h('p.doux', {}, 'Ce qui est fini, ce qu’on garde, la suite.')))),
+  ];
+};
+const fiche = c => {
+  const premier = c.prototypes.find(p => surLien(p.lien)), plusieurs = c.prototypes.length > 1;
+  return [
+    h('a.retour', { href: '#accueil' }, 'Tous les chantiers'),
+    h('div.fiche', {},
+      h('section.fiche-haut', {}, vignette(c, c.apercu), h('div', {}, etat(c), h('h1', {}, c.titre), h('p', {}, c.resume || c.attente),
+        premier && !plusieurs && h('a.bouton', { href: premier.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))),
+      plusieurs && h('section.partie', {}, h('h2', {}, 'À essayer'), h('div.protos', {}, c.prototypes.map((p, i) => h('div.proto', {}, vignette(c, p.apercu || c.apercu), h('h3', {}, p.nom),
+        surLien(p.lien) && h('a.bouton.petit' + (i ? '.second' : ''), { href: p.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))))),
+      c.avis && h('section.avis', {}, h('h2', {}, c.avis.verdict), h('p', {}, c.avis.texte)),
+      c.captures?.length && h('section.partie', {}, h('h2', {}, 'En images'), h('div.bande-h', { tabindex: 0, 'aria-label': 'Captures' }, c.captures.map(s => h('img', { src: s.src, alt: s.nom, loading: 'lazy' })))),
+      c.decisions?.length && h('section.partie', {}, h('h2', {}, 'À toi de trancher'), h('div.pile', {}, c.decisions.map(q => question({ ...q, c })))),
+      h('div.deux-col', {}, liste('Bugs corrigés', c.bugs), liste('Reste à faire', c.reste)),
+      (c.complexite || c.code || c.tests) && h('details', {}, h('summary', {}, 'Pour l’intégrer au site'), h('div', {}, h('dl', {},
+        [['Difficulté', c.complexite], ['Dépend de', c.dependances?.join(', ')], ['Tests', c.tests], ['Ressources', c.ressources?.join(' · ')], ['Code', c.code]].filter(l => l[1]).map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]),
+        c.pr?.length && [h('dt', {}, 'PR'), h('dd', {}, c.pr.map((p, i) => [i ? ', ' : '', surLien(p.lien) ? h('a', { href: p.lien, target: '_blank', rel: 'noopener', style: 'text-decoration:underline' }, p.nom) : p.nom]))])))),
+  ];
+};
+const trancher = () => {
+  const qs = questions();
+  return [h('div.titre-page', {}, h('h1', {}, 'À toi de trancher'), h('p.doux', {}, qs.length ? 'Touche ta réponse : elle est gardée et l’équipe la lit.' : 'Aucune question pour l’instant.')),
+    h('div.pile', {}, qs.map(q => question(q, true)))];
+};
+const bilan = () => {
+  const B = D.bilan;
+  const suivi = [['Terminé', 'fini'], ['À essayer', 'montrable'], ['En cours', 'en cours'], ['En préparation', 'attente']].map(([t, e]) => [t, D.chantiers.filter(c => c.etat === e)]).filter(x => x[1].length);
+  return [h('div.titre-page', {}, h('h1', {}, B?.titre || 'Où on en est'), h('p.doux', {}, 'Mis à jour le ' + D.maj)),
+    h('div.bilan', {},
+      h('section', {}, h('div.tableau', {}, suivi.map(([t, cs]) => h('div', {}, h('h2', {}, t), h('ul.points', {}, cs.map(c => h('li', {}, h('a', { href: '#' + c.id }, c.titre))))))
+        , ['bloque', 'ameliorer'].map(k => B?.[k]?.length && h('div', {}, h('h2', {}, k === 'bloque' ? 'Bloqué' : 'À améliorer'), h('ul.points', {}, B[k].map(x => h('li', {}, x))))))),
+      (B?.sections || []).map(s => h('section', {}, h('h2', {}, s.titre), s.texte && h('p', {}, s.texte),
+        s.rangs ? h('ol.rangs', {}, s.rangs.map((r, i) => h('li', {}, h('b.n', {}, i + 1), h('div', {}, h('h3', {}, r.lien ? h('a', { href: '#' + r.lien }, r.titre) : r.titre), h('p.doux', {}, r.texte))))) : h('ul.points', {}, (s.points || []).map(x => h('li', {}, x))))))];
+};
+const router = () => {
+  const cle = location.hash.slice(1) || 'accueil', c = D.chantiers.find(x => x.id === cle);
+  vue.replaceChildren(...(c ? fiche(c) : cle === 'a-trancher' ? trancher() : cle === 'bilan' ? bilan() : accueil()));
+  document.querySelectorAll('.tete nav a').forEach(a => { const ici = a.hash === '#' + (c ? 'accueil' : cle); ici ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  marquer(); scrollTo(0, 0);
+};
+addEventListener('hashchange', () => { router(); vue.focus({ preventScroll: true }); });
+router(); compter();
+self.claude?.use?.('db').then(async db => {
+  if (!db) return;
+  base = db;
+  const s = await db.collection('choix').get();
+  s.docs.forEach(d => { const v = d.data(); if (typeof v.choix === 'string') choix[d.id] = v.choix; });
+  marquer(); compter();
+}).catch(() => {});
+}

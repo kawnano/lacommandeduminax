@@ -1,0 +1,13 @@
+[
+ {"id":"journal","equipe":1,"titre":"Le journal du Minax","attente":"La vie du site racontée en unes.","fond":["#ffd15c","#f0a92e"],"figurines":["coureur"],"objet":"liste"},
+ {"id":"loges","equipe":2,"titre":"Les loges en 3D","attente":"Une pièce à soi, avec sa figurine dedans.","fond":["#8fd0c4","#4ea394"],"figurines":["nain"],"objet":"maison"},
+ {"id":"jeux","equipe":3,"titre":"Nouveaux mini-jeux","attente":"Quinze concepts, les meilleurs jouables.","fond":["#7fa7ff","#3d63d8"],"figurines":["gorille"],"objet":"manette"},
+ {"id":"soiree","equipe":6,"titre":"Le mode soirée","attente":"La télé au milieu, les téléphones en manettes.","fond":["#a974ec","#6a33b8"],"figurines":["ours","parrain"]},
+ {"id":"photomaton","equipe":9,"titre":"Le photomaton","attente":"Composer une scène et garder la photo.","fond":["#ff8e7e","#d9493c"],"figurines":["randonneur","chat"]},
+ {"id":"bazar","equipe":5,"titre":"Le Bazar en grand","attente":"Compagnons, accessoires et meubles à essayer.","fond":["#ffb1c8","#e2688f"],"figurines":["@dragon"],"objet":"bazar"},
+ {"id":"secrets","equipe":10,"titre":"Les secrets du site","attente":"Cinquante surprises cachées.","fond":["#6d62c9","#352b7d"],"figurines":["@fantome"],"objet":"bouton-haut"},
+ {"id":"rd","equipe":11,"titre":"La R&D libre","attente":"Des idées que personne n'attend.","fond":["#5cc3ec","#2682b8"],"figurines":["@astronaute","durag"]},
+ {"id":"progression","equipe":8,"titre":"Progression et économie","attente":"Un an de niveaux, de Minax et d'événements.","fond":["#8ed081","#43934b"],"figurines":["gobelin"],"objet":"trophee"},
+ {"id":"ux","equipe":4,"titre":"Tous les écrans au peigne fin","attente":"Ce qui déborde, ce qui gêne, avant et après.","fond":["#d9dfe2","#a9b6bc"],"figurines":["fee","base"]},
+ {"id":"technique","equipe":7,"titre":"Vitesse et fiabilité","attente":"Mesures avant et après, bugs corrigés.","fond":["#ffbd80","#e07f2e"],"figurines":["@ninja"],"objet":"reglages"}
+]
