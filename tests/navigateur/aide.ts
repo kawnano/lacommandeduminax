@@ -273,3 +273,15 @@ export async function ouvrirJeuAccueil(page: Page, jeu: string) {
   }).toPass({ timeout: 15_000 });
   await auMilieu.click();
 }
+
+/**
+ * Les neuf vies jouées en avançant l'horloge du navigateur d'un coup : le serveur, lui, vérifie que la montée tient dans le temps
+ * passé sur la page (tests/unitaires/back/neuf-vies.test.ts). L'envoi porte donc les secondes vraiment écoulées. À appeler avant d'ouvrir le jeu.
+ */
+export async function envoyerLeVraiTemps(page: Page) {
+  const ouverture = Date.now();
+  await page.route("**/jeux/neuf-vies", (route) => {
+    const corps = route.request().postData()?.replace(/"duree":\d+/, `"duree":${Math.floor((Date.now() - ouverture) / 1000)}`);
+    return route.continue(corps ? { postData: corps } : {});
+  });
+}

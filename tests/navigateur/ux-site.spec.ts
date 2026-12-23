@@ -183,3 +183,29 @@ test("le solde et « Tout voir » se lisent à voix haute comme ils s'affichent"
   await expect(solde).toHaveAccessibleName(/^\d[\d\s]* Minax, ouvrir le Bazar$/);
   await expect(page.locator(".carte-jeu").filter({ hasText: "Tout voir" }).first()).toHaveAccessibleName(/^Tout voir/);
 });
+
+test("derrière un jeu en plein écran, le logo en 3D ne se dessine plus : la machine est toute au jeu", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype;
+    const fenetre = window as unknown as { dessinsLogo: number };
+    fenetre.dessinsLogo = 0;
+    for (const nom of ["drawArrays", "drawElements"] as const) {
+      const d = p[nom] as (...a: unknown[]) => void;
+      p[nom] = function (this: WebGL2RenderingContext, ...a: unknown[]) {
+        if ((this.canvas as HTMLCanvasElement).closest?.(".logo-bande")) fenetre.dessinsLogo++;
+        return d.apply(this, a);
+      } as never;
+    }
+  });
+  const dessins = () => page.evaluate(() => (window as unknown as { dessinsLogo: number }).dessinsLogo);
+  // Sur le site, il tourne.
+  await page.goto("/jeux");
+  await expect.poll(dessins, { timeout: 20_000 }).toBeGreaterThan(10);
+  // Derrière l'accueil d'un jeu : une image pour l'avoir prêt, puis une par tour pour l'icône de l'onglet.
+  await page.goto("/jouer/nain");
+  await expect(page.locator(".logo-bande canvas[data-pret]")).toBeAttached({ timeout: 20_000 });
+  const avant = await dessins();
+  await page.waitForTimeout(3000);
+  expect((await dessins()) - avant).toBeLessThanOrEqual(4);
+});

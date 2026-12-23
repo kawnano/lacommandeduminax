@@ -131,6 +131,8 @@ test("Petit téléphone : aucun réglage ne sort de l'écran", async ({ browser 
     await expect(hote.locator(zone)).toBeVisible();
     const sortis = await hote.locator(zone).evaluate((z) => [...z.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().right > innerWidth - 8 || b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent || b.ariaLabel));
     expect(sortis, zone).toEqual([]);
+    // Un salon à la fois : quatre décors qui bougent ensemble saturent une machine sans carte graphique.
+    await hote.context().close();
   }
 });
 

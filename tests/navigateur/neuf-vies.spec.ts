@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
+import { creerCompte, envoyerLeVraiTemps, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
 /**
  * Les neuf vies (docs/design/neuf-vies/README.md) : un jeu solo en plein écran, sans compte ou avec.
@@ -116,13 +116,7 @@ test("avec un compte : la montée entre au classement, que les autres voient", a
   test.setTimeout(90_000);
   const pseudo = await creerCompte(page, "grimpe");
   await sansDessin(page);
-  // Le navigateur avance son horloge d'un coup, pas le serveur, qui vérifie que la montée tient dans le temps passé sur la page
-  // (tests/unitaires/back/neuf-vies.test.ts) : l'envoi porte ici les secondes vraiment écoulées.
-  const ouverture = Date.now();
-  await page.route("**/jeux/neuf-vies", (route) => {
-    const corps = route.request().postData()?.replace(/"duree":\d+/, `"duree":${Math.floor((Date.now() - ouverture) / 1000)}`);
-    return route.continue(corps ? { postData: corps } : {});
-  });
+  await envoyerLeVraiTemps(page);
   await page.goto("/jeux/neuf-vies");
   await page.clock.runFor(500);
   await pret(page);

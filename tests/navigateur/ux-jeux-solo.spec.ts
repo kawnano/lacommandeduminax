@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { creerCompte, nouvelAppareil, test } from "./aide";
+import { creerCompte, envoyerLeVraiTemps, nouvelAppareil, test } from "./aide";
 
 /**
  * Les jeux en solo sur les petits écrans, et ce qu'ils disent à la fin (audit du 23/12/2026) : rien de coupé à 320 px ni couché,
@@ -161,6 +161,7 @@ async function monter(page: Page, sauts: number) {
     window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 50);
     window.cancelAnimationFrame = (n) => window.clearTimeout(n);
   });
+  await envoyerLeVraiTemps(page);
   await page.goto("/jeux/neuf-vies");
   await page.clock.runFor(500);
   await expect(page.locator(".nv-jeu[data-pret]")).toBeVisible({ timeout: 30_000 });
