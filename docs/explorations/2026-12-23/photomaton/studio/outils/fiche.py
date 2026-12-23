@@ -22,7 +22,7 @@ f = {
     {"question": "Où vivent les photos ?", "options": ["Sur l'appareil seulement, on les enregistre soi-même", "Un album commun sur le site"], "conseil": "Sur l'appareil d'abord : rien à stocker, et on voit si tout le monde s'en sert avant de créer un album."},
     {"question": "La photo d'après-partie s'affiche-t-elle toute seule ?", "options": ["Oui, sur l'écran de fin", "Seulement si on touche « La photo »"], "conseil": "Sur l'écran de fin des jeux à plusieurs, une seule photo, jamais deux fois la même."},
   ],
-  "bugs_corriges": ["Le manteau du Dealer qui se déformait quand un bras se croise : les bras sont maintenant des modèles à part", "La main au visage qui n'arrivait pas aux yeux", "Le garde-à-vous et les muscles trop fermés", "Le grain visible dans les ombres douces", "Le cadrage de départ trop large", "Des figurines absentes quand on changeait vite de photo", "Le bord du décor visible quand on ajoutait beaucoup de monde"],
+  "bugs_corriges": ["Le manteau du Dealer qui se déformait quand un bras se croise : les bras sont maintenant des modèles à part", "La pose « Je ne veux pas voir » qui ne cachait pas les yeux", "Le garde-à-vous et les muscles trop fermés", "Le grain visible dans les ombres douces", "Le cadrage de départ trop large", "Des figurines absentes quand on changeait vite de photo", "Le bord du décor visible quand on ajoutait beaucoup de monde"],
   "reste_a_faire": ["Un essai sur un vrai téléphone et dans Safari", "Brancher les vrais résultats des parties, si le PO valide"],
 }
 json.dump(f, open(D + "fiche.json", "w"), ensure_ascii=False, indent=1)
