@@ -5,6 +5,7 @@ import { creerFinesse } from "@/components/jeux/finesse";
 import { surnomDansPhrase, surnomDe } from "@/lib/bande";
 import { PROPORTIONS, type IdAnimable } from "@/lib/figurines-animees";
 import { lien, situer } from "./adresses";
+import { garder, lire, neufs, noterCoucou, passeChez, vuChez } from "./carnet";
 import { AMBIANCES, VIDE } from "./ambiances";
 import * as am from "./amenager";
 import { CATALOGUE, parId } from "./catalogue";
@@ -14,10 +15,12 @@ import { AFFICHES, PORTRAITS } from "./ecrans";
 import { creerGerbe } from "./etincelles";
 import type { Meuble, P3 } from "./format";
 import { ICONES, type NomIcone } from "./icones";
-import { avecDessus, carteSol, chemin, HUITIEME, libre, libreIci, MAX_OBJETS, meubleDe, PAS, SALLE, trouverPlace, valider, type Heure, type Loge, type Objet } from "./monde";
+import { avecDessus, carteSol, chemin, HUITIEME, libre, libreIci, MAX_OBJETS, meubleDe, PAS, poseDe, SALLE, trouverPlace, valider, type Heure, type Loge, type Objet } from "./monde";
 import { creerMoteur, type ModeleFigurine, type PoseFigurine, type Scene, type Vue } from "./moteur";
 import { MURS, SOLS } from "./piece";
 import { accorder, logeDe, metal, METAUX, paliers, profilDe, PROFILS, TROPHEES } from "./profils";
+import { decrire, faireAvec, nomCouleurs, nomTrophee, ouEst, ouPrecis, versOu } from "./parler";
+import { ouvrirPlat } from "./plat";
 import { sons } from "./sons";
 import { chargerPieces, FICHES } from "./pieces";
 import { COMPAGNONS, creerCompagnon, creerPersonne, LIGNEES, NOMS_COMPAGNONS, type Compagnon, type Lieu, type Personne } from "./vie";
@@ -42,26 +45,19 @@ const RAYONS: [Rayon, string, NomIcone][] = [
   ["murs", "Aux murs", "cadre"], ["jeux", "À jouer", "manette"], ["trophees", "Trophées", "trophee"], ["compagnon", "Compagnon", "patte"],
 ];
 
-/* ── Garder ── */
-const lire = (cle: string) => {
-  try {
-    return JSON.parse(localStorage.getItem(cle) ?? "null") as unknown;
-  } catch {
-    return null;
-  }
-};
-const garder = (cle: string, v: unknown) => {
-  try {
-    localStorage.setItem(cle, JSON.stringify(v));
-  } catch {
-    /* navigation privée : la loge vaut pour cette visite */
-  }
-};
+/** Ce qu'on retrouve quand la 3D est tombée puis revenue : où l'on était, et de quoi annuler. */
+type Reprise = { mode: Mode; hote: string; moi: string; rayon: Rayon; passe: string[]; futur: string[] };
 
-function demarrer() {
+/** Ouvre la loge en 3D. Rien si l'appareil n'en est pas capable. */
+function demarrer(reprise?: Reprise) {
   const toile = $<HTMLCanvasElement>("#toile");
   const moteur = creerMoteur(toile);
-  if (!moteur) return void (racine.dataset.sans3d = "");
+  if (!moteur) return null;
+  const fin = new AbortController();
+  /** Tout ce qui écoute s'arrête d'un coup avec la loge. */
+  function ecouter<K extends keyof HTMLElementEventMap>(q: EventTarget, type: K, f: (e: HTMLElementEventMap[K]) => void, o: AddEventListenerOptions = {}) {
+    q.addEventListener(type, f as EventListener, { ...o, signal: fin.signal });
+  }
   const gl = moteur.gl;
   const sansCarte = logiciel(gl);
   const decor = creerDecor(moteur, calme);
@@ -70,11 +66,18 @@ function demarrer() {
   const finesse = creerFinesse();
   const petit = Math.min(innerWidth, innerHeight) < 600;
   moteur.ombres(petit || sansCarte ? 1024 : 2048);
-  toile.addEventListener("webglcontextlost", (e) => e.preventDefault());
-  toile.addEventListener("webglcontextrestored", () => location.reload());
+  // Safari peut reprendre la 3D à tout moment, surtout en arrière-plan : on rouvre la loge là où on en était.
+  let secours = 0;
+  const attendre = () => {
+    clearTimeout(secours);
+    if (!document.hidden) secours = window.setTimeout(() => rouvrir(), 1200); // il ne la rend pas toujours tout seul
+  };
+  toile.addEventListener("webglcontextlost", (e) => (e.preventDefault(), (racine.dataset.attente = ""), attendre()), { signal: fin.signal });
+  toile.addEventListener("webglcontextrestored", () => rouvrir(), { signal: fin.signal });
+  document.addEventListener("visibilitychange", () => (document.hidden ? partir() : moteur.perdue() && attendre()), { signal: fin.signal });
 
   let mode: Mode = "vivre";
-  let moi = profilDe(demande.get("moi") ?? (lire("loges:moi") as string) ?? "nain").id;
+  let moi = profilDe(reprise?.moi ?? demande.get("moi") ?? (lire("loges:moi") as string) ?? "nain").id;
   let hote = moi;
   const murs = MURS.map((m) => m.id);
   const sols = SOLS.map((m) => m.id);
@@ -86,10 +89,10 @@ function demarrer() {
     return gardee ? accorder(valider(gardee, neuve, murs, sols), profilDe(moi)) : neuve;
   };
   let loge = chezMoi();
-  const passe: string[] = [];
-  const futur: string[] = [];
+  const passe: string[] = reprise?.passe ?? [];
+  const futur: string[] = reprise?.futur ?? [];
   let choisi: number | null = null;
-  let rayon: Rayon = "ambiances";
+  let rayon: Rayon = reprise?.rayon ?? "ambiances";
 
   const lieu: Lieu = { loge, sol: carteSol(loge), decor, gerbe, sons, calme, amenage: false, oeil: 0.62 };
   let temps = 0;
@@ -113,6 +116,15 @@ function demarrer() {
     }
     return p;
   };
+  /** Rend la mémoire des modèles qu'on ne voit plus. */
+  function oublier(garde: readonly (string | null)[]) {
+    for (const [id, p] of modeles)
+      if (!garde.includes(id)) {
+        modeles.delete(id);
+        p.then((m) => m.liberer(), () => {});
+      }
+  }
+  const SIGNES = new Set(PROFILS.map((p) => p.signe));
   const figurine = async (id: string, x: number, z: number) => creerPersonne(id, await charger(id), PROPORTIONS[id as IdAnimable], { x, z });
   let gens: Personne[] = [];
   let ami: Compagnon | null = null;
@@ -133,6 +145,8 @@ function demarrer() {
     coucou = false;
     $<HTMLButtonElement>("#coucou").disabled = false;
     taire();
+    oublier([moi, habitant, visiteur, l.compagnon]);
+    decor.menage(l, SIGNES);
     placer(true);
     peindre();
     const chez = visiteur !== null;
@@ -143,39 +157,40 @@ function demarrer() {
     else p.aller(lieu, 0.4, 1.2, () => (p.regarder(p.ou().x + 0.4, 9), p.ressentir("content", temps, 3)));
     p.patienter(5);
     gens = [p];
+    nommer();
     void mettreCompagnon(l.compagnon);
     if (visiteur) {
       const v = await figurine(visiteur, -0.6, 3);
       if (tour !== arrivee) return;
       gens = [p, v];
+      nommer();
       v.aller(lieu, -0.5, 1.5, () => (saluer(), montrerNeuf(tour)));
       p.patienter(12);
     } else if (mode === "vivre") accueillir(tour);
   }
   async function mettreCompagnon(id: string | null) {
     const tour = arrivee;
-    if (!id) return void (ami = null);
+    if (!id) return (ami = null), nommer();
     const m = await charger(id);
     if (tour !== arrivee || loge.compagnon !== id) return;
     const o = gens[0]?.ou() ?? { x: 0, z: 1 };
+    oublier([moi, hote, id]);
     ami = creerCompagnon(id, m, { x: o.x - 0.8, z: Math.min(2.8, o.z + 0.5) });
     ami.caresser(lieu);
+    nommer();
   }
   /* ── D'une loge à l'autre ── */
-  const vus = new Set((lire("loges:vus") as string[] | null) ?? []);
-  const neufs = () => new Set(PROFILS.filter((p) => p.neuf && p.id !== moi && !vus.has(`${p.id}:${p.neuf.m}`)).map((p) => p.id));
   let neuf: number | null = null;
   /** Ce qui a changé ici depuis notre dernière visite brille, et on s'en approche un instant. */
   function montrerNeuf(tour: number) {
     const p = profilDe(hote);
-    const o = p.neuf && neufs().has(hote) ? loge.objets.find((q) => q.m === p.neuf!.m) : undefined;
+    const o = p.neuf && neufs(moi).has(hote) ? loge.objets.find((q) => q.m === p.neuf!.m) : undefined;
     if (!o) return;
     neuf = o.i;
     setTimeout(() => {
       const v = decor.vivant(o.i);
       if (tour !== arrivee || !v) return;
-      vus.add(`${p.id}:${o.m}`);
-      garder("loges:vus", [...vus]);
+      vuChez(p.id);
       const m = meubleDe(o);
       if (!coucou) cadrer([v.x, v.y + m.h * 0.5, v.z], H > L ? 0.36 : 0.42, 3.6);
       dire(`<b>${m.nom}</b>Nouveau chez ${surnomDe(hote).replace(/^L(?=e |a |')/, "l")}`, { html: true, ms: 3400 });
@@ -185,14 +200,12 @@ function demarrer() {
     }, 1900);
   }
   /** Chez soi, on apprend qui est passé. */
-  const coucous = (lire("loges:coucous") as Record<string, string | null> | null) ?? {};
   function accueillir(tour: number) {
-    const qui = coucous[moi] === undefined ? profilDe(moi).passe : coucous[moi];
+    const qui = passeChez(moi);
     if (!qui) return;
     setTimeout(() => {
       if (tour !== arrivee || mode !== "vivre") return;
-      coucous[moi] = null;
-      garder("loges:coucous", coucous);
+      noterCoucou(moi, null);
       dire(`<img src="${lien(`/bande/portraits/${qui}-128.webp`)}" alt="" width="44" height="44"><span><b>${surnomDe(qui)}</b>vous a fait coucou</span>`, { html: true, ms: 4200 });
       gens[0]?.ressentir("attendri", temps, 2.4);
       sons.coeur();
@@ -224,6 +237,9 @@ function demarrer() {
     v.ressentir("content", temps, 4);
     p.ressentir("surpris", temps, 1);
     cadrer([x, 0.85, z], H > L ? 0.36 : 0.44, 9);
+    // Le compagnon reste du côté de l'hôte, jamais entre les deux.
+    const dehors = [1.75, 2.2, 1.4].find((k) => libreIci(lieu.sol, x + cx * cote * k, z + cz * cote * k)) ?? 1.5;
+    ami?.attendre(x + cx * cote * dehors, z + cz * cote * dehors, 9);
     let la = 0;
     const pret = () => {
       if (++la < 2 || tour !== arrivee) return;
@@ -251,8 +267,7 @@ function demarrer() {
       }, 3300);
     };
     for (const [q, k] of [[p, -cote], [v, cote]] as const) (q.aller(lieu, x + cx * k, z + cz * k, pret), q.patienter(14));
-    coucous[hote] = moi;
-    garder("loges:coucous", coucous);
+    noterCoucou(hote, moi);
   }
   function saluer() {
     const [p, v] = gens;
@@ -308,6 +323,7 @@ function demarrer() {
     const o: Objet = { i: numero(), m: m.id, x: 0, z: 0, c, ...place };
     changer({ ...loge, objets: [...loge.objets, o] });
     choisir(o.i);
+    annoncer(`${m.nom}, ${ouEst(loge, o)}`);
     sons.poser(Math.min(1, m.l * m.p));
     gens[0]?.ressentir("emerveille", temps, 1.4);
     return o.i;
@@ -315,6 +331,7 @@ function demarrer() {
   function ranger(i: number) {
     const partis = new Set([i, ...avecDessus(loge, i).map((o) => o.i)]);
     choisi = null;
+    annoncer(`${meubleDe(objet(i)!).nom} : rangé`);
     changer({ ...loge, objets: loge.objets.filter((o) => !partis.has(o.i)) });
     rapprocher();
     sons.ranger();
@@ -323,10 +340,11 @@ function demarrer() {
     const o = objet(choisi);
     const q = o && am.tourner(loge, o, n);
     if (!q) {
-      if (o) (sons.non(), secouer(o.i));
+      if (o) (sons.non(), secouer(o.i), annoncer("Pas la place de tourner", 60));
       return;
     }
     changer(am.remplacer(loge, q));
+    annoncer(versOu(q.r));
     sons.tourner();
   }
   const secouer = (i: number) => {
@@ -354,9 +372,9 @@ function demarrer() {
   }
   function dire(texte: string, { html = false, ms = 2600 }: { html?: boolean; ms?: number } = {}) {
     const m = $("#mot");
+    m.dataset.ici = "";
     if (html) m.innerHTML = texte;
     else m.textContent = texte;
-    m.dataset.ici = "";
     clearTimeout(effacer);
     effacer = window.setTimeout(() => delete m.dataset.ici, ms);
   }
@@ -369,9 +387,9 @@ function demarrer() {
     const y = lignes > 1 ? (Math.floor(i / colonnes) / (lignes - 1)) * 100 : 0;
     return `<span class="image" style="background-image:url(${FICHIERS || "/loges/dist/fichiers"}/vignettes/${feuille}.webp);background-size:${colonnes * 100}% ${lignes * 100}%;background-position:${x}% ${y}%"></span>`;
   };
-  const tuile = (attr: string, cle: string, nom: string, plus = "", ici = false) => `<button type="button" class="tuile" ${attr} aria-pressed="${ici}">${vignette(cle)}<span class="nom">${nom}</span>${plus}</button>`;
+  const tuile = (attr: string, cle: string, nom: string, plus = "", ici?: boolean) => `<button type="button" class="tuile" ${attr}${ici === undefined ? "" : ` aria-pressed="${ici}"`}>${vignette(cle)}<span class="nom">${nom}</span>${plus}</button>`;
   const couleurs = (quoi: string, liste: readonly (readonly string[])[], n: number) =>
-    `<div class="couleurs" role="group" aria-label="Couleurs">${liste.map((c, i) => `<button type="button" class="couleur" data-${quoi}="${i}" aria-pressed="${i === n}" aria-label="Couleur ${i + 1}" style="${pastille(c)}"></button>`).join("")}</div>`;
+    `<div class="couleurs" role="group" aria-label="Couleurs">${liste.map((c, i) => `<button type="button" class="couleur" data-${quoi}="${i}" aria-pressed="${i === n}" aria-label="${nomCouleurs(c)}" style="${pastille(c)}"></button>`).join("")}</div>`;
 
   let peint = "";
   function contenu(): string {
@@ -383,8 +401,7 @@ function demarrer() {
       return `<div class="moitie"><h3>Murs</h3>${couleurs("cm", mur.couleurs, loge.cm % mur.couleurs.length)}</div><div class="grille larges">${MURS.map((q) => tuile(`data-mur="${q.id}"`, `mur:${q.id}`, q.nom, "", q.id === loge.mur)).join("")}</div>
         <div class="moitie"><h3>Sol</h3>${couleurs("cs", sol.couleurs, loge.cs % sol.couleurs.length)}</div><div class="grille larges">${SOLS.map((q) => tuile(`data-sol="${q.id}"`, `sol:${q.id}`, q.nom, "", q.id === loge.sol)).join("")}</div>`;
     }
-    if (rayon === "compagnon")
-{
+    if (rayon === "compagnon") {
       const amis = (l: readonly string[], serre = "") => `<div class="grille${serre}">${l.map((c) => tuile(`data-compagnon="${c}"`, `compagnon:${c}`, COMPAGNONS[c].nom, "", loge.compagnon === c)).join("")}</div>`;
       const grandir = LIGNEES.filter((l) => l.ids.length > 1);
       return `${amis(NOMS_COMPAGNONS.filter((c) => !COMPAGNONS[c].lignee))}${amis(LIGNEES.filter((l) => l.ids.length === 1).flatMap((l) => l.ids))}<h3>Ils grandissent</h3>${grandir.map((l) => amis(l.ids, " trois")).join("")}`;
@@ -396,7 +413,7 @@ function demarrer() {
         .map(({ m, k, s }) => {
           const suite = k === null ? paliers(m.id)[0] : k < 2 ? paliers(m.id)[k + 1] : 0;
           const jauge = suite ? `<span class="jauge" style="--k:${Math.min(1, s / suite)}"><i></i>${s.toLocaleString("fr")} / ${suite.toLocaleString("fr")}</span>` : `<span class="jauge pleine">${s.toLocaleString("fr")}${m.trophee!.unite.length < 3 ? ` ${m.trophee!.unite}` : ""}</span>`;
-          return `<button type="button" class="tuile trophee" ${k === null ? `data-verrou="${m.id}"` : `data-objet="${m.id}"`} data-metal="${k === null ? "aucun" : METAUX[k]}" aria-pressed="${poses.has(m.id)}" title="${m.trophee!.quoi}">${vignette(`${m.id}:${k ?? 2}`)}<span class="nom">${m.nom}</span>${jauge}</button>`;
+          return `<button type="button" class="tuile trophee" ${k === null ? `data-verrou="${m.id}"` : `data-objet="${m.id}"`} data-metal="${k === null ? "aucun" : METAUX[k]}" aria-pressed="${poses.has(m.id)}" title="${m.trophee!.quoi}">${vignette(`${m.id}:${k ?? 2}`)}<span class="nom">${m.nom}</span>${jauge}${k === null ? '<span class="lu">pas encore gagné</span>' : ""}</button>`;
         })
         .join("")}</div><h3>Pour les montrer</h3><div class="grille">${CATALOGUE.filter((m) => m.rayon === "trophees" && !m.trophee).map((m) => tuile(`data-objet="${m.id}"`, m.id, m.nom)).join("")}</div>`;
     }
@@ -421,10 +438,10 @@ function demarrer() {
 
   const retour = $("#retour");
   function peindre() {
-    const n = neufs().size;
+    const n = neufs(moi).size;
     $("#neufs").hidden = !n;
     $("#neufs").textContent = String(n);
-    $("#neufs").setAttribute("aria-label", `${n} nouveautés`);
+    $("#visiter").setAttribute("aria-label", n ? `Le couloir, ${n} nouveautés` : "Le couloir");
     racine.dataset.mode = mode;
     racine.dataset.theme = mode !== "couloir" && loge.heure === "nuit" ? "sombre" : "clair";
     racine.toggleAttribute("data-choisi", mode === "amenager" && choisi !== null);
@@ -438,6 +455,8 @@ function demarrer() {
     for (const b of document.querySelectorAll<HTMLButtonElement>("#heures button")) b.setAttribute("aria-pressed", String(b.dataset.heure === loge.heure));
     $<HTMLButtonElement>("#defaire").disabled = !passe.length;
     $<HTMLButtonElement>("#refaire").disabled = !futur.length;
+    toile.setAttribute("aria-label", mode === "couloir" ? "Un couloir, avec une porte par personne" : decrire(loge, hote));
+    nommer();
     if (mode !== "amenager") return void (peint = "");
     const cle = JSON.stringify([rayon, rayon === "piece" ? [loge.mur, loge.sol, loge.cm, loge.cs] : 0, rayon === "compagnon" ? loge.compagnon : 0, rayon === "trophees" ? loge.objets.map((o) => o.m) : 0, moi]);
     if (cle !== peint) {
@@ -447,6 +466,7 @@ function demarrer() {
       const haut = c.scrollTop;
       const gauches = [...c.querySelectorAll(".grille")].map((g) => g.scrollLeft);
       c.innerHTML = contenu();
+      c.setAttribute("aria-label", RAYONS.find((q) => q[0] === rayon)![1]);
       c.scrollTop = memeRayon ? haut : 0;
       if (memeRayon) c.querySelectorAll(".grille").forEach((g, i) => (g.scrollLeft = gauches[i] ?? 0));
       for (const b of document.querySelectorAll<HTMLButtonElement>("#onglets button")) {
@@ -478,11 +498,13 @@ function demarrer() {
     await new Promise((r) => setTimeout(r, attente));
     voile.dataset.ici = "";
     await new Promise((r) => setTimeout(r, calme ? 60 : 260));
+    if (fin.signal.aborted) return;
     f();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     delete voile.dataset.ici;
   }
   function amenager(oui: boolean) {
+    const main = auClavier();
     mode = oui ? "amenager" : "vivre";
     lieu.amenage = oui;
     choisi = null;
@@ -493,42 +515,56 @@ function demarrer() {
     } else recadrer();
     gens[0]?.lever(lieu);
     gens[0]?.patienter(4);
+    if (!oui) setTimeout(() => mode === "vivre" && !fin.signal.aborted && !moteur!.perdue() && garder(`loges:photo:${moi}`, photo(1200, 1000)), 1600);
     if (!oui) (sons.magie(), gens[0]?.ressentir("victoire", temps, 2), gens[0]?.sauter(lieu));
     else sons.clic();
     peindre();
+    donnerLaMain(main, oui ? `[data-rayon="${rayon}"]` : "#amenager");
+    if (oui) annoncer("Aménager");
   }
   function allerCouloir() {
+    const main = auClavier();
     sons.porte();
     const depuis = mode === "visite" ? hote : moi;
     void fondu(() => {
       void charger(moi).then((modele) => {
-        couloir.ouvrir(PROFILS.findIndex((p) => p.id === depuis), { modele, proportions: PROPORTIONS[moi as IdAnimable] }, charger, neufs());
+        couloir.ouvrir(PROFILS.findIndex((p) => p.id === depuis), { modele, proportions: PROPORTIONS[moi as IdAnimable] }, charger, neufs(moi));
         mode = "couloir";
         arrivee++;
         peindre();
+        donnerLaMain(main, "#choses [tabindex='0']");
+        annoncer("Le couloir");
       });
     });
   }
   function rentrer() {
+    const main = auClavier();
     void fondu(() => {
       mode = "vivre";
       passe.length = futur.length = 0;
       recadrer(true);
       void emmenager(chezMoi(), moi, null);
+      donnerLaMain(main, "#amenager");
+      annoncer(decrire(loge, moi));
     });
   }
   function entrer(i: number) {
+    const main = auClavier();
     if (!couloir.entrer(i)) return;
     const p = PROFILS[i];
     void fondu(() => {
       if (p.id === moi) {
         mode = "vivre";
         recadrer(true);
-        return void emmenager(chezMoi(), moi, null);
+        void emmenager(chezMoi(), moi, null);
+        donnerLaMain(main, "#amenager");
+        return annoncer(decrire(loge, moi));
       }
       mode = "visite";
       recadrer(true);
       void emmenager(logeDe(p), p.id, moi);
+      donnerLaMain(main, "#coucou");
+      annoncer(decrire(loge, p.id));
     }, calme ? 0 : 1050);
   }
 
@@ -538,7 +574,7 @@ function demarrer() {
   const vue: Vue = { cible: [...but.cible], lacet: but.lacet, pente: but.pente, dist: 17, fov, marges: [0, 0, 0, 0] };
   let L = 1;
   let H = 1;
-  const pres = () => (L < 600 ? 0.58 : 0.72);
+  const pres = () => (L < 600 ? 0.7 : 0.8);
   function recadrer(net = false) {
     but.lacet = 0.62;
     but.pente = 0.46;
@@ -632,7 +668,7 @@ function demarrer() {
     }
     return mieux?.q ?? null;
   }
-  toile.addEventListener("pointerdown", (e) => {
+  ecouter(toile, "pointerdown", (e) => {
     if (e.button > 0) return;
     sons.ouvrir();
     const p = point(e);
@@ -683,7 +719,7 @@ function demarrer() {
     if (JSON.stringify(fin) !== JSON.stringify(avant)) changer(fin);
     else (placer(), peindre());
   }
-  toile.addEventListener("pointermove", (e) => {
+  ecouter(toile, "pointermove", (e) => {
     const p = point(e);
     if (!doigts.has(e.pointerId)) {
       // La souris passe : ce qui répond s'éclaire.
@@ -789,10 +825,10 @@ function demarrer() {
     if (e.type === "pointercancel") return;
     toucher(g.x, g.y, g.v);
   };
-  toile.addEventListener("pointerup", finir);
-  toile.addEventListener("pointercancel", finir);
-  toile.addEventListener("pointerleave", () => ((survol = null), (curseur = null), couloir.survoler(-1)));
-  toile.addEventListener("wheel", (e) => {
+  ecouter(toile, "pointerup", finir);
+  ecouter(toile, "pointercancel", finir);
+  ecouter(toile, "pointerleave", () => ((survol = null), (curseur = null), couloir.survoler(-1)));
+  ecouter(toile, "wheel", (e) => {
     e.preventDefault();
     if (mode === "couloir") {
       couloir.glisser(-(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.006);
@@ -811,6 +847,14 @@ function demarrer() {
     but.cible = [Math.max(-4, Math.min(4, but.cible[0] + a * c + b * s)), but.cible[1], Math.max(-3, Math.min(3, but.cible[2] - a * s + b * c))];
   }
 
+  /** On quitte l'appli, ou la 3D tombe : ce qu'on tenait retourne à sa place, aucun doigt ne reste posé. */
+  function partir() {
+    if (prise?.quoi === "objet" && prise.bouge) lacher(true);
+    prise = null;
+    doigts.clear();
+    ecart = 0;
+  }
+
   /** Un toucher simple. */
   function toucher(x: number, y: number, tenu: Vivant | null) {
     const r = moteur!.rayon(x, y);
@@ -827,41 +871,11 @@ function demarrer() {
     if (vise && !coucou) reprendre();
     const pers = quiEstLa(x, y);
     if (pers) {
-      if ("caresser" in pers) return pers.caresser(lieu);
-      const q = pers;
-      q.sauter(lieu);
-      q.ressentir((["rire", "clin", "langue", "amoureux", "waouh", "malicieux"] as const)[Math.floor(Math.random() * 6)], temps, 1.8);
-      gerbe.lancer("coeur", q.ou().x, q.ou().y + 1.5, q.ou().z, 3, { taille: 0.1 });
-      return sons.coeur();
+      return taquiner(pers);
     }
-    const moiIci = mode === "visite" ? gens[1] : gens[0];
     const touche = decor.viser(r.o, r.d, (v) => v.m.pose !== "tapis");
-    if (touche) {
-      const { v } = touche;
-      const o = v.o;
-      if (v.m.trophee) {
-        approcher(v);
-        const s = profilDe(hote).scores[v.m.id] ?? 0;
-        dire(`<b>${v.m.nom}</b>${v.m.trophee.quoi} : ${s.toLocaleString("fr")}`, { html: true });
-        sons.magie();
-        gerbe.lancer("etincelle", v.x, v.y + 0.4, v.z, 6, { taille: 0.06, force: 0.35, monte: 0.3 });
-        moiIci?.utiliser(lieu, o, gens);
-        return;
-      }
-      const deja = moiIci?.but()?.i === o.i;
-      if (v.m.geste && !deja && moiIci?.utiliser(lieu, o, gens)) return secouer(o.i), sons.clic();
-      if (v.m.lampe) {
-        const q: Objet = estAllume(o) === (v.m.allume ?? true) ? { ...o, e: 1 } : { ...o, e: undefined };
-        loge = am.remplacer(loge, q);
-        placer();
-        sons.lampe(estAllume(q));
-        if (mode === "vivre") garder(`loges:${moi}`, loge);
-        return;
-      }
-      secouer(o.i);
-      sons.poser(0.2);
-      return;
-    }
+    if (touche) return servir(touche.v);
+    const moiIci = mode === "visite" ? gens[1] : gens[0];
     const t = -r.o[1] / r.d[1];
     const [a, b] = [r.o[0] + r.d[0] * t, r.o[2] + r.d[2] * t];
     if (t > 0 && Math.abs(a) < SALLE.l / 2 && Math.abs(b) < SALLE.p / 2 && moiIci) {
@@ -870,10 +884,145 @@ function demarrer() {
       moiIci.patienter(7);
     }
   }
+  function taquiner(q: Personne | Compagnon) {
+    if ("caresser" in q) return q.caresser(lieu);
+    q.sauter(lieu);
+    q.ressentir((["rire", "clin", "langue", "amoureux", "waouh", "malicieux"] as const)[Math.floor(Math.random() * 6)], temps, 1.8);
+    gerbe.lancer("coeur", q.ou().x, q.ou().y + 1.5, q.ou().z, 3, { taille: 0.1 });
+    sons.coeur();
+  }
+  /** On se sert d'un objet : le doigt, la souris ou le clavier. */
+  function servir(v: Vivant) {
+    const o = v.o;
+    const moiIci = mode === "visite" ? gens[1] : gens[0];
+    if (v.m.trophee) {
+      approcher(v);
+      const s = profilDe(hote).scores[v.m.id] ?? 0;
+      dire(`<b>${v.m.nom}</b>${v.m.trophee.quoi} : ${s.toLocaleString("fr")}`, { html: true });
+      sons.magie();
+      gerbe.lancer("etincelle", v.x, v.y + 0.4, v.z, 6, { taille: 0.06, force: 0.35, monte: 0.3 });
+      moiIci?.utiliser(lieu, o, gens);
+      return;
+    }
+    const deja = moiIci?.but()?.i === o.i;
+    if (v.m.geste && !deja && moiIci?.utiliser(lieu, o, gens)) return secouer(o.i), sons.clic();
+    if (v.m.lampe) {
+      const q: Objet = estAllume(o) === (v.m.allume ?? true) ? { ...o, e: 1 } : { ...o, e: undefined };
+      loge = am.remplacer(loge, q);
+      placer();
+      sons.lampe(estAllume(q));
+      if (mode === "vivre") garder(`loges:${moi}`, loge);
+      return;
+    }
+    secouer(o.i);
+    sons.poser(0.2);
+  }
+
+  /* ── La loge pour qui ne la voit pas, ou n'a que le clavier ── */
+  // Un vrai bouton, invisible, posé sur chaque chose : le lecteur d'écran les lit, les flèches passent de l'un à l'autre.
+  type Chose = { cle: string; texte: string; ici?: boolean; faire: () => void; ou: () => { p: P3; r: number } };
+  const cadre = $("#choses");
+  let choses: Chose[] = [];
+  let rendez = "";
+  const auMilieu = (v: Vivant) => ({ p: [v.x, v.y + (v.o.mur ? 0 : v.m.pose === "plafond" ? -v.m.h / 2 : v.m.h / 2), v.z] as P3, r: Math.max(v.m.l, v.m.h) / 2 });
+  function enumerer(): Chose[] {
+    if (mode === "couloir")
+      return PROFILS.map((p, i) => ({
+        cle: `porte:${p.id}`, faire: () => entrer(i), ou: () => ({ p: couloir.ou(i), r: 1 }),
+        texte: `${p.id === moi ? "Ma loge" : `Entrer chez ${surnomDansPhrase(p.id)}`}${neufs(moi).has(p.id) ? ", nouveau" : ""}`,
+      }));
+    const range = mode === "amenager";
+    const eux = (range ? [] : [...gens, ...(ami ? [ami] : [])]).map((q): Chose => ({
+      cle: `qui:${q.id}`, faire: () => taquiner(q), ou: () => ({ p: [q.ou().x, q.ou().y + ("haut" in q ? 0.75 : 0.35), q.ou().z], r: "haut" in q ? 0.75 : 0.4 }),
+      texte: "caresser" in q ? `${COMPAGNONS[q.id].nom}, caresser` : q === gens[1] ? "Vous" : surnomDe(q.id),
+    }));
+    const objets = loge.objets
+      .filter((o) => range || meubleDe(o).geste || meubleDe(o).lampe || meubleDe(o).trophee)
+      .map((o) => ({ o, m: meubleDe(o), x: poseDe(loge, o).x, z: poseDe(loge, o).z }))
+      .sort((a, b) => Math.round(a.z) - Math.round(b.z) || a.x - b.x)
+      .flatMap(({ o, m }): Chose[] => {
+        const quoi = m.trophee ? nomTrophee(o) : range ? "" : faireAvec(m);
+        return [{
+          cle: `objet:${o.i}`, texte: [m.nom, quoi, ouEst(loge, o)].filter(Boolean).join(", "), ici: range ? choisi === o.i : !m.geste && m.lampe ? estAllume(o) : undefined,
+          faire: () => {
+            const v = decor.vivant(o.i);
+            if (v && range) (sons.clic(), choisir(choisi === o.i ? null : o.i), secouer(o.i));
+            else if (v) servir(v);
+          },
+          ou: () => { const v = decor.vivant(o.i); return v ? auMilieu(v) : { p: [0, 1, 0], r: 0.3 }; },
+        }];
+      });
+    return [...eux, ...objets];
+  }
+  function nommer() {
+    choses = enumerer();
+    const cle = JSON.stringify(choses.map((c) => [c.cle, c.texte, c.ici]));
+    if (cle === rendez) return;
+    rendez = cle;
+    const foyer = cadre.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.cle : undefined;
+    const rang = [...cadre.children].findIndex((b) => (b as HTMLElement).dataset.cle === foyer);
+    const anciens = new Map([...cadre.querySelectorAll<HTMLButtonElement>("button")].map((b) => [b.dataset.cle, b]));
+    const arret = [...anciens.values()].find((b) => b.tabIndex === 0)?.dataset.cle;
+    cadre.setAttribute("aria-label", mode === "couloir" ? "Les portes" : mode === "amenager" ? "Les objets de la loge" : "Dans la loge");
+    const liste = choses.map((c) => {
+      const b = anciens.get(c.cle) ?? Object.assign(document.createElement("button"), { type: "button" });
+      b.dataset.cle = c.cle;
+      b.textContent = c.texte;
+      if (c.ici === undefined) b.removeAttribute("aria-pressed");
+      else b.setAttribute("aria-pressed", String(c.ici));
+      return b;
+    });
+    // On ne déplace que ce qui change de place, sinon le bouton choisi perdrait la main.
+    for (const [k, b] of anciens) if (!choses.some((c) => c.cle === k)) b.remove();
+    liste.forEach((b, i) => cadre.children[i] !== b && cadre.insertBefore(b, cadre.children[i] ?? null));
+    const debut = liste.find((b) => b.dataset.cle === (foyer ?? arret)) ?? (mode === "couloir" ? liste[couloir.but()] : liste[0]);
+    for (const b of liste) b.tabIndex = b === debut ? 0 : -1;
+    if (foyer && document.activeElement !== debut) (debut && foyer === debut.dataset.cle ? debut : liste[Math.min(Math.max(0, rang), liste.length - 1)])?.focus({ preventScroll: true });
+    placerChoses();
+  }
+  function placerChoses() {
+    choses.forEach((c, i) => {
+      const b = cadre.children[i] as HTMLElement | undefined;
+      if (!b) return;
+      const { p, r } = c.ou();
+      const s = moteur!.projeter(p);
+      const cote = Math.max(44, Math.min(260, (r * 2 * H) / (Math.tan(fov / 2) * 2 * Math.max(3, (mode === "couloir" ? vue2 : vue).dist))));
+      const [x, y] = [Math.max(cote / 2, Math.min(L - cote / 2, s.x)), Math.max(cote / 2, Math.min(H - cote / 2, s.y))];
+      b.style.cssText = `width:${Math.round(cote)}px;height:${Math.round(cote)}px;translate:${Math.round(x - cote / 2)}px ${Math.round(y - cote / 2)}px`;
+    });
+  }
+  ecouter(cadre, "click", (e) => {
+    const c = choses.find((q) => q.cle === (e.target as HTMLElement).dataset.cle);
+    if (c) (sons.ouvrir(), c.faire(), nommer());
+  });
+  ecouter(cadre, "focusin", (e) => {
+    for (const b of cadre.querySelectorAll("button")) b.tabIndex = b === e.target ? 0 : -1;
+    if (mode === "couloir") couloir.vers(choses.findIndex((c) => c.cle === (e.target as HTMLElement).dataset.cle));
+    placerChoses();
+  });
+  ecouter(cadre, "keydown", (e) => {
+    // L'objet choisi se pousse avec les flèches : elles ne changent de chose que si rien n'est choisi.
+    if (mode === "amenager" && choisi !== null) return;
+    const pas = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -999, End: 999 }[e.key];
+    if (!pas) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ici = [...cadre.children].indexOf(e.target as Element);
+    (cadre.children[Math.max(0, Math.min(cadre.children.length - 1, ici + pas))] as HTMLElement)?.focus({ preventScroll: true });
+  });
+  /** Dit quelque chose au lecteur d'écran, sans rien montrer. */
+  let bientot = 0;
+  function annoncer(texte: string, dans = 350) {
+    clearTimeout(bientot);
+    bientot = window.setTimeout(() => ($("#dit").textContent = texte), dans);
+  }
+  /** Au clavier, le bouton qu'on vient de presser disparaît souvent : on passe la main au bon endroit. */
+  const auClavier = () => !!document.activeElement?.matches(":focus-visible") && document.activeElement !== document.body;
+  const donnerLaMain = (oui: boolean, a: string) => void (oui && document.querySelector<HTMLElement>(a)?.focus({ preventScroll: true }));
 
   /* ── Les boutons ── */
   $("#onglets").innerHTML = RAYONS.map(([id, nom, ic]) => `<button type="button" role="tab" data-rayon="${id}" aria-selected="false">${icone(ic)}<span>${nom}</span></button>`).join("");
-  $("#onglets").addEventListener("click", (e) => {
+  ecouter($("#onglets"), "click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-rayon]");
     if (!b) return;
     rayon = b.dataset.rayon as Rayon;
@@ -881,7 +1030,7 @@ function demarrer() {
     sons.clic();
     peindre();
   });
-  $("#onglets").addEventListener("keydown", (e) => {
+  ecouter($("#onglets"), "keydown", (e) => {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!d) return;
     e.preventDefault();
@@ -891,7 +1040,7 @@ function demarrer() {
     $(`[data-rayon="${rayon}"]`).focus({ preventScroll: true });
   });
   let glisse = false;
-  $("#contenu").addEventListener("click", (e) => {
+  ecouter($("#contenu"), "click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("button");
     if (!b || glisse) return void (glisse = false);
     sons.ouvrir();
@@ -924,7 +1073,7 @@ function demarrer() {
     else if (d.compagnon) (changer({ ...loge, compagnon: loge.compagnon === d.compagnon ? null : d.compagnon }), sons.clic());
   });
   // À la souris, on tire une vignette directement dans la pièce.
-  $("#contenu").addEventListener("pointerdown", (e) => {
+  ecouter($("#contenu"), "pointerdown", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-objet]");
     if (!b || e.pointerType !== "mouse" || e.button) return;
     const m = parId.get(b.dataset.objet!)!;
@@ -978,7 +1127,7 @@ function demarrer() {
     addEventListener("pointerup", fini);
     e.preventDefault();
   });
-  $("#bulle").addEventListener("click", (e) => {
+  ecouter($("#bulle"), "click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("button");
     const o = objet(choisi);
     if (!b || !o) return;
@@ -995,19 +1144,19 @@ function demarrer() {
       sons.lampe(estAllume(q));
     } else (sons.clic(), choisir(null));
   });
-  $("#amenager").addEventListener("click", () => (sons.ouvrir(), amenager(true)));
-  $("#fini").addEventListener("click", () => amenager(false));
-  $("#visiter").addEventListener("click", () => (sons.ouvrir(), allerCouloir()));
-  $("#coucou").addEventListener("click", () => (sons.ouvrir(), faireCoucou()));
-  $("#mot").addEventListener("click", (e) => (e.target as Element).closest("button") && (taire(), remonter(passe, futur)));
-  $("#maison").addEventListener("click", rentrer);
-  retour.addEventListener("click", () => (mode === "visite" ? allerCouloir() : rentrer()));
-  $("#defaire").addEventListener("click", () => remonter(passe, futur));
-  $("#refaire").addEventListener("click", () => remonter(futur, passe));
-  $("#avant").addEventListener("click", () => couloir.vers(couloir.but() - 1));
-  $("#apres").addEventListener("click", () => couloir.vers(couloir.but() + 1));
-  $("#entrer").addEventListener("click", () => (sons.ouvrir(), entrer(couloir.but())));
-  $("#heures").addEventListener("click", (e) => {
+  ecouter($("#amenager"), "click", () => (sons.ouvrir(), amenager(true)));
+  ecouter($("#fini"), "click", () => amenager(false));
+  ecouter($("#visiter"), "click", () => (sons.ouvrir(), allerCouloir()));
+  ecouter($("#coucou"), "click", () => (sons.ouvrir(), faireCoucou()));
+  ecouter($("#mot"), "click", (e) => (e.target as Element).closest("button") && (taire(), remonter(passe, futur)));
+  ecouter($("#maison"), "click", rentrer);
+  ecouter(retour, "click", () => (mode === "visite" ? allerCouloir() : rentrer()));
+  ecouter($("#defaire"), "click", () => remonter(passe, futur));
+  ecouter($("#refaire"), "click", () => remonter(futur, passe));
+  ecouter($("#avant"), "click", () => couloir.vers(couloir.but() - 1));
+  ecouter($("#apres"), "click", () => couloir.vers(couloir.but() + 1));
+  ecouter($("#entrer"), "click", () => (sons.ouvrir(), entrer(couloir.but())));
+  ecouter($("#heures"), "click", (e) => {
     const h = (e.target as Element).closest<HTMLElement>("[data-heure]")?.dataset.heure as Heure | undefined;
     if (!h) return;
     sons.ouvrir();
@@ -1021,16 +1170,17 @@ function demarrer() {
   const son = $("#son");
   const peindreSon = () => (sons.couper(muet), son.setAttribute("aria-pressed", String(!muet)), (son.innerHTML = icone(muet ? "muet" : "son")));
   peindreSon();
-  son.addEventListener("click", () => ((muet = !muet), garder("loges:muet", muet), peindreSon(), sons.ouvrir(), sons.clic()));
+  ecouter(son, "click", () => ((muet = !muet), garder("loges:muet", muet), peindreSon(), sons.ouvrir(), sons.clic()));
   // Choisir sa figurine : dans la maquette seulement, pour essayer chaque loge.
   const boite = $<HTMLDialogElement>("#choix");
   $("#figurines").innerHTML = PROFILS.map((p) => `<button type="button" data-moi="${p.id}"><img src="${lien(`/bande/portraits/${p.id}-128.webp`)}" alt="" width="72" height="72"><span>${surnomDe(p.id)}</span></button>`).join("");
-  $("#qui").addEventListener("click", () => {
+  ecouter($("#aplat"), "click", () => (boite.close(), mettreAPlat()));
+  ecouter($("#qui"), "click", () => {
     if (mode !== "vivre") return;
     for (const b of boite.querySelectorAll<HTMLElement>("[data-moi]")) b.setAttribute("aria-pressed", String(b.dataset.moi === moi));
     boite.showModal();
   });
-  boite.addEventListener("click", (e) => {
+  ecouter(boite, "click", (e) => {
     const id = (e.target as Element).closest<HTMLElement>("[data-moi]")?.dataset.moi;
     if (id || e.target === boite) boite.close();
     if (!id || id === moi) return;
@@ -1042,13 +1192,13 @@ function demarrer() {
     });
   });
 
-  addEventListener("keydown", (e) => {
+  ecouter(window, "keydown", (e) => {
     if (boite.open || e.altKey) return;
     const cmd = e.ctrlKey || e.metaKey;
     if (mode === "couloir") {
       if (e.key === "ArrowLeft") couloir.vers(couloir.but() - 1);
       else if (e.key === "ArrowRight") couloir.vers(couloir.but() + 1);
-      else if (e.key === "Enter" && (e.target === toile || e.target === document.body)) entrer(couloir.but());
+      else if (e.key === "Enter" && (e.target === document.body)) entrer(couloir.but());
       else if (e.key === "Escape") rentrer();
       return;
     }
@@ -1070,8 +1220,8 @@ function demarrer() {
       const quart = o.mur ? 0 : Math.round(vue.lacet / (Math.PI / 2)) * (Math.PI / 2);
       const [dx, dz] = [f[0] * Math.cos(quart) + f[1] * Math.sin(quart), f[1] * Math.cos(quart) - f[0] * Math.sin(quart)];
       const q = am.pousser(loge, o, dx * PAS * (o.mur === "droite" ? 1 : 1), dz * PAS);
-      if (q) changer(am.remplacer(loge, q));
-      else sons.non();
+      if (q) (changer(am.remplacer(loge, q)), annoncer(ouPrecis(loge, objet(o.i)!)));
+      else (sons.non(), annoncer("Bloqué", 60));
     } else if (e.key.toLowerCase() === "r") tourner(e.shiftKey ? -1 : 1);
     else if (e.key === "Delete" || e.key === "Backspace") (e.preventDefault(), ranger(o.i));
   });
@@ -1082,22 +1232,27 @@ function demarrer() {
     H = toile.clientHeight;
     moteur!.taille(L, H, sansCarte ? 1 : finesse.valeur());
   }
-  new ResizeObserver(() => {
+  const taille = new ResizeObserver(() => {
     const debout = H > L * 1.1;
     tailler();
     if (H > L * 1.1 !== debout && mode !== "amenager") recadrer();
-  }).observe(toile);
+  });
+  taille.observe(toile);
   tailler();
   recadrer();
   marges = margesVoulues();
   vue.dist = distance() * (calme ? 1 : 1.25);
 
   let vue2: Vue = vue;
+  let derniere: Scene | null = null;
+  let placees = 0;
   let dernier = 0;
   let sautes = 0;
   const mesures = { image: 0 };
   function image(quand: number) {
+    if (fin.signal.aborted) return;
     requestAnimationFrame(image);
+    if (moteur!.perdue()) return;
     const ms = quand - dernier;
     dernier = quand;
     if (demande.has("fige") && !(window as unknown as { avancer?: number }).avancer) return;
@@ -1115,6 +1270,7 @@ function demarrer() {
       const s = couloir.scene(L, H, temps, marges);
       vue2 = s.vue;
       moteur!.rendre({ ...s, halos: [...s.halos, ...gerbe.vivre(dt)] });
+      if (temps - placees > (cadre.contains(document.activeElement) ? 0 : 0.5)) (placerChoses(), (placees = temps));
       return;
     }
     if (temps > jusqua) reprendre();
@@ -1151,7 +1307,8 @@ function demarrer() {
       empreinte: o && mode === "amenager" ? am.empreinte(loge, o, tenu ? tenu.alerte < 0.5 : true) : null,
       pose: { c: racine.dataset.theme === "sombre" ? [0, 0, 0] : [0.05, 0.07, 0.09], a: racine.dataset.theme === "sombre" ? 0.55 : 0.32, y: -0.5 },
     };
-    moteur!.rendre(scene);
+    moteur!.rendre((derniere = scene));
+    if (temps - placees > (cadre.contains(document.activeElement) ? 0 : 0.5)) (placerChoses(), (placees = temps));
     mesures.image += (performance.now() - debut - mesures.image) * 0.05;
     // La bulle suit l'objet choisi, sur ordinateur.
     const bulle = $("#bulle");
@@ -1166,17 +1323,100 @@ function demarrer() {
       bulle.toggleAttribute("data-tenu", !!tenu);
     } else bulle.style.translate = "";
   }
-  void emmenager(loge, moi, null);
+  /** La photo de la loge, vue de son coin : pour les visites sans 3D, et l'image du profil. */
+  function photo(l: number, h: number): string {
+    if (!derniere) return "";
+    const avant = { L, H, marges, but: { ...but } };
+    const bord = h * 0.02;
+    [L, H, marges] = [l, h, [bord, bord, bord, bord]];
+    Object.assign(but, { lacet: 0.62, pente: 0.46, zoom: 1 });
+    moteur!.taille(l, h, 1);
+    moteur!.rendre({ ...derniere, grille: 0, empreinte: null, pose: { ...derniere.pose, a: 0 }, vue: { cible: [0, 1.15, 0.1], lacet: 0.62, pente: 0.46, dist: distance(), fov, marges } });
+    const c = Object.assign(document.createElement("canvas"), { width: l, height: h });
+    c.getContext("2d")!.drawImage(toile, 0, 0);
+    let image = c.toDataURL("image/webp", 0.86);
+    if (!image.startsWith("data:image/webp")) {
+      // Safari ne sait pas écrire le webp : une photo jpeg, sur la couleur de la page.
+      const g = c.getContext("2d")!;
+      g.globalCompositeOperation = "destination-over";
+      g.fillStyle = loge.heure === "nuit" ? "#14181a" : "#e4e8ea";
+      g.fillRect(0, 0, l, h);
+      image = c.toDataURL("image/jpeg", 0.82);
+    }
+    ({ L, H, marges } = avant);
+    Object.assign(but, avant.but);
+    tailler();
+    moteur!.rendre(derniere);
+    return image;
+  }
+  if (reprise?.mode === "visite") {
+    mode = "visite";
+    void emmenager(logeDe(profilDe(reprise.hote)), reprise.hote, moi);
+  } else void emmenager(loge, moi, null);
   void document.fonts?.load("30px Bungee");
   racine.dataset.pret = "";
-  if (demande.get("mode") === "amenager") amenager(true);
-  if (demande.get("mode") === "couloir") allerCouloir();
+  const voulu = reprise?.mode ?? demande.get("mode");
+  if (voulu === "amenager") amenager(true);
+  if (voulu === "couloir") allerCouloir();
   requestAnimationFrame(image);
   void VIDE;
   void HUITIEME;
   // Pour les essais automatiques et les captures.
   Object.assign(window, {
-    loges: { avancer, decor, moteur, mesures, etat: () => ({ mode, loge, choisi, moi, hote, passe: passe.length }), gens: () => gens, ami: () => ami, lieu, vue, but, couloir, ajouter, changer, choisir, viserLa: (x: number, y: number, z: number, zoom: number) => ((vise = true), (but.suit = false), (but.cible = [x, y, z]), (but.zoom = zoom)), projeter: moteur.projeter, triangles: decor.triangles, entrer },
+    loges: { avancer, decor, moteur, mesures, etat: () => ({ mode, loge, choisi, moi, hote, passe: passe.length }), gens: () => gens, ami: () => ami, lieu, vue, but, couloir, ajouter, changer, choisir, viserLa: (x: number, y: number, z: number, zoom: number) => ((vise = true), (but.suit = false), (but.cible = [x, y, z]), (but.zoom = zoom)), projeter: moteur.projeter, triangles: decor.triangles, entrer, photo, partir },
   });
+  return {
+    reprise: (): Reprise => ({ mode, hote, moi, rayon, passe, futur }),
+    arreter() {
+      partir();
+      fin.abort();
+      arrivee++;
+      clearTimeout(secours);
+      clearTimeout(effacer);
+      clearTimeout(bientot);
+      cadre.replaceChildren();
+      taille.disconnect();
+      boite.close();
+      moteur!.detruire();
+    },
+  };
 }
-demarrer();
+
+/* ── La loge en 3D, ou à plat si l'appareil ne peut pas ── */
+let loges: ReturnType<typeof demarrer> = null;
+let plat: ReturnType<typeof ouvrirPlat> | null = null;
+let chutes: number[] = [];
+function ouvrir(reprise?: Reprise, aPlat = demande.has("sans3d")) {
+  plat?.arreter();
+  plat = null;
+  // Une toile neuve à chaque fois : la 3D d'une toile perdue ne revient pas toujours.
+  const ancienne = $("#toile");
+  ancienne.replaceWith(ancienne.cloneNode());
+  try {
+    loges = aPlat ? null : demarrer(reprise);
+  } catch {
+    loges = null;
+  }
+  if (!loges) {
+    const possible = typeof WebGL2RenderingContext !== "undefined";
+    const { moi, hote, mode } = reprise ?? { moi: profilDe(demande.get("moi") ?? (lire("loges:moi") as string) ?? "nain").id };
+    plat = ouvrirPlat({ moi, hote, mode: mode ?? demande.get("mode") ?? undefined, encore: possible ? () => ((chutes = []), ouvrir({ mode: "vivre", hote: moi, moi, rayon: "ambiances", passe: [], futur: [] }, false)) : null });
+  }
+  delete racine.dataset.attente;
+  Object.assign(window, { ouvrirLoges: ouvrir });
+}
+function mettreAPlat() {
+  const reprise = loges?.reprise();
+  loges?.arreter();
+  ouvrir(reprise, true);
+}
+/** La 3D est tombée. Trois fois en une minute : on n'insiste pas, on passe à la photo. */
+function rouvrir() {
+  if (!loges) return;
+  const reprise = loges.reprise();
+  loges.arreter();
+  const ici = performance.now();
+  chutes = [...chutes.filter((t) => ici - t < 60000), ici];
+  ouvrir(reprise, chutes.length >= 3);
+}
+ouvrir();

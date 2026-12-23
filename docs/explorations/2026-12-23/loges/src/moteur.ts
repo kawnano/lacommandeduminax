@@ -18,7 +18,7 @@ export type Image3d = { texture: WebGLTexture; M: Matrice; lueur?: number; opaci
 /** genre : 0 halo de lumière, 1 cœur, 2 étincelle, 3 note, 4 « z » du dormeur, 5 bulle. */
 export type Halo = { x: number; y: number; z: number; e: number; c: P3; a: number; genre?: number; tour?: number };
 export type Lampe = { x: number; y: number; z: number; portee: number; c: P3 };
-export type ModeleFigurine = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number; haut: number; visage?: VisageJeu };
+export type ModeleFigurine = { vao: WebGLVertexArrayObject; nb: number; echelle: number; portee: number; bas: number; haut: number; visage?: VisageJeu; liberer: () => void };
 export type PoseFigurine = {
   modele: ModeleFigurine;
   proportions: Proportions;
@@ -101,6 +101,7 @@ const PROFONDEUR = 24;
 const SOLEIL = norme([-0.62, 1.25, 0.72]);
 
 export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
+  if (typeof WebGL2RenderingContext === "undefined") return null;
   const contexte = toile.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!contexte || typeof DecompressionStream === "undefined") return null;
   const gl: WebGL2RenderingContext = contexte;
@@ -238,10 +239,10 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
     champ(5, 2, gl.BYTE, true, 12, 10);
     const couleurs = tampon(m.couleurs as BufferSource, gl.ARRAY_BUFFER, usage);
     champ(2, 4, gl.UNSIGNED_BYTE, true, 4, 0);
-    tampon(m.indices as BufferSource, gl.ELEMENT_ARRAY_BUFFER);
+    const indices = tampon(m.indices as BufferSource, gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
     visage?.brancher(gl, [points, reste, couleurs]);
-    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut, visage };
+    return { vao, nb: m.indices.length, echelle, portee: (m.portee * 127) / 63, bas, haut, visage, liberer: () => (gl.deleteVertexArray(vao), [points, reste, couleurs, indices].forEach((b) => gl.deleteBuffer(b))) };
   }
 
   let VP: Matrice = IDENTITE;
@@ -501,6 +502,10 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
     mailler, texture, charger, traces, taille, rendre, cadrer, projeter, rayon, ombres, gl,
     oeil: () => oeil,
     perdue: () => gl.isContextLost(),
-    detruire: () => void gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    // Safari ne rend la mémoire d'une toile que si on la vide soi-même.
+    detruire: () => {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      toile.width = toile.height = 0;
+    },
   };
 }

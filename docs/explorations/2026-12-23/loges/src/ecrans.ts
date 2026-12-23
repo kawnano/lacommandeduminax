@@ -18,16 +18,20 @@ const toile = (l: number, h: number) => {
 };
 
 export function creerEcrans(moteur: Moteur) {
-  const images = new Map<string, WebGLTexture | null>();
+  const images = new Map<string, { t: WebGLTexture | null; tour: number }>();
+  let tour = 0;
   function image(adresse: string) {
-    if (!images.has(adresse)) {
-      images.set(adresse, null);
+    let q = images.get(adresse);
+    if (!q) {
+      const neuve: { t: WebGLTexture | null; tour: number } = (q = { t: null, tour });
+      images.set(adresse, neuve);
       const i = new Image();
       i.decoding = "async";
-      i.onload = () => void i.decode().catch(() => {}).then(() => images.set(adresse, moteur.texture(i)));
+      i.onload = () => void i.decode().catch(() => {}).then(() => images.get(adresse) === neuve && (neuve.t = moteur.texture(i)));
       i.src = adresse;
     }
-    return images.get(adresse) ?? null;
+    q.tour = tour;
+    return q.t;
   }
 
   // La télé : un dessin animé minuscule, le rat qui court devant la ville.
@@ -153,6 +157,15 @@ export function creerEcrans(moteur: Moteur) {
       }
       vues.add(quoi);
       return allume ? (quoi === "tele" ? tTele : tBorne) : null;
+    },
+    /** Oublie les images qu'on n'a pas revues depuis la loge d'avant. */
+    menage() {
+      for (const [a, q] of images)
+        if (q.tour < tour) {
+          moteur.gl.deleteTexture(q.t);
+          images.delete(a);
+        }
+      tour++;
     },
     /** Redessine les écrans allumés, une douzaine de fois par seconde. */
     vivre(t: number, calme: boolean) {

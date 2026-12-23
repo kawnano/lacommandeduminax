@@ -351,6 +351,19 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
     murVisible: (c: Cote) => visibles[c] > 0.5,
     bouge: () => void version++,
     vider: () => void (vivants.clear(), (traces = ""), version++),
+    /** Rend la mémoire de ce que cette loge n'a pas, sauf les objets `aussi` (ceux du couloir). À appeler pièce vide. */
+    menage(l: Loge, aussi: ReadonlySet<string>) {
+      const gardes = new Set(l.objets.map((o) => cle(meubleDe(o), o.c ?? 0)));
+      for (const [k, r] of mailles) {
+        const id = k.split("|")[0];
+        if (gardes.has(k) || (aussi.has(id) && k.endsWith("|0"))) continue;
+        for (const e of [r.corps, r.verre, ...r.parties, r.modele]) e?.liberer();
+        mailles.delete(k);
+        modeles.delete(id);
+      }
+      for (const [k, e] of pieces) if (k !== "socle") (e.liberer(), pieces.delete(k));
+      ecrans.menage();
+    },
     changerHeure: () => void (premier = true),
     parId,
   };

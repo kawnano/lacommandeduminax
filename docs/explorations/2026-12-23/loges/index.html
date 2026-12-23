@@ -11,8 +11,8 @@
 </head>
 <body>
 <main>
-  <canvas id="toile" tabindex="0" aria-label="La loge en 3D"></canvas>
-  <p class="sans3d">Cet appareil n'affiche pas la 3D.</p>
+  <canvas id="toile" role="img" aria-label="La loge en 3D"></canvas>
+  <div id="plat"></div>
 
   <header>
     <button type="button" class="rond" id="retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
@@ -32,7 +32,8 @@
 
   <nav class="bas" data-pour="vivre">
     <button type="button" class="action" id="amenager">Aménager</button>
-    <button type="button" class="carte" id="visiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.500h12V21M3.500 21h17M14.500 12v1.500"/></svg>Le couloir<i id="neufs" hidden></i></button>
+    <button type="button" class="carte" id="visiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.500h12V21M3.500 21h17M14.500 12v1.500"/></svg>Le couloir<i id="neufs" aria-hidden="true" hidden></i></button>
+    <button type="button" class="carte" id="encore" hidden>Essayer la 3D</button>
   </nav>
   <nav class="bas" data-pour="visite">
     <button type="button" class="action" id="coucou">Faire coucou</button>
@@ -48,11 +49,13 @@
     <div id="onglets" role="tablist" aria-label="Rayons"></div>
     <div id="contenu" role="tabpanel"></div>
   </aside>
+  <div id="choses" role="group" aria-label="Dans la loge"></div>
   <div id="bulle" role="group" aria-label="Objet choisi" inert></div>
   <p id="mot" role="status"></p>
+  <p id="dit" class="lu" role="status"></p>
   <div id="voile"></div>
 </main>
-<dialog id="choix" aria-label="Votre figurine"><div id="figurines"></div></dialog>
+<dialog id="choix" aria-label="Votre figurine"><div id="figurines"></div><button type="button" class="carte petite" id="aplat">Voir sans la 3D</button></dialog>
 <script src="app.js"></script>
 </body>
 </html>

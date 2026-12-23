@@ -27,7 +27,7 @@ export async function maquette() {
     p.on("pageerror", (e) => erreurs.push(`${taille} : ${e.message}`));
     p.on("console", (m) => m.type() === "error" && erreurs.push(`${taille} : ${m.text()}`));
     await p.goto(`http://localhost:${serveur.address().port}/?visages&fige&${params}`);
-    await p.waitForFunction(() => window.loges);
+    await p.waitForFunction(() => window.ouvrirLoges);
     p.avancer = async (s, pas = 0.05) => {
       // Seule la dernière image compte : les autres se calculent dans une toile minuscule.
       await p.evaluate(([s, pas]) => {

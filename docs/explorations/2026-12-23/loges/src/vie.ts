@@ -508,6 +508,8 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
   let phase = Math.random() * 6;
   let salto = 0;
   let quoi: Anim = "repos";
+  /** Une place à garder un moment, pour laisser la vedette. */
+  let place: { x: number; z: number; s: number } | null = null;
   const c = { dy: 0, ecrase: 0, roulis: 0, tangage: 0, dl: 0 };
 
   function vivre(l: Lieu, dt: number, t: number, maitre: Personne) {
@@ -530,6 +532,10 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
     const [ga, dr] = [face - 1.35, face + 1.35].map((q) => [m.x + Math.sin(q) * 0.85, m.z + Math.cos(q) * 0.85]);
     let [x, z] = Math.hypot(ga[0] - p.x, ga[1] - p.z) < Math.hypot(dr[0] - p.x, dr[1] - p.z) ? ga : dr;
     let vole = a.vole;
+    if (place) {
+      [x, z, envie, cible, quand] = [place.x, place.z, "suivre", null, 3];
+      if ((place.s -= dt) < 0) place = null;
+    }
     const pres = 0.12;
     const v = cible ? l.decor.vivant(cible.i) : undefined;
     if (cible && !v) quand = 0;
@@ -608,6 +614,7 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
     id,
     vivre,
     ou: () => p,
+    attendre: (x: number, z: number, s: number) => void (place = { x, z, s }),
     caresser(l: Lieu) {
       bond = 1;
       l.sons.coeur();

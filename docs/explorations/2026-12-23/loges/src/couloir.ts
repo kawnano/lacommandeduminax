@@ -113,7 +113,7 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
       if (p.ici && p.compagnon && chargerAmi && Math.abs(centre(i) - x) < TRAVEE * 1.4 && !amis.has(p.compagnon)) {
         const id = p.compagnon;
         amis.set(id, null);
-        void chargerAmi(id).then((m) => amis.set(id, m)).catch(() => {});
+        void chargerAmi(id).then((m) => amis.has(id) && amis.set(id, m)).catch(() => {});
       }
     void t;
   }
@@ -267,6 +267,7 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
       vitesse = 0;
       entree = null;
       ouvertes.fill(0);
+      amis.clear(); // leurs modèles ont pu être rendus depuis
       moi = { modele: qui.modele, pose: { proportions: { ...qui.proportions, tete: 1, corps: 1 } } };
       Object.assign(corps, { x: xPorte(i) + 0.1, z: 0.7, lacet: 0, marche: false });
       chargerAmi = ami;
@@ -287,5 +288,7 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
       return true;
     },
     entre: () => entree,
+    /** Le milieu d'une porte. */
+    ou: (i: number): P3 => [xPorte(i), PORTE.h / 2, 0.2],
   };
 }
