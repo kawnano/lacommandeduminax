@@ -35,7 +35,7 @@ export const SAISONS = [
   { id: "temple", nom: "Le temple", quand: "Janvier, février", compagnons: ["dragon", "ninja"], hote: "Le Dragon et Le Ninja", titre: "Le maître de rien", fond: ["#f7d9d4", "#4a201f"],
     objets: ["Lanterne", "Paravent", "Cristaux", "Tapis rond", "Gong", "Grande plante", "Wagonnet", "Sac de frappe"] },
   { id: "western", nom: "La ville sans loi", quand: "Mars, avril", compagnons: ["cowboy"], hote: "Le Cow-boy", titre: "Le hors-la-loi du mardi", fond: ["#fadfb0", "#4b3013"],
-    objets: ["Cactus à lunettes", "Tonneau", "Piano", "Coffre-fort", "Cheval de bois", "Bar", "Tableau d'enquête", "Trône"] },
+    objets: ["Cactus à lunettes", "Tonneau", "Piano", "Coffre-fort", "Cheval de bois", "Bar", "Tableau d'enquête", "Réverbère"] },
   { id: "abordage", nom: "L'abordage", quand: "Mai, juin", compagnons: ["pirate"], hote: "La Pirate", titre: "Le moussaillon en chef", fond: ["#bfdcf5", "#16324f"],
     objets: ["Coffre au trésor", "Lampe canard", "Globe", "Gouttière habitée", "Fenêtre", "Panier", "Gramophone", "Tas d'or"] },
   { id: "lagon", nom: "Le lagon", quand: "Juillet, août", compagnons: ["sirene"], hote: "La Sirène", titre: "Le noyé volontaire", fond: ["#b9ece2", "#0f4540"],
@@ -60,9 +60,9 @@ export const STATUES = {
   durag: "N'a rien vu, n'a rien dit, a tout vendu",
 };
 
-/** Un titre tous les cinq niveaux. Les trois premiers existent déjà. */
+/** Un titre tous les cinq niveaux. Les trois premiers existent déjà sur le site (« Le pilier du comptoir » y est à renommer). */
 export const TITRES_NIVEAU = [
-  [5, "L'habitué"], [10, "Le pilier du comptoir"], [15, "Le client douteux"], [20, "Le meuble"], [25, "Le dernier à partir"], [30, "Le patrimoine"],
+  [5, "L'habitué"], [10, "Le pilier"], [15, "Le client douteux"], [20, "Le meuble"], [25, "Le dernier à partir"], [30, "Le patrimoine"],
   [35, "L'espèce protégée"], [40, "La légende urbaine"], [45, "Le cas d'école"], [50, "Le problème"], [55, "Le fondateur, soi-disant"], [60, "Le Minax"],
 ];
 

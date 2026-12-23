@@ -25,9 +25,9 @@ export function hasard(graine) {
  */
 export const RYTHMES = {
   quotidien: { nom: "Tous les jours", semaine: [0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95], defis: [0.98, 0.95, 0.88], parties: [4, 9], rattrape: 3 },
-  habitue: { nom: "Un soir sur deux", semaine: [0.5, 0.5, 0.55, 0.5, 0.55, 0.6, 0.65], defis: [0.92, 0.8, 0.6], parties: [2, 6], rattrape: 2 },
-  weekend: { nom: "Le week-end", semaine: [0.04, 0.04, 0.04, 0.06, 0.25, 0.8, 0.8], defis: [0.9, 0.75, 0.55], parties: [3, 7], rattrape: 2 },
   passage: { nom: "Une fois par semaine", semaine: [0.1, 0.1, 0.12, 0.1, 0.15, 0.2, 0.25], defis: [0.8, 0.5, 0.35], parties: [1, 3], rattrape: 1 },
+  weekend: { nom: "Le week-end", semaine: [0.04, 0.04, 0.04, 0.06, 0.25, 0.8, 0.8], defis: [0.9, 0.75, 0.55], parties: [3, 7], rattrape: 2 },
+  habitue: { nom: "Un soir sur deux", semaine: [0.5, 0.5, 0.55, 0.5, 0.55, 0.6, 0.65], defis: [0.92, 0.8, 0.6], parties: [2, 6], rattrape: 2 },
   pause: { nom: "Longue absence, puis retour", semaine: [0.6, 0.6, 0.6, 0.6, 0.6, 0.75, 0.75], defis: [0.92, 0.8, 0.6], parties: [2, 6], rattrape: 3, absences: [[25, 110], [200, 245]] },
   nouveau: { nom: "Arrivé au 4e mois", semaine: [0.5, 0.5, 0.55, 0.5, 0.55, 0.6, 0.65], defis: [0.88, 0.75, 0.55], parties: [2, 6], rattrape: 2, arrivee: 110 },
 };
@@ -51,8 +51,6 @@ export const REGLES_PROPOSEES = {
   /** Le Bazar : objets nouveaux par semaine, et le prix moyen d'un objet. */
   arrivages: 1,
   prix: 1,
-  /** Chaque compagnon existe aussi en doré, à ce multiple de son prix (0 : non). */
-  dore: 3,
   /** La statue du groupe : le nombre de semaines qu'elle demande si personne ne donne rien, et l'or versé pour chaque partie jouée. */
   statueSemaines: 8,
   orParPartie: 5,
@@ -63,15 +61,28 @@ export const REGLES_PROPOSEES = {
 /** Les prix des arrivages : un petit, un moyen, un moyen, un gros, et de temps en temps une pièce rare. */
 const GAMME = [60, 120, 180, 90, 240, 150, 80, 600];
 
+/**
+ * Les trois années que l'on compare, avec les vrais objets des équipes du Bazar et des loges (catalogues.json) :
+ * le site d'aujourd'hui ; le même, avec tous ces objets en vente et rien d'autre de changé ; la proposition, qui en garde un pour chaque vendredi.
+ */
+export function scenarios(objets, regles = REGLES_PROPOSEES) {
+  return {
+    aujourdhui: { regles: null },
+    objets: { regles: null, ajouts: objets },
+    proposition: { regles, ajouts: objets.filter((o) => o.vendredi === undefined), file: objets.filter((o) => o.vendredi !== undefined).sort((a, b) => a.vendredi - b.vendredi) },
+  };
+}
+
 const JOUR = 86_400_000;
 const enJour = (t) => new Date(t).toISOString().slice(0, 10);
 
 /**
  * Fait vivre une année à un groupe.
  * @param {{ site: any, regles?: object | null, groupe?: string[], jours?: number, graine?: number, depart?: string }} o
- *   `regles` null : le site d'aujourd'hui.
+ *   `regles` null : le site d'aujourd'hui. `ajouts` : des objets en vente dès le premier jour, en plus de ceux du site.
+ *   `file` : les objets qui arriveront au fil des vendredis, dans l'ordre ; sans elle, des arrivages inventés aux prix de GAMME.
  */
-export function vivre({ site, regles = null, groupe = GROUPE, jours = 365, graine = 1, depart = "2027-01-04" }) {
+export function vivre({ site, regles = null, groupe = GROUPE, jours = 365, graine = 1, depart = "2027-01-04", ajouts = [], file = null }) {
   const R = regles;
   const t0 = Date.parse(`${depart}T00:00:00Z`);
   // Le hasard de chaque joueur est séparé : changer un réglage ne change pas ses jours de présence.
@@ -99,7 +110,7 @@ export function vivre({ site, regles = null, groupe = GROUPE, jours = 365, grain
     };
   });
   const catalogue = site.OBJETS.map((o) => ({ id: o.id, prix: Math.round(o.prix * (R?.prix ?? 1)), jour: 0 }));
-  if (R?.dore) for (const o of site.OBJETS) if (o.rayon === "compagnon") catalogue.push({ id: `${o.id}-dore`, prix: Math.round((o.prix * R.dore * R.prix) / 5) * 5, jour: 0, apres: o.id });
+  for (const o of ajouts) catalogue.push({ id: o.id, prix: Math.round((o.prix * (R?.prix ?? 1)) / 5) * 5, jour: 0 });
   const socle = catalogue.length;
   const statues = [];
   let statue = R?.statueSemaines ? { ou: 0, cout: 0, debut: 0 } : null;
@@ -116,7 +127,8 @@ export function vivre({ site, regles = null, groupe = GROUPE, jours = 365, grain
       while (nouveaux >= 1) {
         nouveaux--;
         const n = catalogue.length - socle;
-        catalogue.push({ id: `arrivage-${n}`, prix: Math.round((GAMME[n % GAMME.length] * R.prix) / 5) * 5, jour: j });
+        const o = file ? file[n] : { id: `arrivage-${n}`, prix: GAMME[n % GAMME.length] };
+        if (o) catalogue.push({ id: o.id, prix: Math.round((o.prix * R.prix) / 5) * 5, jour: j });
       }
     }
     for (const p of joueurs) {
@@ -209,7 +221,7 @@ export function vivre({ site, regles = null, groupe = GROUPE, jours = 365, grain
   /** Il a un objet en tête et économise pour lui ; s'il est trop loin, il en choisit un plus simple. */
   function acheter(p, j) {
     for (let tour = 0; tour < 4; tour++) {
-      const libres = catalogue.filter((o) => !p.possedes.has(o.id) && (!o.apres || p.possedes.has(o.apres)));
+      const libres = catalogue.filter((o) => !p.possedes.has(o.id));
       if (!libres.length) {
         if (!p.vide) noter(p, j, "vide");
         p.vide = true;

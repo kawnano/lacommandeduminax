@@ -1,8 +1,13 @@
 /** node --test essais.mjs : ce que l'économie promet, vérifié sur la simulation. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
-import { bilan, GROUPE, REGLES_PROPOSEES as P, vivre } from "./moteur.mjs";
+import { bilan, GROUPE, REGLES_PROPOSEES as P, scenarios, vivre } from "./moteur.mjs";
 import { site } from "./site.mjs";
+
+const { objets, offerts } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "catalogues.json"), "utf8"));
+const { proposition: PROPOSITION, objets: PLUS } = scenarios(objets);
 
 const graines = Array.from({ length: 40 }, (_, i) => i + 1);
 
@@ -46,9 +51,23 @@ test("jamais plus de trois tickets en attente", () => {
 
 test("le Bazar garde quelque chose à offrir toute l'année, même à qui vient tous les jours", () => {
   for (const graine of graines) {
-    const a = vivre({ site, regles: P, graine });
+    const a = vivre({ site, ...PROPOSITION, graine });
     for (const p of a.joueurs) assert.equal(bilan(p, a, 365).vide, null);
   }
+});
+
+test("les objets : un nom et un prix chacun, aucun en double, aucun meuble offert en vente", () => {
+  const ids = [...site.OBJETS, ...objets].map((o) => o.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const o of objets) assert.ok(o.nom && o.prix >= 40 && o.prix <= 240 && o.prix % 10 === 0, o.id);
+  for (const id of offerts) assert.ok(!ids.includes(`loge-${id}`), id);
+  assert.equal(objets.filter((o) => o.vendredi !== undefined).length, 52);
+});
+
+test("ajouter des objets sans toucher aux gains ne change rien pour qui vient peu", () => {
+  const rare = (o) => graines.map((graine) => vivre({ site, ...o, graine }).joueurs[GROUPE.indexOf("passage")].possedes.size).sort((a, b) => a - b)[20];
+  assert.ok(rare(PLUS) <= 6);
+  assert.ok(rare(PROPOSITION) >= 15);
 });
 
 test("jouer sans fin ne rapporte rien de plus", () => {

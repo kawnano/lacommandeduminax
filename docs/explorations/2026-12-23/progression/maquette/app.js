@@ -26,7 +26,8 @@ function menu(ici) {
 }
 
 function aller() {
-  const id = VUES[location.hash.slice(1)] ? location.hash.slice(1) : "annee";
+  const demande = location.hash.slice(1);
+  const id = demande === "tickets" ? "caisse" : VUES[demande] ? demande : "annee";
   quitter?.();
   $("#feuille").close();
   const ou = $("#vue");
@@ -35,7 +36,8 @@ function aller() {
   ou.replaceWith(neuf);
   menu(id);
   quitter = VUES[id].monter(neuf) ?? null;
-  scrollTo(0, 0);
+  if (demande === "tickets") $(".tk").scrollIntoView();
+  else scrollTo(0, 0);
 }
 addEventListener("hashchange", aller);
 aller();

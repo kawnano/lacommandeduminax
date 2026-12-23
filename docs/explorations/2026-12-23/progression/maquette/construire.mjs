@@ -18,11 +18,15 @@ const dossier = (de, vers, garder = () => true) => {
   for (const f of fs.readdirSync(de, { recursive: true })) if (fs.statSync(path.join(de, f)).isFile() && garder(f)) copier(path.join(de, f), path.join(vers, f));
 };
 
-fs.rmSync(sortie, { recursive: true, force: true });
+// On écrit par-dessus, sans jamais vider le dossier : il est choisi par celui qui lance.
+fs.mkdirSync(sortie, { recursive: true });
 for (const f of fs.readdirSync(ICI)) if (/\.(html|css|js)$/.test(f)) copier(path.join(ICI, f), f);
 dossier(path.join(ICI, "images"), "images");
 copier(path.join(ICI, "../simulation/moteur.mjs"), "moteur.js");
 copier(path.join(ICI, "../simulation/resultats.json"), "resultats.json");
+const { objets: OBJETS, familles } = JSON.parse(fs.readFileSync(path.join(ICI, "../simulation/catalogues.json"), "utf8"));
+const dessines = JSON.parse(fs.readFileSync(path.join(ICI, "images/objets-tous.json"), "utf8"));
+fs.writeFileSync(path.join(sortie, "catalogue.js"), `/** Les objets du Bazar et des loges, avec leur prix proposé ; \`n\` : leur place dans images/objets-tous.webp. */\nexport const FAMILLES = ${JSON.stringify(familles)};\nexport const OBJETS = ${JSON.stringify(OBJETS.map((o) => ({ ...o, n: dessines.indexOf(o.id) })))};\n`);
 const sansImports = (t) => t.replace(/^import .*$/gm, "");
 fs.writeFileSync(path.join(sortie, "regles-du-site.js"), `// Sorti tel quel de src/lib/progression.ts et src/lib/bazar.ts : les règles d'aujourd'hui.\n${sansImports(enJavaScript("progression.ts"))}\n${sansImports(enJavaScript("bazar.ts"))}`);
 fs.writeFileSync(path.join(sortie, "tokens.css"), fs.readFileSync(path.join(DEPOT, "src/styles/tokens.css"), "utf8").replaceAll("/polices/", "polices/"));

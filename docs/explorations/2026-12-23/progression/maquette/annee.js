@@ -1,7 +1,8 @@
 /** Une année en une minute : la vraie simulation, jouée jour par jour. Une étagère qui se remplit, un tas de pièces qui monte. */
 import { $, $$, calme, etat, ICONES, minax, nombre, segments, site, tete } from "./commun.js";
-import { FIGURINES, NOMS_ARRIVAGES } from "./donnees.js";
-import { bilan, GROUPE, REGLES_PROPOSEES, RYTHMES, vivre } from "./moteur.js";
+import { OBJETS } from "./catalogue.js";
+import { FIGURINES } from "./donnees.js";
+import { bilan, GROUPE, REGLES_PROPOSEES, RYTHMES, scenarios, vivre } from "./moteur.js";
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const T0 = Date.UTC(2027, 0, 4);
@@ -11,8 +12,14 @@ const GRAINE = 11;
 const AUTRES = { quotidien: "gobelin", habitue: "chat", weekend: "gorille", passage: "randonneur", pause: "parrain", nouveau: "coureur" };
 
 const moi = { regles: "aujourdhui", rythme: "quotidien", jour: 1, joue: false, horizon: "365" };
-const reglages = { ...REGLES_PROPOSEES };
+const ANNEES = [["aujourdhui", "Aujourd'hui"], ["objets", "Plus d'objets"], ["proposition", "Proposition"]];
+const TROIS = scenarios(OBJETS);
+/** Le catalogue mélangé une fois pour toutes : « objets au départ » en prend les premiers, les autres arrivent le vendredi. */
+const MELANGE = [...OBJETS].sort((a, b) => ((a.nom.length * 31 + a.prix * 7 + a.id.length * 13) % 101) - ((b.nom.length * 31 + b.prix * 7 + b.id.length * 13) % 101));
+const DEPART = { ...REGLES_PROPOSEES, depart: TROIS.proposition.ajouts.length };
+const reglages = { ...DEPART };
 const REGLABLES = [
+  { id: "depart", nom: "Objets de plus au départ", min: 0, max: 180, pas: 4, lire: String },
   { id: "arrivages", nom: "Nouveaux objets par semaine", min: 0, max: 3, pas: 0.5, lire: (v) => String(v).replace(".", ",") },
   { id: "prix", nom: "Prix du Bazar", min: 0.5, max: 2, pas: 0.25, lire: (v) => `× ${String(v).replace(".", ",")}` },
   { id: "tickets", nom: "Tickets gardés en ton absence", min: 0, max: 7, pas: 1, lire: String },
@@ -20,22 +27,21 @@ const REGLABLES = [
 ];
 const memoire = new Map();
 function annee(regles) {
-  if (!memoire.has(regles)) memoire.set(regles, vivre({ site, regles: regles === "aujourdhui" ? null : REGLES_PROPOSEES, graine: GRAINE }));
+  if (!memoire.has(regles)) memoire.set(regles, vivre({ site, ...TROIS[regles], graine: GRAINE }));
   return memoire.get(regles);
 }
 
-/** L'image d'un objet du catalogue. */
-function dessin(o) {
-  if (o.id.startsWith("arrivage-")) {
-    const n = Number(o.id.slice(9)) % 52;
-    return `<i class="arrivage" style="--x:${n % 8};--y:${Math.floor(n / 8)}"></i>`;
-  }
-  const base = o.id.replace("-dore", "");
-  const b = site.OBJETS.find((x) => x.id === base);
-  if (b.rayon === "aura") return `<i class="anneau" data-aura="${base}"></i>`;
-  return `<img src="site/compagnons/${base}.webp" alt=""${o.id === base ? "" : ' class="dore"'}>`;
+const PAR_ID = new Map(OBJETS.map((o) => [o.id, o]));
+/** L'image d'un objet du catalogue : un compagnon ou une aura du site, une vignette du Bazar ou des loges, ou un geste (la figurine sur sa couleur). */
+function dessin(id) {
+  const o = PAR_ID.get(id);
+  if (!o) return site.OBJETS.find((x) => x.id === id).rayon === "aura" ? `<i class="anneau" data-aura="${id}"></i>` : `<img src="site/compagnons/${id}.webp" alt="">`;
+  if (o.n >= 0) return `<i class="vignette" style="--x:${o.n % 16};--y:${Math.floor(o.n / 16)}"></i>`;
+  if (o.famille === "auras") return `<i class="anneau" style="--a:color-mix(in srgb,${o.teinte} 60%,#fff)"></i>`;
+  if (o.famille === "decors") return `<i class="teinte" style="--t:${o.teinte}"></i>`;
+  return `<i class="teinte" style="--t:${o.teinte}"><img src="site/portraits/${etat.moi}-256.webp" alt=""></i>`;
 }
-export const nomObjet = (id) => (id.startsWith("arrivage-") ? NOMS_ARRIVAGES[Number(id.slice(9)) % 52] : id.endsWith("-dore") ? `${site.OBJETS.find((o) => o.id === id.replace("-dore", "")).nom} en or` : site.OBJETS.find((o) => o.id === id).nom);
+const nomObjet = (id) => (PAR_ID.get(id) ?? site.OBJETS.find((o) => o.id === id)).nom;
 
 /** Le tas : les places sont calculées une fois, on n'en montre que le nombre voulu. */
 const VALEUR = 15;
@@ -93,12 +99,14 @@ function creerTas(toile) {
 export function vueAnnee(ou) {
   ou.innerHTML = `
   <section class="an">
-    <header class="tete-vue"><h1><span class="long">Une année en une minute</span><span class="court">L'année</span></h1>${segments("regles", [["aujourdhui", "Aujourd'hui"], ["proposition", "Proposition"]], moi.regles)}</header>
+    <header class="tete-vue"><h1>Une année en une minute</h1>${segments("regles", ANNEES, moi.regles)}</header>
     <div class="an-rythmes" role="group" aria-label="Il joue">${Object.entries(RYTHMES).map(([id, r]) => `<button data-rythme="${id}">${r.nom}</button>`).join("")}</div>
     <div class="an-scene">
       <div class="scene"><b class="plaque an-niveau"></b><span class="an-solde solde"></span>
         <span class="scene-socle"></span><img class="scene-figurine" src="site/entiere/${etat.moi}-2x.webp" alt="${FIGURINES[etat.moi]}"><img class="scene-ami" alt="" hidden><canvas class="an-tas"></canvas></div>
-      <div class="an-etagere"><div class="an-objets"></div><p class="pancarte">Plus rien<br>à acheter</p></div>
+      <div class="an-droite">
+      <div class="an-change" hidden><a href="#saisons"><i class="arrivage" style="--x:2;--y:1"></i><b>Un objet chaque vendredi</b></a><a href="#tickets"><span class="mini-ticket"><i></i><i></i><i></i></span><b>Tes défis t'attendent</b></a><a href="#caisse"><img src="images/menu-caisse.webp" alt=""><b>La caisse du dimanche</b></a></div>
+      <div class="an-etagere"><p class="an-compte"></p><div class="an-objets"></div><p class="pancarte">Plus rien<br>à acheter</p></div></div>
     </div>
     <div class="an-dit"><b class="an-date"></b><p class="an-phrase" aria-live="off"></p></div>
     <div class="an-temps">
@@ -114,10 +122,16 @@ export function vueAnnee(ou) {
   let montres = -1, image = 0, dernier = 0;
 
   const monterEtagere = () => {
-    const a = annee(moi.regles);
-    $(".an-objets", ou).innerHTML = a.catalogue.map((o) => `<span class="case" data-id="${o.id}" title="${nomObjet(o.id)} · ${o.prix} Minax">${dessin(o)}</span>`).join("");
-    $(".an-etagere", ou).dataset.regles = moi.regles;
     const p = joueur();
+    // Une case par objet de l'année, dans l'ordre où il les achète : la grille ne bouge pas, elle se remplit.
+    const achats = p.moments.filter((m) => m.quoi === "objet");
+    const n = Math.max(12, achats.length);
+    const colonnes = n <= 15 ? 5 : n <= 28 ? 7 : n <= 54 ? 9 : 11;
+    const o = $(".an-objets", ou);
+    o.style.setProperty("--c", colonnes);
+    o.style.setProperty("--l", Math.ceil(n / colonnes));
+    o.innerHTML = achats.map((m) => `<span class="case" data-jour="${m.jour}" title="${nomObjet(m.objet)} · ${m.prix} Minax">${dessin(m.objet)}</span>`).join("") + '<span class="case"></span>'.repeat(n - achats.length);
+    $(".an-change", ou).hidden = moi.regles !== "proposition";
     $(".an-marques", ou).innerHTML = p.moments.filter((m) => m.quoi !== "arrivee").map((m) => `<i data-quoi="${m.quoi}" style="left:${(m.jour / 364) * 100}%"></i>`).join("");
     montres = -1;
   };
@@ -154,18 +168,14 @@ export function vueAnnee(ou) {
     $("#an-jour", ou).style.setProperty("--part", `${((j - 1) / 364) * 100}%`);
     tas.montrer(b.minax);
     if (montres !== j) {
-      const aMoi = new Map(p.moments.filter((m) => m.quoi === "objet").map((m) => [m.objet, m.jour]));
-      $$(".case", ou).forEach((c, i) => {
-        const o = a.catalogue[i];
-        c.dataset.etat = aMoi.has(o.id) && aMoi.get(o.id) < j ? "a-moi" : o.jour < j ? "en-vente" : "bientot";
-      });
-      const ami = p.moments.filter((m) => m.quoi === "objet" && m.jour < j && site.OBJETS.find((o) => o.id === m.objet.replace("-dore", ""))?.rayon === "compagnon").at(-1);
+      for (const c of $$(".case", ou)) c.dataset.etat = Number(c.dataset.jour ?? 999) < j ? "a-moi" : "bientot";
+      $(".an-compte", ou).innerHTML = `<b>${b.objets}</b> ${b.objets > 1 ? "objets" : "objet"} sur ${b.disponibles}`;
+      const ami = p.moments.filter((m) => m.quoi === "objet" && m.jour < j && site.OBJETS.find((o) => o.id === m.objet)?.rayon === "compagnon").at(-1);
       const i = $(".scene-ami", ou);
       i.hidden = !ami;
       if (ami) {
-        const src = `site/compagnons/${ami.objet.replace("-dore", "")}-2x.webp`;
+        const src = `site/compagnons/${ami.objet}-2x.webp`;
         if (!i.src.endsWith(src)) i.src = src;
-        i.classList.toggle("dore", ami.objet.endsWith("-dore"));
       }
       $(".an-etagere", ou).toggleAttribute("data-vide", !!b.vide);
       montres = j;
@@ -207,33 +217,38 @@ export function vueAnnee(ou) {
     $$("[data-horizon]", ou).forEach((b) => b.setAttribute("aria-pressed", b.dataset.horizon === moi.horizon));
     if (!resultats) return;
     const lignes = Object.keys(RYTHMES).filter((r) => moi.horizon === "365" || r !== "nouveau");
-    const max = resultats.proposition.lignes.quotidien[moi.horizon].objets;
+    const max = Math.max(...ANNEES.map(([k]) => resultats[k].lignes.quotidien[moi.horizon].objets));
     $(".six-lignes", ou).innerHTML = lignes.map((r) => {
       const v = (k) => resultats[k].lignes[r][moi.horizon];
       const barre = (k, nom) => {
         const x = v(k);
-        return `<div class="six-barre" data-k="${k}"><small>${nom}</small><span class="six-objets" style="--n:${x.objets};--max:${max}"><b>${x.objets}</b></span>${x.minax > 400 ? `<em>${minax(x.minax)} qui dorment</em>` : ""}</div>`;
+        return `<div class="six-barre" data-k="${k}"><small>${nom}</small><span class="six-objets" style="--n:${x.objets};--max:${max}"><b>${x.objets}${k === "aujourdhui" ? ` objet${x.objets > 1 ? "s" : ""}` : ""}</b></span>${x.minax > 400 ? `<em>${minax(x.minax)} qui dorment</em>` : ""}</div>`;
       };
-      return `<article>${tete(AUTRES[r])}<h3>${RYTHMES[r].nom}</h3>${barre("aujourdhui", "Aujourd'hui")}${barre("proposition", "Proposition")}</article>`;
+      return `<article>${tete(AUTRES[r])}<h3>${RYTHMES[r].nom}</h3>${ANNEES.map(([k, nom]) => barre(k, nom)).join("")}</article>`;
     }).join("") + `<p class="note">Objets achetés. Le résultat du milieu, sur ${resultats.annees} années tirées au sort.</p>`;
   };
-  fetch("resultats.json").then((r) => r.json()).then((r) => ((resultats = r), six()));
+  fetch("resultats.json").then((r) => r.json()).then((r) => ((resultats = r), six(), effet()));
 
   // ——— Les réglages ———
   let attente;
   const effet = () => {
     const R = { ...reglages };
-    const N = 7;
-    const ans = Array.from({ length: N }, (_, g) => vivre({ site, regles: R, graine: 100 + g }));
+    // Réglages d'origine : les chiffres des 300 années, les mêmes que plus haut. Sinon, sept années calculées ici.
+    const origine = resultats && Object.keys(DEPART).every((k) => JSON.stringify(DEPART[k]) === JSON.stringify(R[k]));
+    const ans = origine ? [] : Array.from({ length: 7 }, (_, g) => vivre({ site, regles: R, ajouts: MELANGE.slice(0, R.depart), file: MELANGE.slice(R.depart), graine: 100 + g }));
     const milieu = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
     const l = Object.keys(RYTHMES).filter((r) => r !== "nouveau").map((r) => {
+      if (origine) {
+        const x = resultats.proposition.lignes[r];
+        return { r, objets: x[365].objets, vide: x.vide ?? 999, dispo: x[365].disponibles };
+      }
       const i = GROUPE.indexOf(r), b = ans.map((a) => bilan(a.joueurs[i], a, 365));
       return { r, objets: milieu(b.map((x) => x.objets)), vide: milieu(b.map((x) => x.vide ?? 999)), dispo: b[0].disponibles };
     });
     const q = l[0], rare = l.find((x) => x.r === "passage");
     const verdict = q.vide < 366 ? { ok: false, t: `Le Bazar est vide le ${enDate(q.vide)}`, d: "Pour qui vient tous les jours." }
       : rare.objets < 12 ? { ok: false, t: "Trop dur quand on vient peu", d: `${rare.objets} objets en un an, à une visite par semaine.` }
-      : q.objets / q.dispo < 0.5 ? { ok: false, t: "Trop cher pour tout le monde", d: "Même en venant tous les jours, on n'a pas la moitié du Bazar." }
+      : q.objets < 60 && q.dispo > 80 ? { ok: false, t: "Trop cher pour tout le monde", d: "Même en venant tous les jours, un objet par semaine, pas plus." }
       : { ok: true, t: "Ça tient l'année", d: "Il reste toujours quelque chose à vouloir." };
     $(".regler-effet", ou).innerHTML = `<div class="verdict" data-ok="${verdict.ok}"><b>${verdict.t}</b><span>${verdict.d}</span></div><ul>${l.map((x) => `<li>${tete(AUTRES[x.r])}<span>${RYTHMES[x.r].nom}</span><i style="--part:${(x.objets / x.dispo) * 100}%"></i><b>${x.objets}<small> / ${x.dispo}</small></b></li>`).join("")}</ul>`;
   };
@@ -253,7 +268,7 @@ export function vueAnnee(ou) {
     attente = setTimeout(effet, 60);
   };
   $("#regler-remettre", ou).onclick = () => {
-    Object.assign(reglages, REGLES_PROPOSEES);
+    Object.assign(reglages, DEPART);
     lireReglages();
     effet();
   };
@@ -261,7 +276,13 @@ export function vueAnnee(ou) {
   ou.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.regles) (moi.regles = b.dataset.regles), choisir();
+    if (b.dataset.regles) {
+      moi.regles = b.dataset.regles;
+      choisir();
+      // On comprend en regardant : l'année repart de janvier toute seule.
+      if (moi.regles !== "aujourdhui") (moi.jour = 1), lire(true);
+      else lire(false), (moi.jour = 73), montrer();
+    }
     if (b.dataset.rythme) (moi.rythme = b.dataset.rythme), choisir();
     if (b.dataset.horizon) (moi.horizon = b.dataset.horizon), six();
     if (b.classList.contains("an-lire")) lire(!moi.joue);

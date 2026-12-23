@@ -17,7 +17,6 @@
   "objectif": 0.9,
   "arrivages": 1,
   "prix": 1,
-  "dore": 3,
   "statueSemaines": 8,
   "orParPartie": 5,
   "titresJusqua": 60
@@ -201,146 +200,146 @@
    0
   ]
  },
- "proposition": {
+ "objets": {
   "lignes": {
    "quotidien": {
     "30": {
-     "niveau": 10,
-     "minax": 93,
-     "objets": 6,
+     "niveau": 9,
+     "minax": 55,
+     "objets": 7,
      "verse": 0,
-     "disponibles": 26,
-     "minaxHaut": 325
+     "disponibles": 200,
+     "minaxHaut": 130
     },
     "90": {
      "niveau": 17,
-     "minax": 119,
-     "objets": 14,
+     "minax": 55,
+     "objets": 19,
      "verse": 0,
-     "disponibles": 35,
-     "minaxHaut": 442
+     "disponibles": 200,
+     "minaxHaut": 150
     },
     "365": {
-     "niveau": 36,
-     "minax": 107,
-     "objets": 54,
+     "niveau": 35,
+     "minax": 55,
+     "objets": 74,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 451
+     "disponibles": 200,
+     "minaxHaut": 145
     },
-    "attente": 21,
+    "attente": 13,
     "vide": null
    },
    "habitue": {
     "30": {
-     "niveau": 8,
-     "minax": 97,
-     "objets": 5,
+     "niveau": 6,
+     "minax": 55,
+     "objets": 3,
      "verse": 0,
-     "disponibles": 26,
-     "minaxHaut": 307
+     "disponibles": 200,
+     "minaxHaut": 135
     },
     "90": {
-     "niveau": 14,
-     "minax": 109,
-     "objets": 11,
+     "niveau": 11,
+     "minax": 60,
+     "objets": 7,
      "verse": 0,
-     "disponibles": 35,
-     "minaxHaut": 411
+     "disponibles": 200,
+     "minaxHaut": 140
     },
     "365": {
-     "niveau": 30,
-     "minax": 121,
-     "objets": 38,
+     "niveau": 23,
+     "minax": 55,
+     "objets": 25,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 478
+     "disponibles": 200,
+     "minaxHaut": 145
     },
-    "attente": 29,
+    "attente": 35,
     "vide": null
    },
    "weekend": {
     "30": {
-     "niveau": 6,
-     "minax": 106,
-     "objets": 3,
+     "niveau": 4,
+     "minax": 60,
+     "objets": 1,
      "verse": 0,
-     "disponibles": 26,
-     "minaxHaut": 214
+     "disponibles": 200,
+     "minaxHaut": 160
     },
     "90": {
-     "niveau": 12,
-     "minax": 92,
-     "objets": 8,
+     "niveau": 7,
+     "minax": 50,
+     "objets": 3,
      "verse": 0,
-     "disponibles": 35,
-     "minaxHaut": 294
+     "disponibles": 200,
+     "minaxHaut": 120
     },
     "365": {
-     "niveau": 24,
-     "minax": 109,
-     "objets": 35,
+     "niveau": 16,
+     "minax": 35,
+     "objets": 15,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 240
+     "disponibles": 200,
+     "minaxHaut": 85
     },
-    "attente": 28,
+    "attente": 49,
     "vide": null
    },
    "passage": {
     "30": {
-     "niveau": 3,
-     "minax": 100,
-     "objets": 2,
+     "niveau": 2,
+     "minax": 60,
+     "objets": 1,
      "verse": 0,
-     "disponibles": 26,
-     "minaxHaut": 170
+     "disponibles": 200,
+     "minaxHaut": 135
     },
     "90": {
-     "niveau": 6,
-     "minax": 74,
-     "objets": 4,
+     "niveau": 4,
+     "minax": 50,
+     "objets": 1,
      "verse": 0,
-     "disponibles": 35,
-     "minaxHaut": 160
+     "disponibles": 200,
+     "minaxHaut": 150
     },
     "365": {
-     "niveau": 13,
-     "minax": 92,
-     "objets": 18,
+     "niveau": 9,
+     "minax": 35,
+     "objets": 4,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 165
+     "disponibles": 200,
+     "minaxHaut": 70
     },
-    "attente": 42,
+    "attente": 121,
     "vide": null
    },
    "pause": {
     "30": {
-     "niveau": 7,
-     "minax": 120,
-     "objets": 4,
+     "niveau": 6,
+     "minax": 50,
+     "objets": 2,
      "verse": 0,
-     "disponibles": 26,
-     "minaxHaut": 271
+     "disponibles": 200,
+     "minaxHaut": 135
     },
     "90": {
-     "niveau": 7,
-     "minax": 120,
-     "objets": 4,
+     "niveau": 6,
+     "minax": 50,
+     "objets": 2,
      "verse": 0,
-     "disponibles": 35,
-     "minaxHaut": 271
+     "disponibles": 200,
+     "minaxHaut": 135
     },
     "365": {
-     "niveau": 24,
-     "minax": 98,
-     "objets": 36,
+     "niveau": 20,
+     "minax": 55,
+     "objets": 23,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 238
+     "disponibles": 200,
+     "minaxHaut": 120
     },
-    "attente": 15,
+    "attente": 24,
     "vide": null
    },
    "nouveau": {
@@ -349,7 +348,7 @@
      "minax": 0,
      "objets": 0,
      "verse": 0,
-     "disponibles": 26,
+     "disponibles": 200,
      "minaxHaut": 0
     },
     "90": {
@@ -357,18 +356,197 @@
      "minax": 0,
      "objets": 0,
      "verse": 0,
-     "disponibles": 35,
+     "disponibles": 200,
+     "minaxHaut": 0
+    },
+    "365": {
+     "niveau": 19,
+     "minax": 50,
+     "objets": 22,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 115
+    },
+    "attente": 27,
+    "vide": null
+   }
+  },
+  "statues": 0,
+  "paliers": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "proposition": {
+  "lignes": {
+   "quotidien": {
+    "30": {
+     "niveau": 10,
+     "minax": 55,
+     "objets": 8,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 134
+    },
+    "90": {
+     "niveau": 17,
+     "minax": 58,
+     "objets": 24,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 135
+    },
+    "365": {
+     "niveau": 36,
+     "minax": 68,
+     "objets": 97,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 161
+    },
+    "attente": 10,
+    "vide": null
+   },
+   "habitue": {
+    "30": {
+     "niveau": 8,
+     "minax": 65,
+     "objets": 6,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 143
+    },
+    "90": {
+     "niveau": 14,
+     "minax": 63,
+     "objets": 17,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 143
+    },
+    "365": {
+     "niveau": 30,
+     "minax": 77,
+     "objets": 67,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 14,
+    "vide": null
+   },
+   "weekend": {
+    "30": {
+     "niveau": 6,
+     "minax": 89,
+     "objets": 4,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 170
+    },
+    "90": {
+     "niveau": 12,
+     "minax": 68,
+     "objets": 12,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 144
+    },
+    "365": {
+     "niveau": 24,
+     "minax": 87,
+     "objets": 49,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 20,
+    "vide": null
+   },
+   "passage": {
+    "30": {
+     "niveau": 3,
+     "minax": 84,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 168
+    },
+    "90": {
+     "niveau": 6,
+     "minax": 81,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 157
+    },
+    "365": {
+     "niveau": 13,
+     "minax": 88,
+     "objets": 21,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 40,
+    "vide": null
+   },
+   "pause": {
+    "30": {
+     "niveau": 7,
+     "minax": 98,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 168
+    },
+    "90": {
+     "niveau": 7,
+     "minax": 98,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 168
+    },
+    "365": {
+     "niveau": 24,
+     "minax": 70,
+     "objets": 47,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 174
+    },
+    "attente": 12,
+    "vide": null
+   },
+   "nouveau": {
+    "30": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 0
+    },
+    "90": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 161,
      "minaxHaut": 0
     },
     "365": {
      "niveau": 24,
-     "minax": 103,
-     "objets": 36,
+     "minax": 81,
+     "objets": 46,
      "verse": 0,
-     "disponibles": 74,
-     "minaxHaut": 251
+     "disponibles": 200,
+     "minaxHaut": 164
     },
-    "attente": 17,
+    "attente": 14,
     "vide": null
    }
   },
@@ -386,141 +564,141 @@
     "quotidien": {
      "30": {
       "niveau": 9,
-      "minax": 97,
-      "objets": 6,
+      "minax": 57,
+      "objets": 8,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 332
+      "disponibles": 152,
+      "minaxHaut": 139
      },
      "90": {
       "niveau": 17,
-      "minax": 120,
-      "objets": 14,
+      "minax": 58,
+      "objets": 23,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 429
+      "disponibles": 161,
+      "minaxHaut": 142
      },
      "365": {
       "niveau": 35,
-      "minax": 119,
-      "objets": 52,
+      "minax": 58,
+      "objets": 94,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 461
+      "disponibles": 200,
+      "minaxHaut": 146
      },
-     "attente": 22,
+     "attente": 10,
      "vide": null
     },
     "habitue": {
      "30": {
       "niveau": 6,
-      "minax": 93,
-      "objets": 3,
+      "minax": 67,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 226
+      "disponibles": 152,
+      "minaxHaut": 150
      },
      "90": {
       "niveau": 11,
-      "minax": 80,
-      "objets": 8,
+      "minax": 61,
+      "objets": 12,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 259
+      "disponibles": 161,
+      "minaxHaut": 137
      },
      "365": {
       "niveau": 23,
-      "minax": 96,
-      "objets": 35,
+      "minax": 75,
+      "objets": 48,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 235
+      "disponibles": 200,
+      "minaxHaut": 169
      },
-     "attente": 27,
+     "attente": 19,
      "vide": null
     },
     "weekend": {
      "30": {
       "niveau": 4,
-      "minax": 98,
-      "objets": 2,
+      "minax": 89,
+      "objets": 3,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 176
+      "disponibles": 152,
+      "minaxHaut": 171
      },
      "90": {
       "niveau": 7,
-      "minax": 75,
-      "objets": 6,
+      "minax": 64,
+      "objets": 8,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 167
+      "disponibles": 161,
+      "minaxHaut": 141
      },
      "365": {
       "niveau": 16,
-      "minax": 100,
-      "objets": 25,
+      "minax": 93,
+      "objets": 31,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 198
+      "disponibles": 200,
+      "minaxHaut": 184
      },
-     "attente": 28,
+     "attente": 27,
      "vide": null
     },
     "passage": {
      "30": {
       "niveau": 2,
-      "minax": 94,
+      "minax": 87,
       "objets": 1,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 166
+      "disponibles": 152,
+      "minaxHaut": 163
      },
      "90": {
       "niveau": 4,
-      "minax": 73,
+      "minax": 72,
       "objets": 4,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 139
+      "disponibles": 161,
+      "minaxHaut": 151
      },
      "365": {
       "niveau": 9,
-      "minax": 80,
-      "objets": 15,
+      "minax": 83,
+      "objets": 18,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 148
+      "disponibles": 200,
+      "minaxHaut": 151
      },
-     "attente": 44,
+     "attente": 42,
      "vide": null
     },
     "pause": {
      "30": {
       "niveau": 6,
-      "minax": 117,
-      "objets": 3,
+      "minax": 88,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 251
+      "disponibles": 152,
+      "minaxHaut": 173
      },
      "90": {
       "niveau": 6,
-      "minax": 117,
-      "objets": 3,
+      "minax": 88,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 251
+      "disponibles": 161,
+      "minaxHaut": 173
      },
      "365": {
       "niveau": 20,
-      "minax": 87,
-      "objets": 29,
+      "minax": 73,
+      "objets": 36,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 192
+      "disponibles": 200,
+      "minaxHaut": 152
      },
-     "attente": 17,
+     "attente": 15,
      "vide": null
     },
     "nouveau": {
@@ -529,7 +707,7 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 26,
+      "disponibles": 152,
       "minaxHaut": 0
      },
      "90": {
@@ -537,18 +715,18 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 35,
+      "disponibles": 161,
       "minaxHaut": 0
      },
      "365": {
       "niveau": 19,
-      "minax": 98,
-      "objets": 28,
+      "minax": 86,
+      "objets": 35,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 192
+      "disponibles": 200,
+      "minaxHaut": 183
      },
-     "attente": 19,
+     "attente": 18,
      "vide": null
     }
    },
@@ -565,111 +743,111 @@
     "quotidien": {
      "30": {
       "niveau": 10,
-      "minax": 93,
-      "objets": 5,
+      "minax": 61,
+      "objets": 7,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 318
+      "disponibles": 152,
+      "minaxHaut": 148
      },
      "90": {
       "niveau": 17,
-      "minax": 116,
-      "objets": 13,
+      "minax": 55,
+      "objets": 20,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 414
+      "disponibles": 161,
+      "minaxHaut": 137
      },
      "365": {
       "niveau": 36,
-      "minax": 120,
-      "objets": 46,
+      "minax": 60,
+      "objets": 82,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 470
+      "disponibles": 200,
+      "minaxHaut": 145
      },
-     "attente": 25,
+     "attente": 11,
      "vide": null
     },
     "habitue": {
      "30": {
       "niveau": 8,
-      "minax": 88,
-      "objets": 4,
+      "minax": 59,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 255
+      "disponibles": 152,
+      "minaxHaut": 134
      },
      "90": {
       "niveau": 14,
-      "minax": 92,
-      "objets": 9,
+      "minax": 60,
+      "objets": 13,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 320
+      "disponibles": 161,
+      "minaxHaut": 140
      },
      "365": {
       "niveau": 30,
-      "minax": 81,
-      "objets": 37,
+      "minax": 59,
+      "objets": 53,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 254
+      "disponibles": 200,
+      "minaxHaut": 155
      },
-     "attente": 27,
+     "attente": 17,
      "vide": null
     },
     "weekend": {
      "30": {
       "niveau": 6,
-      "minax": 75,
-      "objets": 2,
+      "minax": 56,
+      "objets": 3,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 157
+      "disponibles": 152,
+      "minaxHaut": 145
      },
      "90": {
       "niveau": 12,
-      "minax": 71,
-      "objets": 7,
+      "minax": 58,
+      "objets": 9,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 170
+      "disponibles": 161,
+      "minaxHaut": 150
      },
      "365": {
       "niveau": 24,
-      "minax": 71,
-      "objets": 28,
+      "minax": 63,
+      "objets": 34,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 169
+      "disponibles": 200,
+      "minaxHaut": 154
      },
-     "attente": 28,
+     "attente": 26,
      "vide": null
     },
     "passage": {
      "30": {
       "niveau": 3,
-      "minax": 70,
+      "minax": 62,
       "objets": 1,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 144
+      "disponibles": 152,
+      "minaxHaut": 145
      },
      "90": {
       "niveau": 6,
-      "minax": 54,
-      "objets": 2,
+      "minax": 58,
+      "objets": 3,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 138
+      "disponibles": 161,
+      "minaxHaut": 123
      },
      "365": {
       "niveau": 13,
-      "minax": 41,
-      "objets": 12,
+      "minax": 38,
+      "objets": 13,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 85
+      "disponibles": 200,
+      "minaxHaut": 86
      },
      "attente": 49,
      "vide": null
@@ -677,29 +855,29 @@
     "pause": {
      "30": {
       "niveau": 7,
-      "minax": 77,
-      "objets": 3,
+      "minax": 59,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 223
+      "disponibles": 152,
+      "minaxHaut": 137
      },
      "90": {
       "niveau": 7,
-      "minax": 77,
-      "objets": 3,
+      "minax": 59,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 223
+      "disponibles": 161,
+      "minaxHaut": 137
      },
      "365": {
       "niveau": 24,
-      "minax": 74,
-      "objets": 30,
+      "minax": 62,
+      "objets": 36,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 165
+      "disponibles": 200,
+      "minaxHaut": 152
      },
-     "attente": 16,
+     "attente": 15,
      "vide": null
     },
     "nouveau": {
@@ -708,7 +886,7 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 26,
+      "disponibles": 152,
       "minaxHaut": 0
      },
      "90": {
@@ -716,18 +894,18 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 35,
+      "disponibles": 161,
       "minaxHaut": 0
      },
      "365": {
       "niveau": 24,
-      "minax": 73,
-      "objets": 30,
+      "minax": 54,
+      "objets": 37,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 184
+      "disponibles": 200,
+      "minaxHaut": 137
      },
-     "attente": 18,
+     "attente": 17,
      "vide": null
     }
    },
@@ -744,320 +922,141 @@
     "quotidien": {
      "30": {
       "niveau": 10,
-      "minax": 115,
-      "objets": 6,
+      "minax": 59,
+      "objets": 8,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 367
+      "disponibles": 148,
+      "minaxHaut": 135
      },
      "90": {
       "niveau": 17,
-      "minax": 158,
-      "objets": 13,
+      "minax": 63,
+      "objets": 24,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 425
+      "disponibles": 148,
+      "minaxHaut": 141
      },
      "365": {
       "niveau": 36,
-      "minax": 145,
-      "objets": 22,
-      "verse": 5490,
-      "disponibles": 22,
-      "minaxHaut": 185
+      "minax": 62,
+      "objets": 96,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 145
      },
-     "attente": 28,
-     "vide": 177
+     "attente": 9,
+     "vide": null
     },
     "habitue": {
      "30": {
       "niveau": 8,
-      "minax": 100,
-      "objets": 4,
+      "minax": 75,
+      "objets": 6,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 305
+      "disponibles": 148,
+      "minaxHaut": 156
      },
      "90": {
       "niveau": 14,
-      "minax": 128,
-      "objets": 10,
+      "minax": 66,
+      "objets": 16,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 390
+      "disponibles": 148,
+      "minaxHaut": 141
      },
      "365": {
       "niveau": 30,
-      "minax": 124,
-      "objets": 22,
-      "verse": 2204,
-      "disponibles": 22,
-      "minaxHaut": 174
+      "minax": 83,
+      "objets": 67,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 162
      },
-     "attente": 25,
-     "vide": 254
+     "attente": 14,
+     "vide": null
     },
     "weekend": {
      "30": {
       "niveau": 6,
-      "minax": 113,
-      "objets": 3,
+      "minax": 91,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 226
+      "disponibles": 148,
+      "minaxHaut": 173
      },
      "90": {
       "niveau": 12,
-      "minax": 107,
-      "objets": 8,
+      "minax": 62,
+      "objets": 12,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 306
+      "disponibles": 148,
+      "minaxHaut": 146
      },
      "365": {
       "niveau": 24,
-      "minax": 120,
-      "objets": 22,
-      "verse": 47,
-      "disponibles": 22,
-      "minaxHaut": 511
-     },
-     "attente": 28,
-     "vide": 356
-    },
-    "passage": {
-     "30": {
-      "niveau": 3,
-      "minax": 101,
-      "objets": 1,
+      "minax": 92,
+      "objets": 49,
       "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 170
-     },
-     "90": {
-      "niveau": 6,
-      "minax": 84,
-      "objets": 4,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 165
-     },
-     "365": {
-      "niveau": 13,
-      "minax": 173,
-      "objets": 15,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 315
-     },
-     "attente": 39,
-     "vide": null
-    },
-    "pause": {
-     "30": {
-      "niveau": 7,
-      "minax": 137,
-      "objets": 4,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 319
-     },
-     "90": {
-      "niveau": 7,
-      "minax": 137,
-      "objets": 4,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 319
-     },
-     "365": {
-      "niveau": 24,
-      "minax": 255,
-      "objets": 21,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 474
+      "disponibles": 148,
+      "minaxHaut": 174
      },
      "attente": 20,
      "vide": null
     },
-    "nouveau": {
-     "30": {
-      "niveau": 1,
-      "minax": 0,
-      "objets": 0,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 0
-     },
-     "90": {
-      "niveau": 1,
-      "minax": 0,
-      "objets": 0,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 0
-     },
-     "365": {
-      "niveau": 24,
-      "minax": 265,
-      "objets": 21,
-      "verse": 0,
-      "disponibles": 22,
-      "minaxHaut": 508
-     },
-     "attente": 21,
-     "vide": null
-    }
-   },
-   "statues": 11,
-   "paliers": [
-    0,
-    0,
-    0.12128205128205129,
-    0.8787179487179487
-   ]
-  },
-  "dores": {
-   "lignes": {
-    "quotidien": {
-     "30": {
-      "niveau": 10,
-      "minax": 66,
-      "objets": 7,
-      "verse": 0,
-      "disponibles": 17,
-      "minaxHaut": 144
-     },
-     "90": {
-      "niveau": 17,
-      "minax": 92,
-      "objets": 18,
-      "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 449
-     },
-     "365": {
-      "niveau": 36,
-      "minax": 58,
-      "objets": 63,
-      "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 155
-     },
-     "attente": 21,
-     "vide": null
-    },
-    "habitue": {
-     "30": {
-      "niveau": 8,
-      "minax": 74,
-      "objets": 5,
-      "verse": 0,
-      "disponibles": 17,
-      "minaxHaut": 146
-     },
-     "90": {
-      "niveau": 14,
-      "minax": 83,
-      "objets": 14,
-      "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 437
-     },
-     "365": {
-      "niveau": 30,
-      "minax": 133,
-      "objets": 45,
-      "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 486
-     },
-     "attente": 29,
-     "vide": null
-    },
-    "weekend": {
-     "30": {
-      "niveau": 6,
-      "minax": 90,
-      "objets": 3,
-      "verse": 0,
-      "disponibles": 17,
-      "minaxHaut": 161
-     },
-     "90": {
-      "niveau": 12,
-      "minax": 73,
-      "objets": 10,
-      "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 151
-     },
-     "365": {
-      "niveau": 24,
-      "minax": 104,
-      "objets": 42,
-      "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 202
-     },
-     "attente": 21,
-     "vide": null
-    },
     "passage": {
      "30": {
       "niveau": 3,
-      "minax": 100,
+      "minax": 85,
       "objets": 2,
       "verse": 0,
-      "disponibles": 17,
-      "minaxHaut": 166
+      "disponibles": 148,
+      "minaxHaut": 169
      },
      "90": {
       "niveau": 6,
-      "minax": 78,
-      "objets": 4,
+      "minax": 74,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 161
+      "disponibles": 148,
+      "minaxHaut": 146
      },
      "365": {
       "niveau": 13,
-      "minax": 91,
-      "objets": 18,
+      "minax": 94,
+      "objets": 21,
       "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 181
+      "disponibles": 148,
+      "minaxHaut": 156
      },
-     "attente": 42,
+     "attente": 40,
      "vide": null
     },
     "pause": {
      "30": {
       "niveau": 7,
-      "minax": 107,
-      "objets": 4,
+      "minax": 92,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 17,
+      "disponibles": 148,
       "minaxHaut": 170
      },
      "90": {
       "niveau": 7,
-      "minax": 107,
-      "objets": 4,
+      "minax": 92,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 26,
+      "disponibles": 148,
       "minaxHaut": 170
      },
      "365": {
       "niveau": 24,
-      "minax": 83,
-      "objets": 40,
+      "minax": 73,
+      "objets": 46,
       "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 177
+      "disponibles": 148,
+      "minaxHaut": 156
      },
-     "attente": 13,
+     "attente": 12,
      "vide": null
     },
     "nouveau": {
@@ -1066,7 +1065,7 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 17,
+      "disponibles": 148,
       "minaxHaut": 0
      },
      "90": {
@@ -1074,18 +1073,18 @@
       "minax": 0,
       "objets": 0,
       "verse": 0,
-      "disponibles": 26,
+      "disponibles": 148,
       "minaxHaut": 0
      },
      "365": {
       "niveau": 24,
-      "minax": 87,
-      "objets": 39,
+      "minax": 83,
+      "objets": 46,
       "verse": 0,
-      "disponibles": 65,
-      "minaxHaut": 181
+      "disponibles": 148,
+      "minaxHaut": 169
      },
-     "attente": 15,
+     "attente": 14,
      "vide": null
     }
    },
@@ -1104,85 +1103,85 @@
     "quotidien": {
      "30": {
       "niveau": 10,
-      "minax": 97,
-      "objets": 6,
+      "minax": 63,
+      "objets": 8,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 301
+      "disponibles": 152,
+      "minaxHaut": 135
      },
      "90": {
       "niveau": 17,
-      "minax": 118,
-      "objets": 14,
+      "minax": 58,
+      "objets": 23,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 443
+      "disponibles": 161,
+      "minaxHaut": 138
      },
      "365": {
       "niveau": 36,
-      "minax": 125,
-      "objets": 53,
+      "minax": 57,
+      "objets": 96,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 457
+      "disponibles": 200,
+      "minaxHaut": 162
      },
-     "attente": 21,
+     "attente": 10,
      "vide": null
     },
     "weekend": {
      "30": {
       "niveau": 6,
-      "minax": 100,
-      "objets": 3,
+      "minax": 85,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 194
+      "disponibles": 152,
+      "minaxHaut": 153
      },
      "90": {
       "niveau": 11,
-      "minax": 89,
-      "objets": 9,
+      "minax": 73,
+      "objets": 12,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 271
+      "disponibles": 161,
+      "minaxHaut": 147
      },
      "365": {
       "niveau": 24,
-      "minax": 103,
-      "objets": 35,
+      "minax": 88,
+      "objets": 48,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 259
+      "disponibles": 200,
+      "minaxHaut": 171
      },
-     "attente": 28,
+     "attente": 20,
      "vide": null
     },
     "passage": {
      "30": {
       "niveau": 3,
-      "minax": 93,
-      "objets": 1,
+      "minax": 84,
+      "objets": 2,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 162
+      "disponibles": 152,
+      "minaxHaut": 173
      },
      "90": {
       "niveau": 6,
       "minax": 79,
-      "objets": 4,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 164
+      "disponibles": 161,
+      "minaxHaut": 159
      },
      "365": {
       "niveau": 13,
-      "minax": 92,
-      "objets": 18,
+      "minax": 83,
+      "objets": 21,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 164
+      "disponibles": 200,
+      "minaxHaut": 153
      },
-     "attente": 42,
+     "attente": 41,
      "vide": null
     }
    },
@@ -1199,85 +1198,85 @@
     "habitue": {
      "30": {
       "niveau": 8,
-      "minax": 92,
-      "objets": 4,
+      "minax": 69,
+      "objets": 6,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 297
+      "disponibles": 152,
+      "minaxHaut": 153
      },
      "90": {
       "niveau": 14,
-      "minax": 116,
-      "objets": 11,
+      "minax": 53,
+      "objets": 16,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 455
+      "disponibles": 161,
+      "minaxHaut": 134
      },
      "365": {
       "niveau": 30,
-      "minax": 122,
-      "objets": 38,
+      "minax": 83,
+      "objets": 66,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 449
+      "disponibles": 200,
+      "minaxHaut": 160
      },
-     "attente": 30,
+     "attente": 15,
      "vide": null
     },
     "weekend": {
      "30": {
       "niveau": 6,
-      "minax": 103,
-      "objets": 3,
+      "minax": 89,
+      "objets": 4,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 201
+      "disponibles": 152,
+      "minaxHaut": 163
      },
      "90": {
       "niveau": 11,
-      "minax": 84,
-      "objets": 9,
+      "minax": 62,
+      "objets": 12,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 269
+      "disponibles": 161,
+      "minaxHaut": 141
      },
      "365": {
       "niveau": 24,
-      "minax": 109,
-      "objets": 35,
+      "minax": 94,
+      "objets": 48,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 269
+      "disponibles": 200,
+      "minaxHaut": 187
      },
-     "attente": 28,
+     "attente": 20,
      "vide": null
     },
     "passage": {
      "30": {
       "niveau": 3,
-      "minax": 93,
-      "objets": 1,
+      "minax": 86,
+      "objets": 2,
       "verse": 0,
-      "disponibles": 26,
-      "minaxHaut": 165
+      "disponibles": 152,
+      "minaxHaut": 171
      },
      "90": {
       "niveau": 6,
-      "minax": 78,
-      "objets": 4,
+      "minax": 73,
+      "objets": 5,
       "verse": 0,
-      "disponibles": 35,
-      "minaxHaut": 159
+      "disponibles": 161,
+      "minaxHaut": 151
      },
      "365": {
       "niveau": 13,
-      "minax": 87,
-      "objets": 18,
+      "minax": 81,
+      "objets": 21,
       "verse": 0,
-      "disponibles": 74,
-      "minaxHaut": 169
+      "disponibles": 200,
+      "minaxHaut": 157
      },
-     "attente": 42,
+     "attente": 41,
      "vide": null
     }
    },

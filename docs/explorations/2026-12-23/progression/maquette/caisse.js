@@ -92,13 +92,19 @@ export function vueCaisse(ou) {
     const c = etat.caisse, n = c.objets.length;
     const palier = Math.min(3, Math.floor((n / BUT) * 3));
     const gain = PALIERS.slice(0, palier).reduce((a, b) => a + b, 0), or = n * 5;
-    const venus = new Set(c.objets.map((o) => o.qui)).size;
+    const presents = [...new Set(c.objets.map((o) => o.qui))], venus = presents.length;
     const jaiJoue = c.objets.some((o) => o.qui === etat.moi);
     const scene = $(".gc-scene", ou);
     scene.dataset.ouvre = "";
     setTimeout(() => {
       confettis(scene, 50);
-      $$(".caisse-objets img", ou).forEach((i, k) => i.animate?.([{}, { transform: `translate(-50%,-50%) translate(${(k % 9) * 30 - 120}px,-${260 + (k % 5) * 50}px) rotate(${k * 47}deg) scale(.5)`, opacity: 0 }], { duration: calme() ? 1 : 900, delay: calme() ? 0 : (k % 12) * 30, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }));
+      $$(".caisse-objets img", ou).forEach((i, k) => i.animate?.([{}, { transform: `translate(-50%,-50%) translate(${(k % 9) * 30 - 120}px,-${260 + (k % 5) * 50}px) rotate(${k * 47}deg) scale(.5)`, opacity: 0 }], { duration: calme() ? 1 : 1500, delay: calme() ? 0 : (k % 12) * 45, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }));
+      // Et voilà ceux qui l'ont remplie, debout dans la caisse vide : les uns derrière, les autres devant.
+      const arriere = Math.floor(venus / 2);
+      $(".caisse-objets", ou).insertAdjacentHTML("beforeend", presents.map((f, i) => {
+        const fond = i < arriere, rang = fond ? arriere : venus - arriere, k = fond ? i : i - arriere;
+        return `<img class="venu" src="site/portraits/${f}-256.webp" alt="${FIGURINES[f]}" style="left:${50 + (k - (rang - 1) / 2) * 15.5}%;top:${fond ? 24 : 34}%;--r:${k % 2 ? 4 : -4}deg;animation-delay:${500 + i * 90}ms">`;
+      }).join(""));
       if (jaiJoue) etat.minax += gain;
       // L'or de la semaine part dans la statue, ouverte ou non.
       etat.statue.or = Math.min(etat.statue.cout, etat.statue.or + or);
@@ -115,7 +121,7 @@ export function vueCaisse(ou) {
   // ——— Les tickets ———
   const MAX = 3;
   const DATE = Date.UTC(2027, 1, 18);
-  let faits = new Set();
+  let faits = new Set(), poses = -1;
   const tickets = () => {
     const n = Number($("#tk-jours", ou).value);
     $("#tk-n", ou).textContent = n === 0 ? "hier" : n === 1 ? "un jour" : `${n} jours`;
@@ -128,6 +134,19 @@ export function vueCaisse(ou) {
     const total = liste.flatMap((t) => t.defis).reduce((s, x) => s + (faits.has(x.id) ? x.xp : 0), 0);
     const complets = liste.filter((t) => t.defis.every((x) => faits.has(x.id))).length;
     $(".tk-gain", ou).innerHTML = total ? `<b>+${total} XP</b>${complets ? ` et <b>${complets} ticket${complets > 1 ? "s" : ""} complet${complets > 1 ? "s" : ""}</b>` : ""}` : "Touche un défi pour le faire.";
+    if (poses === gardes) {
+      // Mêmes tickets : on coche sur place, sans les reposer (ni perdre le bouton choisi au clavier).
+      $$(".ticket", ou).forEach((t, i) => (t.dataset.complet = liste[i].defis.every((x) => faits.has(x.id))));
+      const defis = liste.flatMap((t) => t.defis);
+      for (const b of $$("[data-defi]", ou)) {
+        const fait = faits.has(b.dataset.defi);
+        if (String(fait) === b.getAttribute("aria-pressed")) continue;
+        b.setAttribute("aria-pressed", fait);
+        $("i", b).innerHTML = fait ? ICONES.fait : `+${defis.find((x) => x.id === b.dataset.defi).xp}`;
+      }
+      return;
+    }
+    poses = gardes;
     $(".tk-pique", ou).innerHTML = `<i class="tige"></i>${liste.map((t, i) => `<div class="ticket" style="--i:${i};--r:${[-2, 3, -4, 2][i]}deg" data-complet="${t.defis.every((x) => faits.has(x.id))}"><header><b>${t.nom}</b><span class="tampon">Fait</span></header>${t.defis.map((x) => `<button data-defi="${x.id}" aria-pressed="${faits.has(x.id)}"><img src="images/objets/${x.jeu ?? "poids"}.webp" alt=""><span>${x.nom}</span><i>${faits.has(x.id) ? ICONES.fait : `+${x.xp}`}</i></button>`).join("")}</div>`).join("")}`;
   };
   $("#tk-jours", ou).oninput = () => ((faits = new Set()), tickets());
