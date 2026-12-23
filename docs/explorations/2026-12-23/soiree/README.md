@@ -2,7 +2,7 @@
 
 Exploration du 23/12/2026 (équipe 6). Rien n'est branché sur le site : tout vit dans ce dossier.
 
-Tout le monde devant la télé, chacun son téléphone comme manette. L'IA présente. Six épreuves courtes s'enchaînent toutes seules, le classement est une colonne qui monte sous chaque figurine, et la soirée finit par des trophées, un podium et une photo de groupe.
+Tout le monde devant la télé, chacun son téléphone comme manette. L'IA présente. Sept épreuves courtes, tirées au sort, s'enchaînent toutes seules, le classement est une colonne qui monte sous chaque figurine, et la soirée finit par des trophées, un podium et une photo de groupe.
 
 - **La maquette** (se joue seule, joueurs fictifs) : https://claude.ai/artifact/Wi1fbb2ZnP1RdF8ikFxXeE
 - **Captures** : `captures/`
@@ -24,7 +24,7 @@ La commande affiche deux adresses. Le grand écran s'ouvre sur l'ordinateur reli
 | Salon | Code à quatre lettres et QR. L'hôte choisit 3, 4 ou 6 épreuves, au hasard ou au vote, avec ou sans équipes et surprises. | libre |
 | Tirage | Les affiches défilent, ou chacun vote. | 5 s |
 | Règle | Une phrase, et le geste à faire sur le téléphone. Part dès que tout le monde est prêt. | 12 s au plus |
-| Épreuve | Voir ci-dessous. | 50 à 90 s |
+| Épreuve | Voir ci-dessous. | 50 s à 2 min |
 | Bilan | Les colonnes montent. Chacun lance des tomates et des fleurs depuis son téléphone, elles s'écrasent sur la télé et sur le téléphone visé. | 7 s |
 | Surprise | Contrôle des impôts, Le dernier décide, Rideau, L'alliance, Tête mise à prix, Erreur de vestiaire. | 7 s |
 | Cérémonie | Trophées tirés de ce qui s'est vraiment passé, troisième, deuxième, premier. | moins de 30 s |
@@ -40,6 +40,20 @@ Quatre épreuves durent environ 7 minutes. La finale compte double.
 | Un, deux, trois, contrôle | Nouveau : on tient pour avancer, on lâche quand le contrôleur se retourne. Une fois passé, on siffle pour qu'il se retourne sur les autres |
 | Qui de nous | Nouveau : voter comme les autres |
 | Le coffre | Nouveau : le butin monte, on sort quand on veut, qui reste quand l'alarme sonne repart sans rien. Trois manches |
+| Le magot | Le jeu du même nom (`docs/explorations/2026-12-23/jeux/le-magot/`), repris à plusieurs. Trois coffres : partager ou voler, puis promettre |
+
+### Le magot, en détail
+
+Le choix est secret, sur le téléphone. La promesse se lit à la télé, où la caméra passe d'une figurine à l'autre. **On ne joue pas soi-même la comédie : c'est sa figurine qui craque**, avec le tic de son personnage (elle siffle, elle rougit, elle regarde ailleurs), de six à neuf fois sur dix selon qui ment ; un honnête a parfois le même tic, une fois sur huit. Chacun pointe quelqu'un du doigt, la nuit tombe, et la lumière revient sur ceux qui ont la main dans le coffre. La télé repasse alors la tête du menteur.
+
+- Un seul voleur que personne n'a désigné prend tout. À plusieurs, ils se battent et les honnêtes ramassent.
+- Un doigt juste rapporte 10 pièces, un doigt faux les coûte. Si tout le monde partage et que personne n'accuse, le coffre double.
+- Deuxième coffre : un perroquet se pose sur un menteur, ou bien personne n'a le droit de parler. Troisième : le gros coffre.
+- La bourse la plus légère saute de la planche, la plus lourde prend le chapeau.
+
+Règles dans `src/magot/regles.ts`, bateau dans `src/magot/scene.ts`. Les modèles du bateau, l'affiche et les tics viennent du jeu solo ; ses fichiers n'ont pas été touchés. Simulé sur des milliers de parties : lire les tics gagne un peu plus souvent, voler à chaque coup ou accuser au hasard ne paie pas.
+
+**Meilleur que notre moins bonne épreuve ?** Oui. La moins bonne est Quiz express : on y répond chacun dans son coin, et rien ne s'y passe entre les gens. Au magot, on s'accuse. Réserves : c'est la règle la plus longue des sept, et à dix ou douze les promesses passent vite (moins d'une seconde chacune). Ce jugement vient de parties avec des joueurs fictifs : un jeu de menteurs ne se juge vraiment qu'entre amis.
 
 ## D'une soirée à l'autre
 

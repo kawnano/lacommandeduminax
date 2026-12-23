@@ -293,7 +293,8 @@
 .gs-choix button:is([aria-checked=true],[aria-pressed=true]){background:var(--creme);color:var(--nuit)}
 .gs-choix-libre{background:none;padding:0}
 .gs-choix-libre button{background:#0b174359}
-.gs-liste-epreuves{display:grid;grid-template-columns:repeat(6,1fr);gap:.375rem}
+.gs-liste-epreuves{display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem}
+.gs-liste-epreuves>*{width:calc((100% - 1.125rem)/4)}
 .gs-liste-epreuves button{padding:0;background:none;border-radius:.5rem;opacity:.38;transition:opacity .15s}
 .gs-liste-epreuves button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--soleil)}
 .gs-tel .gs-affiche{width:100%;height:auto;border-radius:.5rem}
