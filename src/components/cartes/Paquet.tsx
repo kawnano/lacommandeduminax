@@ -208,7 +208,7 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
   const lisibles = cartes.filter((c) => !c.fermee).length;
 
   return (
-    <main className="kc-racine">
+    <div role="main" className="kc-racine">
       <section className="kc-paquet">
         <header className="kc-entete">
           <Link href={retour} className="rond" aria-label="Retour">
@@ -397,7 +397,7 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
       <div className={`kc-toast${message ? " kc-vu" : ""}`} role="status" aria-live="polite">
         {message}
       </div>
-    </main>
+    </div>
   );
 }
 

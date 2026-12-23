@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#f1d68c", viewportFit: "cover" 
 /** Le récap de tout le monde d'une édition publiée (archive comprise), en paquet de cartes comme le mien. */
 export default function PageRecapTous({ params }: PageProps<"/recap/bande/[id]">) {
   return (
-    <Suspense fallback={<main className="kc-racine" />}>
+    <Suspense fallback={<div className="kc-racine" />}>
       <Contenu params={params} />
     </Suspense>
   );

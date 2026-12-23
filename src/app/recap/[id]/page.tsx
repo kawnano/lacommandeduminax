@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#f1d68c", viewportFit: "cover" 
 /** Mon récap en paquet de cartes (sans le haut du site) : mes réponses, complétées après la cérémonie. */
 export default function PageRecap({ params, searchParams }: PageProps<"/recap/[id]">) {
   return (
-    <Suspense fallback={<main className="kc-racine" />}>
+    <Suspense fallback={<div className="kc-racine" />}>
       <Contenu params={params} searchParams={searchParams} />
     </Suspense>
   );

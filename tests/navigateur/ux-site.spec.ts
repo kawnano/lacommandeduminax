@@ -50,7 +50,7 @@ async function ouvrirRecap(page: Page) {
 
 test("récap : la carte et ses boutons tiennent dans l'écran, du petit téléphone au grand écran", async ({ page }) => {
   await ouvrirRecap(page);
-  await expect(page.locator("main").getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveCount(1);
   for (const taille of [MINUSCULE, SAFARI, COUCHE, PORTABLE, GRAND]) {
     await page.setViewportSize(taille);
     const nom = `${taille.width}x${taille.height}`;
