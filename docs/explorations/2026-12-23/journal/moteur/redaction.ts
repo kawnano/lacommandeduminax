@@ -8,10 +8,11 @@ import type { Article, Attitude, Decor, Encart, Fait, Joueur, Journaliste, Ligne
 
 type C = { A: Nom; B: Nom; f: Fait; jeu: (typeof JEUX)[keyof typeof JEUX]; v: string; ancien: string; ecart: string; jour: string; m: Record<string, string>; n: Record<string, number> };
 type Plume = { manchette: string; titre: string; corps: string[]; legende: string };
-type Sorte = { rubrique: Rubrique; signature: Journaliste; /** Le décor préféré d'abord ; les autres servent quand il est déjà dans le numéro. */ decors: [Decor, ...Decor[]]; pose: [Attitude, Attitude?]; plumes: ((c: C) => Plume)[] };
+type Sorte = { rubrique: Rubrique; signature: Journaliste; /** Le décor préféré d'abord ; les autres servent quand il est déjà dans le numéro. */ decors: [Decor, ...Decor[]]; pose: [Attitude, Attitude?]; bref: (c: C) => string; plumes: ((c: C) => Plume)[] };
 
 const SORTES: Record<TypeFait, Sorte> = {
   record: {
+    bref: ({ A, B }) => `${A.Le} détrône ${B.le}`,
     rubrique: "Records", signature: "controleur", decors: ["conference", "podium"], pose: ["victoire", "larmes"],
     plumes: [
       ({ A, B, v, ancien, ecart, jeu, n }) => ({
@@ -32,119 +33,164 @@ const SORTES: Record<TypeFait, Sorte> = {
         corps: [`On le croyait installé là pour l'hiver. Le record ${B.du}, ${ancien}, aura tenu ${jours(n.jours)}.`, `${A.Le} a posé ${v} sur la table et n'a pas repris sa monnaie.`],
         legende: `Beaucoup de micros pour ${A.le}. Un seul mouchoir pour ${B.le}.`,
       }),
+      ({ A, B, v, ancien, jeu, n }) => ({
+        manchette: "Avis de tempête",
+        titre: `${B.Le} perd le record ${jeu.de}, ${A.le} le ramasse`,
+        corps: [`${ancien}, c'était la marque à battre depuis ${jours(n.jours)}. C'est maintenant la marque battue.`, `Nouvelle adresse du record : ${v}, chez ${A.le}. Le courrier suivra.`],
+        legende: `La salle était réservée ${B.au}. Il a fallu changer le carton.`,
+      }),
+      ({ A, B, v, ancien, ecart, jeu }) => ({
+        manchette: v,
+        titre: `${A.Le} place la barre ${jeu.de} un cran plus haut`,
+        corps: [`${ecart} au-dessus de l'ancienne. Celle-ci, ${ancien}, sera rendue ${B.au} dans son emballage d'origine.`, `Le Contrôleur a vérifié deux fois. Il a surtout vérifié la tête ${B.du}.`],
+        legende: `Conférence de presse ${A.du}. Aucune question ${B.du}.`,
+      }),
     ],
   },
   "record-soi": {
+    bref: ({ A }) => `${A.Le} bat son propre record`,
     rubrique: "Records", signature: "controleur", decors: ["parade", "podium", "conference"], pose: ["fier"],
     plumes: [
       ({ A, v, ancien, jeu }) => ({ manchette: "Encore !", titre: `${A.Le} bat le record ${jeu.de}, qui était déjà à ${A.le}`, corps: [`Personne ne menaçait ses ${ancien}. Voilà quand même ${v}, au cas où.`, `La concurrence prend note, puis prend un peu de recul.`], legende: `${A.Le}, seul en tête, seul sur la photo.` }),
       ({ A, v, ancien, ecart, jeu }) => ({ manchette: "Toujours plus", titre: `${A.Le} repousse son propre record ${jeu.a}`, corps: [`De ${ancien} à ${v} : ${ecart} de gagnés contre soi-même.`, `Un duel à une seule personne, sans blessé.`], legende: `${A.Le} salue le vaincu, qui est aussi le vainqueur.` }),
+      ({ A, v, ancien, jeu }) => ({ manchette: "Et rebelote", titre: `${A.Le} trouvait son record ${jeu.a} un peu bas`, corps: [`${ancien} avant, ${v} maintenant. Les autres n'avaient pas fini de lire le premier chiffre.`, `Le Contrôleur demande qu'on lui laisse le temps de changer le panneau.`], legende: `Le même défilé que la dernière fois, avec plus de confettis.` }),
     ],
   },
   "record-perso": {
+    bref: ({ A }) => `Meilleur score pour ${A.le}`,
     rubrique: "Records", signature: "controleur", decors: ["podium", "conference", "parade"], pose: ["fier"],
     plumes: [
       ({ A, B, v, ancien, jeu, n, f }) => ({ manchette: "Ça monte", titre: `${A.Le} signe son meilleur score ${jeu.a}`, corps: [`${v}, contre ${ancien} auparavant. Il manque ${mesure(f.jeu!, n.manque)} pour aller déranger ${B.le}.`], legende: `${A.Le} regarde vers le haut.` }),
       ({ A, B, v, jeu, n, f }) => ({ manchette: "Si près", titre: `${mesure(f.jeu!, n.manque)} ${n.manque > 1 ? "séparent" : "sépare"} ${A.le} du record`, corps: [`Meilleur score personnel ${jeu.a} : ${v}. ${B.Le}, qui tient le record, a rapproché sa chaise.`], legende: `${A.Le}, à portée de main.` }),
+      ({ A, B, v, ancien, jeu }) => ({ manchette: "Un cran de plus", titre: `${A.Le} fait mieux que d'habitude ${jeu.a}`, corps: [`${ancien} : l'ancien plafond. ${v} : le nouveau plancher, si tout va bien.`, `Le record appartient toujours ${B.au}, qui a quand même jeté un œil par-dessus son épaule.`], legende: `${A.Le} s'habitue à l'altitude.` }),
     ],
   },
   "serie-v": {
+    bref: ({ A, n }) => `${n.n} victoires de suite pour ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["parade", "conference"], pose: ["victoire", "ko"],
     plumes: [
       ({ A, B, n }) => ({ manchette: "Intouchable", titre: `${A.Le} gagne pour la ${n.n}e fois de suite`, corps: [`${n.n} parties, ${n.n} victoires. ${B.Le} est le dernier nom sur la liste.`, `Pour s'inscrire à la suite, il suffit de lancer une partie. La liste d'attente est vide.`], legende: `Défilé ${A.du}. ${B.Le} assiste à l'événement depuis le sol.` }),
       ({ A, B, n }) => ({ manchette: "Et de " + lettres(n.n, true), titre: `Plus personne n'arrête ${A.le}`, corps: [`La dernière défaite remonte à si loin que notre service des archives a dû prendre l'échelle. Victime du jour : ${B.le}.`, `Compteur : ${n.n} victoires d'affilée.`], legende: `La rue est à ${A.le}. Le pavé est à ${B.le}.` }),
       ({ A, n }) => ({ manchette: "Qui va l'arrêter ?", titre: `${n.n} victoires de suite : ${A.le} fait le vide`, corps: [`Le mot « défaite » a été retiré du vocabulaire. Le mot « revanche » aussi, faute de candidats.`, `Notre rédaction offre une manchette à qui mettra fin à la série.`], legende: `${A.Le}, sans opposition.` }),
+      ({ A, B, n }) => ({ manchette: `${n.n} sur ${n.n}`, titre: `${A.Le} ne sait plus perdre`, corps: [`${B.Le} a essayé. Les ${n.n - 1} parties d'avant avaient pourtant donné des indices.`, `L'Arbitre a rangé le carton « défaite » dans un tiroir et ne retrouve plus la clé.`], legende: `Trafic interrompu sur le passage ${A.du}.` }),
     ],
   },
   "serie-d": {
+    bref: ({ A, n }) => `${n.n} défaites de suite pour ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["ruelle"], pose: ["larmes"],
     plumes: [
       ({ A, B, n }) => ({ manchette: "Jusqu'à quand ?", titre: `${A.Le} s'incline pour la ${n.n}e fois de suite`, corps: [`La dernière en date face ${B.au}. Le lampadaire de la rue des Défaites reste allumé par solidarité.`, `Bonne nouvelle, d'après nos calculs : une série se termine toujours. Mauvaise nouvelle : nos calculs ne disent pas quand.`], legende: `${A.Le}, ${jourSemaineCourt()}. La pluie n'était pas prévue.` }),
       ({ A, B, n }) => ({ manchette: "Au secours", titre: `${n.n} défaites d'affilée pour ${A.le}`, corps: [`Cette fois, c'est ${B.le} qui s'est servi. On a retrouvé la confiance ${A.du} dans une poubelle, presque intacte.`, `Toute personne ayant des informations sur une victoire est priée de se manifester.`], legende: `Le moral ${A.du}, vu de face.` }),
       ({ A, n }) => ({ manchette: "Aïe", titre: `${A.Le} cherche la victoire, la victoire se cache`, corps: [`${n.n} parties perdues de suite. L'enquête privilégie la piste du manque de points.`, `Le trophée aperçu dans la ruelle appartient à quelqu'un d'autre.`], legende: `${A.Le} rentre à pied.` }),
+      ({ A, B, n }) => ({ manchette: "Encore ?", titre: `${B.Le} prolonge la mauvaise passe ${A.du}`, corps: [`${n.n} défaites de rang. Le calendrier, lui, n'y est pour rien : il a été interrogé.`, `La rédaction garde une page blanche pour le jour de la victoire. Elle est très belle, cette page.`], legende: `Même le chat de gouttière a changé de trottoir.` }),
     ],
   },
   "fin-serie": {
+    bref: ({ A, B }) => `${B.Le} stoppe ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "podium"], pose: ["choc", "fier"],
     plumes: [
       ({ A, B, n, jeu }) => ({ manchette: "C'est fini", titre: `${B.Le} met fin à la série ${A.du}`, corps: [`Elle comptait ${n.n} victoires. Elle s'est arrêtée net ${jeu.a}, sans prévenir ses proches.`, `${B.Le} n'a pas demandé la permission.`], legende: `${A.Le} apprend qu'une série peut finir.` }),
       ({ A, B, n, jeu }) => ({ manchette: "La chute", titre: `Après ${n.n} victoires, ${A.le} tombe sur ${B.le}`, corps: [`Tout allait très bien. Puis il y a eu cette partie ${jeu.a}.`, `Le compteur repart de zéro. Il est neuf, il marche très bien.`], legende: `Au centre, ${n.n} victoires qui s'envolent.` }),
+      ({ A, B, n, jeu }) => ({ manchette: "Rideau", titre: `${B.Le} éteint la lumière sur la série ${A.du}`, corps: [`${n.n} victoires, et puis une partie ${jeu.a} de trop.`, `Une minute de silence a été observée. ${B.Le} l'a trouvée un peu courte.`], legende: `Avant, après : la même photo, pas la même tête.` }),
     ],
   },
   delivrance: {
+    bref: ({ A }) => `${A.Le} gagne enfin`,
     rubrique: "Sports", signature: "arbitre", decors: ["parade", "pesee", "podium"], pose: ["victoire", "choc"],
     plumes: [
       ({ A, B, n, jeu }) => ({ manchette: "Miracle !", titre: `${A.Le} gagne enfin`, corps: [`Après ${n.n} défaites, la lumière est revenue ${jeu.a}. ${B.Le} se trouvait devant, on lui souhaite bon rétablissement.`, `Les cloches ont sonné. Une seule, mais longtemps.`], legende: `${A.Le} avait gardé cette tête en réserve.` }),
       ({ A, B, n }) => ({ manchette: "Délivrance", titre: `La malédiction ${A.du} prend fin`, corps: [`${n.n} défaites, puis plus rien. ${B.Le} passait par là et servira désormais de repère historique.`, `La rue des Défaites a été rebaptisée dans la foulée.`], legende: `Rue fermée à la circulation, joie ouverte à tous.` }),
+      ({ A, B, n, jeu }) => ({ manchette: "Enfin !", titre: `${n.n} défaites plus tard, ${A.le} gagne`, corps: [`La page blanche que nous gardions pour ce jour peut enfin servir. C'est arrivé ${jeu.a}, contre ${B.le}.`, `Le parapluie de la rue des Défaites est à donner.`], legende: `Une victoire, des confettis pour ${n.n + 1}.` }),
     ],
   },
   rivalite: {
+    bref: ({ A, B }) => `${A.Le} contre ${B.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "ruelle"], pose: ["duel-g", "duel-d"],
     plumes: [
       ({ A, B, n }) => ({ manchette: `${n.pour} à ${n.contre}`, titre: `Entre ${A.le} et ${B.le}, plus rien ne va`, corps: [`${n.total} face-à-face en trois semaines et personne ne lâche. ${A.Le} vient de remporter le dernier.`, `La prochaine partie dira qui a raison. La suivante dira le contraire.`], legende: `Quelques centimètres et ${n.total} parties les séparent.` }),
       ({ A, B, n }) => ({ manchette: "Nez à nez", titre: `${A.Le} et ${B.le} se rendent coup pour coup`, corps: [`Score des trois dernières semaines : ${n.pour} à ${n.contre}. ${n.pour > n.contre ? `Avantage ${A.au}` : n.pour === n.contre ? "Égalité parfaite" : `${B.Le} garde une victoire d'avance`}, jusqu'à la prochaine partie.`, `La salle réclame la belle. Elle la réclame à chaque fois.`], legende: `Le micro n'a pas servi. Les regards ont suffi.` }),
+      ({ A, B, n }) => ({ manchette: "Ça chauffe", titre: `${A.Le} contre ${B.le}, épisode ${n.total}`, corps: [`Au dernier relevé : ${n.pour} pour ${A.le}, ${n.contre} pour ${B.le}. Le vainqueur du dernier épisode est ${A.le}, le scénariste reste introuvable.`, `Le numéro ${n.total + 1} est déjà attendu.`], legende: `Aucun des deux n'a cligné des yeux.` }),
     ],
   },
   "bete-noire": {
+    bref: ({ A, B }) => `${B.Le} domine ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "ruelle"], pose: ["larmes", "moqueur"],
     plumes: [
       ({ A, B, n }) => ({ manchette: "Le cauchemar", titre: `${A.Le} n'arrive plus à battre ${B.le}`, corps: [`${n.n} face-à-face, ${n.n} fois la même fin. ${B.Le} connaît le chemin par cœur.`, `Face aux autres, tout va bien. C'est écrit ici pour être juste.`], legende: `Même affiche, même résultat.` }),
       ({ A, B, n }) => ({ manchette: `${n.n} d'affilée`, titre: `${B.Le} a trouvé son adversaire préféré`, corps: [`${A.Le} perd ce duel pour la ${n.n}e fois de rang.`, `L'abonnement se résilie d'une seule victoire, sans frais.`], legende: `L'un des deux passe une excellente journée.` }),
+      ({ A, B, n }) => ({ manchette: "Toujours pas", titre: `${n.n} duels de suite : ${B.le} garde la main sur ${A.le}`, corps: [`L'Arbitre a relu les ${n.n} feuilles de match : même écriture, même nom en bas.`, `La rédaction rappelle que ${B.le} peut aussi avoir un mauvais jour. Elle n'a pas donné de date.`], legende: `À droite, ${B.le}. À gauche, l'habitude.` }),
     ],
   },
   exploit: {
+    bref: ({ A, B }) => `${A.Le} renverse ${B.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "parade", "conference"], pose: ["victoire", "choc"],
     plumes: [
       ({ A, B, n, jeu }) => ({ manchette: "L'exploit", titre: `Personne n'y croyait : ${A.le} bat ${B.le}`, corps: [`${B.Le} avait gagné ${n.n} de leurs ${n.total} dernières parties. Pas celle-ci, jouée ${jeu.a}.`, `Les spécialistes parlent d'un accident. ${A.Le} a encadré le score.`], legende: `La tête ${B.du} dit tout. Celle ${A.du} dit le reste.` }),
       ({ A, B, n, jeu }) => ({ manchette: "Impensable", titre: `${A.Le} renverse ${B.le} ${jeu.a}`, corps: [`Bilan avant la partie : ${n.n} victoires pour ${B.le}, ${n.total - n.n || "aucune"} pour ${A.le}. Bilan après : un silence.`, `La rédaction avait préparé un autre article.`], legende: `Le public n'avait pas chargé ses téléphones pour ça.` }),
+      ({ A, B, n, jeu }) => ({ manchette: "Séisme", titre: `${A.Le} fait tomber ${B.le} ${jeu.a}`, corps: [`Sur leurs ${n.total} dernières parties, ${B.le} en avait gardé ${n.n}. La suivante est partie chez ${A.le}, sans laisser d'adresse.`, `Notre sismographe a bougé. Notre imprimeur aussi.`], legende: `Le moment exact où ${B.le} a compris.` }),
     ],
   },
   raclee: {
+    bref: ({ A, B }) => `${B.Le} écrase ${A.le}`,
     rubrique: "Sports", signature: "arbitre", decors: ["pesee", "ruelle"], pose: ["ko", "moqueur"],
     plumes: [
       ({ A, B, n }) => ({ manchette: `${n.pour} à ${n.contre}`, titre: `${B.Le} ne laisse que des miettes ${A.au}`, corps: [`${nombre(n.pour)} buts d'un côté, ${n.contre ? nombre(n.contre) : "aucun"} de l'autre. Le filet a demandé une pause.`, `Le match a duré le temps prévu par le règlement, ce qui a paru long à une partie des joueurs.`], legende: `${A.Le} se repose. C'est mérité.` }),
       ({ A, B, n }) => ({ manchette: "Tapis", titre: `${n.pour}-${n.contre} : ${A.le} prend l'eau à La lucarne`, corps: [`${B.Le} a marqué, puis marqué, puis encore marqué. Notre arbitre a fini par compter sur ses doigts.`, `La revanche reste possible. Elle est même conseillée.`], legende: `Vue imprenable sur le plafond pour ${A.le}.` }),
+      ({ A, B, n }) => ({ manchette: "Aïe aïe aïe", titre: `${B.Le} fait le plein de buts contre ${A.le}`, corps: [`Résultat affiché : ${n.pour} à ${n.contre}. Le tableau d'affichage demande une prime.`, `Le ballon va bien. Il demande juste qu'on arrête de le ramasser au fond du but.`], legende: `${B.Le} compte encore. ${A.Le} a arrêté.` }),
     ],
   },
   remontee: {
+    bref: ({ A }) => `${A.Le} revient de loin`,
     rubrique: "Sports", signature: "arbitre", decors: ["parade", "pesee"], pose: ["rage", "ko"],
     plumes: [
       ({ A, B, n }) => ({ manchette: "Renversant", titre: `Avec ${lettres(n.retard)} buts de retard, ${A.le} l'emporte ${n.pour}-${n.contre}`, corps: [`À la pause, ${B.le} commandait déjà le dessert. L'addition est arrivée d'un coup.`, `Un retournement que notre rotative a dû imprimer deux fois.`], legende: `Le tournant du match : à peu près tout.` }),
       ({ A, B, n }) => ({ manchette: "De nulle part", titre: `${A.Le} remonte ${lettres(n.retard)} buts ${B.au}`, corps: [`Score final : ${n.pour} à ${n.contre}. Score moral : beaucoup plus.`, `${B.Le} avait un match en main. Il est tombé.`], legende: `${A.Le}, encore dans son match.` }),
+      ({ A, B, n }) => ({ manchette: "Volte-face", titre: `${B.Le} menait de ${lettres(n.retard)} buts. Menait.`, corps: [`${A.Le} a tout repris, puis un peu plus : ${n.pour} à ${n.contre}.`, `Les spectateurs partis en avance liront la fin ici.`], legende: `À gauche, le réveil. Au sol, la sieste.` }),
     ],
   },
   krach: {
+    bref: ({ A, m }) => `${A.Le} plonge en ${m.rang}`,
     rubrique: "La Bourse", signature: "controleur", decors: ["bourse"], pose: ["choc"],
     plumes: [
       ({ A, B, m }) => ({ manchette: "Krach !", titre: `${B.Le} fait plonger ${A.le} en ${m.rang}`, corps: [`Le titre s'échangeait en ${m.avant}. La tierlist « ${m.titre} » l'a retrouvé en ${m.rang}, sans explication écrite.`, `Les petits porteurs sont invités à garder leur calme, et leurs captures d'écran.`], legende: `${A.Le} découvre la courbe en même temps que tout le monde.` }),
       ({ A, B, m }) => ({ manchette: `Rang ${m.rang}`, titre: `Vent de panique sur la valeur ${A.du}`, corps: [`Le rang ${m.avant} semblait acquis. Voilà ${A.le} en ${m.rang}. L'ordre de vente est signé ${B.du}.`, `Le marché rouvre à la prochaine tierlist.`], legende: `La flèche est d'origine.` }),
+      ({ A, B, m }) => ({ manchette: "Tout doit partir", titre: `L'action ${A.du} finit la séance en ${m.rang}`, corps: [`Elle valait ${m.avant} à l'ouverture. « ${m.titre} », signée ${B.le}, est passée par là.`, `Le Contrôleur a proposé une chaise ${A.au}.`], legende: `La flèche descend. ${A.Le} aussi.` }),
     ],
   },
   envolee: {
+    bref: ({ A, m }) => `${A.Le} grimpe en ${m.rang}`,
     rubrique: "La Bourse", signature: "controleur", decors: ["bourse-hausse"], pose: ["victoire"],
     plumes: [
       ({ A, B, m }) => ({ manchette: "Ça grimpe", titre: `${B.Le} place ${A.le} en ${m.rang}, le marché s'emballe`, corps: [`Le cours habituel : ${m.avant}. La tierlist « ${m.titre} » a tout changé en un geste.`, `Nos analystes cherchent encore ce que ${B.le} avait à y gagner.`], legende: `${A.Le} a toujours cru en ${A.le}.` }),
       ({ A, B, m }) => ({ manchette: `En ${m.rang} !`, titre: `La cote ${A.du} s'envole`, corps: [`De ${m.avant} à ${m.rang} en une seule tierlist, « ${m.titre} ». Merci ${B.au}.`, `Il est trop tard pour acheter, trop tôt pour vendre.`], legende: `Pas de vertige signalé.` }),
+      ({ A, B, m }) => ({ manchette: "Record de séance", titre: `${A.Le} bondit en ${m.rang}, sur ordre ${B.du}`, corps: [`Personne n'attendait ${A.le} plus haut que ${m.avant}. « ${m.titre} » a mis tout le monde d'accord, ou plutôt en désaccord.`, `Le marché demande un nouveau vote. Il n'y en aura pas.`], legende: `${A.Le} arrose. Enfin, pas encore.` }),
     ],
   },
   modestie: {
+    bref: ({ A }) => `${A.Le} se classe en S`,
     rubrique: "La Bourse", signature: "troll", decors: ["bourse-hausse", "podium"], pose: ["fier"],
     plumes: [
       ({ A, m }) => ({ manchette: "En toute modestie", titre: `${A.Le} se classe en S. Les autres disaient ${m.avant}.`, corps: [`Tierlist « ${m.titre} ». Le jury se composait d'une personne, très favorable au candidat.`, `Le résultat est définitif jusqu'à ce que quelqu'un d'autre le lise.`], legende: `${A.Le}, photo prise avec son accord et son sourire.` }),
       ({ A, m }) => ({ manchette: "S comme soi", titre: `Sondage : ${A.le} adore ${A.le}`, corps: [`Rang S dans « ${m.titre} », contre ${m.avant} en moyenne ailleurs. Marge d'erreur : importante.`, `L'amour commence toujours quelque part.`], legende: `Un public conquis d'avance.` }),
+      ({ A, m }) => ({ manchette: "À voté", titre: `${A.Le} vote ${A.le}`, corps: [`Dans « ${m.titre} », la plus haute marche était libre. Elle ne l'est pas restée longtemps.`, `Ailleurs, la moyenne dit ${m.avant}. La moyenne n'a pas été consultée.`], legende: `Le portrait officiel, commandé par son modèle.` }),
     ],
   },
   contrat: {
+    bref: ({ A, B }) => `${B.Le} piège ${A.le}`,
     rubrique: "Faits divers", signature: "rat", decors: ["enquete"], pose: ["choc", "moqueur"],
     plumes: [
       ({ A, B, jour }) => ({ manchette: "Eu !", titre: `${B.Le} honore son contrat sur ${A.le}`, corps: [`L'affaire a été réglée ${jour}. La cible n'a rien vu, la mission reste sous scellés.`, `Le Parrain fait savoir que le travail était propre.`], legende: `Le tableau était pourtant clair.` }),
       ({ A, B }) => ({ manchette: "C'était un piège", titre: `Règlement de comptes : ${A.le} dans le filet ${B.du}`, corps: [`Contrat rempli, dossier classé. Nos sources refusent de dire comment, par prudence et par plaisir.`, `Relisez vos dernières conversations.`], legende: `La ficelle rouge mène toujours quelque part.` }),
+      ({ A, B, jour }) => ({ manchette: "Affaire classée", titre: `${A.Le} était la cible ${B.du}, et ne l'est plus`, corps: [`Contrat rempli ${jour}. Le Rat a suivi la ficelle jusqu'au bout : elle était attachée ${A.au}.`, `La mission ne sera pas révélée. On peut toujours demander gentiment ${B.au}.`], legende: `Pièce à conviction numéro un : cette tête.` }),
     ],
   },
   "contrat-rate": {
+    bref: ({ A, B }) => `${A.Le} rate ${B.le}`,
     rubrique: "Faits divers", signature: "rat", decors: ["enquete", "ruelle"], pose: ["larmes"],
     plumes: [
       ({ A, B }) => ({ manchette: "Raté", titre: `Le contrat ${A.du} sur ${B.le} tombe à l'eau`, corps: [`Délai dépassé, cible indemne. ${B.Le} ignorait courir un danger et l'apprend sans doute ici.`, `Le Parrain n'a pas souhaité commenter, ce qui est un commentaire.`], legende: `Beaucoup de préparation, peu de résultats.` }),
+      ({ A, B }) => ({ manchette: "Trop tard", titre: `${B.Le} échappe ${A.au} sans même courir`, corps: [`Le délai est passé, le contrat aussi. Le tableau, les photos et la ficelle sont à récupérer à l'accueil.`, `Le Parrain a soupiré. On n'aime pas quand le Parrain soupire.`], legende: `Un plan parfait, à un détail près : le faire.` }),
+      ({ A, B }) => ({ manchette: "Non-lieu", titre: `Il ne s'est rien passé entre ${A.le} et ${B.le}`, corps: [`Et c'était bien le problème : il devait se passer quelque chose. Contrat raté, dossier refermé.`, `${B.Le} peut de nouveau marcher au milieu du trottoir.`], legende: `${A.Le} relit le contrat. Tout était écrit.` }),
     ],
   },
 };
@@ -165,12 +211,13 @@ export function rediger(f: Fait, joueurs: Map<string, Joueur>, evite: ReadonlySe
   const k = ordre.filter(libre(evite)).find(libre(hier)) ?? ordre.find(libre(evite)) ?? depart;
   const jeu = JEUX[f.jeu ?? "course"];
   const val = (cle: string) => (f.jeu && f.n[cle] !== undefined ? mesure(f.jeu, f.n[cle]) : "");
-  const p = s.plumes[k]({ A, B, f, jeu, v: val("valeur"), ancien: val("ancien"), ecart: val("ecart"), jour: jourSemaine(f.le), m: f.mots ?? {}, n: f.n });
+  const c: C = { A, B, f, jeu, v: val("valeur"), ancien: val("ancien"), ecart: val("ecart"), jour: jourSemaine(f.le), m: f.mots ?? {}, n: f.n };
+  const p = s.plumes[k](c);
   const [pa, pb] = s.pose;
   const deux = pb && b;
   const decor = [...s.decors].sort((x, y) => (decors.get(x) ?? 0) - (decors.get(y) ?? 0))[0];
   const gens = deux ? [{ figurine: a.figurine, attitude: pa }, { figurine: b.figurine, attitude: pb }] : [{ figurine: a.figurine, attitude: pa }];
-  return { id: f.id, fait: f, rubrique: s.rubrique, signature: s.signature, plume: `${f.type}${k}`, ...p, photo: { decor, gens: placer(decor, gens, f.type === "record-perso") } };
+  return { id: f.id, fait: f, rubrique: s.rubrique, signature: s.signature, plume: `${f.type}${k}`, bref: s.bref(c), ...p, photo: { decor, gens: placer(decor, gens, f.type === "record-perso") } };
 }
 
 /** Seul : au centre. À deux : le sujet à gauche, l'autre à droite. Sur le podium, la plus haute marche va à qui a gagné. */
@@ -188,12 +235,11 @@ export function valeurDuJour(v: Valeur | undefined): Encart | null {
   if (!v?.variation) return null;
   const A = nomDe({ id: v.figurine, nom: null, figurine: v.figurine });
   const monte = v.variation > 0;
-  const n = Math.abs(v.variation);
   return {
     qui: v.figurine,
-    manchette: `${monte ? "+" : "−"}${n}`,
-    titre: monte ? `${A.Le} signe la plus forte hausse` : `${A.Le} décroche de ${n} points`,
-    texte: monte ? `Cours de clôture : ${v.cours}. Le marché aime, le marché peut changer d'avis à la prochaine tierlist.` : `Cours de clôture : ${v.cours}. Le Contrôleur parle d'une correction. ${A.Le} parle d'autre chose.`,
+    manchette: monte ? "En hausse" : "En baisse",
+    titre: monte ? `Plus belle hausse du jour : ${A.le}` : `Plus forte baisse du jour : ${A.le}`,
+    texte: monte ? `Le cours du soir s'arrête en ${v.rang}. Le marché aime. Le marché peut changer d'avis à la prochaine tierlist.` : `Le cours du soir s'arrête en ${v.rang}. Le Contrôleur parle d'une correction. ${A.Le} parle d'autre chose.`,
     photo: { decor: monte ? "bourse-hausse" : "bourse", gens: [{ figurine: v.figurine, attitude: monte ? "fier" : "choc", place: 0 }] },
   };
 }

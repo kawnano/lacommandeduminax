@@ -4,34 +4,44 @@ import { JOUR, hasard, jourDe, mesure } from "./mots";
 import { annoncer, avisDeRecherche, necrologie, rediger, valeurDuJour } from "./redaction";
 import type { Archives, Article, Decor, Edition, Fait, Joueur, LigneDuel, LigneRecord, Meteo, Podium, Valeur } from "./types";
 
-const ASSEZ = 9;
+const ASSEZ = 7, MINIMUM = 6;
 const PREMIER_NUMERO = Date.parse("2026-11-01T12:00:00Z");
 
-/** Les faits d'un numéro : ceux du jour et de la veille ; s'il y en a trop peu, on remonte jusqu'à trois jours. */
-function matiere(faits: Fait[], fin: number): Fait[] {
-  for (const j of [1.5, 3]) {
-    const l = faits.filter((f) => f.le > fin - j * JOUR);
-    if (l.length >= ASSEZ || j === 3) return l;
-  }
-  return [];
-}
+const RECORDS = new Set(["record", "record-soi", "record-perso"]);
+/** La même histoire vue de deux côtés : la même partie, le même record, ou les deux mêmes personnes l'une contre l'autre. */
+const memeAffaire = (a: Fait, b: Fait) =>
+  (a.le === b.le && a.jeu === b.jeu && a.qui.some((q) => b.qui.includes(q))) ||
+  (a.type === b.type && a.qui[0] === b.qui[0] && a.jeu === b.jeu) ||
+  (RECORDS.has(a.type) && RECORDS.has(b.type) && a.jeu === b.jeu) ||
+  (a.qui.length > 1 && a.qui.length === b.qui.length && a.qui.every((q) => b.qui.includes(q)));
 
-/** Les plus forts d'abord, mais variés : pas deux fois la même histoire, une moquerie par personne, trois articles au plus sur quelqu'un. */
-export function choisir(faits: Fait[], max: number, dejaMoques: ReadonlySet<string> = new Set()): Fait[] {
-  const pris: Fait[] = [];
-  const reste = [...faits];
-  const memeAffaire = (a: Fait, b: Fait) => (a.le === b.le && a.jeu === b.jeu && a.qui.some((q) => b.qui.includes(q))) || (a.type === b.type && a.qui[0] === b.qui[0] && a.jeu === b.jeu);
+/** Combien de fois chacun paraît, hors tableaux. */
+const PRESENCES = 2;
+export const presences = (faits: Fait[]) => {
+  const n = new Map<string, number>();
+  for (const q of faits.flatMap((f) => f.qui)) n.set(q, (n.get(q) ?? 0) + 1);
+  return n;
+};
+
+/**
+ * Les plus forts d'abord, mais variés : une histoire n'est racontée qu'une fois, une moquerie par personne, deux présences au plus (`plafond`).
+ * `deja` : ce qui est déjà dans le numéro (l'événement d'une édition spéciale).
+ */
+export function choisir(faits: Fait[], max: number, dejaMoques: ReadonlySet<string> = new Set(), deja: Fait[] = [], plafond = PRESENCES): Fait[] {
+  const pris = [...deja];
+  const reste = faits.filter((f) => !deja.includes(f));
   while (pris.length < max && reste.length) {
+    const vus = presences(pris);
     const note = (f: Fait) => {
-      const vu = pris.filter((p) => p.qui[0] === f.qui[0]).length;
+      const vu = f.qui.reduce((n, q) => n + (vus.get(q) ?? 0), 0);
       const type = pris.filter((p) => p.type === f.type).length;
-      return f.poids - vu * 16 - type * 14 - (!pris.length && f.ton === "honte" && dejaMoques.has(f.qui[0]) ? 60 : 0);
+      return f.poids - vu * 12 - type * 14 - (!pris.length && f.ton === "honte" && dejaMoques.has(f.qui[0]) ? 60 : 0);
     };
     reste.sort((x, y) => note(y) - note(x) || x.id.localeCompare(y.id));
     const f = reste.shift()!;
     if (pris.some((p) => memeAffaire(p, f)) || pris.filter((p) => p.type === f.type).length >= 2) continue;
     if (f.ton === "honte" && pris.some((p) => p.ton === "honte" && p.qui[0] === f.qui[0])) continue;
-    if (pris.filter((p) => p.qui.includes(f.qui[0])).length >= 3) continue;
+    if (f.qui.some((q) => (vus.get(q) ?? 0) >= plafond)) continue;
     pris.push(f);
   }
   return pris;
@@ -62,16 +72,16 @@ export function cours(a: Archives, fin: number): Valeur[] {
     const rangs = listes.filter((c) => c.places[figurine] !== undefined).map((c) => 100 - c.places[figurine] * 25);
     const histoire = rangs.map((_, i) => { const l = rangs.slice(Math.max(0, i - 3), i + 1); return Math.round(l.reduce((s, x) => s + x, 0) / l.length); });
     const [avant, maintenant] = [histoire.at(-2) ?? histoire.at(-1)!, histoire.at(-1)!];
-    return { figurine, cours: maintenant, variation: maintenant - avant, histoire: histoire.slice(-12) };
+    return { figurine, rang: "DCBAS"[Math.round(maintenant / 25)], cours: maintenant, variation: maintenant - avant, histoire: histoire.slice(-12) };
   }).sort((x, y) => y.cours - x.cours || y.variation - x.variation || x.figurine.localeCompare(y.figurine));
 }
 
 const TEMPS: Record<Meteo["temps"], string[]> = {
-  soleil: ["Grand soleil, sortez les trophées", "Ciel dégagé, moral au plus haut"],
-  eclaircies: ["Belles éclaircies", "Doux, avec un peu de chance"],
+  soleil: ["Sortez les trophées", "Moral au plus haut"],
+  eclaircies: ["Doux, avec de la chance", "Belles éclaircies"],
   nuages: ["Temps variable", "Couvert, à surveiller"],
-  averses: ["Averses, prenez un parapluie", "Pluie fine de défaites"],
-  orage: ["Orage, restez à l'abri", "Avis de tempête"],
+  averses: ["Pluie de défaites", "Sortez le parapluie"],
+  orage: ["Restez à l'abri", "Avis de tempête"],
 };
 /** La météo de chacun, d'après ses cinq dernières confrontations. Aucune partie : pas de bulletin. */
 export function meteo(a: Archives, fin: number): Meteo[] {
@@ -110,27 +120,55 @@ export function edition(a: Archives, fin: number, { speciale = false, veille = t
   const hier = veille ? edition(a, fin - JOUR, { veille: false }) : null;
   const moques = new Set(hier?.une?.fait.ton === "honte" ? [hier.une.fait.qui[0]] : []);
   const parus = new Set(hier?.articles.map((x) => x.id));
-  const frais = matiere(faits, fin).filter((f) => !parus.has(f.id));
+  // Ceux du jour et de la veille d'abord ; s'ils ne remplissent pas le numéro, on remonte jusqu'à trois jours. Un numéro trop mince accepte
+  // une troisième présence.
+  const depuis = (jours: number) => faits.filter((f) => f.le > fin - jours * JOUR && !parus.has(f.id));
+  const frais = depuis(1.5);
   const vedette = speciale ? [...frais].sort((x, y) => y.le - x.le || y.poids - x.poids)[0] : null;
-  const choisis = choisir(vedette ? frais.filter((f) => f !== vedette) : frais, vedette ? 8 : 9, moques);
-  const articles = articlesDe(vedette ? [vedette, ...choisis] : choisis, joueurs, new Set(hier?.articles.map((x) => (x as Article & { plume: string }).plume)));
-  const semaine = faits.filter((f) => f.le > fin - 5 * JOUR);
-  const vues = new Set<string>();
+  let choisis = choisir(frais, 9, moques, vedette ? [vedette] : []);
+  if (choisis.length < ASSEZ) choisis = choisir(depuis(3), ASSEZ, moques, choisis);
+  if (choisis.length < MINIMUM) choisis = choisir(depuis(3), MINIMUM, moques, choisis, PRESENCES + 1);
+  const articles = articlesDe(choisis, joueurs, new Set(hier?.articles.map((x) => (x as Article & { plume: string }).plume)));
+  // Les petites rubriques parlent d'autre chose que les articles, et d'abord de qui on a le moins vu.
+  const vus = presences(choisis);
+  const libre = (...qui: string[]) => qui.every((q) => (vus.get(q) ?? 0) < PRESENCES);
+  const noter = (...qui: string[]) => { for (const q of qui) vus.set(q, (vus.get(q) ?? 0) + 1); };
+  const semaine = faits.filter((f) => f.le > fin - 5 * JOUR && !choisis.some((c) => c === f || memeAffaire(c, f)));
   const bourse = cours(a, fin);
   const records = lignesRecords(a, fin);
+  const parFigurine = (f: string) => a.joueurs.find((j) => j.figurine === f && !j.retire)?.id ?? f;
+
+  const valeur = articles.some((x) => x.rubrique === "La Bourse") ? undefined : [...bourse].filter((v) => v.variation).sort((x, y) => Number(libre(parFigurine(y.figurine))) - Number(libre(parFigurine(x.figurine))) || Math.abs(y.variation) - Math.abs(x.variation))[0];
+  if (valeur?.variation) noter(parFigurine(valeur.figurine));
+  const cavale = articles.some((x) => x.rubrique === "Faits divers") ? undefined : [...records].filter((x) => !choisis.some((f) => RECORDS.has(f.type) && f.jeu === x.jeu)).sort((x, y) => Number(libre(y.qui)) - Number(libre(x.qui)) || y.depuis - x.depuis)[0];
+  if (cavale) noter(cavale.qui);
+  const partis = semaine.filter((f) => (f.type === "fin-serie" || f.type === "record") && libre(...f.qui)).slice(0, 1);
+  for (const f of partis) noter(...f.qui);
+  // Trois petites annonces, une par personne et par sorte ; celles des gens déjà bien servis ne passent qu'en dernier.
+  const annonces: Edition["annonces"] = [];
+  const passes = new Set<string>();
+  for (const f of [...semaine.filter((x) => libre(...x.qui)), ...semaine]) {
+    const texte = annonces.length >= 3 || partis.includes(f) || passes.has(f.type) || f.qui.some((q) => passes.has(q)) ? null : annoncer(f, joueurs);
+    if (!texte) continue;
+    for (const x of [f.type, ...f.qui]) passes.add(x);
+    annonces.push({ id: f.id, texte });
+  }
+  const bulletins = meteo(a, fin);
+  const beau = bulletins.filter((m) => m.temps === bulletins[0].temps).sort((x, y) => (vus.get(x.qui) ?? 0) - (vus.get(y.qui) ?? 0));
   return {
     jour: jourDe(fin),
     numero: Math.floor((fin - PREMIER_NUMERO) / JOUR) + 1,
     speciale,
     une: articles[0] ?? null,
     articles,
-    annonces: semaine.flatMap((f) => { const texte = annoncer(f, joueurs); return texte && !vues.has(f.type) && vues.add(f.type) ? [{ id: f.id, texte }] : []; }).slice(0, 5),
-    necrologie: semaine.filter((f) => f.type === "fin-serie" || f.type === "record").slice(0, 2).map((f) => ({ id: f.id, texte: necrologie(f, joueurs) })),
-    meteo: meteo(a, fin),
+    annonces,
+    necrologie: partis.map((f) => ({ id: f.id, texte: necrologie(f, joueurs) })),
+    meteo: bulletins,
+    presente: beau[0]?.qui ?? null,
     bourse,
-    valeurDuJour: valeurDuJour([...bourse].sort((x, y) => Math.abs(y.variation) - Math.abs(x.variation))[0]),
+    valeurDuJour: valeurDuJour(valeur),
     records,
-    recherche: avisDeRecherche([...records].sort((x, y) => y.depuis - x.depuis)[0], joueurs),
+    recherche: avisDeRecherche(cavale, joueurs),
     duels: lignesDuels(a, fin),
   };
 }

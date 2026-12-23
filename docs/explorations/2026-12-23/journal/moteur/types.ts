@@ -1,6 +1,6 @@
 /**
  * Le journal du Minax : les formes partagées. Le moteur ne lit que des tableaux simples, les mêmes que la base du site
- * (partie, partie_joueur, classement_tierlist, contrat) : voir serveur/lire.sql.
+ * (partie, partie_joueur, classement_tierlist, contrat) : voir serveur/lire.ts.
  */
 export type IdJeu = "course" | "lucarne" | "plus" | "neuf" | "nain" | "balance" | "poids" | "bal" | "etage" | "file";
 
@@ -44,7 +44,7 @@ export type Fait = {
 };
 
 export type Attitude = "victoire" | "fier" | "moqueur" | "choc" | "larmes" | "rage" | "duel-g" | "duel-d" | "ko";
-export type Decor = "conference" | "pesee" | "ruelle" | "parade" | "bourse" | "bourse-hausse" | "enquete" | "podium";
+export type Decor = "conference" | "pesee" | "ruelle" | "parade" | "bourse" | "bourse-hausse" | "enquete" | "podium" | "meteo";
 export type Photo = { decor: Decor; gens: { figurine: string; attitude: Attitude; place: number }[] };
 export type Journaliste = "rat" | "arbitre" | "controleur" | "troll";
 export type Rubrique = "Sports" | "Records" | "La Bourse" | "Faits divers";
@@ -56,6 +56,8 @@ export type Article = {
   /** Un ou deux mots, en énorme. */
   manchette: string;
   titre: string;
+  /** Le fait en une ligne, 44 lettres au plus : pour les petites places de la une, où le titre ne tiendrait pas entier. */
+  bref: string;
   corps: string[];
   legende: string;
   signature: Journaliste;
@@ -66,7 +68,8 @@ export type Article = {
 export type Encart = { qui: string; manchette: string; titre: string; texte: string; photo: Photo };
 
 export type Meteo = { qui: string; temps: "soleil" | "eclaircies" | "nuages" | "averses" | "orage"; texte: string };
-export type Valeur = { figurine: string; cours: number; variation: number; histoire: number[] };
+/** `rang` : la lettre des tierlists la plus proche du cours. */
+export type Valeur = { figurine: string; rang: string; cours: number; variation: number; histoire: number[] };
 export type LigneRecord = { jeu: IdJeu; qui: string; valeur: string; depuis: number; talonne: { qui: string; ecart: string } | null };
 export type LigneDuel = { a: string; b: string; va: number; vb: number; derniers: ("a" | "b")[] };
 export type Podium = { places: { qui: string; victoires: number; records: number }[]; articles: Article[]; duel: LigneDuel | null };
@@ -81,6 +84,8 @@ export type Edition = {
   annonces: { id: string; texte: string }[];
   necrologie: { id: string; texte: string }[];
   meteo: Meteo[];
+  /** Qui présente la météo : la personne qui a le plus beau temps et qu'on a le moins vue dans le numéro. */
+  presente: string | null;
   bourse: Valeur[];
   valeurDuJour: Encart | null;
   records: LigneRecord[];

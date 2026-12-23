@@ -30,6 +30,23 @@ const examiner = () => {
       if (!dialogue && (r.top < Z.top - 1.5 || r.bottom > Z.bottom + 1.5) && !e.closest(".quoi")) l.push(`dépasse en hauteur : ${nom}`);
       if (e.matches("#barre button, dialog button:not(.toucher)") && (r.width < 24 || r.height < 40)) l.push(`trop petit au doigt : ${nom} ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
+    // Un visage n'est jamais sous un titre : le menton reste au-dessus des grandes lettres (sauf corps allongé).
+    for (const g of z.querySelectorAll(".gens")) {
+      if (g.closest(".mini,.petit,.coupure,.siens") || !g.checkVisibility() || g.src.includes("-ko.")) continue;
+      const G = g.getBoundingClientRect();
+      const milieu = G.top + G.height * Number(g.dataset.tete);
+      const [haut, menton, gauche, droite] = [milieu - G.height * 0.09, milieu + G.height * 0.06, G.left + G.width * 0.35, G.right - G.width * 0.35];
+      for (const m of z.querySelectorAll(".manchette,.titre-journal h1")) {
+        if (m.matches("h1") && G.top < m.getBoundingClientRect().top) continue;
+        const M = m.getBoundingClientRect();
+        if (!m.matches("h1") && M.top < menton && M.bottom > haut && M.left < droite && M.right > gauche) l.push(`titre sur un visage : « ${m.textContent.slice(0, 20)} » ${Math.round(menton - M.top)} px`);
+      }
+      const P = (g.closest(".photo") ?? z).getBoundingClientRect();
+      if (menton > P.bottom + 1 || haut < P.top - 1) l.push(`visage hors de la photo : ${g.src.split("/").pop()} ${Math.round(P.top - haut)} ${Math.round(menton - P.bottom)}`);
+    }
+    // Une phrase n'est jamais coupée, un texte jamais plus petit que 13 pixels.
+    for (const e of z.querySelectorAll(".corps,.petit p,.appels span,h3")) if (!e.closest(".mini") && e.checkVisibility() && e.clientHeight && getComputedStyle(e).overflowY === "hidden" && e.scrollHeight > e.clientHeight + 3) l.push(`phrase coupée : « ${e.textContent.slice(0, 30)} »`);
+    for (const e of z.querySelectorAll("p,span,b,small,li,button")) if (!e.closest(".mini") && e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12.9) l.push(`trop petit à lire : « ${e.textContent.slice(0, 24)} »`);
     // Deux textes l'un sur l'autre dans une page.
     const t = [...z.querySelectorAll("h1,h2,h3,.appels b,.appels span,.corps,.tetiere span,.tetiere b,section li,.speciale")].filter((e) => !e.closest(".mini") && e.checkVisibility());
     for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {

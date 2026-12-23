@@ -1,7 +1,7 @@
 /** Les règles du journal, vérifiées sur 40 histoires d'amis inventés : npx vitest run --root docs/explorations/2026-12-23/journal */
 import { describe, expect, it } from "vitest";
 import { inventer } from "../moteur/donnees";
-import { cours, edition, lignesDuels, lignesRecords, meteo, semaine } from "../moteur/edition";
+import { cours, edition, lignesDuels, lignesRecords, meteo, presences, semaine } from "../moteur/edition";
 import { tousLesFaits } from "../moteur/faits";
 import { JOUR } from "../moteur/mots";
 import type { Archives, Edition, Partie } from "../moteur/types";
@@ -9,7 +9,7 @@ import type { Archives, Edition, Partie } from "../moteur/types";
 const FIN = Date.parse("2026-12-23T18:00:00Z");
 const GRAINES = Array.from({ length: 40 }, (_, i) => i + 1);
 const textes = (e: Edition) => [
-  ...e.articles.flatMap((x) => [x.manchette, x.titre, ...x.corps, x.legende]),
+  ...e.articles.flatMap((x) => [x.manchette, x.titre, x.bref, ...x.corps, x.legende]),
   ...e.annonces.map((x) => x.texte), ...e.necrologie.map((x) => x.texte), ...e.meteo.map((x) => x.texte),
   ...[e.valeurDuJour, e.recherche].flatMap((x) => (x ? [x.manchette, x.titre, x.texte] : [])),
 ];
@@ -39,6 +39,22 @@ describe("le journal", () => {
     }
   });
 
+  it("raconte chaque histoire une seule fois, et personne n'y prend toute la place", () => {
+    let articles = 0;
+    for (const g of GRAINES) {
+      const e = edition(inventer(g, FIN), FIN);
+      articles += e.articles.length;
+      // Deux présences ; une troisième seulement pour qu'un numéro mince atteigne six articles.
+      expect(Math.max(...presences(e.articles.map((x) => x.fait)).values())).toBeLessThanOrEqual(e.articles.length > 6 ? 2 : 3);
+      const records = e.articles.filter((x) => x.rubrique === "Records").map((x) => x.fait.jeu);
+      expect(new Set(records).size).toBe(records.length);
+      const ids = [...e.articles, ...e.annonces, ...e.necrologie].map((x) => x.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const x of e.articles) expect(x.bref.length, x.bref).toBeLessThanOrEqual(46);
+    }
+    expect(articles / GRAINES.length).toBeGreaterThan(5);
+  });
+
   it("ne raconte pas deux jours de suite la même chose", () => {
     for (const g of GRAINES.slice(0, 15)) {
       const a = inventer(g, FIN);
@@ -53,7 +69,7 @@ describe("le journal", () => {
       a.joueurs = a.joueurs.map((j) => (j.id === "ours" ? { ...j, retire: true } : j));
       const e = edition(a, FIN);
       expect(textes(e).join(" ")).not.toMatch(/(?<!\p{L})ours(?!\p{L})/iu);
-      expect(JSON.stringify([e.articles, e.meteo, e.bourse, e.records, e.duels, semaine(a, FIN)])).not.toContain('"ours"');
+      expect(JSON.stringify([e.articles, e.meteo, e.bourse, e.records, e.duels, e.presente, semaine(a, FIN)])).not.toContain('"ours"');
     }
   });
 

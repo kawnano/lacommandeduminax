@@ -17,7 +17,7 @@ const illisibles = [];
 const petite = async (dossier, largeur) => {
   await Promise.all((await readdir(new URL(dossier, IMAGES))).filter((f) => f.endsWith(".webp") && !f.startsWith("fee-")).map(async (f) => {
     await cp(new URL(`${dossier}/${f}`, IMAGES), new URL(`images/${dossier}/${f}`, sortie));
-    if (largeur && !/^(objet|kiosque)/.test(f)) await sharp(chemin(new URL(`${dossier}/${f}`, IMAGES))).resize(largeur).webp({ quality: 80, alphaQuality: 85 }).toFile(chemin(new URL(`images/${dossier}-petit/${f}`, sortie))).catch(() => illisibles.push(f));
+    if (largeur && !/^(objet|kiosque|temps|meteo)/.test(f)) await sharp(chemin(new URL(`${dossier}/${f}`, IMAGES))).resize(largeur).webp({ quality: 80, alphaQuality: 85 }).toFile(chemin(new URL(`images/${dossier}-petit/${f}`, sortie))).catch(() => illisibles.push(f));
   }));
 };
 await Promise.all([petite("decors", 640), petite("corps", 0), petite("tetes", 0), petite("accueil", 0)]);

@@ -45,7 +45,6 @@ const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const large = () => innerWidth >= 900 && innerHeight >= 520;
 const tete = (figurine: string, humeur: Reaction | "" = "", c = "") => `<img class="tete ${c}" src="${humeur ? `images/tetes/${figurine}-${humeur}.webp` : `images/portraits/${figurine}.webp`}" alt="" width="120" height="120">`;
 const icone = (n: string) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const signe = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 const surligne = (x: Article, t: string) => (nouveaux.has(x.id) ? `<mark>${t}</mark>` : t);
 const surMoi = (x: Article) => x.fait.qui.includes(s.moi);
 
@@ -58,18 +57,20 @@ function em(t: string, police = "Manchette") {
 
 // ——— La photo : un décor, des figurines, parfois une couche devant ———
 type Place = { decor: string; gens: { figurine: string; attitude: string; place: number }[] };
+/** Le milieu de la tête dans l'image d'une figurine, en part de sa hauteur (les pieds sont à 0,815). Le Nain est vraiment plus petit. */
+const milieuTete = (g: { figurine: string; attitude: string }) => (g.attitude === "ko" ? 0.69 : (g.figurine === "nain" ? 0.6 : 0.47) - (g.attitude === "victoire" ? 0.05 : 0));
 function gens(p: Place, petit = false) {
   const d = decors[p.decor as keyof typeof decors] as { taille: number; places: number[][]; devant: string | null };
   const h = (d.taille / 0.5614) * 100;
   return p.gens.map((g) => {
     const [x, y] = d.places[g.place];
-    return `<i class="ombre" style="--x:${x};top:${y * 100}%"></i><img class="gens" src="images/corps/${g.figurine}-${g.attitude}.webp" alt="" style="--x:${x};height:${h}%;top:${y * 100 - h * 0.815}%">`;
+    return `<i class="ombre" style="--x:${x};top:${y * 100}%"></i><img class="gens" src="images/corps/${g.figurine}-${g.attitude}.webp" data-tete="${milieuTete(g)}" alt="" style="--x:${x};height:${h}%;top:${y * 100 - h * 0.815}%">`;
   }).join("") + (d.devant ? `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${d.devant}" alt="">` : "");
 }
 /** Le cadrage suit les têtes : la feuille de style centre la scène dessus sans jamais découvrir un bord. */
 function cadre(p: Place) {
   const d = decors[p.decor as keyof typeof decors] as { taille: number; places: number[][] };
-  const l = p.gens.map((g) => [d.places[g.place][0], d.places[g.place][1] - d.taille * (g.attitude === "victoire" ? 0.8 : g.attitude === "ko" ? 0.35 : 0.72)]);
+  const l = p.gens.map((g) => [d.places[g.place][0], d.places[g.place][1] - (d.taille / 0.5614) * (0.815 - milieuTete(g))]);
   const moyenne = (i: number) => l.reduce((n, x) => n + x[i], 0) / l.length;
   return `class="scene n${l.length}" style="--fx:${moyenne(0).toFixed(3)};--fy:${moyenne(1).toFixed(3)}"`;
 }
@@ -116,7 +117,8 @@ function duelHTML(d: LigneDuel) {
   return `<li class="duel"><button data-profil="${d.a}">${tete(joueur(d.a).figurine)}</button><div><p><b>${d.va}</b><span>${court(d.a)} contre ${court(d.b)}</span><b>${d.vb}</b></p>
     <div class="bras" role="img" aria-label="${d.va} à ${d.vb}"><i style="flex:${d.va || 0.15}"></i><i style="flex:${d.vb || 0.15}"></i></div></div><button data-profil="${d.b}">${tete(joueur(d.b).figurine)}</button></li>`;
 }
-const ligneMeteo = (m: Meteo) => `<li><button data-profil="${m.qui}">${icone(m.temps)}<span><b>${court(m.qui)}</b>${m.texte}</span></button></li>`;
+const temps3D = (m: Meteo) => `<img class="ciel" src="images/decors/temps-${m.temps}.webp" alt="" width="120" height="120">`;
+const ligneMeteo = (m: Meteo) => `<li><button data-profil="${m.qui}">${temps3D(m)}<span><b>${court(m.qui)}</b>${m.texte}</span></button></li>`;
 function courbe(l: number[]) {
   if (l.length < 2) return "";
   const pt = l.map((v, i) => [2 + (i * 76) / (l.length - 1), 26 - (v / 100) * 24]);
@@ -125,6 +127,12 @@ function courbe(l: number[]) {
 }
 
 // ——— Les pages ———
+/** Le studio de la météo, présenté par la personne qui a le plus beau temps. */
+function presentateur() {
+  if (!numero.presente) return "";
+  const p: Place = { decor: "meteo", gens: [{ figurine: joueur(numero.presente).figurine, attitude: "fier", place: 0 }] };
+  return `<div class="photo studio" role="img" aria-label="${echapper(nom(numero.presente).Le)} présente la météo"><div ${cadre(p)}>${fond("meteo")}${gens(p)}</div></div>`;
+}
 const vide = (t: string, p: string) => `<div class="rien"><h3>${t}</h3><p>${p}</p></div>`;
 function pages(): string[] {
   if (dimanche) return pagesDimanche(dimanche);
@@ -136,9 +144,9 @@ function pages(): string[] {
     pageUne(),
     `${tetiere("Sports", 2)}<div class="contenu sports">${sports[0] ? grand(sports[0]) : ""}<div class="bas">${sports.slice(1, 3).map(petitArt).join("") || (sports[0] ? "" : vide("Terrain vide", "Aucun match depuis hier."))}</div></div>`,
     `${tetiere("Records", 3)}<div class="contenu records">${records[0] ? grand(records[0]) : ""}<section class="tableau"><h2>À battre</h2><ul>${numero.records.map((r) => `<li><button data-profil="${r.qui}">${tete(joueur(r.qui).figurine)}<span class="qui"><b>${JEUX[r.jeu].nom}</b>${court(r.qui)}, ${r.depuis ? `depuis ${r.depuis} j` : "depuis aujourd'hui"}</span><span class="valeur">${r.valeur}</span>${r.talonne ? `<span class="talonne">${court(r.talonne.qui)} à ${r.talonne.ecart}</span>` : ""}</button></li>`).join("")}</ul></section>${records[1] ? `<div class="bas">${petitArt(records[1])}</div>` : ""}</div>`,
-    `${tetiere("La Bourse", 4)}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : numero.valeurDuJour ? encart(numero.valeurDuJour) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="valeur">${v.cours}</span><span class="var ${v.variation > 0 ? "hausse" : v.variation < 0 ? "baisse" : ""}">${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}${signe(v.variation)}</span></button></li>`).join("")}</ul><p class="note">100 : toujours en S. 0 : toujours en D.</p></section></div>`,
+    `${tetiere("La Bourse", 4)}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : numero.valeurDuJour ? encart(numero.valeurDuJour) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="var ${v.variation > 0 ? "hausse" : ""}" ${v.variation ? `role="img" aria-label="${v.variation > 0 ? "en hausse" : "en baisse"}"` : ""}>${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}</span><span class="rang r${v.rang}">${v.rang}</span></button></li>`).join("")}</ul></section></div>`,
     `${tetiere("Faits divers", 5)}<div class="contenu divers">${divers[0] ? grand(divers[0]) : numero.recherche ? encart(numero.recherche) : ""}<div class="colonnes"><section class="annonces"><h2>Petites annonces</h2><ul>${numero.annonces.slice(0, 3).map((a) => `<li>${a.texte}</li>`).join("")}</ul></section>${numero.necrologie.length ? `<section class="necro"><h2>Ils nous ont quittés</h2>${numero.necrologie.slice(0, 1).map((a) => `<p>${a.texte}</p>`).join("")}</section>` : ""}</div></div>`,
-    `${tetiere("Météo", 6)}<div class="contenu meteo"><section><h2>Le temps ${jourSemaine(fin() + JOUR)}</h2><ul>${numero.meteo.map(ligneMeteo).join("")}</ul></section><section class="affiches"><h2>Ça chauffe entre eux</h2><ul>${numero.duels.slice(0, 3).map(duelHTML).join("")}</ul></section></div>`,
+    `${tetiere("Météo", 6)}<div class="contenu meteo">${presentateur()}<section class="bulletins"><h2>Le temps ${jourSemaine(fin() + JOUR)}</h2><ul>${numero.meteo.map(ligneMeteo).join("")}</ul></section><section class="affiches"><h2>Ça chauffe entre eux</h2><ul>${numero.duels.slice(0, 2).map(duelHTML).join("")}</ul></section></div>`,
   ];
 }
 
@@ -151,8 +159,8 @@ function pageUne(petit = false, ed = numero): string {
   const x = ed.une!;
   return `<div class="une-photo ${x.photo.decor}"><div ${cadre(x.photo)}>${fond(x.photo.decor, petit)}</div></div>${mat()}
     ${retire(x) ? `<span class="tampon">Retiré</span>` : `<div class="une-photo dessus ${x.photo.decor}"><div ${cadre(x.photo)}>${gens(x.photo, petit)}</div></div>`}
-    ${ouvrir(x, `${ed.speciale ? bandeau("Édition spéciale") : ""}<h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3>`, "une-titre")}
-    <div class="appels">${ed.articles.slice(1, 4).map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : y.fait.type === "modestie" ? "malin" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b style="--w:${em(manchette(y))}">${manchette(y)}</b><span>${surligne(y, titreArticle(y))}</span></div>`)).join("")}</div>`;
+    ${ouvrir(x, `${ed.speciale ? bandeau("Édition spéciale") : ""}<h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3>${petit || retire(x) ? "" : grappe(x, 5)}`, "une-titre")}
+    <div class="appels">${ed.articles.slice(1, 4).map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : y.fait.type === "modestie" ? "malin" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b style="--w:${em(manchette(y))}">${manchette(y)}</b><span>${surligne(y, retire(y) ? "Article retiré" : y.bref)}</span></div>`)).join("")}</div>`;
 }
 const pageVide = () => `<div class="une-photo conference"><div class="scene">${fond("conference")}<img class="fond" src="images/decors/conference-devant.webp" alt=""></div></div>${mat()}
   <div class="art une-titre"><h2 class="manchette" style="--w:${em("Relâche")}">Relâche</h2><h3>Rien à raconter depuis hier : le journal ne paraît pas.</h3><p class="chapo">Il revient dès que quelqu'un gagne, perd ou se met en S.</p><button class="bouton" data-fermer-calme>Lancer une partie</button></div>`;
@@ -184,6 +192,20 @@ function bande() {
   return `<div class="bande"><h2>${quand}</h2>${l.length ? `<p class="resume"><mark>${l.length} nouvelle${l.length > 1 ? "s" : ""}</mark>${moi ? ` ${moi === 1 ? "dont une" : `dont ${moi}`} sur toi` : " et rien sur toi"}</p><ul>${l.slice(0, 5).map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul>` : `<p class="resume">Tu as tout lu.</p>`}</div>`;
 }
 const finDuJournal = () => `<div class="bande fin"><h2>C'est tout pour aujourd'hui</h2><p class="resume">Les anciens numéros t'attendent au kiosque.</p><button class="bouton second" data-ouvrir="kiosque"><img class="jouet" src="images/decors/objet-journal.webp" alt="">Aller au kiosque</button></div>`;
+
+// ——— Des phrases entières : dans une petite place, on enlève les phrases de trop, on ne coupe jamais au milieu ———
+function tenir(dans: ParentNode) {
+  for (const e of dans.querySelectorAll<HTMLElement>(".page :is(.corps,.petit>.texte>p):not(:has(.noirci))")) {
+    const deborde = () => e.scrollHeight > e.clientHeight + 2;
+    if (!e.clientHeight || !deborde()) continue;
+    const phrases = e.innerText.trim().split(/(?<=[.!?])\s+/);
+    for (let n = phrases.length - 1; n > 0; n--) { e.textContent = phrases.slice(0, n).join(" "); if (!deborde()) break; }
+    if (!deborde()) continue;
+    // Même la première est trop longue : la plus longue qui tient, sinon rien. Le titre suffit.
+    const seule = [...phrases].sort((a, b) => b.length - a.length).find((p) => { e.textContent = p; return !deborde(); });
+    if (!seule) e.hidden = true;
+  }
+}
 
 // ——— Le livre : une page à la fois au téléphone, deux sur ordinateur ———
 let planches: string[] = [];
@@ -223,6 +245,7 @@ function poser(v: number) {
     const [g, d] = cotes(v);
     livre.innerHTML = `<div class="cote gauche">${g}</div><div class="cote droite">${d}</div>`;
   } else livre.innerHTML = `<div class="cote droite">${feuille(planches[v], "", v + 1)}</div>`;
+  tenir(livre);
 }
 function barre() {
   const n = nbVues();
@@ -285,6 +308,7 @@ function lever(sens: 1 | -1): Tour | null {
     f.innerHTML = `<div class="face recto">${feuille(planches[sens > 0 ? s.page : vers], "", (sens > 0 ? s.page : vers) + 1)}</div><div class="face verso papier"></div>`;
   }
   livre.append(f);
+  tenir(livre);
   tour = { feuille: f, sens, vers };
   plier(0);
   return tour;
@@ -343,21 +367,24 @@ function lire(id: string) {
   const retireur = retire(x);
   const mienne = social.reactions[x.id]?.[s.moi];
   const rep = qui.map((q) => [q, reponseDe(x, q)] as const);
+  // Au téléphone, on réagit juste sous le texte ; sur ordinateur, sous la photo, et le reste suit dans la colonne du texte.
+  const apres = `${retireur ? "" : `<p class="legende">${x.legende}</p>`}
+      <div class="pied">${signature(x)}<span class="gens-cites">${qui.map((q) => `<button class="puce" data-profil="${q}">${tete(joueur(q).figurine)}${court(q)}</button>`).join("")}</span></div>
+      ${retireur ? (retireur === s.moi ? `<button class="bouton second petit" data-remettre>Remettre l'article</button>` : "") : `
+      <section class="reponses"><h4>Droit de réponse</h4>${rep.map(([q, t]) => t ? `<blockquote>${tete(joueur(q).figurine, x.fait.ton === "honte" && q === qui[0] ? "rage" : "malin")}<p><b>${court(q)}</b>« ${echapper(t)} »</p>${q === s.moi ? `<button class="bouton texte petit" data-effacer>Effacer</button>` : ""}</blockquote>` : q === s.moi ? `<form id="repondre">${tete(joueur(q).figurine, "rage")}<label class="cache" for="reponse">Ta réponse, 90 lettres au plus</label><input id="reponse" class="champ" maxlength="90" placeholder="Ta version, en une ligne" autocomplete="off"><button class="bouton second">Publier</button></form>` : `<p class="muet">${nom(q).Le} n'a pas encore répondu.</p>`).join("")}</section>`}`;
   $(".dedans", f).innerHTML = `
     ${photo(x)}
     <div class="texte">
       <h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2>
       <h3>${titreArticle(x)}</h3>
       <div class="corps">${corps(x)}</div>
-      ${retireur ? "" : `<p class="legende">${x.legende}</p>`}
-      <div class="pied">${signature(x)}<span class="gens-cites">${qui.map((q) => `<button class="puce" data-profil="${q}">${tete(joueur(q).figurine)}${court(q)}</button>`).join("")}</span></div>
-      ${retireur ? (retireur === s.moi ? `<button class="bouton second petit" data-remettre>Remettre l'article</button>` : "") : `
-      <section class="reponses"><h4>Droit de réponse</h4>${rep.map(([q, t]) => t ? `<blockquote>${tete(joueur(q).figurine, x.fait.ton === "honte" && q === qui[0] ? "rage" : "malin")}<p><b>${court(q)}</b>« ${echapper(t)} »</p>${q === s.moi ? `<button class="bouton texte petit" data-effacer>Effacer</button>` : ""}</blockquote>` : q === s.moi ? `<form id="repondre">${tete(joueur(q).figurine, "rage")}<label class="cache" for="reponse">Ta réponse, 90 lettres au plus</label><input id="reponse" class="champ" maxlength="90" placeholder="Ta version, en une ligne" autocomplete="off"><button class="bouton second">Publier</button></form>` : `<p class="muet">${nom(q).Le} n'a pas encore répondu.</p>`).join("")}</section>`}
+      ${large() ? apres : ""}
     </div>
     <section class="reagir"><div class="deja">${reactions(x).map(([q, r]) => `<span class="${q === s.moi ? "moi" : ""}" title="${court(q)} : ${REACTIONS[r]}">${tete(joueur(q).figurine, r)}<small>${court(q)}</small></span>`).join("") || "<p>Personne n'a encore réagi.</p>"}</div>
       <button class="bouton" id="ouvrir-reactions" aria-expanded="false" aria-controls="choix-reactions">${mienne ? "Changer de tête" : "Réagir"}</button>
       <div id="choix-reactions" hidden>${(Object.entries(REACTIONS) as [Reaction, string][]).map(([r, t]) => `<button data-reagir="${r}" aria-pressed="${mienne === r}">${tete(joueur(s.moi).figurine, r)}<span>${t}</span></button>`).join("")}</div>
     </section>
+    ${large() ? "" : `<div class="texte apres">${apres}</div>`}
     <div class="outils">${retireur ? "" : `<button class="bouton texte petit" data-image>${icone("image")}Garder l'image</button>`}${qui.includes(s.moi) && !retireur ? `<button class="bouton texte petit" data-retirer>Retirer cet article</button>` : ""}</div>`;
   if (!f.open) f.showModal();
   f.scrollTop = 0;
@@ -380,7 +407,7 @@ function profil(id: string) {
     <div class="portrait"><img src="images/corps/${j.figurine}-${pose}.webp" alt=""></div>
     <div class="cote-fiche"><h2>${surnomDe(j.figurine)}</h2><p class="niveau">Niveau ${niveau}, ${titreDe(niveau).toLowerCase()}</p>
     ${id === s.moi ? "" : `<section><h3>Face à toi</h3>${face ? `<div class="corde"><span>${lui}</span><div class="bras"><i style="flex:${lui || 0.15}"></i><i style="flex:${toi || 0.15}"></i></div><span>${toi}</span></div><p class="suite">${lui > toi ? `${n.Le} mène.` : lui < toi ? "Tu mènes." : "Égalité parfaite."}<span role="img" aria-label="Tes dernières parties, de la plus ancienne à la plus récente">${face.derniers.map((x) => ((x === "a") === (face.a === s.moi) ? `<b class="v">V</b>` : "<b>D</b>")).join("")}</span></p>` : `<p>Aucune partie l'un contre l'autre pour l'instant.</p>`}</section>`}
-    <section class="cases"><div>${temps ? icone(temps.temps) : ""}<b>${temps ? temps.texte : "Aucun bulletin"}</b></div><div>${cote ? `${courbe(cote.histoire)}<b>${cote.cours} en Bourse</b>` : ""}</div></section>
+    <section class="cases"><div>${temps ? temps3D(temps) : ""}<b>${temps ? temps.texte : "Aucun bulletin"}</b></div><div>${cote ? `${courbe(cote.histoire)}<b>En ${cote.rang} à la Bourse</b>` : ""}</div></section>
     ${recs.length ? `<section><h3>Records tenus</h3><ul class="tenus">${recs.map((r) => `<li><span>${JEUX[r.jeu].nom}</span><b>${r.valeur}</b></li>`).join("")}</ul></section>` : ""}
     ${deLui.length ? `<section><h3>Dans le journal</h3><ul class="siens">${deLui.slice(0, 3).map((x) => `<li>${ouvrir(x, `${photo(x, true)}<h4>${titreArticle(x)}</h4>`)}</li>`).join("")}</ul></section>` : ""}
     ${id === s.moi ? "" : `<button class="bouton" data-defier="${id}">Défier ${n.le}</button>`}</div>`;
@@ -426,7 +453,7 @@ async function image(x: Article) {
   const g = c.getContext("2d")!;
   await Promise.all(["800 100px Manchette", "800 100px Gothique", "600 40px Geologica"].map((p) => document.fonts.load(p, "Aé")));
   g.fillStyle = "#f8d0d5"; g.fillRect(0, 0, L, H);
-  const d = decors[x.photo.decor] as { taille: number; places: number[][]; devant: string | null };
+  const d = decors[x.photo.decor as keyof typeof decors] as { taille: number; places: number[][]; devant: string | null };
   const [sy, sh] = [150, 830];
   const sw = (sh * 4) / 3, sx = (L - sw) / 2;
   g.save(); g.beginPath(); g.rect(0, sy, L, sh); g.clip();
