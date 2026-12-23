@@ -41,7 +41,7 @@ Dans l'en-tête du site, la tête qui tourne est le vrai modèle 3D, dessiné en
 ## La figurine de l'accueil
 Sur l'affiche de l'accueil, un membre de la bande en entier, en vrai modèle 3D, lâche sa phrase culte ; un toucher fait parler le suivant.
 
-- Les phrases sont dans `src/components/accueil/phrases.json` : un membre (son id dans `bande.json`) et sa phrase. Ajouter une ligne suffit, si le membre a son modèle.
+- Les phrases sont dans `src/components/accueil/phrases.json` : un membre (son id dans `bande.json`) et sa phrase. `reponse` (facultatif) fait répondre tout le monde. Une figurine qui parle pour la première fois a aussi besoin de sa place dans `src/styles/jungles-soir.css` (`.gs-bulle[data-membre=…]`).
 - Le modèle du personnage entier se fabrique en deux temps : `node ../../expressions/nus.mjs <id>` calcule le corps sans les traits du visage (`public/bande/visages/<id>.corps`, celui des expressions), puis `node ../../expressions/au-repos.mjs` y pose le visage au repos (`public/bande/corps/<id>.corps`). Une seule cuisson pour les deux. `NOEL=1` pour la version au bonnet. Compter une ou deux minutes sur un Mac, 3 à 5 minutes sans carte graphique, bien plus pour le nain et le randonneur (session cloud : `CHEMIN_CHROMIUM=/opt/pw-browsers/chromium`, quatre personnages à la fois au plus).
 - Un personnage dans le personnage (le compagnon du randonneur) se pose avec `H a=compagnon(…);U(h,a.d*…,a.m+30);` : le cuiseur reconnaît cette forme. Ses matières, décalées, doivent rester sous 48.
 - `au-repos.mjs` met aussi à jour `src/components/accueil/corps.json` : les navigateurs rechargent alors le nouveau modèle au lieu de garder l'ancien.

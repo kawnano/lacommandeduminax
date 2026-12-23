@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { imageSoir, srcSetSoir } from "@/components/jungles/decors";
 import phrases from "./phrases.json";
 
-/** Une phrase culte et la figurine qui la dit. La liste est dans `phrases.json`. */
-type Replique = { membre: string; phrase: string };
+/** Une phrase culte et la figurine qui la dit ; avec `reponse`, toutes les autres lui répondent en chœur. La liste est dans `phrases.json`. */
+type Replique = { membre: string; phrase: string; reponse?: string };
 const REPLIQUES = phrases as Replique[];
 
 /** Quelle image de la scène : les mêmes seuils que dans src/styles/jungles-soir.css. */
@@ -68,6 +68,11 @@ function Repliques() {
         {replique && (
           <p key={`${rang}-${tour}`} className="gs-bulle" data-membre={replique.membre}>
             {replique.phrase}
+          </p>
+        )}
+        {replique?.reponse && (
+          <p key={`${rang}-${tour}-choeur`} className="gs-choeur">
+            {replique.reponse}
           </p>
         )}
       </div>
