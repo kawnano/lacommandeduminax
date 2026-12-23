@@ -117,11 +117,19 @@
 
 /* Segments (réglages, sorte d'indice) */
 .bl-segments{display:flex;gap:3px;padding:3px;border-radius:calc(var(--r-relief) + 3px);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),var(--ombre-carte)}
-.bl-segments button{flex:1;min-height:38px;padding:0 var(--e2) 2px;border-radius:var(--r-relief);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;color:var(--texte)}
+.bl-segments button{flex:1;min-height:var(--cible);padding:0 var(--e2) 2px;border-radius:var(--r-relief);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;color:var(--texte)}
 .bl-segments button[aria-checked=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
 .bl-segments button:disabled{color:var(--texte-doux);cursor:default}
 .bl-segments button{transition:background var(--vite)}@media (hover:hover){.bl-segments button:not([aria-checked=true],:disabled):hover{background:var(--carte-survol)}}
-.bl-genres button{min-height:var(--cible)}
+@media (max-width:24.3rem){
+  /* Petit téléphone : chaque choix prend la largeur de son mot, aucun ne sort de l'écran. */
+  .bl-segments button{flex:1 1 auto;padding-inline:3px}
+  .bl-reglage{grid-template-columns:3.75rem minmax(0,1fr)}
+  .bl-paquets{flex-wrap:wrap}
+}
+/* L'hôte n'attend plus les autres : écrit, à côté de l'action (le même mot dans La file) */
+.bl-passer{flex:none;width:5.25rem;min-height:var(--h-bouton);padding:0 var(--e2);border-radius:var(--r-relief);background:var(--carte);color:var(--texte);font-size:var(--t-petit);font-weight:var(--fort);line-height:1.15;box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte)}
+.bl-bas:has(.bl-passer)>.bouton{min-width:0;padding-inline:var(--e2)}
 
 .bl-code{grid-area:code;display:grid;justify-items:center;gap:var(--e2)}
 .bl-code h1{font-family:Bungee,var(--police);font-weight:400;font-size:clamp(3.25rem,2.6rem + 4vw,5rem);line-height:.95;letter-spacing:.08em}
@@ -143,7 +151,8 @@
 .bl-nouvelle{display:grid;gap:var(--e2)}
 .bl-ajoutees{display:grid;gap:var(--e2);margin-top:var(--e4);max-height:40svh;overflow-y:auto}
 .bl-ajoutees li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--e2);padding:var(--e2) 0 var(--e2) var(--e3);border-radius:var(--r-champ);background:var(--fond)}
-.bl-ajoutees li>span{display:flex;align-items:center;gap:var(--e2);min-width:0;overflow-wrap:anywhere}
+.bl-ajoutees li>span{display:flex;align-items:center;gap:var(--e2);min-width:0}
+.bl-ajoutees li b{min-width:0;overflow-wrap:break-word;hyphens:auto}
 .bl-ajoutees i{flex:none;width:1.25rem;height:2px;background:var(--trait)}
 .bl-ajoutees small{color:var(--texte-doux);font-size:var(--t-mini)}
 
@@ -158,8 +167,8 @@
 
 /* Fin : le podium */
 .bl-fin-salon .j-tampon{font-size:1.5rem}
-.bl-podium{grid-area:podium;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--e2)}
-.bl-podium li{display:grid;justify-items:center;gap:var(--e1);text-align:center;animation:bl-monte .6s var(--courbe) both}
+.bl-podium{grid-area:podium;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,calc((100% - 2*var(--e2))/3));justify-content:center;align-items:end;gap:var(--e2)}
+.bl-podium li{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--e1);text-align:center;animation:bl-monte .6s var(--courbe) both}
 .bl-podium li[data-rang="1"]{animation-delay:.5s}.bl-podium li[data-rang="2"]{animation-delay:.25s}
 .bl-podium img{width:min(100%,7rem);aspect-ratio:1;border-radius:50%;background:var(--surface)}
 .bl-podium li[data-rang="1"] img{width:min(100%,9rem);box-shadow:0 0 0 4px var(--jaune-trait)}
@@ -177,6 +186,8 @@
 .bl-suite img{width:2rem;height:2rem;border-radius:50%}
 .bl-suite b{margin-left:auto}
 .bl-suite span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-height:620px) and (orientation:portrait){.bl-podium li[data-rang="1"] .bl-podium-corps{max-height:28dvh}}
 
 .bl-mini .bl-face{stroke-width:5}
 .bl-mini .bl-zone-2{fill:var(--jaune-creux)}.bl-mini .bl-zone-4{fill:var(--jaune-trait)}
@@ -205,6 +216,20 @@
   .bl-manches .bl-gagnant .mq-portrait{box-shadow:0 0 0 3px var(--jaune-trait)}
   .bl-grande-balance{grid-area:figure;display:block;align-self:end;justify-self:center;width:100%;max-height:min(60dvh,26rem);object-fit:contain;object-position:bottom;filter:drop-shadow(0 18px 22px var(--ombre-douce));animation:bl-entre .5s var(--courbe)}
   .bl-bouts p{font-size:var(--t-section)}
+}
+
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* Téléphone couché : les réglages sur deux colonnes ; à plat, le podium prend toute la hauteur, sans le tampon. */
+  .bl-feuille-reglages{width:min(46rem,100vw - 2rem)}
+  .bl-reglages{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--e4)}
+  .bl-reglage{grid-template-columns:3.75rem minmax(0,1fr)}
+  .bl-segments button{flex:1 1 auto;padding-inline:3px}
+  .bl-reglage:has(.bl-paquets){grid-column:1/-1}
+  .bp:not([data-relief]) .bl-fin-salon .j-tampon{display:none}
+  .bl-podium li[data-rang="1"] .bl-podium-corps{max-height:7rem}
+  .bl-podium img{width:min(100%,3.5rem)}
+  .bl-podium li[data-rang="1"] .mq-portrait{width:min(100%,4.5rem)}
+  .bl-podium i{height:1.75rem}.bl-podium li[data-rang="1"] i{height:3rem}.bl-podium li[data-rang="2"] i{height:2.25rem}
 }
 
 /* L'accueil (docs/design/accueil-jeux/) : la démo d'une manche en 10 s, trois temps puis la révélation */

@@ -38,7 +38,7 @@
 .bp-marques b[data-n="0"] i{opacity:.75}
 .bp-marques b[data-n="4"]{z-index:1}
 .bp-marques b[data-n="4"] i{font-size:max(1rem,1.1em)}
-.bp-marques b[data-genre=nom] i{translate:-12% -88%}
+.bp-marques b[data-genre=nom] i{translate:-12% -112%}
 .bp-marques b[data-genre=prime] i{background:var(--papier-bp);color:var(--nuit-bp);box-shadow:0 0 0 3px #f1c04a,0 8px 14px -6px rgb(20 50 45 / .8)}
 
 /* ---------- La partie au poste ---------- */
@@ -78,6 +78,11 @@
   .bp .bl-bande:has(li:nth-child(10)) li img{max-width:2.1rem}
 }
 
+@media (max-width:63.99rem) and (orientation:portrait){
+  /* Au téléphone, la pancarte est petite : l'indice s'écrit aussi en grand, sous les scores, comme à plat. */
+  .bp[data-relief] .bl-partie .bl-bulle-ligne:not(:has([data-vide])){position:static;width:auto;height:auto;min-height:3rem;clip-path:none;overflow:visible}
+  .bp[data-relief] .bl-bulle{background:var(--papier-bp);font-size:1.375rem}
+}
 @media (max-height:44rem) and (orientation:portrait){
   .bp-annonce{font-size:1.75rem}
 }

@@ -97,7 +97,7 @@
 .j-salon-col{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--e4);width:100%;max-width:28rem;height:100%;min-height:0}
 .j-salon-haut{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:var(--cible)}
 .j-salon-jeu,.j-salon-etiquette{font:400 .8125rem/1 Bungee,var(--police);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
-.j-salon-milieu{display:flex;flex-direction:column;justify-content:center;gap:var(--e5);min-height:0;overflow:auto}
+.j-salon-milieu{display:flex;flex-direction:column;justify-content:safe center;gap:var(--e5);min-height:0;overflow:auto}
 .j-salon-bas{display:flex;align-items:center;gap:var(--e3);min-height:var(--h-bouton)}
 .j-salon-bas .bouton.large{flex:1}
 .j-salon-titre{margin:0;font:400 clamp(2rem,1.6rem + 2vw,2.6rem)/1 var(--j-titre,Bungee,var(--police));font-weight:var(--j-titre-graisse,400);text-align:center}
@@ -134,6 +134,25 @@
 .j-ligne-reglages-texte{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e2);flex-wrap:wrap}
 .j-ligne-reglages .ic{width:20px;height:20px;flex:none}
 .j-ligne-reglages:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  /* Téléphone couché : le code et « Inviter » sur une ligne, les joueurs sur une rangée, tout tient. */
+  .j-salon-col{max-width:42rem;gap:var(--e2)}
+  .j-salon-milieu{gap:var(--e3)}
+  .j-code-salon{display:flex;align-items:center;justify-content:center;gap:var(--e4)}
+  .j-code-salon h1{font-size:2.75rem}
+  .j-code-salon>.j-salon-etiquette{display:none}
+  .j-places{display:flex;flex-wrap:wrap;justify-content:center}
+  .j-places li{width:4.6rem}
+}
+
+@media (max-height:620px) and (orientation:portrait){
+  .j-salon-milieu{gap:var(--e3)}
+  .j-bilan{gap:var(--e2);padding-top:var(--e2)}
+}
+
+/* Le code ne mène nulle part : le champ pour le corriger */
+.j-ferme .j-code-form{max-width:20rem}
 
 /* La fin */
 .j-bilan{display:grid;justify-items:center;gap:var(--e4);text-align:center}
