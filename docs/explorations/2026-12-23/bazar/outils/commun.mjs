@@ -26,3 +26,6 @@ export async function ouvrir() {
   await page.goto("file://" + path.join(FIGURINES, "moteur.html"));
   return { nav, page };
 }
+
+/** Le corps 3D d'une figurine : celui du site, ou sa version tête nue (`ours-nu`) calculée ici. */
+export const corps = (id) => (id.endsWith("-nu") ? path.join(BAZAR, "figurines", `${id}.corps`) : path.join(RACINE, "public/bande/visages", `${id}.corps`));

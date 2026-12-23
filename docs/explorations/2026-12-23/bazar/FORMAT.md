@@ -60,7 +60,8 @@ node outils/cuire.mjs <id>             le modèle du site, environ une minute
 
 | Quoi | Où |
 |---|---|
-| Où poser un objet sur chaque figurine | `ajustements.json` (écrit par `outils/exporter.mjs` d'après `moteur/morphologies.ts`) ; `oter` : les couleurs à cacher sous un chapeau ou des lunettes (la couronne du Roi gobelin, les lunettes du Randonneur) |
+| Où poser un objet sur chaque figurine | `ajustements.json` (écrit par `outils/exporter.mjs` d'après `moteur/morphologies.ts`) ; `oter` : les couleurs à cacher sous des lunettes |
+| La figurine quand elle met un chapeau | `figurines/<id>-nu.corps` à la place de son corps habituel : pour le Roi gobelin et L'IA avec tout chapeau (`nu: true`), pour le Rat et l'Ours seulement si le chapeau a `couvre: true` (`nu: "couvre"`). Refaits par `outils/tetes-nues.mjs` |
 | Poses, victoires, entrées en scène, mines | `moteur/gestes.ts` : des formules `faire(geste, avancement, secondes)`, valables pour toutes les figurines ; `poserFigurine` (`moteur/scene.ts`) en fait des matrices |
 | Auras et fonds de profil | `moteur/gestes.ts`, avec les volumes `fx-*` |
 | Tout ensemble, vivant | `moteur/plateau.ts` : `creerPlateau(toile, …)` puis `mettre(figurine, tenue)`, `jouer(geste)`, `dessiner(ms, dt)` |

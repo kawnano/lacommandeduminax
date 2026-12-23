@@ -21,6 +21,8 @@ export type Fiche = {
   action?: string;
   sol?: [number, number];
   dessus?: number;
+  /** Un chapeau assez grand pour cacher des oreilles. */
+  couvre?: boolean;
   prix?: number;
   comment?: string;
   pieces?: Record<string, { nom: string; pivot: [number, number, number]; parent?: number }>;

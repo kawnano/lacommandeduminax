@@ -17,6 +17,7 @@ for (const id of ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur",
   fs.copyFileSync(path.join(pub, "bande/visages", `${id}.corps`), path.join(sortie, "figurines", `${id}.bin`));
   fs.copyFileSync(path.join(pub, "bande/portraits", `${id}-128.webp`), path.join(sortie, "tetes", `${id}.webp`));
 }
+for (const f of fs.readdirSync(path.join(BAZAR, "figurines"))) fs.copyFileSync(path.join(BAZAR, "figurines", f), path.join(sortie, "figurines", f.replace(".corps", ".bin")));
 for (const f of fs.readdirSync(path.join(BAZAR, "modeles"))) if (f.endsWith(".corps")) fs.copyFileSync(path.join(BAZAR, "modeles", f), path.join(sortie, "modeles", f.replace(".corps", ".bin")));
 for (const f of fs.readdirSync(path.join(BAZAR, "vignettes"))) fs.copyFileSync(path.join(BAZAR, "vignettes", f), path.join(sortie, "vignettes", f));
 const poids = fs.readdirSync(sortie, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => fs.statSync(path.join(f.parentPath, f.name)).size);

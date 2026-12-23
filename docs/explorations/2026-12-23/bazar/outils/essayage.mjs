@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { BAZAR, ouvrir, RACINE } from "./commun.mjs";
+import { BAZAR, corps, ouvrir, RACINE } from "./commun.mjs";
 
 const fiches = Object.fromEntries(["compagnons", "accessoires", "meubles"].flatMap((f) => JSON.parse(fs.readFileSync(path.join(BAZAR, "catalogue", `${f}.json`), "utf8"))).map((o) => [o.id, o]));
 const qui = (process.env.QUI ?? "nain,gobelin,chat,parrain,randonneur,coureur,gorille,ours,durag,fee,base").split(","), tours = (process.env.TOURS ?? "0,0.8").split(",").map(Number), C = Number(process.env.COTE ?? 190);
@@ -19,7 +19,8 @@ for (const demande of process.argv.slice(2)) {
   const tete = objets.every((o) => ["yeux", "crane"].includes(o.fiche.repere)) && !process.env.ENTIER;
   for (const [i, q] of qui.entries())
     for (const [j, tour] of tours.entries()) {
-      const u = await page.evaluate((o) => window.porter(o), { qui: q, corps: b64(path.join(RACINE, `public/bande/visages/${q}.corps`)), objets, l: C, h: C, cadre: tete ? 1.75 : 2.6, vise: tete ? (q === "nain" ? 1.05 : q === "fee" ? 1.25 : 1.6) : 1.15, tour, geste: process.env.GESTE ? JSON.parse(process.env.GESTE) : undefined });
+      const nom = await page.evaluate(([id, chapeau]) => window.tetePour(id, chapeau), [q, objets.find((o) => o.fiche.repere === "crane")?.fiche]);
+      const u = await page.evaluate((o) => window.porter(o), { qui: q, corps: b64(corps(nom)), objets, l: C, h: C, cadre: tete ? 1.75 : 2.6, vise: tete ? (q === "nain" ? 1.05 : q === "fee" ? 1.25 : 1.6) : 1.15, tour, geste: process.env.GESTE ? JSON.parse(process.env.GESTE) : undefined });
       vues.push({ input: Buffer.from(u.split(",")[1], "base64"), left: i * C, top: j * C });
     }
   const f = `/tmp/bazar/essai-${demande.slice(0, 80)}.png`;

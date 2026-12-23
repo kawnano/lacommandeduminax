@@ -134,7 +134,7 @@ export function creerCabine(toile: HTMLCanvasElement) {
     for (let i = 0; i < m.n; i++) {
       q[0] = m.points[i * 4] * e; q[1] = m.points[i * 4 + 1] * e + C; q[2] = m.points[i * 4 + 2] * e;
       // La tête : au-dessus du cou, sauf ce que tiennent les mains, sur les côtés.
-      const t = fixe && seg(q, fixe[0], fixe[1])[0] < fixe[2] ? 0 : pente(a.cou - 0.045, a.cou + 0.045, q[1]) * (1 - pente(0.4 * e0, 0.48 * e0, Math.abs(q[0])) * (1 - pente(a.cou + 0.2 * e0, a.cou + 0.34 * e0, q[1])));
+      const t = fixe?.some((f) => seg(q, f[0], f[1])[0] < f[2]) ? 0 : pente(a.cou - 0.045, a.cou + 0.045, q[1]) * (1 - pente(0.42 * e0, 0.5 * e0, Math.abs(q[0])) * (1 - pente(a.cou + 0.05 * e0, a.cou + 0.16 * e0, q[1])));
       const jambe = (1 - pente(a.hanche - 0.09, a.hanche + 0.02, q[1])) * (1 - pente(a.larg, a.larg + 0.09, Math.abs(q[0]))) * pente(a.zmin - 0.07, a.zmin, q[2]) * (1 - pente(a.zmax, a.zmax + 0.07, q[2]));
       const v = [bras?.d ? suivre(q, bras.d) * (1 - t) : 0, bras?.g ? suivre(q, bras.g) * (1 - t) : 0, t, jambe * pente(-0.03, 0.05, q[0]), jambe * (1 - pente(-0.05, 0.03, q[0]))];
       for (let k = 0; k < 5; k++) poids[i * 8 + k] = v[k] * 255;

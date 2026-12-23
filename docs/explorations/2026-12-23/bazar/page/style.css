@@ -79,6 +79,12 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mot[hidden]{display:none}
 @keyframes mot{from{transform:translateY(-16px) scale(.9);opacity:0}}
 
+/* Au téléphone, un compagnon à acheter : son nom au-dessus, ses trois âges et l'achat dessous. */
+@media (max-width:59.99rem){
+  .fiche[data-achat]{flex-wrap:wrap;align-content:center;justify-content:space-between;gap:3px 8px;padding-block:0 4px}
+  .fiche[data-achat]>div:first-child{flex:0 0 100%}.fiche[data-achat] p{display:none}
+  .fiche[data-achat] .ages button{width:52px;height:44px}.fiche[data-achat] .bouton{min-height:44px}
+}
 /* Au téléphone, les Minax se lisent au coin de la scène. */
 @media (max-width:59.99rem){
   .entete{top:max(70px,calc(env(safe-area-inset-top) + 70px));right:12px;display:block}
@@ -91,11 +97,11 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent}
 /* Téléphone couché : la scène à gauche, l'étal à droite. */
 @media (max-width:59.99rem) and (orientation:landscape) and (max-height:34rem){
   .essai{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.heros{height:100dvh}.tetes button{width:44px;height:44px}
-  .entete{right:calc(50% + 12px)}#etal ul{grid-template-columns:repeat(3,minmax(0,1fr))}.albums{grid-template-columns:1fr}.fiche{height:66px}
+  .entete{right:calc(50% + 12px)}#etal ul{grid-template-columns:repeat(3,minmax(0,1fr))}.albums{grid-template-columns:1fr}.fiche{height:70px}
 }
 @media (min-width:60rem){
   html,body{height:auto}body{overflow:visible scroll}
-  .essai{grid-template:auto/minmax(26rem,42%) minmax(0,1fr);gap:28px;height:auto;max-width:92rem;margin:0 auto;padding:24px 28px 40px}
+  .essai{grid-template:auto/minmax(26rem,42%) minmax(0,1fr);gap:28px;height:auto;max-width:92rem;margin:0 auto;padding:24px 28px}
   .heros{position:sticky;top:24px;height:min(calc(100dvh - 48px),56rem);border-radius:28px;box-shadow:var(--ombre-objet);overflow:hidden}
   .tetes{flex-wrap:nowrap;justify-content:space-between;gap:2px;padding:14px 16px 2px}
   .tetes button{width:auto;height:auto;flex:0 1 52px;aspect-ratio:1;min-width:0}

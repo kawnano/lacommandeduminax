@@ -5,7 +5,7 @@
 import type { NomExpression } from "@/lib/expressions";
 import { echelle, mul, suite, tourX, tourY, tourZ, translation, type Mat } from "@/components/jeux/matrices";
 import { AURAS, DECORS, elan, pente, POSES, rebond, repos, type Fait, type Geste, type Jet } from "./gestes";
-import { place } from "./morphologies";
+import { place, tetePour } from "./morphologies";
 import { poserPieces, type Fiche } from "./mouvement";
 import { creerCabine, poserFigurine, type Dessin, type Modele, type Ombre } from "./scene";
 
@@ -16,6 +16,11 @@ type Grain = { m: Modele; jet: Jet; ne: number; vie: number; g: number[]; s: num
 type Ami = Pose & { anim: string; depuis: number; avant: string; fin: number; suite?: string };
 
 const COU = 1.15, REPOS_LONG = 16000;
+/** Ce qui jaillit de chaque compagnon quand on le touche. */
+const MAGIE: Record<string, Omit<Jet, "a">> = {
+  chevalier: { fx: "fx-etoile", n: 7, mode: "gerbe", taille: 0.8 }, cactus: { fx: "fx-note", n: 7, mode: "montee" }, dragon: { fx: "fx-nuage", n: 9, mode: "montee", taille: 0.7 },
+  yeti: { fx: "fx-nuage", n: 10, mode: "anneau", taille: 0.7 }, momie: { fx: "fx-coeur", n: 6, mode: "montee" }, genie: { fx: "fx-etoile", n: 12, mode: "tourbillon", taille: 0.7 }, coupe: { fx: "fx-confetti", n: 16, mode: "gerbe" },
+};
 /** Des nombres au hasard toujours pareils, de 0 à 1. */
 const sort = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const mixe = (a: number, b: number, v: number) => a + (b - a) * v;
@@ -48,14 +53,14 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
   let evolution: { de: Ami; vers: Pose; t0: number } | null = null;
   let action: { fait: Fait; t0: number; jets: number } | null = null, geste: Geste = repos(), passe: { g: Geste; t0: number } | null = null;
   let grains: Grain[] = [], decor: Modele | null = null, aura: Modele[] = [];
-  let tour = -0.12, elanTour = 0, touche = performance.now(), tenu = false;
+  let tour = -0.12, elanTour = 0, dosA: { t0: number; de: number } | null = null, touche = performance.now(), tenu = false;
   const cam = { cadre: 2.7, vise: 1.15, cx: 0, y0: 0, ax: 1.14 };
 
   /** La figurine sans ce qu'elle ôte pour porter un chapeau ou des lunettes. Les trois dernières restent en mémoire. */
   function habiller(id: string, t: Tenue) {
-    const sans = { crane: !!t.crane, yeux: !!t.yeux }, cle = `${id}${sans.crane ? "-c" : ""}${sans.yeux ? "-y" : ""}`;
+    const sans = { crane: !!t.crane, yeux: !!t.yeux }, fichier = tetePour(id, t.crane ? fiches.get(t.crane) : undefined), cle = `${fichier}${sans.crane ? "-c" : ""}${sans.yeux ? "-y" : ""}`;
     if (!figurines.has(cle)) {
-      figurines.set(cle, lire(figurine(id)).then((b) => cabine!.figurine(id, b, sans)).catch((e) => { figurines.delete(cle); throw e; }));
+      figurines.set(cle, lire(figurine(fichier)).then((b) => cabine!.figurine(id, b, sans)).catch((e) => { figurines.delete(cle); throw e; }));
       if (figurines.size > 4) figurines.delete(figurines.keys().next().value!);
     }
     return figurines.get(cle)!;
@@ -144,7 +149,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     const t = calme ? 0.4 : ms / 1000, liste: Dessin[] = [], ombres: Ombre[] = [];
     // Le cadre : la figurine seule de près, un peu plus loin avec un ami, un meuble ou un socle.
     const l = toile.width, h = toile.height, dessus = socl?.fiche.dessus ?? 0, gros = ami ? Math.max(0, ((evolution?.vers.fiche.taille ?? ami.fiche.taille) ?? 0.62) - 0.58) : 0;
-    const large = meuble ? (ami ? 4.5 : 3.9) : ami ? (socl ? 3.7 : 3.1) + gros * 3 : socl ? 2.3 : 1.95, haut = (meuble ? 3.05 : 2.85) + dessus * 0.85;
+    const large = meuble ? (ami ? 4.5 : 3.9) : ami ? (socl ? 3.7 : 3.1) + gros * 3 : socl ? 2.3 : 1.95, haut = (meuble ? 3.05 : 2.85) + dessus * 0.85 + (porte.crane && qui !== "nain" ? 0.34 : 0);
     const but = { cadre: Math.max(haut, (large * h) / l), cx: meuble ? (ami ? -0.2 : -0.6) : ami ? (socl ? 0.42 : 0.33) + gros * 1.3 : 0, y0: dessus };
     const v = dt > 200 || calme ? 1 : 1 - Math.exp(-dt / 130);
     cam.cadre = mixe(cam.cadre, but.cadre, v); cam.cx = mixe(cam.cx, but.cx, v); cam.y0 = mixe(cam.y0, but.y0, v);
@@ -212,7 +217,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
       const { vers } = evolution;
       evolution = null;
       ami = { ...vers, ne: ms, anim: "special", depuis: ms, avant: "repos", fin: ms + 2600 };
-      semer({ fx: "fx-etoile", n: 16, mode: "gerbe", a: 0, taille: 1 }, ms);
+      semer({ fx: "fx-etoile", n: 16, mode: "gerbe", a: 0, taille: 1, ami: true }, ms);
       eclat = ms;
     }
     if (ami) {
@@ -231,12 +236,17 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
 
     grains = grains.filter((gr) => ms - gr.ne < gr.vie);
     for (const gr of grains) if (ms >= gr.ne) {
-      const pres = gr.ne === eclat, m = voler(gr, (ms - gr.ne) / gr.vie, pres ? -0.55 : cam.y0);
-      liste.push({ m: gr.m, monde: pres ? mul(translation(ax, 0, az), m) : m });
+      const pres = gr.jet.ami, m = voler(gr, (ms - gr.ne) / gr.vie, pres ? -0.55 : cam.y0);
+      liste.push({ m: gr.m, monde: pres ? mul(suite(translation(ax, 0, az), echelle(0.8, 0.8, 0.8)), m) : m });
     }
     fond(t * 1000, liste, l, h);
 
     // Le plateau tourne sous le doigt, puis sur sa lancée.
+    if (dosA) {
+      const u = (ms - dosA.t0) / 3600, k = u < 0.3 ? pente(0, 0.3, u) * 0.5 : u < 0.7 ? 0.5 : 0.5 + pente(0.7, 1, u) * 0.5;
+      tour = dosA.de + k * (Math.PI * 2 + 0.3) - (u >= 1 ? 0.3 : 0.3 * pente(0.7, 1, u));
+      if (u >= 1) dosA = null;
+    }
     if (!tenu) { tour += elanTour * dt; elanTour *= Math.exp(-dt / 320); }
     const secoue = calme ? 0 : g.choc * 0.022;
     cabine!.viser(l, h, cam.cadre, cam.vise + secoue * Math.sin(ms * 0.09), 0.17, -cam.cx / ((cam.cadre * l) / h / 2));
@@ -265,7 +275,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     const liste: Dessin[] = [{ m: perso, monde: p.monde, os: p.os, humeur: { nom, t: maintenant + 900, qui: cle }, fondu: g.fondu, flash: g.flash }];
     for (const o of Object.values(porte)) { const pl = place(qui, o.fiche.repere); liste.push({ m: o.m, monde: mul(p.monde, o.fiche.repere === "crane" || o.fiche.repere === "yeux" ? mul(p.tete, pl) : pl), os: poserPieces(o.fiche, "repos", 0), fondu: g.fondu, flash: g.flash }); }
     if (gros) cabine.viser(l, h, petit ? 1.15 : 1.35, qui === "nain" ? 1.0 : qui === "fee" ? 1.15 : 1.42, 0.06);
-    else cabine.viser(l, h, 2.5 * Math.max(1, g.s) + loin * 0.5, 1.12 * Math.max(1, g.s) + loin * 0.72, 0.1);
+    else cabine.viser(l, h, (porte.crane ? 2.85 : 2.55) * Math.max(1, g.s) + loin * 0.5, (porte.crane ? 1.27 : 1.14) * Math.max(1, g.s) + loin * 0.72, 0.1);
     cabine.dessiner(liste, [], gros ? -0.15 : -0.25);
     const c = vers.getContext("2d")!;
     c.clearRect(0, 0, vers.width, vers.height);
@@ -285,16 +295,21 @@ export function creerPlateau(toile: HTMLCanvasElement, { fiches, modele, figurin
     if (meuble && vise(socl ? -1.95 : -1.6, 0, -0.75, 0.9, 2.1)) return "meuble";
     return null;
   }
-  const amuser = (anim: "joie" | "special") => { if (ami && !evolution) { ami.avant = ami.anim; ami.anim = anim; ami.depuis = maintenant; ami.fin = maintenant + (anim === "special" ? 2600 : 1200); ami.suite = undefined; } };
+  const amuser = (anim: "joie" | "special") => { if (ami && !evolution) {
+    const jet = MAGIE[ami.fiche.lignee ?? ""];
+    if (anim === "special" && jet && !calme) semer({ ...jet, a: 0, ami: true }, maintenant + 250);
+    ami.avant = ami.anim; ami.anim = anim; ami.depuis = maintenant; ami.fin = maintenant + (anim === "special" ? 2600 : 1200); ami.suite = undefined; } };
 
   return {
     mettre, jouer, dessiner, photographier, toucher, amuser,
     feter: () => { if (meuble) meuble.fete = maintenant + 2600; },
     tailler: cabine.tailler,
     /** Tourne le plateau d'un angle (radians). `lance` : la vitesse gardée au lâcher (radians par ms). */
-    tourner(da: number) { tour += da; tenu = true; touche = maintenant; },
+    tourner(da: number) { dosA = null; tour += da; tenu = true; touche = maintenant; },
     lacher(lance: number) { tenu = false; elanTour = calme ? 0 : Math.max(-0.02, Math.min(0.02, lance)); },
-    face() { tour = Math.round(tour / (2 * Math.PI)) * 2 * Math.PI - 0.12; elanTour = 0; },
+    /** Montre le dos un instant, puis revient : pour ce qui se porte derrière. */
+    montrerDos() { elanTour = 0; if (calme) tour = Math.PI + 0.3; else dosA = { t0: performance.now(), de: Math.round(tour / (2 * Math.PI)) * 2 * Math.PI - 0.12 }; },
+    face() { dosA = null; tour = Math.round(tour / (2 * Math.PI)) * 2 * Math.PI - 0.12; elanTour = 0; },
     reveiller() { touche = performance.now(); },
     pluie: (fx: string, n = 26) => { if (!calme) semer({ fx, n, mode: "pluie", a: 0 }, maintenant); },
     get occupe() { return !!action; },

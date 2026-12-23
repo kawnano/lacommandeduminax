@@ -8,7 +8,7 @@ import accessoires from "../catalogue/accessoires.json";
 import collections from "../catalogue/collections.json";
 import compagnons from "../catalogue/compagnons.json";
 import meubles from "../catalogue/meubles.json";
-import { AURAS, DECORS, ENTREES, MINES, POSES, repos, VICTOIRES, type Fait, type Geste } from "../moteur/gestes";
+import { AURAS, DECORS, ENTREES, MINES, POSES, VICTOIRES, type Fait, type Geste } from "../moteur/gestes";
 import type { Fiche } from "../moteur/mouvement";
 import { creerPlateau, type Endroit, type Tenue } from "../moteur/plateau";
 
@@ -80,7 +80,6 @@ function mesurer() { plateau?.tailler(Math.max(2, Math.round(toile.clientWidth *
 new ResizeObserver(mesurer).observe(toile);
 
 let avant = 0, boucle = 0, visible = true;
-const aPhotographier: Article[] = [];
 function image(ms: number) {
   boucle = 0;
   if (!visible || document.hidden) return;
@@ -96,10 +95,10 @@ function image(ms: number) {
 let figee = false;
 const relancer = () => { if (!boucle && !figee) boucle = requestAnimationFrame(image); };
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; avant = 0; if (visible) relancer(); }).observe(scene);
-document.addEventListener("visibilitychange", () => { avant = 0; relancer(); });
+document.addEventListener("visibilitychange", () => { avant = 0; if (immobile !== Infinity) immobile = performance.now(); relancer(); });
 
 /* Les cartes des gestes : ta figurine, dans la pose. Une photo par image, seulement celles que l'on voit. */
-const INSTANT: Record<string, [number, number]> = { "vic-salto": [0.3, 0.6], "vic-toupie": [0.86, 1], "vic-sumo": [0.2, 0.5], "vic-fusee": [0.36, 0.5], "vic-glisse": [0.3, 0.17], "vic-geant": [0.6, 1], "vic-pluie": [0.5, 0.2], "vic-coeur": [0.3, 0.6], "ent-pouf": [0.8, 0.5], "ent-chute": [0.24, 0.42], "ent-tornade": [0.62, 1], "ent-eclair": [0.3, 0.3], "ent-teleport": [0.52, 1], "ent-ressort": [0.3, 0.5], "ent-jackpot": [0.7, 1], "pose-danse": [0, 0.35], "pose-sieste": [0, 1], "pose-equilibre": [0, 0.4] };
+const INSTANT: Record<string, [number, number]> = { "vic-salto": [0.235, 0.6], "vic-toupie": [0.86, 1], "vic-sumo": [0.2, 0.5], "vic-fusee": [0.36, 0.5], "vic-glisse": [0.3, 0.17], "vic-geant": [0.6, 1], "vic-pluie": [0.5, 0.2], "vic-coeur": [0.3, 0.6], "ent-pouf": [0.8, 0.5], "ent-chute": [0.24, 0.42], "ent-tornade": [0.62, 1], "ent-eclair": [0.3, 0.3], "ent-teleport": [0.52, 1], "ent-ressort": [0.3, 0.5], "ent-jackpot": [0.7, 1], "pose-danse": [0, 0.35], "pose-sieste": [0, 1], "pose-equilibre": [0, 0.4] };
 const gestuel = (a: Article) => !!a.fait || !!a.mine;
 let vues = new Map<string, { carte: HTMLCanvasElement; vue: boolean; faite: string }>();
 const oeil = new IntersectionObserver((l) => l.forEach((e) => { const v = vues.get((e.target as HTMLElement).dataset.id!); if (v) v.vue = e.isIntersecting; }), { rootMargin: "80px" });
@@ -145,7 +144,9 @@ function essayer(a: Article) {
   else if (deja) { delete t[clef(a.genre)]; choisi = null; }
   else (t as Record<string, string>)[a.genre] = a.id;
   if (a.genre === "crane" && !deja && a.id === "toque" && tenue.crane === "casserole") trouver("oeuf-au-plat");
-  void habiller(t);
+  const dos = a.genre === "dos" && !deja;
+  if (!dos && calme) plateau?.face();
+  void habiller(t).then(() => { if (dos && tenue.dos === a.id) plateau?.montrerDos(); });
 }
 function voirStade(id: string) { choisi = articles.get(id)!; void habiller({ ...tenue, compagnon: id }); }
 
@@ -184,7 +185,10 @@ function trouver(id: string) {
   if (trouves.has(id)) return;
   trouves.add(id); aMoi.add(id);
   const a = articles.get(id)!;
-  setTimeout(() => { choisi = a; annoncer(`Secret trouvé : ${a.nom}`); plateau?.pluie("fx-etoile", 18); void habiller({ ...tenue, [a.genre]: id }).then(() => plateau?.jouer(CONTENT)); }, id === "oeuf-au-plat" ? 900 : 0);
+  setTimeout(() => { choisi = a; annoncer(`Secret trouvé : ${a.nom}`); plateau?.pluie("fx-etoile", 18); const avant = tenue.crane;
+    void habiller({ ...tenue, [a.genre]: id }).then(() => plateau?.jouer(CONTENT));
+    // L'auréole vient toute seule : elle ne fait que passer, et rend sa place au chapeau (ou à la couronne).
+    if (id === "aureole") setTimeout(() => { if (tenue.crane === id) { if (choisi === a) choisi = null; void habiller({ ...tenue, crane: avant }); } }, 6000); }, id === "oeuf-au-plat" ? 900 : 0);
   if (SECRETS.every((s) => trouves.has(s))) setTimeout(() => trouver("armoire-secrete"), 4500);
 }
 function surveiller(ms: number) { if (ms - immobile > 10000 && !figee && plateau?.qui && !chargement) { immobile = Infinity; trouver("aureole"); } }
@@ -322,6 +326,7 @@ function peindre() {
 /** Sous la figurine : ce que l'on regarde, et une seule chose à faire. */
 function fiche() {
   const f = $("#fiche"), a = choisi;
+  f.removeAttribute("data-ages"); f.removeAttribute("data-achat");
   if (!a) {
     const ami = tenue.compagnon ? articles.get(tenue.compagnon) : null;
     f.replaceChildren(el("div", {}, el("h2", {}, surnom(qui)), el("p", {}, ami ? `Avec ${ami.fiche!.nom.replace(/^L/, "l")}. Touche-le.` : "Touche un objet pour l'essayer.")));
@@ -335,13 +340,12 @@ function fiche() {
     f.replaceChildren(
       el("div", {}, el("h2", {}, a.nom), el("p", {}, sous ?? "Il grandit avec toi.")),
       el("div.ages", { role: "group", "aria-label": "Ses trois âges" }, ...lignee.map((x) => el("button", { type: "button", "aria-pressed": String(x.id === a.id), "aria-label": x.titre, title: x.titre, onclick: () => voirStade(x.id) }, el("img", { src: `vignettes/${x.id}.webp`, alt: "", draggable: "false" })))),
-      aMoi.has(base.id) ? null! : achat(base),
+      ...(aMoi.has(base.id) ? [] : [achat(base)]),
     );
     f.toggleAttribute("data-ages", true);
-    [...f.childNodes].forEach((n) => n.nodeName === "#text" && n.remove());
+    f.toggleAttribute("data-achat", !aMoi.has(base.id));
     return;
   }
-  f.removeAttribute("data-ages");
   const moi = aMoi.has(a.id), rejoue = a.genre === "victoire" || a.genre === "entree";
   const quoi = moi ? (a.prix === 0 ? "Offert à tout le monde." : a.comment && a.obtention !== "bazar" ? a.comment : "À toi.") : dispo(a) ? (collections.find((c) => c.id === a.collection)?.nom ?? "") : a.comment!;
   const texte = el("div", {}, el("h2", {}, a.nom), el("p", {}, quoi));

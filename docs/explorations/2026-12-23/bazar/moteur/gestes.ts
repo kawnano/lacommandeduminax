@@ -23,7 +23,9 @@ export type Geste = {
 export const repos = (): Geste => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, pivot: 0, ecrase: 0, s: 1, tx: 0, ty: 0, tz: 0, jD: 0, jG: 0, bD: 0, bG: 0, fondu: 0, flash: 0, choc: 0 });
 
 /** Un jet de petits volumes : lequel, combien, d'où, comment. */
-export type Jet = { fx: string; n: number; mode: "gerbe" | "pluie" | "anneau" | "tourbillon" | "chute" | "montee"; a: number; duree?: number; taille?: number; y?: number };
+export type Jet = { fx: string; n: number; mode: "gerbe" | "pluie" | "anneau" | "tourbillon" | "chute" | "montee"; a: number; duree?: number; taille?: number;
+  /** Il part du compagnon, pas de la figurine. */
+  ami?: boolean };
 export type Fait = { id: string; nom: string; obtention: string; prix?: number; comment?: string; collection?: string; exemple?: number[]; teinte: string; duree: number; signe: string; jets?: Jet[]; faire: (g: Geste, u: number, t: number) => void };
 
 const { sin, cos, PI, abs, min, max, pow } = Math;
