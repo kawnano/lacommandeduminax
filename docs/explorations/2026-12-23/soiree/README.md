@@ -58,10 +58,10 @@ Mesuré sur une soirée de six épreuves, huit téléphones simulés, serveur et
 
 | | |
 |---|---|
-| Aller-retour d'un geste | 1,7 ms au milieu, 6 ms pour les 1 % les plus lents |
-| Gestes refusés | 0 sur 1 449 |
-| Débit vers la télé | 6 Ko par seconde en moyenne |
-| Débit vers un téléphone | 2 Ko par seconde en moyenne |
+| Aller-retour d'un geste | 1,7 ms au milieu, 5 ms pour les 1 % les plus lents |
+| Gestes refusés | 0 sur 1 902 |
+| Débit vers la télé | 7,5 Ko par seconde en moyenne |
+| Débit vers un téléphone | 2,3 Ko par seconde en moyenne |
 | Flux cassés exprès pendant la partie | 52, soirée terminée normalement |
 
 Ces délais ne comptent pas le réseau : en vrai, il faut ajouter le Wi-Fi, ou l'aller-retour jusqu'au serveur du site.
