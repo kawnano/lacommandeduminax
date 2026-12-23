@@ -202,6 +202,19 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
     }
   }, [etat, ecran, choix, moteur, compteurs]);
 
+  // On quitte la page (Next la garde, cachée) : au retour, on repart de l'accueil du jeu, avec sa démo, pas d'un match arrêté.
+  useEffect(
+    () => () => {
+      enMenu.current = false;
+      setEcran("accueil");
+      setPause(false);
+      setAide(false);
+      setIndice(null);
+      setLegende(null);
+    },
+    [],
+  );
+
   // Chaque écran a ses panneaux : la scène se recadre au-dessus.
   useEffect(() => {
     moteur.current?.mesurer();
