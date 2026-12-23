@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'année du Minax</title>
+<meta name="claude:search" content="Maquette interactive de la progression de La Commande du Minax. On regarde un joueur inventé vivre une année en accéléré avec les règles d'aujourd'hui puis avec celles proposées, on change les réglages, et on essaie la grande commande de la semaine, la statue du groupe, les saisons, les trophées, les titres et les exploits secrets. Style jouet en 3D, figurines chibi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=localStorage.getItem("minax-theme");if(t)document.documentElement.dataset.theme=t;else if(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.dataset.theme="sombre"}catch{}
+if(document.documentElement.dataset.theme==="dark")document.documentElement.dataset.theme="sombre"</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav class="menu" aria-label="Les écrans de la maquette"></nav>
+<main id="vue" tabindex="-1"></main>
+<dialog class="feuille" id="feuille"></dialog>
+<div class="mot" id="mot" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
