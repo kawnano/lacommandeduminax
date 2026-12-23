@@ -34,6 +34,8 @@ type Joueur = Identite & {
   perso: IdFigurine;
   connexions: number;
   enLigne: boolean;
+  /** Combien de fois il est parti : l'abandon ne vaut que pour le dernier départ. */
+  departs: number;
   victoires: number;
   /** Touches tenues, appuis comptés et appuis pas encore joués (saut, frappe, pouvoir). */
   tenu: Entree;
@@ -223,6 +225,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
     perso: figurine,
     connexions: 0,
     enLigne: true,
+    departs: 0,
     victoires: 0,
     tenu: { ...ENTREE_VIDE },
     appuis: [0, 0, 0],
@@ -293,8 +296,9 @@ function horsLigne(code: string, id: string) {
   diffuser(s);
   if (s.phase === "match") {
     const numero = s.numero;
+    const depart = ++j.departs;
     const t = setTimeout(() => {
-      if (etat().salons.get(code) === s && s.phase === "match" && s.numero === numero && !j.enLigne && s.joueurs.get(id) === j) finir(s, j);
+      if (etat().salons.get(code) === s && s.phase === "match" && s.numero === numero && j.departs === depart && !j.enLigne && s.joueurs.get(id) === j) finir(s, j);
     }, ABANDON_MS);
     t.unref?.();
   }

@@ -104,3 +104,35 @@ describe("La balance : un devin parti", () => {
     expect(balance._vue(code, "a").phase).toBe("revele");
   });
 });
+
+describe("La lucarne : un réseau qui flanche en plein match", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    lucarne._toutFermer();
+    vi.useRealTimers();
+  });
+  function match() {
+    const code = lucarne.creerSalon();
+    lucarne.rejoindre(code, "a", qui("Un"));
+    lucarne.rejoindre(code, "b", qui("Deux"));
+    lucarne.ecouter(code, "a", () => {});
+    const partir = lucarne.ecouter(code, "b", () => {});
+    lucarne.lancer(code, "a");
+    return { code, partir };
+  }
+
+  it("revenu puis reparti : l'abandon se compte depuis le dernier départ", () => {
+    const { code, partir } = match();
+    partir();
+    vi.advanceTimersByTime(10_000);
+    const repartir = lucarne.ecouter(code, "b", () => {});
+    vi.advanceTimersByTime(2_000);
+    repartir();
+    vi.advanceTimersByTime(12_000);
+    expect(lucarne._vue(code, "a").phase).toBe("match");
+    vi.advanceTimersByTime(8_000);
+    expect(lucarne._vue(code, "a")).toMatchObject({ phase: "fin", abandon: expect.any(String) });
+  });
+});
