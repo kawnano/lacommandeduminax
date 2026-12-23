@@ -24,6 +24,12 @@ export type Visage = {
   sourcilDiscret?: boolean;
   /** Milieu (x, y le plus bas), demi-largeur, creux du sourire, demi-épaisseur du trait. */
   bouche: readonly [number, number, number, number, number];
+  /** Une bouche en boudin : fermée, ses bouts sont ronds au lieu d'être coupés net. */
+  boutsRonds?: boolean;
+  /** L'épaisseur du bord de la bouche ouverte (1 sans rien). */
+  levre?: number;
+  /** Des fossettes creusées dans les joues de la sculpture, plus creuses quand il sourit : écart, hauteur, rayon, creux ajouté. */
+  fossettes?: readonly [number, number, number, number];
   /** Une bouche invisible au repos (cachée sous la moustache). */
   boucheDiscrete?: boolean;
   /** La bouche au repos est déjà ouverte sur les dents (le Gorille) : hauteur, sous le trait du haut. */
@@ -74,11 +80,14 @@ export const VISAGES: Readonly<Record<string, Visage>> = {
   base: BASE,
   nain: {
     place: [0.81, 0, -0.2541, 0],
-    oeil: [0.17, 1.37, 0.395, 1.05],
+    oeil: [0.17, 1.37, 0.395, 1.12],
     sourcil: [0.1, 1.485, 0.25, 1.49, 0.027, 0.018],
-    bouche: arc(0, 1.235, 0.115, 0.015, 0.045),
+    bouche: arc(0, 1.235, 0.115, 0.0145, 0.047),
+    boutsRonds: true,
+    levre: 0.6,
+    fossettes: [0.262, 1.226, 0.036, 0.01],
     poils: [0.045, 0.02, 0.011],
-    trait: [0.16, 0.04, 0.025],
+    trait: [0.17, 0.042, 0.03],
   },
   gobelin: {
     teint: 0.5,

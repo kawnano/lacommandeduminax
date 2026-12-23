@@ -374,7 +374,7 @@ export function creerScene(toile: HTMLCanvasElement, { forcer = false, calme = f
           lacet: Math.sin(S.t * 0.7) * 0.12 * vent + (large ? 0.22 : 0),
           taille: q.taille,
           regard: S.indice ? 0 : -0.15,
-          humeur: { nom: S.indice ? "malicieux" : "pensif", t: S.t * 1000 },
+          humeur: { nom: S.indice ? (S.balance === "nain" ? "clin" : "malicieux") : "pensif", t: S.t * 1000 }, // malicieux, le Nain grimace
           ecrase: Math.sin(S.t * 2.2) * 0.01 * vent,
         }),
       );

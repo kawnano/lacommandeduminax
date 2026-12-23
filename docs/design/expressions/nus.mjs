@@ -18,7 +18,7 @@ const YEUX = "yeux(", SOURIRE = "sourire(", CILS = ["cap(q,vec3(.215,1.415", "ca
 /** Les pièces à retirer de chaque sculpture : un morceau de la ligne qui les pose. */
 const TRAITS = {
   base: [YEUX, SOURIRE, "rc(q,vec3(.1,1.475"],
-  nain: [YEUX, SOURIRE, "rc(tq,vec3(.1,1.485"],
+  nain: [YEUX, "risette(", "rc(tq,vec3(.1,1.485"],
   gobelin: ["ell(q-vec3(.18,1.35,.385)", "ell(q-vec3(.17,1.345", "length(p-vec3(.185,1.372", "length(p-vec3(-.155,1.372", "U(h,so,9)", SOURIRE, "rc(q,vec3(.12,1.07"],
   chat: ["ell(q-vec3(.175,1.375", "length(p-vec3(.195,1.406", "length(p-vec3(-.155,1.406", "rc(q,vec3(.115,1.508", "U(h,so*.8,12)"],
   parrain: [YEUX, "max(ell(q-vec3(.18,1.395", "rc(q,vec3(.09,1.49", "ell(p-vec3(0,1.165,.5)"],

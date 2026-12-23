@@ -103,7 +103,7 @@ export function useMine(ref: RefObject<HTMLElement | null>, vue: VueNain | null,
           }
         }
         const [t, d] = [resultat(moi), resultat(autre)];
-        s.humeur("nain", t?.juste ? "rire" : d?.juste ? "malicieux" : "fourire");
+        s.humeur("nain", t?.juste ? "rire" : d?.juste ? "clin" : "fourire");
         if (t?.juste && (!d?.juste || (t.ms ?? 0) <= (d.ms ?? 0))) s.feter("nain");
       });
     }

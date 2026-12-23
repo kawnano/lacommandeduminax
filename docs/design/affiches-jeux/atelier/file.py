@@ -320,7 +320,7 @@ with sans_salle():
     o = assis(1, "coureur", "rire", 1.0, incline=-6, grosse_tete=1.08, garder=lambda P: sans_bras)
     bras_leves(o, "#f2b92c", "#27366f", "#c98d63", bracelet="#e2352a")
     assis(2, "parrain", "blase", 1.0, grosse_tete=1.1)
-    assis(3, "nain", "crie", 1.55, bas=0.45)
+    assis(3, "nain", "fourire", 1.55, bas=0.45)
     # le miel de l'Ours s'envole
     miel = matiere("#ffab1f", 0.12, vernis=0.8)
     for x, y, z, r in ((0.62, -0.62, 1.36, 0.06), (0.93, -0.55, 1.5, 0.085), (1.12, -0.45, 1.75, 0.06), (1.42, -0.3, 1.98, 0.08)):

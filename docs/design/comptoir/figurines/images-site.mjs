@@ -1,5 +1,5 @@
 // Toutes les images fixes d'une figurine, en une commande, partout où le site en montre une (hors portraits : portraits.mjs).
-//   node images-site.mjs <id…>   TOUR=1 : seulement le tour
+//   node images-site.mjs <id…>   TOUR=1 : seulement le tour   BRUTS=dossier : garde chaque vue brute et reprend celles qui y sont déjà (vider le dossier si le modèle change)
 // Écrit dans public/bande/ : entiere (480), animateur (720 et 330), figurines et tetes (la tête et le haut du corps), tours (12 vues), danse (sans ombre),
 // et dans docs/design/comptoir/images/ : <id>, tete-<id> et tour-<id> (24 cases : 24 vues pour le nain, dont le jeu les utilise toutes, ou avec LONG=1 ; sinon 12 vues doublées). Seuls les dossiers où la figurine est déjà présente sont touchés.
 // Peu de passes, puis le grain est retiré (debruiter.mjs) : environ 5 minutes par figurine sans carte graphique (CHEMIN_CHROMIUM=/opt/pw-browsers/chromium).
@@ -12,6 +12,7 @@ import { ombre } from "./ombre.mjs";
 
 const ici = import.meta.dirname, images = path.join(ici, "../images"), public_ = path.join(ici, "../../../../public/bande");
 const bande = JSON.parse(fs.readFileSync(path.join(ici, "bande.json"), "utf8"));
+const bruts = process.env.BRUTS;
 const PASSES = +(process.env.PASSES ?? 144), PASSES_TOUR = +(process.env.PASSES_TOUR ?? 32);
 /** Le carré de la tête, dans l'image de 600 de large : celui de bande.json, ou celui de l'IA et de la figurine de base. */
 const TETES = { fee: [140, 193.3, 320], base: [115, 130, 350] };
@@ -23,7 +24,13 @@ page.on("pageerror", (e) => console.error(e.message));
 await page.goto("file://" + path.join(ici, "moteur.html"));
 for (const id of process.argv.slice(2)) {
   const t = Date.now(), src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8");
-  const vue = async (w, h, n, angle, force) => debruiter(Buffer.from((await page.evaluate((a) => globalThis.rendre(a), { nom: id, src, w, h, n, angle, zoom: 2.9, vue: [0.55, 7.5, 1.13] })).split(",")[1], "base64"), force);
+  const vue = async (w, h, n, angle, force) => {
+    const garde = bruts && path.join(bruts, `${id}-${w}-${n}-${angle.toFixed(3)}.png`);
+    if (garde && fs.existsSync(garde)) return debruiter(fs.readFileSync(garde), force);
+    const png = Buffer.from((await page.evaluate((a) => globalThis.rendre(a), { nom: id, src, w, h, n, angle, zoom: 2.9, vue: [0.55, 7.5, 1.13] })).split(",")[1], "base64");
+    if (garde) fs.writeFileSync(garde, png);
+    return debruiter(png, force);
+  };
   const deja = (...f) => fs.existsSync(path.join(...f));
   if (!process.env.TOUR) {
     const brute = await vue(900, 1200, PASSES, 0.28), image = await ombre(brute, true);
