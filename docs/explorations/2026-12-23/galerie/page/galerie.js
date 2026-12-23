@@ -61,15 +61,16 @@ const comparer = paires => {
   const avant = h('img', { alt: 'Avant' }), apres = h('img', { alt: 'Après' }), legende = h('p.legende', { 'aria-live': 'polite' });
   const curseur = h('input', { type: 'range', min: 0, max: 100, value: 50, 'aria-label': 'Glisser entre avant et après', oninput: e => cadre.style.setProperty('--x', e.target.value + '%') });
   const cadre = h('div.rideau', {}, avant, h('div.apres', {}, apres), h('i.barre', { 'aria-hidden': 'true' }), curseur);
+  const cotes = h('div.cotes', { 'aria-hidden': 'true' }, h('span', {}, 'Avant'), h('span', {}, 'Après'));
   const minis = paires.map((p, i) => h('button.mini', { type: 'button', 'aria-label': p.legende, onclick: () => montrer(i) }, h('img', { src: p.mini, alt: '', loading: 'lazy' })));
   const montrer = i => {
     const p = paires[i];
     avant.src = p.avant; apres.src = p.apres; legende.textContent = p.legende; curseur.value = 50;
-    cadre.style.cssText = `--x:50%;--l:${p.taille[0]};--h:${p.taille[1]}`;
+    cadre.style.cssText = cotes.style.cssText = `--x:50%;--l:${p.taille[0]};--h:${p.taille[1]}`;
     minis.forEach((m, j) => m.setAttribute('aria-pressed', i === j));
   };
   montrer(0);
-  return h('section.partie', {}, h('h2', {}, 'Avant, après'), legende, h('div.cotes', { 'aria-hidden': 'true' }, h('span', {}, 'Avant'), h('span', {}, 'Après')), cadre, h('div.minis', {}, minis));
+  return h('section.partie', {}, h('h2', {}, 'Avant, après'), legende, cotes, cadre, h('div.minis', {}, minis));
 };
 const fiche = c => {
   // Un lien vers GitHub n'est pas un prototype : il reste dans « Pour l'intégrer ».
