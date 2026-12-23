@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 import "@/styles/neuf-vies.css";
 import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { NeufVies } from "@/components/neuf-vies/NeufVies";
+import { donnerBillet } from "@/server/billet";
 import { classementNeufVies } from "@/server/neuf-vies/lecture";
 
 export const metadata: Metadata = { title: "Les neuf vies" };
@@ -24,5 +25,5 @@ export default function PageNeufVies() {
 
 async function Jeu() {
   const r = await classementNeufVies();
-  return <NeufVies classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} />;
+  return <NeufVies classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} billet={donnerBillet("neuf-vies")} />;
 }

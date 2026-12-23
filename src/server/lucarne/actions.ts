@@ -3,10 +3,11 @@
 import { z } from "zod";
 import type { Compteurs } from "@/lib/lucarne/objectifs";
 import { IDS_FIGURINES } from "@/lib/lucarne/regles";
-import { NB_TOURS, tourPlausible, type ClassementLucarne } from "@/lib/lucarne/tournoi";
+import { matchPlausible, NB_TOURS, tourPlausible, type ClassementLucarne } from "@/lib/lucarne/tournoi";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
+import { dureePossible } from "@/server/billet";
 import { adresseIp } from "@/server/auth/requete";
 import { noterPartie } from "@/server/activite/service";
 import { jetonAppareilOuNouveau } from "@/server/salons/joueur";
@@ -29,6 +30,8 @@ const schemaMatch = z
     points: z.number().int().min(0).max(1_000_000).optional(),
     /** Mes buts de la tête (objectif du Rat). */
     tetes: petit.optional(),
+    /** Celui de la page (src/server/billet.ts). */
+    billet: z.string().max(200),
   })
   .strict();
 export type MatchFini = z.infer<typeof schemaMatch>;
@@ -48,10 +51,11 @@ export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record
     if (!consommer(cle, 180, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup de matchs d'un coup. Réessaie dans un moment.");
     const gagne = d.buts > d.encaisses;
     const tour = d.mode === "tournoi" && gagne && d.tour !== undefined && d.points !== undefined ? { figurine: d.figurine, tour: d.tour, points: d.points, buts: d.buts, encaisses: d.encaisses, duree: d.duree } : null;
-    if (tour && !tourPlausible(tour)) throw new ErreurAcces("INVALIDE", "Ce score n'a pas l'air possible.");
+    const vrai = matchPlausible(d) && dureePossible("lucarne", d.billet, d.duree);
+    if (tour && !(vrai && tourPlausible(tour))) throw new ErreurAcces("INVALIDE", "Ce score n'a pas l'air possible.");
     const record = moi && tour ? await service.enregistrer(moi.id, tour) : false;
-    // Un match trop court pour être vrai ne compte pas pour les objectifs.
-    const compteurs = moi ? await service.compterMatch(moi.id, d.duree >= 20 ? { gagne, encaisses: d.encaisses, tetes: Math.min(d.tetes ?? 0, d.buts) } : null) : null;
+    // Un match qui n'est pas allé au bout ne compte pas pour les objectifs.
+    const compteurs = moi ? await service.compterMatch(moi.id, vrai ? { gagne, encaisses: d.encaisses, tetes: Math.min(d.tetes ?? 0, d.buts) } : null) : null;
     const fin = new Date();
     noterPartie({
       jeu: "lucarne",

@@ -103,11 +103,14 @@ const commandes = (t: TableTouches): Commande[] => [
   { action: "Pause", touches: [ecrireTouche(t.pause[0])] },
 ];
 
-export function NeufVies({ classementInitial }: { classementInitial: ClassementNeufVies }) {
+/** `billet` : l'heure de la page signée par le serveur, renvoyée avec chaque montée (src/server/billet.ts). */
+export function NeufVies({ classementInitial, billet: billetPage }: { classementInitial: ClassementNeufVies; billet: string }) {
   const racine = useRef<HTMLDivElement>(null);
   const moteur = useRef<Moteur | null>(null);
   const [ecran, setEcran] = useState<Ecran>("accueil");
   const [classement, setClassement] = useState(classementInitial);
+  // Le premier : une page relue par le serveur en pleine montée en donnerait un plus récent que son départ.
+  const [billet] = useState(billetPage);
   const [fin, setFin] = useState<Fin | null>(null);
   const [legende, setLegende] = useState<Legende | null>(null);
   const [aide, setAide] = useState(false);
@@ -134,10 +137,10 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
     setFin({ ...m, avant: monRecord, envoi: connecte ? "en-cours" : "sans-compte" });
     if (!connecte) {
       if (m.hauteur > monRecord) garderRecord(m.hauteur);
-      void noterMonteeSansCompte(m).catch(() => {});
+      void noterMonteeSansCompte(m, billet).catch(() => {});
       return;
     }
-    void enregistrerMontee(m).then(
+    void enregistrerMontee(m, billet).then(
       (r) => {
         if (r.ok) setClassement(r.donnees.classement);
         setFin((x) => x && { ...x, envoi: r.ok ? "garde" : "refuse" });

@@ -111,6 +111,21 @@ describe.skipIf(!avecBase)("activité (base réelle)", async () => {
     expect(vu).toEqual({ "ana:accueil": [jour, 70], "ana:jeux": [jour, 20], "ben:jungles": [jour, 60] });
   });
 
+  it("compte tout le temps d'une longue visite, sur un ou deux appareils, mais pas plus qu'il ne s'en écoule", async () => {
+    const { noterTemps } = await import("@/server/activite/temps");
+    const t = Date.UTC(2027, 0, 1, 8);
+    // Quatre heures, un envoi par minute, avec un peu de retard de temps en temps.
+    let somme = 0;
+    for (let i = 1; i <= 240; i++) somme += noterTemps("c-long", { jeux: 60 }, t + i * 60_000 + (i % 7) * 500);
+    expect(somme).toBe(240 * 60);
+    // Deux appareils en même temps : le temps qui passe, plus trois minutes d'avance au départ.
+    let deux = 0;
+    for (let i = 1; i <= 60; i++) for (const d of [0, 20_000]) deux += noterTemps("c-deux", { jeux: 60 }, t + i * 60_000 + d);
+    expect(deux).toBeGreaterThanOrEqual(3600);
+    expect(deux).toBeLessThanOrEqual(3600 + 180);
+    (service._enAttente() as Map<string, number>).clear();
+  });
+
   it("un compte supprimé entre-temps n'empêche pas d'écrire celui des autres", async () => {
     const eve = await compteDeTest("eve");
     service.ajouterTemps(eve.id, { profil: 10 });

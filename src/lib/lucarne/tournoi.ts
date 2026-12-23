@@ -1,4 +1,4 @@
-import { IDS_FIGURINES, type IdFigurine } from "./regles";
+import { IDS_FIGURINES, R, type IdFigurine } from "./regles";
 
 /**
  * Le tournoi du city (solo) : huit matchs contre les autres figurines, de plus en plus fortes.
@@ -15,13 +15,25 @@ export const NIVEAU_RAPIDE = 0.5;
 /** Les points d'une victoire au tour i, avec cet écart de buts. */
 export const pointsVictoire = (tour: number, ecart: number) => 100 + 40 * tour + 25 * Math.max(1, ecart);
 
-/** Écart de buts au-delà duquel un score n'a pas l'air possible (60 s de match). */
-const ECART_MAX = 25;
+/** Écart de buts au-delà duquel un score n'a pas l'air possible (60 s de match ; le meilleur des ordinateurs fait 13). */
+const ECART_MAX = 40;
 /** Le plus grand total possible après avoir gagné les tours 0 à `tour`. */
 export function pointsMax(tour: number): number {
   let s = 0;
   for (let i = 0; i <= tour; i++) s += pointsVictoire(i, ECART_MAX);
   return s;
+}
+
+/** Le but en or peut se faire attendre. */
+const DUREE_MAX = 3600;
+
+/**
+ * Un match joué jusqu'au bout : le temps réglementaire, plus la célébration et le nouvel engagement après chaque but
+ * (sauf le dernier, qui peut être en or), à une seconde près.
+ */
+export function matchPlausible(m: { buts: number; encaisses: number; duree: number }): boolean {
+  const arrets = Math.max(0, m.buts + m.encaisses - 1) * (R.pauseBut + R.reprise);
+  return m.duree >= Math.floor(R.duree + arrets) - 1 && m.duree <= DUREE_MAX;
 }
 
 /** Un tour gagné, envoyé au serveur pour le classement. */
@@ -36,9 +48,9 @@ export function tourPlausible(t: TourGagne): boolean {
     t.buts > t.encaisses &&
     t.buts - t.encaisses <= ECART_MAX &&
     t.points >= pointsVictoire(0, 1) &&
-    t.points <= pointsMax(t.tour) &&
-    t.duree >= 20 &&
-    t.duree <= 900
+    // Les tours d'avant au mieux, et celui-ci avec son écart.
+    t.points <= pointsMax(t.tour - 1) + pointsVictoire(t.tour, t.buts - t.encaisses) &&
+    matchPlausible(t)
   );
 }
 
