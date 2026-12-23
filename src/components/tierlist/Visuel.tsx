@@ -18,7 +18,9 @@ export function Visuel({ carte, grand = false, affiche, tot = false, className =
   // Sans image : le titre en gros au milieu, d'autant plus gros qu'il est court.
   const [fond, texte] = TEINTES_MOTS[carte.teinte] ?? TEINTES_MOTS[0];
   const n = carte.titre.length;
-  const taille = n <= 5 ? 30 : n <= 9 ? 22 : n <= 16 ? 17 : n <= 28 ? 13 : 11;
+  const mot = Math.max(...carte.titre.split(/\s+/).map((m) => m.length));
+  // Le mot le plus long tient sur sa ligne, tant que la carte est assez grande (jamais sous 11 px : tierlist.css).
+  const taille = Math.min(n <= 5 ? 30 : n <= 9 ? 22 : n <= 16 ? 17 : n <= 40 ? 13 : 11, Math.round(1400 / mot) / 10);
   return (
     <span className={`tl-mot ${className}`} style={{ background: fond, color: texte, ["--t" as string]: `${taille}cqmin` }} lang="fr">
       <span>{carte.titre}</span>

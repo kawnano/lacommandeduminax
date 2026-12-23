@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { MAX_CARTES, MIN_CARTES, type CarteDTO } from "@/lib/tierlist";
 import { modifierTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { Icone } from "@/components/ui/Icone";
@@ -24,6 +24,14 @@ export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, 
   const [ajouts, setAjouts] = useState<Choisie[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+
+  // Une vraie fenêtre : rien derrière ne se touche, Échap la ferme, et le bouton qui l'a ouverte retrouve le focus.
+  const feuille = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const f = feuille.current;
+    f?.showModal();
+    return () => f?.close();
+  }, []);
 
   const existante = (c: string) => cartes.find((x) => cleDeCarte(x) === c);
   const total = cartes.length - retirees.size + ajouts.length;
@@ -58,7 +66,12 @@ export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, 
   }
 
   return (
-    <div className="tl-feuille" role="dialog" aria-modal="true" aria-labelledby="tl-modifier">
+    <dialog
+      ref={feuille}
+      className="tl-feuille"
+      aria-labelledby="tl-modifier"
+      onClose={() => !feuille.current?.open && fermer()}
+    >
       <div className="tl-feuille-dedans pile">
         <div className="tl-feuille-haut">
           <h2 id="tl-modifier" className="section">
@@ -104,7 +117,7 @@ export function Modifier({ id, cartes, cle, peutRetirer, fermer, quandModifiee, 
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

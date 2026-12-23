@@ -38,21 +38,60 @@ function hasard(graine: number) {
   };
 }
 
-/** Écrit un texte au milieu d'un carré, sur autant de lignes qu'il faut, aussi gros que possible. */
-export function ecrireAuMilieu(g: CanvasRenderingContext2D, texte: string, l: number, h: number, { max, marge = 0.1 }: { max: number; marge?: number }) {
-  const large = l * (1 - marge * 2);
+/** Le début d'une syllabe française : une consonne (ou « ch », « tr », « gn »…) suivie d'une voyelle. */
+const SYLLABE = /^(?:[bcdfgkptv][hlr]|gn|qu|[bcdfghjklmnpqrstvwxz])[aeiouyàâäéèêëîïôöùûüœ]/i;
+const INSEPARABLE = /^(?:[bcdfgkptv][hlr]|gn|qu)$/i;
+/** Le plus long début de ce mot qui tient (avec son tiret), coupé entre deux syllabes si possible ; null si rien ne tient. */
+function couper(mot: string, tient: (x: string) => boolean): [string, string] | null {
+  let secours: [string, string] | null = null;
+  for (let i = mot.length - 2; i >= 2; i--) {
+    if (!tient(`${mot.slice(0, i)}-`)) continue;
+    secours ??= [`${mot.slice(0, i)}-`, mot.slice(i)];
+    if (SYLLABE.test(mot.slice(i)) && !INSEPARABLE.test(mot.slice(i - 1, i + 1))) return [`${mot.slice(0, i)}-`, mot.slice(i)];
+  }
+  return secours;
+}
+
+/**
+ * Écrit un texte au milieu d'un carré, sur autant de lignes qu'il faut, aussi gros que possible. Jamais plus petit que `min` : les mots
+ * trop longs sont alors coupés, et ce qui ne tient pas finit en « … ».
+ */
+export function ecrireAuMilieu(g: CanvasRenderingContext2D, texte: string, l: number, h: number, { max, min = 10, marge = 0.1 }: { max: number; min?: number; marge?: number }) {
+  let bord = marge;
   const mots = texte.split(/\s+/);
   g.textAlign = "center";
   g.textBaseline = "middle";
-  for (let t = max; t > 8; t -= 2) {
+  for (let t = Math.max(max, min); ; t = Math.max(min, t - 2)) {
     g.font = `600 ${t}px ${POLICE}`;
-    const lignes: string[] = [];
-    for (const m of mots) {
+    // À la plus petite taille, le texte prend toute la carte et se resserre un peu.
+    const serre = min > 40 && t <= min;
+    if (serre) bord = 0.02;
+    g.letterSpacing = serre ? `${-0.045 * t}px` : "0px";
+    const large = l * (1 - bord * 2);
+    const tient = (x: string) => g.measureText(x).width <= large;
+    let lignes: string[] = [];
+    const reste = [...mots];
+    while (reste.length) {
+      let m = reste.shift()!;
+      if (t <= min && !tient(m)) {
+        const c = couper(m, tient);
+        if (c) {
+          m = c[0];
+          reste.unshift(c[1]);
+        }
+      }
       const avant = lignes.at(-1);
-      if (avant !== undefined && g.measureText(`${avant} ${m}`).width <= large) lignes[lignes.length - 1] = `${avant} ${m}`;
+      if (avant !== undefined && tient(`${avant} ${m}`)) lignes[lignes.length - 1] = `${avant} ${m}`;
       else lignes.push(m);
     }
-    if (t > 10 && (lignes.length * t * 1.08 > h * (1 - marge * 2) || lignes.some((x) => g.measureText(x).width > large))) continue;
+    const place = Math.max(1, Math.floor((h * (1 - bord * 2)) / (t * 1.08)));
+    if (t > min && (lignes.length > place || !lignes.every(tient))) continue;
+    if (lignes.length > place) {
+      lignes = lignes.slice(0, place);
+      let fin = lignes[place - 1].replace(/-$/, "");
+      while (fin.length > 1 && !tient(`${fin}…`)) fin = fin.slice(0, -1).trimEnd();
+      lignes[place - 1] = `${fin}…`;
+    }
     lignes.forEach((x, i) => g.fillText(x, l / 2, h / 2 + t * 0.06 + (i - (lignes.length - 1) / 2) * t * 1.08));
     return;
   }
