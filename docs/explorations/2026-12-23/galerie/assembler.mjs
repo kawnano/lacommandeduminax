@@ -20,6 +20,8 @@ const reduire = (source, nom, taille) => {
   if (!existsSync(but) || statSync(but).mtimeMs < statSync(source).mtimeMs) execFileSync('convert', [source + '[0]', '-resize', taille, '-quality', '80', but]);
   return `img/${nom}.webp?v=${Math.round(statSync(source).mtimeMs / 1000)}`;
 };
+// La question elle-même sert d'identifiant : une réponse reste à sa place si l'équipe change l'ordre.
+const cle = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase().slice(0, 48);
 const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   for (const f of c.figurines) copyFileSync(join(depot, 'public/bande', f[0] === '@' ? `compagnons/${f.slice(1)}-2x.webp` : `entiere/${f}.webp`), join(sortie, 'img', f.replace('@', 'c-') + '.webp'));
   if (c.objet) copyFileSync(join(depot, `public/menu/${c.objet}.webp`), join(sortie, `img/o-${c.objet}.webp`));
@@ -36,9 +38,9 @@ const chantiers = lire(join(ici, 'chantiers.json')).map(c => {
   return {
     ...c, titre: f.titre_galerie || c.titre, resume: texte(f.resume), etat: ['en cours', 'montrable', 'fini'].includes(f.etat) ? f.etat : 'en cours',
     apercu: image('apercu.png', 'apercu'),
-    prototypes: (f.prototypes || []).map((p, i) => ({ nom: texte(p.nom), lien: p.lien, apercu: image(p.apercu, 'proto' + i) })).filter(p => p.nom || p.lien),
+    prototypes: (f.prototypes || []).filter((p, i, t) => !p.lien || t.findIndex(o => o.lien === p.lien) === i).map((p, i) => ({ nom: texte(p.nom), lien: p.lien, apercu: image(p.apercu, 'proto' + i) })).filter(p => p.nom || p.lien),
     captures: ranger.sort().slice(0, 14).map((p, i) => ({ src: reduire(p, `${c.id}-vue${i}`, '1100x1100>'), nom: p.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]/g, ' ') })),
-    decisions: (f.decisions_po || []).map((q, i) => ({ id: `${c.id}-${q.id || i + 1}`, question: texte(q.question ?? q), options: tableau(q.options).length ? tableau(q.options) : ['Oui', 'Non'], conseil: texte(q.conseil) })),
+    decisions: (f.decisions_po || []).map(q => ({ id: `${c.id}-${q.id || cle(texte(q.question ?? q))}`, question: texte(q.question ?? q), options: tableau(q.options).length ? tableau(q.options) : ['Oui', 'Non'], conseil: texte(q.conseil) })),
     ressources: tableau(f.ressources), code: texte(f.code), tests: texte(f.tests), complexite: texte(f.complexite), dependances: tableau(f.dependances), bugs: tableau(f.bugs_corriges), reste: tableau(f.reste_a_faire),
     pr: (Array.isArray(f.pr) ? f.pr : f.pr ? [f.pr] : []).map(p => { const n = String(p?.numero ?? p?.lien ?? p).match(/(\d+)\D*$/)?.[1]; return { nom: p?.titre ? `${n} · ${p.titre}` : n || texte(p), lien: n && `https://github.com/kawnano/lacommandeduminax/pull/${n}` }; }),
     avis,

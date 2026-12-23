@@ -14,5 +14,9 @@
  "jeux": {
   "verdict": "Notre avis : deux jeux à garder",
   "texte": "« Pas un geste » donne envie de relancer tout de suite : trente secondes, une règle évidente. « Le magot » est le plus beau, mais les visages qui trahissent un mensonge doivent se remarquer plus vite. Il sera meilleur à plusieurs."
+ },
+ "loges": {
+  "verdict": "Notre avis : à garder, la plus belle surprise",
+  "texte": "On reconnaît chacun à sa pièce en une seconde, et tout se pose au doigt. Il manque une raison de revenir chez les autres : un signe sur la porte quand quelque chose a changé."
  }
 }
