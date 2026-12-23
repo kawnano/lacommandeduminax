@@ -74,16 +74,48 @@ export const helice = () => {
   for (const a of [0, Math.PI / 2]) m.poser(0, 0, 0, { rz: a }, () => m.boite(0, 0, 0, 0.95, 0.1, 0.035, 0.03, ""));
   return m.peindre(ROUGE, { brille: 0.9 }).boule(0, 0, -0.06, 0.17, 0.17, 0.24, 12);
 };
-/** Un nuage d'orage : un tas de boules, sombre dessous, éclairé dessus. */
+/** Un nuage d'orage : plat et sombre dessous, une crête de bosses que la lune accroche dessus. */
 export function nuage(n: number, sombre: Couleur, clair: Couleur) {
   const m = new Maille();
   const h = (k: number) => Math.abs(Math.sin(k * 127.1 + n * 311.7) * 43758.5) % 1;
-  for (let i = 0; i < 9; i++) {
-    const a = h(i) * 6.28;
-    const d = i ? 0.9 + h(i + 20) * 1.7 : 0;
-    const r = 1.5 - d * 0.28 + h(i + 40) * 0.35;
-    const y = i ? -0.2 + h(i + 60) * 0.7 : 0.5;
-    m.peindre(melange(sombre, clair, Math.min(1, 0.25 + y * 0.8)), { brille: 0.05 }).boule(Math.cos(a) * d * 1.35, y, Math.sin(a) * d * 0.8, r, r * 0.82, r, 14);
+  for (let i = 0; i < 22; i++) {
+    const u = (i / 21) * 2 - 1;
+    const haut = (1 - u * u) * (0.7 + h(i + 60) * 0.9);
+    const r = 0.45 + (1 - u * u) * 0.55 + h(i + 40) * 0.35;
+    const y = i % 3 ? haut : -0.1;
+    m.peindre(melange(sombre, clair, Math.min(1, Math.max(0, y * 0.62))), { brille: 0.03 }).boule(u * 3.1 + (h(i) - 0.5) * 0.7, y, (h(i + 20) - 0.5) * 1.9, r * 1.15, r * (i % 3 ? 0.85 : 0.5), r, 10);
+  }
+  return m;
+}
+export const lune = () => {
+  const m = new Maille().peindre("#ffe9b0", { braise: 0.55 }).boule(0, 0, 0, 1, 1, 1, 28);
+  for (const [x, y, r] of [[-0.35, 0.3, 0.2], [0.3, 0.42, 0.12], [0.25, -0.25, 0.26], [-0.4, -0.35, 0.13], [0.62, 0.05, 0.1]] as const) m.peindre("#e9c37a", { braise: 0.42 }).boule(x, y, Math.sqrt(1 - x * x - y * y) - 0.02, r, r, 0.04, 12);
+  return m;
+};
+/** La ville, tout au fond : des toits, et des fenêtres encore allumées. */
+export function ville() {
+  const m = new Maille().peindre("#141a48", { brille: 0.05 }).boite(0, -12, 30, 150, 0.2, 50, 0.1, "");
+  const h = (k: number) => Math.abs(Math.sin(k * 91.7) * 43758.5) % 1;
+  for (let i = 0; i < 46; i++) {
+    const x = (i - 22.5) * 3.7 + (h(i) - 0.5) * 2;
+    const l = 1.3 + h(i + 50) * 1.1;
+    const t = 5 + h(i + 100) * 9 * (1 - Math.abs(i - 22) / 40);
+    const z = -(i % 3) * 5;
+    m.peindre(i % 2 ? "#1b2052" : "#232a66", { brille: 0.1 }).boite(x, t / 2 - 6, z, l, t / 2 + 6, 1.4, 0.1, "");
+    if (i % 4 === 0) m.peindre("#1b2052").boite(x, t + 1.1, z, 0.08, 1.2, 0.08, 0.02, "").peindre("#ff4a4a", { braise: 1 }).boule(x, t + 2.4, z, 0.22, 0.22, 0.22, 8);
+    for (let k = 0; k < 14; k++) if (h(i * 17 + k) > 0.45) m.peindre(h(k + i) > 0.25 ? "#ffcf6b" : "#8fd8ff", { braise: 0.8 }).boite(x + ((k % 3) - 1) * l * 0.55, t - 1 - Math.floor(k / 3) * 1.5, z + 1.42, 0.24, 0.36, 0.03, 0.02, "");
+  }
+  return m;
+}
+/** Un carré de ville vu d'en haut, entre les nuages : des lampes en rangées. */
+export function rues() {
+  const m = new Maille();
+  const h = (k: number) => Math.abs(Math.sin(k * 57.3) * 43758.5) % 1;
+  for (let i = 0; i < 130; i++) {
+    const sens = i % 2;
+    const a = Math.floor(h(i) * 13 - 6) * 7;
+    const b = (h(i + 300) - 0.5) * (sens ? 90 : 40);
+    m.peindre(h(i + 9) > 0.3 ? "#ffb74a" : "#ff7a4a", { braise: 0.9 }).boite(sens ? b : a, 0, sens ? Math.floor(h(i) * 6 - 3) * 7 : b, 0.17, 0.05, 0.17, 0.02, "");
   }
   return m;
 }
@@ -129,13 +161,22 @@ export function porteur() {
   }
   return m;
 }
-export const bouffee = (c: Couleur) => new Maille().peindre(c, { brille: 0.1, braise: 0.12 }).boule(0, 0, 0, 1, 1, 1, 12);
+/** Une bouffée de fumée : quelques bosses, pas une bille. */
+export const bouffee = (c: Couleur) => {
+  const m = new Maille().peindre(c, { brille: 0.05, braise: 0.14 }).boule(0, 0, 0, 0.8, 0.8, 0.8, 12);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4;
+    const y = (i / 6) * 1.4 - 0.7;
+    m.boule(Math.cos(a) * 0.62, y * 0.8, Math.sin(a) * 0.62, 0.42 + (i % 3) * 0.08, 0.42, 0.42 + (i % 2) * 0.1, 10);
+  }
+  return m;
+};
 
 export const COULEURS_PISTE = { rouge: "#ff1c1c", verte: "#12e02e", bleue: "#1f62ff" } as const;
 /** Une piste et ses deux rangées de lampes. */
 export function piste(c: Couleur) {
-  const m = new Maille().peindre("#2c3152", { brille: 0.5 }).boite(0, -0.1, -100, 2.5, 0.1, 120, 0.05, "");
-  for (let z = 16; z > -216; z -= 4) {
+  const m = new Maille().peindre("#2c3152", { brille: 0.5 }).boite(0, -0.1, -62, 2.5, 0.1, 80, 0.05, "");
+  for (let z = 16; z > -140; z -= 4) {
     m.peindre("#dfe4ff", { brille: 0.4 }).boite(0, 0.01, z, 0.12, 0.012, 0.9, 0.01, "");
     for (const s of [-1, 1]) m.peindre(c, { braise: 1 }).boule(s * 2.7, 0.16, z, 0.24, 0.24, 0.24, 10);
   }

@@ -7,6 +7,7 @@ import math, os, sys
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(DOSSIER, "../../../../design/affiches-jeux/atelier")))
 from studio import *
+from studio import _maille
 
 brillant = lambda c, l=0.0: matiere(c, 0.2, vernis=0.7, lueur=l)
 LAITON = lambda: matiere("#f2b134", 0.22, metal=0.7)
@@ -32,11 +33,29 @@ def cacahuetes():
 
 
 def oreiller():
-    for i, k in enumerate((0, 1)):
-        c = matiere(("#7fc4ff", "#fff6ea")[i], 0.85)
-        o = boite((1.65 - i * 0.12, 0.62, 1.05), c, (0.04 * i, 0.15 - i * 0.35, 0.55 + i * 0.12), (18, 6 - i * 16, 0), bord=0.3)
-    for x in (-0.45, -0.1, 0.25, 0.6):
-        tube([(x - 0.17, -0.56, 0.26), (x, -0.62, 0.68), (x + 0.12, -0.42, 1.12)], 0.035, matiere("#ff8fa8", 0.8), lisse=True)
+    """Deux vrais oreillers : gonflés au milieu, pincés aux quatre coins, un lisere autour."""
+    def un(c, lisere, ou, tourne, k):
+        n, v, f = 28, [], []
+        for s in (1, -1):
+            for j in range(n + 1):
+                for i in range(n + 1):
+                    a, b = i / n * 2 - 1, j / n * 2 - 1
+                    e = (max(0, 1 - abs(a) ** 2.6) * max(0, 1 - abs(b) ** 2.6)) ** 0.5
+                    v.append((a * (1 - 0.1 * (1 - b * b)) * k, s * e * 0.42 * k, b * 0.68 * (1 - 0.12 * (1 - a * a)) * k))
+        for s in (0, 1):
+            o = s * (n + 1) ** 2
+            for j in range(n):
+                for i in range(n):
+                    q = [o + j * (n + 1) + i, o + j * (n + 1) + i + 1, o + (j + 1) * (n + 1) + i + 1, o + (j + 1) * (n + 1) + i]
+                    f.append(q if s else q[::-1])
+        me = bpy.data.meshes.new("oreiller")
+        me.from_pydata(v, [], f)
+        _maille(me, matiere(c, 0.9), ou, tourne, 1.0, True)
+        bord = [(a * (1 - 0.1 * (1 - b * b)) * k, 0, b * 0.68 * (1 - 0.12 * (1 - a * a)) * k) for a, b in [(-1 + t / 10, -1) for t in range(20)] + [(1, -1 + t / 10) for t in range(20)] + [(1 - t / 10, 1) for t in range(20)] + [(-1, 1 - t / 10) for t in range(20)]]
+        tube(bord, 0.04, matiere(lisere, 0.7), ou, tourne, ferme=True)
+
+    un("#ffd34d", "#f08a1f", (0.22, 0.45, 0.86), (-8, 16, 0), 0.92)
+    un("#ffffff", "#e3283a", (-0.12, -0.1, 0.68), (-14, -10, 0), 0.95)
 
 
 def levier():

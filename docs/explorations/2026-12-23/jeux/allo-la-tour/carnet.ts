@@ -20,6 +20,7 @@ const DESSINS: Record<Temoin, string> = {
 export const temoin = (t: Temoin) => svg(`<svg viewBox="0 0 24 24">${DESSINS[t]}</svg>`, "temoin");
 export const TEMOIN_DIT: Record<Temoin, string> = { cloche: "Cloche", goutte: "Goutte", etoile: "Étoile" };
 export const OBJET_DIT: Record<Objet, string> = { klaxon: "Klaxon", cacahuetes: "Cacahuètes", oreiller: "Oreillers", levier: "Levier", ventilo: "Ventilateur", cle: "Clé" };
+const nomme = (o: Objet) => el("figure", { class: "nomme" }, objet(o), el("figcaption", {}, OBJET_DIT[o]));
 export const objet = (o: Objet) => el("img", { src: `images/${o}.webp`, alt: OBJET_DIT[o], class: "objet", draggable: "false" });
 
 const HUMEUR_DIT: Record<Humeur, string> = { rage: "En colère", baille: "Endormi", larmes: "En larmes", peur: "Mort de peur" };
@@ -32,24 +33,28 @@ const CONSIGNES: Record<Consigne, [string, string]> = {
 };
 const PISTE_DIT: Record<Piste, string> = { rouge: "la rouge", verte: "la verte", bleue: "la bleue" };
 
-const carte = (c: Carnet) => el("ul", { class: "carte" }, ...c.balises.map((b) => el("li", { "aria-label": `${b.id.replace("-", ", ")} : ${CAP_DIT[b.cap]}` }, svg(enSvg(b.id), "neon"), fleche(b.cap))));
+/** Ce que la tour doit demander à son pilote. Seul, on le voit : pas besoin de le lire. */
+const demande = (texte: string) => el("p", { class: "demande" }, texte);
+const carte = (c: Carnet) => el("div", { class: "page-carte" }, demande("Quel dessin vois-tu ?"), el("ul", { class: "carte" }, ...c.balises.map((b) => el("li", { "aria-label": `${b.id.replace("-", ", ")} : ${CAP_DIT[b.cap]}` }, svg(enSvg(b.id), "neon"), fleche(b.cap)))));
 function abord(c: Carnet) {
   const table = c.pannes;
   return el(
     "div",
     { class: "abord" },
+    demande("Qui parle ? De quelle humeur ?"),
     el(
       "ul",
       { class: "humeurs" },
-      ...HUMEURS.map((h) => el("li", {}, el("b", {}, HUMEUR_DIT[h]), objet(c.humeurs[h]))),
-      c.chouchou ? el("li", { class: "chouchou" }, tete(c.chouchou.qui), el("b", {}, `${SURNOMS[c.chouchou.qui]}, toujours`), objet(c.chouchou.objet)) : null,
+      ...HUMEURS.map((h) => el("li", {}, el("b", {}, HUMEUR_DIT[h]), nomme(c.humeurs[h]))),
+      c.chouchou ? el("li", { class: "chouchou" }, tete(c.chouchou.qui), el("b", {}, `${SURNOMS[c.chouchou.qui]}, toujours`), nomme(c.chouchou.objet)) : null,
     ),
+    table ? demande("Quelle fumée ? Quel voyant ?") : null,
     table
       ? el(
           "table",
           { class: "pannes" },
           el("thead", {}, el("tr", {}, el("td"), ...TEMOINS.map((t) => el("th", { scope: "col", "aria-label": TEMOIN_DIT[t] }, temoin(t))))),
-          el("tbody", {}, ...FUMEES.map((f) => el("tr", {}, el("th", { scope: "row", class: `f-${f}` }, el("i"), FUMEE_DIT[f]), ...TEMOINS.map((t) => el("td", {}, objet(table[f][t])))))),
+          el("tbody", {}, ...FUMEES.map((f) => el("tr", {}, el("th", { scope: "row", class: `f-${f}` }, el("i"), FUMEE_DIT[f]), ...TEMOINS.map((t) => el("td", {}, nomme(table[f][t])))))),
         )
       : null,
   );

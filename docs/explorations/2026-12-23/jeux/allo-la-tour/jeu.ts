@@ -4,14 +4,14 @@ import { annoncer, boutonsSon, el, garder, q, rond, tete } from "../socle/page";
 import { preparerSon } from "../socle/sons";
 import { CALME, ESSAI, monter } from "../socle/toile";
 import { creerCarnet, OBJET_DIT, objet, TEMOIN_DIT, temoin } from "./carnet";
-import { BLANCHE, creerPartie, creerVol, FRAYEURS_MAX, LENT_A_DEUX, NUITS, noteDe, OBJETS, pas as avancer, PISTE, pousser, tirer, utiliser, type Cap, type Evenement, type Objet, type Partie, type Passager } from "./regles";
+import { BLANCHE, creerPartie, creerVol, FRAYEURS_MAX, LENT_A_DEUX, NUITS, noteDe, OBJETS, pas as avancer, PISTE, pousser, tirer, utiliser, volSuivant, type Cap, type Evenement, type Humeur, type Objet, type Partie } from "./regles";
 import { creerScene, PILOTE, type Scene } from "./scene";
 import { bruit, musique } from "./sons";
 
 type Mode = "seul" | "deux";
 const choix = garder<{ nuit: number; mode: Mode }>("tour.choix", { nuit: 1, mode: "seul" });
 const records = garder<Record<string, number>>("tour.records", {});
-const vus = garder<{ carnet: boolean; manche: boolean }>("tour.vus", { carnet: false, manche: false });
+const vus = garder<{ carnet?: boolean; manche?: boolean; balise?: boolean; passager?: boolean; panne?: boolean }>("tour.vus", {});
 let { nuit, mode } = choix.lire();
 let ecran: "accueil" | "code" | "tour" | "jeu" | "fin" = "accueil";
 let partie: Partie | null = null;
@@ -22,16 +22,12 @@ let apres = 0;
 const page = q(".jeu");
 const tirage = () => Math.floor(Math.random() * 100);
 
-/** Ce que dit chacun quand il a quelque chose à demander : le ton, jamais l'humeur. */
-const DIT: Record<Passager, string> = {
-  nain: "J'ai une question.",
-  gobelin: "Ma tour est plus haute que ça.",
-  chat: "Le chat veut sortir.",
-  parrain: "Pilote. Un mot.",
-  coureur: "J'ai un transfert à finir, moi.",
-  gorille: "Je peux descendre pousser.",
-  ours: "C'est qui, le chef, ici ?",
-  durag: "J'avais payé la première classe.",
+/** Ce que dit un passager : assez pour qu'on devine son humeur, jamais ce qu'il lui faut. */
+const DIT: Record<Humeur, readonly string[]> = {
+  rage: ["C'est un scandale !", "Remboursez-moi !", "Ça suffit, maintenant !"],
+  baille: ["C'est encore long ?", "Je ferme juste un œil.", "Réveillez-moi en bas."],
+  larmes: ["Je veux rentrer.", "J'ai rien demandé, moi.", "Personne ne m'écoute."],
+  peur: ["On va tomber !", "C'était quoi, ce bruit ?", "L'aile a bougé, non ?"],
 };
 
 // — La page —
@@ -100,8 +96,9 @@ function dessinerAccueil() {
 }
 const chiffres = (n: number) => el("p", { class: "numero" }, ...String(n).split("").map((c) => el("b", {}, c)));
 /** À deux : le pilote dit son numéro de vol, la tour le tape, et les deux écrans ont le même vol. */
-function montrerNumero() {
-  numero = nuit * 100 + tirage();
+function montrerNumero(n = nuit * 100 + tirage()) {
+  numero = n;
+  nuit = Math.floor(n / 100);
   montrerEcran("code");
   accueil.replaceChildren(titre(), el("div", { class: "reglages" }, el("p", { class: "dis" }, "Dis ton numéro de vol à la tour"), chiffres(numero), el("button", { class: "bouton", type: "button", click: () => lancer(numero) }, "Décoller")));
 }
@@ -120,12 +117,25 @@ function demanderNumero() {
   });
   accueil.replaceChildren(titre(), el("div", { class: "reglages" }, el("p", { class: "dis" }, "Le numéro de vol de ton pilote"), el("div", { class: "roues" }, ...roues), el("button", { class: "bouton", type: "button", click: () => ouvrirTour(v[0] * 100 + v[1] * 10 + v[2]) }, "Ouvrir le carnet")));
 }
+const nomNuit = (n: number) => (n === BLANCHE ? "Nuit blanche" : `Nuit ${n}`);
+/** Les vols qui peuvent suivre : le pilote et la tour lisent les deux mêmes boutons, il suffit de toucher le même. */
+const suites = (n: number, aller: (n: number) => void) => {
+  const ici = Math.floor(n / 100);
+  return [ici, ...(ici < BLANCHE ? [ici + 1] : [])].map((k, i) => {
+    const vol = volSuivant(n, k);
+    return el("button", { class: `bouton suite ${i ? "" : "second"}`, type: "button", click: () => aller(vol) }, nomNuit(k), el("small", {}, `Vol ${vol}`));
+  });
+};
 function ouvrirTour(n: number) {
+  nuit = Math.floor(n / 100);
   montrerEcran("tour");
   bruit("annonce");
   carnet = creerCarnet(creerVol(n).carnet, () => bruit("page"));
   plaque.replaceChildren(el("b", {}, `Vol ${n}`));
-  livre.replaceChildren(carnet.page);
+  const pied = el("div", { class: "pied" });
+  const fermer = () => pied.replaceChildren(el("button", { class: "bouton second", type: "button", click: () => (bruit("touche"), pied.replaceChildren(...suites(n, ouvrirTour))) }, "Vol terminé"));
+  fermer();
+  livre.replaceChildren(carnet.page, pied);
   livre.hidden = false;
 }
 
@@ -173,6 +183,7 @@ function lancer(n: number) {
     montrerEcran("jeu");
     scene!.commencer(partie);
     boutonCarnet.hidden = mode === "deux";
+    bord.classList.toggle("deux", mode === "deux");
     carnet = mode === "seul" ? creerCarnet(vol.carnet, () => bruit("page")) : null;
     if (carnet) livre.replaceChildren(carnet.page);
     dessinerBord();
@@ -187,6 +198,7 @@ function ouvrirCarnet(oui = livre.hidden) {
   page.classList.toggle("lit", oui);
   boutonCarnet.setAttribute("aria-expanded", String(oui));
   bruit("page");
+  conseiller();
   if (oui && !vus.lire().carnet) vus.ecrire({ ...vus.lire(), carnet: true });
 }
 function ecrire() {
@@ -275,8 +287,10 @@ const PEUR = { cap: "Mauvais cap", objet: "Pas ça", "trop tard": "Trop tard", p
 function entendre(ev: Evenement) {
   scene!.evenement(ev);
   if (ev.quoi === "etape") bruit(ev.e.quoi);
-  else if (ev.quoi === "bon") bruit("bon");
-  else if (ev.quoi === "frayeur") {
+  else if (ev.quoi === "bon") {
+    bruit("bon");
+    if (mode === "deux") vus.ecrire({ ...vus.lire(), [ev.e.quoi]: true });
+  } else if (ev.quoi === "frayeur") {
     bruit("frayeur");
     annoncer(PEUR[ev.pourquoi], "", 900);
     if (!CALME) navigator.vibrate?.(120);
@@ -290,15 +304,19 @@ function entendre(ev: Evenement) {
   } else if (ev.quoi === "pose") bruit(ev.pose === "plume" || ev.pose === "correct" ? "pose" : "patates");
   ecrire();
 }
+const A_DIRE = { balise: "Décris l'enseigne à la tour", passager: "Dis qui parle, et son humeur", panne: "Dis la fumée et le voyant" } as const;
 function conseiller() {
   const p = partie!;
   const v = vus.lire();
-  const b = p.encours[0]?.e;
+  const c = p.encours[0];
+  const b = c?.e;
   let texte = "";
   if (p.phase === "arrondi") texte = "Touche quand le cercle est plein";
-  else if (p.phase === "piste") texte = "";
-  else if (b && mode === "seul" && !v.carnet) texte = livre.hidden ? "Regarde dans le carnet" : "";
-  else if (b?.quoi === "balise" && !v.manche && v.carnet && livre.hidden) texte = "Pousse le manche";
+  else if (p.phase === "piste") texte = mode === "deux" ? "Quelle couleur ? Demande à la tour" : "";
+  else if (!b || !livre.hidden) texte = "";
+  else if (mode === "seul" && !v.carnet) texte = "Regarde dans le carnet";
+  else if (mode === "deux" && !v[b.quoi] && c.t < 7) texte = A_DIRE[b.quoi];
+  else if (b.quoi === "balise" && !v.manche && !p.cap) texte = "Pousse le manche";
   if (conseil.textContent !== texte) conseil.textContent = texte;
   conseil.hidden = !texte;
   boutonCarnet.classList.toggle("appelle", !!b && mode === "seul" && !v.carnet);
@@ -314,11 +332,27 @@ function terminer() {
   const avant = r[p.vol.nuit];
   const neuf = (!foin || blanche) && (avant === undefined || score > avant);
   if (neuf) records.ecrire({ ...r, [p.vol.nuit]: score });
-  const mot = foin ? "Dans le foin" : p.pose === "ailleurs" ? "Raté la piste" : p.pose === "plume" ? "Une plume" : p.pose === "correct" ? "Bien posé" : "Quel choc";
+  const mot = foin ? "Dans le foin" : p.pose === "ailleurs" ? "À côté de la piste" : p.pose === "plume" ? "Une plume" : p.pose === "correct" ? "Bien posé" : "Quel choc";
   // Chacun donne sa note ; la moyenne fait celle du vol.
   const ecarts = [1, -2, 1].map((d, i) => Math.max(0, Math.min(20, score + (score > 18 || score < 2 ? 0 : d * (((p.vol.numero + i) % 2) + 1)))));
   const suivante = !foin && p.vol.nuit < NUITS;
-  const encore = () => (mode === "deux" ? ((nuit = p.vol.nuit), montrerNumero(), scene?.accueil()) : lancer(p.vol.nuit * 100 + tirage()));
+  const encore = () => lancer(p.vol.nuit * 100 + tirage());
+  const monter = () => {
+    nuit = p.vol.nuit + 1;
+    choix.ecrire({ nuit, mode });
+    lancer(nuit * 100 + tirage());
+  };
+  const repartir = (n: number) => {
+    scene?.accueil();
+    montrerNumero(n);
+  };
+  const actions =
+    mode === "deux"
+      ? suites(p.vol.numero, repartir)
+      : [
+          el("button", { class: "bouton second", type: "button", click: suivante ? encore : () => accueillir() }, suivante ? "Rejouer" : "Accueil"),
+          el("button", { class: "bouton", type: "button", click: suivante ? monter : encore }, suivante ? nomNuit(p.vol.nuit + 1) : "Rejouer"),
+        ];
   fin.replaceChildren(
     el("h2", { class: "titre-jeu" }, mot),
     el(
@@ -326,29 +360,7 @@ function terminer() {
       { class: "reglages" },
       el("p", { class: "note" }, el("b", {}, String(foin && !blanche ? 0 : score)), blanche ? `étape${score > 1 ? "s" : ""}` : "/20", neuf && avant !== undefined ? el("em", {}, "Record") : null),
       blanche ? null : el("ul", { class: "avis" }, ...p.vol.passagers.map((id, i) => el("li", { "aria-label": SURNOMS[id] }, tete(id), el("b", {}, String(foin ? 0 : ecarts[i]))))),
-      el(
-        "div",
-        { class: "roles" },
-        suivante ? el("button", { class: "bouton second", type: "button", click: encore }, "Rejouer") : el("button", { class: "bouton second", type: "button", click: () => accueillir() }, "Accueil"),
-        suivante
-          ? el(
-              "button",
-              {
-                class: "bouton",
-                type: "button",
-                click: () => {
-                  nuit = p.vol.nuit + 1;
-                  choix.ecrire({ nuit, mode });
-                  if (mode === "deux") {
-                    montrerNumero();
-                    scene?.accueil();
-                  } else lancer(nuit * 100 + tirage());
-                },
-              },
-              `Nuit ${p.vol.nuit + 1}`,
-            )
-          : el("button", { class: "bouton", type: "button", click: encore }, "Rejouer"),
-      ),
+      el("div", { class: "roles" }, ...actions),
     ),
   );
   montrerEcran("fin");
@@ -364,7 +376,7 @@ function pas(dt: number) {
   const demande = partie.encours.find((c) => c.e.quoi === "passager");
   if (demande?.e.quoi === "passager" && !partie.fin) {
     const o = scene!.ou(demande.e.qui);
-    const texte = DIT[partie.vol.passagers[demande.e.qui]];
+    const texte = DIT[demande.e.humeur][(partie.vol.numero + partie.vol.passagers[demande.e.qui].length + demande.e.qui) % 3];
     if (bulle.textContent !== texte) bulle.textContent = texte;
     bulle.hidden = false;
     const l = bulle.offsetWidth / 2 + 10;

@@ -1,5 +1,5 @@
 /** L'orage vu de derrière l'avion : l'équipage, les enseignes qui arrivent, la foudre, la piste, et la meule de foin. */
-import { echelle, suite, tourZ, translation, appliquer, type Matrice } from "@/components/jeux/plein-jour/matrices";
+import { echelle, suite, tourY, tourZ, translation, appliquer, type Matrice } from "@/components/jeux/plein-jour/matrices";
 import { aleatoire, creerPieces } from "@/components/jeux/plein-jour/pieces";
 import type { P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
@@ -18,10 +18,10 @@ const NUIT: Ambiance = {
   ciel: [0.2, 0.23, 0.5],
   sol: [0.14, 0.11, 0.26],
   brume: [0.036, 0.036, 0.13],
-  densite: 0.011,
-  haut: [0.006, 0.01, 0.045],
-  bas: [0.05, 0.045, 0.17],
-  montee: 1.5,
+  densite: 0.0075,
+  haut: [0.005, 0.008, 0.05],
+  bas: [0.1, 0.06, 0.24],
+  montee: 2.4,
 };
 const TEINTES: Record<Fumee, string> = { verte: "#58e06c", rose: "#ff6fb0", jaune: "#ffd035" };
 const OR: P3[] = [
@@ -61,8 +61,19 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
   const paille = creerPieces(PAILLE);
   const avion = m.mailler(M.avion());
   const helice = m.mailler(M.helice());
-  const nuages = [0, 1, 2].map((n) => m.mailler(M.nuage(n, "#2a2f5e", "#7d88c9")));
+  const nuages = [0, 1, 2].map((n) => m.mailler(M.nuage(n, "#1a1d4a", "#8f9be0")));
   const noirs = [3, 4].map((n) => m.mailler(M.nuage(n, "#14152e", "#363b66")));
+  const lune = m.mailler(M.lune());
+  const ville = m.mailler(M.ville());
+  const rues = m.mailler(M.rues());
+  const halo = m.panneau(128, 128);
+  const lueur = halo.g.createRadialGradient(64, 64, 14, 64, 64, 64);
+  lueur.addColorStop(0, "rgb(255 226 160 / .55)");
+  lueur.addColorStop(0.45, "rgb(170 150 255 / .16)");
+  lueur.addColorStop(1, "rgb(120 110 255 / 0)");
+  halo.g.fillStyle = lueur;
+  halo.g.fillRect(0, 0, 128, 128);
+  halo.maj();
   const eclairs = [0, 1, 2].map((n) => m.mailler(M.eclair(n)));
   const pluie = m.mailler(M.pluie());
   const porteur = m.mailler(M.porteur());
@@ -101,6 +112,7 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
   // La caméra : derrière en vol, devant à l'accueil et à la fin.
   let lacet = 2.5;
   let pente = 0.16;
+  let defile = 0;
   let suitX = 0;
   let suitY = 0;
   let large = 3.4;
@@ -206,13 +218,14 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
     suie = Math.max(0, suie - dt * 0.28);
     flash = Math.max(0, flash - dt * 2.4);
     if (foudre && (foudre.t += dt) > 0.42) foudre = null;
-    if (!foudre && mode !== "fin" && !CALME && Math.random() < dt * 0.07) {
-      foudre = { n: Math.floor(Math.random() * 3), x: aleatoire(60), z: -75, t: 0 };
+    if (!foudre && mode !== "fin" && !CALME && Math.random() < dt * 0.13) {
+      foudre = { n: Math.floor(Math.random() * 3), x: aleatoire(44), z: -70, t: 0 };
       flash = Math.max(flash, 0.45);
     }
     // Le décor défile ; il file quand le cap est pris.
     const presse = b && partie?.cap && partie.encours.length === 1 ? 1.9 : 1;
     vitesse = doux(vitesse, mode === "fin" ? 0 : presse, dt, mode === "fin" ? 1.4 : 3);
+    defile += dt * 9 * vitesse;
     for (const c of ciel) {
       c.z += dt * 17 * vitesse;
       if (c.z > 14) c.z -= 134;
@@ -258,7 +271,7 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
     const { l, h } = taille();
     const debout = h > l;
     lacet = doux(lacet, mode === "accueil" ? 2.55 + Math.sin(t * 0.25) * 0.18 : mode === "fin" ? (fin?.foin ? 2.35 : 2.6) : 0, dt, 2.2);
-    pente = doux(pente, mode === "accueil" ? 0.2 : mode === "fin" ? 0.24 : partie && partie.phase !== "vol" ? 0.34 : 0.27, dt, 2.2);
+    pente = doux(pente, mode === "accueil" ? 0.2 : mode === "fin" ? 0.24 : partie && partie.phase !== "vol" ? 0.3 : 0.17, dt, 2.2);
     large = doux(large, devant ? (debout ? 3.5 : 4.4) : debout ? 4.1 : 5.4, dt, 2.2);
     suitX = doux(suitX, x * (devant ? 1 : partie && partie.phase !== "vol" ? 0.8 : 0.45), dt, 4);
     suitY = doux(suitY, y * (debout ? 0.45 : 0.75), dt, 4);
@@ -272,6 +285,9 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
   }
 
   function dessiner() {
+    const devant = mode === "accueil" || mode === "fin";
+    const { l, h } = taille();
+    const couche = l > h;
     const P = pose();
     const objets: Objet[] = [{ maille: avion, M: P }];
     const panneaux: PanneauPose[] = [];
@@ -301,12 +317,19 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
       objets.push({ maille: eclairs[foudre.n], M: suite(translation(foudre.x, y + (foudre.z < -20 ? 8 : 0.4), foudre.z), echelle(foudre.z < -20 ? 2.2 : 0.8)), sansOmbre: true });
       lampes.push({ p: [foudre.x, y + 4, foudre.z + 2], c: [3, 3, 4], portee: 26 });
     }
+    // La lune et la ville, toujours tout au fond de l'image ; ses rues défilent entre les nuages.
+    const fond = suite(translation(suitX * 0.9, 0, 0), tourY(devant ? 2.55 : 0));
+    const L = suite(fond, translation(couche ? -21 : -10, devant ? 15 : couche ? 9.5 : 10, -88));
+    panneaux.push({ p: halo, M: suite(L, translation(0, 0, -1), echelle(30, 30, 1)), lueur: 1, ajoute: true });
+    objets.push({ maille: lune, M: suite(L, echelle(4.4)), sansOmbre: true });
+    const auSol = posee() !== null;
+    objets.push({ maille: ville, M: suite(fond, auSol ? suite(translation(0, y - hauteurSol, -165), echelle(1.8)) : translation(0, -9.5, -82)), sansOmbre: true });
+    if (!auSol) for (const k of [0, 1, 2]) objets.push({ maille: rues, M: suite(fond, translation(0, -21, ((defile + k * 42) % 126) - 104)), sansOmbre: true });
     // L'enseigne
     const b = balise();
     const enseigne = (id: IdBalise, z: number) => {
       const flotte = Math.sin(t * 1.1) * 0.12;
-      const { l, h } = taille();
-      const Q = suite(translation(0, (l > h ? 2.7 : 3.6) + flotte, z), tourZ(Math.sin(t * 0.8) * 0.03));
+      const Q = suite(translation(0, (couche ? 2.7 : 3) + (z + 8) * 0.06 + flotte, z), tourZ(Math.sin(t * 0.8) * 0.03));
       objets.push({ maille: porteur, M: Q, sansOmbre: true });
       panneaux.push({ p: neon(id), M: suite(Q, translation(0, 0, 0.02), echelle(6.2, 6.2, 1)), lueur: 1 });
       const [r, v, bl] = rgb(traitsDe(id)[0][0]).map((k) => (k / 255) ** 2);
@@ -328,9 +351,6 @@ export function creerScene(m: PleinJour, taille: () => { l: number; h: number })
     }
     const f = CALME ? flash * 0.35 : flash;
     const ambiance: Ambiance = { ...NUIT, cSoleil: NUIT.cSoleil.map((c) => c * (1 + f * 2.2)) as P3, ciel: NUIT.ciel.map((c) => c + f * 0.7) as P3, bas: NUIT.bas.map((c) => c + f * 0.35) as P3, haut: NUIT.haut.map((c) => c + f * 0.2) as P3 };
-    const devant = mode === "accueil" || mode === "fin";
-    const { l, h } = taille();
-    const couche = l > h;
     const lointain = !devant && !(partie && partie.phase !== "vol");
     m.rendre({
       vue: { cible: devant ? [suitX, suitY + 0.75, -0.2] : [suitX, suitY + (lointain ? (couche ? 2.2 : 2.6) : 1.4), -1], lacet, pente, demiL: large, demiH: devant ? (fin?.foin ? 2.7 : 1.9) : lointain ? (couche ? 4.7 : 4.3) : 3.8, fov: 0.72, marges },

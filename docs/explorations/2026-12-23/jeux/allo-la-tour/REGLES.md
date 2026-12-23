@@ -26,12 +26,13 @@
 
 ## Seul ou à deux
 - **Seul** : le carnet est sur tes genoux. L'ouvrir cache le ciel : on mémorise, on referme, on agit. C'est un autre jeu, plus nerveux.
-- **À deux, chacun son téléphone, sans réseau** : le pilote lit son numéro de vol à voix haute, la tour le tape. Le même numéro donne le même vol. Cela marche dans la même pièce comme au téléphone ou sur Discord.
+- **À deux, chacun son téléphone, sans réseau** : le pilote lit son numéro de vol à voix haute, la tour le tape. Le même numéro donne le même vol. Cela marche dans la même pièce comme au téléphone ou sur Discord. À la fin, les deux écrans proposent les deux mêmes vols suivants : on touche le même, rien à retaper.
+- **Personne n'explique rien** : la première fois, le pilote lit « Décris l'enseigne à la tour » ; en haut de chaque page du carnet, la tour lit la question à poser.
 
 ## Ce qui a été vérifié
 - **Le carnet dit toujours vrai** : sur 600 vols (6 200 ennuis), une tour qui ne lit que le carnet et un pilote qui ne dit que ce qu'il voit trouvent la bonne réponse à chaque fois.
 - **Difficulté simulée** (`simuler.ts`, 100 vols par nuit, joueur moyen : six secondes par réponse, une erreur sur huit) : de 0,7 frayeur la nuit 1 à 1,6 la nuit 5, où 8 vols sur cent finissent dans le foin ; environ 21 ennuis réglés en nuit blanche. Ne rien faire perd toujours.
-- Un vol dure une minute à une minute trente-cinq.
+- Un vol dure trois quarts de minute à une minute et demie. Une fois le cap donné, l'avion met les gaz : on n'attend plus.
 
 ## Ce qu'il reste à juger
 - Le plaisir de se parler : il faut deux vraies personnes. C'est le point le plus important et le seul qu'un script ne dit pas.

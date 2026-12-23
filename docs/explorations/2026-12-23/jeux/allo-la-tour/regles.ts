@@ -71,6 +71,8 @@ const PROGRAMME: Record<number, { balises: number; passagers: number; pannes: nu
   5: { balises: 6, passagers: 3, pannes: 4, temps: 10.5, dessins: 12, consignes: 2 },
   6: { balises: 6, passagers: 5, pannes: 5, temps: 13, dessins: 12, consignes: 1 },
 };
+/** Le vol d'après, le même pour le pilote et pour la tour : rien à retaper. */
+export const volSuivant = (numero: number, nuit: number) => nuit * 100 + (((numero % 100) * 21 + 17) % 100);
 export const nuitDe = (numero: number) => Math.max(1, Math.min(BLANCHE, Math.floor(numero / 100)));
 /** À deux, il faut le temps de se parler. */
 export const LENT_A_DEUX = 1.35;
@@ -169,7 +171,10 @@ export type Evenement =
   | { quoi: "rien"; objet: Objet }
   | { quoi: "piste" | "tire" }
   | { quoi: "pose"; pose: Pose };
-export type EnCours = { e: Etape; t: number; duree: number };
+/** `tenu` : depuis quand le manche n'a pas bougé, pour une balise. */
+export type EnCours = { e: Etape; t: number; duree: number; tenu: number; vite: number };
+/** Le temps de changer d'avis, puis celui de passer l'enseigne : personne n'attend une fois le cap donné. */
+const CAP = { doute: 0.9, passage: 1.5 };
 export type Partie = {
   vol: Vol;
   aDeux: boolean;
@@ -216,7 +221,7 @@ function effrayer(p: Partie, e: Etape | null, pourquoi: Extract<Evenement, { quo
 function clore(p: Partie, c: EnCours) {
   p.encours = p.encours.filter((x) => x !== c);
   p.faites++;
-  p.pause = Math.max(p.pause, 1.6);
+  p.pause = Math.max(p.pause, 1.2);
   if (c.e.quoi === "balise") p.cap = null;
 }
 
@@ -229,7 +234,9 @@ export function pousser(p: Partie, cap: Cap | null) {
     return;
   }
   if (p.phase === "arrondi") return void (cap && tirer(p));
+  if (p.cap === cap) return;
   p.cap = cap;
+  for (const c of p.encours) Object.assign(c, { tenu: 0, vite: 1 });
 }
 /** Se servir d'un objet : il règle ce qui se passe à bord, ou il fait peur à tout le monde. */
 export function utiliser(p: Partie, objet: Objet) {
@@ -258,9 +265,9 @@ export function pas(p: Partie, dt: number): Evenement[] {
   if (p.phase === "vol") {
     for (const c of [...p.encours]) {
       if (p.fin) break;
-      // Le cap est pris : l'avion met les gaz, on n'attend pas pour rien.
-      const vite = c.e.quoi === "balise" && p.cap && p.encours.length === 1 && c.t > 0.8 ? 2.6 : 1;
-      c.t += dt * vite;
+      // Le cap est pris : l'avion met les gaz, bon ou mauvais.
+      if (c.e.quoi === "balise" && p.cap && c.t > 0.8 && (c.tenu += dt) > CAP.doute && c.vite === 1) c.vite = Math.max(1.01, (c.duree - c.t) / CAP.passage);
+      c.t += dt * c.vite;
       if (c.t < c.duree) continue;
       if (c.e.quoi !== "balise") effrayer(p, c.e, "trop tard");
       else if (p.cap === c.e.bon) p.evenements.push({ quoi: "bon", e: c.e });
@@ -283,7 +290,7 @@ export function pas(p: Partie, dt: number): Evenement[] {
         const double = p.vol.nuit >= 4 && p.encours.length === 1 && (p.encours[0].e.quoi === "balise") !== (suivante.quoi === "balise") && p.encours[0].t > 2.5;
         if (!p.encours.length || double) {
           p.file.shift();
-          p.encours.push({ e: suivante, t: 0, duree: dureeDe(p, suivante) });
+          p.encours.push({ e: suivante, t: 0, duree: dureeDe(p, suivante), tenu: 0, vite: 1 });
           p.pause = double ? 1 : 3;
           p.evenements.push({ quoi: "etape", e: suivante });
         }
@@ -306,4 +313,4 @@ export function pas(p: Partie, dt: number): Evenement[] {
   return p.evenements.splice(0);
 }
 /** La note des passagers, sur 20. */
-export const noteDe = (p: Partie) => Math.max(0, 20 - p.frayeurs * 4 - (p.pose === "plume" ? 0 : p.pose === "correct" ? 2 : p.pose === "patates" ? 5 : 3));
+export const noteDe = (p: Partie) => Math.max(0, 20 - p.frayeurs * 4 - (p.pose === "plume" ? 0 : p.pose === "correct" ? 2 : p.pose === "patates" ? 5 : 7));
