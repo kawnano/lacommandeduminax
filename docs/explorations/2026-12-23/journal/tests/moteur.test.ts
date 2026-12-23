@@ -1,0 +1,100 @@
+/** Les règles du journal, vérifiées sur 40 histoires d'amis inventés : npx vitest run --root docs/explorations/2026-12-23/journal */
+import { describe, expect, it } from "vitest";
+import { inventer } from "../moteur/donnees";
+import { cours, edition, lignesDuels, lignesRecords, meteo, semaine } from "../moteur/edition";
+import { tousLesFaits } from "../moteur/faits";
+import { JOUR } from "../moteur/mots";
+import type { Archives, Edition, Partie } from "../moteur/types";
+
+const FIN = Date.parse("2026-12-23T18:00:00Z");
+const GRAINES = Array.from({ length: 40 }, (_, i) => i + 1);
+const textes = (e: Edition) => [
+  ...e.articles.flatMap((x) => [x.manchette, x.titre, ...x.corps, x.legende]),
+  ...e.annonces.map((x) => x.texte), ...e.necrologie.map((x) => x.texte), ...e.meteo.map((x) => x.texte),
+  ...[e.valeurDuJour, e.recherche].flatMap((x) => (x ? [x.manchette, x.titre, x.texte] : [])),
+];
+const vide = (): Archives => ({ joueurs: ["nain", "chat", "ours"].map((id) => ({ id, nom: null, figurine: id })), parties: [], classements: [], contrats: [] });
+const duel = (i: number, g: string, p: string, jours: number, plus: Partial<Partie> = {}): Partie => ({ id: `d${i}`, jeu: "lucarne", le: FIN - jours * JOUR + i, joueurs: [{ qui: g, score: 4, rang: 1, gagnant: true }, { qui: p, score: 2, rang: 2, gagnant: false }], ...plus });
+
+describe("le journal", () => {
+  it("donne le même numéro à tout le monde", () => {
+    for (const g of [1, 2, 3]) expect(edition(inventer(g, FIN), FIN)).toEqual(edition(inventer(g, FIN), FIN));
+  });
+
+  it("n'écrit ni heure, ni temps passé, ni nombre de parties, ni trou dans une phrase", () => {
+    for (const g of GRAINES) for (const t of textes(edition(inventer(g, FIN), FIN))) {
+      expect(t).not.toMatch(/\d ?h(\d\d)?\b|\d minutes|heures de jeu|temps passé|cette nuit|ce soir|soirée/i);
+      expect(t).not.toMatch(/undefined|NaN|\bnull\b|\[object|\s{2}| ,|\$\{/);
+      expect(t).not.toMatch(/(?<!\p{L})(de|à) les? (?!\p{Ll})|(?<!\p{L})la bande|\p{Extended_Pictographic}/iu);
+    }
+  });
+
+  it("ne se moque pas deux fois de la même personne dans un numéro, et ne répète ni photo ni phrase", () => {
+    for (const g of GRAINES) {
+      const e = edition(inventer(g, FIN), FIN);
+      const moques = e.articles.filter((x) => x.fait.ton === "honte").map((x) => x.fait.qui[0]);
+      expect(new Set(moques).size).toBe(moques.length);
+      expect(new Set(e.articles.map((x) => x.titre)).size).toBe(e.articles.length);
+      expect(new Set(e.articles.map((x) => x.id)).size).toBe(e.articles.length);
+    }
+  });
+
+  it("ne raconte pas deux jours de suite la même chose", () => {
+    for (const g of GRAINES.slice(0, 15)) {
+      const a = inventer(g, FIN);
+      const hier = new Set(edition(a, FIN - JOUR, { veille: false }).articles.map((x) => x.id));
+      expect(edition(a, FIN).articles.filter((x) => hier.has(x.id))).toEqual([]);
+    }
+  });
+
+  it("oublie entièrement qui ne veut pas paraître", () => {
+    for (const g of GRAINES) {
+      const a = inventer(g, FIN);
+      a.joueurs = a.joueurs.map((j) => (j.id === "ours" ? { ...j, retire: true } : j));
+      const e = edition(a, FIN);
+      expect(textes(e).join(" ")).not.toMatch(/(?<!\p{L})ours(?!\p{L})/iu);
+      expect(JSON.stringify([e.articles, e.meteo, e.bourse, e.records, e.duels, semaine(a, FIN)])).not.toContain('"ours"');
+    }
+  });
+
+  it("ne paraît pas quand il ne s'est rien passé", () => {
+    const e = edition(vide(), FIN);
+    expect(e.une).toBeNull();
+    expect([e.valeurDuJour, e.recherche, e.meteo.length, e.annonces.length]).toEqual([null, null, 0, 0]);
+    expect(semaine(vide(), FIN).places).toEqual([]);
+  });
+
+  it("compte juste : séries, face-à-face, météo", () => {
+    const a = vide();
+    a.parties = [5, 4, 3, 2, 1, 0.5].map((j, i) => duel(i, "nain", "chat", j));
+    const faits = tousLesFaits(a, FIN);
+    expect(faits.filter((f) => f.type === "serie-v").at(-1)).toMatchObject({ qui: ["nain", "chat"], n: { n: 6 } });
+    expect(lignesDuels(a, FIN)[0]).toMatchObject({ va: expect.any(Number), vb: expect.any(Number) });
+    expect([lignesDuels(a, FIN)[0].va, lignesDuels(a, FIN)[0].vb].sort()).toEqual([0, 6]);
+    expect(meteo(a, FIN).map((m) => [m.qui, m.temps])).toEqual([["nain", "soleil"], ["chat", "orage"]]);
+  });
+
+  it("rend le record à la bonne personne, avec le bon écart", () => {
+    const a = vide();
+    const solo = (id: string, qui: string, score: number, j: number): Partie => ({ id, jeu: "neuf", le: FIN - j * JOUR, joueurs: [{ qui, score, rang: null, gagnant: null }] });
+    a.parties = [solo("a", "ours", 40, 9), solo("b", "chat", 60, 6), solo("c", "nain", 71, 0.2)];
+    expect(tousLesFaits(a, FIN).find((f) => f.type === "record" && f.n.valeur === 71)).toMatchObject({ qui: ["nain", "chat"], n: { valeur: 71, ancien: 60, ecart: 11, jours: 5 } });
+    expect(lignesRecords(a, FIN)).toMatchObject([{ jeu: "neuf", qui: "nain", talonne: { qui: "chat" } }]);
+    expect(edition(a, FIN).une?.fait.type).toBe("record");
+  });
+
+  it("calcule la Bourse sur les quatre dernières tierlists, sans regarder l'avenir", () => {
+    const a = vide();
+    a.classements = [4, 4, 0, 0, 0, 0].map((r, i) => ({ id: `t${i}`, titre: "x", par: "chat", le: FIN - (6 - i) * JOUR, places: { nain: r } }));
+    expect(cours(a, FIN)[0]).toMatchObject({ figurine: "nain", cours: 100, variation: 25 });
+    expect(cours(a, FIN - 4.5 * JOUR)[0].cours).toBe(0);
+  });
+
+  it("met l'événement du moment à la une de l'édition spéciale", () => {
+    const a = inventer(3, FIN);
+    a.parties.push(duel(999, "nain", "ours", 0, { id: "special", joueurs: [{ qui: "nain", score: 9, rang: 1, gagnant: true }, { qui: "ours", score: 0, rang: 2, gagnant: false }] }));
+    const e = edition(a, FIN + 2000, { speciale: true });
+    expect(e.une?.fait.le).toBe(FIN + 999);
+    expect(e.une?.fait.qui).toEqual(expect.arrayContaining(["nain", "ours"]));
+  });
+});

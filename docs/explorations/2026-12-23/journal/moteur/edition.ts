@@ -1,8 +1,8 @@
 /** La mise en page : quels faits paraissent, dans quel ordre, et les rubriques fixes (records, Bourse, météo, face-à-face). */
 import { classements, confrontation, duels, tousLesFaits, type Tenue } from "./faits";
 import { JOUR, hasard, jourDe, mesure } from "./mots";
-import { annoncer, necrologie, rediger } from "./redaction";
-import type { Archives, Article, Edition, Fait, Joueur, LigneDuel, LigneRecord, Meteo, Podium, Valeur } from "./types";
+import { annoncer, avisDeRecherche, necrologie, rediger, valeurDuJour } from "./redaction";
+import type { Archives, Article, Decor, Edition, Fait, Joueur, LigneDuel, LigneRecord, Meteo, Podium, Valeur } from "./types";
 
 const ASSEZ = 9;
 const PREMIER_NUMERO = Date.parse("2026-11-01T12:00:00Z");
@@ -93,9 +93,11 @@ const annuaire = (a: Archives): Map<string, Joueur> => new Map(a.joueurs.map((j)
 
 function articlesDe(faits: Fait[], joueurs: Map<string, Joueur>, evite: ReadonlySet<string>): (Article & { plume: string })[] {
   const pris = new Set<string>();
+  const decors = new Map<Decor, number>();
   return faits.map((f) => {
-    const x = rediger(f, joueurs, pris, evite);
+    const x = rediger(f, joueurs, pris, evite, decors);
     pris.add(x.plume);
+    decors.set(x.photo.decor, (decors.get(x.photo.decor) ?? 0) + 1);
     return x;
   });
 }
@@ -114,6 +116,8 @@ export function edition(a: Archives, fin: number, { speciale = false, veille = t
   const articles = articlesDe(vedette ? [vedette, ...choisis] : choisis, joueurs, new Set(hier?.articles.map((x) => (x as Article & { plume: string }).plume)));
   const semaine = faits.filter((f) => f.le > fin - 5 * JOUR);
   const vues = new Set<string>();
+  const bourse = cours(a, fin);
+  const records = lignesRecords(a, fin);
   return {
     jour: jourDe(fin),
     numero: Math.floor((fin - PREMIER_NUMERO) / JOUR) + 1,
@@ -123,8 +127,10 @@ export function edition(a: Archives, fin: number, { speciale = false, veille = t
     annonces: semaine.flatMap((f) => { const texte = annoncer(f, joueurs); return texte && !vues.has(f.type) && vues.add(f.type) ? [{ id: f.id, texte }] : []; }).slice(0, 5),
     necrologie: semaine.filter((f) => f.type === "fin-serie" || f.type === "record").slice(0, 2).map((f) => ({ id: f.id, texte: necrologie(f, joueurs) })),
     meteo: meteo(a, fin),
-    bourse: cours(a, fin),
-    records: lignesRecords(a, fin),
+    bourse,
+    valeurDuJour: valeurDuJour([...bourse].sort((x, y) => Math.abs(y.variation) - Math.abs(x.variation))[0]),
+    records,
+    recherche: avisDeRecherche([...records].sort((x, y) => y.depuis - x.depuis)[0], joueurs),
     duels: lignesDuels(a, fin),
   };
 }

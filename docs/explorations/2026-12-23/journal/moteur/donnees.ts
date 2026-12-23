@@ -19,7 +19,7 @@ export function inventer(graine: number, fin: number, nbJours = 42): Archives {
   const joueurs = FIGURINES.map((f) => ({ id: f, nom: null, figurine: f }));
   // Chacun a ses jeux forts, et une forme qui monte et descend : c'est ce qui fait les séries.
   const force = Object.fromEntries(FIGURINES.map((f) => [f, { base: r(), phase: r() * 6.28, course: r(), lucarne: r(), plus: r(), neuf: r() }]));
-  const forme = (f: string, j: number) => force[f].base * 0.9 + Math.sin(j / 4.5 + force[f].phase) * 0.5;
+  const forme = (f: string, j: number) => force[f].base * 0.4 + Math.sin(j / 4.5 + force[f].phase) * 0.55;
   const parties: Partie[] = [];
   const classements: Archives["classements"] = [];
   const contrats: Archives["contrats"] = [];

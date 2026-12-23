@@ -5,8 +5,8 @@ import { titreDe } from "../../../../../src/lib/progression";
 import { inventer, FIGURINES } from "../moteur/donnees";
 import { cours, edition, lignesDuels, lignesRecords, meteo, semaine } from "../moteur/edition";
 import { tousLesFaits } from "../moteur/faits";
-import { JEUX, JOUR, dateLongue, hasard, jourDe, jourSemaine, nomDe, nombre } from "../moteur/mots";
-import type { Archives, Article, Edition, Journaliste, LigneDuel, Meteo, Partie, Podium } from "../moteur/types";
+import { JEUX, JOUR, dateLongue, hasard, jourSemaine, nomDe, nombre } from "../moteur/mots";
+import type { Archives, Article, Edition, Encart, Journaliste, LigneDuel, Meteo, Partie, Podium } from "../moteur/types";
 
 // ——— L'état ———
 const MAINTENANT = Date.parse("2026-12-23T18:00:00Z");
@@ -32,7 +32,7 @@ function calculer() {
   archives.parties.push(...s.ajouts);
   numero = edition(archives, fin(), { speciale: s.speciale });
   dimanche = s.dimanche ? semaine(archives, fin()) : null;
-  nouveaux = new Set(tousLesFaits(archives, fin()).filter((f) => f.le > MAINTENANT - s.visite * JOUR).map((f) => f.id));
+  nouveaux = s.recul ? new Set() : new Set(tousLesFaits(archives, fin()).filter((f) => f.le > MAINTENANT - s.visite * JOUR).map((f) => f.id));
 }
 
 // ——— Petits outils ———
@@ -43,11 +43,18 @@ const nom = (id: string) => nomDe(joueur(id));
 const court = (id: string) => sansArticle(surnomDe(joueur(id).figurine));
 const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const large = () => innerWidth >= 900 && innerHeight >= 520;
-const tete = (figurine: string, humeur: Reaction | "" = "", c = "") => `<img class="tete ${c}" src="${humeur ? `images/tetes/${figurine}-${humeur}.webp` : `images/portraits/${figurine}.webp`}" alt="" width="120" height="120" decoding="async">`;
+const tete = (figurine: string, humeur: Reaction | "" = "", c = "") => `<img class="tete ${c}" src="${humeur ? `images/tetes/${figurine}-${humeur}.webp` : `images/portraits/${figurine}.webp`}" alt="" width="120" height="120">`;
 const icone = (n: string) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const signe = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 const surligne = (x: Article, t: string) => (nouveaux.has(x.id) ? `<mark>${t}</mark>` : t);
 const surMoi = (x: Article) => x.fait.qui.includes(s.moi);
+
+/** La largeur d'un titre, en cadratins : la feuille de style en déduit la plus grande taille qui tient sur une ligne. */
+const regle = document.createElement("canvas").getContext("2d")!;
+function em(t: string, police = "Manchette") {
+  regle.font = `800 100px ${police}`;
+  return Math.max(police === "Gothique" ? 2 : 1.7, regle.measureText(police === "Gothique" ? t : t.toUpperCase()).width / 100).toFixed(3);
+}
 
 // ——— La photo : un décor, des figurines, parfois une couche devant ———
 type Place = { decor: string; gens: { figurine: string; attitude: string; place: number }[] };
@@ -56,13 +63,20 @@ function gens(p: Place, petit = false) {
   const h = (d.taille / 0.5614) * 100;
   return p.gens.map((g) => {
     const [x, y] = d.places[g.place];
-    return `<i class="ombre" style="left:${x * 100}%;top:${y * 100}%"></i><img class="gens" src="images/corps${petit ? "-petit" : ""}/${g.figurine}-${g.attitude}.webp" alt="" style="height:${h}%;left:${x * 100}%;top:${y * 100 - h * 0.815}%" decoding="async">`;
-  }).join("") + (d.devant ? `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${d.devant}" alt="" decoding="async">` : "");
+    return `<i class="ombre" style="--x:${x};top:${y * 100}%"></i><img class="gens" src="images/corps/${g.figurine}-${g.attitude}.webp" alt="" style="--x:${x};height:${h}%;top:${y * 100 - h * 0.815}%">`;
+  }).join("") + (d.devant ? `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${d.devant}" alt="">` : "");
 }
-const fond = (decor: string, petit = false) => `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${decor}.webp" alt="" decoding="async">`;
+/** Le cadrage suit les têtes : la feuille de style centre la scène dessus sans jamais découvrir un bord. */
+function cadre(p: Place) {
+  const d = decors[p.decor as keyof typeof decors] as { taille: number; places: number[][] };
+  const l = p.gens.map((g) => [d.places[g.place][0], d.places[g.place][1] - d.taille * (g.attitude === "victoire" ? 0.8 : g.attitude === "ko" ? 0.35 : 0.72)]);
+  const moyenne = (i: number) => l.reduce((n, x) => n + x[i], 0) / l.length;
+  return `class="scene n${l.length}" style="--fx:${moyenne(0).toFixed(3)};--fy:${moyenne(1).toFixed(3)}"`;
+}
+const fond = (decor: string, petit = false) => `<img class="fond" src="images/decors${petit ? "-petit" : ""}/${decor}.webp" alt="">`;
 const photo = (x: Article, petit = false, c = "") => retire(x)
-  ? `<div class="photo retiree ${c}"><div class="scene">${fond(x.photo.decor, petit)}</div><span class="tampon">Retiré</span></div>`
-  : `<div class="photo ${c}" role="img" aria-label="${echapper(x.legende)}"><div class="scene">${fond(x.photo.decor, petit)}${gens(x.photo, petit)}</div></div>`;
+  ? `<div class="photo retiree ${c}"><div ${cadre(x.photo)}>${fond(x.photo.decor, petit)}</div><span class="tampon">Retiré</span></div>`
+  : `<div class="photo ${c}" role="img" aria-label="${echapper(x.legende)}"><div ${cadre(x.photo)}>${fond(x.photo.decor, petit)}${gens(x.photo, petit)}</div></div>`;
 
 // ——— Réactions, réponses, retraits ———
 const HUMEURS: Record<string, Reaction[]> = { gloire: ["respect", "blase", "rage", "respect", "malin"], honte: ["rire", "malin", "rire", "larmes", "ko"], neutre: ["choc", "malin", "rire", "respect"] };
@@ -93,9 +107,10 @@ const grappe = (x: Article, n = 4) => `<span class="grappe">${reactions(x).slice
 const ouvrir = (x: Article, contenu: string, c = "") => `<article class="art ${c}"><button class="toucher" data-lire="${x.id}" aria-label="Lire : ${echapper(titreArticle(x))}"></button>${contenu}</article>`;
 const corps = (x: Article) => (retire(x) ? `<p class="noirci" aria-hidden="true">${x.corps.join(" ").replace(/[^\s]/g, "█")}</p>` : x.corps.map((p) => `<p>${p}</p>`).join(""));
 const signature = (x: Article) => `<p class="signature">${tete(x.signature)}<span>${JOURNALISTES[x.signature]}</span></p>`;
-const grand = (x: Article, c = "") => ouvrir(x, `${photo(x)}<div class="texte"><h2 class="manchette" style="--l:${Math.max(7, manchette(x).length)}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3><div class="corps">${corps(x)}</div></div>`, `grand ${c}`);
+const grand = (x: Article, c = "") => ouvrir(x, `${photo(x)}<div class="texte"><h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3><div class="corps">${corps(x)}</div></div>`, `grand ${c}`);
 const petitArt = (x: Article) => ouvrir(x, `${photo(x, true)}<div class="texte"><h3>${surligne(x, titreArticle(x))}</h3><p>${retire(x) ? "" : x.corps[0]}</p></div>`, "petit");
-const tetiere = (t: string, page: number) => `<header class="tetiere"><h1>${t}</h1><span>${dateLongue(numero.jour)}</span><b>${page}</b></header>`;
+const encart = (e: Encart) => `<article class="art grand"><button class="toucher" data-profil="${e.qui}" aria-label="La fiche ${echapper(nom(e.qui).du)}"></button><div class="photo" role="img" aria-label="${echapper(e.titre)}"><div ${cadre(e.photo)}>${fond(e.photo.decor)}${gens(e.photo)}</div></div><div class="texte"><h2 class="manchette" style="--w:${em(e.manchette)}">${e.manchette}</h2><h3>${e.titre}</h3><div class="corps"><p>${e.texte}</p></div></div></article>`;
+const tetiere = (t: string, page: number) => `<header class="tetiere"><h1 style="--w:${em(t, "Gothique")}">${t}</h1><span>${dateLongue(numero.jour).split(" ").slice(1, 3).join(" ")}</span><b>${page}</b></header>`;
 
 function duelHTML(d: LigneDuel) {
   return `<li class="duel"><button data-profil="${d.a}">${tete(joueur(d.a).figurine)}</button><div><p><b>${d.va}</b><span>${court(d.a)} contre ${court(d.b)}</span><b>${d.vb}</b></p>
@@ -121,49 +136,52 @@ function pages(): string[] {
     pageUne(),
     `${tetiere("Sports", 2)}<div class="contenu sports">${sports[0] ? grand(sports[0]) : ""}<div class="bas">${sports.slice(1, 3).map(petitArt).join("") || (sports[0] ? "" : vide("Terrain vide", "Aucun match depuis hier."))}</div></div>`,
     `${tetiere("Records", 3)}<div class="contenu records">${records[0] ? grand(records[0]) : ""}<section class="tableau"><h2>À battre</h2><ul>${numero.records.map((r) => `<li><button data-profil="${r.qui}">${tete(joueur(r.qui).figurine)}<span class="qui"><b>${JEUX[r.jeu].nom}</b>${court(r.qui)}, ${r.depuis ? `depuis ${r.depuis} j` : "depuis aujourd'hui"}</span><span class="valeur">${r.valeur}</span>${r.talonne ? `<span class="talonne">${court(r.talonne.qui)} à ${r.talonne.ecart}</span>` : ""}</button></li>`).join("")}</ul></section>${records[1] ? `<div class="bas">${petitArt(records[1])}</div>` : ""}</div>`,
-    `${tetiere("La Bourse", 4)}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="valeur">${v.cours}</span><span class="var ${v.variation > 0 ? "hausse" : v.variation < 0 ? "baisse" : ""}">${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}${signe(v.variation)}</span></button></li>`).join("")}</ul><p class="note">100 : toujours en S. 0 : toujours en D.</p></section></div>`,
-    `${tetiere("Faits divers", 5)}<div class="contenu divers">${divers[0] ? grand(divers[0]) : sports[3] ? grand(sports[3]) : ""}<div class="colonnes"><section class="annonces"><h2>Petites annonces</h2><ul>${numero.annonces.map((a) => `<li>${a.texte}</li>`).join("")}</ul></section>${numero.necrologie.length ? `<section class="necro"><h2>Ils nous ont quittés</h2>${numero.necrologie.map((a) => `<p>${a.texte}</p>`).join("")}</section>` : ""}</div></div>`,
+    `${tetiere("La Bourse", 4)}<div class="contenu bourse">${bourse[0] ? grand(bourse[0]) : numero.valeurDuJour ? encart(numero.valeurDuJour) : ""}<section class="cotes"><h2>Le cours des tierlists</h2><ul>${numero.bourse.map((v) => `<li><button data-profil="${v.figurine}">${tete(v.figurine)}<b>${sansArticle(surnomDe(v.figurine))}</b>${courbe(v.histoire)}<span class="valeur">${v.cours}</span><span class="var ${v.variation > 0 ? "hausse" : v.variation < 0 ? "baisse" : ""}">${v.variation ? icone(v.variation > 0 ? "haut" : "bas") : ""}${signe(v.variation)}</span></button></li>`).join("")}</ul><p class="note">100 : toujours en S. 0 : toujours en D.</p></section></div>`,
+    `${tetiere("Faits divers", 5)}<div class="contenu divers">${divers[0] ? grand(divers[0]) : numero.recherche ? encart(numero.recherche) : ""}<div class="colonnes"><section class="annonces"><h2>Petites annonces</h2><ul>${numero.annonces.slice(0, 3).map((a) => `<li>${a.texte}</li>`).join("")}</ul></section>${numero.necrologie.length ? `<section class="necro"><h2>Ils nous ont quittés</h2>${numero.necrologie.slice(0, 1).map((a) => `<p>${a.texte}</p>`).join("")}</section>` : ""}</div></div>`,
     `${tetiere("Météo", 6)}<div class="contenu meteo"><section><h2>Le temps ${jourSemaine(fin() + JOUR)}</h2><ul>${numero.meteo.map(ligneMeteo).join("")}</ul></section><section class="affiches"><h2>Ça chauffe entre eux</h2><ul>${numero.duels.slice(0, 3).map(duelHTML).join("")}</ul></section></div>`,
   ];
 }
 
-function mat(sur: string) {
+const bandeau = (t: string) => `<p class="speciale">${t}</p>`;
+function mat() {
   const t = TITRES[s.titre];
-  return `<header class="titre-journal"><p><span>${dateLongue(numero.jour)}</span><span>n° ${numero.numero}</span></p><h1 style="--l:${t.length}">${t}</h1>${sur ? `<p class="speciale">${sur}</p>` : ""}</header>`;
+  return `<header class="titre-journal"><p><span>${dateLongue(numero.jour)}</span><span>n° ${numero.numero}</span></p><h1 style="--w:${em(t, "Gothique")}">${t}</h1></header>`;
 }
 function pageUne(petit = false, ed = numero): string {
   const x = ed.une!;
-  const deux = x.photo.gens.length > 1;
-  return `<div class="une-photo ${deux ? "deux" : ""} ${x.photo.decor}"><div class="scene">${fond(x.photo.decor, petit)}</div></div>${mat(ed.speciale ? "Édition spéciale" : "")}
-    ${retire(x) ? `<span class="tampon">Retiré</span>` : `<div class="une-photo dessus ${deux ? "deux" : ""} ${x.photo.decor}"><div class="scene">${gens(x.photo, petit)}</div></div>`}
-    ${ouvrir(x, `<h2 class="manchette" style="--l:${Math.max(6, manchette(x).length)}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3>`, "une-titre")}
-    <div class="appels">${ed.articles.slice(1, 4).map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b>${manchette(y)}</b><span>${surligne(y, titreArticle(y))}</span></div>`)).join("")}</div>`;
+  return `<div class="une-photo ${x.photo.decor}"><div ${cadre(x.photo)}>${fond(x.photo.decor, petit)}</div></div>${mat()}
+    ${retire(x) ? `<span class="tampon">Retiré</span>` : `<div class="une-photo dessus ${x.photo.decor}"><div ${cadre(x.photo)}>${gens(x.photo, petit)}</div></div>`}
+    ${ouvrir(x, `${ed.speciale ? bandeau("Édition spéciale") : ""}<h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2><h3>${surligne(x, titreArticle(x))}</h3>`, "une-titre")}
+    <div class="appels">${ed.articles.slice(1, 4).map((y) => ouvrir(y, `${tete(joueur(y.fait.qui[0]).figurine, retire(y) ? "blase" : y.fait.type === "modestie" ? "malin" : ({ gloire: "respect", honte: "larmes", neutre: "rage" } as const)[y.fait.ton])}<div><b style="--w:${em(manchette(y))}">${manchette(y)}</b><span>${surligne(y, titreArticle(y))}</span></div>`)).join("")}</div>`;
 }
-const pageVide = () => `<div class="une-photo conference"><div class="scene">${fond("conference")}<img class="fond" src="images/decors/conference-devant.webp" alt=""></div></div>${mat("")}
-  <div class="art une-titre"><h2 class="manchette" style="--l:8">Relâche</h2><h3>Rien à raconter depuis hier : le journal ne paraît pas.</h3><p class="chapo">Il revient dès que quelqu'un gagne, perd ou se met en S.</p><button class="bouton" data-fermer-calme>Lancer une partie</button></div>`;
+const pageVide = () => `<div class="une-photo conference"><div class="scene">${fond("conference")}<img class="fond" src="images/decors/conference-devant.webp" alt=""></div></div>${mat()}
+  <div class="art une-titre"><h2 class="manchette" style="--w:${em("Relâche")}">Relâche</h2><h3>Rien à raconter depuis hier : le journal ne paraît pas.</h3><p class="chapo">Il revient dès que quelqu'un gagne, perd ou se met en S.</p><button class="bouton" data-fermer-calme>Lancer une partie</button></div>`;
 
 function pagesDimanche(d: Podium): string[] {
   const [un, deux, trois] = d.places;
   const total = (x: Podium["places"][number]) => x.victoires + 3 * x.records;
   const scene = { decor: "podium", gens: [deux && { figurine: joueur(deux.qui).figurine, attitude: "moqueur", place: 1 }, trois && { figurine: joueur(trois.qui).figurine, attitude: "larmes", place: 2 }, un && { figurine: joueur(un.qui).figurine, attitude: "victoire", place: 0 }].filter(Boolean) as Place["gens"] };
   const roi = nom(un.qui);
-  const mots = (x: Podium["places"][number]) => [`${x.victoires} victoire${x.victoires > 1 ? "s" : ""}`, x.records ? `${x.records} record${x.records > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+  const mots = (x: Podium["places"][number]) => [x.victoires ? `${x.victoires} victoire${x.victoires > 1 ? "s" : ""}` : "", x.records ? `${x.records} record${x.records > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
   return [
-    `<div class="une-photo podium"><div class="scene">${fond("podium")}</div></div>${mat("Le numéro du dimanche")}<div class="une-photo dessus podium"><div class="scene">${gens(scene)}</div></div>
-     <div class="art une-titre"><h2 class="manchette" style="--l:${Math.max(9, court(un.qui).length)}">${court(un.qui)}</h2><h3>Sept jours, trois marches, et ${roi.le} tout en haut</h3></div>
-     <div class="appels">${d.places.map((x, i) => `<article class="art"><button class="toucher" data-profil="${x.qui}" aria-label="La fiche ${echapper(nom(x.qui).du)}"></button>${tete(joueur(x.qui).figurine, (["respect", "malin", "larmes"] as const)[i])}<div><b>${total(x)} pts</b><span>${mots(x)}</span></div></article>`).join("")}</div>`,
-    `${tetiere("La personne de la semaine", 2)}<div class="contenu heros"><div class="pose"><img src="images/corps/${joueur(un.qui).figurine}-fier.webp" alt=""></div><h2 class="manchette" style="--l:9">${total(un)} points</h2><h3>${roi.Le} : ${mots(un)} en sept jours</h3><div class="corps"><p>Une victoire vaut un point, un record du site en vaut trois. ${deux ? `${nom(deux.qui).Le} suit à ${total(un) - total(deux)} point${total(un) - total(deux) > 1 ? "s" : ""}.` : ""}</p></div>${d.duel ? `<section class="affiches"><h2>L'affiche de la semaine</h2><ul>${duelHTML(d.duel)}</ul></section>` : ""}</div>`,
+    `<div class="une-photo podium"><div ${cadre(scene)}>${fond("podium")}</div></div>${mat()}<div class="une-photo dessus podium"><div ${cadre(scene)}>${gens(scene)}</div></div>
+     <div class="art une-titre">${bandeau("Le numéro du dimanche")}<h2 class="manchette" style="--w:${em(court(un.qui))}">${court(un.qui)}</h2><h3>Sept jours, trois marches, et ${roi.le} tout en haut</h3></div>
+     <div class="appels">${d.places.map((x, i) => `<article class="art"><button class="toucher" data-profil="${x.qui}" aria-label="La fiche ${echapper(nom(x.qui).du)}"></button>${tete(joueur(x.qui).figurine, (["respect", "malin", "larmes"] as const)[i])}<div><b style="--w:3">${total(x)} pts</b><span>${mots(x)}</span></div></article>`).join("")}</div>`,
+    `${tetiere("La personne de la semaine", 2)}<div class="contenu heros"><div class="pose"><img src="images/corps/${joueur(un.qui).figurine}-fier.webp" alt=""></div><h2 class="manchette" style="--w:${em(`${total(un)} points`)}">${total(un)} points</h2><h3>${roi.Le} : ${mots(un)} en sept jours</h3><div class="corps"><p>Une victoire vaut un point, un record du site en vaut trois. ${deux ? `${nom(deux.qui).Le} suit à ${total(un) - total(deux)} point${total(un) - total(deux) > 1 ? "s" : ""}.` : ""}</p></div>${d.duel ? `<section class="affiches"><h2>L'affiche de la semaine</h2><ul>${duelHTML(d.duel)}</ul></section>` : ""}</div>`,
     `${tetiere("Ce qu'on retiendra", 3)}<div class="contenu retenir">${d.articles[0] ? grand(d.articles[0]) : ""}<div class="bas">${d.articles.slice(1, 4).map(petitArt).join("")}</div></div>`,
   ];
 }
 
 // ——— La bande autour du journal : depuis ta dernière visite ———
 const VISITES: Record<number, string> = { 0: "tout à l'heure", 1: "hier", 3: "trois jours", 7: "une semaine" };
+const coupureHTML = (x: Article) => ouvrir(x, `${photo(x, true)}<div class="texte">${surMoi(x) ? `<b class="toi">Tu es dedans</b>` : ""}<h3>${titreArticle(x)}</h3>${grappe(x)}</div>`, "coupure");
 function bande() {
-  const l = numero.articles.filter((x) => nouveaux.has(x.id)).sort((a, b) => Number(surMoi(b)) - Number(surMoi(a)) || b.fait.poids - a.fait.poids);
+  const ancien = s.recul || dimanche;
+  const l = ancien ? tousArticles().slice(0, 5) : numero.articles.filter((x) => nouveaux.has(x.id)).sort((a, b) => Number(surMoi(b)) - Number(surMoi(a)) || b.fait.poids - a.fait.poids);
+  if (ancien) return `<div class="bande"><h2>${dateLongue(numero.jour).replace(/^./, (c) => c.toUpperCase())}</h2><p class="resume">Au sommaire de ce numéro.</p><ul>${l.map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul></div>`;
   const moi = l.filter(surMoi).length;
   const quand = s.visite === 1 ? "Depuis hier" : s.visite ? `Depuis ${VISITES[s.visite]}` : "Depuis ta dernière visite";
-  return `<div class="bande"><h2>${quand}</h2>${l.length ? `<p class="resume"><mark>${l.length} nouvelle${l.length > 1 ? "s" : ""}</mark>${moi ? ` ${moi === 1 ? "dont une" : `dont ${moi}`} sur toi` : " et rien sur toi"}</p><ul>${l.slice(0, 5).map((x) => `<li>${ouvrir(x, `${photo(x, true)}<div class="texte">${surMoi(x) ? `<b class="toi">Tu es dedans</b>` : ""}<h3>${titreArticle(x)}</h3>${grappe(x)}</div>`, "coupure")}</li>`).join("")}</ul>` : `<p class="resume">Tu as tout lu.</p>`}</div>`;
+  return `<div class="bande"><h2>${quand}</h2>${l.length ? `<p class="resume"><mark>${l.length} nouvelle${l.length > 1 ? "s" : ""}</mark>${moi ? ` ${moi === 1 ? "dont une" : `dont ${moi}`} sur toi` : " et rien sur toi"}</p><ul>${l.slice(0, 5).map((x) => `<li>${coupureHTML(x)}</li>`).join("")}</ul>` : `<p class="resume">Tu as tout lu.</p>`}</div>`;
 }
 const finDuJournal = () => `<div class="bande fin"><h2>C'est tout pour aujourd'hui</h2><p class="resume">Les anciens numéros t'attendent au kiosque.</p><button class="bouton second" data-ouvrir="kiosque"><img class="jouet" src="images/decors/objet-journal.webp" alt="">Aller au kiosque</button></div>`;
 
@@ -180,9 +198,23 @@ function dessiner() {
   planches = pages();
   s.page = Math.min(s.page, nbVues() - 1);
   poser(s.page);
-  $("#nouveau").innerHTML = numero.articles.filter((x) => nouveaux.has(x.id)).length + "";
+  const n = numero.articles.filter((x) => nouveaux.has(x.id)).length;
+  $("#nouveau").textContent = String(n);
+  $("#nouveau").hidden = !n;
+  $<HTMLImageElement>("#ma-tete").src = `images/portraits/${joueur(s.moi).figurine}.webp`;
   document.title = TITRES[s.titre];
   barre();
+  prechauffer();
+}
+/** Les images des autres pages arrivent d'avance : une page qui tourne n'est jamais vide. */
+const chaudes = new Map<string, HTMLImageElement>();
+function prechauffer() {
+  for (const [, src] of planches.join("").matchAll(/src="([^"]+)"/g)) if (!chaudes.has(src)) {
+    const i = new Image();
+    i.src = src;
+    i.decode().catch(() => {});
+    chaudes.set(src, i);
+  }
 }
 function poser(v: number) {
   const livre = $("#livre");
@@ -199,6 +231,7 @@ function barre() {
   $<HTMLButtonElement>("#avant").disabled = s.page === 0;
   $<HTMLButtonElement>("#apres").disabled = s.page >= n - 1;
   $("#kiosque-retour").hidden = !(s.recul || s.dimanche);
+  document.body.classList.toggle("ancien", !!(s.recul || s.dimanche));
 }
 
 type Tour = { feuille: HTMLElement; sens: 1 | -1; vers: number };
@@ -261,9 +294,10 @@ function aller(vers: number) {
 // ——— L'arrivée du journal : il tourne sur lui-même et se pose ———
 function arriver() {
   const l = $("#livre");
-  if (calme() || !l.animate) return;
+  if (calme()) return;
   l.classList.add("vole");
-  l.animate([{ transform: "translateZ(-2600px) rotate(-1080deg)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "translateZ(60px) rotate(8deg)", offset: 0.82 }, { transform: "none" }], { duration: 1250, easing: "cubic-bezier(.25,.7,.3,1)" }).finished.then(() => l.classList.remove("vole"), () => {});
+  $(".gauche .bande")?.animate([{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 0, transform: "translateX(-40px)", offset: 0.6 }, {}], { duration: 1500, easing: "ease-out" });
+  $(".droite", l).animate([{ transform: "translateZ(-2600px) rotate(-1080deg)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: "translateZ(60px) rotate(8deg)", offset: 0.82 }, { transform: "none" }], { duration: 1250, easing: "cubic-bezier(.25,.7,.3,1)" }).finished.then(() => l.classList.remove("vole"), () => {});
 }
 
 // ——— La coupure : un article découpé, en grand ———
@@ -281,7 +315,7 @@ function lire(id: string) {
   $(".dedans", f).innerHTML = `
     ${photo(x)}
     <div class="texte">
-      <h2 class="manchette" style="--l:${Math.max(8, manchette(x).length)}">${manchette(x)}</h2>
+      <h2 class="manchette" style="--w:${em(manchette(x))}">${manchette(x)}</h2>
       <h3>${titreArticle(x)}</h3>
       <div class="corps">${corps(x)}</div>
       ${retireur ? "" : `<p class="legende">${x.legende}</p>`}
@@ -314,7 +348,7 @@ function profil(id: string) {
   $(".dedans", f).innerHTML = `<nav class="membres" aria-label="Les membres">${archives.joueurs.map((x) => `<button data-profil="${x.id}" ${x.id === id ? 'aria-current="true"' : ""} aria-label="${surnomDe(x.figurine)}">${tete(x.figurine)}</button>`).join("")}</nav>
     <div class="portrait"><img src="images/corps/${j.figurine}-${pose}.webp" alt=""></div>
     <div class="cote-fiche"><h2>${surnomDe(j.figurine)}</h2><p class="niveau">Niveau ${niveau}, ${titreDe(niveau).toLowerCase()}</p>
-    ${id === s.moi ? "" : `<section><h3>Face à toi</h3>${face ? `<div class="corde"><span>${lui}</span><div class="bras"><i style="flex:${lui || 0.15}"></i><i style="flex:${toi || 0.15}"></i></div><span>${toi}</span></div><p>${lui > toi ? `${n.Le} mène.` : lui < toi ? "Tu mènes." : "Égalité parfaite."} Tes dernières parties : ${face.derniers.slice(-4).map((x) => ((x === "a") === (face.a === s.moi) ? "gagnée" : "perdue")).join(", ")}.</p>` : `<p>Vous ne vous êtes pas encore affrontés.</p>`}</section>`}
+    ${id === s.moi ? "" : `<section><h3>Face à toi</h3>${face ? `<div class="corde"><span>${lui}</span><div class="bras"><i style="flex:${lui || 0.15}"></i><i style="flex:${toi || 0.15}"></i></div><span>${toi}</span></div><p class="suite">${lui > toi ? `${n.Le} mène.` : lui < toi ? "Tu mènes." : "Égalité parfaite."}<span role="img" aria-label="Tes dernières parties, de la plus ancienne à la plus récente">${face.derniers.map((x) => ((x === "a") === (face.a === s.moi) ? `<b class="v">V</b>` : "<b>D</b>")).join("")}</span></p>` : `<p>Aucune partie l'un contre l'autre pour l'instant.</p>`}</section>`}
     <section class="cases"><div>${temps ? icone(temps.temps) : ""}<b>${temps ? temps.texte : "Aucun bulletin"}</b></div><div>${cote ? `${courbe(cote.histoire)}<b>${cote.cours} en Bourse</b>` : ""}</div></section>
     ${recs.length ? `<section><h3>Records tenus</h3><ul class="tenus">${recs.map((r) => `<li><span>${JEUX[r.jeu].nom}</span><b>${r.valeur}</b></li>`).join("")}</ul></section>` : ""}
     ${deLui.length ? `<section><h3>Dans le journal</h3><ul class="siens">${deLui.slice(0, 3).map((x) => `<li>${ouvrir(x, `${photo(x, true)}<h4>${titreArticle(x)}</h4>`)}</li>`).join("")}</ul></section>` : ""}
@@ -332,15 +366,24 @@ function kiosque() {
   const garde = s.speciale;
   const nums = [0, 1, 2, 3, 4, 5].map((k) => ({ k, ed: edition(archives, MAINTENANT - k * JOUR, { speciale: garde && k === 0 }) }));
   const memoire = numero;
-  $(".dedans", f).innerHTML = `<div class="etal ${tel ? "tel" : ""}"><img class="mur" src="images/decors/${tel ? "kiosque-tel" : "kiosque"}.webp" alt="">${nums.map(({ k, ed }, i) => {
+  $(".dedans", f).innerHTML = `<img class="flou" src="images/decors/${tel ? "kiosque-tel" : "kiosque"}.webp" alt=""><div class="etal ${tel ? "tel" : ""}"><img class="mur" src="images/decors/${tel ? "kiosque-tel" : "kiosque"}.webp" alt="">${nums.map(({ k, ed }, i) => {
     const [x, y, l, h] = d.emplacements[i];
     const dim = new Date(MAINTENANT - k * JOUR).getUTCDay() === 0;
     numero = ed;
     const page = dim ? pagesDimanche(semaine(archives, MAINTENANT - k * JOUR))[0] : ed.une ? pageUne(true, ed) : pageVide();
-    return `<button class="casier" data-numero="${k}" data-dimanche="${dim ? 1 : ""}" aria-label="${dateLongue(ed.jour)}${dim ? ", le numéro du dimanche" : ""}" style="left:${x * 100}%;top:${y * 100}%;width:${l * 100}%;height:${h * 100}%"><span class="mini" inert><section class="page p1">${page}</section></span></button>`;
+    return `<div class="casier" style="left:${x * 100}%;top:${y * 100}%;width:${l * 100}%;height:${h * 100}%"><span class="mini" inert><section class="page p1">${page}</section></span><button class="toucher" data-numero="${k}" data-dimanche="${dim ? 1 : ""}" aria-label="Le numéro du ${dateLongue(ed.jour)}${dim ? ", numéro du dimanche" : ""}"></button></div>`;
   }).join("")}</div>`;
   numero = memoire;
   if (!f.open) f.showModal();
+  // Les six numéros tiennent toujours à l'écran ; le décor remplit le reste.
+  const etal = $(".etal", f);
+  const [cl, ch, ratio] = [f.clientWidth, f.clientHeight, tel ? 0.6 : 4 / 3];
+  const e = d.emplacements;
+  const [x0, x1, y0, y1] = [e[0][0] - 0.03, e[5][0] + e[5][2] + 0.03, e[0][1] - 0.07, e[5][1] + e[5][3] + 0.03];
+  const l = Math.min(Math.max(cl, ch * ratio), cl / (x1 - x0), (ch / (y1 - y0)) * ratio);
+  const caler = (dispo: number, taille: number, milieu: number) => (taille <= dispo ? (dispo - taille) / 2 : Math.min(0, Math.max(dispo - taille, dispo / 2 - milieu * taille)));
+  etal.style.cssText = `width:${l}px;left:${caler(cl, l, 0.5)}px;top:${caler(ch, l / ratio, (y0 + y1) / 2)}px`;
+  for (const c of f.querySelectorAll<HTMLElement>(".casier")) c.style.setProperty("--z", String(c.offsetWidth / 420));
 }
 
 // ——— L'image à garder ———
@@ -429,6 +472,7 @@ document.addEventListener("click", (ev) => {
   if (d.profil) { if ($<HTMLDialogElement>("#coupure").open) fermer("#coupure"); return profil(d.profil); }
   if (d.page) return aller(Number(d.page));
   if (d.ouvrir === "kiosque") return kiosque();
+  if (d.ouvrir === "nouvelles") { const f = $<HTMLDialogElement>("#nouvelles"); $(".dedans", f).innerHTML = bande(); return f.showModal(); }
   if (d.ouvrir === "essais") { essais(); return void $<HTMLDialogElement>("#essais").showModal(); }
   if (d.numero) { s.recul = Number(d.numero); s.dimanche = !!d.dimanche; s.page = 0; if (s.recul) s.speciale = false; calculer(); fermer("#kiosque"); dessiner(); return arriver(); }
   if (lu && d.reagir) { (social.reactions[lu.id] ??= {})[s.moi] = d.reagir as Reaction; garder(); lire(lu.id); $(".deja .moi")?.classList.add("pose"); return poser(s.page); }
@@ -495,6 +539,7 @@ if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) =>
 let etaitLarge = large();
 addEventListener("resize", () => { if (large() !== etaitLarge) { etaitLarge = large(); s.page = 0; } if (!tour) { poser(s.page); barre(); } });
 
+await Promise.race([Promise.all(["800 100px Manchette", "800 100px Gothique"].map((p) => document.fonts.load(p, "Aé"))), new Promise((ok) => setTimeout(ok, 2500))]);
 calculer();
 dessiner();
 arriver();

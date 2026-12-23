@@ -62,6 +62,9 @@ export type Article = {
   photo: Photo;
 };
 
+/** Une photo et trois lignes, sans réactions : ce n'est pas un article. */
+export type Encart = { qui: string; manchette: string; titre: string; texte: string; photo: Photo };
+
 export type Meteo = { qui: string; temps: "soleil" | "eclaircies" | "nuages" | "averses" | "orage"; texte: string };
 export type Valeur = { figurine: string; cours: number; variation: number; histoire: number[] };
 export type LigneRecord = { jeu: IdJeu; qui: string; valeur: string; depuis: number; talonne: { qui: string; ecart: string } | null };
@@ -79,6 +82,8 @@ export type Edition = {
   necrologie: { id: string; texte: string }[];
   meteo: Meteo[];
   bourse: Valeur[];
+  valeurDuJour: Encart | null;
   records: LigneRecord[];
+  recherche: Encart | null;
   duels: LigneDuel[];
 };
