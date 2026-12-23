@@ -25,6 +25,10 @@
   .bi-place{left:auto;right:14px;translate:none}
   :root:has(.bi-place[data-accueil]) .scene-saison :is(.pere-noel,.bonhomme){visibility:hidden}
 }
+/* Tablette : à côté du menu, pas sur le jeu du milieu. */
+@media (min-width:48rem) and (max-width:68.74rem){
+  .bi-place{left:auto;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(var(--e3) + env(safe-area-inset-bottom));translate:none}
+}
 /* Ordinateur : entre le menu et la carte du compte. S'il n'y a pas la place, il s'en va. */
 @media (min-width:68.75rem){
   .haut .menu{margin-bottom:0}
