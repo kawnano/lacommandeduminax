@@ -80,7 +80,7 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-up{flex:none;scroll-snap-align:start;width:84px;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border:0;border-radius:14px;background:none;text-align:center;cursor:pointer;animation:tg-arrive .35s cubic-bezier(.2,.8,.3,1)}
 @keyframes tg-arrive{from{transform:scale(.6);opacity:0}}
 .tg-med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5a4028,#1e140b 75%);box-shadow:inset 0 0 0 3px #8f8a80,inset 0 0 0 5px #4a453e,0 3px 0 #3a352e,0 6px 10px -4px rgb(0 0 0/.5)}
-.tg-med canvas{width:54px;height:54px;border-radius:50%}
+.tg-med .tg-buste{width:54px;height:54px;border-radius:50%}
 .tg-med svg{width:40px;height:40px}
 .tg-ruban-med{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:4px;background:linear-gradient(#a83a24,var(--tg-ruban));color:#ffe9b0;font:400 .75rem/1.2 var(--tg-titre);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #4a1308}
 .tg-up b{margin-top:6px;font-size:.78rem;line-height:1.15;font-weight:600}
@@ -90,7 +90,7 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-up small .tg-piece{width:11px;height:11px}
 .tg-up.tg-ok .tg-med{box-shadow:inset 0 0 0 3px var(--tg-or),inset 0 0 0 5px #8a5a08,0 3px 0 #6b4306,0 0 0 3px rgb(242 182 50/.3),0 0 18px rgb(255 200 60/.55);animation:tg-pret 1.6s ease-in-out infinite}
 .tg-up.tg-ok small{color:var(--tg-vert)}
-.tg-up:not(.tg-ok) .tg-med canvas{filter:saturate(.35) brightness(.8)}
+.tg-up:not(.tg-ok) .tg-med .tg-buste{filter:saturate(.35) brightness(.8)}
 @keyframes tg-pret{50%{transform:translateY(-2px)}}
 
 /* Les plaques de bois de la boutique */
@@ -101,7 +101,7 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
   box-shadow:inset 0 0 0 2px var(--tg-plaque-bord),inset 0 2px 0 3px rgb(255 255 255/.25),0 3px 0 color-mix(in srgb,var(--tg-plaque-bord) 70%,#000)}
 .tg-bat:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--tg-plaque-bord),0 1px 0 color-mix(in srgb,var(--tg-plaque-bord) 70%,#000)}
 .tg-ic{width:60px;height:60px;border-radius:10px;background:radial-gradient(circle at 50% 30%,#6a4a2c,#2a1c10 80%);display:grid;place-items:end center;overflow:hidden;box-shadow:inset 0 0 0 2px #2a1c10,inset 0 -10px 14px -8px rgb(0 0 0/.6)}
-.tg-ic canvas{width:60px;height:60px}
+.tg-ic .tg-buste{width:60px;height:60px}
 .tg-nom{display:grid;line-height:1.2}
 .tg-nom b{font-size:1rem}
 .tg-nom small{font-size:.8rem;color:var(--tg-doux)}
@@ -113,10 +113,10 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
 .tg-bat.tg-ok .tg-prix{color:var(--tg-vert)}
 .tg-bat.tg-ok::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 245 200/.45) 50%,transparent 60%);transform:translateX(-100%);animation:tg-reflet 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes tg-reflet{40%,100%{transform:translateX(100%)}}
-.tg-bat:not(.tg-ok) .tg-ic canvas{filter:saturate(.5) brightness(.85)}
+.tg-bat:not(.tg-ok) .tg-ic .tg-buste{filter:saturate(.5) brightness(.85)}
 .tg-bat.tg-mystere{pointer-events:none;opacity:.6}
 .tg-bat.tg-mystere b{letter-spacing:.2em}
-.tg-bat.tg-mystere .tg-ic canvas{filter:brightness(0) opacity(.55)}
+.tg-bat.tg-mystere .tg-ic .tg-buste{filter:brightness(0) opacity(.55)}
 .tg-sans-compte{margin:16px 2px 4px;font-size:.82rem;color:var(--tg-doux);text-align:center}
 .tg-sans-compte a{display:inline-block;margin-block:-13px;padding-block:13px;color:inherit;font-weight:600}
 
@@ -198,3 +198,4 @@ html:has(.tg-page:not([style*="display: none"]):not([style*="display: none"] *))
   .tg-roi{transition:none}
   .tg-flash{display:none}
 }
+.tg-buste{display:block;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
