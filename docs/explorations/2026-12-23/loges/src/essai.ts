@@ -24,6 +24,7 @@ window.loge = async ({ loge, id, heure, l, h, vue, t = 3, figurines = [] }) => {
   const v: Vue = { cible: [0, 1.15, 0.2], lacet: 0.62, pente: 0.42, dist: 17, fov: 0.5, marges: [0, 0, 0, 0], ...vue };
   for (let i = 0; i < 900 && !decor.pret(); i++) decor.vivre(0.03, i * 0.03, v.lacet);
   for (let i = 0; i < 60; i++) decor.vivre(0.03, t + i * 0.03, v.lacet);
+  decor.scene(t);
   await new Promise((r) => setTimeout(r, 900));
   for (let i = 0; i < 6; i++) (decor.vivre(0.03, t + 2 + i * 0.1, v.lacet), decor.scene(t));
   const poses: PoseFigurine[] = [];

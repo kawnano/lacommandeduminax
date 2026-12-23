@@ -76,10 +76,10 @@ export const MURS: readonly Revetement[] = [
         return Math.pow(p, 0.42) * 0.1;
       };
       m.peindre(a, { brille: 0.16 });
-      m.nappe((u, v) => [(u - 0.5) * l, 0.25 + v * (h - 0.5), bosse(u * nx, v * ny) + 0.004], nx * 8, ny * 8);
+      m.nappe((u, v) => [(u - 0.5) * l, 0.25 + v * (h - 0.5), bosse(u * nx, v * ny) * Math.min(1, Math.min(u, 1 - u) * nx * 4) + 0.004], nx * 8, ny * 8);
       m.or(or);
       for (let j = 0; j <= ny * 2; j++) for (let i = 0; i <= nx * 2; i++) if ((i + j) % 2 === 0 && j > 0 && j < ny * 2) m.boule(-l / 2 + (i * dx) / 2, 0.25 + (j * dy) / 2, 0.02, 0.032, 0.032, 0.022, 8);
-      m.bloc(0, 0.25, 0.05, l / 2, 0.035, 0.05, 0.03, { sans: "z-" }).bloc(0, h - 0.25, 0.05, l / 2, 0.035, 0.05, 0.03, { sans: "z-" });
+      m.bloc(0, 0.25, 0.07, l / 2, 0.045, 0.075, 0.04, { sans: "z-" }).bloc(0, h - 0.25, 0.07, l / 2, 0.045, 0.075, 0.04, { sans: "z-" });
       plinthe(m, l, sombre, 0.23);
       m.peindre(sombre, { brille: 0.4 }).bloc(0, h - 0.11, 0.03, l / 2, 0.11, 0.04, 0.03, { sans: "z-" });
     },
@@ -190,7 +190,7 @@ export const MURS: readonly Revetement[] = [
       for (let i = 0; i < Math.round(l * 1.1); i++) {
         const x = (R() - 0.5) * (l - 0.8);
         const y = 0.7 + R() * (h - 1.2);
-        m.lueur(gemme, 0.55);
+        m.lueur(gemme, 0.22);
         for (let k = 0; k < 3; k++) m.poser(x + (R() - 0.5) * 0.16, y + (R() - 0.5) * 0.12, 0.16, { rz: R() * 3, rx: 1.1 + R() * 0.6 }, () => void m.tour(0, 0, 0, [[0.045, 0], [0.055, 0.07], [0, 0.15]], 5));
       }
       // Les étais

@@ -154,6 +154,8 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
   }
 
   /** Fait vivre le décor d'une image à l'autre. Renvoie faux tant que des objets restent à modeler. */
+  /** Le mur qui porte un objet, directement ou par une étagère. */
+  const murDe = (v: Vivant): Cote | undefined => v.o.mur ?? (v.o.sur !== undefined ? vivants.get(v.o.sur)?.o.mur : undefined);
   function vivre(dt: number, t: number, lacet: number) {
     if (!loge) return;
     const k = 1 - Math.exp(-dt * 16);
@@ -225,10 +227,11 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
         for (const c of ["x", "y", "z", "e"] as const) q[c] = vers(q[c], b[c] ?? ZERO[c], kp);
         for (const c of ["rx", "ry", "rz"] as const) q[c] = versAngle(q[c], b[c] ?? 0, kp);
       });
-      const mur = v.o.mur ? visibles[v.o.mur] : 1;
-      const e = Math.max(0.001, v.e) * (v.o.mur ? Math.max(0.001, mur) : 1);
+      const cote = murDe(v);
+      const mur = cote ? visibles[cote] : 1;
+      const e = Math.max(0.001, v.e) * Math.max(0.001, mur);
       const s = v.secoue > 0 && !calme ? Math.sin((1 - v.secoue) * 34) * v.secoue * 0.05 : 0;
-      v.M = suite(translation(v.x, (v.o.mur ? v.y * mur : v.y) + v.leve, v.z), tourZ(v.penche[0] + s), matriceBouge({ rx: v.penche[1] }), tourY(v.ry), echelle(e, e * (1 + s * 0.6), e));
+      v.M = suite(translation(v.x, v.y * mur + v.leve, v.z), tourZ(v.penche[0] + s), matriceBouge({ rx: v.penche[1] }), tourY(v.ry), echelle(e, e * (1 + s * 0.6), e));
       if (avant !== v.x + v.y * 7 + v.z * 13 + v.ry * 3 + v.e * 5 + v.leve || v.secoue > 0) version++;
     }
     ecrans.vivre(t, calme);
@@ -256,7 +259,8 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
         }
     }
     for (const v of vivants.values()) {
-      if (!v.maille || v.e < 0.01 || (v.o.mur && visibles[v.o.mur] < 0.02)) continue;
+      const cote = murDe(v);
+      if (!v.maille || v.e < 0.01 || (cote && visibles[cote] < 0.02)) continue;
       const mobile = v.tenu || v.e !== 1 || v.secoue > 0;
       const commun = { allume: v.allume, choisi: v.choisi, alerte: v.alerte };
       objets.push({ maille: v.maille.corps, M: v.M, mobile, sansOmbre: v.m.pose === "tapis", ...commun });
@@ -286,7 +290,8 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
   function viser(o: P3, d: P3, garder: (v: Vivant) => boolean = () => true): { v: Vivant; t: number } | null {
     let mieux: { v: Vivant; t: number } | null = null;
     for (const v of vivants.values()) {
-      if (v.part || !v.maille || (v.o.mur && visibles[v.o.mur] < 0.5) || !garder(v)) continue;
+      const cote = murDe(v);
+      if (v.part || !v.maille || (cote && visibles[cote] < 0.5) || !garder(v)) continue;
       const c = Math.cos(v.ry);
       const s = Math.sin(v.ry);
       const dans = (q: P3, point: boolean): P3 => {
