@@ -3,7 +3,7 @@
 Branche `claude/ux-salons`. La balance, La file, Le nain et Dernier étage seulement.
 
 ## Fait
-- **À l'écran** : Dernier étage et La file tiennent en entier, couché et à 320 px ; salons, réglages et fins aussi. Seule la fin de La file défile de quelques pixels à 320.
+- **À l'écran** : Dernier étage et La file tiennent en entier, couché et à 320 px ; les salons aussi. À 320 px, la fin de La file défile de quelques pixels ; ses réglages défilent, à 320 px et couché (rien n'est coupé en largeur).
 - **Culs-de-sac** : salon complet, code faux (écran sans jeu, avec le champ pour corriger), adversaire parti (« Inviter » à la fin du Nain).
 - **La balance** : quitter est dit au serveur, un joueur coupé ne fait plus attendre (`src/server/salons/moteur.ts`), même rang et même marche à égalité, indice écrit en grand au téléphone.
 - **Partout** : « ? » dès « Qui es-tu ? », question avant de quitter une partie en cours, « Ne plus attendre » écrit, « En attente de … », flèches dans les choix, réglages à la fin dans Le nain et Dernier étage.
