@@ -110,6 +110,8 @@ test("une 3D trop lente passe en aplats sans arrêter la course", async ({ page 
     WebGL2RenderingContext.prototype.getParameter = function (nom: number) {
       return nom === 0x9246 || nom === this.RENDERER ? "Carte du test" : lire.call(this, nom);
     };
+    // Rien n'est dessiné : seule la lenteur compte ici, et un ordinateur sans carte graphique y passerait la minute.
+    for (const dessin of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"] as const) WebGL2RenderingContext.prototype[dessin] = () => {};
   });
   await page.goto("/jeux/course-du-rat");
   const scene = page.locator(".cr-scene");
