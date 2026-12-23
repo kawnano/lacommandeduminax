@@ -299,6 +299,7 @@
 .gs-tel input{width:100%;min-height:3.25rem;padding:0 1.125rem;border:0;border-radius:1.125rem;background:#fff;color:var(--encre);font:600 1.125rem/1 var(--police);text-align:center;user-select:text;-webkit-user-select:text}
 .gs-tel input::placeholder{color:#5c6a9c}
 .gs-rejoindre label,.gs-rejoindre .gs-b{width:min(100%,19.5rem)}
+.gs-tel input.gs-saisie-code{min-height:5rem;font:400 2.75rem/1 var(--titre);letter-spacing:.16em;color:var(--nuit)}
 .gs-erreur{padding:.5rem .875rem;border-radius:.75rem;background:var(--rouge);font-weight:600}
 
 .gs-salon{width:100%;display:grid;gap:.75rem;margin-block:auto}
