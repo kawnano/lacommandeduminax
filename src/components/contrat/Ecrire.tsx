@@ -13,6 +13,7 @@ import {
 import { portraitNet } from "@/lib/figurines";
 import { ecrireMission } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
+import { Icone } from "@/components/ui/Icone";
 import { useAgir } from "./agir";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
@@ -67,7 +68,12 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
 
   return (
     <div className="ct-ecrire-page">
-      <h1 className="titre-page">Écrire un contrat</h1>
+      <div className="tete-page">
+        <Link href="/contrat" className="rond" aria-label="Retour au contrat">
+          <Icone nom="gauche" />
+        </Link>
+        <h1 className="titre-page">Écrire un contrat</h1>
+      </div>
       <div className="champ">
         <label htmlFor="ct-mission">La mission</label>
         <div className="saisie">
