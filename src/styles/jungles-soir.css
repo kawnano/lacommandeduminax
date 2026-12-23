@@ -134,7 +134,7 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 /* L'image remplit le cadre par la largeur ou par la hauteur : --l est sa largeur réelle, et la bulle se pose dessus. */
 .gs-scene,.gs-voix{position:absolute;inset:0;container-type:size;overflow:hidden;border-radius:inherit}
 .gs-scene{z-index:-1}
-.gs-voix{z-index:1;pointer-events:none;overflow:visible}
+.gs-voix{z-index:2;pointer-events:none;overflow:visible}
 .gs-scene img{position:absolute;left:0;top:var(--monte,0px);width:100%;height:auto;aspect-ratio:1/.86;max-width:none;object-fit:cover;object-position:50% 0}
 .gs-scene::after{content:"";position:absolute;inset:auto 0 0;height:calc(100% - 74cqw);background:linear-gradient(transparent,#0c1030 3.25rem)}
 .gs-parler{position:absolute;inset:0;z-index:0;border:0;border-radius:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -142,10 +142,24 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 .gs-affiche>:is(.affiche-texte,.temps,.affiche-actions){position:relative;z-index:1;pointer-events:none}
 .gs-affiche .affiche-actions>:is(a,div){pointer-events:auto}
 .gs-bulle{position:absolute;left:max(4.25rem,calc(50% + (var(--x) - .5)*var(--l,100cqw)));top:calc(var(--y)*var(--l,100cqw) + var(--monte,0px) - 8px);translate:-50% -100%;width:max-content;max-width:10rem;padding:.4rem .75rem;border-radius:16px;background:#fff6e0;color:#1d1708;font-weight:600;font-size:.875rem;line-height:1.15;text-align:center;text-wrap:balance;box-shadow:0 10px 18px -8px rgb(0 0 0 / .7);animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both}
-.gs-bulle::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;translate:-50% 0;rotate:45deg;background:inherit}
+.gs-bulle::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-7px;width:14px;height:14px;translate:-50% 0;rotate:45deg;background:inherit}
 /* Le haut de la tête de chacun dans l'image en largeur, en part de sa largeur. */
 .gs-bulle[data-membre=gobelin]{--x:.31;--y:.43}
 .gs-bulle[data-membre=chat]{--x:.165;--y:.434}
+.gs-bulle[data-membre=coureur]{--x:.2;--y:.385}
+.gs-bulle[data-membre=parrain]{--x:.315;--y:.4}
+.gs-bulle[data-membre=ours]{--x:.83;--y:.49}
+/* Ceux des bords : la bulle reste dans l'affiche, et sa pointe reste sur la tête (--bord : de la tête au bord de l'affiche). */
+.gs-bulle:is([data-membre=coureur],[data-membre=ours]){--cale:max(.5rem,var(--bord) - 4rem);translate:0 -100%}
+.gs-bulle[data-membre=coureur]{--bord:calc(50cqw + (var(--x) - .5)*var(--l,100cqw));left:var(--cale)}
+.gs-bulle[data-membre=ours]{--bord:calc(50cqw + (.5 - var(--x))*var(--l,100cqw));left:auto;right:var(--cale)}
+.gs-bulle[data-membre=coureur]::after{left:max(.75rem,var(--bord) - var(--cale) - 7px);translate:none}
+.gs-bulle[data-membre=ours]::after{left:auto;right:max(.75rem,var(--bord) - var(--cale) - 7px);translate:none}
+/* La réponse de tout le monde : une grosse bulle au milieu de la scène, une pointe vers chaque côté. */
+.gs-choeur{position:absolute;left:calc(50% + (var(--x) - .5)*var(--l,100cqw));top:calc(var(--y)*var(--l,100cqw) + var(--monte,0px));--x:.53;--y:.47;translate:-50% -50%;width:max-content;max-width:12rem;padding:.6rem 1.1rem;border-radius:20px;background:#ffd23f;color:#1d1708;font-weight:800;font-size:1.125rem;line-height:1.1;text-align:center;text-wrap:balance;box-shadow:0 12px 22px -8px rgb(0 0 0 / .8);animation:bulle-pop .4s 1.1s cubic-bezier(.34,1.56,.64,1) both}
+.gs-choeur::before,.gs-choeur::after{content:"";position:absolute;bottom:-.7rem;width:1.5rem;height:1.1rem;background:inherit}
+.gs-choeur::before{left:.9rem;clip-path:polygon(35% 0,100% 0,0 100%)}
+.gs-choeur::after{right:.9rem;clip-path:polygon(0 0,65% 0,100% 100%)}
 
 .gs-affiche>.affiche-texte{display:grid;grid-column:1;grid-row:1;justify-items:center;gap:0}
 .gs-affiche .nom-edition{display:grid;justify-items:center;gap:0;width:min(78%,24rem);position:relative}
@@ -179,9 +193,13 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche{padding:1.25rem 1rem 1rem}
   .gs-affiche .nom-edition-tampon{right:-1.95em;bottom:-.8em}
   .gs-bulle{left:max(5.75rem,calc(50% + (var(--x) - .5)*100cqw));max-width:none;white-space:nowrap;font-size:.75rem;padding:.3rem .6rem;animation:bulle-pop .34s cubic-bezier(.34,1.56,.64,1) both,bulle-part .3s 3.4s forwards}
-  /* Le Roi parle à côté de sa tête, sur deux lignes : au-dessus, sa bulle couvrait le titre (le PO, 23/12). */
-  .gs-bulle[data-membre=gobelin]{--x:.4;--y:.49;left:calc(var(--x)*100cqw);translate:0 -50%;max-width:6.5rem;white-space:normal}
-  .gs-bulle[data-membre=gobelin]::after{left:-4px;bottom:.5rem;width:11px;height:11px;translate:none}
+  /* Le Roi, le Roi du mercato et le Parrain parlent à côté de leur tête, sur deux lignes : au-dessus, leur bulle couvrait le titre (le PO, 23/12). */
+  .gs-bulle:is([data-membre=gobelin],[data-membre=coureur],[data-membre=parrain]){left:calc(var(--x)*100cqw);translate:0 -50%;max-width:6.5rem;white-space:normal}
+  .gs-bulle:is([data-membre=gobelin],[data-membre=coureur],[data-membre=parrain])::after{left:-4px;bottom:.5rem;width:11px;height:11px;translate:none}
+  .gs-bulle[data-membre=gobelin]{--x:.4;--y:.49}
+  .gs-bulle[data-membre=coureur]{--x:.265;--y:.445}
+  .gs-bulle[data-membre=parrain]{--x:.385;--y:.45}
+  .gs-choeur{--y:.59;padding:.4rem .8rem;font-size:.9375rem;white-space:nowrap;animation:bulle-pop .4s 1.1s cubic-bezier(.34,1.56,.64,1) both,bulle-part .3s 4.4s forwards}
   .editions .gs-affiche{--gens:41vw;padding-top:3.75rem}
   .editions .gs-affiche .nom-edition{width:66%}
   .editions .gs-affiche .etiquette-edition{top:-2.75rem}
@@ -201,6 +219,10 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .accueil .gs-affiche .affiche-actions{gap:.25rem}
   .accueil .gs-bulle[data-membre=gobelin]{--x:.4;--y:.39}
   .accueil .gs-bulle[data-membre=chat]{--x:.23;--y:.4}
+  .accueil .gs-bulle[data-membre=coureur]{--x:.315;--y:.37}
+  .accueil .gs-bulle[data-membre=parrain]{--x:.41;--y:.37}
+  .accueil .gs-bulle[data-membre=ours]{--x:.765;--y:.4}
+  .accueil .gs-choeur{--y:.5}
 }
 /* Très petit téléphone : le numéro et l'année laissent lire le titre, les trois temps tiennent sur la ligne. */
 @media (max-width:22.99rem){
@@ -228,6 +250,10 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
   .gs-affiche .etiquette-edition{top:-3.75rem}
   .gs-bulle[data-membre=gobelin]{--x:.29;--y:.707}
   .gs-bulle[data-membre=chat]{--x:.145;--y:.753}
+  .gs-bulle[data-membre=coureur]{--x:.155;--y:.635}
+  .gs-bulle[data-membre=parrain]{--x:.285;--y:.65}
+  .gs-bulle[data-membre=ours]{--x:.815;--y:.755}
+  .gs-choeur{--x:.52;--y:.68}
 }
 /* Sans compte, l'affiche est seule sur la page : elle garde la forme qu'elle a à côté de l'édition finie, au milieu. */
 @media (min-width:68.75rem){
@@ -286,4 +312,4 @@ body:has(.grand-soir:not([style*="display: none"]):not([style*="display: none"] 
 
 @media (min-width:68.75rem){.gs-finie .gs-fond{top:-17%;height:117%}}
 
-@media (prefers-reduced-motion:reduce){.grand-soir .animateur .decor,.gs-bulle{animation:none}}
+@media (prefers-reduced-motion:reduce){.grand-soir .animateur .decor,.gs-bulle,.gs-choeur{animation:none}}

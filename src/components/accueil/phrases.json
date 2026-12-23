@@ -1,4 +1,8 @@
 [
   { "membre": "gobelin", "phrase": "Est-ce que t'as une tour ?", "expression": "malicieux" },
-  { "membre": "chat", "phrase": "Habiboo", "expression": "content" }
+  { "membre": "ours", "phrase": "Un petit streaaam ?", "expression": "malicieux" },
+  { "membre": "coureur", "phrase": "Ton slip sent bon !", "expression": "content" },
+  { "membre": "chat", "phrase": "Habiboo", "expression": "content" },
+  { "membre": "coureur", "phrase": "Touche pas à mon Hakimi !", "expression": "defi", "reponse": "Il a rien fait, Hakimi !" },
+  { "membre": "parrain", "phrase": "Mon fils, il a jamais volé !", "expression": "colere" }
 ]

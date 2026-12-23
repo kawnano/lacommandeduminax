@@ -42,8 +42,9 @@ function hachage(s: string): number {
   return Math.abs(h);
 }
 
+/** Une phrase à laquelle tout le monde répond reste sur l'accueil : ici, la figurine est seule. */
 function relance(membre: string, cle: string): string {
-  const siennes = phrases.filter((p) => p.membre === membre).map((p) => p.phrase);
+  const siennes = phrases.filter((p) => p.membre === membre && !p.reponse).map((p) => p.phrase);
   const toutes = [...siennes, ...RELANCES];
   return toutes[hachage(cle) % toutes.length];
 }

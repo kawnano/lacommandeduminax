@@ -127,6 +127,41 @@ test("une figurine de l'affiche dit sa phrase, un toucher en fait parler une aut
   await sansDefilementHorizontal(page);
 });
 
+test("chaque phrase tient dans l'affiche sans couvrir le titre, et tout le monde répond quand il le faut", async ({ page }) => {
+  await page.goto("/");
+  const affiche = page.locator(".affiche");
+  const bulle = affiche.locator(".gs-bulle");
+  const choeur = affiche.locator(".gs-choeur");
+  const parler = page.getByRole("button", { name: "Une autre phrase" });
+  // La bulle arrive une fois la page posée : on mesure l'affiche après.
+  await expect(bulle).toHaveCount(1);
+  const cadre = (await affiche.boundingBox())!;
+  const titre = (await affiche.locator(".enseigne").boundingBox())!;
+  const vues = new Set<string>();
+  for (let i = 0; i < phrases.length; i++) {
+    const texte = (await bulle.textContent())!;
+    vues.add(texte);
+    const reponse = phrases.find((p) => p.phrase === texte)!.reponse;
+    if (reponse) await expect(choeur).toHaveText(reponse);
+    else await expect(choeur).toHaveCount(0);
+    for (const b of reponse ? [bulle, choeur] : [bulle]) {
+      // La place finale, sans attendre la fin de l'animation d'arrivée (elle grossit depuis le milieu de la bulle).
+      const place = await b.evaluate((e) => {
+        e.style.animation = "none";
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        return { left, right, top, bottom };
+      });
+      expect(place.left, texte).toBeGreaterThanOrEqual(cadre.x);
+      expect(place.right, texte).toBeLessThanOrEqual(cadre.x + cadre.width);
+      expect(place.top, texte).toBeGreaterThanOrEqual(titre.y + titre.height * 0.9);
+      expect(place.bottom, texte).toBeLessThanOrEqual(cadre.y + cadre.height);
+    }
+    await parler.click({ position: { x: cadre.width / 2, y: cadre.height / 2 } });
+    await expect(bulle).not.toHaveText(texte);
+  }
+  expect([...vues].sort()).toEqual(phrases.map((p) => p.phrase).sort());
+});
+
 test("retour sur l'accueil : la scène et les phrases sont toujours là", async ({ page }) => {
   await creerCompte(page, "retour");
   await page.goto("/");
