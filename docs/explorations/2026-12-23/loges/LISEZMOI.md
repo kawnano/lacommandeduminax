@@ -29,7 +29,7 @@ Aucune dépendance ajoutée : esbuild et Playwright sont déjà ceux du site. Aj
 | `src/monde.ts` | Les règles, sans navigateur : place, collisions, murs, chemin, validation d'une loge |
 | `src/moteur.ts`, `src/decor.ts` | Le rendu (WebGL2, sans bibliothèque), la pièce, les lumières |
 | `src/vie.ts` | La figurine et le compagnon : où aller, quoi faire, comment bouger |
-| `src/meubles/` | Les 134 objets, modelés en code : aucun fichier 3D à télécharger |
+| `src/meubles/` | 134 objets modelés en code, sans fichier à télécharger, et les 8 du Bazar (`raretes.ts`), téléchargés seulement s'ils sont dans la pièce |
 | `src/pieces.ts`, `src/raretes.json` | Les modèles du Bazar, animés pièce par pièce |
 | `src/ambiances.ts`, `src/profils.ts` | Les 14 loges prêtes, les profils et scores fictifs |
 | `src/couloir.ts`, `src/app.ts` | Le couloir, l'interface |
@@ -37,7 +37,7 @@ Aucune dépendance ajoutée : esbuild et Playwright sont déjà ceux du site. Aj
 Les figurines, leurs visages, les affiches, les portraits et les couleurs sont ceux du site. Les 8 compagnons sont recalculés en 3D depuis leurs sculptures (`compagnons/`).
 
 ## Vitesse
-Mesuré sans carte graphique : 0,8 à 0,9 Mo à la première visite, 30 à 42 dessins et 210 000 à 330 000 triangles par image, 0,3 à 1,4 ms de calcul par image. Les ombres des meubles ne sont recalculées que si un meuble bouge ; la netteté baisse toute seule si l'appareil peine. **Pas encore essayé sur un vrai iPhone ni dans Safari.**
+Mesuré sans carte graphique : 0,9 à 1 Mo à la première visite, 38 à 46 dessins et 230 000 à 330 000 triangles par image, 0,3 à 1,9 ms de calcul par image. Les ombres des meubles ne sont recalculées que si un meuble bouge ; la netteté baisse toute seule si l'appareil peine. **Pas encore essayé sur un vrai iPhone ni dans Safari.**
 
 ## Pour le mettre sur le site
 Complexité moyenne à forte, en trois étapes :
@@ -48,4 +48,4 @@ Complexité moyenne à forte, en trois étapes :
 À prévoir : l'accès au clavier et au lecteur d'écran (la pièce est un dessin, seuls les boutons sont lus), et un repli sans 3D (la photo de la loge).
 
 ## À décider par le PO
-Voir `decisions_po` dans la fiche de la galerie : place de la loge dans le profil, façon d'obtenir les meubles, qui peut visiter, ce qu'un visiteur peut laisser.
+Voir `decisions_po` dans la fiche de la galerie : place de la loge dans le profil, façon d'obtenir les meubles, ce qu'un visiteur peut laisser.
