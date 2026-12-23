@@ -52,6 +52,8 @@ const SONS = {
     souffle(v, t, 0.45, 0.22, { f: 2600, vers: 300, echo: 0.3 });
     note(v, 95, t + 0.42, 0.2, 0.35, { vers: 50 });
   },
+  /** Il se méfie : trois notes graves qui montent. */
+  alerte: (v: Voies, t: number) => [40, 46, 52].forEach((n, i) => note(v, hz(n), t + i * 0.16, i === 2 ? 0.8 : 0.2, 0.2, { forme: "sawtooth", vers: hz(n) * 1.02, echo: 0.35 })),
   socle: (v: Voies, t: number) => note(v, 520, t, 0.12, 0.1, { forme: "triangle", vers: 780 }),
   attrape: (v: Voies, t: number) => {
     note(v, 110, t, 0.25, 0.5, { vers: 45 });

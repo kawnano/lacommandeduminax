@@ -15,6 +15,7 @@
 .oeuvre{display:grid;color:rgb(255 246 230/.28)}
 .oeuvre.eue{color:var(--or-vif);filter:drop-shadow(0 0 6px rgb(255 198 92/.7))}
 .oeuvre.partie{color:#ff6a55;opacity:.8}
+.oeuvre.menace{color:#ff6a55;filter:drop-shadow(0 0 8px #ff3a20);animation:bat .45s ease-in-out infinite alternate}
 .oeuvre.masque.eue{color:#6fe9d9;filter:none}
 .heure{font-weight:600;font-variant-numeric:tabular-nums;margin-left:6px;min-width:2.6em;text-align:right}
 .heure.presse{color:#ff8d6b}
@@ -30,6 +31,9 @@
 .doute.alerte .vide{fill:#e0301e}.doute.alerte{animation:bat .3s ease-in-out infinite alternate}
 @keyframes bat{to{rotate:8deg;scale:1.4}}
 .enlever{width:64px;height:64px;margin:-32px}.enlever>svg:first-child{width:64px;height:64px}.enlever .vide{fill:none;stroke:rgb(18 12 43/.6)}
+.convoite .plein{stroke:color-mix(in oklab,#ffe08a,#ff4a35 calc(var(--u,0)*100%))}
+.convoite.alerte .vide{fill:#e0301e}.convoite.alerte{animation:bat .45s ease-in-out infinite alternate}
+.prix{position:absolute;left:0;top:0;padding:4px 12px 5px;border-radius:999px;background:var(--or-vif);color:#2a1a04;font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgb(0 0 0/.45)}
 .sueur{position:absolute;left:0;top:0}
 .sueur i{position:absolute;width:7px;height:10px;border-radius:60% 60% 55% 55%/75% 75% 40% 40%;background:#9be4ff;box-shadow:0 0 0 1.5px #1c4a78;animation:goutte .75s ease-in infinite}
 .sueur i:nth-child(1){--x:-26px;animation-delay:0s}.sueur i:nth-child(2){--x:22px;animation-delay:.25s}.sueur i:nth-child(3){--x:30px;animation-delay:.5s}
@@ -96,10 +100,16 @@
 .yeux i{width:15px;height:18px;border-radius:50%;background:radial-gradient(circle at 58% 55%,#05030f 0 32%,#fffbe8 36%)}
 @keyframes cligne{0%{scale:1 1;opacity:1}42%{scale:1 .1}50%{scale:1 1}78%{opacity:0}}
 .mot{position:absolute;z-index:5;translate:-50% -100%;padding:6px 14px 7px;border-radius:14px;background:#fffaf0;color:#1c1230;white-space:nowrap;box-shadow:0 6px 16px rgb(0 0 0/.45);pointer-events:none;animation:monte 1.5s ease-out both}
-.mot.bon{background:#4fe3d2;font-size:1.25rem}
+.mot.bon{z-index:21;padding:10px 24px 12px;border-radius:20px;background:#4fe3d2;font:400 clamp(2.4rem,11vw,4.2rem)/1 var(--titre);animation:tient 2.3s ease-out both}
+@keyframes tient{0%{scale:.6}7%{scale:1.14}13%{scale:1}84%{opacity:1;translate:-50% -100%}100%{opacity:0;translate:-50% -135%}}
 @keyframes monte{0%{scale:.3}14%{scale:1.12}22%{scale:1}80%{opacity:1}100%{opacity:0;translate:-50% -160%}}
 
 .panneau h1,.panneau h2{padding-bottom:46px;background:linear-gradient(#0e0824,rgb(14 8 36/.8) 55%,transparent)}
+
+/* Les vies du gardien : sur une plaque sombre, grandes, lisibles même quand elles sont perdues. */
+.prises,.sifflets{padding:8px 12px;border-radius:14px;background:rgb(18 12 43/.88);box-shadow:inset 0 0 0 2px #c98f3a}
+.prises .oeuvre:not(.eue),.sifflets span:not(.eue){color:rgb(255 246 230/.42)}
+@media (min-width:700px) and (min-height:561px){.comptes,.poste .actions,.meche{width:min(100%,40rem)}.meche{height:10px}.prises,.sifflets{gap:14px;padding:9px 18px}.prises .forme,.sifflets .forme{width:46px;height:46px}}
 
 /* Couché : la salle prend la largeur, les réglages se rangent à gauche. */
 @media (min-aspect-ratio:1/1){
@@ -110,8 +120,8 @@
 @media (min-aspect-ratio:1/1) and (max-height:560px){
   .reglages{gap:8px}.annonce{top:32%}.panneau h1 span{display:inline}.fin h2{padding-left:64px!important}.panneau h1{font-size:2.3rem;line-height:1}.panneau h2{font-size:2.2rem}.panneau{gap:10px;padding:10px 16px}.record{display:none}.visage{height:44px}.visage .tete{width:44px;height:44px}.nuits span{display:none}.nuits{gap:5px}
   .fin ul{gap:3px;font-size:.875rem}.total b{font-size:2.2rem}.reglages .bouton{min-height:44px}
-  .poste{left:0;right:auto;width:204px;top:60px;align-content:end}.poste .actions{grid-template-columns:1fr}.poste .forme{width:22px!important;height:22px!important}.comptes>*{gap:5px}.poste .actions .bouton{order:1}.poste .actions .second{order:2}
+  .poste{left:0;right:auto;width:204px;top:60px;align-content:end}.poste .actions{grid-template-columns:1fr}.poste .forme{width:22px!important;height:22px!important}.comptes>*{gap:3px;padding:5px 6px}.poste .actions .bouton{order:1}.poste .actions .second{order:2}
 }
 @media (max-width:360px){.haut{left:8px;right:8px}.haut .rond{width:40px;height:40px}.visage b{min-width:0;flex:1}.roles .pastille{padding:0 8px}.nuit{width:42px;height:42px}.nuits span{display:none}.panneau h1{font-size:3.6rem}.reglages{gap:9px}.cartel{padding:0 9px;gap:4px}.haut .groupe{gap:5px}}
 @media (max-height:620px) and (max-aspect-ratio:1/1){.panneau h2{padding-top:66px;font-size:2.7rem}.reglages{gap:9px}.poste{padding-bottom:10px;gap:7px}}
-@media (prefers-reduced-motion:reduce){.sueur i,.conseil.urgent,.doute.alerte,.yeux,.mot{animation:none}.mot{animation:none}}
+@media (prefers-reduced-motion:reduce){.sueur i,.conseil.urgent,.doute.alerte,.convoite.alerte,.oeuvre.menace,.yeux,.mot{animation:none}.mot{animation:none}}

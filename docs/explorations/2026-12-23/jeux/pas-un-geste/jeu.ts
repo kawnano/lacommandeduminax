@@ -19,7 +19,7 @@ let { moi, role } = choix.lire();
 let nuit = 1;
 let ecran: "accueil" | "jeu" | "fin" = "accueil";
 let partie: Partie = creerPartie(1, 4);
-let robot = creerRobot(0.9);
+let robot = creerRobot(0.9, 3, 1);
 let ronde: Gardien.Ronde = Gardien.creerRonde(1, 5, FIGURINES);
 let scene: Scene | null = null;
 let graine = ESSAI ? 7 : Math.floor(Math.random() * 1e9);
@@ -79,6 +79,11 @@ const alarme = el("div", { class: "alarme", "aria-hidden": "true" });
 const nuitNoire = el("div", { class: "noir", hidden: true, "aria-hidden": "true" });
 const doute = jauge("doute", "oeil");
 const enlever = jauge("enlever", null);
+/** Côté gardien, au-dessus de chaque œuvre : le voleur qui la vise, et combien il lui reste à faire. */
+const convoites = Object.fromEntries(OEUVRES.map((o) => [o, jauge("convoite", "masque")])) as Record<IdOeuvre, ReturnType<typeof jauge>>;
+/** Côté voleur, quand le gardien se méfie : ce que vaut encore la dernière œuvre. */
+const prix = el("b", { class: "prix", hidden: true });
+scenique.append(prix);
 const sueur = el("div", { class: "sueur", hidden: true }, el("i"), el("i"), el("i"));
 const bulles = [0, 1].map(() => ({ e: el("div", { class: "bulle", hidden: true }), t: 0 }));
 scenique.append(sueur, ...bulles.map((b) => b.e));
@@ -156,7 +161,7 @@ function vitrine() {
   scene?.neuve();
   if (role === "voleur") {
     partie = creerPartie(nuit, graine++);
-    robot = creerRobot(0.9);
+    robot = creerRobot(0.9, 3, graine);
   } else ronde = Gardien.creerRonde(nuit, graine++, FIGURINES);
 }
 function allerAccueil() {
@@ -169,7 +174,7 @@ function allerAccueil() {
   dessinerAccueil();
 }
 function nettoyer() {
-  for (const e of [manette, statues, poste, nuitNoire, sueur, doute.e, enlever.e, ...bulles.map((b) => b.e)]) e.hidden = true;
+  for (const e of [manette, statues, poste, nuitNoire, sueur, prix, doute.e, enlever.e, ...OEUVRES.map((o) => convoites[o].e), ...bulles.map((b) => b.e)]) e.hidden = true;
   conseiller("");
   tire = { x: 0, y: 0 };
   touches.clear();
@@ -205,7 +210,7 @@ function lancer() {
     scene?.neuve(Gardien.reglagesRonde(nuit).poussiere);
     ronde = Gardien.creerRonde(nuit, graine, FIGURINES);
     // Le premier regard est court : le jeu commence quand la lumière s'éteint.
-    ronde.t = Gardien.reglagesRonde(nuit).lumiere - 4.2;
+    ronde.t = Gardien.dureeLumiere(ronde) - 4.2;
     cartel.replaceChildren(...OEUVRES.map((o) => oeuvresVues[o]));
     statues.hidden = false;
     poste.hidden = false;
@@ -223,7 +228,7 @@ function majCartel() {
   if (role === "gardien") {
     const pris = ronde.statues.filter((s) => s.pris).length;
     masques.forEach((m, i) => m.classList.toggle("eue", i < pris));
-    sifflets.replaceChildren(...[0, 1, 2].map((i) => el("span", { class: i < ronde.sifflets ? "eue" : "" }, forme("sifflet"))));
+    sifflets.replaceChildren(...Array.from({ length: Gardien.reglagesRonde(ronde.nuit).sifflets }, (_, i) => el("span", { class: i < ronde.sifflets ? "eue" : "" }, forme("sifflet"))));
     sifflets.setAttribute("aria-label", `${ronde.sifflets} coups de sifflet`);
   }
 }
@@ -245,6 +250,7 @@ function finir() {
   if (s && gagne) {
     for (const o of OEUVRES) if (partie.prises[o].prise) lignes.push([o, TITRES[o], R.points[o]]);
     if (s.temps) lignes.push(["horloge", "Temps restant", s.temps]);
+    if (s.razzia) lignes.push(["masque", "Les trois œuvres", s.razzia]);
     if (s.discret) lignes.push(["oeil", "Comme une ombre", s.discret]);
   }
   if (g) {
@@ -315,6 +321,13 @@ function lireEvenements() {
         conseiller("Sur un socle vide, tu es invisible");
         setTimeout(() => conseilVu.startsWith("Sur un socle") && conseiller(""), 4500);
       }
+    }
+    if (e.quoi === "alerte") {
+      bruit("alerte");
+      dire(i, "Deux de moins ?!", 2, true);
+      annoncer("Il se méfie", "Il surveille la corde", 1900);
+      const o = OEUVRES.find((k) => !partie.prises[k].prise);
+      if (o) prix.textContent = `+${R.points[o] + R.razzia}`;
     }
     if (e.quoi === "socle") bruit("socle");
     if (e.quoi === "sorti") {
@@ -395,7 +408,7 @@ function pasVoleur(dt: number) {
         coeur = p.poursuivi ? 0.42 : 1.05 - p.doute * 0.55;
       }
     }
-    const reste = Math.max(0, Math.ceil(R.duree - p.t));
+    const reste = Math.max(0, Math.ceil(p.duree - p.t));
     const h = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}`;
     if (heure.textContent !== h) heure.textContent = h;
     heure.classList.toggle("presse", reste <= 15);
@@ -461,7 +474,34 @@ function mot(x: number, y: number, texte: string, bon: boolean) {
   e.style.left = `${Math.max(80, Math.min(page.clientWidth - 80, x))}px`;
   e.style.top = `${y}px`;
   page.append(e);
-  setTimeout(() => e.remove(), 1500);
+  setTimeout(() => e.remove(), bon ? 2300 : 1500);
+}
+/** Un voleur à un pas d'une œuvre : le cœur bat, de plus en plus vite. */
+let battement = 0;
+let craint = "";
+function trembler(dt: number, duree: number) {
+  const peur = ronde.phase === "lumiere" && !ronde.fin && ronde.tour > 0 ? Gardien.menacees(ronde) : [];
+  for (const o of OEUVRES) oeuvresVues[o].classList.toggle("menace", peur.includes(o));
+  battement = Math.max(0, battement - dt);
+  if (!peur.length) {
+    craint = "";
+    alarme.style.opacity = "0";
+    return;
+  }
+  const cle = peur.join();
+  if (cle !== craint) {
+    // Après « Volé ! » ou « Qui a bougé ? », l'alerte attend son tour.
+    if (!document.querySelector(".annonce")) {
+      craint = cle;
+      annoncer(peur.length > 1 ? "Ils y sont !" : `${TITRES[peur[0]]} !`, "Un voleur est à un pas", 1300);
+    }
+  }
+  if (battement <= 0) {
+    bruit("coeur");
+    navigator.vibrate?.(20);
+    battement = 1.05 - 0.6 * Math.min(1, ronde.t / duree);
+  }
+  alarme.style.opacity = CALME ? "0.5" : String(0.25 + 0.6 * Math.max(0, battement - 0.2));
 }
 function pasGardien(dt: number) {
   const demo = ecran === "accueil";
@@ -489,7 +529,8 @@ function pasGardien(dt: number) {
   }
   if (ronde.phase === "lumiere" && ronde.tour === 0) vus = 0;
   voile = ronde.phase === "noir" && !ronde.fin ? 1 : Math.max(0, voile - dt * 7);
-  const duree = Gardien.reglagesRonde(ronde.nuit).lumiere;
+  const duree = Gardien.dureeLumiere(ronde);
+  trembler(dt, duree);
   mecheDe.style.setProperty("--u", String(ronde.phase === "noir" ? 0 : Math.max(0, 1 - ronde.t / duree)));
   eteindre.disabled = ronde.phase === "noir" || Boolean(ronde.fin);
   if (ronde.fin && ecran === "jeu") {
@@ -498,7 +539,7 @@ function pasGardien(dt: number) {
     if (ronde.fin === "gagne" && attente === 0) for (const o of OEUVRES) scene?.eclats(Gardien.SALLE.oeuvres[o], 1.4, 18, true);
     if (attente === 0 && ronde.fin !== "gagne") bruit("attrape");
     attente += dt;
-    if (attente > 1.9) finir();
+    if (attente > 2.4) finir();
   }
 }
 let vus = 0;
@@ -590,7 +631,7 @@ function auPlan(x: number, y: number): Point | null {
 function marges(): [number, number, number, number] {
   const l = page.clientWidth;
   const h = page.clientHeight;
-  if (ecran === "jeu") return role === "gardien" ? (l > h ? [14, 14, h > 560 ? 128 : 14, h > 560 ? 14 : 200] : [62, 0, 138, 0]) : l > h ? [h > 560 ? 58 : 8, 10, 10, 10] : [60, 0, h > 620 ? 44 : 6, 0];
+  if (ecran === "jeu") return role === "gardien" ? (l > h ? [14, 14, h > 560 ? 176 : 14, h > 560 ? 14 : 200] : [62, 0, 138, 0]) : l > h ? [h > 560 ? 58 : 8, 10, 10, 10] : [60, 0, h > 620 ? 44 : 6, 0];
   if (l > h) return [0, 0, 0, Math.min(l * 0.42, 460)];
   const e = ecran === "accueil" ? accueil : fin;
   const bas = (e.lastElementChild as HTMLElement).offsetHeight;
@@ -627,6 +668,12 @@ monter(page, (moteur, taille) => {
             b.hidden = q.parti;
             b.style.cssText = `left:${x}px;top:${(y + y2) / 2}px;height:${Math.max(48, y - y2 + 14)}px;width:${Math.max(44, (y - y2) * 0.85)}px`;
           }
+        for (const o of OEUVRES) {
+          const u = ecran === "jeu" && ronde.phase === "lumiere" && ronde.tour > 0 && !ronde.fin ? Gardien.convoitise(ronde, o) : null;
+          const [x, y] = s.ecran(Gardien.SALLE.oeuvres[o], 2.05);
+          convoites[o].mettre(u === null ? 0 : Math.max(0.06, u), x, y);
+          convoites[o].e.classList.toggle("alerte", u === 1);
+        }
         return;
       }
       const autres = FIGURINES.filter((f) => f !== moi);
@@ -646,6 +693,12 @@ monter(page, (moteur, taille) => {
         const [a, b] = s.ecran(partie.plan.corde, 0.6);
         enlever.mettre(partie.sortie, a, b);
       } else enlever.mettre(0, 0, 0);
+      const derniere = partie.alerte && actif && ecran === "jeu" ? OEUVRES.find((k) => !partie.prises[k].prise) : undefined;
+      prix.hidden = !derniere || partie.prises[derniere].u > 0;
+      if (derniere) {
+        const [a, b] = s.ecran(partie.plan.oeuvres[derniere], 1.75);
+        prix.style.translate = `calc(${a}px - 50%) calc(${b}px - 50%)`;
+      }
       partie.gardiens.forEach((g, i) => {
         const b = bulles[i];
         if (b.e.hidden) return;
@@ -666,4 +719,4 @@ monter(page, (moteur, taille) => {
   return jeu;
 });
 allerAccueil();
-if (ESSAI) Object.assign(window.__jeu ?? {}, { partie: () => partie, ronde: () => ronde, lancer: (n: number, r: Role, g = 7) => { nuit = n; role = r; graine = g; lancer(); }, robot: (soin = 0.9) => { const b = creerRobot(soin); return b; }, pilote: (soin: number) => { const b = creerRobot(soin); return () => b(partie); }, pousser: (p: Point) => { tire = scene!.couche() ? { x: -p.z, y: p.x } : { x: p.x, y: p.z }; }, viser, coup, pasSeul: () => unPas() });
+if (ESSAI) Object.assign(window.__jeu ?? {}, { partie: () => partie, ronde: () => ronde, lancer: (n: number, r: Role, g = 7) => { nuit = n; role = r; graine = g; lancer(); }, robot: (soin = 0.9) => { const b = creerRobot(soin); return b; }, pilote: (soin: number) => { const b = creerRobot(soin); return () => b(partie); }, pousser: (p: Point) => { tire = scene!.couche() ? { x: -p.z, y: p.x } : { x: p.x, y: p.z }; }, menace: () => Gardien.menacees(ronde).length, viser, coup, pasSeul: () => unPas() });

@@ -3,7 +3,7 @@
  * 1. chaque figurine gagne-t-elle une part raisonnable ? 2. une personne qui fait toujours pareil écrase-t-elle les autres ?
  */
 import { CARACTERES, decider, intention, menteurDuPerroquet, parler, type Parole } from "./ordinateur";
-import { appliquer, classement, creerPartie, finie, hasardDe, resoudre, type Acte, type IdPirate, type Partie } from "./regles";
+import { OR_DEPART, appliquer, classement, creerPartie, finie, hasardDe, resoudre, type Acte, type IdPirate, type Partie } from "./regles";
 
 const NB = Number(process.argv[2] ?? 6000);
 const TOUS = Object.keys(CARACTERES) as IdPirate[];
@@ -40,12 +40,16 @@ function jouer(n: number, graine: number, strategie: Strategie | null, compte: R
     const dits: (Acte | null)[] = paroles.map((d) => d?.dit ?? null);
     if (strategie && particularite !== "silence") dits[0] = { quoi: "partager" };
     const perroquet = particularite === "perroquet" ? menteurDuPerroquet(p, penses, dits) : null;
-    const choix = penses.map((a, i) => (a ? decider(p, i, a, dits) : strategie!(p, i, paroles, perroquet)));
+    const choix = penses.map((a, i) => (a ? decider(p, i, a, dits, paroles.map((d) => d?.accuse ?? null)) : strategie!(p, i, paroles, perroquet)));
     const r = resoudre(p, choix, dits);
     compte[r.soude ? "soudé" : r.issue] = (compte[r.soude ? "soudé" : r.issue] ?? 0) + 1;
     if (r.pris.length) compte["un pris"] = (compte["un pris"] ?? 0) + 1;
     compte.total = (compte.total ?? 0) + 1;
     appliquer(p, choix, r);
+    if (p.tour === 6) {
+      compte.vus = (compte.vus ?? 0) + n;
+      compte.colles = (compte.colles ?? 0) + p.pirates.filter((q) => q.or === OR_DEPART).length;
+    }
   }
   return p;
 }
@@ -64,8 +68,9 @@ for (const n of [4, 6, 9]) {
     or.push(p.pirates[c[0]].or, p.pirates[c[n - 1]].or);
   }
   console.log(`\n${n} pirates, une part juste : ${pc(1 / n)}`);
-  console.log("  coffres :", Object.entries(compte).filter(([k]) => k !== "total").map(([k, v]) => `${k} ${pc(v / compte.total).trim()}`).join(", "));
+  console.log("  coffres :", Object.entries(compte).filter(([k]) => !["total", "vus", "colles"].includes(k)).map(([k, v]) => `${k} ${pc(v / compte.total).trim()}`).join(", "));
   console.log("  victoires :", TOUS.map((f) => `${f} ${pc((victoires[f] ?? 0) / presences[f]).trim()}`).join(", "));
+  console.log(`  toujours à ${OR_DEPART} pièces après six coffres : ${pc(compte.colles / compte.vus).trim()} des pirates`);
   const moyenne = (d: number) => Math.round(or.filter((_, i) => i % 2 === d).reduce((a, b) => a + b, 0) / NB);
   console.log(`  or du premier ${moyenne(0)}, du dernier ${moyenne(1)}`);
   for (const [nom, s] of Object.entries(STRATEGIES)) {

@@ -75,7 +75,7 @@ type Marin = {
   recule: boolean;
 };
 type Vol = { de: P3; vers: P3; t: number; duree: number; haut: number; tourne: number; arrive?: () => void };
-export type Plan = "accueil" | "tous" | "choix" | "coffre" | "planche" | "capitaine" | { pirate: number };
+export type Plan = "accueil" | "tous" | "choix" | "coffre" | "planche" | "capitaine" | { pirate: number } | { pirates: readonly number[] };
 
 export type SceneMagot = ReturnType<typeof creerScene>;
 
@@ -161,6 +161,7 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
   let coiffe: { qui: number; u: number } | null = null;
   let plan: Plan = "accueil";
   let marges: [number, number, number, number] = [0, 0, 0, 0];
+  let creux = 0;
   let secousse = 0;
   let vue: Vue | null = null;
   let viteCamera = 3.2;
@@ -217,7 +218,7 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
     const debout = portrait();
     const j = Math.min(i, n - 1 - i);
     const cote = i < n / 2 ? -1 : 1;
-    if (j === 0) return debout ? [cote * 2.1, 0, 2.4] : [cote * 3.2, 0, 2.1];
+    if (j === 0) return debout ? [cote * 1.98, 0, 2.2] : [cote * 3.2, 0, 2.1];
     // Au téléphone, l'écran est étroit : les deux de côté avancent d'un rang.
     const milieu = debout && n >= 7;
     if (j === 1 && milieu) return [cote * 2.85, M.ESTRADE.haut, -1.45];
@@ -253,21 +254,28 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
     const n = marins.length;
     const large = Math.min(1, Math.max(0, (n - 4) / 5));
     const base = { fov: debout ? 0.82 : 0.72, marges };
+    if (typeof plan === "object" && "pirates" in plan) {
+      const lui = plan.pirates.map((i) => marins[i].p);
+      const x = lui.reduce((a, q) => a + q[0], 0) / lui.length;
+      const loin = Math.max(...lui.map((q) => Math.abs(q[0] - x)));
+      return { ...base, cible: [x, lui[0][1] + 1.35, lui[0][2] + 0.2], lacet: x * 0.05, pente: debout ? 0.31 : 0.19, demiL: loin + (debout ? 0.95 : 1.6), demiH: 1.6 };
+    }
     if (typeof plan === "object") {
       const m = marins[plan.pirate];
-      return { ...base, cible: [m.p[0] * 0.97, m.p[1] + 1.35, m.p[2] + 0.2], lacet: m.p[0] * 0.05, pente: m.p[1] ? 0.19 : 0.12, demiL: debout ? 1.55 : 2.5, demiH: debout ? 1.7 : 1.55 };
+      // Au téléphone, on regarde ceux du fond d'un peu plus haut : par-dessus la tête de ceux de devant.
+      return { ...base, cible: [m.p[0] * 0.97, m.p[1] + 1.35, m.p[2] + 0.2], lacet: m.p[0] * 0.05, pente: m.p[1] ? (debout ? 0.31 : 0.19) : 0.12, demiL: debout ? 1.55 : 2.5, demiH: debout ? 1.7 : 1.55 };
     }
     switch (plan) {
       case "coffre":
         return { ...base, cible: [0, debout ? 1.75 : 1.4, 0.1], lacet: 0.06, pente: 0.22, demiL: debout ? 2.8 : 3.7, demiH: 2.2 };
       case "planche":
-        return { ...base, cible: [M.PLANCHE.x + 0.15, debout ? 2.3 : 1.9, debout ? -8.9 : -7.4], lacet: 0, pente: 0.045, demiL: debout ? 2.3 : 4.6, demiH: debout ? 3 : 2.5 };
+        return { ...base, cible: [M.PLANCHE.x + 0.15, debout ? 2.3 : 1.9, debout ? -8.9 : -7.4], lacet: 0, pente: 0.045, demiL: debout ? 2.85 : 4.6, demiH: debout ? 3 : 2.5 };
       case "capitaine":
         return { ...base, cible: [0, 1.7, 0.2], lacet: 0, pente: 0.12, demiL: debout ? 3.1 : marges[3] > 0 ? 4.3 : 5.6, demiH: debout ? 2.9 : 2.7 };
       case "accueil":
         return { ...base, cible: [0, debout ? 2.1 : 2.0, 0], lacet: 0, pente: 0.13, demiL: debout ? 3.2 + large * 0.4 : 4.7 + large * 0.8, demiH: debout ? 3 : 2.7 };
       default:
-        return { ...base, cible: [0, 1.05, 0.1], lacet: 0, pente: debout ? 0.4 : 0.29, demiL: debout ? 3.15 + large * 0.35 : 4.7 + large * 0.9, demiH: debout ? 3 + large * 0.35 : 2.45 + large * 0.15 };
+        return { ...base, marges: [marges[0] + creux, marges[1], marges[2], marges[3]], cible: [0, 1.05, 0.1], lacet: 0, pente: debout ? 0.4 : 0.29, demiL: debout ? 3.3 + large * 0.35 : 4.7 + large * 0.9, demiH: debout ? 3 + large * 0.35 : (marges[2] > 20 ? 2.45 : 3.05) + large * 0.15 };
     }
   }
 
@@ -559,8 +567,10 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
       plan = p;
       viteCamera = vite;
     },
-    marges(m: [number, number, number, number]) {
+    /** `descente` : la place vide en bas, dont la scène entière profite (pas les gros plans). */
+    marges(m: [number, number, number, number], descente = 0) {
       marges = m;
+      creux = descente;
     },
     nuit: (v: boolean) => void (nuitBut = v ? 1 : 0),
     /** La lumière revient d'un coup. */
@@ -579,6 +589,21 @@ export function creerScene(r: PleinJour, taille: () => { l: number; h: number })
     /** Se tourne presque vers nous : on doit pouvoir lire son visage. */
     face(i: number) {
       marins[i].lacetBut = versCoffre(marins[i].place) * 0.3;
+    },
+    /** Ceux du fond font un pas en avant pour parler : personne ne leur cache le visage. À plusieurs, chacun reste dans son couloir. */
+    avancer(i: number, groupe = false) {
+      const m = marins[i];
+      if (m.place[2] > -2) return;
+      m.recule = true;
+      m.vite = 7;
+      m.but = [m.place[0] * (groupe ? 1 : 0.8), m.place[1], -1.3];
+    },
+    /** Reprend sa place sans quitter des yeux celui dont il parlait. */
+    reculer(i: number) {
+      const m = marins[i];
+      m.recule = true;
+      m.vite = 5;
+      m.but = [...m.place];
     },
     trembler: (i: number, s: number) => void (marins[i].tremble = s),
     sauter: (i: number, force = 3) => void (marins[i].sautV = force),

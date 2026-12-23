@@ -3,7 +3,7 @@
  * Une seule jauge, le doute : elle monte vite quand on bouge dans la lumière, lentement quand on s'y fige au milieu du passage, jamais
  * sur un socle. Pleine, le gardien siffle et court. Une direction : 0 vers l'entrée (+z), et le vecteur (sin, cos).
  */
-import { DX, DZ, PLANS, type IdOeuvre, type Plan, type Point } from "./plans";
+import { DX, DZ, PLANS, type Etape, type IdOeuvre, type Plan, type Point } from "./plans";
 
 export const DT = 1 / 60;
 export const R = {
@@ -18,10 +18,14 @@ export const R = {
   /** Chaque œuvre dans le sac ralentit un peu. */
   poids: 0.07,
   sortie: 0.8,
-  duree: 120,
+  /** Le jour se lève après ce temps, salle par salle (la galerie est plus longue à traverser). */
+  durees: [60, 85, 70],
+  /** Après la deuxième œuvre : il presse le pas, sa lampe s'ouvre, il doute plus vite. `recul` : à quelle distance de la corde et de l'œuvre il s'arrête. */
+  alerte: { marche: 0.1, demi: 0.06, sensible: 0.2, recul: 2.2 },
   points: { vase: 200, gemme: 300, tableau: 500 } as Record<IdOeuvre, number>,
   parSeconde: 3,
   discret: 300,
+  razzia: 300,
 };
 export const OEUVRES: IdOeuvre[] = ["vase", "gemme", "tableau"];
 
@@ -43,12 +47,14 @@ export type Gardien = Point & {
   eclaire: boolean;
 };
 export type Evenement =
-  | { quoi: "doute" | "inspecte" | "rassure" | "dejaVu" | "sifflet" | "perdu" | "cherche" | "volteface" | "attrape" | "corde" | "socle" | "sorti" | "jour"; g?: number }
+  | { quoi: "doute" | "inspecte" | "rassure" | "dejaVu" | "sifflet" | "perdu" | "cherche" | "volteface" | "attrape" | "corde" | "alerte" | "socle" | "sorti" | "jour"; g?: number }
   | { quoi: "prise" | "disparu"; oeuvre: IdOeuvre; g?: number };
 export type Partie = {
   nuit: number;
   plan: Plan;
   t: number;
+  /** Le jour se lève à cette heure. */
+  duree: number;
   fin: null | "sorti" | "attrape" | "jour";
   voleur: Point & { vx: number; vz: number; dir: number; bouge: boolean; socle: number; fige: number };
   doute: number;
@@ -59,6 +65,8 @@ export type Partie = {
   sortie: number;
   gardiens: Gardien[];
   nerfs: number;
+  /** Deux œuvres parties : un gardien quitte le tapis pour aller et venir entre la corde et la dernière œuvre. */
+  alerte: { g: number; ronde: Etape[] } | null;
   /** Où une « statue » a déjà été regardée de près. */
   vues: Point[];
   evenements: Evenement[];
@@ -99,6 +107,7 @@ export function creerPartie(nuit: number, graine: number): Partie {
     nuit,
     plan,
     t: 0,
+    duree: R.durees[(nuit - 1) % PLANS.length],
     fin: null,
     voleur: { ...plan.depart, vx: 0, vz: 0, dir: Math.PI, bouge: false, socle: -1, fige: 0 },
     doute: 0,
@@ -109,6 +118,7 @@ export function creerPartie(nuit: number, graine: number): Partie {
     sortie: 0,
     gardiens: [],
     nerfs: 0,
+    alerte: null,
     vues: [],
     evenements: [],
     graine,
@@ -126,7 +136,8 @@ export function creerPartie(nuit: number, graine: number): Partie {
   }
   return p;
 }
-const rondeDe = (p: Partie, g: number) => {
+const rondeDe = (p: Partie, g: number): Etape[] => {
+  if (p.alerte?.g === g) return p.alerte.ronde;
   const r = p.plan.rondes;
   return r[g] ?? [...r[0]].reverse();
 };
@@ -271,9 +282,50 @@ export function chemin(plan: Plan, a: Point, b: Point, cout?: (q: Point) => numb
   return r.reverse();
 }
 
+/** À deux gardiens, l'alerte est moitié moins forte : l'autre fait toujours sa ronde. */
+const zele = (p: Partie) => (p.gardiens.length > 1 ? 0.4 : 1);
+/** L'ouverture de sa lampe en ce moment : ce que la scène doit montrer. */
+export const ouverture = (p: Partie, g: number) => reglagesNuit(p.nuit).demi + (p.alerte?.g === g ? R.alerte.demi * zele(p) : 0);
+
+/** Le va-et-vient d'alerte : la corde, puis la dernière œuvre, et retour. Le plus proche de la corde s'en charge. */
+function alerter(p: Partie) {
+  const derniere = OEUVRES.find((o) => !p.prises[o].prise);
+  if (!derniere) return;
+  const corde = p.plan.corde;
+  const but = p.plan.oeuvres[derniere];
+  const direct = (l: Point[]): Point[] => {
+    const r: Point[] = [];
+    for (let i = 0; i < l.length; ) {
+      let j = l.length - 1;
+      while (j > i + 1 && cache(p.plan, l[i], l[j], 0.36)) j--;
+      if (j >= l.length || j <= i) break;
+      r.push(l[j]);
+      i = j;
+    }
+    return r;
+  };
+  // Il s'arrête à deux pas de chacune : juste assez loin pour qu'on se glisse derrière lui.
+  const tout = chemin(p.plan, corde, but);
+  const a = tout.find((q) => distance(q, corde) > R.alerte.recul) ?? tout[0];
+  const fin = tout.findLast((q) => distance(q, but) > R.alerte.recul) ?? tout[tout.length - 1];
+  const aller = chemin(p.plan, a, fin);
+  const retour = chemin(p.plan, fin, a);
+  const ronde: Etape[] = [...direct([a, ...aller]), ...direct([fin, ...retour])];
+  ronde[direct([a, ...aller]).length - 1].arret = true;
+  ronde[ronde.length - 1].arret = true;
+  let g = 0;
+  p.gardiens.forEach((q, i) => distance(q, corde) < distance(p.gardiens[g], corde) && (g = i));
+  p.alerte = { g, ronde };
+  const q = p.gardiens[g];
+  q.etape = 0;
+  if (q.mode === "ronde" || q.mode === "arret" || q.mode === "volteface" || q.mode === "retour") Object.assign(q, { mode: "retour", t: 0, chemin: [] });
+  p.evenements.push({ quoi: "alerte", g });
+}
+
 /** Ce que voit une lampe : le point est dans le faisceau, et rien ne le cache. */
 export function voit(p: Partie, g: Gardien, q: Point, large = 0): boolean {
   const reg = reglagesNuit(p.nuit);
+  if (p.alerte && p.gardiens[p.alerte.g] === g) large += R.alerte.demi * zele(p);
   const d = distance(g, q);
   if (d > reg.portee) return false;
   if (d > 0.5 && Math.abs(ecartAngle(vers(g, q), g.dir + g.lampe)) > reg.demi + large + 0.12 / d) return false;
@@ -317,7 +369,8 @@ function avancerGardien(p: Partie, i: number) {
   const v = p.voleur;
   const reg = reglagesNuit(p.nuit);
   const ronde = rondeDe(p, i);
-  const vif = 1 + p.nerfs * 0.1;
+  const enAlerte = p.alerte?.g === i;
+  const vif = (1 + p.nerfs * 0.1) * (enAlerte ? 1 + R.alerte.marche * zele(p) : 1);
   const aller = (mode: ModeGardien) => {
     g.mode = mode;
     g.t = 0;
@@ -439,7 +492,7 @@ function regarder(p: Partie, i: number) {
     return 0;
   }
   const portee = reglagesNuit(p.nuit).portee;
-  const sensible = 1 + p.nerfs * 0.12;
+  const sensible = 1 + p.nerfs * 0.12 + (p.alerte ? R.alerte.sensible * zele(p) : 0);
   let monte = 0;
   if (g.eclaire) {
     p.eclaire = true;
@@ -517,25 +570,27 @@ export function avancer(p: Partie, manette: Point) {
     q.prise = true;
     p.evenements.push({ quoi: "prise", oeuvre: o });
     if (premiere) p.evenements.push({ quoi: "corde" });
+    else if (!p.alerte) alerter(p);
   }
   const nb = OEUVRES.filter((o) => p.prises[o].prise).length;
   p.sortie = nb && distance(v, p.plan.corde) < 0.55 ? p.sortie + DT / R.sortie : 0;
   if (p.sortie >= 1) {
     p.fin = "sorti";
     p.evenements.push({ quoi: "sorti" });
-  } else if (p.t >= R.duree) {
+  } else if (p.t >= p.duree) {
     p.fin = "jour";
     p.evenements.push({ quoi: "jour" });
   }
 }
 
-export type Score = { oeuvres: number; temps: number; discret: number; total: number; nb: number };
+export type Score = { oeuvres: number; temps: number; discret: number; razzia: number; total: number; nb: number };
 export function score(p: Partie): Score {
   const prises = OEUVRES.filter((o) => p.prises[o].prise);
-  if (p.fin !== "sorti") return { oeuvres: 0, temps: 0, discret: 0, total: 0, nb: prises.length };
+  if (p.fin !== "sorti") return { oeuvres: 0, temps: 0, discret: 0, razzia: 0, total: 0, nb: prises.length };
   const oeuvres = prises.reduce((s, o) => s + R.points[o], 0);
   // Le temps ne rapporte que si on emporte : partir vite avec une seule œuvre ne vaut pas les trois.
-  const temps = Math.round(((R.duree - p.t) * R.parSeconde * prises.length) / 3);
+  const temps = Math.round(((p.duree - p.t) * R.parSeconde * prises.length) / 3);
   const discret = p.douteMax < 0.5 ? R.discret : 0;
-  return { oeuvres, temps, discret, total: oeuvres + temps + discret, nb: prises.length };
+  const razzia = prises.length === OEUVRES.length ? R.razzia : 0;
+  return { oeuvres, temps, discret, razzia, total: oeuvres + temps + discret + razzia, nb: prises.length };
 }

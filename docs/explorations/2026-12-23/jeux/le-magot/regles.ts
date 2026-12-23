@@ -24,6 +24,8 @@ export type Resultat = {
   gains: number[];
   /** Ceux qui se partagent le coffre. */
   parts: number[];
+  /** En bagarre : ceux qui partageaient ramassent ce qui a roulé sur le pont, et combien chacun. */
+  ramasse: number;
   menteurs: number[];
 };
 
@@ -36,6 +38,8 @@ export const NB_COFFRES = PAR_PIRATE.length;
 /** L'amende d'un voleur pris : cette part du coffre. */
 export const AMENDE = 0.5;
 export const BONUS_SOUDE = 1.5;
+/** En bagarre, cette part du coffre roule sur le pont, pour ceux qui partageaient. */
+export const SUR_LE_PONT = 0.4;
 
 /** Un hasard qu'on peut rejouer. */
 export function hasardDe(graine: number) {
@@ -91,11 +95,16 @@ export function resoudre(p: Partie, choix: readonly Acte[], paroles: readonly (A
   let parts: number[] = [];
   let issue: Resultat["issue"];
   let soude = false;
+  let ramasse = 0;
   if (libres.length === 1) {
     issue = "vol";
     gains[libres[0]] += or;
-  } else if (libres.length > 1) issue = "bagarre";
-  else {
+  } else if (libres.length > 1) {
+    issue = "bagarre";
+    const honnetes = choix.flatMap((c, i) => (c.quoi === "partager" ? [i] : []));
+    if (honnetes.length) ramasse = Math.max(1, Math.floor((or * SUR_LE_PONT) / honnetes.length));
+    for (const i of honnetes) gains[i] += ramasse;
+  } else {
     parts = choix.flatMap((c, i) => (c.quoi === "partager" || bonsGardes.has(i) ? [i] : []));
     issue = parts.length ? "partage" : "perdu";
     soude = parts.length === choix.length && !voleurs.length;
@@ -105,7 +114,7 @@ export function resoudre(p: Partie, choix: readonly Acte[], paroles: readonly (A
     ordre.forEach((i, k) => (gains[i] += Math.floor(total / parts.length) + (k < total % parts.length ? 1 : 0)));
   }
   const menteurs = paroles.flatMap((d, i) => (d && !memeActe(d, choix[i]) ? [i] : []));
-  return { pris, libres, issue, soude, gains, parts, menteurs };
+  return { pris, libres, issue, soude, gains, parts, ramasse, menteurs };
 }
 
 /** Verse l'or, retient ce que chacun a vu, et passe au coffre suivant. */

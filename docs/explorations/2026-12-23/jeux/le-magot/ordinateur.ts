@@ -16,25 +16,30 @@ export type Caractere = {
   /** Le visage qui le trahit, comment on le raconte dans le carnet, et combien de fois sur 1 il apparaît. */
   tic: NomExpression;
   signe: string;
+  /** Le même, juste après s'être fait démasquer. */
+  trahi: string;
   fuite: number;
 };
 export const CARACTERES: Record<IdPirate, Caractere> = {
-  nain: { vol: 0.3, garde: 0.2, rancune: 0.7, peur: 0.5, tic: "gene", signe: "Rougit quand il ment", fuite: 0.85 },
-  gobelin: { vol: 0.35, garde: 0.24, rancune: 0.8, peur: 0.3, tic: "langue", signe: "Tire la langue quand il ment", fuite: 0.8 },
-  chat: { vol: 0.28, garde: 0.22, rancune: 0.4, peur: 0.6, tic: "rire", signe: "Rit trop quand il ment", fuite: 0.8 },
-  parrain: { vol: 0.3, garde: 0.3, rancune: 1.3, peur: 0.15, tic: "siffle", signe: "Sifflote quand il ment", fuite: 0.7 },
-  randonneur: { vol: 0.24, garde: 0.25, rancune: 0.5, peur: 0.8, tic: "peur", signe: "Tremble quand il ment", fuite: 0.9 },
-  coureur: { vol: 0.33, garde: 0.2, rancune: 0.5, peur: 0.6, tic: "pensif", signe: "Regarde ailleurs quand il ment", fuite: 0.8 },
-  gorille: { vol: 0.27, garde: 0.33, rancune: 1, peur: 0.2, tic: "effort", signe: "Serre les dents quand il ment", fuite: 0.85 },
-  ours: { vol: 0.24, garde: 0.26, rancune: 0.6, peur: 0.6, tic: "emu", signe: "A les yeux humides quand il ment", fuite: 0.9 },
-  durag: { vol: 0.32, garde: 0.23, rancune: 0.6, peur: 0.3, tic: "clin", signe: "Fait un clin d'œil quand il ment", fuite: 0.65 },
+  nain: { vol: 0.3, garde: 0.2, rancune: 0.7, peur: 0.5, tic: "gene", signe: "Rougit quand il ment", trahi: "Il rougissait", fuite: 0.85 },
+  gobelin: { vol: 0.35, garde: 0.24, rancune: 0.8, peur: 0.3, tic: "langue", signe: "Tire la langue quand il ment", trahi: "Il tirait la langue", fuite: 0.8 },
+  chat: { vol: 0.28, garde: 0.22, rancune: 0.4, peur: 0.6, tic: "rire", signe: "Rit trop quand il ment", trahi: "Il riait trop", fuite: 0.8 },
+  parrain: { vol: 0.35, garde: 0.27, rancune: 1.3, peur: 0.15, tic: "inquiet", signe: "Transpire quand il ment", trahi: "Il transpirait", fuite: 0.7 },
+  randonneur: { vol: 0.24, garde: 0.25, rancune: 0.5, peur: 0.8, tic: "peur", signe: "Tremble quand il ment", trahi: "Il tremblait", fuite: 0.9 },
+  coureur: { vol: 0.31, garde: 0.2, rancune: 0.5, peur: 0.6, tic: "baille", signe: "Bâille quand il ment", trahi: "Il bâillait", fuite: 0.8 },
+  gorille: { vol: 0.31, garde: 0.28, rancune: 0.9, peur: 0.2, tic: "effort", signe: "Serre les dents quand il ment", trahi: "Il serrait les dents", fuite: 0.85 },
+  ours: { vol: 0.24, garde: 0.26, rancune: 0.6, peur: 0.6, tic: "emu", signe: "A les yeux humides quand il ment", trahi: "Il avait les yeux humides", fuite: 0.9 },
+  durag: { vol: 0.32, garde: 0.23, rancune: 0.6, peur: 0.3, tic: "clin", signe: "Fait un clin d'œil quand il ment", trahi: "Il te faisait un clin d'œil", fuite: 0.65 },
 };
 /** Les visages de tout le monde quand rien ne cloche. */
 const CALMES: readonly NomExpression[] = ["neutre", "sourire", "sceptique", "defi"];
 /** Un honnête a parfois l'air louche. */
 const FAUX_TIC = 0.1;
+/** Ceux qui promettent de partager accusent parfois quelqu'un ; un voleur un peu plus souvent, un grand équipage un peu moins. */
+const ACCUSE = 0.38;
+const ACCUSE_VOLEUR = 0.48;
 
-export type Parole = { dit: Acte; visage: NomExpression; tic: boolean };
+export type Parole = { dit: Acte; visage: NomExpression; tic: boolean; /** En promettant de partager, il montre quelqu'un du doigt. */ accuse: number | null };
 
 function tirer<T>(h: number, poids: readonly (readonly [T, number])[]): T {
   let r = h * poids.reduce((s, [, p]) => s + Math.max(0, p), 0);
@@ -42,8 +47,11 @@ function tirer<T>(h: number, poids: readonly (readonly [T, number])[]): T {
   return poids[poids.length - 1][0];
 }
 
+/** Une accusation rend un peu plus louche. */
+const SOUPCON = 0.07;
+
 /** À quel point `moi` se méfie de chacun (soi : 0). */
-export function mefiance(p: Partie, moi: number, paroles?: readonly (Acte | null)[]): number[] {
+export function mefiance(p: Partie, moi: number, paroles?: readonly (Acte | null)[], accuses?: readonly (number | null)[]): number[] {
   const c = CARACTERES[p.pirates[moi].figurine];
   const riche = Math.max(...p.pirates.map((q) => q.or), 1);
   return p.pirates.map((q, i) => {
@@ -51,10 +59,10 @@ export function mefiance(p: Partie, moi: number, paroles?: readonly (Acte | null
     const tauxVol = (q.vu.vols + 0.6) / (q.vu.coffres + 2.4);
     const dit = paroles?.[i];
     const parole = dit?.quoi === "voler" ? 0.5 : dit?.quoi === "surveiller" ? -0.12 : 0;
-    return Math.max(0.02, tauxVol * 1.6 + p.pirates[moi].rancune[i] * c.rancune * 0.35 + (q.or / riche) * 0.12 + parole);
+    return Math.max(0.02, tauxVol * 1.6 + p.pirates[moi].rancune[i] * c.rancune * 0.35 + (q.or / riche) * 0.12 + parole + (accuses?.filter((a) => a === i).length ?? 0) * SOUPCON);
   });
 }
-const choisirCible = (p: Partie, moi: number, paroles?: readonly (Acte | null)[]) => tirer(p.hasard(), mefiance(p, moi, paroles).map((m, i) => [i, i === moi ? 0 : m ** 2.2] as const));
+const choisirCible = (p: Partie, moi: number, paroles?: readonly (Acte | null)[], accuses?: readonly (number | null)[]) => tirer(p.hasard(), mefiance(p, moi, paroles, accuses).map((m, i) => [i, i === moi ? 0 : m ** 2.2] as const));
 
 /** Ce qu'il a en tête avant de parler. */
 export function intention(p: Partie, moi: number): Acte {
@@ -87,15 +95,16 @@ export function parler(p: Partie, moi: number, pense: Acte): Parole {
   const ment = dit.quoi !== pense.quoi;
   const tic = p.hasard() < (ment ? c.fuite : FAUX_TIC);
   const visage = tic ? c.tic : dit.quoi === "surveiller" ? "suspicieux" : dit.quoi === "voler" ? "malicieux" : CALMES[Math.floor(p.hasard() * CALMES.length)];
-  return { dit, visage, tic };
+  const accuse = dit.quoi === "partager" && p.hasard() < (pense.quoi === "voler" ? ACCUSE_VOLEUR : ACCUSE) * Math.min(1, 6 / p.pirates.length) ? choisirCible(p, moi) : null;
+  return { dit, visage, tic, accuse };
 }
 
 /** Son vrai choix, après avoir entendu tout le monde : une menace fait renoncer, un voleur annoncé attire les regards. */
-export function decider(p: Partie, moi: number, pense: Acte, paroles: readonly (Acte | null)[]): Acte {
+export function decider(p: Partie, moi: number, pense: Acte, paroles: readonly (Acte | null)[], accuses?: readonly (number | null)[]): Acte {
   const c = CARACTERES[p.pirates[moi].figurine];
   const menaces = paroles.filter((d) => d?.quoi === "surveiller" && d.qui === moi).length;
   if (pense.quoi === "voler") return menaces && p.hasard() < 1 - (1 - c.peur) ** menaces ? { quoi: "partager" } : pense;
-  if (pense.quoi === "surveiller") return p.hasard() < 0.5 ? { quoi: "surveiller", qui: choisirCible(p, moi, paroles) } : pense;
+  if (pense.quoi === "surveiller") return p.hasard() < 0.5 ? { quoi: "surveiller", qui: choisirCible(p, moi, paroles, accuses) } : pense;
   const annonces = paroles.flatMap((d, i) => (d?.quoi === "voler" && i !== moi ? [i] : []));
   if (annonces.length && p.hasard() < 0.3) return { quoi: "surveiller", qui: annonces[Math.floor(p.hasard() * annonces.length)] };
   return pense;

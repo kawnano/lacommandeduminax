@@ -9,10 +9,10 @@ import type { Ambiance, Envoi, Lampe, Objet, PanneauPose, PleinJour } from "../s
 import { CALME, ESSAI } from "../socle/toile";
 import { creerTroupe, type Figurine } from "../socle/troupe";
 import * as D from "./decor";
-import { SALLE, type Ronde } from "./gardien";
+import { menacees, SALLE, type Ronde } from "./gardien";
 import type { IdOeuvre, Plan, Point } from "./plans";
 import { melerPose, pas, POSES } from "./poses";
-import { OEUVRES, reglagesNuit, type Partie } from "./regles";
+import { OEUVRES, ouverture, reglagesNuit, type Partie } from "./regles";
 
 const PENTE = 0.8;
 const doux = (a: number, b: number, dt: number, vite: number) => a + (b - a) * (1 - Math.exp(-dt * vite));
@@ -152,6 +152,49 @@ export function creerScene(moteur: PleinJour, taille: () => { l: number; h: numb
   const anneauMoi = anneau("#4fe3d2");
   const anneauSocle = anneau("#9db8ff");
   const anneauOr = anneau("#ffc94a");
+  // Le halo de la figurine jouée : une lueur claire derrière elle, pour que même une figurine noire se détache des dalles.
+  const auraMoi = image(128, 128, (g) => {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, "rgba(200,250,255,.95)");
+    r.addColorStop(0.62, "rgba(150,235,240,.6)");
+    r.addColorStop(1, "rgba(120,220,230,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+  });
+  /** Les pas du gardien quand il quitte le tapis : son nouveau chemin, entre la corde et la dernière œuvre. */
+  let pistes: { de: Partie; p: Panneau } | null = null;
+  function tracerPistes(p: Partie) {
+    if (!p.alerte) return null;
+    if (pistes?.de === p) return pistes.p;
+    const q = pistes?.p.l === sol!.l && pistes.p.h === sol!.h ? pistes.p : moteur.panneau(sol!.l, sol!.h);
+    pistes = { de: p, p: q };
+    const { g, l, h } = q;
+    g.clearRect(0, 0, l, h);
+    g.fillStyle = "rgb(255,196,92)";
+    const ronde = p.alerte.ronde.map((e) => sens.placer(e));
+    let pied = 1;
+    let reste = 0;
+    ronde.forEach((A, i) => {
+      const B = ronde[(i + 1) % ronde.length];
+      const d = Math.hypot(B.X - A.X, B.Z - A.Z);
+      const a = Math.atan2(B.X - A.X, B.Z - A.Z);
+      for (; reste < d; reste += 0.42) {
+        pied = -pied;
+        g.save();
+        g.translate((A.X + Math.sin(a) * reste + sens.L) * NET, (A.Z + Math.cos(a) * reste + sens.P) * NET);
+        g.rotate(-a);
+        g.translate(pied * 0.15 * NET, 0);
+        g.beginPath();
+        g.ellipse(0, 0.06 * NET, 0.075 * NET, 0.12 * NET, 0, 0, 7);
+        g.ellipse(0, -0.12 * NET, 0.055 * NET, 0.055 * NET, 0, 0, 7);
+        g.fill();
+        g.restore();
+      }
+      reste -= d;
+    });
+    q.maj();
+    return q;
+  }
 
   // Les tableaux : les portraits du site, comme des huiles.
   const toiles = new Map<string, Panneau>();
@@ -392,10 +435,14 @@ export function creerScene(moteur: PleinJour, taille: () => { l: number; h: numb
     const torches = p.gardiens.map((g, i): Torche => {
       const { X, Z } = places[i];
       const a = places[i].a ?? sens.angle(g.dir + g.lampe);
-      return { X: X + Math.sin(a) * 0.45 + Math.cos(a) * 0.3, Z: Z + Math.cos(a) * 0.45 - Math.sin(a) * 0.3, a, demi: reg.demi, portee: reg.portee, rouge: g.mode === "poursuite" };
+      return { X: X + Math.sin(a) * 0.45 + Math.cos(a) * 0.3, Z: Z + Math.cos(a) * 0.45 - Math.sin(a) * 0.3, a, demi: ouverture(p, i), portee: reg.portee, rouge: g.mode === "poursuite" };
     });
     eclairerSol(p.gardiens.map((g, i) => ({ ...torches[i], X: places[i].X, Z: places[i].Z, rouge: g.mode === "poursuite" })));
     panneaux.push({ p: sol!, M: auSol(0, 0.055, 0, sens.L * 2, sens.P * 2), ajoute: true, lueur: 1, opacite: 0.42 });
+    const pas2 = tracerPistes(p);
+    if (pas2) {
+      panneaux.push({ p: pas2, M: auSol(0, 0.05, 0, sens.L * 2, sens.P * 2), lueur: 1, opacite: 0.75 });
+    }
     torches.forEach((q) => torche(objets, panneaux, lampes, q, 0.74, q.rouge));
     const lune = mobilier(objets, panneaux, lampes, (o) => (p.prises[o].prise ? 1 : 0), false, dt);
 
@@ -437,7 +484,7 @@ export function creerScene(moteur: PleinJour, taille: () => { l: number; h: numb
       const court = !tient && g.mode === "poursuite";
       const marche = g.marche * 3.6;
       const bouge = !tient && (g.mode === "ronde" || g.mode === "approche" || g.mode === "retour" || court);
-      const humeur: NomExpression = tient ? "fier" : court ? (g.t < 0.75 ? "siffle" : "rage") : g.mode === "inspecte" ? "suspicieux" : g.mode === "approche" ? "sceptique" : g.mode === "cherche" ? "colere" : g.mode === "volteface" ? "surpris" : p.nerfs ? "inquiet" : "blase";
+      const humeur: NomExpression = tient ? "fier" : court ? (g.t < 0.75 ? "siffle" : "rage") : g.mode === "inspecte" ? "suspicieux" : g.mode === "approche" ? "sceptique" : g.mode === "cherche" ? "colere" : g.mode === "volteface" ? "surpris" : p.alerte?.g === i ? "suspicieux" : p.nerfs ? "inquiet" : "blase";
       const k = court ? 1 : 0.62;
       gens.push(
         ...troupe.poser("controleur", {
@@ -481,7 +528,12 @@ export function creerScene(moteur: PleinJour, taille: () => { l: number; h: numb
       const dos = [X - Math.sin(deFaceUnPeu) * 0.36, Z - Math.cos(deFaceUnPeu) * 0.36];
       objets.push({ maille: m.sac, M: suite(translation(dos[0], moi.y + monte + 0.32, dos[1]), tourY(a), echelle(0.75 + nb * 0.28)) });
     }
-    if (!p.fin) panneaux.push({ p: anneauMoi, M: auSol(X, moi.y + (moi.y > 0.2 ? 0.02 : 0.075), Z, 1.12, 1.12), ajoute: true, lueur: 1, opacite: 0.95 });
+    if (!p.fin) {
+      panneaux.push({ p: anneauMoi, M: auSol(X, moi.y + (moi.y > 0.2 ? 0.02 : 0.075), Z, 1.25, 1.25), ajoute: true, lueur: 1, opacite: 1 });
+      // De marbre, elle se voit déjà : la lueur ne reste qu'en partie.
+      panneaux.push({ p: auraMoi, M: deFace(X, moi.y + 0.72, Z - 0.42, 2.3, 2.6), ajoute: true, lueur: 1, opacite: 0.95 - moi.marbre * 0.45 });
+      lampes.push({ p: [X, moi.y + 2.1, Z + 1.1], c: [0.5, 0.75, 0.8], portee: 2.7 });
+    }
 
     poussieres.avancer(dt);
     confettis.avancer(dt);
@@ -508,6 +560,12 @@ export function creerScene(moteur: PleinJour, taille: () => { l: number; h: numb
     torche(objets, panneaux, lampes, q);
     mobilier(objets, panneaux, lampes, (o) => (r.oeuvres[o] === "la" ? 0 : 1), true, dt);
     gens.push(...troupe.poser("controleur", { x: g.X, z: g.Z, lacet: a, taille: 1.1, regard: 0, humeur: { nom: r.fin === "gagne" ? "fier" : r.fin ? "larmes" : "suspicieux", t: t * 1000, qui: "g0" } }));
+    if (r.phase === "lumiere" && !r.fin)
+      for (const o of menacees(r)) {
+        const { X, Z } = sens.placer(SALLE.oeuvres[o]);
+        const k = 1.7 + (CALME ? 0 : Math.sin(t * 8) * 0.16);
+        panneaux.push({ p: anneauRouge, M: auSol(X, 0.07, Z, k, k), lueur: 1, opacite: 0.95 });
+      }
     for (const s of r.statues) {
       const { X, Z } = sens.placer(s);
       const e = statues.get(s.id) ?? { X, Z, marbre: 1 };
