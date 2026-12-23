@@ -39,6 +39,7 @@ Pour une nouvelle figurine animée : son modèle (`docs/design/expressions/nus.m
 ## Dessins et objets
 | Quoi | Où | Pour s'en servir |
 |---|---|---|
+| Le ballon de foot de l'affiche de La lucarne : 12 pentagones et 20 hexagones vus en 3D, coutures, reflet, qui roule | `src/components/jeux/ballon.ts` | `dessinerBallon(contexte, rayon, roulis)` sur une toile 2D, centré sur l'origine. Exemple : `src/components/lucarne/scene.ts` |
 | Vignettes à plat : maillots, drapeaux, monuments, films, séries, vinyles | `src/components/plus-ou-moins/dessins.ts` | `dessiner(["monument", "eiffel"])` rend le SVG |
 | Barre et disques de fonte, qui se chargent selon un poids | `src/components/plus-ou-moins/Barre.tsx` | Donner la pose, les disques et les kilos |
 | Bruitages de jeu : notes, souffles, écho | `src/components/son/bruitages.ts` | `note(...)` et `souffle(...)` ; exemples : `src/components/neuf-vies/sons.ts`, `src/components/lucarne/sons.ts` |
