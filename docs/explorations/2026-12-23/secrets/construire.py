@@ -7,7 +7,8 @@ racine = ici.parents[3]
 public = racine / "public"
 sortie = Path(sys.argv[1]).resolve()
 COMPAGNONS = Path("/mnt/project-files/explorations-2026-12-23/loges/compagnons3d")
-sortie.mkdir(parents=True, exist_ok=True)
+shutil.rmtree(sortie, ignore_errors=True)
+sortie.mkdir(parents=True)
 relatif = lambda t: re.sub(r"\?v=[0-9a-f]+", "", t).replace('src="/', 'src="').replace('url("/', 'url("').replace("url(/", "url(").replace('srcset="/', 'srcset="').replace(", /", ", ")
 
 pages = {p.stem: relatif(p.read_text()) for p in (ici / "pages").glob("*.html")}
@@ -17,6 +18,23 @@ principales = re.sub(r'action="javascript:[^"]*"', "", principales)
 cadre = re.sub(r"<link [^>]*>", "", cadre)
 # Le logo du site est une toile 3D qui tourne : ici, les têtes en image, à tour de rôle (maquette.ts).
 cadre = re.sub(r'<canvas width="69"[^>]*></canvas>', '<img class="logo-tete" data-pret alt="" src="bande/tetes/gobelin-2x.webp">', cadre)
+
+
+def alleger(h):
+    """Une seule taille par image : la page publiée reste légère. L'AVIF a toujours son double en WebP."""
+    h = re.sub(r'<source[^>]*image/avif[^>]*>', "", h)
+
+    def une(m):
+        l = re.findall(r"[\w/.-]+\.webp", m[1])
+        return f'srcset="{next((x for x in l if "-moyen" in x), None) or next((x for x in l if "-2x" in x and "/jungles/" not in x), l[0])}"'
+
+    h = re.sub(r'srcset="([^"]+)"', une, h)
+    h = re.sub(r'(<img[^>]*?)src="[^"]+"([^>]*?)srcset="([^"]+)"', r'\1src="\3"\2', h)
+    h = re.sub(r'(<img[^>]*?)srcset="([^"]+)"([^>]*?)src="[^"]+"', r'\1src="\2"\3', h)
+    return re.sub(r"portraits/([\w-]+?)-(128|512)\.webp", r"portraits/\1-256.webp", h)
+
+
+principales, cadre = alleger(principales), alleger(cadre)
 haut, bas = cadre.split('<div class="scene-saison"', 1)
 (sortie / "application.html").write_text((ici / "application.html").read_text().replace("<!--SITE-->", haut + principales + '<div class="scene-saison"' + bas))
 css = relatif((ici / "site.css").read_text())
@@ -37,7 +55,7 @@ lire = """const lireFichier3D=async(a)=>{const n=String(a).split('#')[0].split('
 textes = "\n".join([principales, cadre, css, js, (ici / "secrets.css").read_text(), (ici / "index.html").read_text()])
 voulus = set(re.findall(r"(?:menu|partage|bande|polices|decor|jeux|awards)/[\w./-]+\.(?:webp|avif|woff2|png|jpg|svg)", textes))
 IDS = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"]
-voulus |= {f"bande/tetes/{i}-2x.webp" for i in IDS} | {f"bande/portraits/{i}-noel-256.webp" for i in IDS} | {f"bande/portraits/{i}-128.webp" for i in IDS}
+voulus |= {"bande/portraits/chat-noel-256.webp"} | {f"bande/tetes/{i}-2x.webp" for i in IDS}
 for v in sorted(voulus):
     if (public / v).exists():
         (sortie / v).parent.mkdir(parents=True, exist_ok=True); shutil.copy(public / v, sortie / v)
