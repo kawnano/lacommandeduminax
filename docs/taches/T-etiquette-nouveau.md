@@ -3,7 +3,7 @@ responsable: claude (dev-front)
 statut: en relecture
 dépend de: rien
 branche: claude/project-thread-yqwrt1
-pr:
+pr: 185
 ---
 # L'étiquette « Nouveau » sur les jeux qui viennent d'arriver
 

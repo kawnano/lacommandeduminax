@@ -70,7 +70,7 @@ export function Creer() {
             <span className="tl-mini" aria-hidden="true">
               {FIGURINES_BANDE.map((f) => (
                 // eslint-disable-next-line @next/next/no-img-element -- portrait déjà à la bonne taille
-                <img key={f} className="tl-tete" {...portrait(f)} sizes="30px" alt="" width={30} height={30} />
+                <img key={f} className="tl-tete" {...portrait(f)} sizes="30px" alt="" width={30} height={30} fetchPriority="low" />
               ))}
             </span>
             <b>Jungle</b>
