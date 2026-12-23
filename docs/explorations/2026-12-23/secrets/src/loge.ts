@@ -24,7 +24,7 @@ export const choisirFigurine = (id: string) => ((figurine = id as Id), entrer())
 export const choisirCompagnon = (id: string) => ((compagnon = id), entrer());
 export const compagnons = () => Object.keys(TOURS);
 
-let moteur: { c: Scene; a: Acteur; ami: Acteur; tour: () => void; attraper: () => void; reveiller: () => void; toucher: () => void; bouder: () => void } | null = null;
+let moteur: { c: Scene; a: Acteur; ami: Acteur; tour: () => void; visite: () => void; attraper: () => void; reveiller: () => void; toucher: () => void; bouder: () => void } | null = null;
 
 /** Pose la figurine vivante dans la loge. */
 export function entrer() {
@@ -38,18 +38,28 @@ async function vivre(c: Scene) {
   const socle = trouver(".scene-socle", estrade)!;
   const image = trouver(".pf-figurine", estrade)!;
   const ami2d = estrade.querySelector<HTMLElement>(".scene-ami");
-  const ou = () => {
+  // Les places se mesurent quand la page bouge et deux fois par seconde, pas à chaque image : c'est ce qui coûte le plus à un téléphone.
+  const mesurer = () => {
     const s = socle.getBoundingClientRect();
     const f = image.getBoundingClientRect();
-    return { x: s.left + s.width / 2, y: s.top + s.height * 0.55, taille: f.height / 3.15 };
+    const r = ami2d?.getBoundingClientRect();
+    return { la: performance.now(), x: s.left + s.width / 2, y: s.top + s.height * 0.55, taille: f.height / 3.15, ami: r?.width ? r : null };
+  };
+  let places = mesurer();
+  const lire = () => (performance.now() - places.la > 500 ? (places = mesurer()) : places);
+  c.ecouter(window, "scroll", () => (places.la = -1e9), true);
+  c.ecouter(window, "resize", () => (places.la = -1e9));
+  const ou = () => {
+    const { x, y, taille } = lire();
+    return { x, y, taille };
   };
   const p = ou();
   // Le compagnon garde sa place et sa taille du site.
   const chezAmi = () => {
-    const r = ami2d?.getBoundingClientRect();
-    return r?.width ? { x: Math.min(r.left + r.width / 2, L() - r.width * 0.5), y: r.bottom - r.height * 0.03 } : { x: ou().x + p.taille * 1.3, y: ou().y };
+    const r = lire().ami;
+    return r ? { x: Math.min(r.left + r.width / 2, L() - r.width * 0.5), y: r.bottom - r.height * 0.03 } : { x: ou().x + p.taille * 1.3, y: ou().y };
   };
-  const petit = (ami2d?.getBoundingClientRect().height || p.taille) / 2.95;
+  const petit = (lire().ami?.height || p.taille) / 2.95;
   const [a, ami] = await Promise.all([c.figurine(figurine, { ...p, angle: 0.18 }), c.figurine(`c-${compagnon}`, { ...chezAmi(), taille: petit, angle: -0.35 })]);
   // Une figurine à grosse tête est plus haute que le Nain : on la ramène à la même place.
   const ajuste = figurine === "nain" ? 1 : 2.32 / a.stature;
@@ -60,6 +70,7 @@ async function vivre(c: Scene) {
 
   let etat: "pose" | "tenu" | "vol" | "occupe" | "boude" = "pose";
   let agace = 0;
+  let ailleurs = false; // le compagnon a quitté sa place
   let sommeil = estNuit();
   let vx = 0;
   let vy = 0;
@@ -87,12 +98,12 @@ async function vivre(c: Scene) {
     temps += dt;
     agace = Math.max(0, agace - dt * 0.55);
     // Elle respire, et suit le doigt de la tête.
-    ami.y = chezAmi().y - (compagnon === "fantome" || compagnon === "fee" ? 8 + Math.sin(temps * 2) * 6 : 0);
+    if (!ailleurs) ami.y = chezAmi().y - (compagnon === "fantome" || compagnon === "fee" ? 8 + Math.sin(temps * 2) * 6 : 0);
     if (etat === "pose") {
       const m = ou();
       if (!rire) a.x = m.x;
       a.y = m.y;
-      a.regard += (borne((mx - a.x) / 420, -0.55, 0.55) * (sommeil ? 0 : 1) - a.regard) * Math.min(1, dt * 6);
+      a.regard += (borne((mx - a.x) / 900, -0.24, 0.24) * (sommeil ? 0 : 1) - a.regard) * Math.min(1, dt * 6);
       if (sommeil) {
         a.humeur = "dort";
         a.penche = Math.sin(temps * 1.1) * 0.035;
@@ -337,23 +348,146 @@ async function vivre(c: Scene) {
     etat = "pose";
   };
 
+  /** Un ami passe avec son compagnon : les deux se jaugent, jouent à chat autour de la figurine, et finissent perchés. */
+  const visite = async () => {
+    if (etat !== "pose") return;
+    sommeil = false;
+    etat = "occupe";
+    trouve("visite");
+    a.taire();
+    const autre = compagnon === "pirate" ? "dragon" : "pirate";
+    const v = await c.figurine(`c-${autre}`, { taille: petit, x: -petit * 3, y: ou().y + petit * 0.2, angle: 1.1 });
+    ami.humeur = "neutre";
+    v.dire("Toc toc.");
+    a.humeur = "surpris";
+    const rayon = Math.min(a.taille * 1.5, L() * 0.36, a.x - (trouver("main")?.getBoundingClientRect().left ?? 0) - petit * 1.6);
+    await Promise.all([v.aller(a.x - rayon, 190, 12), a.tourner(-0.5, 300)]);
+    v.taire();
+    await ami.tourner(-1.1);
+    // Ils se jaugent.
+    a.humeur = "sceptique";
+    for (const [q, mot] of [[ami, "…"], [v, "…"], [ami, "Chat !"]] as const) {
+      q.dire(mot);
+      aCote(q.sauter(petit * (mot === "…" ? 0.12 : 0.6), 260));
+      note(mot === "…" ? 220 : 880, 0, 0.12, 0.12, { forme: "triangle" });
+      await c.attendre(mot === "…" ? 750 : 600);
+      q.taire();
+    }
+    // La course, devant puis derrière elle.
+    ailleurs = true;
+    aCote(a.tourner(0, 300));
+    const pied = ou().y;
+    a.humeur = "surpris";
+    let tours = 0;
+    await c.faire(5200, (k) => {
+      const w = 17.5 * (k * 0.5 + k * k * 0.5);
+      for (const [q, avance] of [[v, 0], [ami, 0.95 - 0.55 * k]] as const) {
+        const o = Math.PI - w + avance * -1;
+        q.x = a.x + Math.cos(o) * rayon;
+        q.y = pied + petit * 0.25 + Math.sin(o) * petit * 0.55;
+        q.angle = Math.sin(o) > 0 ? 1.15 : -1.15;
+        q.taille = petit * (1 + 0.12 * Math.sin(o));
+        q.marche = 16;
+        if (Math.random() < 0.12) grain({ x: q.x, y: q.y, vx: hasard(-30, 30), vy: -30, r: hasard(4, 9), vie: 0.4 });
+      }
+      c.ranger3D();
+      // La tête seule étirerait ce qu'elle porte contre la joue (le porte-voix du Nain) : tout le corps suit.
+      a.regard = Math.sin(w) * 0.07;
+      a.angle = Math.sin(w) * 0.42;
+      a.penche = Math.sin(w) * 0.08 * k;
+      if (Math.floor(w / 6.283) > tours) {
+        tours++;
+        a.humeur = tours > 1 ? "ko" : "inquiet";
+        note(400 + tours * 120, 0, 0.1, 0.1, { forme: "triangle", vers: 700 });
+      }
+    });
+    v.marche = ami.marche = v.jA = v.jB = ami.jA = ami.jB = 0;
+    a.penche = a.regard = 0;
+    aCote(a.tourner(0.18, 200));
+    c.ranger3D();
+    // Perchés : on ne peut plus les toucher.
+    const tete = (dx: number) => a.haut() + a.taille * (dx < 0 ? 0.3 : 0.14);
+    a.humeur = "choque";
+    for (const [q, dx] of [[ami, 0.42], [v, -0.42]] as const) {
+      const [x0, y0, t0] = [q.x, q.y, q.taille];
+      q.y = pied + 1; // devant elle
+      c.ranger3D();
+      q.y = y0;
+      note(500, 0, 0.18, 0.12, { forme: "triangle", vers: 1100 });
+      await c.faire(460, (k) => {
+        q.x = mix(x0, a.x + dx * petit * 2.1, k);
+        q.y = mix(y0, tete(dx), k) - arc(k) * a.taille * 0.9;
+        q.taille = mix(t0, petit * 0.85, k);
+        q.angle = mix(q.angle, 0.1, k);
+      });
+      son("pose");
+      await c.faire(160, (k) => (a.ecrase = -0.16 * arc(k)));
+    }
+    ami.dire("Perché.");
+    await c.attendre(1100);
+    ami.taire();
+    v.dire("Perché aussi.");
+    await c.attendre(1300);
+    v.taire();
+    a.humeur = "blase";
+    a.dire("Ça va, là-haut ?");
+    await c.attendre(1500);
+    a.taire();
+    // Elle se secoue : tout le monde descend, et la visite est finie.
+    a.humeur = "rage";
+    const [xa, xv, ya] = [ami.x, v.x, ami.y];
+    const chez = chezAmi();
+    son("fracas");
+    await c.faire(620, (k) => {
+      a.angle = 0.18 + Math.sin(k * 34) * 0.7 * (1 - k);
+      ami.x = mix(xa, chez.x, k);
+      ami.y = mix(ya, chez.y, k * k) - arc(k) * 60;
+      v.x = mix(xv, a.x - rayon, k);
+      v.y = mix(ya, pied + petit * 0.2, k * k) - arc(k) * 60;
+      ami.penche = -k * 6.283;
+      v.penche = k * 6.283;
+    });
+    ami.penche = v.penche = 0;
+    poussiere(v.x, v.y, 10);
+    v.taille = petit;
+    v.dire("On remet ça.");
+    await c.attendre(1100);
+    v.taire();
+    await v.aller(-petit * 3, 260, 14);
+    v.partir();
+    ailleurs = false;
+    Object.assign(ami, chezAmi(), { taille: petit, angle: -0.35, ecrase: 0 });
+    Object.assign(a, { angle: 0.18, penche: 0, regard: 0, ecrase: 0 });
+    a.humeur = "neutre";
+    etat = "pose";
+  };
+
   // --- Les gestes ---
   const dessus = (b: Acteur, e: PointerEvent) => Math.abs(e.clientX - b.x) < b.taille * 0.95 && e.clientY < b.y + 6 && e.clientY > b.haut();
-  let appui: { x: number; y: number; t: number } | null = null;
+  let appui: { x: number; y: number; angle: number; tourne: boolean } | null = null;
   c.ecouter(window, "pointermove", (e) => {
     mx = px = e.clientX;
     py = e.clientY;
-    if (appui && etat === "pose" && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 12) attraper();
+    if (!appui || etat !== "pose") return;
+    const dx = e.clientX - appui.x;
+    // De côté, elle tourne, comme sur le site. Vers le haut, ou en la tenant un instant, on la soulève.
+    if (!appui.tourne && e.clientY - appui.y < -12 && appui.y - e.clientY > Math.abs(dx)) return attraper();
+    if (Math.abs(dx) > 12) appui.tourne = true;
+    if (appui.tourne) a.angle = appui.angle + dx * 0.012;
   });
+  c.ecouter(estrade, "touchmove", (e) => etat === "tenu" && e.preventDefault());
   c.ecouter(window, "pointerdown", (e) => {
     mx = px = e.clientX;
     py = e.clientY;
     if ((e.target as Element).closest("a,button,dialog") || etat !== "pose") return;
     if (dessus(ami, e)) return aCote(tour());
-    if (dessus(a, e)) appui = { x: e.clientX, y: e.clientY, t: temps };
+    if (!dessus(a, e)) return;
+    const cet = (appui = { x: e.clientX, y: e.clientY, angle: a.angle, tourne: false });
+    aCote(c.attendre(350).then(() => appui === cet && !cet.tourne && etat === "pose" && attraper()));
   });
   const finir = () => {
     if (etat === "tenu") aCote(lacher());
+    else if (appui?.tourne) aCote(a.tourner(0.18, 500));
     else if (appui && etat === "pose") toucher(appui.y < a.y - a.taille * a.stature * 0.48);
     appui = null;
   };
@@ -368,6 +502,7 @@ async function vivre(c: Scene) {
     a,
     ami,
     tour: () => aCote(tour()),
+    visite: () => aCote(visite()),
     reveiller: () => aCote(reveiller()),
     bouder: () => aCote(bouder()),
     // La tête, le ventre, puis trop.
@@ -406,6 +541,7 @@ async function avec(f: (m: NonNullable<typeof moteur>) => void) {
   for (let i = 0; i < 80 && !moteur; i++) await new Promise((ok) => setTimeout(ok, 100));
   if (moteur) f(moteur);
 }
+export const montrerVisite = () => avec((m) => m.visite());
 export const montrerTour = () => avec((m) => m.tour());
 export const montrerLancer = () => avec((m) => m.attraper());
 export const montrerPatience = () => avec((m) => m.toucher());

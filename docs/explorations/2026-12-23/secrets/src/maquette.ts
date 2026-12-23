@@ -9,6 +9,9 @@ import { cavale } from "./jeux";
 import { sousSol } from "./dessous";
 import { porte, type Visite } from "./bazar";
 import * as Loge from "./loge";
+import { bouc } from "./bouc";
+import { rideau } from "./rideau";
+import { meriteDe, peutPartir, type Automatique, type Resultat } from "./quand";
 
 type Secret = { page: Page; jouer: () => void };
 const scene = (id: string, page: Page, f: (c: Scene) => Promise<void>, ancre?: () => HTMLElement | null): Secret => ({ page, jouer: () => void jouer(id, f, ancre?.()) });
@@ -28,6 +31,9 @@ const SECRETS: Record<string, Secret> = {
   attraper: { page: "profil", jouer: () => void Loge.montrerLancer() },
   compagnon: { page: "profil", jouer: () => void Loge.montrerTour() },
   nuit: { page: "profil", jouer: () => void Loge.montrerReveil() },
+  visite: { page: "profil", jouer: () => void Loge.montrerVisite() },
+  bouc: scene("bouc", "accueil", bouc),
+  rideau: scene("rideau", "jungles", rideau),
   soleil: scene("soleil", "accueil", A.soleil, bi),
   guirlande: scene("guirlande", "accueil", A.guirlande),
   neige: scene("neige", "accueil", A.neige),
@@ -56,7 +62,7 @@ const SECRETS: Record<string, Secret> = {
 };
 
 /** Après « Montrer », le geste à faire, si ça se joue : où appuyer, et jusqu'où tirer. */
-const GESTES: Record<string, [string, string?, number?]> = { tetes: [".tete-balle:last-of-type", ".panier"], guirlande: [".lampe.appelle"], rouge: [".interdit"], neige: [".banc", undefined, 90], "sous-sol": [".dessous .roue"] };
+const GESTES: Record<string, [string, string?, number?]> = { tetes: [".tete-balle:last-of-type", ".panier"], guirlande: [".lampe.appelle"], rouge: [".interdit"], neige: [".banc", undefined, 90], "sous-sol": [".dessous .roue"], rideau: [".rideau .pan", ".rideau .miroir"] };
 let aide = 0;
 function aider(id: string) {
   clearTimeout(aide);
@@ -87,7 +93,46 @@ function montrer(id: string) {
   aider(id);
 }
 
+// --- Ce qui part tout seul : une fois par jour, et jamais quand on préfère moins de mouvement ---
+
+const memoire = (() => {
+  try {
+    localStorage.getItem("minax:secrets");
+    return localStorage;
+  } catch {
+    return { getItem: () => null, setItem: () => {} };
+  }
+})();
+function partirSeul(id: Automatique) {
+  if (calme() || occupe() || !peutPartir(id, new Date(), memoire)) return false;
+  SECRETS[id].jouer();
+  return true;
+}
+
 // --- Les gestes, comme sur le site ---
+
+// Tirer un pan du rideau, sur l'affiche de The Jungles : ses bords, dans sa moitié haute.
+let pan: { x: number; y: number } | null = null;
+let tirage = false;
+addEventListener("pointerdown", (e) => {
+  tirage = false;
+  const a = laPage() === "accueil" || laPage() === "jungles" ? trouver(".affiche") : null;
+  if (!a || occupe()) return;
+  const r = a.getBoundingClientRect();
+  const u = (e.clientX - r.left) / r.width;
+  const v = (e.clientY - r.top) / r.height;
+  if (v > 0.06 && v < 0.6 && ((u > 0 && u < 0.2) || (u > 0.8 && u < 1))) pan = { x: e.clientX, y: e.clientY };
+});
+addEventListener("pointermove", (e) => {
+  if (!pan || Math.abs(e.clientX - pan.x) < 46 || Math.abs(e.clientX - pan.x) < Math.abs(e.clientY - pan.y)) return;
+  pan = null;
+  tirage = true;
+  if (!occupe()) void jouer("rideau", rideau);
+});
+for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (pan = null));
+// Tirer n'est pas appuyer : le lien sous le doigt ne s'ouvre pas.
+addEventListener("click", (e) => tirage && ((tirage = false), e.preventDefault(), e.stopPropagation()), true);
+addEventListener("dragstart", (e) => e.preventDefault());
 
 let dernier = performance.now();
 let compte = 0;
@@ -183,7 +228,7 @@ setInterval(() => {
   if (deja || calme() || occupe() || laPage() !== "accueil" || estNuit() || document.hidden || !document.hasFocus()) return;
   if (performance.now() - bouge > 10000) {
     deja = true;
-    SECRETS.soleil.jouer();
+    partirSeul("soleil");
   }
 }, 500);
 
@@ -274,10 +319,14 @@ addEventListener("message", (e) => {
   const d = e.data ?? {};
   if (typeof d.montrer === "string") montrer(d.montrer);
   if (typeof d.sombre === "boolean") document.documentElement.dataset.theme = d.sombre ? "sombre" : "clair";
+  if (Array.isArray(d.resultats)) {
+    const id = meriteDe(d.resultats as Resultat[]);
+    if (id) partirSeul(id);
+  }
   if ("heure" in d) {
     choisirHeure(d.heure);
     if (laPage() === "profil") aller("profil");
-    else if (estNuit() && laPage() === "accueil") SECRETS.somnambule.jouer();
+    else if (estNuit() && laPage() === "accueil") partirSeul("somnambule");
   }
   if (d.figurine) {
     Loge.choisirFigurine(d.figurine);

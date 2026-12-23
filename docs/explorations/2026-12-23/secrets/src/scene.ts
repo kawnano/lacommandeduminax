@@ -15,8 +15,12 @@ const proportions = (id: Id): Proportions => PROPORTIONS[id as IdAnimable] ?? CO
  * Le moteur des surprises : une horloge, des figurines 3D posées sur la page, un peu de poussière. Règle : tout ce qu'une surprise
  * touche sur la page passe par `Scene`, et revient en place à la fin, même si elle est coupée au milieu.
  */
-export const L = () => innerWidth;
-export const H = () => innerHeight;
+/** La taille de l'écran est retenue : la relire à chaque image oblige le téléphone à recalculer toute la page. */
+let large = 0;
+let haute = 0;
+addEventListener("resize", () => (large = haute = 0));
+export const L = () => (large ||= innerWidth);
+export const H = () => (haute ||= innerHeight);
 /** L'écran a-t-il la colonne de gauche ? (le même seuil que navigation.css) */
 export const ordi = () => matchMedia("(min-width:68.75rem)").matches;
 export const hasard = (a: number, b: number) => a + Math.random() * (b - a);
@@ -492,11 +496,19 @@ export class Acteur {
   }
 }
 
+/** La taille d'une bulle, mesurée une fois par texte. */
+const bulles = new WeakMap<HTMLElement, { texte: string | null; l: number; h: number }>();
+function tailleBulle(b: HTMLElement) {
+  let t = bulles.get(b);
+  if (!t || t.texte !== b.textContent) bulles.set(b, (t = { texte: b.textContent, l: b.offsetWidth, h: b.offsetHeight }));
+  return t;
+}
+
 /** Place une bulle au-dessus d'un point, sans sortir de l'écran ; sa pointe reste sur le point. */
 function placerBulle(b: HTMLElement, x: number, y: number) {
-  const l = b.offsetWidth;
+  const { l, h } = tailleBulle(b);
   const g = borne(x - l / 2, 10, L() - l - 10);
-  b.style.transform = `translate(${g}px,${Math.max(8, y - b.offsetHeight)}px)`;
+  b.style.transform = `translate(${g}px,${Math.max(8, y - h)}px)`;
   b.style.setProperty("--pointe", `${borne(x - g, 20, l - 20)}px`);
 }
 

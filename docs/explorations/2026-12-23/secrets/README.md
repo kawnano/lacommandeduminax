@@ -2,9 +2,11 @@
 
 Exploration de l'équipe 10 (23/12). Rien n'est branché sur le site.
 
-- `idees.json` : 61 idées en 12 familles (geste, effet), dont 32 lignes à essayer dans la maquette.
+- `idees.json` : 61 idées en 12 familles (geste, effet), dont 35 lignes à essayer dans la maquette.
 - `index.html` et `application.html` : la maquette (cadre ordinateur ou téléphone, clair ou sombre, heure choisie, liste des secrets).
-- `src/` : le code des secrets, un fichier par endroit (`loge` = profil, `accueil`, `jeux`, `bazar`, `dessous` = le sous-sol, `dates`). `maquette.ts` relie chaque geste à son secret.
+- `src/` : le code des secrets, un fichier par endroit (`loge` = profil, `accueil`, `jeux`, `bazar`, `dessous` = le sous-sol, `dates`, `bouc`, `rideau`). `quand.ts` décide de ce qui part tout seul : une fois par jour au plus. `maquette.ts` relie chaque geste à son secret.
+- `tests/` : les tests de `quand.ts` (`npx vitest run --config docs/explorations/2026-12-23/secrets/tests/vitest.config.mts`).
+- `BRANCHEMENT.md` : où brancher les six premiers secrets sur le site, et ce qu'ils coûtent en vitesse.
 - `images/` : les décors et objets, calculés par `atelier/` (Blender). `REPERES.md` donne les positions utiles.
 - `pages/` et `site.css` : les vraies pages du site, capturées avec des données simulées (`capturer.mjs`).
 
