@@ -464,3 +464,56 @@
   .gs-tele :not(.gs-minuteur i),.gs-tel :not(.gs-minuteur i,.gs-recharge i){animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
   .gs-passage{display:none}
 }
+
+/* --- Le magot : le bateau, la nuit --- */
+.gs-magot{position:absolute;inset:0;pointer-events:none;--d:var(--u)}
+.gs-magot-titre{position:absolute;left:0;right:0;top:calc(var(--u)*2.2);display:grid;justify-items:center;gap:calc(var(--u)*.5);text-align:center;animation:gs-pouf .35s var(--rebond) both}
+.gs-magot-titre h2{font-size:calc(var(--u)*4.6);color:var(--soleil);text-shadow:0 .08em 0 var(--fond-nuit),0 0 .5em var(--fond-nuit)}
+.gs-magot-titre strong{font:400 calc(var(--u)*8)/.95 var(--titre);color:#fff;text-shadow:0 .07em 0 #b45a00,0 0 .4em #0b1743}
+.gs-magot-titre p{padding:.3em .9em .24em;border-radius:9em;background:#0b1743c9;font-size:calc(var(--u)*1.9);font-weight:600}
+.gs-magot[data-etape=lumiere] .gs-magot-titre{animation:gs-tampon .4s .35s cubic-bezier(.2,.9,.3,1.2) both}
+.gs-magot[data-etape=lumiere] .gs-magot-titre h2{font-size:calc(var(--u)*5.6)}
+.gs-magot .gs-minuteur{left:auto;right:calc(var(--u)*2.4);width:calc(var(--u)*34);bottom:calc(var(--u)*3.6);background:#0b1743b3}
+.gs-place>.gs-nom small{margin-left:.45em;padding:.12em .42em .02em;border-radius:.4em;background:#0b1743d9;color:#ffc84a;font:400 .95em/1.1 var(--titre)}
+.gs-tele[data-jeu=magot] .gs-place>.gs-nom{max-width:none}
+.gs-mot{position:absolute;left:0;top:var(--haut,-9em);width:max-content;max-width:calc(var(--u)*34);transform:translate(-50%,-100%);padding:.5em .85em .42em;border-radius:1em;background:var(--creme);color:var(--encre);font-size:calc(var(--u)*3);font-weight:600;line-height:1.15;text-align:center;text-wrap:balance;box-shadow:0 .22em 0 #c9a55a;animation:gs-mot .28s var(--rebond) both;transform-origin:50% 100%}
+.gs-mot::after{content:"";position:absolute;left:50%;top:calc(100% - .05em);border:.5em solid #0000;border-top-color:#c9a55a;margin-left:-.5em}
+@keyframes gs-mot{from{transform:translate(-50%,-100%) scale(.3);opacity:0}}
+.gs-promesse{position:absolute;left:0;top:var(--haut,-9em);width:calc(var(--u)*4.6);transform:translate(-50%,-96%);padding:.25em;border-radius:1em;background:var(--creme);box-shadow:0 .16em 0 #c9a55a;animation:gs-mot .3s var(--rebond) both}
+.gs-dessin{display:block;width:100%;height:auto}
+.gs-fait{position:absolute;left:0;top:var(--haut,-9em);width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);transform:translate(-50%,-110%);display:grid;place-items:center;border-radius:50%;background:var(--soleil);animation:gs-mot .3s var(--rebond) both}
+.gs-fait svg{width:70%;fill:none;stroke:var(--encre);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.gs-verdicts{position:absolute;left:0;top:var(--haut,-9em);transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);animation:gs-mot .4s 1.5s var(--rebond) both}
+.gs-verdicts b{font:400 calc(var(--u)*3)/1 var(--titre);color:#ffd35c;text-shadow:0 .08em 0 var(--fond-nuit),0 0 .35em var(--fond-nuit)}
+.gs-verdicts b[data-perte]{color:#ff9384}
+.gs-verdicts i{order:-1;padding:.22em .5em .1em;border-radius:.3em;background:var(--rouge);color:#fff;font:400 calc(var(--u)*1.7)/1 var(--titre);rotate:-6deg}
+.gs-verdicts em{order:-2;display:flex;font-size:calc(var(--u)*1.05)}
+.gs-verdicts em .gs-tete+.gs-tete{margin-left:-.8em}
+.gs-verdicts em img{box-shadow:0 0 0 .14em var(--fond-nuit)}
+.gs-rappel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*3) 0 calc(var(--u)*3.4);background:radial-gradient(60% 70% at 50% 48%,#0000 55%,#1a0d2be0);box-shadow:inset 0 0 0 calc(var(--u)*1.1) var(--creme)}
+.gs-rappel p{padding:.3em .8em .22em;border-radius:.4em;background:var(--creme);color:var(--encre);font-size:calc(var(--u)*2.2);font-weight:600}
+.gs-rappel h2{padding:.24em .6em .16em;border-radius:.3em;background:#0b1743e0;font-size:calc(var(--u)*5);color:var(--soleil);animation:gs-pouf .35s .5s var(--rebond) both}
+
+.gs-choix-magot{width:100%;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:.625rem;align-content:center}
+.gs-choix-magot>:is(h1,p){grid-column:1/-1}
+.gs-choix-magot button{display:grid;align-content:center;justify-items:center;gap:.5rem;padding:1rem .625rem;border-radius:1.75rem;background:var(--fond);color:var(--encre)!important;font-weight:600;line-height:1.15;box-shadow:0 7px 0 var(--bord);transition:transform .08s,box-shadow .08s}
+.gs-choix-magot button:active{transform:translateY(6px);box-shadow:0 1px 0 var(--bord)}
+.gs-choix-magot button[data-a=partager]{--fond:#ffd561;--bord:#b98408}
+.gs-choix-magot button[data-a=voler]{--fond:#ff7d67;--bord:#a3281a}
+.gs-choix-magot button b{font:400 clamp(1.25rem,7cqw,1.75rem)/1.05 var(--titre)}
+.gs-choix-magot button span{font-size:1rem}
+.gs-choix-magot[data-pas=dit]{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr)}
+.gs-choix-magot[data-pas=dit] button{max-height:11rem}
+.gs-choix-magot .gs-dessin{width:min(100%,9rem)}
+.gs-tel[data-jeu=magot]{background:radial-gradient(120% 60% at 50% 0,#4b46a8,#2b2a78 45%,#171a4f)}
+.gs-magot-tel{display:grid;justify-items:center;gap:.875rem;text-align:center}
+.gs-magot-tel .gs-dessin{width:9rem}
+.gs-magot-tel[data-parle] h1{color:var(--soleil);font-size:clamp(1.75rem,10cqw,2.75rem);animation:gs-pouf .3s var(--rebond) both}
+.gs-tel main:has([data-nuit]){background:#05071d}
+.gs-suspects .gs-tete em{position:absolute;right:-.5em;top:-.4em;width:1.9em;padding:.12em;border-radius:.5em;background:var(--creme)}
+.gs-suspects .gs-tete{position:relative}
+.gs-suspects button:disabled:not([aria-pressed=true]){opacity:.45}
+.gs-magot .gs-magot-titre h2[data-long]{font-size:calc(var(--u)*4.5)}
+.gs-bourse{padding:.4em .9em .32em;border-radius:9em;background:#0b174399;color:var(--soleil);font-size:1.125rem;font-weight:600}
+@container tele (max-width:640px){.gs-noms[data-etape]:not([data-etape=parole]) .gs-nom small{display:none}}
+@media (max-height:700px){.gs-suspects .gs-tete{--t:3.25rem}.gs-suspects.gs-tetes{gap:.125rem .5rem;grid-template-columns:repeat(4,1fr)}}

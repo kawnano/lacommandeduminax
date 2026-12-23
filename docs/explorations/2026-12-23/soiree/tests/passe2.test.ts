@@ -149,7 +149,7 @@ it("cinq soirées de suite ne se ressemblent pas", () => {
 describe("les neuf figurines", () => {
   const racine = join(import.meta.dirname, "../../../../..");
   for (const figurine of FIGURINES)
-    it(`${figurine} joue les six épreuves jusqu'à la photo`, () => {
+    it(`${figurine} joue six épreuves jusqu'à la photo`, () => {
       const m = monter(FIGURINES.indexOf(figurine) + 40, { figurine, robots: 8 });
       // Neuf joueurs, neuf figurines différentes : personne ne manque sur scène.
       expect(new Set(m.p.vueEcran().joueurs.map((j) => j.figurine)).size).toBe(9);

@@ -1,5 +1,5 @@
 /**
- * Les six épreuves, sans dessin : chacune reçoit les gestes des téléphones, avance avec le temps de la soirée, dit ce que montrent le
+ * Les épreuves, sans dessin : chacune reçoit les gestes des téléphones, avance avec le temps de la soirée, dit ce que montrent le
  * grand écran et chaque téléphone, et rend ses points. Les joueurs fictifs passent par les mêmes gestes que les autres.
  */
 import { points as pointsCadran } from "@/lib/balance";
@@ -8,11 +8,12 @@ import { avancer, creer as creerMelee, estLutteur, lancerObjet, OBJETS, PAS, pil
 import { CARTES_CLASSIQUES } from "@/server/salons/cartes-classiques";
 import { QUESTIONS_ETAGE } from "@/server/salons/etage/questions";
 import { butinA, POINTS_PLACES, type Geste, type IdEpreuve, type ImageControle, type PriveManette, type VueEpreuve } from "./commun";
+import { magot } from "./magot/epreuve";
 import { CARTES_ROBOT, piocher, QUI_DE_NOUS, type Moment } from "./textes";
 
 export type Participant = { id: string; nom: string; figurine: string; robot: boolean; force: number; enLigne: boolean };
 /** Ce que la soirée retient d'une épreuve pour ses trophées. */
-export type Faits = { rapide?: number; bonnes?: number; pris?: number; voix?: number; butin?: number; coince?: number; premierDehors?: number; sortis?: number; cadran?: number };
+export type Faits = { rapide?: number; bonnes?: number; pris?: number; voix?: number; butin?: number; coince?: number; premierDehors?: number; sortis?: number; cadran?: number; menti?: number; vole?: number; planche?: number };
 export type Contexte = {
   joueurs: Participant[];
   hasard: () => number;
@@ -648,4 +649,4 @@ function coffre(c: Contexte): Epreuve {
   };
 }
 
-export const creerEpreuve: Record<IdEpreuve, (c: Contexte) => Epreuve> = { quiz, balance, poids, controle, qui, coffre };
+export const creerEpreuve: Record<IdEpreuve, (c: Contexte) => Epreuve> = { quiz, balance, poids, controle, qui, coffre, magot };

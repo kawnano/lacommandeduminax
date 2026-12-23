@@ -46,7 +46,7 @@ const PASSE_LA_MAIN_MS = 20_000;
 export const JET_MS = 350;
 /** Une image du jeu en direct toutes les … ms. */
 const IMAGE_MS = 30;
-const VIDE: Required<Faits> = { rapide: 0, bonnes: 0, pris: 0, voix: 0, butin: 0, coince: 0, premierDehors: 0, sortis: 0, cadran: 0 };
+const VIDE: Required<Faits> = { rapide: 0, bonnes: 0, pris: 0, voix: 0, butin: 0, coince: 0, premierDehors: 0, sortis: 0, cadran: 0, menti: 0, vole: 0, planche: 0 };
 const DUREE: Record<Exclude<Phase, "salon" | "jeu" | "souvenir">, number> = { tirage: 4_600, regle: 12_000, bilan: 6_800, surprise: 6_500, ceremonie: 0, photo: 13_000 };
 
 export type Options = { code: string; hasard?: () => number; memoire?: Memoire; envoyerEcran: (m: Message) => void; envoyer: (joueur: string, m: Message) => void };
@@ -458,6 +458,7 @@ export function creerSoiree({ code, hasard = Math.random, memoire = memoireVide(
     const s = (n: number) => (n > 1 ? "s" : "");
     const idees: [Joueur | undefined, string, string, (j: Joueur) => string][] = [
       [meilleur((j) => (j.faits.coince > 1 ? j.faits.coince : 0)), "vol", "La main dans le coffre", (j) => `${j.faits.coince} alarmes, zéro regret`],
+      [meilleur((j) => (j.faits.menti > 1 ? j.faits.menti : 0)), "menteur", "Parole d'honneur", (j) => `${j.faits.menti} promesses, ${j.faits.menti} mensonges`],
       [meilleur((j) => j.faits.pris), "pris", "Flagrant délit", (j) => `Vu ${j.faits.pris} fois par le contrôleur`],
       [meilleur((j) => (j.tomates > 4 ? j.tomates : 0)), "tomate", "La salade composée", (j) => `${j.tomates} tomates en pleine figure`],
       [meilleur((j) => j.faits.premierDehors), "sol", "Le premier par terre", () => "Le ring était pourtant très grand"],
@@ -466,6 +467,7 @@ export function creerSoiree({ code, hasard = Math.random, memoire = memoireVide(
       [meilleur((j) => j.faits.voix), "cible", "Celui dont on parle", (j) => `${j.faits.voix} votes contre lui`],
       [meilleur((j) => (j.faits.cadran >= 70 ? j.faits.cadran : 0)), "pensees", "Lit dans les pensées", (j) => `${j.faits.cadran} points au cadran`],
       [meilleur((j) => (j.faits.butin >= 45 ? j.faits.butin : 0)), "sang", "Sang-froid", (j) => `${j.faits.butin} points sortis du coffre`],
+      [meilleur((j) => j.faits.planche), "planche", "À la mer", () => "La planche, sans discuter"],
       [meilleur((j) => (j.fleurs > 2 ? j.fleurs : 0)), "fleur", "Le chouchou", (j) => `${j.fleurs} fleurs reçues`],
     ];
     const pris = new Set<string>();

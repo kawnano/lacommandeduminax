@@ -12,7 +12,7 @@ describe("Un téléphone qui envoie n'importe quoi", () => {
     const ids = ["a", "b", "c"].map((j, i) => s.rejoindre(j.repeat(16), `J${i}`, "nain"));
     ids.forEach((i) => s.connecter(i, true, 0));
     s.geste(ids[0], { type: "lancer" });
-    const TYPES = ["reponse", "indice", "aiguille", "avancer", "voter", "sortir", "siffler", "jeter", "entree", "lancerSur", "proposer", "poser", "pret", "sauter", "applaudir", "regler", "inconnu"];
+    const TYPES = ["reponse", "indice", "aiguille", "avancer", "voter", "sortir", "siffler", "jeter", "entree", "lancerSur", "proposer", "poser", "pret", "sauter", "applaudir", "magot", "designer", "regler", "inconnu"];
     const VALEURS = [undefined, null, NaN, Infinity, -1, 1e9, "", "x".repeat(5000), {}, [], true, "__proto__", ids[1]];
     const un = <T,>(l: T[]) => l[Math.floor(hasard() * l.length)];
     let t = 0;
@@ -20,7 +20,7 @@ describe("Un téléphone qui envoie n'importe quoi", () => {
     while (s.phase !== "souvenir" && t < 1_200_000) {
       t += 40;
       if (hasard() < 0.3) {
-        const geste = JSON.parse(JSON.stringify({ type: un(TYPES), choix: un(VALEURS), texte: un(VALEURS), position: un(VALEURS), valide: un(VALEURS), tenu: un(VALEURS), n: un(VALEURS), id: un(VALEURS), quoi: un([...VALEURS, "tomate", "fleur"]), x: un(VALEURS), z: un(VALEURS), frappe: un(VALEURS), saisir: un(VALEURS), appuis: un(VALEURS), epreuve: un(VALEURS), pose: un(VALEURS), reglages: un(VALEURS) ?? {} })) as Geste;
+        const geste = JSON.parse(JSON.stringify({ type: un(TYPES), choix: un(VALEURS), texte: un(VALEURS), position: un(VALEURS), valide: un(VALEURS), tenu: un(VALEURS), n: un(VALEURS), id: un(VALEURS), quoi: un([...VALEURS, "tomate", "fleur"]), x: un(VALEURS), z: un(VALEURS), frappe: un(VALEURS), saisir: un(VALEURS), appuis: un(VALEURS), epreuve: un(VALEURS), pose: un(VALEURS), fait: un([...VALEURS, "voler"]), dit: un([...VALEURS, "partager"]), qui: un(VALEURS), reglages: un(VALEURS) ?? {} })) as Geste;
         try {
           s.geste(un(ids), geste);
         } catch (e) {

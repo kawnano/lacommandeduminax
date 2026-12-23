@@ -1,4 +1,4 @@
-// Refait les images de fichiers/ (affiches, têtes de la photo, plateau sans carte graphique) : node docs/explorations/2026-12-23/soiree/fabriquer.mjs [affiches|tetes|plat [nom]]
+// Refait les images de fichiers/ (affiches, têtes de la photo, plateau sans carte graphique) : node docs/explorations/2026-12-23/soiree/fabriquer.mjs [affiches|tetes|dessins|plat [nom]]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -38,8 +38,9 @@ const lancer = async (appel) => {
 const [, , voulu, un] = process.argv;
 if (!voulu || voulu === "affiches") ecrire("affiches", await lancer("affiches(640,853)"));
 if (!voulu || voulu === "tetes") ecrire("tetes", await lancer("tetes(224)"));
+if (!voulu || voulu === "dessins") ecrire("dessins", await lancer("dessins(320,260)"));
 if (!voulu || voulu === "plat") {
-  const file = un ? [un] : ["fond", "quais", "objets", "controleur", "fee", "nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"];
+  const file = un ? [un] : ["fond", "quais", "objets", "bateau", "controleur", "fee", "nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"];
   const index = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, "utf8")) : {};
   await Promise.all(
     [0, 1, 2].map(async () => {

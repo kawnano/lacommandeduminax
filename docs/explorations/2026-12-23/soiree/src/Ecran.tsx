@@ -10,6 +10,7 @@ import { sigles } from "@/lib/joueurs";
 import type { ImageMelee } from "@/lib/poids-lourd/melee";
 import { butinA, EPREUVES, SURPRISES, type IdEpreuve, type ImageControle, type ImageJet, type JoueurVue, type VueBalance, type VueCoffre, type VueEcran, type VuePoids, type VueQui, type VueQuiz } from "./commun";
 import { Affiche, calmeVoulu, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
+import { AuDessus, HautMagot } from "./magot/Ecran";
 import { creerPlateau, type Plateau } from "./plateau";
 import { Ring, type Images } from "./Ring";
 import { jouer } from "./sons";
@@ -110,6 +111,7 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
         const n = noms.current?.querySelector<HTMLElement>(`[data-id="${e.id}"]`);
         if (!n) continue;
         n.style.transform = `translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;
+        n.style.visibility = e.visible ? "" : "hidden";
         n.style.setProperty("--haut", `${(e.haut - e.y).toFixed(1)}px`);
       }
       const b = scene.bouche();
@@ -161,7 +163,8 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
   const ecouterRing = useCallback<Images["ecouter"]>((f) => images((texte) => texte.startsWith('{"k":"m"') && f(JSON.parse(texte) as ImageMelee)), [images]);
   const [imagesRing] = useState<Images>(() => ({ ecouter: (f) => ecouterRing(f) }));
   const surQuai = vue.phase === "jeu" && vue.jeu?.id === "controle";
-  const dalleVide = vue.phase === "bilan" || surQuai || vue.phase === "photo" || vue.phase === "ceremonie" || vue.phase === "souvenir";
+  const magot = vue.phase === "jeu" && vue.jeu?.id === "magot" ? vue.jeu : null;
+  const dalleVide = vue.phase === "bilan" || surQuai || !!magot || vue.phase === "photo" || vue.phase === "ceremonie" || vue.phase === "souvenir";
   void surSon;
 
   return (
@@ -178,24 +181,25 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
           </>
         )}
         {surQuai && <HautCourse vue={vue} />}
+        {magot && <HautMagot vue={vue} j={magot} />}
         {auRing && <Sorties vue={vue} />}
         {vue.phase === "bilan" && <TitreBilan vue={vue} />}
         {vue.phase === "ceremonie" && <Ceremonie vue={vue} />}
         {vue.phase === "photo" && <Photo vue={vue} photo={photo} />}
         {vue.phase === "souvenir" && <Souvenir vue={vue} photo={photo} />}
-        {vue.phase !== "souvenir" && !auRing && !surQuai && vue.parole && (
+        {vue.phase !== "souvenir" && !auRing && !surQuai && !magot && vue.parole && (
           <div className="gs-bulle" ref={bulle} key={vue.parole.n} role="status">
             <p>{vue.parole.texte}</p>
           </div>
         )}
-        {(auRing || surQuai) && vue.parole && (
+        {(auRing || surQuai || (magot && magot.etape !== "parole" && magot.etape !== "rappel")) && vue.parole && (
           <p className="gs-commentaire" key={vue.parole.n} role="status">
             <img src={fichier("/bande/portraits/fee-256.webp")} alt="" width={128} height={128} />
             {vue.parole.texte}
           </p>
         )}
         <Reperes vue={vue} />
-        <Passage cle={`${auRing ? "ring" : surQuai ? "quai" : "plateau"}`} />
+        <Passage cle={`${auRing ? "ring" : surQuai ? "quai" : magot ? "bateau" : "plateau"}`} />
         {vue.pause && <Pause vue={vue} />}
       </div>
     </div>
@@ -231,6 +235,19 @@ function useSons(vue: VueEcran) {
     if (vue.phase === "regle" && vue.joueurs.filter((j) => j.pret).length > a.joueurs.filter((j) => j.pret).length) jouer("pret");
     if (vue.ceremonie && vue.ceremonie.pas !== a.ceremonie?.pas) jouer(vue.ceremonie.pas === "premier" ? "fanfare" : "roulement");
     const [j, k] = [vue.jeu, a.jeu];
+    if (j?.id === "magot") {
+      const e = `${j.n}${j.etape}`;
+      const avantE = k?.id === "magot" ? `${k.n}${k.etape}` : "";
+      if (e !== avantE) {
+        if (j.etape === "nuit") jouer("nuit");
+        if (j.etape === "lumiere") jouer(j.resultat?.issue === "vol" ? "vole" : j.resultat?.pris.length ? "pris" : j.resultat?.issue === "bagarre" ? "bagarre" : "or");
+        if (j.etape === "planche") jouer("planche");
+        if (j.etape === "capitaine") jouer("fanfare");
+        if (j.etape === "rappel") jouer("tele");
+      }
+      if (j.etape === "parole" && j.orateur >= 0 && (k?.id !== "magot" || k.orateur !== j.orateur)) jouer("voix", vue.joueurs[j.orateur]?.id ? [...vue.joueurs[j.orateur].figurine].length : 0);
+      return;
+    }
     if (j && "gains" in j && j.gains && !(k && "gains" in k && k.gains)) jouer(j.id === "coffre" ? (j.issue === "alarme" ? "alarme" : "or") : Object.values(j.gains).some((x) => x > 0) ? "bon" : "rate");
   }, [vue]);
 }
@@ -239,10 +256,11 @@ function useSons(vue: VueEcran) {
 function Noms({ vue, refNoms }: { vue: VueEcran; refNoms: RefObject<HTMLDivElement | null> }) {
   const j = vue.jeu;
   // Au coffre, chacun affiche son butin dès qu'il est dehors.
-  const gains = j?.id === "coffre" ? Object.fromEntries(j.sortis) : j && "gains" in j ? j.gains : null;
+  const magot = vue.phase === "jeu" && j?.id === "magot" ? j : null;
+  const gains = magot ? null : j?.id === "coffre" ? Object.fromEntries(j.sortis) : j && "gains" in j ? j.gains : null;
   const courts = sigles(vue.joueurs);
   return (
-    <div className="gs-noms" ref={refNoms} data-court={vue.joueurs.length > 8 || undefined} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
+    <div className="gs-noms" data-etape={j?.id === "magot" ? j.etape : undefined} ref={refNoms} data-court={vue.joueurs.length > (j?.id === "magot" ? 5 : 8) || undefined} style={{ "--large": Math.min(1.62, 12.2 / vue.joueurs.length) / 18 } as CSSProperties} hidden={vue.phase === "souvenir" || (vue.phase === "photo" && !!vue.photo?.prise)}>
       {vue.joueurs.map((x) => {
         const g = vue.phase === "bilan" ? x.gain : gains ? (gains[x.id] ?? 0) : null;
         return (
@@ -250,7 +268,9 @@ function Noms({ vue, refNoms }: { vue: VueEcran; refNoms: RefObject<HTMLDivEleme
             <span className="gs-nom" style={couleurDe(x)} data-absent={!x.enLigne || undefined} data-long={x.nom.length > 8 || undefined} data-equipe={x.equipe ?? undefined}>
               <span>{x.nom}</span>
               <abbr>{courts.get(x.id)}</abbr>
+              {magot && (magot.etape !== "capitaine" || magot.fin?.capitaine === x.id) && <small>{magot.bourses[x.id]}</small>}
             </span>
+            {magot && <AuDessus j={magot} x={x} joueurs={vue.joueurs} />}
             {g !== null && g !== 0 && (
               <b className="gs-gain" key={`${vue.phase}${vue.numero}${j && "n" in j ? j.n : ""}`} data-perte={g < 0 || undefined}>
                 {signe(g)}

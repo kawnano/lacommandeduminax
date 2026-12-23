@@ -12,8 +12,11 @@ import { IDS } from "@/lib/poids-lourd/regles";
 import { POSES } from "./commun";
 import { COULEURS_JOUEURS } from "@/lib/joueurs";
 import * as M from "./modeles";
+import * as B from "./magot/modeles";
+import { ciel, LUNE, navire } from "./magot/scene";
+import { ticDe } from "./magot/regles";
 import { HUMEURS_PLAT } from "./humeurs";
-import { HAUTEUR, LUMIERE, JOUR_QUAI, CONTROLEUR, PENTE_QUAI, vueQuai } from "./plateau";
+import { HAUTEUR, LUMIERE, JOUR_QUAI, CONTROLEUR, PENTE_QUAI, hautSignal, vueQuai } from "./plateau";
 
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const TITRE = "400 $ 'Bowlby One', sans-serif";
@@ -216,7 +219,7 @@ async function plat(quoi: string) {
       const { cible, pente, demiH, demiL: large } = vueQuai(n);
       const demiL = Math.max(large, (demiH * 16) / 9);
       const vue = { cible, pente, fov: 0.36 };
-      const d = detourer(`quai-${n}`, demiL * 2, (demiL * 18) / 16, 1440 / (demiL * 2), vue, JOUR_QUAI, [envoyer(M.quai(n)), envoyer(M.ligneDepart(n)), envoyer(M.signal(), translation(-0.2, 3.5, -demi - 0.7)), envoyer(M.guerite(), translation(CONTROLEUR.x, 0, CONTROLEUR.z))]);
+      const d = detourer(`quai-${n}`, demiL * 2, (demiL * 18) / 16, 1440 / (demiL * 2), vue, JOUR_QUAI, [envoyer(M.quai(n)), envoyer(M.ligneDepart(n)), envoyer(M.signal(), translation(-0.2, hautSignal(n), -demi - 0.7)), envoyer(M.guerite(), translation(CONTROLEUR.x, 0, CONTROLEUR.z))]);
       d.ppu = (r.projeter([5, 0, 0]).x - r.projeter([-5, 0, 0]).x) / 10 / NET;
       const p = ranger(`quai-${n}`, [d], d.c.width, 0.78);
       Object.assign(images, p.images);
@@ -234,6 +237,34 @@ async function plat(quoi: string) {
     ];
     return ranger("objets", liste, 1800, 0.86);
   }
+  if (quoi === "bateau") {
+    const moteur = { forme: (_: string, faire: () => Maille) => r.mailler(faire()), panneau: r.panneau };
+    // Le ciel, la lune et la mer, d'un seul tenant.
+    const [l, h] = [1800, 1260];
+    r.taille(l, h, 1);
+    const loin = ciel(moteur);
+    r.rendre({ ...vide, vue: { cible: [2, 2, 0], lacet: 0, pente: 0.07, demiL: 20, demiH: 14, fov: 0.36, marges: [0, 0, 0, 0] }, ambiance: LUNE, objets: loin.objets(0), figurines: [], panneaux: loin.panneaux() });
+    const c = Object.assign(document.createElement("canvas"), { width: l, height: h });
+    c.getContext("2d")!.drawImage(toile, 0, 0);
+    const o = r.projeter([0, 0, -112]);
+    const a = ranger("ciel", [{ nom: "ciel", c, ax: o.x, ay: o.y, ppu: (r.projeter([5, 0, -112]).x - r.projeter([-5, 0, -112]).x) / 10 }], l, 0.8);
+    const vue = { cible: [0, 2, 0] as P3, pente: 0.07, fov: 0.36 };
+    const mesure = (d: Decoupe, z: number) => {
+      d.ppu = (r.projeter([5, 0, z]).x - r.projeter([-5, 0, z]).x) / 10 / NET;
+      return d;
+    };
+    const reste = navire(moteur).slice(3);
+    const p1 = ranger("plancher", [mesure(detourer("plancher", 24, 14, 78, vue, LUNE, [envoyer(B.plancher()), envoyer(B.coque())]), 0)], 2400, 0.8);
+    const p2 = ranger("pont", [mesure(detourer("pont", 24, 14, 78, vue, LUNE, [envoyer(B.bastingage()), ...reste], undefined, [0, 0, -5]), -5)], 2400, 0.82);
+    const de = (nom: string, m: Maille, l: number, h: number, y = 0, ppu = 108, T?: Objet["M"]) => detourer(nom, l, h, ppu, { cible: [0, y, 0], pente: 0.07 }, LUNE, [envoyer(m, T)]);
+    const ailes = (z: number): Objet[] => [1, -1].map((c) => envoyer(B.aile(), suite(translation(c * 0.16, 0.4, -0.02), tourY(c < 0 ? Math.PI : 0), tourZ(z), echelle(z > 0 ? 1.25 : 0.9))));
+    const oiseau = (nom: string, z: number) => detourer(nom, 1.6, 1.6, 150, { cible: [0, 0.45, 0], pente: 0.07 }, LUNE, [envoyer(B.perroquet()), ...ailes(z)]);
+    const objets = ranger("bateau", [
+      de("magot-coffre", B.coffre(), 2.4, 1.6, 0.4, 150), de("magot-couvercle", B.couvercle(), 2.4, 2.6, 0.4, 150, new Float32Array([1, 0, 0, 0, 0, Math.cos(1.9), -Math.sin(1.9), 0, 0, Math.sin(1.9), Math.cos(1.9), 0, 0, 0, 0, 1])), de("magot-dedans", B.dansLeCoffre(), 2.2, 1, 0.1, 150),
+      oiseau("perroquet", -1.25), oiseau("perroquet-vol", 0.5), de("chapeau", B.chapeau(), 2.8, 2.2, 0.5, 130), de("sac", B.sac(), 1.4, 1.4, 0.4), ...[4, 9, 18, 34, 60, 95, 150].map((n) => de(`tas-${n}`, B.tas(n), 2.6, 1.4, 0.4)),
+    ], 1300, 0.86);
+    return { images: { ...a.images, ...p1.images, ...p2.images, ...objets.images }, index: { ...a.index, ...p1.index, ...p2.index, ...objets.index } };
+  }
   // Une figurine : de face pour le plateau et la photo, de profil et vue d'un peu haut pour le quai.
   troupe.charger(quoi);
   for (let i = 0; i < 150 && !troupe.poser(quoi, {}).length; i++) await attendre(200);
@@ -250,6 +281,9 @@ async function plat(quoi: string) {
   const poses = moods.map((h) => face(h, h, quoi === "fee" ? { lacet: 0.3 } : {}));
   if (quoi !== "fee")
     poses.push(
+      // Le magot regarde les visages de près : l'ordinaire et le tic, presque deux fois plus grands.
+      face("gros", "sourire", {}, {}, LUMIERE, 1.75),
+      face("tic", ticDe(quoi).visage, {}, {}, LUMIERE, 1.75),
       face("absent", "dort", { teinte: [0.5, 0.52, 0.6] }),
       face("debout", "siffle", { lacet: 1.05 }, haut, jour, 0.75),
       face("court1", "effort", { lacet: 1.05, tangage: 0.14, jA: 0.7, jB: -0.7 }, haut, jour, 0.75),
@@ -259,4 +293,33 @@ async function plat(quoi: string) {
     );
   return ranger(quoi, poses, 1300);
 }
-Object.assign(window, { fabriquer: { tetes, affiches, plat } });
+/** Les deux choix du magot, pour les téléphones : un tas d'or, un sac. */
+async function dessins(l: number, h: number) {
+  const toile = document.createElement("canvas");
+  const r = creerPleinJour(toile, { forcer: true })!;
+  const sortie: Record<string, string> = {};
+  for (const [nom, m, demi, y] of [["partager", B.tas(60), 1.02, 0.36], ["voler", B.sac(), 0.62, 0.4]] as const) {
+    r.taille(l * 2, h * 2, 1);
+    const maille = r.mailler(m);
+    const lire = (k: number) => {
+      const c = Object.assign(document.createElement("canvas"), { width: l * 2, height: h * 2 });
+      const g = c.getContext("2d", { willReadFrequently: true })!;
+      r.rendre({ vue: { cible: [0, y, 0], lacet: 0.25, pente: 0.32, demiL: demi, demiH: demi * (h / l), fov: 0.2, marges: [0, 0, 0, 0] }, ambiance: { ...LUMIERE, haut: [k, k, k], bas: [k, k, k], brume: [k, k, k], densite: 0 }, objets: [{ maille }], figurines: [], panneaux: [], pieces: [], ombre: { centre: [0, 0.5, 0], rayon: 2 }, t: 0 });
+      g.drawImage(toile, 0, 0);
+      return { c, g, d: g.getImageData(0, 0, l * 2, h * 2) };
+    };
+    const [noir, blanc] = [lire(0), lire(90)];
+    const [a, b] = [noir.d.data, blanc.d.data];
+    for (let i = 0; i < a.length; i += 4) {
+      const t = Math.max(0, Math.min(255, 255 - (b[i] - a[i] + b[i + 1] - a[i + 1] + b[i + 2] - a[i + 2]) / 3));
+      for (let q = 0; q < 3; q++) a[i + q] = t > 2 ? Math.min(255, (a[i + q] * 255) / t) : 0;
+      a[i + 3] = t > 4 ? t : 0;
+    }
+    noir.g.putImageData(noir.d, 0, 0);
+    const p = Object.assign(document.createElement("canvas"), { width: l, height: h });
+    p.getContext("2d")!.drawImage(noir.c, 0, 0, l, h);
+    sortie[nom] = p.toDataURL("image/webp", 0.88);
+  }
+  return sortie;
+}
+Object.assign(window, { fabriquer: { tetes, affiches, dessins, plat } });

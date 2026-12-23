@@ -43,7 +43,7 @@ const propres = join(ici, "fichiers");
 // --- La maquette : images, modèles et polices recopiés dans des fichiers à côté de la page (rien n'est demandé ailleurs) ---
 assembler("demo.tsx", join(page, "soiree.js"));
 const enTexte = (f) => `data:image/webp;base64,${base64(f)}`;
-const siennes = ["affiches", "tetes"].flatMap((d) => readdirSync(join(propres, d)).map((f) => `${d}/${f}`));
+const siennes = ["affiches", "tetes", "dessins"].flatMap((d) => readdirSync(join(propres, d)).map((f) => `${d}/${f}`));
 writeFileSync(
   join(page, "images.js"),
   `window.GS_IMAGES=${JSON.stringify(Object.fromEntries([...images.map((f) => [`/${f}`, enTexte(join(racine, "public", f))]), ...siennes.map((f) => [`/soiree/${f}`, enTexte(join(propres, f))])]))};`,

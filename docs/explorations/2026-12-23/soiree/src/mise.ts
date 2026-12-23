@@ -70,7 +70,7 @@ export function mise(v: VueEcran, x: JoueurVue, avant: VueEcran | null): Mise {
       } else if (c.pas === "premier") m.danse = 0.6;
       if (c.trophee?.joueur === x.id) {
         m.h = 1.2;
-        m.humeur = ({ vol: "malicieux", pris: "gene", sol: "ko", cible: "choque", tomate: "degoute", fleur: "amoureux" } as Record<string, NomExpression>)[c.trophee.id] ?? "fier";
+        m.humeur = ({ vol: "malicieux", pris: "gene", sol: "ko", cible: "choque", tomate: "degoute", fleur: "amoureux", menteur: "malicieux", planche: "boude" } as Record<string, NomExpression>)[c.trophee.id] ?? "fier";
         m.bond = 0.55;
       }
       break;

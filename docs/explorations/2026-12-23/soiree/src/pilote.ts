@@ -37,6 +37,11 @@ export function creerPilote(envoyer: (g: Geste) => void, hasard: () => number = 
     if (j.id === "quiz" && j.etape === "question") plusTard(reflechir, () => envoyer({ type: "reponse", choix: Math.floor(hasard() * 4) }));
     if (j.id === "qui" && j.etape === "vote") plusTard(reflechir, () => envoyer({ type: "voter", id: un(v.joueurs).id }));
     if (j.id === "coffre" && j.etape === "monte" && p.id === "coffre" && p.etat === "dedans") plusTard(3500 + hasard() * 6500, () => envoyer({ type: "sortir" }));
+    if (j.id === "magot" && j.etape === "choix") plusTard(1800 + hasard() * 2500, () => {
+      const fait = hasard() < 0.4 ? "voler" : "partager";
+      envoyer({ type: "magot", fait, dit: hasard() < 0.85 ? "partager" : "voler" });
+    });
+    if (j.id === "magot" && j.etape === "doute") plusTard(1800 + hasard() * 3000, () => envoyer({ type: "designer", qui: j.paroles?.find((x) => x.id !== v.moi && x.louche && x.dit !== "voler")?.id ?? null }));
     if (j.id === "balance" && p.id === "balance") {
       const cible = p.cible;
       if (p.donneur && j.etape === "indice" && cible !== null) plusTard(reflechir, () => envoyer({ type: "indice", texte: cible < 30 ? `Très ${j.gauche.toLowerCase()}` : cible > 70 ? `Très ${j.droite.toLowerCase()}` : "Entre les deux" }));

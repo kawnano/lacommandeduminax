@@ -11,6 +11,7 @@ import INDEX from "../fichiers/plat/index.json";
 import { fichier } from "./communs";
 import { HUMEURS_PLAT } from "./humeurs";
 import { ECRAN, PISTE } from "./modeles";
+import { LUEURS, LUNE } from "./magot/scene";
 
 /** Une image découpée dans une planche : sa planche, son rectangle, son point d'attache, et combien de pixels pour une unité de scène. */
 type Image2D = [planche: string, x: number, y: number, l: number, h: number, ax: number, ay: number, ppu: number];
@@ -33,7 +34,7 @@ const charger = () =>
     document.head.append(s);
   }));
 
-type Pose = Omit<PoseFigurine, "modele" | "proportions"> & { figurine: string };
+type Pose = Omit<PoseFigurine, "modele" | "proportions"> & { figurine: string; /** Une image précise, plus grande (le bateau). */ image?: string };
 export type MoteurPlat = Omit<PleinJour, "charger" | "mailler"> & {
   forme: (nom: string) => Envoi;
   troupe: { charger: (id: string) => void; poser: (id: string, o: Partial<PoseFigurine>) => PoseFigurine[] };
@@ -63,7 +64,7 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
   const forme = (nom: string) => {
     const e = {} as Envoi; // Rien n'est envoyé à une carte graphique : seul le nom compte.
     noms.set(e, nom);
-    const image = IMAGES[nom === "ecran" ? "fond" : nom === "porte" ? "porte-fermee" : nom];
+    const image = IMAGES[nom === "ecran" ? "fond" : nom === "etoiles" ? "ciel" : nom === "porte" ? "porte-fermee" : nom];
     if (image) planche(image[0]);
     return e;
   };
@@ -155,6 +156,7 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
     const p = vers([f.x, f.y, f.z]);
     const { figurine: id, humeur, lacet = 0 } = f;
     let nom = `${id}-${humeur ? dessinee(humeur.nom) : "sourire"}`;
+    if (f.image && IMAGES[`${id}-${f.image}`]) nom = `${id}-${f.image}`;
     if (f.teinte) nom = `${id}-absent`;
     if (id === "controleur") nom = `controleur-${lacet > 1 ? "dos" : lacet > -0.4 ? "tourne" : "face"}`;
     else if (quai) {
@@ -169,9 +171,11 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
     cadrer(s.vue);
     g!.setTransform(net, 0, 0, net, 0, 0);
     g!.fillStyle = "#1c3a9c";
-    g!.fillRect(0, 0, L, H);
+    if (s.objets.some((o) => noms.get(o.maille) === "pont")) g!.clearRect(0, 0, L, H);
+    else g!.fillRect(0, 0, L, H);
     const quai = surQuai(s);
     // Du plus loin au plus près ; à la même place, dans l'ordre où la scène les a demandés.
+    const mer = s.objets.some((o) => noms.get(o.maille) === "etoiles");
     const file: { z: number; f: () => void }[] = [];
     const mettre = (z: number, f: () => void) => void file.push({ z, f });
     for (const { maille, M } of s.objets) {
@@ -181,6 +185,10 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
       if (genre === "ecran") mettre(-90, () => decor("fond", ECRAN.z));
       else if (genre === "sol") mettre(-89, () => decor("sol", 0));
       else if (genre === "quai") mettre(-90, () => decor(nom, 0));
+      // Le ciel se glisse derrière tout le reste, à la fin (voir « laNuit »).
+      else if (genre === "etoiles") continue;
+      // Le pont cache qui tombe de la planche : il se dessine après.
+      else if (genre === "pont") mettre(-5.15, () => (decor("plancher", 0), decor("pont", -5)));
       else if (!M) continue;
       else if (genre === "trace") {
         const [x0, x1, d] = [M[12], M[12] + M[0], PISTE.large * 0.42];
@@ -190,18 +198,19 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
         const p = vers([M[12], 0, z]);
         poser(nom, p.x, p.y, p.k);
       });
-      else if (IMAGES[nom] || genre === "porte") mettre(z + (genre === "plaque" ? -0.4 : 0), () => {
+      else if (IMAGES[nom] || genre === "porte") mettre(z + (genre === "plaque" ? -0.4 : nom === "magot-dedans" ? -0.01 : 0), () => {
         const p = vers([M[12], M[13], z]);
         // La porte du coffre : fermée, ou ouverte sur sa charnière.
         if (genre === "porte") poser(M[0] > 0.6 ? "porte-fermee" : "porte-ouverte", p.x, p.y, p.k);
+        else if (nom === "magot-couvercle") poser(nom, p.x, p.y, p.k * M[0]);
         else {
           const tourne = genre === "couronne" ? 0 : Math.atan2(M[1], M[0]);
           poser(nom, p.x, p.y, p.k, { ex: genre === "couronne" ? M[5] : Math.hypot(M[0], M[1]), ey: Math.hypot(M[4], M[5]), angle: -tourne });
         }
       });
     }
-    for (const p of s.panneaux) mettre(Math.abs(p.M[5]) > 0.01 ? p.M[14] - (quai ? 0 : 0.4) : -79, () => panneau(p));
-    for (const f of s.figurines) mettre(f.z + (quai ? 0 : 0.05), () => figurine(f as unknown as Pose, quai));
+    for (const p of s.panneaux) if (p.M[14] > -50) mettre(Math.abs(p.M[5]) > 0.01 ? p.M[14] - (quai || mer ? 0 : 0.4) : -79, () => panneau(p));
+    for (const f of s.figurines) mettre(f.z + (quai || mer ? 0 : 0.05), () => figurine(f as unknown as Pose, quai));
     file.sort((a, b) => a.z - b.z);
     for (const q of file) q.f();
     for (const c of s.pieces) {
@@ -213,6 +222,7 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
       g!.fillRect(-l / 2, -h / 2, l, h);
       g!.setTransform(net, 0, 0, net, 0, 0);
     }
+    if (mer) return laNuit(1 - s.ambiance.cSoleil[0] / LUNE.cSoleil[0]);
     // La couleur des projecteurs, sur toute l'image.
     const lum = quai ? [1.45, 1.36, 1.18] : [1.62, 1.44, 1.16];
     const t = s.ambiance.cSoleil.map((c, i) => Math.min(1, c / lum[i]));
@@ -222,6 +232,29 @@ export function creerMoteurPlat(toile: HTMLCanvasElement, hauteur: number): Mote
       g!.fillRect(0, 0, L, H);
       g!.globalCompositeOperation = "source-over";
     }
+  }
+  /** En mer, la nuit assombrit le pont, puis le ciel derrière lui ; la lune et les lanternes éclairent encore. */
+  function laNuit(f: number) {
+    const rond = ([P, rayon, force]: (typeof LUEURS)[number], etapes: [number, string][]) => {
+      const p = vers(P);
+      const e = g!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rayon * p.k);
+      for (const [q, c] of etapes) e.addColorStop(q, c.replace("force", (force * f).toFixed(3)));
+      g!.fillStyle = e;
+      return [p.x - rayon * p.k, p.y - rayon * p.k, 2 * rayon * p.k, 2 * rayon * p.k] as const;
+    };
+    if (f > 0.02) {
+      g!.globalCompositeOperation = "source-atop";
+      g!.fillStyle = `rgba(7,5,32,${(f * 0.86).toFixed(3)})`;
+      g!.fillRect(0, 0, L, H);
+      g!.globalCompositeOperation = "screen";
+      for (const l of LUEURS.slice(1)) g!.fillRect(...rond(l, [[0, "rgba(255,196,84,force)"], [0.3, "rgba(255,170,60,force)"], [1, "rgba(255,150,40,0)"]]));
+      g!.globalCompositeOperation = "destination-over";
+      rond(LUEURS[0], [[0, "rgba(9,8,48,0)"], [0.54, "rgba(9,8,48,0)"], [0.6, "rgba(9,8,48,force)"], [1, "rgba(9,8,48,force)"]]);
+      g!.fillRect(0, 0, L, H);
+    }
+    g!.globalCompositeOperation = "destination-over";
+    decor("ciel", -112);
+    g!.globalCompositeOperation = "source-over";
   }
 
   const troupe: MoteurPlat["troupe"] = {

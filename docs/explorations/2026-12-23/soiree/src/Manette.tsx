@@ -9,6 +9,7 @@ import { surnomDe } from "@/lib/bande";
 import { IDS as FIGURINES } from "@/lib/poids-lourd/regles";
 import { DUREES, EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type PriveManette, type Projectile, type VueBalance, type VueCoffre, type VueManette, type VueQui, type VueQuiz, de, nomCourt } from "./commun";
 import { Affiche, couleurDe, fichier, Minuteur, ordinal, signe, Tete } from "./communs";
+import { Magot } from "./magot/Manette";
 import { Butin, part, surCadran, Zones } from "./Ecran";
 
 type Envoyer = (g: Geste) => void;
@@ -154,6 +155,7 @@ function Ecrans({ vue, envoyer, photo, surEnregistrer }: { vue: VueManette; envo
       if (p.id === "controle") return <Course p={p} envoyer={envoyer} />;
       if (p.id === "qui" && j.id === "qui") return <><Qui j={j} p={p} vue={vue} envoyer={envoyer} />{minuteur}</>;
       if (p.id === "coffre" && j.id === "coffre") return <><Coffre j={j} p={p} envoyer={envoyer} /></>;
+      if (p.id === "magot" && j.id === "magot") return <><Magot j={j} p={p} vue={vue} envoyer={envoyer} />{(j.etape === "choix" || j.etape === "doute") && <Minuteur reste={vue.reste} duree={vue.duree} arrete={!!vue.pause} cle={`magot${j.n}${j.etape}`} />}</>;
       return null;
     case "bilan":
       return (
@@ -230,6 +232,7 @@ function Geste({ id }: { id: string }) {
       {id === "quiz" && <circle cx="111" cy="33" r="11" className="doigt" />}
       {id === "coffre" && <><rect x="22" y="18" width="116" height="64" rx="14" className="c0" /><circle cx="80" cy="54" r="14" className="doigt" /></>}
       {id === "poids" && <><circle cx="44" cy="54" r="22" className="cle" /><circle cx="44" cy="54" r="10" className="doigt" /><circle cx="122" cy="62" r="15" className="c0" /><circle cx="94" cy="72" r="11" className="c1" /></>}
+      {id === "magot" && <><rect x="20" y="20" width="56" height="60" rx="12" className="c2" /><rect x="84" y="20" width="56" height="60" rx="12" className="c0" /><circle cx="112" cy="56" r="13" className="doigt" /></>}
       {id === "qui" && [0, 1, 2].map((i) => <circle key={i} cx={38 + i * 42} cy="50" r="17" className={`c${i}`} />)}
       {id === "qui" && <circle cx="80" cy="60" r="11" className="doigt" />}
       {id === "balance" && <><path d="M30 80A50 50 0 0 1 130 80Z" className="cadran" /><path d="M80 80 104 44" className="aig" /><circle cx="104" cy="44" r="10" className="doigt" /></>}

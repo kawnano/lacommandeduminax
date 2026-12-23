@@ -13,6 +13,7 @@ import type { Maille, P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
 import { butinA, EPREUVES, type ImageControle, type ImageJet, type JoueurVue, type VueEcran } from "./commun";
 import { gainDe, mise, peurDuCoffre, ranger } from "./mise";
+import { creerBateau, type Bateau } from "./magot/scene";
 import * as M from "./modeles";
 import { creerMoteurPlat } from "./plat";
 
@@ -44,6 +45,8 @@ export function vueQuai(n: number) {
   const demiH = Math.max(4.8, n * M.PISTE.large * 0.38 + 2.55);
   return { cible: [0.75, 0.62, 0.35] as P3, lacet: 0, pente: PENTE_QUAI, demiL: 10.2, demiH };
 }
+/** La hauteur du panneau AVANCE : toujours en entier dans l'image, quel que soit le nombre de couloirs. */
+export const hautSignal = (n: number) => Math.min(3.5, (vueQuai(n).demiH - 0.75 - ((n * M.PISTE.large) / 2 + 0.7) * Math.sin(PENTE_QUAI)) / Math.cos(PENTE_QUAI));
 type Jet = ImageJet & { t: number; x0: number; y0: number; z0: number; pose: boolean };
 
 type Acteur = {
@@ -181,7 +184,9 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   /** Un arrêt sur image, blanc, au moment de la photo. */
   const S = { photo: null as string | null };
 
-  const decor = () => (v?.phase === "jeu" && v.jeu?.id === "controle" ? "quai" : "plateau");
+  const decor = () => (v?.phase !== "jeu" ? "plateau" : v.jeu?.id === "controle" ? "quai" : v.jeu?.id === "magot" ? "bateau" : "plateau");
+  /** Le bateau du magot (magot/scene.ts), construit dès que la règle s'affiche. */
+  let bateau: Bateau | null = null;
 
   // --- La vue du serveur ---
   function placer() {
@@ -218,6 +223,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       troupe.charger("controleur");
       batirQuai(n.joueurs.length);
     }
+    if (n.epreuve === "magot") bateau ??= creerBateau(r, { calme, pieces, hauteur: HAUTEUR });
     if (n.parole && n.parole.n !== paroleN) {
       paroleN = n.parole.n;
       parleT = Math.min(4, 0.9 + n.parole.texte.length * 0.045);
@@ -227,6 +233,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     vuePrec = etape;
     if (change || (nouvelle && (n.phase === "ceremonie" || n.phase === "photo" || avant?.phase === "photo" || avant?.phase === "souvenir"))) placer();
     const j = n.jeu;
+    if (n.phase === "jeu" && j?.id === "magot") bateau?.montrer(n, nouvelle);
     const montant = (id: string) => gainDe(n, id);
     if (j?.id === "coffre" && nouvelle && j.etape === "monte") montee = t - j.depuis / 1000;
     if (j?.id === "coffre" && nouvelle && j.issue === "alarme") alarmeT = 2.6;
@@ -256,7 +263,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     // Les confettis des grands moments.
     if (nouvelle && !calme) {
       if (n.phase === "ceremonie" && n.ceremonie?.pas === "premier") for (const x of [-6, -2, 2, 6]) pieces.confettis(x, 8.5, 0.5, 60);
-      if (n.phase === "jeu" && j && "gains" in j && j.gains) for (const a of acteurs) if (montant(a.j.id) >= 18) pieces.confettis(a.x, a.but + HAUTEUR + 0.3, a.z + 0.3, 9);
+      if (n.phase === "jeu" && j && j.id !== "magot" && "gains" in j && j.gains) for (const a of acteurs) if (montant(a.j.id) >= 18) pieces.confettis(a.x, a.but + HAUTEUR + 0.3, a.z + 0.3, 9);
       if (j?.id === "coffre" && j.issue === "vide") for (let i = 0; i < 26; i++) pieces.lancer({ x: (Math.random() - 0.5) * 2, y: 5, z: -0.8, vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 4, vz: 1 + Math.random() * 3, a: 0, b: 0, va: 9, vb: 7, e: 0.3, c: [1, 0.55, 0.02], vie: 2.4 });
       if (n.photo?.prise && avant?.photo && !avant.photo.prise) S.photo = null;
     }
@@ -279,6 +286,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     if (decor() === "quai") {
       c = { ...vueQuai(acteurs.length), vite: 30 };
     }
+    else if (decor() === "bateau" && bateau) c = { ...bateau.camera(), vite: 60 };
     else if (v.phase === "bilan" && v.joueurs.some((j) => j.points !== null)) {
       c = { cible: [-0.4, 3.95, 0], pente: 0.02, demiL: 8.9, demiH: 4.7, lacet: 0, vite: 2.2 };
       balance = 0.07;
@@ -307,6 +315,11 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   function avancer(dt: number) {
     t += dt;
     parleT = Math.max(0, parleT - dt);
+    if (decor() === "bateau" && bateau) {
+      bateau.avancer(dt, !!v?.pause);
+      but = { ...but, ...bateau.camera() };
+      if (vue && (calme || but.vite >= 40)) vue = { ...but, cible: [...but.cible] };
+    }
     if (vue) {
       const k = 1 - Math.exp(-dt * but.vite);
       for (const c of ["pente", "demiL", "demiH", "fov"] as const) vue[c] += (but[c] - vue[c]) * k;
@@ -392,7 +405,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   };
   function jeter(i: ImageJet) {
     const d = ouEst(i.de);
-    if (!d || !ouEst(i.vers) || decor() === "quai") return;
+    if (!d || !ouEst(i.vers) || decor() !== "plateau") return;
     jets.push({ ...i, t: calme ? VOL : 0, x0: d[0], y0: d[1] + 1.5, z0: d[2] + 0.7, pose: false });
     if (jets.length > 40) jets.shift();
   }
@@ -511,21 +524,23 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const { sol, ligne, signal, guerite } = batirQuai(n);
     const demi = (n * M.PISTE.large) / 2;
     o.push({ maille: sol }, { maille: ligne, sansOmbre: true });
-    const ySignal = 3.5;
+    const ySignal = hautSignal(n);
     const zSignal = -demi - 0.7;
     o.push({ maille: signal, M: translation(-0.2, ySignal, zSignal), sansOmbre: true }, { maille: guerite, M: translation(CONTROLEUR.x, 0, CONTROLEUR.z) });
     p.push({ p: pSignal[etatControle], M: suite(translation(-0.2, ySignal, zSignal + 0.18), echelle(5.6, 1.05, 1)), lueur: 1 });
     if (regard > 0.05 && etatControle > 0) p.push({ p: pRegard, M: suite(translation((M.PISTE.x0 + M.PISTE.x1) / 2, 0.012, 0), tourX(-Math.PI / 2), echelle(M.PISTE.x1 - M.PISTE.x0 + 0.6, demi * 2, 1)), lueur: 1, opacite: etatControle === 2 ? regard : regard * 0.3 });
     f.push(...troupe.poser("controleur", { x: CONTROLEUR.x, y: 0.6, z: CONTROLEUR.z, taille: CONTROLEUR.taille * (1 + secousse * 0.14), lacet: 1.9 - regard * 2.6, tangage: regard * (secousse * 0.2 - 0.3), humeur: { nom: etatControle === 2 ? "rage" : etatControle === 1 ? "sceptique" : "siffle", t: t * 1000 } }));
+    // À beaucoup, un sur deux part un peu en avant et tout le monde rapetisse, pour voir chaque visage ; l'écart fond jusqu'aux barrières.
+    const taille = COUREUR * Math.min(1, 0.6 + 2.4 / n);
     acteurs.forEach((a, i) => {
       const z = (i - (n - 1) / 2) * M.PISTE.large;
-      const x = M.PISTE.x0 + a.course * (M.PISTE.x1 - M.PISTE.x0) + (a.course >= 1 ? 0.75 : 0);
+      const x = M.PISTE.x0 + a.course * (M.PISTE.x1 - M.PISTE.x0) + (a.course >= 1 ? 0.75 : 0) + (n > 5 && i % 2 ? 0.8 * (1 - a.course) : 0);
       const u = a.saut ? a.saut.t / a.saut.d : 0;
       const y = (a.saut ? 4 * u * (1 - u) * a.saut.h : 0) + (a.danse ? Math.abs(Math.sin(t * 6 + i)) * 0.2 : 0);
       const court = a.humeur === "effort";
       const jambe = court ? Math.sin(a.pas) * 0.75 : 0;
       if (a.course > 0.005) o.push({ maille: aLaCouleur(a.j.couleur).trace, M: suite(translation(M.PISTE.x0, 0, z), echelle(x - M.PISTE.x0, 1, 1)), sansOmbre: true });
-      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille: COUREUR, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
+      f.push(...troupe.poser(a.j.figurine, { x, y: y + (court ? Math.abs(Math.cos(a.pas)) * 0.05 : 0), z, taille, lacet: a.danse ? 0.2 : 1.05, tangage: court ? 0.14 : 0, roulis: a.humeur === "choque" ? -0.12 : 0, jA: jambe, jB: -jambe, humeur: { nom: a.humeur, t: t * 1000, qui: a.j.id } }));
     });
   }
   function dessiner() {
@@ -534,6 +549,10 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     const f: PoseFigurine[] = [];
     const p: PanneauPose[] = [];
     const surQuai = decor() === "quai";
+    if (decor() === "bateau" && bateau) {
+      bateau.dessiner(o, f, p);
+      return r.rendre({ vue, ambiance: bateau.ambiance(), objets: o, figurines: f, panneaux: p, pieces: pieces.toutes(), ombre: { centre: [0, 0.5, -0.8], rayon: 11 }, t: calme ? 0 : t });
+    }
     (surQuai ? dessinerQuai : dessinerPlateau)(o, f, p);
     const B = surQuai ? JOUR_QUAI : LUMIERE;
     const mul3 = (a: P3, b: P3) => a.map((x, i) => x * b[i]) as P3;
@@ -559,6 +578,11 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   /** La place de chaque étiquette : au pied de la colonne ; sur le quai, au départ du couloir. `haut` : le dessus de sa tête. */
   function etiquettes(): Etiquette[] {
     const n = acteurs.length;
+    if (decor() === "bateau" && bateau)
+      return bateau.reperes().map(({ id, pied, haut, visible }) => {
+        const q = r.projeter(pied);
+        return { id, x: q.x, y: q.y, haut: r.projeter(haut).y, visible };
+      });
     if (decor() === "quai")
       return acteurs.map((a, i) => {
         const z = (i - (n - 1) / 2) * M.PISTE.large;
@@ -588,7 +612,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     confettis: pieces.confettis,
     quai: () => decor() === "quai",
     /** La caméra a fini de bouger : on peut écrire sur l'écran géant. */
-    posee: () => !vue || (Math.abs(vue.demiL - but.demiL) < 0.06 && Math.abs(vue.cible[1] - but.cible[1]) < 0.05 && Math.abs(vue.lacet - but.lacet) < 0.02),
+    posee: () => !vue || decor() === "bateau" || (Math.abs(vue.demiL - but.demiL) < 0.06 && Math.abs(vue.cible[1] - but.cible[1]) < 0.05 && Math.abs(vue.lacet - but.lacet) < 0.02),
     taille: r.taille,
     perdue: r.perdue,
     detruire: () => {

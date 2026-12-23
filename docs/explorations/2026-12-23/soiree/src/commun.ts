@@ -5,8 +5,9 @@
 import type { NomExpression } from "@/lib/expressions";
 import type { EntreeEnvoyee } from "@/lib/poids-lourd/melee";
 import { sansArticle, surnomDe } from "@/lib/bande";
+import type { Acte, Particularite, Resultat } from "./magot/regles";
 
-export type IdEpreuve = "quiz" | "balance" | "poids" | "controle" | "qui" | "coffre";
+export type IdEpreuve = "quiz" | "balance" | "poids" | "controle" | "qui" | "coffre" | "magot";
 export const EPREUVES: Record<IdEpreuve, { nom: string; regle: string; manette: string; affiche: string; lumiere: string }> = {
   controle: { nom: "Un, deux, trois, contrôle", regle: "Fonce quand il a le dos tourné. S'il te voit bouger, tu recules.", manette: "Tiens le bouton pour avancer", affiche: "course", lumiere: "#ff9d2e" },
   quiz: { nom: "Quiz express", regle: "Cinq questions. Plus tu réponds vite, plus ça monte.", manette: "Touche la bonne réponse", affiche: "etage", lumiere: "#e0342b" },
@@ -14,6 +15,7 @@ export const EPREUVES: Record<IdEpreuve, { nom: string; regle: string; manette: 
   qui: { nom: "Qui de nous", regle: "Vote comme les autres pour marquer.", manette: "Touche la tête de quelqu'un", affiche: "", lumiere: "#ffcf3a" },
   balance: { nom: "La balance", regle: "Un seul voit la cible et donne un indice. Les autres posent l'aiguille.", manette: "Fais glisser l'aiguille", affiche: "balance", lumiere: "#58d6a4" },
   coffre: { nom: "Le coffre", regle: "Le butin monte. Sors avant l'alarme, sinon tu repars sans rien.", manette: "Touche le bouton pour sortir", affiche: "", lumiere: "#2fd0cc" },
+  magot: { nom: "Le magot", regle: "Partage l'or ou vole tout, puis promets ce que tu veux. Si tu mens, ta figurine peut te trahir.", manette: "Choisis en secret, puis regarde les visages sur la télé", affiche: "", lumiere: "#ff9d2e" },
 };
 export const IDS_EPREUVES = Object.keys(EPREUVES) as IdEpreuve[];
 
@@ -111,9 +113,30 @@ export type VueCoffre = {
   coinces: string[];
   gains: Record<string, number> | null;
 };
+/** Trois coffres d'or à partager, ou pas. Rien de ce que chacun a choisi ne sort avant `resultat`. */
+export type VueMagot = {
+  id: "magot";
+  etape: "choix" | "parole" | "doute" | "nuit" | "lumiere" | "rappel" | "planche" | "capitaine";
+  n: number;
+  total: number;
+  or: number;
+  particularite: Particularite;
+  bourses: Record<string, number>;
+  ont: string[];
+  /** Les promesses, dans l'ordre de la scène. `louche` : son visage fait son tic (un menteur presque toujours, un honnête parfois). */
+  paroles: { id: string; dit: Acte | null; texte: string; louche: boolean }[] | null;
+  /** Celui qui parle, par son rang ; -1 : personne. */
+  orateur: number;
+  perroquet: string | null;
+  resultat: (Pick<Resultat, "issue" | "voleurs" | "pris" | "menteurs" | "trompes"> & { accuse: Record<string, string> }) | null;
+  /** Le visage qu'on revoit : quelqu'un a menti, et ça se voyait. */
+  rappel: { id: string; signe: string } | null;
+  fin: { capitaine: string; planche: string } | null;
+  gains: Record<string, number> | null;
+};
 /** Le butin après `ms` : il monte de plus en plus vite. */
 export const butinA = (ms: number) => Math.min(36, Math.round(2 + ms / 1000 + 0.15 * (ms / 1000) ** 2));
-export type VueEpreuve = VueQuiz | VueBalance | VuePoids | VueControle | VueQui | VueCoffre;
+export type VueEpreuve = VueQuiz | VueBalance | VuePoids | VueControle | VueQui | VueCoffre | VueMagot;
 
 /** Ce que l'épreuve dit à un téléphone, et à lui seul. */
 export type PriveManette =
@@ -122,7 +145,8 @@ export type PriveManette =
   | { id: "poids"; etat: "debout" | "porte" | "leve" | "dehors"; recharge: number; cibles: string[] }
   | { id: "controle"; etat: "attend" | "court" | "pris" | "arrive"; avance: number; siffle: number }
   | { id: "qui"; mien: string | null }
-  | { id: "coffre"; etat: "attend" | "dedans" | "sorti" | "coince"; mien: number };
+  | { id: "coffre"; etat: "attend" | "dedans" | "sorti" | "coince"; mien: number }
+  | { id: "magot"; fait: Acte | null; dit: Acte | null; accuse: { qui: string | null } | null };
 
 export type VueCommune = {
   code: string;
@@ -185,6 +209,8 @@ export type Geste =
   | { type: "avancer"; tenu: boolean; n: number }
   | { type: "voter"; id: string }
   | { type: "sortir" }
+  | { type: "magot"; fait: Acte; dit: Acte }
+  | { type: "designer"; qui: string | null }
   | { type: "siffler" }
   | { type: "jeter"; quoi: Projectile; id: string }
   | { type: "applaudir" }

@@ -69,6 +69,20 @@ export const REPLIQUES = {
   qui: ["Pensez à quelqu'un. Pas trop fort.", "Votez comme les autres. C'est le but, pour une fois.", "On va enfin dire les choses.", "Rien de personnel. Enfin si, justement."],
   balance: ["Un seul sait. Les autres font semblant.", "On va voir si vous vous connaissez vraiment.", "Un indice, une aiguille, beaucoup de déception.", "Qui se ressemble pose l'aiguille au même endroit."],
   coffre: ["Le butin monte. L'alarme aussi.", "Je sais quand l'alarme sonne. Je ne dirai rien.", "La gourmandise est un vilain défaut. Allez-y.", "Sortez à temps. Ou restez, j'adore ça aussi."],
+  magot: ["Un coffre, de l'or, et vos promesses. J'ai hâte.", "Mentez si vous voulez. Je regarde les visages.", "Partagez, volez, mais regardez-vous dans les yeux.", "Le dernier de la liste apprendra à nager."],
+  magotSilence: ["Silence, cette fois. Vos têtes parleront pour vous.", "Plus un mot. Montrez-moi vos visages.", "Personne ne parle. Pour une fois."],
+  magotPerroquet: ["Le perroquet a tout vu. Il se posera sur un menteur.", "Un perroquet surveille ce coffre. Je le paie bien.", "Mentez moins fort, le perroquet écoute."],
+  magotDernier: ["Dernier coffre, le plus gros. Les amitiés s'arrêtent là.", "Il reste un coffre. Oubliez vos principes.", "Le gros lot. J'ai rarement vu des sourires aussi faux."],
+  magotDoute: ["Quelqu'un a menti. Je ne dirai pas qui.", "J'ai vu une drôle de tête. Et vous ?", "Regardez bien les visages.", "Quelle belle brochette d'honnêtes gens.", "Pointez un doigt. Si c'est le mauvais, ça se paie."],
+  magotPose: ["Le perroquet a choisi {a}. Il doit savoir pourquoi.", "{a} a un perroquet sur la tête. C'est mauvais signe.", "Bel oiseau, {a}. Une explication ?"],
+  magotVide: ["Le perroquet ne trouve aucun menteur. Il est aussi surpris que moi.", "Aucun menteur, dit le perroquet. Il est peut-être malade.", "Aucun mensonge ce tour-ci. Le perroquet demande à être remboursé."],
+  magotVol: ["{a} prend tout. Les autres ont de belles promesses.", "Tout pour {a}. Et vous, vous regardiez ailleurs.", "{a} vide le coffre. Merci de votre confiance.", "Le coffre est vide. Demandez à {a}."],
+  magotBagarre: ["{a} et {b}, la même main, le même coffre.", "{a} et {b} se battent. Les honnêtes ramassent.", "Un coffre, trop de voleurs. {a} et {b} n'avaient pas répété."],
+  magotPris: ["{a}, la main dans l'or. En direct à la télé.", "{a} avait pourtant l'air sincère. Non.", "Le masque {a} tombe en direct. Merci d'avoir participé.", "On cherchait un voleur. Bonsoir {a}."],
+  magotSoude: ["Personne n'a volé. Vous êtes malades ?", "Tout le monde a partagé. Je double le coffre, et je note la date.", "Zéro voleur. Je ne vous reconnais plus."],
+  magotTrompe: ["{a} a accusé {b} pour rien. Ça fera dix pièces.", "{b} était honnête. {a} paie.", "Erreur judiciaire. {a}, présente tes excuses à {b}."],
+  magotFin: ["{a} a la bourse la plus légère. La planche est par là.", "{a}, l'eau est bonne, paraît-il.", "On allège le bateau. Au revoir {a}."],
+  magotCapitaine: ["{a} prend le chapeau, et sans doute l'argenterie.", "Capitaine {a}. Le bateau est perdu.", "{a} commande. Cachez vos poches."],
   pris: ["{a} a bougé. J'ai tout vu, lui aussi.", "Flagrant délit pour {a}.", "{a} recule. La loi est la même pour tous.", "{a}, on avait dit statue.", "Même d'ici, {a}, ça se voyait.", "{a} repart en arrière. Sans correspondance.", "Contrôle pour {a}. Encore.", "{a} a cligné trop fort.", "Belle course, {a}. Dans l'autre sens."],
   siffle: ["{a} siffle. Le contrôleur adore ça.", "Merci {a}. Vraiment, merci.", "{a} a passé la barrière et a oublié ses amis.", "On a sifflé. Je ne citerai pas {a}."],
   arriveeCourse: ["{a} passe la barrière. Rien à déclarer.", "{a} est de l'autre côté. On ne posera pas de questions.", "{a} passe. Les autres, on avance.", "Barrière franchie. {a} peut maintenant siffler."],
@@ -132,7 +146,7 @@ const article = (nom: string) => (/^[aeiouyhàâéèêëîïôöùûü]/i.test(n
 export function creerVoix(hasard: () => number, dites: string[]) {
   return (moment: Moment, { a = "", b = "", n = 0 }: Noms = {}): string =>
     piocher(REPLIQUES[moment] as readonly string[], (x) => x, dites, hasard)
-      .replace(/(pensées|nouvelles|La tête) \{a\}/, (_, m: string) => `${m} ${article(a)}`)
+      .replace(/(pensées|nouvelles|La tête|Le masque) \{a\}/, (_, m: string) => `${m} ${article(a)}`)
       .replaceAll("{a}", a)
       .replaceAll("{b}", b)
       .replaceAll("{n}", String(n))
