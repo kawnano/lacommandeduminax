@@ -4,8 +4,8 @@
 - **Statut** : montrable, avis du PO attendu
 - **Demande du PO (23/12)** : examiner tout le site dans un navigateur, à toutes les tailles, et proposer des améliorations visuelles concrètes.
 
-## Corrections, prêtes à fusionner
-PR 197 (jeux à plusieurs), 206 (jeux solo, meilleur score gardé à l'inscription), 207 (Tierlist), 208 (site). Ordre : la PR 210, ou à défaut 201, 204, 203, 202, 197, 209 ; puis 206, 207, 208.
+## Corrections, fusionnées le 23/12
+PR 197 (jeux à plusieurs, avec la 210), puis 206 (jeux solo, meilleur score gardé à l'inscription), 207 (Tierlist) et 208 (site), réunies par la PR 214.
 
 ## Propositions
 `docs/explorations/2026-12-23/ux/` : fin de partie commune, salon commun, pages sans compte.
