@@ -58,12 +58,12 @@ const fiche = c => {
       plusieurs && h('section.partie', {}, h('h2', {}, 'À essayer'), h('div.protos', {}, c.prototypes.map((p, i) => h('div.proto', {}, vignette(c, p.apercu || c.apercu), h('h3', {}, p.nom),
         surLien(p.lien) && h('a.bouton.petit' + (i ? '.second' : ''), { href: p.lien, target: '_blank', rel: 'noopener' }, 'Essayer'))))),
       c.avis && h('section.avis', {}, h('h2', {}, c.avis.verdict), h('p', {}, c.avis.texte)),
-      c.captures?.length && h('section.partie', {}, h('h2', {}, 'En images'), h('div.bande-h', { tabindex: 0, 'aria-label': 'Captures' }, c.captures.map(s => h('img', { src: s.src, alt: s.nom, loading: 'lazy' })))),
-      c.decisions?.length && h('section.partie', {}, h('h2', {}, 'À toi de trancher'), h('div.pile', {}, c.decisions.map(q => question({ ...q, c })))),
+      c.captures?.length > 0 && h('section.partie', {}, h('h2', {}, 'En images'), h('div.bande-h', { tabindex: 0, 'aria-label': 'Captures' }, c.captures.map(s => h('img', { src: s.src, alt: s.nom, loading: 'lazy' })))),
+      c.decisions?.length > 0 && h('section.partie', {}, h('h2', {}, 'À toi de trancher'), h('div.pile', {}, c.decisions.map(q => question({ ...q, c })))),
       h('div.deux-col', {}, liste('Bugs corrigés', c.bugs), liste('Reste à faire', c.reste)),
       (c.complexite || c.code || c.tests) && h('details', {}, h('summary', {}, 'Pour l’intégrer au site'), h('div', {}, h('dl', {},
         [['Difficulté', c.complexite], ['Dépend de', c.dependances?.join(', ')], ['Tests', c.tests], ['Ressources', c.ressources?.join(' · ')], ['Code', c.code]].filter(l => l[1]).map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]),
-        c.pr?.length && [h('dt', {}, 'PR'), h('dd', {}, c.pr.map((p, i) => [i ? ', ' : '', surLien(p.lien) ? h('a', { href: p.lien, target: '_blank', rel: 'noopener', style: 'text-decoration:underline' }, p.nom) : p.nom]))])))),
+        c.pr?.length > 0 && [h('dt', {}, 'PR'), h('dd', {}, c.pr.map((p, i) => [i ? ', ' : '', surLien(p.lien) ? h('a', { href: p.lien, target: '_blank', rel: 'noopener', style: 'text-decoration:underline' }, p.nom) : p.nom]))])))),
   ];
 };
 const trancher = () => {
@@ -77,7 +77,7 @@ const bilan = () => {
   return [h('div.titre-page', {}, h('h1', {}, B?.titre || 'Où on en est'), h('p.doux', {}, 'Mis à jour le ' + D.maj)),
     h('div.bilan', {},
       h('section', {}, h('div.tableau', {}, suivi.map(([t, cs]) => h('div', {}, h('h2', {}, t), h('ul.points', {}, cs.map(c => h('li', {}, h('a', { href: '#' + c.id }, c.titre))))))
-        , ['bloque', 'ameliorer'].map(k => B?.[k]?.length && h('div', {}, h('h2', {}, k === 'bloque' ? 'Bloqué' : 'À améliorer'), h('ul.points', {}, B[k].map(x => h('li', {}, x))))))),
+        , ['bloque', 'ameliorer'].map(k => B?.[k]?.length > 0 && h('div', {}, h('h2', {}, k === 'bloque' ? 'Bloqué' : 'À améliorer'), h('ul.points', {}, B[k].map(x => h('li', {}, x))))))),
       (B?.sections || []).map(s => h('section', {}, h('h2', {}, s.titre), s.texte && h('p', {}, s.texte),
         s.rangs ? h('ol.rangs', {}, s.rangs.map((r, i) => h('li', {}, h('b.n', {}, i + 1), h('div', {}, h('h3', {}, r.lien ? h('a', { href: '#' + r.lien }, r.titre) : r.titre), h('p.doux', {}, r.texte))))) : h('ul.points', {}, (s.points || []).map(x => h('li', {}, x))))))];
 };
