@@ -53,15 +53,15 @@ export async function avril(c: Scene) {
   await c.attendre(2300);
   n.humeur = "clin";
   n.dire("T'aimes pas ?");
-  await demander(c, ["C'était mieux avant"], L() / 2, sol() - T() * 3.4, 15000);
+  await demander(c, ["C'était mieux avant"], L() / 2, ordi() ? sol() - T() * 1.6 : sol() - T() * 4.9, 15000);
   n.taire();
   await c.faire(320, (k) => (n.y = mix(sol(), sol() + T() * 4, k)), entre);
 }
 
 /** Le jour de la déclaration, le Contrôleur s'installe sur le site et compte tout. */
 export async function impots(c: Scene) {
-  const t = T() * 0.95;
-  const S = sol() + t * (ordi() ? 0.5 : 0.2);
+  const t = T() * 0.9;
+  const S = sol();
   const a = await c.figurine("controleur", { taille: t, x: L() * (ordi() ? 0.9 : 0.8), y: S + t * 4, angle: -0.4, humeur: "suspicieux" });
   await c.faire(520, (k) => (a.y = mix(S + t * 4, S, k)), elastique);
   a.dire("Faites comme si j'étais pas là.");
@@ -75,7 +75,7 @@ export async function impots(c: Scene) {
   await c.geste<true>(40000, (ok) =>
     c.ecouter(window, "pointerdown", () => {
       if (n >= LIGNES.length) return;
-      const l = el("ligne", `<span>${LIGNES[n]}</span><b>${(0.1 * (n + 1)).toFixed(1).replace(".", ",")}</b>`);
+      const l = el("releve-ligne", `<span>${LIGNES[n]}</span><b>${(0.1 * (n + 1)).toFixed(1).replace(".", ",")}</b>`);
       carnet.append(l);
       note(1500, 0, 0.04, 0.08, { forme: "square", filtre: [2400] });
       a.humeur = "concentre";
@@ -85,7 +85,7 @@ export async function impots(c: Scene) {
       if (n === LIGNES.length) aCote(c.attendre(500).then(() => ok(true)));
     }),
   );
-  carnet.append(el("ligne total", "<span>Total</span><b>2,1</b>"));
+  carnet.append(el("releve-ligne total", "<span>Total</span><b>2,1</b>"));
   son("caisse");
   a.humeur = "content";
   a.dire("Ça fera 2,1 Minax.");
@@ -96,7 +96,7 @@ export async function impots(c: Scene) {
     await c.attendre(1500);
     carnet.classList.add("dechire");
     son("fracas");
-    a.dire("On oublie. Mais on oublie vite.");
+    a.dire("C'est bon pour cette fois. Je repasse demain.");
   } else {
     a.humeur = "blase";
     a.dire("Reçu. Réponse sous quatorze mois.");

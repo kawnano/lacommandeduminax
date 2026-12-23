@@ -24,7 +24,7 @@ export async function porte(c: Scene) {
   devant.style.setProperty("--l", `${l}px`);
   await c.faire(420, (k) => (devant.style.opacity = ruelle.style.opacity = `${k}`));
   const td = 170 * k0;
-  const dealer = await c.figurine("durag", { taille: td, x: J.x, y: J.y + td * 2.2, vu: false, humeur: "suspicieux" });
+  const dealer = await c.figurine("durag", { taille: td, x: J.x, y: J.y + td * 1.56, vu: false, humeur: "suspicieux" });
   dealer.tete = [J.x, J.y - 78 * k0];
   const glisserVolet = async (ouvert: boolean) => {
     son("carte");
@@ -90,7 +90,7 @@ export async function porte(c: Scene) {
   const oy = large ? (H() - hh) * 0.6 : (H() - hh) * 0.5;
   const nom = large ? "-large" : "";
   const piece = c.poser(el("piece-fond", `<img src="images/arriere-boutique${nom}.webp" alt="">`), c.fond);
-  const table = el("piece-fond table", `<img src="images/comptoir${nom}.webp" alt="">`);
+  const table = el("piece-fond devanture", `<img src="images/comptoir${nom}.webp" alt="">`);
   devant.before(table);
   for (const f of [piece, table]) Object.assign((f.firstElementChild as HTMLElement).style, { width: `${w}px`, height: `${hh}px`, left: `${ox}px`, top: `${oy}px` });
   table.style.visibility = "hidden";
@@ -117,7 +117,7 @@ export async function porte(c: Scene) {
   const x0 = L() / 2;
   dealer.partir();
   const d = await c.figurine("durag", { taille: T0, x: x0, y: comptoir + T0 * 4, humeur: "malicieux" });
-  const debout = comptoir + T0 * 0.95;
+  const debout = comptoir + T0 * 0.42;
   const texte = async (m: string, ms = 1900, humeur: Acteur["humeur"] = "malicieux") => {
     d.humeur = humeur;
     d.dire(m);
@@ -129,7 +129,7 @@ export async function porte(c: Scene) {
   const poses: HTMLButtonElement[] = [];
   OBJETS.forEach((o, i) => {
     const p = place(large ? [0, 1, 2, 3, 5, 6][i] : i);
-    const b = c.poser(el("objet", `<img src="images/${o.image}.webp" alt=""><span class="etiquette"><span class="piece">M</span>${o.prix}</span>`, "button"));
+    const b = c.poser(el("objet", `<img src="images/${o.image}.webp" alt=""><span class="prix-noir"><span class="piece">M</span>${o.prix}</span>`, "button"));
     b.type = "button";
     b.setAttribute("aria-label", o.nom);
     Object.assign(b.style, { width: `${cote}px`, left: `${ox + p.x * z - cote / 2}px`, top: `${oy + p.y * z - (o.bas / 420) * cote}px`, animationDelay: `${i * 70}ms` });

@@ -385,7 +385,7 @@ export class Scene {
 }
 
 /** La hauteur du haut de la tête, en unités, quand elle n'est pas de 3,2. */
-const HAUTEUR: Partial<Record<Id, number>> = { chat: 3.75, gorille: 2.85, nain: 2.4 };
+const HAUTEUR: Partial<Record<Id, number>> = { chat: 3.75, gorille: 2.85, nain: 2.02 };
 
 /** Une figurine sur la page : les pieds en (x, y), en pixels depuis le haut à gauche. */
 export class Acteur {
@@ -449,8 +449,9 @@ export class Acteur {
     const [x, y] = this.tete ?? [this.x, this.haut()];
     placerBulle(b, x, y - 12);
   }
-  dire(texte: string, classe = "") {
+  dire(phrase: string, classe = "") {
     this.taire();
+    const texte = phrase.replace(/ (?=[?!:;…])/g, "\u00a0");
     this.parle = horloge + 0.25 + texte.length * 0.055;
     this.bulle = this.c.poser(el(`bi-bulle ${classe}`, `${texte}<i></i>`));
     this.placerBulle(this.bulle);

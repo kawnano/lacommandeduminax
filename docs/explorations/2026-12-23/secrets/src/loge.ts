@@ -24,7 +24,7 @@ export const choisirFigurine = (id: string) => ((figurine = id as Id), entrer())
 export const choisirCompagnon = (id: string) => ((compagnon = id), entrer());
 export const compagnons = () => Object.keys(TOURS);
 
-let moteur: { c: Scene; a: Acteur; ami: Acteur; tour: () => void; attraper: () => void; reveiller: () => void } | null = null;
+let moteur: { c: Scene; a: Acteur; ami: Acteur; tour: () => void; attraper: () => void; reveiller: () => void; toucher: () => void; bouder: () => void } | null = null;
 
 /** Pose la figurine vivante dans la loge. */
 export function entrer() {
@@ -239,11 +239,11 @@ async function vivre(c: Scene) {
     await sort2;
     a.vu = false;
     const m = ou();
-    const l = m.taille * 2.3;
+    const l = m.taille * 1.7;
     const pancarte = c.poser(el("pancarte", "<span>Fermé</span>", "button"));
     pancarte.type = "button";
     pancarte.setAttribute("aria-label", "Une pancarte : fermé");
-    Object.assign(pancarte.style, { width: `${l}px`, left: `${m.x - l / 2}px`, top: `${m.y - l * 0.75}px` });
+    Object.assign(pancarte.style, { width: `${l}px`, fontSize: `${l * 0.16}px`, left: `${m.x - l / 2}px`, top: `${m.y - l * 0.75}px` });
     son("tampon");
     poussiere(m.x, m.y, 10);
     await c.geste<true>(9000, (ok) => (pancarte.onclick = () => ok(true)));
@@ -368,6 +368,19 @@ async function vivre(c: Scene) {
     ami,
     tour: () => aCote(tour()),
     reveiller: () => aCote(reveiller()),
+    bouder: () => aCote(bouder()),
+    // La tête, le ventre, puis trop.
+    toucher: () =>
+      aCote(
+        (async () => {
+          sommeil = false;
+          for (const [haut, ms] of [[true, 1500], [false, 1500], [true, 350], [false, 350], [true, 350], [false, 1500], [true, 300], [false, 300], [true, 300], [true, 1500]] as const) {
+            if (etat !== "pose") return;
+            toucher(haut);
+            await c.attendre(ms);
+          }
+        })(),
+      ),
     attraper: () => {
       // La maquette la lance elle-même.
       px = a.x;
@@ -394,6 +407,8 @@ async function avec(f: (m: NonNullable<typeof moteur>) => void) {
 }
 export const montrerTour = () => avec((m) => m.tour());
 export const montrerLancer = () => avec((m) => m.attraper());
+export const montrerPatience = () => avec((m) => m.toucher());
+export const montrerBouderie = () => avec((m) => m.bouder());
 export const montrerReveil = () => avec((m) => m.reveiller());
 
 // --- Le tour de chaque compagnon : il fait toujours quelque chose à la figurine ---

@@ -9,7 +9,7 @@ export async function sousSol(c: Scene) {
   const haut = 1050 * ech;
   const boite = c.poser(el("dessous"), c.fond);
   boite.innerHTML = `<div class="dessous-image" style="width:${larg}px;height:${haut}px"><img src="images/sous-sol.webp" alt=""><img class="roue" src="images/roue.webp" alt=""></div>`;
-  boite.style.height = `${h}px`;
+  boite.style.height = `${h + 90}px`; // un peu plus : elle rebondit en montant
   const image = boite.firstElementChild as HTMLElement;
   const roue = boite.querySelector<HTMLElement>(".roue")!;
   // Devant le Rat : le cercle avant de la roue, dans une boîte de même place.
@@ -21,11 +21,17 @@ export async function sousSol(c: Scene) {
   const X = L() / 2;
   const [rat, ctl] = await Promise.all([
     c.figurine("rat", { taille: t, x: X, y: H() * 2, angle: 1.05, humeur: "effort" }),
-    c.figurine("controleur", { taille: t * 1.12, x: X + (ordi() ? 640 : 500) * ech * (ordi() ? 1 : 0.92), y: H() * 2, angle: -0.7, humeur: "blase" }),
+    c.figurine("controleur", { taille: t * (ordi() ? 1.12 : 0.8), x: ordi() ? X + 640 * ech : L() * 0.86, y: H() * 2, angle: -0.7, humeur: "blase" }),
   ]);
   // Au téléphone, le menu est fixé dans l'en-tête : on déplace ses morceaux un par un, sinon il quitterait le bas de l'écran.
-  const page = [...document.querySelectorAll<HTMLElement>(`${ordi() ? "header.haut" : "header.haut>*"},main:not([hidden]),.scene-saison`)];
-  for (const p of page) c.style(p, { translate: "0 0" });
+  const eclater = (x: Element): HTMLElement[] => (getComputedStyle(x).display === "contents" ? [...x.children].flatMap(eclater) : x instanceof HTMLElement ? [x] : []);
+  const morceaux = [...document.querySelectorAll<HTMLElement>(`${ordi() ? "header.haut" : "header.haut>*"},main:not([hidden]),.scene-saison`)].flatMap(eclater);
+  // Chacun garde le décalage que lui donne déjà la feuille de style.
+  const page = morceaux.map((p) => {
+    const [x, y] = getComputedStyle(p).translate.replace("none", "0px").split(" ");
+    c.style(p, { translate: `${x} ${y ?? "0px"}` });
+    return { p, x, y: y ?? "0px" };
+  });
   const root = document.documentElement;
   c.ensuite(() => root.style.removeProperty("--courant"));
   root.dataset.courant = "";
@@ -40,7 +46,7 @@ export async function sousSol(c: Scene) {
   const poser = () => {
     const y = H() - h * leve;
     boite.style.top = avant.style.top = `${y}px`;
-    for (const p of page) p.style.translate = `0 ${-h * leve}px`;
+    for (const { p, x, y: y0 } of page) p.style.translate = `${x} calc(${y0} - ${h * leve}px)`;
     rat.y = y + 852 * ech - (haut - h) * 0;
     ctl.y = y + 926 * ech;
   };
@@ -167,7 +173,7 @@ export async function sousSol(c: Scene) {
     root.style.setProperty("--courant", String(mix(c0, 1, k)));
     const y = H() - h * leve;
     boite.style.top = avant.style.top = `${y}px`;
-    for (const p of page) p.style.translate = `0 ${-h * leve}px`;
+    for (const { p, x, y: y0 } of page) p.style.translate = `${x} calc(${y0} - ${h * leve}px)`;
     rat.y = yr + h * k;
     ctl.y = yc + h * k;
   });

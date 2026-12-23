@@ -1,7 +1,7 @@
 /** Les secrets de la page Jeux : les mots de passe du champ « Code d'une partie », et le Rat en cavale derrière les affiches. */
 import { aCote, arc, borne, choisir, demander, elastique, el, entre, grain, H, habiboo, hasard, L, mix, note, ordi, papiers, poussiere, secouer, sol, son, T, tous, trouver, type Acteur, type Scene } from "./noyau";
 
-const affiches = () => tous(".grille-jeux .carte-jeu").filter((e) => e.getBoundingClientRect().top > 40 && e.getBoundingClientRect().bottom < H() + 160);
+const affiches = (bord = ordi() ? 160 : -70) => tous(".grille-jeux .carte-jeu").filter((e) => e.getBoundingClientRect().top > 40 && e.getBoundingClientRect().bottom < H() + bord);
 
 // ——— Le Rat en cavale ———
 
@@ -287,7 +287,7 @@ export const CODES: Record<string, Code> = {
     const l = 130;
     s.style.width = `${l}px`;
     const x = r.left + r.width / 2 - l / 2;
-    const y = r.top - l * 0.62;
+    const y = Math.max(8 - r.height * 0.4, r.top - l * 0.62);
     await c.faire(520, (k) => (s.style.transform = `translate(${x}px,${mix(-l, y + r.height * 0.4, k)}px) rotate(${(1 - k) * 90}deg)`), entre);
     son("pose");
     const a = await visiteur(c, "coureur", champ, "emerveille");

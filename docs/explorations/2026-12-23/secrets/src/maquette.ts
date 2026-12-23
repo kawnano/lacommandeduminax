@@ -17,6 +17,8 @@ const mot = (m: string) => scene(m === "IMPOTS" ? "codes" : `code-${m}`, "jeux",
 
 /** Ce que « Montrer » lance. */
 const SECRETS: Record<string, Secret> = {
+  toucher: { page: "profil", jouer: () => void Loge.montrerPatience() },
+  bouder: { page: "profil", jouer: () => void Loge.montrerBouderie() },
   attraper: { page: "profil", jouer: () => void Loge.montrerLancer() },
   compagnon: { page: "profil", jouer: () => void Loge.montrerTour() },
   nuit: { page: "profil", jouer: () => void Loge.montrerReveil() },
@@ -29,7 +31,13 @@ const SECRETS: Record<string, Secret> = {
   condoleances: scene("condoleances", "accueil", A.condoleances),
   tapis: scene("tapis", "accueil", A.tapis),
   apparition: scene("apparition", "accueil", A.apparition),
-  somnambule: scene("somnambule", "accueil", D.somnambule),
+  somnambule: scene("somnambule", "accueil", async (c) => {
+    if (!estNuit()) {
+      choisirHeure(3.2);
+      c.ensuite(() => choisirHeure(null));
+    }
+    await D.somnambule(c);
+  }),
   souris: scene("souris", "accueil", A.souris),
   cavale: scene("cavale", "jeux", cavale),
   codes: mot("IMPOTS"),

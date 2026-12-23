@@ -184,7 +184,7 @@ export async function guirlande(c: Scene) {
   boite.innerHTML = `<svg width="${large}" height="${h}" aria-hidden="true"><path d="M-40 6 Q ${large / 2} ${26 + creux * 1.9} ${large + 40} 6" fill="none" stroke="#1f5a37" stroke-width="5" stroke-linecap="round"/></svg>`;
   const s = pas * 0.72;
   const lampes = points.map(([x, y], i) => {
-    const b = el("lampe", `<svg viewBox="-16 -8 32 46" aria-hidden="true"><rect x="-6" y="-7" width="12" height="13" rx="3" fill="#20402f"/><path d="M0 4C10 4 12 14 12 22c0 9-5 14-12 14s-12-5-12-14C-12 14-10 4 0 4z" fill="${LAMPES[i % 4]}"/><path d="M-6 13c1-4 3-6 5-6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6" stroke-linecap="round"/></svg>`, "button");
+    const b = el("lampe", `<img src="images/ampoule-${["rouge", "or", "vert", "bleu"][i % 4]}.webp" alt="" draggable="false">`, "button");
     b.type = "button";
     b.dataset.son = "aucun";
     b.setAttribute("aria-label", `Ampoule ${i + 1}`);
@@ -314,7 +314,7 @@ export async function neige(c: Scene) {
   c.voiler("linear-gradient(rgb(70 92 130 / .1),rgb(70 92 130 / .5))", 400);
   const eux = await Promise.all(NEIGEUX.map((id) => c.figurine(id, { taille: t, y: S + t * 4, vu: false })));
   const banc = c.poser(el("banc", '<svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 74Q120 20 260 60T540 44T820 62T1060 34T1200 66V160H0z" fill="#fff"/><path d="M0 104Q160 60 330 94T700 82T1200 100V160H0z" fill="#dfe9f6"/></svg>'));
-  const score = c.poser(el("score", "<b>0</b><span>touchés</span>"));
+  const score = c.poser(el("score", "<b>0</b><span>touché</span>"));
   await c.faire(400, (k) => (banc.style.translate = `0 ${100 * (1 - k)}%`), elastique);
   let touches = 0;
   let recues = 0;
@@ -333,16 +333,8 @@ export async function neige(c: Scene) {
   const poser = (b: HTMLElement, x: number, y: number, s: number, a: number) => (b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`);
 
   /** Une boule sur la vitre : elle coule, et le doigt l'essuie. */
-  const ecraser = (x: number, y: number, l = hasard(130, 210)) => {
-    const e = c.poser(el("eclat"));
-    let html = "";
-    for (let i = 0; i < 11; i++) {
-      const a = (i / 11) * 6.28;
-      const r = i ? hasard(0.2, 0.46) : 0;
-      const d = i ? hasard(0.12, 0.34) : 0.62;
-      html += `<i style="left:${50 + Math.cos(a) * r * 100 - d * 50}%;top:${50 + Math.sin(a) * r * 100 - d * 50}%;width:${d * 100}%;height:${d * 100}%"></i>`;
-    }
-    e.innerHTML = html;
+  const ecraser = (x: number, y: number, l = ordi() ? hasard(170, 270) : hasard(120, 180)) => {
+    const e = c.poser(el("eclat", `<img src="images/eclat-${choisir([1, 2])}.webp" alt="" style="rotate:${hasard(-40, 40)}deg">`));
     e.style.cssText = `left:${x - l / 2}px;top:${y - l / 2}px;width:${l}px;height:${l}px`;
     son("pose");
     note(180, 0, 0.14, 0.24, { forme: "sawtooth", vers: 60, filtre: [700, 200] });
@@ -384,7 +376,7 @@ export async function neige(c: Scene) {
         if (!a) return son("tic");
         touches++;
         sonnes.add(a);
-        score.firstElementChild!.textContent = String(touches);
+        score.innerHTML = `<b>${touches}</b><span>${touches > 1 ? "touchés" : "touché"}</span>`;
         score.classList.remove("saute");
         void score.offsetWidth;
         score.classList.add("saute");
@@ -411,7 +403,7 @@ export async function neige(c: Scene) {
     const sorti = S - t * (ordi() ? 0.2 : 0.1);
     try {
       await c.faire(240, (k) => (a.y = mix(cache + t * 2.4, sorti, k)), elastique);
-      await c.attendre(hasard(420, 900) - Math.min(300, (maintenant() - debut) * 14));
+      await c.attendre((ordi() ? hasard(420, 900) : hasard(750, 1300)) - Math.min(300, (maintenant() - debut) * 14));
       if (!sonnes.has(a)) {
         a.humeur = "effort";
         await c.faire(130, (k) => (a.ecrase = -0.14 * k));
@@ -523,13 +515,21 @@ export async function tapis(c: Scene) {
   const t = T() * 0.8;
   const S = sol() - (ordi() ? 6 : 4);
   c.voiler("radial-gradient(ellipse at 50% 88%,rgb(24 10 34 / .28),rgb(16 8 28 / .72))", 500);
-  const rouge = c.poser(el("tapis", "<i></i>"), c.fond);
-  rouge.style.top = `${S - t * 0.34}px`;
-  rouge.style.height = `${t * 0.62}px`;
+  const h = t * 0.95;
+  const haut = S - t * 0.52;
+  const rouge = c.poser(el("tapis"), c.fond);
+  Object.assign(rouge.style, { top: `${haut}px`, height: `${h}px` });
+  const rouleau = c.poser(el("rouleau", '<img src="images/rouleau.webp" alt="">'), c.fond);
+  Object.assign(rouleau.style, { top: `${haut - h * 0.79}px`, width: `${h * 1.55}px` });
   const ids = TOUTES.filter((x) => x !== figurine).slice(0, ordi() ? 8 : 5);
   const fans = await Promise.all(ids.map((id, i) => c.figurine(id, { taille: t * 0.84, x: L() * ((i + 0.5) / ids.length), y: S - t * 0.52 + t * 4 + 300, humeur: "boude", angle: -0.2 })));
   const moi = await c.figurine(figurine, { taille: t * 1.05, x: -t * 1.5, y: S + t * 0.12, angle: 1, humeur: "fier" });
-  await Promise.all([c.faire(800, (k) => (rouge.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`), sort), ...fans.map((a, i) => c.attendre(200 + i * 80).then(() => c.faire(380, (k) => (a.y = mix(S + t * 4, S - t * 0.52, k)), elastique)))]);
+  await Promise.all([c.faire(1300, (k) => {
+    const x = k * (L() + h);
+    rouge.style.clipPath = `inset(0 ${Math.max(0, L() - x)}px 0 0)`;
+    // Le rouleau maigrit en se déroulant.
+    rouleau.style.transform = `translateX(${x - h * 0.78}px) scale(${1 - k * 0.35})`;
+  }, doux), ...fans.map((a, i) => c.attendre(200 + i * 80).then(() => c.faire(380, (k) => (a.y = mix(S + t * 4, S - t * 0.52, k)), elastique)))]);
   c.ranger3D();
   const MOTS: Partial<Record<Id, string>> = { gobelin: "C'est ma couronne.", parrain: "C'était acheté.", ours: "Un petit streaaam ?", gorille: "Respect.", coureur: "Je l'avais repéré.", nain: "Contrôle antidopage !", chat: "Habibooo", durag: "J'avais parié sur lui." };
   let flash = 0;
@@ -582,7 +582,7 @@ export async function apparition(c: Scene) {
   root.dataset.ombre = "";
   c.ensuite(() => delete root.dataset.ombre);
   await c.attendre(1400);
-  const m = el("minax", '<svg viewBox="0 0 900 900" aria-hidden="true"><path d="M150 900C120 700 90 560 150 420C190 320 170 250 215 170C240 125 268 160 292 205C360 150 540 150 610 205C634 160 664 125 688 170C735 250 712 320 752 420C812 560 780 700 752 900Z"/></svg><b></b><b></b>');
+  const m = el("bete", '<svg viewBox="0 0 900 900" aria-hidden="true"><path d="M150 900C120 700 90 560 150 420C190 320 170 250 215 170C240 125 268 160 292 205C360 150 540 150 610 205C634 160 664 125 688 170C735 250 712 320 752 420C812 560 780 700 752 900Z"/></svg><b></b><b></b>');
   document.body.append(m);
   c.ensuite(() => m.remove());
   const l = Math.max(L() * 0.95, H() * 0.85);
@@ -646,7 +646,7 @@ export async function tetes(c: Scene) {
   const r = logo.getBoundingClientRect();
   c.absent(logo);
   const R = ordi() ? 58 : 38;
-  type Balle = { e: HTMLElement; x: number; y: number; vx: number; vy: number; a: number; va: number; tenue: boolean; id: string };
+  type Balle = { e: HTMLElement; x: number; y: number; vx: number; vy: number; a: number; va: number; tenue: boolean; lancee: boolean; dedans: boolean; id: string };
   const balles: Balle[] = [];
   const naitre = (id: string, x: number, y: number, vx: number) => {
     const e = c.poser(el("tete-balle", "", "img"));
@@ -654,11 +654,11 @@ export async function tetes(c: Scene) {
     e.alt = "";
     e.draggable = false;
     e.style.width = `${R * 2.3}px`;
-    const b: Balle = { e, x, y, vx, vy: -160, a: 0, va: vx * 0.02, tenue: false, id };
+    const b: Balle = { e, x, y, vx, vy: -160, a: 0, va: vx * 0.02, tenue: false, lancee: false, dedans: false, id };
     e.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
       e.setPointerCapture(ev.pointerId);
-      b.tenue = true;
+      b.tenue = b.lancee = true;
       doigt = { x: ev.clientX, y: ev.clientY, vx: 0, vy: 0, t: ev.timeStamp };
       note(500 + balles.indexOf(b) * 60, 0, 0.08, 0.1, { forme: "triangle", vers: 800 });
     });
@@ -681,13 +681,16 @@ export async function tetes(c: Scene) {
   };
   let doigt = { x: 0, y: 0, vx: 0, vy: 0, t: 0 };
   let derniere = maintenant();
-  // Le panier : la carte jaune du compte sur ordinateur, le haut du menu au téléphone. Compter les paniers, c'est tout.
-  const but = c.poser(el("panier", '<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M22 24L42 104H118L138 24" fill="rgb(255 255 255 / .18)" stroke="#fff" stroke-width="4" stroke-dasharray="7 7"/><ellipse cx="80" cy="22" rx="62" ry="12" fill="none" stroke="#c62a1b" stroke-width="9"/></svg><b>0</b>'));
-  const bl = R * 4.2;
-  but.style.width = `${bl}px`;
-  const bx = L() * (ordi() ? 0.8 : 0.72);
+  // Le panier, en deux couches : une tête qui rentre passe entre les deux.
+  const bl = R * 4.6;
+  const bh = (bl * 440) / 480;
+  const bx = L() * (ordi() ? 0.8 : 0.74);
   const by = H() * 0.36;
-  Object.assign(but.style, { left: `${bx - bl / 2}px`, top: `${by}px` });
+  for (const n of ["panier", "panier-devant"]) {
+    const but = c.poser(el(n, `<img src="images/${n}.webp" alt="">`));
+    Object.assign(but.style, { left: `${bx - bl / 2}px`, top: `${by - bh * 0.29}px`, width: `${bl}px` });
+  }
+  const score = c.poser(el("score", "<b>0</b><span>panier</span>"));
   let paniers = 0;
   const terre = () => (ordi() ? H() - 8 : H() - 92);
   const secoue = c.toujours((dt) => {
@@ -702,12 +705,20 @@ export async function tetes(c: Scene) {
         b.x += b.vx * d;
         b.y += b.vy * d;
         b.a += b.va * d;
-        if (!b.tenue && y0 < by + 12 && b.y >= by + 12 && b.vy > 0 && Math.abs(b.x - bx) < bl * 0.34) {
+        // Le filet la retient au passage.
+        if (b.dedans) {
+          b.vy = Math.min(b.vy, 520);
+          b.x += (bx - b.x) * 6 * d;
+          if (b.tenue || b.y > by + bh * 0.75) b.dedans = false;
+        }
+        if (b.lancee && !b.tenue && y0 < by && b.y >= by && b.vy > 0 && Math.abs(b.x - bx) < bl * 0.3) {
           paniers++;
-          but.querySelector("b")!.textContent = String(paniers);
+          score.innerHTML = `<b>${paniers}</b><span>${paniers > 1 ? "paniers" : "panier"}</span>`;
+          b.dedans = true;
           son("revele");
           papiers(bx, by + 20, 26, 260);
-          b.vx *= 0.3;
+          b.vx = (bx - b.x) * 3;
+          b.vy *= 0.45;
         }
         if (b.x < R || b.x > L() - R) {
           b.vx *= -0.7;
@@ -752,11 +763,12 @@ export async function tetes(c: Scene) {
         }
     }
     for (const b of balles) b.e.style.transform = `translate(${b.x - R * 1.15}px,${b.y - R * 1.15}px) rotate(${b.a}deg)`;
+    for (const b of balles) b.e.style.zIndex = b.dedans ? "1" : "3";
   });
   const x0 = r.left + r.width / 2;
   const y0 = r.top + r.height / 2;
   for (const [i, id] of ["nain", ...TOUTES.filter((x) => x !== "nain")].entries()) {
-    naitre(id, x0 + i, y0, hasard(140, ordi() ? 900 : 420));
+    naitre(id, x0 + i, y0, ordi() ? hasard(140, 900) : hasard(30, 170));
     note(400 + i * 70, 0, 0.1, 0.1, { forme: "triangle", vers: 250 });
     await c.attendre(i ? 170 : 700);
   }
@@ -889,9 +901,9 @@ export async function rouge(c: Scene) {
   const bi = trouver(".bi")!;
   const r = bi.getBoundingClientRect();
   const l = r.width * (ordi() ? 0.86 : 0.95);
-  const x = ordi() ? r.left + r.width / 2 : Math.max(l * 0.6, r.left - l * 0.95);
-  const y = ordi() ? r.bottom + l * 0.62 : r.top + r.height * 0.4;
-  const b = c.poser(el("rouge", '<img class="leve" src="images/bouton-rouge.webp" alt=""><img class="bas" src="images/bouton-rouge-bas.webp" alt=""><span class="pancarte mini"><span>Ne pas toucher</span></span>', "button"));
+  const x = ordi() ? r.right + l * 0.75 : Math.max(l * 0.6, r.left - l * 0.95);
+  const y = ordi() ? r.top + r.height * 0.75 : r.top + r.height * 0.4;
+  const b = c.poser(el("interdit", '<img class="leve" src="images/bouton-rouge.webp" alt=""><img class="bas" src="images/bouton-rouge-bas.webp" alt=""><span class="pancarte mini"><span>Ne pas toucher</span></span>', "button"));
   b.type = "button";
   b.dataset.son = "aucun";
   b.setAttribute("aria-label", "Ne pas toucher");
