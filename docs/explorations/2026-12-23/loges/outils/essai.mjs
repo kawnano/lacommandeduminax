@@ -26,7 +26,7 @@ export async function maquette() {
     p.setDefaultTimeout(6000);
     p.on("pageerror", (e) => erreurs.push(`${taille} : ${e.message}`));
     p.on("console", (m) => m.type() === "error" && erreurs.push(`${taille} : ${m.text()}`));
-    await p.goto(`http://localhost:${serveur.address().port}/?visages&fige&${params}`);
+    await p.goto(`http://localhost:${serveur.address().port}/?visages&fige&${params}`, { timeout: 30000 });
     await p.waitForFunction(() => window.ouvrirLoges);
     p.avancer = async (s, pas = 0.05) => {
       // Seule la dernière image compte : les autres se calculent dans une toile minuscule.
