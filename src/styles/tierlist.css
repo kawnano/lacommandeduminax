@@ -22,9 +22,14 @@ button.tl-vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-off
 /* Une personne ajoutée : son nom sous sa tête, car deux personnes peuvent porter la même figurine. */
 .tl-nom{position:absolute;left:50%;bottom:-4px;translate:-50% 0;z-index:1;max-width:calc(100% + 6px);padding:1px 5px 2px;border-radius:5px;background:#f3f1e7;color:#26302f;font-size:.625rem;font-weight:var(--fort);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.4);pointer-events:none}
 .tl-pastille{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--craie);color:var(--ardoise);font-size:11px;font-weight:var(--fort);display:grid;place-items:center;font-style:normal}
-.tl-mot{container-type:size;width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:var(--fort);line-height:1.05;padding:6%;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.tl-mot{container-type:size;width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:var(--fort);line-height:1.05;padding:max(1px,9% - 3px);overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 /* Une carte sans image : son titre en gros au milieu (règle du PO pour tout le site). --t vient de la longueur du titre. */
-.tl-mot>span{font-size:max(7px,var(--t,18cqmin));letter-spacing:var(--ajuste)}
+.tl-mot>span{font-size:max(11px,var(--t,18cqmin));letter-spacing:var(--ajuste);max-width:100%;hyphenate-limit-chars:5 2 3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* Autant de lignes que la carte en contient, le reste en « … ». */
+@container (max-height:35.5px){.tl-mot>span{-webkit-line-clamp:2}}
+@container (max-height:46.99px){.tl-mot>span{letter-spacing:-.045em}}
+@container (min-height:47px){.tl-mot>span{-webkit-line-clamp:4}}
+@container (min-height:58px){.tl-mot>span{-webkit-line-clamp:5}}
 
 /* Le portrait d'un membre : sa tête seule, entière (docs/design/comptoir/figurines/portraits.mjs), posée sur un rond
    centré de rayon 40 % ; oreilles, couronne ou barbe peuvent en dépasser. Sur l'ardoise, le rond est d'ardoise plus claire. */
@@ -131,16 +136,18 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 .tl-stats [data-rang="0"]{--rang:#f5d67a}.tl-stats [data-rang="1"]{--rang:#f2b9a6}.tl-stats [data-rang="2"]{--rang:#bfe0c2}.tl-stats [data-rang="3"]{--rang:#b8d1ea}.tl-stats [data-rang="4"]{--rang:#a9b2af}
 .tl-stats-total{margin-top:calc(var(--e4)*-1)}
 .tl-records{display:grid;gap:var(--e3);grid-template-columns:minmax(0,1fr)}
-.tl-record{--h:15.5rem;position:relative;overflow:hidden;height:var(--h);border-radius:var(--r-feuille);background:var(--c);color:#1b1a14;box-shadow:var(--ombre-carte)}
+/* Les figurines prennent la place que le chiffre leur laisse : --w, la largeur d'une image ; --part, combien il en faut côte à côte. */
+.tl-record{--h:15.5rem;--haut:var(--h);--corps:8.25rem;--part:1;container-type:inline-size;position:relative;overflow:hidden;height:var(--h);border-radius:var(--r-feuille);background:var(--c);color:#1b1a14;box-shadow:var(--ombre-carte)}
 .tl-record[data-record=tete]{--c:#f5d67a}.tl-record[data-record=queue]{--c:#b9c1c0}.tl-record[data-record=chouchou]{--c:#f2b9a6}.tl-record[data-record=jamais-dernier]{--c:#bfe0c2}.tl-record[data-record=opposes]{--c:#b8d1ea}
 .tl-record h2,.tl-soi h2{font-size:1.1875rem;font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15}
 .tl-record h2{position:absolute;inset:1.1rem 3.75rem auto 1.25rem}
-.tl-record-nb{position:absolute;left:1.1rem;bottom:2.6rem;font-size:8.25rem;line-height:.74;font-weight:var(--fort);letter-spacing:-.07em}
+.tl-record-nb{position:absolute;left:1.1rem;bottom:2.6rem;font-size:var(--corps);line-height:.74;font-weight:var(--fort);letter-spacing:-.07em}
 .tl-record-unite{position:absolute;left:1.25rem;bottom:1.05rem;z-index:1;font-size:var(--t-petit);font-weight:var(--fort)}
-.tl-record-figurines{position:absolute;right:.25rem;bottom:-3.6rem;display:flex}
-.tl-record-figurines img{height:var(--h);width:auto;max-width:none;filter:drop-shadow(0 10px 10px rgb(20 20 10/.28));animation:tl-monte .55s cubic-bezier(.3,1.5,.6,1) both}
-.tl-record-figurines img+img{margin-left:-6.1rem;animation-delay:.09s}
-.tl-record-figurines[data-nb="3"] img{height:13.5rem}.tl-record-figurines[data-nb="3"] img+img{margin-left:-6.4rem}
+.tl-record-figurines{--w:min(var(--haut)*.75,(100cqw - 1.35rem - (.25 + .38*var(--chiffres,1))*var(--corps))/var(--part));position:absolute;right:.25rem;bottom:calc(var(--w)*-.31);display:flex}
+.tl-record-figurines img{width:var(--w);height:auto;max-width:none;filter:drop-shadow(0 10px 10px rgb(20 20 10/.28));animation:tl-monte .55s cubic-bezier(.3,1.5,.6,1) both}
+.tl-record-figurines img+img{margin-left:calc(var(--w)*-.525);animation-delay:.09s}
+.tl-record-figurines[data-nb="2"]{--part:1.46}
+.tl-record-figurines[data-nb="3"]{--part:1.72;--haut:13.5rem}.tl-record-figurines[data-nb="3"] img+img{margin-left:calc(var(--w)*-.63)}
 .tl-record-plus{position:absolute;right:.6rem;top:.55rem;width:var(--cible);height:var(--cible);display:grid;place-items:center;color:inherit}
 .tl-record-plus::before{content:"";grid-area:1/1;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.55)}
 .tl-record-plus svg{grid-area:1/1;width:18px;height:18px}
@@ -164,22 +171,24 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 .tl-chacun-rang :focus-visible,.tl-chacun-rang:focus-visible{outline-color:#f3f1e7}
 .tl-chacun-rang b{height:2.9rem;border-radius:8px;display:grid;place-items:center;font-size:1.5rem;font-weight:var(--fort);background:var(--rang);color:#26302f}
 .tl-chacun-rang>span{display:flex;flex-wrap:wrap;gap:5px}
-.tl-chacun-rang i{width:clamp(14px,4.6vw,26px);aspect-ratio:1;border-radius:5px;overflow:hidden;font-style:normal;font-size:0;background:var(--rang);color:#26302f;animation:tl-craie .28s both}
-.tl-chacun-rang[aria-expanded=true] i{width:auto;aspect-ratio:auto;padding:.3rem .6rem;font-size:var(--t-petit);font-weight:var(--fort)}
+.tl-chacun-rang i{width:clamp(14px,4.6vw,26px);aspect-ratio:1;border-radius:5px;overflow:hidden;font-style:normal;font-size:var(--t-petit);white-space:nowrap;text-indent:2em;background:var(--rang);color:#26302f;animation:tl-craie .28s both}
+.tl-chacun-rang[aria-expanded=true] i{white-space:normal;text-indent:0;width:auto;aspect-ratio:auto;padding:.3rem .6rem;font-size:var(--t-petit);font-weight:var(--fort)}
 .tl-chacun-rang em{font-style:normal;font-weight:var(--fort);font-size:1.25rem;text-align:right}
 @keyframes tl-monte{from{transform:translateY(70%)}}
 @keyframes tl-craie{from{opacity:0;transform:scale(.3)}}
 @media (min-width:40rem){
   .tl-records{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-records:is([data-nb="1"],[data-nb="3"],[data-nb="5"])>.tl-record:nth-last-child(1 of .tl-record){grid-column:1/-1}
   .tl-soi{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--e6)}.tl-soi h2{grid-column:1/-1}
   .tl-chacun-tetes{grid-template-columns:repeat(9,minmax(0,1fr))}.tl-chacun-tetes button{max-width:76px}
 }
 @media (min-width:70rem){
   .tl-records{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .tl-record{--h:18rem;grid-column:span 2}.tl-record:is([data-record=tete],[data-record=queue]){grid-column:span 3}
-  .tl-record:not([data-record=tete],[data-record=queue]) .tl-record-nb{font-size:7.25rem}
-  .tl-record:not([data-record=tete],[data-record=queue]) .tl-record-figurines img{height:13.5rem}
+  .tl-record{--h:18rem;grid-column:span 2}.tl-record:is([data-record=tete],[data-record=queue]),[data-nb="4"]>.tl-record{grid-column:span 3}
+  /* Selon le nombre de records, la dernière rangée est toujours pleine. */
+  .tl-records[data-nb="3"]>.tl-record,.tl-records[data-nb="5"]>.tl-record:nth-last-child(1 of .tl-record){grid-column:span 2}
+  .tl-record:not([data-record=tete],[data-record=queue]){--haut:13.5rem;--corps:7.25rem}
   .tl-soi{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tl-chacun-rang i{width:auto;aspect-ratio:auto;padding:.35rem .7rem;font-size:.9375rem;font-weight:var(--fort)}
+  .tl-chacun-rang i{white-space:normal;text-indent:0;width:auto;aspect-ratio:auto;padding:.35rem .7rem;font-size:.9375rem;font-weight:var(--fort)}
 }
 @media (prefers-reduced-motion:reduce){.tl-record-figurines img,.tl-chacun-rang i{animation:none}.tl-chacun-tetes button{transition:none}}

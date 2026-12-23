@@ -43,6 +43,9 @@ const AVIS: NomExpression[][] = [["waouh", "content"], ["sourire"], ["neutre"], 
 /** La ligne `rang` sur `nb`, ramenée aux cinq humeurs. */
 const echelon = (rang: number, nb: number) => (nb <= 1 ? 0 : Math.round((rang / (nb - 1)) * 4));
 
+/** Le dessus d'une carte ; `ecrire(cote)` refait son titre pour qu'il se lise encore quand elle a ce côté à l'écran, en pixels. */
+type Face = { image: Image; ecrire: (cote: number) => void };
+
 type Carte = {
   carte: CarteDTO;
   i: number;
@@ -57,7 +60,7 @@ type Carte = {
   choc: number;
   saut: number;
   rond: number;
-  face: Image | null;
+  face: Face | null;
 };
 
 export type SalleTierlist = NonNullable<ReturnType<typeof creerSalle>>;
@@ -157,7 +160,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
   const disque = (i: number) => volume(`disque${i}`, (m) => m.peindre(LIGNES[i], { brille: 0.12 }).poser(0, 0, -0.1, { rx: Math.PI / 2 }, () => m.tour(0, 0, 0, [[0, 0], [0.95, 0], [1, 0.05], [1, 0.12], [0.95, 0.17], [0, 0.17]], 36)));
 
   /** Le dessus d'une carte : l'affiche, sinon son titre en gros sur sa couleur (comme ../Visuel.tsx). */
-  function face(c: CarteDTO): Image {
+  function face(c: CarteDTO): Face {
     const cote = 320;
     const toile = canevas(cote);
     const g = toile.getContext("2d")!;
@@ -165,11 +168,23 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
     g.beginPath();
     g.roundRect(0, 0, cote, cote, 24);
     g.clip();
-    g.fillStyle = fond;
-    g.fillRect(0, 0, cote, cote);
-    g.fillStyle = texte;
-    ecrireAuMilieu(g, c.titre, cote, cote, { max: 104, marge: 0.08 });
-    const i = m3.image(toile);
+    let min = 0;
+    let affiche = false;
+    const ecrire = (surEcran: number) => {
+      // Jamais sous 11 px une fois à l'écran ; par paliers, pour ne pas redessiner à chaque pixel.
+      const besoin = Math.min(120, Math.ceil((11 * cote) / (surEcran * 0.95) / 4) * 4);
+      if (affiche || besoin === min) return;
+      min = besoin;
+      g.fillStyle = fond;
+      g.fillRect(0, 0, cote, cote);
+      g.fillStyle = texte;
+      ecrireAuMilieu(g, c.titre, cote, cote, { max: 104, min, marge: 0.06 });
+      i?.maj();
+    };
+    let i: Image | null = null;
+    ecrire(cote);
+    i = m3.image(toile);
+    const image = i;
     if (c.image) {
       const source = new window.Image();
       source.decoding = "async";
@@ -178,11 +193,12 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
         const { naturalWidth: l, naturalHeight: h } = source;
         const k = cote / Math.min(l, h);
         g.drawImage(source, (cote - l * k) / 2, (cote - h * k) / 2, l * k, h * k);
-        i.maj();
+        affiche = true;
+        image.maj();
       };
       source.src = c.image;
     }
-    return i;
+    return { image, ecrire };
   }
 
   // --- Ce qui arrive ---
@@ -256,7 +272,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
     }
     for (const [id, c] of cartes)
       if (!e.cartes.some((x) => x.id === id)) {
-        c.face?.liberer();
+        c.face?.image.liberer();
         cartes.delete(id);
       }
     e.cartes.forEach((carte, i) => {
@@ -269,6 +285,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
         return;
       }
       const z = Z[p.mode];
+      c.face?.ecrire(p.r * 2);
       const [x, y] = viser(p.x, p.y, z);
       const but = { ...p, x, y, z, r: taillePx(p.r, z) };
       const avant = c.but;
@@ -501,7 +518,7 @@ export function creerSalle(toile: HTMLCanvasElement, { forcer, calme, sons }: { 
         const dessus = new Float32Array(P);
         for (let q = 0; q < 3; q++) dessus[12 + q] += P[8 + q] * 0.115;
         objets.push({ maille: volume("carte", (m) => m.peindre("#f3f1e7", { brille: 0.25 }).boite(0, 0, 0, 1, 1, 0.11, 0.1, "")), M: P, teinte: pose ? [0.62, 0.62, 0.6] : [0.8, 0.8, 0.79], sansOmbre: haut && !enSalle });
-        poses.push({ image: c.face, M: dessus, l: 1.9, h: 1.9, fidele: plan!.sombre ? 0.88 : 1 });
+        poses.push({ image: c.face.image, M: dessus, l: 1.9, h: 1.9, fidele: plan!.sombre ? 0.88 : 1 });
       } else {
         const f = teteDeFigurine(c.carte.figurine);
         const m = modeles.get(f);
