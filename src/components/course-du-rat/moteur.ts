@@ -2060,6 +2060,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   };
   // Le téléphone a repris la carte graphique (application quittée longtemps) : la course attend, et la rue se refait quand il la rend.
   const surPerte = (e: Event) => {
+    // Trop lente, la 3D vient d'être rendue exprès (sansRue3d) : la course continue en aplats.
+    if (!rue3d) return;
     e.preventDefault();
     perdueT = 0;
     pause();
