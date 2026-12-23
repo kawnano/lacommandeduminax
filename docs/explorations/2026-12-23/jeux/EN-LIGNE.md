@@ -14,6 +14,7 @@ Déjà réglé pour tous, à reprendre tel quel : code du salon, lien d'invitati
 | Jeu | Joueurs | Modèle | Difficulté | Temps estimé (Claude) | Risque principal |
 |---|---|---|---|---|---|
 | **Le magot** | 2 à 9, l'ordinateur complète jusqu'à 4 | à tours | moyenne | environ 2 h | L'équilibre entre vraies personnes, jamais essayé |
+| **Allô la tour** | 2 à 4 : un pilote, une à trois personnes à la tour | à tours | faible | 1 h 30 à 2 h | Aucun côté technique : il faut d'abord savoir si se parler amuse |
 | **Perdre la boule** | 2 à 4 | en direct | moyenne | 2 à 3 h | La sensation du tir avec le retard du réseau |
 | **Pas un geste** | 3 à 6, un gardien | à tours | forte | 4 h et une maquette avant | Les règles à plusieurs n'existent pas encore |
 
@@ -26,6 +27,14 @@ Repère : La lucarne, duel à distance compris, a pris environ deux heures le 19
 - **Le visage qui trahit** change de sens entre amis. Aujourd'hui la parole vient avant le choix, et c'est l'ordinateur qui décide des deux. Pour une vraie personne, il faut faire choisir d'abord en secret, parler ensuite, puis tirer au sort si son visage la trahit. À essayer : est-ce drôle ou injuste d'être trahi par sa figurine ?
 - **Coupure** : à la fin du temps, l'ordinateur parle et choisit à sa place. Une partie va toujours au bout.
 - **Nombre** : à neuf, un coffre sur trois coule. Entre amis, conseiller 5 ou 6.
+
+## Allô la tour
+- **Déjà jouable à distance sans rien construire** : le même numéro de vol donne le même vol sur deux appareils. Il suffit d'être au téléphone.
+- **Ce que le salon ajoute** : plus de numéro à taper, la tour voit l'avancement et les frayeurs, on échange les rôles à chaque vol, un score par équipe.
+- **Ce que fait le serveur** : garder le numéro, recevoir les gestes du pilote, compter. `regles.ts` est sans écran et sert tel quel. Le pilote peut continuer à calculer chez lui : rien ne presse au dixième de seconde.
+- **Triche** : le pilote ne reçoit jamais le carnet, la tour ne reçoit jamais le ciel. Un curieux pourrait refaire le carnet à partir du numéro ; en salon, le numéro ne quitte donc pas le serveur.
+- **Coupure** : le vol se met en pause, et reprend au même endroit.
+- **Nombre** : à trois ou quatre, chacun à la tour garde une page du carnet. À plus de quatre, tout le monde parle en même temps.
 
 ## Perdre la boule
 - **Ce que fait le serveur** : la physique (`physique.ts`, sans écran). Mesuré ici à quatre têtes : 1,2 ms de calcul par seconde de jeu, et 144 octets par image. C'est négligeable, même avec trente salons.
@@ -45,4 +54,4 @@ Le plus prometteur à plusieurs, et le plus long. En solo, voleur et gardien son
 - **Nombre** : à moins de trois, il n'y a pas de foule où se cacher ; l'ordinateur complète avec de vraies statues.
 
 ## Conseil
-Perdre la boule d'abord en solo avec classement, puis le salon à quatre juste après : c'est celui dont l'intérêt à plusieurs est le plus sûr. Le magot ensuite, essayé un soir à cinq ou six avant de régler l'équilibre. Pas un geste en solo, et une maquette de la version à plusieurs avant de décider.
+Perdre la boule d'abord en solo avec classement, puis le salon à quatre juste après : c'est celui dont l'intérêt à plusieurs est le plus sûr. Le magot ensuite, essayé un soir à cinq ou six avant de régler l'équilibre. Allô la tour s'essaie dès ce soir à deux, au téléphone : si ça rit, son salon est le moins cher des quatre. Pas un geste en solo, et une maquette de la version à plusieurs avant de décider.

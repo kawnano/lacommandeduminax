@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
 <title>Vingt idées de jeux</title>
-<meta name="claude:search" content="Vingt idées de mini-jeux notées et classées sur le plaisir, l'originalité, la rejouabilité, la faisabilité et la complémentarité avec le catalogue. Trois se jouent déjà : Perdre la boule, Pas un geste, Le magot.">
+<meta name="claude:search" content="Vingt idées de mini-jeux notées et classées sur le plaisir, l'originalité, la rejouabilité, la faisabilité et la complémentarité avec le catalogue. Quatre se jouent déjà : Perdre la boule, Pas un geste, Le magot, Allô la tour.">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
@@ -18,12 +18,12 @@ h2{font-family:Bungee;font-size:clamp(1.35rem,5vw,2rem);margin:44px 0 16px}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:3px solid var(--rouge);outline-offset:3px;border-radius:12px}
-.prets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.prets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
 .pret{position:relative;display:block;aspect-ratio:3/4;border-radius:22px;overflow:hidden;color:#fff;box-shadow:var(--ombre);background:#333;transition:transform .18s}
 .pret img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pret::after{content:"";position:absolute;inset:46% 0 0;background:linear-gradient(transparent,var(--voile) 72%)}
 .pret div{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;display:grid;gap:6px;justify-items:start}
-.pret h3{font-family:Bungee;font-size:clamp(1.3rem,2.7vw,2rem)}
+.pret h3{font-family:Bungee;font-size:clamp(1.15rem,2vw,1.6rem)}
 .pret p{font-size:.9375rem;line-height:1.35}
 .jouer{margin-top:6px;padding:10px 20px 12px;border-radius:14px;background:#d92d3a;font-weight:600;box-shadow:inset 0 2px rgb(255 255 255/.25),inset 0 -4px #9c1522}
 .note{position:absolute;z-index:1;top:12px;right:12px;min-width:46px;height:46px;padding:0 8px;border-radius:23px;display:grid;place-items:center;background:var(--or);color:#2b1a00;font-family:Bungee;font-size:1.125rem}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .filtres button{min-height:44px;padding:0 16px 1px;border-radius:22px;background:var(--carte);font-weight:600;font-size:.9375rem;box-shadow:var(--ombre)}
 .filtres [aria-pressed=true]{background:var(--or);color:#2b1a00}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .idee{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:20px;overflow:hidden;background:var(--carte);box-shadow:var(--ombre);padding:0;transition:transform .18s}
 .idee[hidden]{display:none}
 .idee img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
@@ -68,9 +68,9 @@ dialog::backdrop{background:rgb(10 11 20/.62)}
 <li><b>Trahir, et l'assumer</b><span>Le magot</span></li>
 <li><b>Un contre tous</b><span>Pas un geste</span></li>
 <li><b>Viser, doser, rebondir</b><span>Perdre la boule</span></li>
-<li><b>S'aider sans voir la même chose</b><span>Allô la tour, à inventer</span></li>
+<li><b>S'aider sans voir la même chose</b><span>Allô la tour</span></li>
 </ul>
-<h2>Les dix-sept autres</h2>
+<h2>Les seize autres</h2>
 <div class="filtres" id="filtres" role="group" aria-label="Trier"></div>
 <div class="grille" id="grille"></div>
 </main><dialog id="fiche" aria-labelledby="titre-fiche"></dialog>
@@ -79,11 +79,11 @@ const PRETS = [
  ["Perdre la boule", "Un mini-golf dans une pâtisserie. La balle, c'est ta tête.", 28, "boule", "#7a1f35", "https://claude.ai/artifact/BDcPC2qKJuEBFXdBxrBtCC"],
  ["Pas un geste", "Un musée la nuit. Fige-toi en statue, ou trouve qui a bougé.", 27, "geste", "#120c2b", "https://claude.ai/artifact/XF6Go7r7oSjUP4wNhbGzwL"],
  ["Le magot", "Des pirates, un coffre. Partager, voler ou surveiller.", 27, "magot", "#0d1038", "https://claude.ai/artifact/H4KhLZUE95ATBHE9MtZRCR"],
+ ["Allô la tour", "Un pilote, un carnet. Personne ne voit la même chose.", 27, "tour", "#120f45", "https://claude.ai/artifact/ExZMrASJYTZNPoQJ6PQTEC"],
 ];
 const CRITERES = ["Plaisir", "Originalité", "Rejouabilité", "Faisabilité", "Nouveau chez nous"];
 // nom, image, joueurs, genres, accroche, récit, gagner, perdre, notes
 const IDEES = [
- ["Allô la tour", "avion", "2 à 5", "coop", "Un seul voit le radar, les autres pilotent.", "Un aéroport dans l'orage. Un joueur voit le radar, les autres sont aux commandes d'un avion qu'ils ne voient que par le hublot. Il faut se parler pour poser tout le monde. Chaque nuit ajoute une règle absurde.", "Tous les avions sont posés.", "Trois frayeurs.", [5,4,4,3,5]],
  ["La cordée", "cordee", "3 à 6", "coop bluff", "Tous attachés. N'importe qui peut couper.", "Tout le monde grimpe sur la même corde en appuyant au bon moment. Trop chargée, elle craque. À tout instant, on peut couper en dessous de soi. Mais à moins de trois, personne n'arrive en haut.", "Planter son drapeau au sommet.", "Tomber, ou avoir coupé trop tôt.", [5,4,4,3,4]],
  ["Les trois gobelets", "gobelets", "2", "bluff adresse", "Le Dealer mélange. Il a le droit de tricher une fois.", "L'un cache la bille et mélange lui-même, au doigt. L'autre la suit des yeux, ou dénonce la triche. Puis on échange.", "Premier à cinq.", "Accuser à tort coûte un point.", [4,4,4,5,4]],
  ["La banquise", "banquise", "2 à 9", "adresse bluff", "Tout le monde vise en secret, tout part en même temps.", "Chacun choisit sa glissade sans la montrer. Tout le monde s'élance d'un coup, et la glace se fend sous les plus gros chocs.", "Être le dernier sur la glace.", "Finir à l'eau.", [4,4,5,4,3]],

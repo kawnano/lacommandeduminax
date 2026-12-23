@@ -17,14 +17,14 @@ Trois figurines n'ont pas encore de jeu à elles : l'Ours, le Randonneur (avec L
 Dehors, les jeux qui marchent entre amis sont ceux où l'on rit de ce qui rate autant que de ce qui réussit ([Peak et ses cousins, GamesRadar](https://www.gamesradar.com/games/co-op/we-proudly-wear-the-friendslop-badge-peak-studio-unpacks-one-of-the-biggest-trends-on-steam-and-beyond-after-studying-games-like-repo-to-find-out-what-makes-them-fun)), les golfs absurdes ([Wireframe](https://wireframe.raspberrypi.com/articles/teeing-off-the-golf-games-embracing-silliness)) et les partages où l'on peut voler ([Split or Steal](https://store.steampowered.com/app/1162930), [HMS Dolores](https://www.shutupandsitdown.com/?p=4700)).
 
 ## Le classement
-Chaque note est sur 5. Le plaisir compte double, le total est donc sur 30. Ce sont nos estimations, sauf pour les trois jeux déjà jouables, notés après essais.
+Chaque note est sur 5. Le plaisir compte double, le total est donc sur 30. Ce sont nos estimations, sauf pour les quatre jeux déjà jouables, notés après essais.
 
 | | Jeu | Type | Joueurs | Plaisir | Originalité | Rejouabilité | Faisabilité | Complète le catalogue | Total |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | **Perdre la boule** | adresse | 1, ou 4 | 5 | 4 | 5 | 4 | 5 | **28** |
 | 2 | **Pas un geste** | un contre tous | 1, ou 2 à 9 | 5 | 5 | 4 | 3 | 5 | **27** |
 | 3 | **Le magot** | bluff, trahison | 4 à 9 | 5 | 4 | 4 | 4 | 5 | **27** |
-| 4 | **Allô la tour** | coopération | 2 à 5 | 5 | 4 | 4 | 3 | 5 | **26** |
+| 4 | **Allô la tour** | coopération | 1 ou 2 | 5 | 4 | 4 | 4 | 5 | **27** |
 | 5 | **La cordée** | coopération, trahison | 3 à 6 | 5 | 4 | 4 | 3 | 4 | **25** |
 | 6 | **Les trois gobelets** | bluff à deux | 2 | 4 | 4 | 4 | 5 | 4 | **25** |
 | 7 | **La banquise** | adresse, coups secrets | 2 à 9 | 4 | 4 | 5 | 4 | 3 | **24** |
@@ -53,8 +53,8 @@ Gagner : sortir par la corde avec au moins une œuvre. Perdre : être touché en
 **3. Le magot.** *Un bateau pirate sous la lune.* On annonce, puis on choisit en secret : partager, voler, surveiller. Chaque figurine a un tic quand elle ment. Jouable.
 Gagner : le plus d'or après sept coffres. Perdre : le plus pauvre saute de la planche.
 
-**4. Allô la tour.** *Un aéroport dans l'orage, avec L'IA en contrôleuse.* Un joueur voit le radar, les autres sont aux commandes d'un avion qu'ils ne voient que par le hublot. Il faut se parler pour faire atterrir tout le monde. Chaque nuit ajoute une règle absurde.
-Gagner : tous les avions posés. Perdre : trois frayeurs.
+**4. Allô la tour.** *Un petit aéroport, une nuit d'orage.* Le pilote voit les enseignes, les passagers et les pannes ; la tour a le carnet avec les réponses. Il faut se parler. Chaque nuit ajoute une règle absurde. Jouable, seul ou sur deux téléphones avec le même numéro de vol.
+Gagner : poser l'avion sur la bonne piste. Perdre : trois frayeurs, et c'est la meule de foin.
 
 **5. La cordée.** *Une montagne, avec le Randonneur en guide.* Tout le monde est attaché à la même corde. On grimpe ensemble en appuyant au bon moment ; chaque corde trop chargée craque. À tout instant, n'importe qui peut couper en dessous de lui. Seuls ceux qui arrivent au sommet marquent, mais à moins de trois on n'y arrive pas.
 Gagner : planter son drapeau. Perdre : tomber, ou avoir coupé trop tôt.
@@ -98,7 +98,8 @@ Gagner : trouver l'intrus, ou comprendre à temps qu'on l'est.
 1. **Construire Perdre la boule en premier.** Il se comprend sans rien lire, il marche seul dès le premier jour, et rien ne lui ressemble dans le catalogue.
 2. **Pas un geste ensuite, d'abord en solo**, puis à plusieurs par les salons.
 3. **Le magot se joue mieux entre vraies personnes** : en salon, et en épreuve courte de La grande soirée.
-4. Prochaine idée à prototyper : **Allô la tour**, la meilleure réponse au manque de vraie coopération.
+4. **Allô la tour à essayer à deux avant de décider** : c'est le seul dont l'intérêt dépend entièrement de la conversation. S'il fait rire, c'est aussi le plus simple à mettre dans les salons.
+5. Prochaine idée à prototyper : **La cordée**, grimper ensemble en sachant que chacun peut couper.
 
 ## Ce que nous avons écarté
 Les idées déjà proposées ou refusées : la tour commune à empiler, les casses à quatre, la survie sur une île, le mercato aux enchères, « à qui ce son », les pronostics, les royaumes qu'on pille.
