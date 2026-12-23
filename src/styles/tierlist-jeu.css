@@ -30,6 +30,8 @@
 .tl-carte .doux{grid-column:2;grid-row:2;font-size:var(--t-petit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-passer{position:relative;grid-column:2;grid-row:3;justify-self:start;min-height:var(--cible)}
 [data-etape=classer] .tl-cote{grid-template-rows:minmax(0,1fr) auto auto minmax(0,.5fr);row-gap:6px}
+/* Sans erreur à dire, sa place ne pousse pas l'ardoise. */
+@media (max-width:59.99rem){.tl-cote>.erreur:empty{min-height:0;margin-top:-6px}}
 /* Fini : s'il y a plus à lire, la place est prise à l'ardoise, jamais sous les boutons du haut. */
 [data-etape=fini] .tl-jeu{--cote-tel:minmax(clamp(124px,21dvh,190px),auto)}
 .tl-entree{animation:tl-entre var(--pose) var(--courbe)}
@@ -41,7 +43,7 @@
 .tl-dit:empty{display:none}
 
 /* Le haut du cadre : les cartes à venir, les amis, le Contrôleur */
-.tl-perchoir{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e2);padding:0 14px}
+.tl-perchoir{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) auto;align-items:end;gap:var(--e2);padding:0 14px}
 .tl-file{display:flex;align-items:flex-end;gap:2px;min-width:0;overflow:hidden}
 .tl-file>[data-attend]{flex:none;display:block;width:34px;height:34px}
 .tl-file>[data-attend]:nth-child(n+8){display:none}
@@ -135,7 +137,6 @@
   .tl-actions .bouton{padding-inline:var(--e2);font-size:var(--t-petit)}
   .tl-actions .bouton.tl-seul{flex:2 1 0;white-space:normal;line-height:1.1}
   .tl-passer{padding-inline:var(--e3);font-size:var(--t-petit);white-space:nowrap}
-  .tl-cote>.erreur:empty{min-height:0;margin-top:-6px}
   .tl-qui .bouton{padding-inline:var(--e3);font-size:var(--t-petit)}
   [data-etape=bande] .tl-cote>.tl-titre{font-size:1.25rem}
 }
