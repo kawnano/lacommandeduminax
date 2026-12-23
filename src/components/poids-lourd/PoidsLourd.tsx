@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonAide, FeuilleAide } from "@/components/jeux/aide";
+import { partir, rester } from "@/components/jeux/plein-jour/depart";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
@@ -105,6 +106,7 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
 
   async function ouvrirSalon() {
     setOuverture(true);
+    partir();
     setErreur(null);
     try {
       const r = await fetch("/api/poids-lourd", { method: "POST" });
@@ -114,6 +116,7 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
     } catch {
       setErreur("Pas de réseau. Réessaie.");
     }
+    rester();
     setOuverture(false);
   }
 
@@ -186,7 +189,7 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
       {!enCombat && (
         <div className="pl-coin">
           {ecran === "accueil" ? (
-            <Link href="/jeux" className="pl-rond" aria-label="Retour aux jeux">
+            <Link href="/jeux" className="pl-rond" aria-label="Retour aux jeux" onNavigate={partir}>
               <Icone nom="gauche" />
             </Link>
           ) : (

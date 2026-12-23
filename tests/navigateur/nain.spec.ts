@@ -149,18 +149,17 @@ test("des amis arrivent en ligne pendant qu'on appuie sur « Créer un salon » 
 });
 
 test("dès l'appui sur « Créer un salon », la démo en 3D s'arrête et laisse la place à l'écran suivant ; un refus la relance", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // On compte les dessins sans les faire : sans carte graphique, les vrais prennent toute la machine de GitHub et rien ne répond à temps.
   await page.addInitScript(() => {
     const p = WebGL2RenderingContext.prototype;
     const fenetre = window as unknown as { dessins: number };
     fenetre.dessins = 0;
-    for (const nom of ["drawArrays", "drawElements"] as const) {
-      const d = p[nom] as (...a: unknown[]) => void;
-      p[nom] = function (this: WebGL2RenderingContext, ...a: unknown[]) {
+    for (const nom of ["drawArrays", "drawElements"] as const)
+      p[nom] = function (this: WebGL2RenderingContext) {
         if ((this.canvas as HTMLCanvasElement).closest?.(".nn-accueil")) fenetre.dessins++;
-        return d.apply(this, a);
-      } as never;
-    }
+      };
   });
   const dessins = () => page.evaluate(() => (window as unknown as { dessins: number }).dessins);
   // Le serveur ne répond que quand on le décide.

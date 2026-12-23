@@ -6,6 +6,7 @@
 import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { creerFinesse } from "@/components/jeux/finesse";
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
+import { enPartance } from "@/components/jeux/plein-jour/depart";
 import { INTRO, RECHARGE } from "@/lib/poids-lourd/melee";
 import { avancer, CHUTES, creer, enJeu, IDS, lancerObjet, OBJETS, PAS, type Entree, type EtatLutteur, type Evenement, type IdLutteur, type Lutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import { creerScene, type Camera } from "./scene";
@@ -463,6 +464,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   }
 
   const finesse = creerFinesse();
+  const nee = performance.now();
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
     if (sc.logiciel) {
@@ -473,7 +475,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
     }
     const ecoule = Math.min(1, (ms - (derniere || ms)) / 1000);
     derniere = ms;
-    if (!pret || sc.perdue()) return;
+    if (!pret || sc.perdue() || enPartance(nee, performance.now())) return;
     if (enPause || (mode !== "combat" && !anime && (sc.logiciel || finesse.traine(60)))) return fixe();
     fixee = "";
     pas(ecoule);
