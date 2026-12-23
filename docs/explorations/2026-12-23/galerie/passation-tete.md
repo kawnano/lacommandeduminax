@@ -13,9 +13,10 @@ Ce ne sont pas des nouveautés : elles attendent une fusion par le chef de proje
 | Ordre | PR | Contenu |
 |---|---|---|
 | 1 | #210 | Tout l'audit technique, déjà accordé avec les salons : remplace #197, #201, #202, #203, #204 et #209. Deux migrations |
-| 2 | #206 | Jeux solo : écrans coupés, pauses, fins de partie |
-| 3 | #207 | Tierlist : rien ne se perd |
-| 4 | #208 | Récap, atelier, accueil, contrat à toutes les tailles |
+| 2 | #212 | Vérifications des parties et des envois |
+| 3 | #206 | Jeux solo : écrans coupés, pauses, fins de partie |
+| 4 | #207 | Tierlist : rien ne se perd |
+| 5 | #208 | Récap, atelier, accueil, contrat à toutes les tailles |
 
 ## Les prototypes
 Chaque branche `claude/explo-…` porte son code sous `docs/explorations/2026-12-23/<dossier>/`, avec son mode d'emploi. Les PR sont des brouillons à ne pas fusionner telles quelles : on en reprend le code dans une tâche.

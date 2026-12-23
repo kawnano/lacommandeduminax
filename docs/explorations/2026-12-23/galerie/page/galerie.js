@@ -27,10 +27,10 @@ const compter = () => { const n = questions().filter(q => !choix[q.id]).length, 
 // La grande question d'abord, prototype par prototype ; les détails ensuite, pour qui veut.
 const REPONSES = ['On garde', 'À retravailler', 'Pas pour nous'];
 const cle = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase().slice(0, 48);
-// Un chantier de corrections ne se garde ni ne se jette : il n'a que ses questions à lui.
+// Une page d'idées se trie sur place, on ne lui demande pas de verdict. Un chantier de corrections ne se garde ni ne se jette : il n'a que ses questions à lui.
 const verdicts = c => c.correctif ? (c.decisions || []).map((q, i) => ({ ...q, titre: q.question, image: jouables(c)[i]?.apercu || c.apercu, c }))
   : c.prototypes?.length > 1
-  ? c.prototypes.map((p, i) => ({ id: `garder-${c.id}-${cle(p.nom)}`, question: p.nom, titre: p.nom, image: p.apercu || c.apercu, options: REPONSES, c, details: i ? [] : c.decisions }))
+  ? c.prototypes.filter(p => !/\bidées\b/.test(p.nom)).map((p, i) => ({ id: `garder-${c.id}-${cle(p.nom)}`, question: p.nom, titre: p.nom, image: p.apercu || c.apercu, options: REPONSES, c, details: i ? [] : c.decisions }))
   : c.prototypes?.length || c.decisions?.length ? [{ id: 'garder-' + c.id, question: 'On le garde ?', titre: c.titre, image: c.apercu, options: REPONSES, c, details: c.decisions }] : [];
 const questions = () => D.chantiers.flatMap(verdicts);
 const repondre = (q, option) => {

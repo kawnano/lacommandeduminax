@@ -7,7 +7,7 @@ const ici = dirname(fileURLToPath(import.meta.url)), fiches = process.argv[2] ||
 const lire = f => JSON.parse(readFileSync(f, 'utf8'));
 const mots = v => (Array.isArray(v) ? v : v ? [v] : []).map(x => (typeof x === 'string' ? x : x.nom || x.titre || x.texte || JSON.stringify(x)).trim().replace(/\.$/, '')).join(' ; ');
 const court = (t, n = 420) => (t = mots(t)).length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t;
-const PR = { journal: 194, loges: 196, jeux: 200, soiree: 193, photomaton: 205, bazar: 199, secrets: 195, progression: 198, ux: 211, rd: null };
+const PR = { journal: 194, loges: 196, jeux: 200, soiree: 193, photomaton: 205, bazar: 199, secrets: 195, progression: 198, ux: 211, rd: 213 };
 const tete = readFileSync(join(ici, 'passation-tete.md'), 'utf8'), pied = readFileSync(join(ici, 'passation-pied.md'), 'utf8');
 const chantiers = lire(join(ici, 'chantiers.json')).filter(c => c.id in PR && existsSync(join(fiches, c.id, 'fiche.json'))).map(c => {
   const f = lire(join(fiches, c.id, 'fiche.json')), pr = PR[c.id] ?? String([f.pr].flat()[0] ?? '').match(/\d+$/)?.[0];

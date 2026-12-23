@@ -13,9 +13,10 @@ Ce ne sont pas des nouveautés : elles attendent une fusion par le chef de proje
 | Ordre | PR | Contenu |
 |---|---|---|
 | 1 | #210 | Tout l'audit technique, déjà accordé avec les salons : remplace #197, #201, #202, #203, #204 et #209. Deux migrations |
-| 2 | #206 | Jeux solo : écrans coupés, pauses, fins de partie |
-| 3 | #207 | Tierlist : rien ne se perd |
-| 4 | #208 | Récap, atelier, accueil, contrat à toutes les tailles |
+| 2 | #212 | Vérifications des parties et des envois |
+| 3 | #206 | Jeux solo : écrans coupés, pauses, fins de partie |
+| 4 | #207 | Tierlist : rien ne se perd |
+| 5 | #208 | Récap, atelier, accueil, contrat à toutes les tailles |
 
 ## Les prototypes
 Chaque branche `claude/explo-…` porte son code sous `docs/explorations/2026-12-23/<dossier>/`, avec son mode d'emploi. Les PR sont des brouillons à ne pas fusionner telles quelles : on en reprend le code dans une tâche.
@@ -88,16 +89,18 @@ Chaque branche `claude/explo-…` porte son code sous `docs/explorations/2026-12
 - Questions ouvertes : Les amis voient-ils combien de secrets ils ont trouvés ? (conseil : Seulement une fois le premier trouvé : le mystère reste, et on a envie de chercher la suite) / Combien en mettre d'abord ? (conseil : Six d'abord : la figurine qu'on attrape, le sous-sol, l'arrière-boutique, un deux trois soleil, la bataille de neige et les condoléances) / Les objets du Dealer s'achètent-ils un jour ? (conseil : Non pour l'instant : rien de ce qui est caché ne doit donner un avantage)
 
 ### La R&D libre
-- Branche : `claude/explo-rd`
+- Branche : `claude/explo-rd`, PR #213
 - La série : https://claude.ai/artifact/Cnx5GAJmFp4ZqzcRxqcYmf
 - Le pigeon : https://claude.ai/artifact/8crVoD1Tj7824ruwC3kYgd
 - Le dernier bus : https://claude.ai/artifact/FhD5TdDJPNBndozywMeYxk
 - Le biscuit : https://claude.ai/artifact/NbmM7fZvTpiJFEsEx7QmeW
 - Fouilles 3026 : https://claude.ai/artifact/ABvyBp1ia9ygHP7BjnFjzf
+- Les trente idées : https://claude.ai/artifact/HfwLVacbJkhZEVLN6qyNtX
 - Difficulté : moyenne : les scènes existent, il reste les données partagées entre amis
 - Dépend de : comptes ; présence en ligne (Le dernier bus) ; Le contrat (Le biscuit)
 - Tests : Parcours complets joués dans un navigateur sans carte graphique, téléphone et ordinateur. Son jamais écouté, fluidité à sentir sur un vrai téléphone
-- Reste : La page pour trier les trente idées
+- Reste : Écouter les sons et sentir la fluidité sur un vrai téléphone ; Pour le site : partager un épisode de La série par un lien, garder les messages du pigeon, la présence en direct dans le bus
+- Questions ouvertes : Laquelle construire en premier ? (conseil : La série d'abord, Le pigeon ensuite. La place des résolutions seulement si elle peut partir avant le 1er janvier)
 
 ### Progression et économie
 - Branche : `claude/explo-progression`, PR #198
