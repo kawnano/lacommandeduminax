@@ -116,3 +116,4 @@ Pour des captures sans carte graphique, ajouter `?soiree3d&visages` à l'adresse
 - Essayer sur une vraie télé et de vrais téléphones, sons compris.
 - Écrire plus de questions (quiz et « Qui de nous ») avant une vraie utilisation.
 - Au poids lourd, regarder si la prise en main est assez rapide pour quelqu'un qui n'y a jamais joué.
+- Si une figurine n'arrive pas à se charger sur la télé, sa place reste vide jusqu'à la fin : réessayer dans `src/components/jeux/plein-jour/troupe.ts` (partagé avec les autres jeux, donc pas touché ici).
