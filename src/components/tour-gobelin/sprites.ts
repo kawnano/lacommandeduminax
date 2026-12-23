@@ -4,7 +4,7 @@
    ce point) et sa version, pour que le navigateur reprenne une image redessinée. */
 import CONTRAT from "./sprites.json";
 
-type Infos = { l: number; h: number; cx: number; pied: number; v: string };
+type Infos = { l: number; h: number; cx: number; pied: number; v: string; sommet?: number };
 export type Sprite = Infos & { im: HTMLImageElement };
 
 const INFOS = CONTRAT as Record<string, Infos>;

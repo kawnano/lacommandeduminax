@@ -140,12 +140,13 @@ describe("les nombres", () => {
 });
 
 describe("les images des gobelins", () => {
-  it("chaque métier a son buste et ses porteurs, le Roi ses humeurs, les piocheurs leurs trois temps, et chaque image existe", () => {
+  it("chaque métier a son buste et ses porteurs, le Roi ses humeurs, les piocheurs leurs trois temps, le trésor ses quatre tailles, et chaque image existe", () => {
     const attendus = [
       ...METIERS.map((_, k) => `buste-${k}`),
       ...METIERS.slice(1).flatMap((_, i) => [`porte-${i + 1}-0`, `porte-${i + 1}-1`]),
       ...[0, 1, 2, 3].flatMap((v) => [0, 1, 2].map((j) => `pioche-${v}-${j}`)),
       ...["0", "1", "2", "rire", "colere"].map((r) => `roi-${r}`),
+      ...[0, 1, 2, 3].map((n) => `tresor-${n}`),
     ];
     for (const nom of attendus) {
       const s = (SPRITES as Record<string, { l: number; h: number; cx: number; pied: number; v: string }>)[nom];

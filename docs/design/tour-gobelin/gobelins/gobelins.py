@@ -1,4 +1,4 @@
-"""Les gobelins du jeu de la tour, calculés par Blender avec l'atelier des affiches : le Roi, les piocheurs, les porteurs de chaque métier, les bustes de la boutique.
+"""Les gobelins du jeu de la tour et le trésor du Roi, calculés par Blender avec l'atelier des affiches : le Roi, les piocheurs, les porteurs de chaque métier, les bustes de la boutique, le tas d'or en quatre tailles.
 
     /tmp/b3d/bin/python gobelins.py                 # tout, en brouillon : /tmp/tour-gobelins/<nom>.png (quelques secondes chacun)
     /tmp/b3d/bin/python gobelins.py roi pioche-0    # seulement les images dont le nom commence ainsi
@@ -337,13 +337,13 @@ def metier(k, jambes=(0, 0), exp=None):
 
 
 # ---------------------------------------------------------------- la lumière et l'image
-def lumiere():
-    """La mine : la torche chaude devant à gauche, une lueur d'or par en bas, un contre-jour qui détache la silhouette."""
-    zone((-4.5, -7, 6.5), (0, 0, 1.2), 1500, "#ffe2b8", 4)
-    zone((5.5, -4.5, 2.5), (0, 0, 1.2), 380, "#bfe6ff", 3)
-    zone((0, -5, -1.5), (0, 0, 1.0), 220, "#ffbe55", 3)
-    projecteur((2.5, 6, 6), (0, 0, 1.4), 2600, "#ffd27a", 40, 0.9, 0.6)
-    projecteur((-3, 5, 4), (0, 0, 1.4), 1200, "#9fe9ff", 40, 0.9, 0.6)
+def lumiere(k=1.0):
+    """La mine : la torche chaude devant à gauche, une lueur d'or par en bas, un contre-jour qui détache la silhouette. `k` : la force de tout."""
+    zone((-4.5, -7, 6.5), (0, 0, 1.2), 1500 * k, "#ffe2b8", 4)
+    zone((5.5, -4.5, 2.5), (0, 0, 1.2), 380 * k, "#bfe6ff", 3)
+    zone((0, -5, -1.5), (0, 0, 1.0), 220 * k, "#ffbe55", 3)
+    projecteur((2.5, 6, 6), (0, 0, 1.4), 2600 * k, "#ffd27a", 40, 0.9, 0.6)
+    projecteur((-3, 5, 4), (0, 0, 1.4), 1200 * k, "#9fe9ff", 40, 0.9, 0.6)
 
 
 def camera_ortho(cible_z, hauteur, large, haut, ppu, tilt=12):
@@ -360,16 +360,16 @@ def camera_ortho(cible_z, hauteur, large, haut, ppu, tilt=12):
 FAITES = {}
 
 
-def image(nom, construire, tourne_z, large, haut, ppu, cible_z=1.2, echelle=1.0, grains=64, ancre=(0, 0, 0)):
+def image(nom, construire, tourne_z, large, haut, ppu, cible_z=1.2, echelle=1.0, grains=64, ancre=(0, 0, 0), lumieres=1.0, ciel=("#000000", 0.0), **extra):
     """Construit, tourne de `tourne_z` degrés, calcule, recadre au plus juste. `ancre` : le point du sol sous ses pieds."""
     if FILTRE and not any(nom.startswith(f) for f in FILTRE):
         return
-    S.scene("#000000", 0.0)
+    S.scene(*ciel)
     M.clear()
     M.update(mats())
     random.seed(hash(nom) & 0xFFFF)
     groupe(construire, (0, 0, 0), (0, 0, tourne_z), echelle)
-    lumiere()
+    lumiere(lumieres)
     cam = camera_ortho(cible_z, haut, large, haut, ppu)
     s = bpy.context.scene
     r, c = s.render, s.cycles
@@ -384,7 +384,7 @@ def image(nom, construire, tourne_z, large, haut, ppu, cible_z=1.2, echelle=1.0,
     r.filepath = f
     bpy.ops.render.render(write_still=True)
     a = world_to_camera_view(s, cam, Vector(ancre))
-    FAITES[nom] = dict(fichier=f, ancre=(a.x, 1 - a.y), ppu=ppu)
+    FAITES[nom] = dict(fichier=f, ancre=(a.x, 1 - a.y), ppu=ppu, extra=extra)
     print(nom, flush=True)
 
 
@@ -409,6 +409,70 @@ for k in range(1, len(METIERS)):
 for k in range(len(METIERS)):
     image(f"buste-{k}", (lambda: piocheur(0, 0)) if k == 0 else (lambda k=k: metier(k, exp="content" if k in (2, 8) else None)), 22 if k else 40, 2.4, 2.4, 80, cible_z=1.35)
 
+# ---------------------------------------------------------------- le trésor du Roi : quatre tailles, de la poignée de pièces à la montagne
+TRESORS = [(1.05, 0.28), (1.35, 0.48), (1.65, 0.72), (1.9, 0.98)]  # (rayon, hauteur du sommet), en unités du monde
+
+
+def tresor(n):
+    R, H = TRESORS[n]
+
+    def dome(x, y):
+        r = math.hypot(x / R, y / (R * 0.62))
+        return H * max(0.0, 1 - r * r) ** 0.85 + 0.03 * math.sin(x * 7.1 + y * 3) * math.cos(y * 5.3) * (r < 1)
+
+    k = 70
+    pts = [(-R * 1.05 + 2.1 * R * i / k, -R * 0.68 + 1.36 * R * j / k) for j in range(k + 1) for i in range(k + 1)]
+    me = bpy.data.meshes.new("or")
+    dedans = lambda x, y: math.hypot(x / R, y / (R * 0.62)) < 0.98
+    me.from_pydata([(x, y, max(-0.02, dome(x, y) - 0.05)) for x, y in pts], [], [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(k) for i in range(k) if dedans(*pts[j * (k + 1) + i])])
+    S._maille(me, matiere("#d98f12", 0.45, metal=0.15, grain=0.6), (0, 0, 0), (0, 0, 0), 1.0)
+    modeles = []
+    for c in ("#ffc229", "#ffd34d", "#f5a81a"):
+        r, e = 0.15, 0.024
+        m = matiere(c, 0.3, metal=0.2, lueur=0.04, vernis=0.7)
+        modeles.append(tour([(0, e), (r * 0.62, e), (r * 0.66, e * 0.7), (r * 0.8, e * 0.7), (r * 0.9, e * 1.05), (r, e * 0.6), (r, -e * 0.6), (r * 0.9, -e), (0, -e)], m, (0, 0, -9), cotes=32))
+    nb = int(330 * R * R)
+    for i in range(nb):
+        a, u = random.uniform(0, math.tau), math.sqrt(random.random()) * 1.02
+        x, y = math.cos(a) * u * R, math.sin(a) * u * R * 0.62
+        z = dome(x, y)
+        if z <= 0 and u > 1.0:
+            z = 0.0
+        e = 0.05
+        nx, ny = (dome(x - e, y) - dome(x + e, y)) / (2 * e), (dome(x, y - e) - dome(x, y + e)) / (2 * e)
+        p = 30 if random.random() < 0.85 else 80
+        # Penchées vers la caméra : vues par la tranche, les pièces deviendraient des traits.
+        copie(modeles[i % 3], (x, y, z + random.uniform(-0.03, 0.04)), (math.degrees(-ny) + 38 + random.gauss(0, p * 0.5), math.degrees(nx) + random.gauss(0, p * 0.5), random.uniform(0, 360)), random.uniform(0.95, 1.2))
+    # Des pièces tombées autour, sur le sol.
+    for i in range(int(14 * R)):
+        a = random.uniform(0, math.tau)
+        u = random.uniform(1.02, 1.25)
+        copie(modeles[i % 3], (math.cos(a) * u * R, math.sin(a) * u * R * 0.62, 0.0), (random.gauss(0, 8), random.gauss(0, 8), random.uniform(0, 360)))
+
+    def joyau(r, couleur, ou, tourne=(0, 0, 0)):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r * 0.05, radius2=r, depth=r)
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r, radius2=r * 0.55, depth=r * 0.4, matrix=Matrix.Translation((0, 0, r * 0.7)))
+        m = bpy.data.meshes.new("j")
+        bm.to_mesh(m)
+        bm.free()
+        return S._maille(m, matiere(couleur, 0.08, lueur=0.35, vernis=1.0), ou, tourne, 1.0, False, 0.012, 2)
+
+    bijoux = [(-0.55, -0.35, 0.12, "#ff2f4e", (60, 20, 0)), (0.5, -0.4, 0.11, "#2f8dff", (75, -30, 0)), (0.05, -0.55, 0.1, "#b04dff", (50, 10, 40)), (0.85, -0.15, 0.1, "#ff2f4e", (70, -20, 0)), (-0.9, -0.12, 0.1, "#2f8dff", (60, 30, 0)), (-0.3, -0.6, 0.1, "#3ad17a", (65, 0, 20))]
+    for x, y, r, c, t in bijoux[: 2 + n]:
+        x, y = x * R, y * R * 0.62
+        joyau(r, c, (x, y, dome(x, y) + 0.06), t)
+    if n >= 2:  # un calice couché
+        tour([(0, 0), (0.15, 0), (0.16, 0.03), (0.04, 0.08), (0.035, 0.24), (0.1, 0.3), (0.17, 0.42), (0.18, 0.56), (0.155, 0.56), (0.14, 0.42), (0, 0.32)], M["or2"], (-0.42 * R, -0.42 * R * 0.62, dome(-0.42 * R, -0.42 * R * 0.62) + 0.1), (62, 20, 35), 0.8)
+    if n >= 3:  # un coffre ouvert qui déborde, derrière
+        coffre((0.62 * R, 0.25 * R, dome(0.62 * R, 0.25 * R) + 0.05), (8, 0, -25))
+    for m in modeles:
+        m.hide_render = True
+
+
+for n, (R, H) in enumerate(TRESORS):
+    image(f"tresor-{n}", lambda n=n: tresor(n), 0, 2 * R * 1.3, H + 1.0, 200, cible_z=H * 0.5, grains=48, lumieres=0.55, ciel=("#5a3a14", 0.6), sommet=H)
+
 # ---------------------------------------------------------------- recadrer, ranger, écrire le contrat du jeu
 if FAITES:
     from PIL import Image
@@ -428,7 +492,7 @@ if FAITES:
         ax, ay = f["ancre"]
         W0, H0 = Image.open(f["fichier"]).size
         px, py = ax * W0 - x0, ay * H0 - y0
-        contrat[nom] = dict(l=round(im.width / f["ppu"], 4), h=round(im.height / f["ppu"], 4), cx=round(px / im.width, 4), pied=round(1 - py / im.height, 4))
+        contrat[nom] = dict(l=round(im.width / f["ppu"], 4), h=round(im.height / f["ppu"], 4), cx=round(px / im.width, 4), pied=round(1 - py / im.height, 4), **f["extra"])
         im.save(f"{SORTIE}/{nom}-coupe.png")
         if S.FINI:
             im.save(f"{SITE}/{nom}.webp", quality=82, alpha_quality=90, method=6)
