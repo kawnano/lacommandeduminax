@@ -74,6 +74,8 @@ const VIDE_APRES_MS = 15 * 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 const GRACE_HORS_LIGNE_MS = 4_000;
 const PASSE_LA_MAIN_MS = 20_000;
+/** Le temps d'ouvrir son flux après avoir pris sa place. */
+const ARRIVEE_MS = 20_000;
 /** Le serveur avance le combat 60 fois par seconde et envoie une image sur deux. */
 const BATTEMENT_MS = 1000 / 60;
 const BATTEMENTS_PAR_IMAGE = Math.round(60 / IMAGES_PAR_SECONDE);
@@ -234,6 +236,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
   });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
+  attendreFlux(code, id);
   return id;
 }
 
@@ -288,6 +291,7 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  veillerHote(code, s);
   if (revient) confier(s, j, false);
   recevoir(JSON.stringify(vue(s, j)));
   if (revient) diffuser(s);
@@ -300,10 +304,16 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   };
 }
 
+/** Une place prise par un écran qui n'ouvre jamais son flux (page fermée aussitôt) : il n'est pas là, personne ne l'attend. */
+function attendreFlux(code: string, id: string) {
+  const t = setTimeout(() => horsLigne(code, id), ARRIVEE_MS);
+  t.unref?.();
+}
+
 function horsLigne(code: string, id: string) {
   const s = etat().salons.get(code);
   const j = s?.joueurs.get(id);
-  if (!s || !j || j.connexions > 0) return;
+  if (!s || !j || j.connexions > 0 || !j.enLigne) return;
   j.enLigne = false;
   confier(s, j, true);
   diffuser(s);
@@ -311,6 +321,14 @@ function horsLigne(code: string, id: string) {
     const t = setTimeout(() => passerLaMain(code, id), PASSE_LA_MAIN_MS);
     t.unref?.();
   }
+}
+
+/** Quelqu'un arrive et l'hôte n'est pas là (tout le monde était coupé quand il est parti) : s'il ne revient pas, la main passe. */
+function veillerHote(code: string, s: Salon) {
+  const hote = s.hoteId;
+  if (s.joueurs.get(hote)?.enLigne) return;
+  const t = setTimeout(() => passerLaMain(code, hote), PASSE_LA_MAIN_MS);
+  t.unref?.();
 }
 
 function passerLaMain(code: string, ancien: string) {
