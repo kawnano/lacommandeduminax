@@ -105,6 +105,11 @@ export function creerScene(toiles: Toiles) {
         ppu = Math.max(l / 14, Math.min(ppu, (sol - 70) / 3.3));
       }
     }
+    // Téléphone couché : les panneaux prennent tout le bas, la figurine choisie se tient au-dessus.
+    if (mode === "vitrine" && !enHauteur && h <= 528 && limite) {
+      sol = limite - 4;
+      ppu = Math.min(ppu, (sol - 12) / 3.3);
+    }
     const demi = l / ppu / 2;
     let xMin = demi - T.PROF - 0.7;
     let xMax = T.L - xMin;

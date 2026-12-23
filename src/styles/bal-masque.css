@@ -28,10 +28,11 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .bm-coin>*{pointer-events:auto}
 .bm-coin>span{display:flex;gap:8px;margin-left:auto}
 .bm-coin-partie{left:auto}
+.bm-coin-partie>span{flex-direction:column}
 
 /* Les écrans par-dessus la salle */
 .bm-ecran{position:absolute;inset:0;z-index:5;display:grid;padding:var(--bm-ht) var(--bm-gd) var(--bm-bs)}
-.bm-bas{display:grid;gap:12px;align-content:end;width:100%;max-width:27rem;justify-self:center;align-self:end}
+.bm-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:end;width:100%;max-width:27rem;justify-self:center;align-self:end}
 .bm-centre{z-index:12;place-items:center;background:rgb(10 35 30/.74)}
 .bm-carton-menu{width:100%;max-width:25rem;display:grid;gap:12px;padding:22px 20px 20px;border-radius:26px;background:var(--bm-papier);color:var(--bm-encre);box-shadow:inset 0 3px var(--bm-or),0 30px 60px -20px #000}
 .bm-jeu .bm-carton-menu h2{font-size:2.125rem;line-height:1}
@@ -67,7 +68,7 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .bm-ligne[data-large]{flex-wrap:wrap}
 .bm-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(40px,1fr);gap:3px;padding:4px;border-radius:var(--r-relief);background:var(--bm-vert)}
 .bm-ligne[data-large] .bm-seg{flex:1 1 17rem}
-.bm-ligne[data-grille] .bm-seg{grid-auto-flow:row;grid-template-columns:repeat(3,auto)}.bm-ligne[data-grille] button{padding-inline:6px}
+.bm-ligne>.bm-seg{min-width:0}.bm-ligne[data-grille] .bm-seg{grid-auto-flow:row;grid-template-columns:repeat(3,auto)}.bm-ligne[data-grille] button{padding-inline:6px}
 .bm-seg button{min-height:44px;border-radius:14px;font-weight:var(--fort)}
 .bm-seg [aria-checked=true]{background:var(--bm-or);color:var(--bm-encre);box-shadow:inset 0 -3px var(--bm-or-bas)}
 /* « Sur l'accueil » : le réglage commun des salons (jeux/salon.tsx), à la forme des autres choix du jeu. */
@@ -83,7 +84,7 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .bm-jeu .bm-erreur-flottante{position:absolute;z-index:13;top:calc(var(--bm-ht) + 60px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px)}
 .bm-jeu .bm-attente{text-align:center;font-weight:700;padding:18px 12px;text-shadow:0 1px 8px var(--bm-nuit)}
 .bm-places{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
-.bm-places li{width:64px;display:grid;justify-items:center;gap:3px;text-align:center;font-size:.8125rem;line-height:1.2}
+.bm-places li{width:78px;display:grid;justify-items:center;gap:3px;text-align:center;font-size:.8125rem;line-height:1.2}
 .bm-places .bm-tete,.bm-places i{width:50px;height:50px}
 .bm-places i{display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2px rgb(255 255 255/.3);font:400 1.25rem var(--bm-titre)}
 .bm-places b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -216,7 +217,10 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 @media (max-width:819px){.bm-hud:has(.bm-annonce>div) .bm-mot{opacity:0}}
 @media (max-width:480px) and (orientation:portrait){.bm-grille{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 12px;padding:0 14px}}
 @media (max-height:700px) and (max-aspect-ratio:1){
-  .bm-grille{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;padding:0}
+  .bm-grille{grid-template-columns:repeat(5,44px);justify-content:space-around;gap:8px;padding:0}
+  /* Petit écran : le titre se met entre les boutons du haut, la figurine garde sa place. */
+  .bm-panneau:not(.bm-fin) .bm-bas{gap:9px}.bm-jeu .bm-petit{margin:0;padding:0 108px 0 60px;min-height:48px;display:grid;align-content:center;font-size:1.25rem}
+  .bm-panneau:not(.bm-fin) .bm-nom{font-size:1.5rem}
   .bm-action{min-height:98px}.bm-carnet li>*{min-height:44px}.bm-annonce b{font-size:2.375rem}
 }
 @media (min-width:820px) and (min-aspect-ratio:11/10){
@@ -238,12 +242,15 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 @media (max-height:480px) and (min-width:560px){
   .bm-accueil,.bm-panneau{grid-template-columns:minmax(0,21rem) 1fr;padding-block:12px;background:linear-gradient(90deg,rgb(10 35 30/.95),rgb(10 35 30/.76) 34%,rgb(10 35 30/0) 62%)}
   .bm-accueil>*,.bm-panneau>*{grid-column:1}.bm-bas{gap:6px;justify-self:start}.bm-panneau .bm-bas::before{content:none}
-  .bm-coin:not(.bm-coin-partie){left:var(--bm-gd);max-width:21rem}.bm-rond{width:44px;height:44px}
+  .bm-coin:not(.bm-coin-partie){left:var(--bm-gd)}.bm-rond{width:44px;height:44px}
   .bm-accueil h1{font-size:2.5rem;margin-top:52px}.bm-accueil h1 span{display:inline}.bm-legende{grid-column:2;grid-row:3;margin:0}
   .bm-jeu .bm-accueil header p{margin-top:6px;font-size:.9375rem}
   .bm-bouton,.bm-paire .bm-bouton{min-height:44px}.bm-rouge,.bm-duo .bm-rouge+.bm-bouton{min-height:48px}
-  .bm-jeu .bm-petit,.bm-jeu .bm-fin h2{font-size:1.25rem;line-height:44px;margin:0;padding:0 0 0 56px;text-align:left;white-space:nowrap;max-width:14.5rem;overflow:hidden;text-overflow:ellipsis}
-  .bm-panneau:not(.bm-fin) .bm-nom{font-size:1.125rem}.bm-grille{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding:0}
+  .bm-jeu .bm-petit,.bm-jeu .bm-fin h2{font-size:1.25rem;display:grid;align-content:center;min-height:44px;line-height:1.1;margin:0;padding:0 0 0 56px;text-align:left}
+  .bm-panneau:not(.bm-fin) .bm-nom{font-size:1.125rem}.bm-grille{grid-template-columns:repeat(5,44px);justify-content:space-between;gap:6px;padding:0 4px}
+  /* Choisir et régler : un panneau plus large, neuf ronds ou six thèmes tiennent sur une ligne. */
+  .bm-panneau:has(.bm-choisir){grid-template-columns:minmax(0,28rem) 1fr}.bm-choisir{max-width:none}.bm-choisir .bm-grille{grid-template-columns:repeat(9,44px);gap:4px;padding:0 2px}
+  .bm-panneau:has(.bm-regler){grid-template-columns:minmax(0,37rem) 1fr}.bm-regler{max-width:none}.bm-regler .bm-ligne[data-grille] .bm-seg{grid-template-columns:repeat(6,auto)}
   .bm-ligne[data-large]:not(#_) .bm-seg{flex:1;grid-auto-columns:auto}.bm-ligne[data-large]>span{max-width:4.6rem}.bm-ligne[data-large] button:not(#_){padding:0 5px!important}
   .bm-carte[data-image]{width:min(440px,54vw);height:min(290px,calc(100svh - 48px))}
   .bm-carte[data-image] .bm-recto{grid-template-columns:auto minmax(0,1fr);column-gap:18px;justify-items:start;text-align:left}
@@ -261,5 +268,11 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
   .bm-action{min-height:92px;gap:4px}.bm-saisie,.bm-action .bm-rouge{height:44px;min-height:44px}
   .bm-mot{left:352px}.bm-annonce{left:340px}.bm-carnet .bm-voix{position:absolute}.bm-carnet .bm-voix .bm-tete{width:18px;height:18px}.bm-annonce b{font-size:2.75rem}
   .bm-carton{grid-auto-flow:column;align-items:center}.bm-carte{width:210px}.bm-recto b{font-size:2.125rem;margin:6px 0 12px}.bm-face{padding:18px}.bm-carton>.bm-bouton{min-width:0}
+}
+/* Petit téléphone debout : le nom du réglage au-dessus de ses choix, et tout tient dans la largeur. */
+@media (max-width:22.49rem) and (orientation:portrait){
+  .bm-ligne[data-grille] .bm-seg,.bm-ligne[data-large] .bm-seg{flex:1 1 100%}.bm-ligne[data-grille]{flex-wrap:wrap}
+  .bm-ligne>.bm-seg{flex:1;grid-auto-columns:minmax(0,1fr)}.bm-ligne[data-large]>.bm-seg{grid-auto-columns:auto}.bm-seg button{padding-inline:4px!important;font-size:.875rem}
+  .bm-feuille .jf-carte{padding:6px}.bm-feuille .jf-carte i{font-size:.6875rem}
 }
 @media (prefers-reduced-motion:reduce){.bm-jeu :not(dialog *){animation:none!important;transition:none!important}}

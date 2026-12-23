@@ -153,7 +153,7 @@ export function BalMasque({ figurineCompte }: { figurineCompte: string | null })
       {montre === "choix" && (
         <section className="bm-ecran bm-panneau" aria-label="Ta figurine">
           <h2 className="bm-petit">Ta figurine</h2>
-          <div className="bm-bas" data-bas="">
+          <div className="bm-bas bm-choisir" data-bas="">
             <b className="bm-nom">{SURNOMS[moi]}</b>
             <Grille choisie={moi} choisir={(id) => changerChoix({ moi: id })} />
             <Segments titre="Thème" grille valeurs={NOMS_THEMES} choisi={choix.theme} choisir={(theme) => changerChoix({ theme })} />

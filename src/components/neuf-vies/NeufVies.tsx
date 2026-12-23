@@ -177,7 +177,9 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
   const apres = fin ? rangs(classement, connecte ? fin.hauteur : Math.max(fin.hauteur, recordAppareil)) : [];
   const iFin = apres.findIndex((r) => r.toi);
   const debut = Math.max(0, Math.min(iFin - 1, apres.length - 3));
-  const suivant = fin && apres.filter((r) => !r.toi && r.hauteur > fin.hauteur).at(-1);
+  // Celui qui est juste devant mon record : quelqu'un que j'ai déjà passé n'est plus à passer, même après une petite montée.
+  const mien = Math.max(fin?.hauteur ?? 0, apres[iFin]?.hauteur ?? 0);
+  const suivant = fin && apres.filter((r) => !r.toi && r.hauteur > mien).at(-1);
 
   const jouer = () => moteur.current?.jouer();
   const ouvrirAide = () => setAide(true);
@@ -322,7 +324,7 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
             </p>
             {suivant ? (
               <p>
-                Encore {enMetres(suivant.hauteur - fin.hauteur)} pour passer {suivant.nom}.
+                Encore {enMetres(suivant.hauteur - mien)} pour passer {suivant.nom}.
               </p>
             ) : (
               apres.length > 1 && <p>Personne n&apos;est plus haut que toi.</p>
@@ -336,7 +338,7 @@ export function NeufVies({ classementInitial }: { classementInitial: ClassementN
             )}
             {fin.envoi === "sans-compte" && (
               <p className="nv-compte">
-                <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour que les autres voient ton record
+                <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour que les autres voient tes prochains records
               </p>
             )}
             {fin.envoi === "refuse" && (

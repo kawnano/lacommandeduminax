@@ -1240,7 +1240,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function maj(dt: number) {
     genererRue(dist);
     if (etat === "menu") {
-      majDemo(dt);
+      // Mouvements réduits : la démo est un décor, elle reste sur sa première image.
+      if (!reduit.matches) majDemo(dt);
       return;
     }
     if (etat === "decompte") {

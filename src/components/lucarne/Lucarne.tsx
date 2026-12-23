@@ -214,6 +214,17 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
     });
   }
   useClavier(enMatch, moteur, basculerPause);
+  // On quitte l'onglet ou l'application : le match attend.
+  useEffect(() => {
+    if (!enMatch) return;
+    const cache = () => {
+      if (!document.hidden) return;
+      setPause(true);
+      moteur.current?.pause(true);
+    };
+    document.addEventListener("visibilitychange", cache);
+    return () => document.removeEventListener("visibilitychange", cache);
+  }, [enMatch, moteur]);
 
   function lancer(e: EnCours) {
     setEnCours(e);
@@ -538,14 +549,26 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             )}
             {fin.nouveaux.length === 0 && fin.prochain && (
               <p className="lu-prochain">
-                <img {...net(fin.prochain.id)} alt="" />
-                <span>{OBJECTIFS[fin.prochain.id].texte}</span>
+                <i>
+                  <img {...net(fin.prochain.id)} alt="" />
+                </i>
+                <span>
+                  <b>{PAR_ID[fin.prochain.id].nom} à gagner</b>
+                  <br />
+                  {OBJECTIFS[fin.prochain.id].texte}
+                </span>
                 <em>
                   {fin.prochain.valeur}/{fin.prochain.total}
                 </em>
               </p>
             )}
             {fin.envoi === "refuse" && <p className="lu-petit">Ce score n&apos;a pas été gardé.</p>}
+            {/* En plein tournoi seulement : connecté, le tour suivant envoie le total au classement. */}
+            {!classement.connecte && enCours?.mode === "tournoi" && progres.points > 0 && (
+              <p className="lu-petit">
+                <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour entrer au classement.
+              </p>
+            )}
             <button
               type="button"
               className="lu-bouton lu-principal"

@@ -297,7 +297,8 @@ export function creerScene(toile: HTMLCanvasElement) {
 
   function camera(c: Camera, dt: number) {
     const but: Cadre = { x: c.x, y: c.y, z: c.z, lacet: c.lacet, pente: c.pente, dist: c.dist, haut: c.haut ?? 0, bas: c.bas ?? 0, gauche: c.gauche ?? 0 };
-    const k = !cam || S.calme ? 1 : 1 - Math.exp(-(c.vite ?? 3) * dt);
+    // Image fixe (dt 0, téléphone lent ou sans carte graphique) : la caméra y est tout de suite, sinon elle resterait sur l'écran d'avant.
+    const k = !cam || S.calme || !dt ? 1 : 1 - Math.exp(-(c.vite ?? 3) * dt);
     const o = (cam ??= { ...but });
     for (const q of Object.keys(but) as (keyof Cadre)[]) o[q] += (but[q] - o[q]) * k;
     const pres = 0.5;

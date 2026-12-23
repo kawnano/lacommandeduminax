@@ -61,7 +61,7 @@ export function Partie({ recu, agir, scene, quitter }: { recu: Recu; agir: Agir;
         </div>
       </div>
       {phase === "carton" && moi && !moi.pret && <Carton key={p.numero} p={p} sans={vue.reglages.sans} agir={agir} />}
-      <MenuPartie seul={vue.seul} quitter={quitter} />
+      <MenuPartie quitter={quitter} />
     </>
   );
 }
@@ -482,8 +482,8 @@ function Annonce({ vue, p, tombe }: { vue: VueBal; p: PartieBalVue; tombe: boole
   );
 }
 
-/** Le bouton en haut à droite pendant la partie. À distance, le bal continue pendant qu'on l'ouvre. */
-function MenuPartie({ seul, quitter }: { seul: boolean; quitter: () => void }) {
+/** Les boutons en haut à droite pendant la partie. Le serveur mène le bal, même seul : il continue pendant qu'on les ouvre, et le menu le dit. */
+function MenuPartie({ quitter }: { quitter: () => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [aide, setAide] = useState(false);
   useEffect(() => {
@@ -496,14 +496,17 @@ function MenuPartie({ seul, quitter }: { seul: boolean; quitter: () => void }) {
   return (
     <>
       <div className="bm-coin bm-coin-partie">
-        <button type="button" className="bm-rond" aria-label="Pause" onClick={() => setOuvert(true)}>
-          <Icone nom="pause" />
-        </button>
+        <span>
+          <button type="button" className="bm-rond" aria-label="Pause" onClick={() => setOuvert(true)}>
+            <Icone nom="pause" />
+          </button>
+          <BoutonReglages className="bm-rond" />
+        </span>
       </div>
       {ouvert && (
         <section className="bm-ecran bm-centre" aria-label="Pause">
           <div className="bm-carton-menu">
-            <h2>{seul ? "Pause" : "Le bal continue"}</h2>
+            <h2>Le bal continue</h2>
             <button type="button" className="bm-bouton bm-rouge" autoFocus onClick={() => setOuvert(false)}>
               Reprendre
             </button>

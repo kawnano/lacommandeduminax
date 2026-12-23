@@ -267,21 +267,25 @@ function Rejoindre({ code, compteurs, onRejoint, onFerme }: { code: string; comp
       }}
     >
       <h2 className="lu-titre-duel">Duel {code}</h2>
-      <div className="lu-bas">
-        <label className="lu-carte lu-champ">
-          <span className="cache">Ton pseudo</span>
-          <input ref={champ} className="lu-saisie lu-saisie-texte" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
-        </label>
-        <Fiche id={perso} compteurs={compteurs} />
-        <Grille choisie={perso} choisir={setPerso} compteurs={compteurs} verrous={false} />
-        {erreur && (
-          <p className="lu-erreur" role="alert">
-            {erreur}
-          </p>
-        )}
-        <button type="submit" className="lu-bouton lu-principal" disabled={!pseudo.trim() || enCours} aria-busy={enCours}>
-          Rejoindre
-        </button>
+      <div className="lu-bas lu-deux">
+        <div className="lu-colonne">
+          <label className="lu-carte lu-champ">
+            <span className="cache">Ton pseudo</span>
+            <input ref={champ} className="lu-saisie lu-saisie-texte" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
+          </label>
+          <Fiche id={perso} compteurs={compteurs} />
+        </div>
+        <div className="lu-colonne">
+          <Grille choisie={perso} choisir={setPerso} compteurs={compteurs} verrous={false} />
+          {erreur && (
+            <p className="lu-erreur" role="alert">
+              {erreur}
+            </p>
+          )}
+          <button type="submit" className="lu-bouton lu-principal" disabled={!pseudo.trim() || enCours} aria-busy={enCours}>
+            Rejoindre
+          </button>
+        </div>
       </div>
     </form>
   );
@@ -333,7 +337,7 @@ function Salon({
   const pret = !!autre?.enLigne;
   return (
     <section className="lu-ecran lu-voile lu-panneau" aria-label="Le salon du duel">
-      <div>
+      <div className="lu-tete-duel">
         <h2 className="lu-titre-duel" data-fin={fin ? (mien > sien || (vue.abandon && vue.abandon !== moi.id) ? "gagne" : mien < sien ? "perdu" : "egal") : undefined}>
           {titre}
         </h2>
@@ -343,14 +347,16 @@ function Salon({
           </p>
         )}
       </div>
-      <div className="lu-bas">
+      <div className="lu-bas lu-deux">
         {choix ? (
           <>
             <Fiche id={moi.perso} compteurs={compteurs} />
-            <Grille choisie={moi.perso} choisir={(p) => void agir({ type: "perso", perso: p })} compteurs={compteurs} verrous={false} />
-            <button type="button" className="lu-bouton lu-discret" onClick={() => setChoix(false)}>
-              OK
-            </button>
+            <div className="lu-colonne">
+              <Grille choisie={moi.perso} choisir={(p) => void agir({ type: "perso", perso: p })} compteurs={compteurs} verrous={false} />
+              <button type="button" className="lu-bouton lu-discret" onClick={() => setChoix(false)}>
+                OK
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -367,21 +373,23 @@ function Salon({
               )}
               {!autre && <SurAccueil code={vue.code} hote={moi.hote} className="lu-reglage" />}
             </div>
-            <button type="button" className="lu-carte lu-moi lu-moi-bouton" onClick={() => setChoix(true)}>
-              <img className="lu-portrait" src={teteJoueur(moi.perso)} alt="" />
-              <div>
-                <b>{PAR_ID[moi.perso].nom}</b>
-                <span>{PAR_ID[moi.perso].pouvoir}</span>
-              </div>
-              <span className="lu-changer">Changer</span>
-            </button>
-            {moi.hote ? (
-              <button type="button" className="lu-bouton lu-principal" disabled={!pret} onClick={() => void agir({ type: "lancer" })}>
-                {fin ? "Revanche" : "Lancer le match"}
+            <div className="lu-colonne">
+              <button type="button" className="lu-carte lu-moi lu-moi-bouton" onClick={() => setChoix(true)}>
+                <img className="lu-portrait" src={teteJoueur(moi.perso)} alt="" />
+                <div>
+                  <b>{PAR_ID[moi.perso].nom}</b>
+                  <span>{PAR_ID[moi.perso].pouvoir}</span>
+                </div>
+                <span className="lu-changer">Changer</span>
               </button>
-            ) : (
-              <p className="lu-attente">{fin ? "La revanche part quand l'autre la lance." : "Le match part quand l'autre le lance."}</p>
-            )}
+              {moi.hote ? (
+                <button type="button" className="lu-bouton lu-principal" disabled={!pret} onClick={() => void agir({ type: "lancer" })}>
+                  {!autre ? "En attente d'un ami" : !pret ? `En attente de ${autre.nom}` : fin ? "Revanche" : "Lancer le match"}
+                </button>
+              ) : (
+                <p className="lu-attente">{autre ? `En attente de ${autre.nom}` : "En attente d'un ami"}</p>
+              )}
+            </div>
           </>
         )}
       </div>

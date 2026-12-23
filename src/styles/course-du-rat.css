@@ -86,7 +86,7 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
 .cr-indice{position:absolute;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 64px)}
 
 /* Pause et fin */
-.cr-voile{align-items:center;justify-content:center;background:var(--voile)}
+.cr-voile{align-items:safe center;justify-content:center;overflow:hidden auto;touch-action:pan-y;background:var(--voile)}
 .cr-fenetre{width:min(100%,22rem);padding:22px 18px 18px;display:grid;gap:14px;justify-items:center;text-align:center;position:relative}
 .cr-fenetre h2{margin:0;font-size:var(--t-section);letter-spacing:var(--ajuste)}
 .cr-actions{display:grid;gap:10px;width:100%}
@@ -125,6 +125,14 @@ html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *))
   .cr-phrase{font-size:var(--t-texte)}
   .cr-courir{width:100%}
   .cr-demo{position:absolute;left:18rem;right:0;top:14px;margin:0}
+  /* La fin : le score à gauche, le classement à droite, les deux boutons côte à côte dessous. */
+  .cr-fin .cr-fenetre{width:min(100%,38rem);margin-top:0;padding:16px 18px;gap:8px 18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+  .cr-fin .cr-fenetre>:is(h2,.cr-score,.cr-detail,.cr-compte){grid-column:1}
+  .cr-fin .cr-detail{margin:0}
+  .cr-fin .cr-panneau{grid-area:1/2/span 4;align-self:center}
+  .cr-fin .cr-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}
+  .cr-fin h2{padding:0 0 0 72px}
+  .cr-ctrl-fin{height:112px;top:-46px}
 }
 @media (prefers-reduced-motion:reduce){.cr-scene *{transition:none!important;animation:none!important}}
 

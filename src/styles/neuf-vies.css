@@ -25,9 +25,9 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 
 /* Accueil */
 .nv-accueil{grid-template-rows:auto 1fr auto;background:linear-gradient(180deg,rgb(var(--nv-voile)/.88) 0,rgb(var(--nv-voile)/.55) 24%,rgb(var(--nv-voile)/0) 40%,rgb(var(--nv-voile)/0) 62%,rgb(var(--nv-voile)/.84) 100%)}
-.nv-accueil header{text-align:center;padding-top:48px}
+.nv-accueil>header{text-align:center;padding-top:48px}
 .nv-accueil h1{font-size:clamp(3.25rem,15.5vw,5.75rem);line-height:.92;text-shadow:0 4px 0 #a03a52,0 10px 30px rgb(10 12 46/.7);text-wrap:balance}
-.nv-accueil header p{margin:14px auto 0;max-width:20em;font-size:1.0625rem;text-shadow:0 1px 6px rgb(10 12 46/.9);text-wrap:balance}
+.nv-accueil>header p{margin:14px auto 0;max-width:20em;font-size:1.0625rem;text-shadow:0 1px 6px rgb(10 12 46/.9);text-wrap:balance}
 .nv-demo{display:grid;align-items:end;justify-items:center;min-height:44px;padding-bottom:18px;pointer-events:none}
 .nv-demo .j-legende{--j-pastille:rgb(21 26 72/.88);--j-encre:var(--nv-lune);font-size:1.25rem}
 .nv-bas{display:grid;gap:8px;justify-items:center}
@@ -99,12 +99,12 @@ html:has(.nv-page:not([style*="display: none"]):not([style*="display: none"] *))
 
 /* Ordinateur : le titre à gauche, la ville garde le milieu */
 [data-large] .nv-accueil{grid-template-columns:minmax(18rem,30vw) 1fr;grid-template-rows:1fr auto auto 1fr;background:linear-gradient(90deg,rgb(var(--nv-voile)/.94) 0,rgb(var(--nv-voile)/.8) 24%,rgb(var(--nv-voile)/0) 42%);padding-left:max(4vw,24px)}
-[data-large] .nv-accueil header{grid-area:2/1;text-align:left;padding:0}[data-large] .nv-accueil header p{margin-left:0}
+[data-large] .nv-accueil>header{grid-area:2/1;text-align:left;padding:0}[data-large] .nv-accueil>header p{margin-left:0}
 [data-large] .nv-accueil h1{font-size:clamp(3.5rem,6.6vw,6.5rem)}
 [data-large] .nv-bas{grid-area:3/1;justify-items:start;margin-top:26px}
 [data-large] .nv-demo{grid-area:4/2;margin-right:18vw}
 [data-large] .nv-compteur{font-size:3.875rem;left:28px}[data-large] .nv-vies{left:28px;top:84px}[data-large] .nv-vies svg{width:30px;height:30px}
 [data-large] .nv-reperes li{right:calc(50% - 45vh);border-radius:20px}[data-large] .nv-reperes li[data-gauche]{right:auto;left:calc(50% - 45vh)}
 /* Téléphone couché : tout tient en hauteur */
-@media (max-height:35rem){.nv-pile{gap:8px}.nv-pile h2{font-size:2rem}.nv-pile .nv-score{font-size:4.25rem}.nv-fin .nv-rangs{display:none}.nv-principal{min-height:52px}.nv-pouce{bottom:14px}.nv-jeu:not([data-clavier]) .nv-conseil{bottom:110px}[data-large] .nv-accueil h1{font-size:2.75rem}[data-large] .nv-accueil{grid-template-rows:auto auto 1fr}[data-large] .nv-accueil header{grid-area:1/1;padding-top:52px}[data-large] .nv-bas{grid-area:2/1;margin-top:14px}[data-large] .nv-demo{grid-area:3/2}}
+@media (max-height:35rem){.nv-pile{gap:8px}.nv-pile h2{font-size:2rem}.nv-pile .nv-score{font-size:4.25rem}.nv-fin .nv-rangs{display:none}.nv-principal{min-height:52px}.nv-pouce{bottom:14px}.nv-jeu:not([data-clavier]) .nv-conseil{bottom:110px}[data-large] .nv-accueil h1{font-size:2.75rem}[data-large] .nv-accueil{grid-template-rows:auto auto 1fr}[data-large] .nv-accueil>header{grid-area:1/1;padding-top:52px}[data-large] .nv-bas{grid-area:2/1;margin-top:14px}[data-large] .nv-demo{grid-area:3/2}}
 @media (prefers-reduced-motion:reduce){.nv-cadre,.nv-bulle,.nv-elan,.nv-vies svg{transition:none}.nv-conseil,.nv-compteur[data-palier]{animation:none}.nv-quartier[data-vu]{animation-timing-function:steps(1)}}

@@ -174,8 +174,8 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
   // À l'accueil, une seule ligne : celui qui est juste devant moi (ou le premier), sinon mon record.
   const aBattre = iMoi > 0 ? liste[iMoi - 1] : iMoi === -1 ? liste.find((r) => !r.toi && r.magot > monRecord) : undefined;
 
-  // La fin : ma ligne et ses voisines, avec le score de la course qui vient de finir.
-  const listeFin = fin ? rangs(classement, fin.magot) : [];
+  // La fin : ma ligne et ses voisines, à la place de mon record (celui de l'appareil sans compte), pas de la seule course finie.
+  const listeFin = fin ? rangs(classement, connecte ? fin.magot : Math.max(fin.magot, memo.record)) : [];
   const iFin = listeFin.findIndex((r) => r.toi);
   const debut = Math.max(0, Math.min(iFin - 1, listeFin.length - 3));
   const moiFin = listeFin[iFin];
@@ -315,7 +315,13 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             <h2 id="cr-t-fin">{fin.titre}</h2>
             <p className="cr-score">{enEuros(fin.magot)}</p>
             <p className="cr-detail">
-              {fin.billets} billet{fin.billets > 1 ? "s" : ""} · {fin.duree} s{moiFin ? ` · ${rangEcrit(moiFin.rang)}` : ""}
+              {fin.billets} billet{fin.billets > 1 ? "s" : ""} · {fin.duree} s{moiFin && moiFin.magot <= fin.magot ? ` · ${rangEcrit(moiFin.rang)}` : ""}
+              {moiFin && moiFin.magot > fin.magot && (
+                <>
+                  <br />
+                  Ton record : <b>{enEuros(moiFin.magot)}</b> · {rangEcrit(moiFin.rang)}
+                </>
+              )}
             </p>
             {listeFin.length > 0 && (
               <div className="cr-panneau">
@@ -328,7 +334,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             )}
             {fin.envoi === "sans-compte" && (
               <p className="cr-compte">
-                <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour que les autres voient ton magot
+                <LienEntree vers="/connexion">Connecte-toi</LienEntree> pour que les autres voient tes prochains magots
               </p>
             )}
             {fin.envoi === "refuse" && (

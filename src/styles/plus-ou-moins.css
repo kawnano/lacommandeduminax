@@ -160,7 +160,7 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-kg{font:400 1.0625rem/1 var(--titre);white-space:nowrap}
 .pm-rangs [data-toi]{background:#f1d68c;color:#1d1708}.pm-rangs [data-toi] .pm-rang{color:inherit}
 .pm-compte,.pm-fin .pm-message{text-align:center;font-size:var(--t-petit);color:var(--pm-craie-doux)}
-.pm-compte a{color:var(--pm-craie)}
+.pm-compte a{display:inline-flex;align-items:center;min-height:2rem;padding:0 .7em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 14%,transparent);color:var(--pm-craie);font-weight:var(--fort)}
 .pm-deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pm-feuille .pm-sources{font-size:var(--t-mini);text-align:center}
 

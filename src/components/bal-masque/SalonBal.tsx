@@ -230,7 +230,7 @@ function Salon({ vue, moi, agir }: { vue: VueBal; moi: JoueurBalVue; agir: Agir 
   return (
     <section className="bm-ecran bm-panneau" aria-label="Le salon">
       <h2 className="bm-petit">{panneau === "figurine" ? "Ta figurine" : panneau === "reglages" ? "La partie" : `Salon ${vue.code}`}</h2>
-      <div className="bm-bas" data-bas="">
+      <div className={`bm-bas${panneau === "reglages" ? " bm-regler" : ""}`} data-bas="">
         {panneau === "figurine" ? (
           <>
             <b className="bm-nom">{SURNOMS[moi.perso]}</b>
