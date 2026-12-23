@@ -74,12 +74,12 @@ describe("moteur des duels de La lucarne", () => {
     // Le départ passé, l'invité saute : un appui déjà relâché quand il arrive.
     for (let i = 0; i < 20; i++) m._avancer(code, 100);
     const match = m._match(code)!;
-    m.entree(code, "jeton-b", { g: false, d: false, saut: false, frappe: false, pouvoir: false, appuis: [1, 0, 0] });
+    m.entree(code, "jeton-b", { n: 1, g: false, d: false, saut: false, frappe: false, pouvoir: false, appuis: [1, 0, 0] });
     m._avancer(code, 20);
     expect(match.joueurs[1].vy).toBeGreaterThan(0);
     // L'hôte tient « droite » : il avance.
     const x = match.joueurs[0].x;
-    m.entree(code, "jeton-a", { g: false, d: true, saut: false, frappe: false, pouvoir: false, appuis: [0, 0, 0] });
+    m.entree(code, "jeton-a", { n: 1, g: false, d: true, saut: false, frappe: false, pouvoir: false, appuis: [0, 0, 0] });
     for (let i = 0; i < 5; i++) m._avancer(code, 100);
     expect(match.joueurs[0].x).toBeGreaterThan(x);
   });

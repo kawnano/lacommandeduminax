@@ -89,7 +89,8 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
   const g = schemaGeste.safeParse(brut);
   if (!g.success) return echec("INVALIDE", "Vérifie ce que tu as écrit.");
   const geste = g.data as GesteFile;
-  if (!consommer(`salon:geste:${adresse}`, 240, 60_000)) return echec("TROP_DE_TENTATIVES", "Doucement.");
+  // Se déplacer dans la file : un envoi par place, à neuf derrière la même adresse (le même wifi).
+  if (!(geste.type === "bouger" ? consommer(`file:bouger:${adresse}`, 2400, 60_000) : consommer(`salon:geste:${adresse}`, 240, 60_000))) return echec("TROP_DE_TENTATIVES", "Doucement.");
   return enResultat(async () => {
     if (geste.type === "rejoindre") {
       if (!moteur.existe(code)) throw new moteur.ErreurFile("INTROUVABLE", "Ce salon n'existe plus.");

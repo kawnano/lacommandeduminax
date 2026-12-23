@@ -24,6 +24,7 @@ import { FIGURINES, imageBande, portraitFigurine, portraitNet } from "@/lib/figu
 import { FeuilleAide } from "@/components/jeux/aide";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
@@ -68,24 +69,17 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   useAmbiance("balance");
 
   // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyer(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyer(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/salons/${code}/flux`);
-    flux.onmessage = (e) => {
-      const v = JSON.parse(e.data) as VueSalon;
+  const coupe = useFlux(
+    rejoint ? `/api/salons/${code}/flux` : null,
+    (d) => {
+      const v = JSON.parse(d) as VueSalon;
       decalage.current = v.maintenant - Date.now();
       setVue(v);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   const agir = useCallback(
     async (g: Geste) => {
@@ -112,6 +106,7 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
     <div className="bl-plein bp" data-relief={auPoste ? "" : undefined}>
       {auPoste && <Poste vue={vue} noms={noms} lien={lien} calme={calme} surPanne={() => setRelief(false)} />}
       {ecran}
+      <Coupure oui={coupe} />
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />

@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- portraits des membres */
 import { Nom, teinte } from "@/components/jeux/marque";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   CHOIX_ECRIRE,
   CHOIX_MANCHES,
@@ -28,6 +28,7 @@ import { useSonsFile } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
 import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer, SurAccueil } from "@/components/jeux/salon";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
+import { Coupure, useEntrerSeul, useFlux } from "@/components/jeux/connexion";
 import { DemoFile } from "./DemoFile";
 import { GrandHuit } from "./GrandHuit";
 import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
@@ -55,24 +56,17 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   const vu = numero !== null && vuPour === numero;
   useSonsFile(vue);
 
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyerFile(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerFile(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setFerme(true), erreur: setErreur });
 
-  useEffect(() => {
-    if (!rejoint) return;
-    const flux = new EventSource(`/api/file/${code}/flux`);
-    flux.onmessage = (e) => {
-      const v = JSON.parse(e.data) as VueFile;
+  const coupe = useFlux(
+    rejoint ? `/api/file/${code}/flux` : null,
+    (d) => {
+      const v = JSON.parse(d) as VueFile;
       decalage.current = v.maintenant - Date.now();
       setVue(v);
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(true);
-    };
-    return () => flux.close();
-  }, [code, rejoint]);
+    },
+    () => setFerme(true),
+  );
 
   const agir = useCallback(
     async (g: GesteFile) => {
@@ -99,6 +93,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
     <div className="bl-plein lf" data-relief={dansLeParc ? "" : undefined}>
       {dansLeParc && <GrandHuit vue={vue} noms={noms} vu={vu} agir={agir} decalage={decalage} calme={calme} surPanne={() => setRelief(false)} surPhoto={setPhoto} />}
       {ecran}
+      <Coupure oui={coupe} />
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />

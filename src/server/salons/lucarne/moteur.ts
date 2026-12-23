@@ -34,8 +34,11 @@ type Joueur = Identite & {
   perso: IdFigurine;
   connexions: number;
   enLigne: boolean;
+  /** Combien de fois il est parti : l'abandon ne vaut que pour le dernier départ. */
+  departs: number;
   victoires: number;
-  /** Touches tenues, appuis comptés et appuis pas encore joués (saut, frappe, pouvoir). */
+  /** Numéro du dernier envoi, touches tenues, appuis comptés et appuis pas encore joués (saut, frappe, pouvoir). */
+  envoi: number;
   tenu: Entree;
   appuis: [number, number, number];
   enAttente: [boolean, boolean, boolean];
@@ -61,9 +64,13 @@ type Salon = {
 
 export const MAX_SALONS = 30;
 const VIDE_APRES_MS = 15 * 60_000;
+/** Plus de place pour un nouveau salon : ceux où il n'y a personne ferment plus tôt. */
+const VIDE_SI_PLEIN_MS = 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 const GRACE_HORS_LIGNE_MS = 4_000;
 const PASSE_LA_MAIN_MS = 20_000;
+/** Le temps d'ouvrir son flux après avoir pris sa place. */
+const ARRIVEE_MS = 20_000;
 /** Parti en plein match et pas revenu après ce temps : il perd par abandon. */
 const ABANDON_MS = 15_000;
 /** Le serveur avance le match 60 fois par seconde et envoie une image sur deux. */
@@ -86,9 +93,10 @@ function etat(): Etat {
 }
 
 function menage(maintenant = Date.now()) {
+  const patience = etat().salons.size < MAX_SALONS ? VIDE_APRES_MS : VIDE_SI_PLEIN_MS;
   for (const [code, s] of etat().salons) {
     const connectes = [...s.joueurs.values()].some((j) => j.connexions > 0);
-    if ((!connectes && maintenant - s.actifLe > VIDE_APRES_MS) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
+    if ((!connectes && maintenant - s.actifLe > patience) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
   }
 }
 
@@ -221,13 +229,16 @@ export function rejoindre(code: string, jeton: string, identite: Identite, perso
     perso: figurine,
     connexions: 0,
     enLigne: true,
+    departs: 0,
     victoires: 0,
+    envoi: 0,
     tenu: { ...ENTREE_VIDE },
     appuis: [0, 0, 0],
     enAttente: [false, false, false],
   });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
+  attendreFlux(code, id);
   return id;
 }
 
@@ -262,6 +273,9 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  // Un écran rechargé recompte ses envois depuis zéro.
+  j.envoi = 0;
+  veillerHote(code, s);
   recevoir(JSON.stringify(vue(s, j)));
   if (revient) diffuser(s);
   return () => {
@@ -273,18 +287,25 @@ export function ecouter(code: string, jeton: string, recevoir: (message: string)
   };
 }
 
+/** Une place prise par un écran qui n'ouvre jamais son flux (page fermée aussitôt) : il n'est pas là, personne ne l'attend. */
+function attendreFlux(code: string, id: string) {
+  const t = setTimeout(() => horsLigne(code, id), ARRIVEE_MS);
+  t.unref?.();
+}
+
 function horsLigne(code: string, id: string) {
   const s = etat().salons.get(code);
   const j = s?.joueurs.get(id);
-  if (!s || !j || j.connexions > 0) return;
+  if (!s || !j || j.connexions > 0 || !j.enLigne) return;
   j.enLigne = false;
   // Parti en plein match : sa figurine s'arrête (le match continue, il peut revenir) ; pas revenu à temps, il perd.
   j.tenu = { ...ENTREE_VIDE };
   diffuser(s);
   if (s.phase === "match") {
     const numero = s.numero;
+    const depart = ++j.departs;
     const t = setTimeout(() => {
-      if (etat().salons.get(code) === s && s.phase === "match" && s.numero === numero && !j.enLigne && s.joueurs.get(id) === j) finir(s, j);
+      if (etat().salons.get(code) === s && s.phase === "match" && s.numero === numero && j.departs === depart && !j.enLigne && s.joueurs.get(id) === j) finir(s, j);
     }, ABANDON_MS);
     t.unref?.();
   }
@@ -292,6 +313,14 @@ function horsLigne(code: string, id: string) {
     const t = setTimeout(() => passerLaMain(code, id), PASSE_LA_MAIN_MS);
     t.unref?.();
   }
+}
+
+/** Quelqu'un arrive et l'hôte n'est pas là (tout le monde était coupé quand il est parti) : s'il ne revient pas, la main passe. */
+function veillerHote(code: string, s: Salon) {
+  const hote = s.hoteId;
+  if (s.joueurs.get(hote)?.enLigne) return;
+  const t = setTimeout(() => passerLaMain(code, hote), PASSE_LA_MAIN_MS);
+  t.unref?.();
 }
 
 function passerLaMain(code: string, ancien: string) {
@@ -322,6 +351,7 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
     x.tenu = { ...ENTREE_VIDE };
     x.enAttente = [false, false, false];
     x.appuis = [0, 0, 0];
+    x.envoi = 0;
   }
   s.duel = [j.id, autre.id];
   s.score = null;
@@ -331,7 +361,18 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   s.partie = { match: creerMatch(j.perso, autre.perso), ids: [j.id, autre.id], debutLe: maintenant, dernier: maintenant, reste: 0, images: 0, evenements: [] };
   diffuser(s);
   arreterHorloge(s);
-  s.horloge = setInterval(() => battre(s), BATTEMENT_MS);
+  s.horloge = setInterval(() => {
+    try {
+      battre(s);
+    } catch (erreur) {
+      // Le match ne peut plus avancer : retour au salon, au lieu d'un écran figé et d'une erreur soixante fois par seconde.
+      console.error("[lucarne] match arrêté", erreur);
+      arreterHorloge(s);
+      s.partie = null;
+      s.phase = "attente";
+      diffuser(s);
+    }
+  }, BATTEMENT_MS);
   s.horloge.unref?.();
 }
 
@@ -341,7 +382,8 @@ const ACTIONS = ["saut", "frappe", "pouvoir"] as const;
 export function entree(code: string, jeton: string, e: EntreeEnvoyee) {
   const s = salonDe(code);
   const j = joueurDe(s, jeton);
-  if (s.phase !== "match") return;
+  if (s.phase !== "match" || e.n <= j.envoi) return;
+  j.envoi = e.n;
   ACTIONS.forEach((a, k) => {
     // Un écran rechargé recompte depuis zéro : on repart de son compte.
     const plus = e.appuis[k] > j.appuis[k];

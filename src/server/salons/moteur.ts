@@ -94,11 +94,15 @@ type Salon = {
 /** Limites du serveur. */
 export const MAX_SALONS = 50;
 const VIDE_APRES_MS = 15 * 60_000;
+/** Plus de place pour un nouveau salon : ceux où il n'y a personne ferment plus tôt. */
+const VIDE_SI_PLEIN_MS = 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 /** Un joueur sans connexion passe hors ligne après ce délai (le flux se reconnecte vite après une veille). */
 const GRACE_HORS_LIGNE_MS = 4_000;
 /** L'hôte hors ligne depuis ce délai passe la main. */
 const PASSE_LA_MAIN_MS = 20_000;
+/** Le temps d'ouvrir son flux après avoir pris sa place. */
+const ARRIVEE_MS = 20_000;
 /** Marge ajoutée aux minuteurs, pour la latence du réseau. */
 const MARGE_MINUTEUR_MS = 600;
 /** Au plus une diffusion tous les … ms par salon : les têtes qui glissent ne noient pas le réseau. */
@@ -121,9 +125,10 @@ function etat(): Etat {
 }
 
 function menage(maintenant = Date.now()) {
+  const patience = etat().salons.size < MAX_SALONS ? VIDE_APRES_MS : VIDE_SI_PLEIN_MS;
   for (const [code, s] of etat().salons) {
     const connectes = [...s.joueurs.values()].some((j) => j.connexions > 0);
-    if ((!connectes && maintenant - s.actifLe > VIDE_APRES_MS) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
+    if ((!connectes && maintenant - s.actifLe > patience) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
   }
 }
 
@@ -315,6 +320,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   s.joueurs.set(id, { ...identite, id, jeton, couleur: couleurLibre([...s.joueurs.values()].map((j) => j.couleur), identite.figurine), connexions: 0, enLigne: true, horsLigneDepuis: null, score: 0 });
   if (!s.hoteId || !s.joueurs.has(s.hoteId)) s.hoteId = id;
   diffuser(s);
+  attendreFlux(code, id);
   return id;
 }
 
@@ -349,6 +355,7 @@ export function ecouter(code: string, jeton: string, recevoir: (vue: VueSalon) =
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  veillerHote(code, s);
   j.horsLigneDepuis = null;
   recevoir(vue(s, j));
   if (revient) diffuser(s);
@@ -361,17 +368,33 @@ export function ecouter(code: string, jeton: string, recevoir: (vue: VueSalon) =
   };
 }
 
+/** Une place prise par un écran qui n'ouvre jamais son flux (page fermée aussitôt) : il n'est pas là, personne ne l'attend. */
+function attendreFlux(code: string, id: string) {
+  const t = setTimeout(() => horsLigne(code, id), ARRIVEE_MS);
+  t.unref?.();
+}
+
 function horsLigne(code: string, id: string, maintenant = Date.now()) {
   const s = etat().salons.get(code);
   const j = s?.joueurs.get(id);
-  if (!s || !j || j.connexions > 0) return;
+  if (!s || !j || j.connexions > 0 || !j.enLigne) return;
   j.enLigne = false;
   j.horsLigneDepuis = maintenant;
+  // On n'attend pas celui qui est parti : la cible apparaît dès que ceux qui sont là ont posé.
+  verifierTousPoses(s);
   diffuser(s);
   if (s.hoteId === id) {
     const t = setTimeout(() => passerLaMain(code, id), PASSE_LA_MAIN_MS);
     t.unref?.();
   }
+}
+
+/** Quelqu'un arrive et l'hôte n'est pas là (tout le monde était coupé quand il est parti) : s'il ne revient pas, la main passe. */
+function veillerHote(code: string, s: Salon) {
+  const hote = s.hoteId;
+  if (s.joueurs.get(hote)?.enLigne) return;
+  const t = setTimeout(() => passerLaMain(code, hote), PASSE_LA_MAIN_MS);
+  t.unref?.();
 }
 
 function passerLaMain(code: string, ancien: string) {
@@ -580,7 +603,8 @@ export function poser(code: string, jeton: string, position: number, pose: boole
 function verifierTousPoses(s: Salon) {
   const m = s.manche;
   if (s.phase !== "poser" || !m) return;
-  if (m.devins.every((d) => m.poses.has(d))) reveler(s);
+  const la = m.devins.filter((d) => s.joueurs.get(d)?.enLigne);
+  if (m.devins.every((d) => m.poses.has(d)) || (la.length && la.every((d) => m.poses.has(d)))) reveler(s);
 }
 
 function reveler(s: Salon) {

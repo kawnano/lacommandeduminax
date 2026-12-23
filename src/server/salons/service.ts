@@ -88,7 +88,8 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
   const g = schemaGeste.safeParse(brut);
   if (!g.success) return echec("INVALIDE", "Vérifie ce que tu as écrit.");
   const geste = g.data as Geste;
-  const limite = geste.type === "bouger" ? 900 : 240;
+  // Une tête qui glisse : huit envois par seconde et par joueur, à neuf derrière la même adresse (le même wifi).
+  const limite = geste.type === "bouger" ? 4500 : 240;
   if (!consommer(`salon:${geste.type === "bouger" ? "bouger" : "geste"}:${adresse}`, limite, 60_000)) return echec("TROP_DE_TENTATIVES", "Doucement.");
   return enResultat(async () => {
     if (geste.type === "rejoindre") {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useFlux } from "@/components/jeux/connexion";
 import type { GesteBal, OuvertureBal, VueBal } from "@/lib/bal-masque/salon";
 import type { Resultat } from "@/lib/types";
 
@@ -21,25 +22,19 @@ export const envoyerBal = (code: string, g: GesteBal) => poster<{ moi?: string; 
 /** Ce que le serveur dit de la partie, au fil de l'eau. `ecart` : son horloge moins la nôtre, pour le minuteur. */
 export type Recu = { vue: VueBal; ecart: number };
 
-/** Suit un salon (`code` null : aucun) et lui envoie nos gestes. `ferme` : il n'existe plus. */
+/** Suit un salon (`code` null : aucun) et lui envoie nos gestes. `ferme` : il n'existe plus ; `coupe` : la connexion est perdue. */
 export function useSalonBal(code: string | null) {
   const [recu, setRecu] = useState<Recu | null>(null);
   const [fermeCode, setFerme] = useState<string | null>(null);
-  useEffect(() => {
-    if (!code) return;
-    const flux = new EventSource(`/api/bal-masque/${code}/flux`);
-    flux.onmessage = (e) => {
-      const vue = JSON.parse(e.data) as VueBal;
+  const coupe = useFlux(
+    code && `/api/bal-masque/${code}/flux`,
+    (d) => {
+      const vue = JSON.parse(d) as VueBal;
       setRecu({ vue, ecart: vue.maintenant - Date.now() });
-    };
-    flux.onerror = () => {
-      if (flux.readyState === EventSource.CLOSED) setFerme(code);
-    };
-    return () => {
-      flux.close();
-      setRecu(null);
-    };
-  }, [code]);
+    },
+    () => setFerme(code),
+  );
+  useEffect(() => () => setRecu(null), [code]);
   const agir = useCallback<Agir>(
     async (g) => {
       if (!code) return { ok: false, erreur: "INTROUVABLE", message: "Cette partie est finie." };
@@ -49,5 +44,5 @@ export function useSalonBal(code: string | null) {
     },
     [code],
   );
-  return { recu: recu?.vue.code === code ? recu : null, ferme: !!code && fermeCode === code, agir };
+  return { recu: recu?.vue.code === code ? recu : null, ferme: !!code && fermeCode === code, coupe, agir };
 }
