@@ -6,7 +6,7 @@ Exploration de l'équipe 10 (23/12). Rien n'est branché sur le site.
 - `index.html` et `application.html` : la maquette (cadre ordinateur ou téléphone, clair ou sombre, heure choisie, liste des secrets).
 - `src/` : le code des secrets, un fichier par endroit (`loge` = profil, `accueil`, `jeux`, `bazar`, `dessous` = le sous-sol, `dates`). `maquette.ts` relie chaque geste à son secret.
 - `images/` : les décors et objets, calculés par `atelier/` (Blender). `REPERES.md` donne les positions utiles.
-- `pages/` et `site.css` : les vraies pages du site, capturées avec des données simulées (`capturer.cjs`).
+- `pages/` et `site.css` : les vraies pages du site, capturées avec des données simulées (`capturer.mjs`).
 
 ## Voir la maquette
 

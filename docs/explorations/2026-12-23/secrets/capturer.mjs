@@ -1,11 +1,11 @@
-// Capture les vraies pages du site (données simulées) pour la maquette : npm run dev, puis node capturer.cjs
-const { chromium } = require("playwright");
-const { writeFileSync, mkdirSync } = require("fs");
+// Capture les vraies pages du site (données simulées) pour la maquette : npm run dev, puis node capturer.mjs
+import { chromium } from "playwright";
+import { writeFileSync, mkdirSync } from "fs";
 const PAGES = { accueil: "", jeux: "jeux", bazar: "bazar", profil: "profil", jungles: "jungles" };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHEMIN_CHROMIUM ?? "/opt/pw-browsers/chromium" });
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
-  mkdirSync(`${__dirname}/pages`, { recursive: true });
+  mkdirSync(`${import.meta.dirname}/pages`, { recursive: true });
   for (const [nom, u] of Object.entries(PAGES)) {
     await p.goto(`http://localhost:3000/${u}`);
     await p.waitForTimeout(3000);
@@ -26,8 +26,8 @@ const PAGES = { accueil: "", jeux: "jeux", bazar: "bazar", profil: "profil", jun
         css,
       };
     });
-    writeFileSync(`${__dirname}/pages/${nom}.html`, r.main);
-    if (nom === "accueil") writeFileSync(`${__dirname}/pages/cadre.html`, r.reste);
+    writeFileSync(`${import.meta.dirname}/pages/${nom}.html`, r.main);
+    if (nom === "accueil") writeFileSync(`${import.meta.dirname}/pages/cadre.html`, r.reste);
     writeFileSync(`/tmp/w/css-${nom}.css`, r.css);
     console.log(nom, r.html, r.corps, r.haut, r.main.length, r.reste.length, r.css.length);
   }

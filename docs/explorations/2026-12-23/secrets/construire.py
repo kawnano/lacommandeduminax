@@ -1,5 +1,5 @@
 """Assemble la maquette des secrets : python3 construire.py <dossier de sortie>, puis servir ce dossier.
-pages/ et site.css viennent de capturer.cjs (le vrai site, données simulées) ; images, polices et modèles 3D viennent de public/."""
+pages/ et site.css viennent de capturer.mjs (le vrai site, données simulées) ; images, polices et modèles 3D viennent de public/."""
 import base64, json, re, shutil, subprocess, sys
 from pathlib import Path
 ici = Path(__file__).resolve().parent

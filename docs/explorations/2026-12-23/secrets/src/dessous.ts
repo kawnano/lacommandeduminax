@@ -12,7 +12,6 @@ export async function sousSol(c: Scene) {
   const boite = c.poser(el("dessous"), c.fond);
   boite.innerHTML = `<div class="dessous-image" style="width:${larg}px;height:${haut}px"><img src="images/sous-sol.webp" alt=""><img class="roue" src="images/roue.webp" alt=""></div>`;
   boite.style.height = `${h + 90}px`; // un peu plus : elle rebondit en montant
-  const image = boite.firstElementChild as HTMLElement;
   const roue = boite.querySelector<HTMLElement>(".roue")!;
   // Devant le Rat : le cercle avant de la roue, dans une boîte de même place.
   const avant = c.poser(el("dessous devant"));
