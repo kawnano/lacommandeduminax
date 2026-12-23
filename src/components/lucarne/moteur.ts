@@ -193,7 +193,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
         sc.avancer(m, dt, true);
         signalerTableau(m);
       }
-    } else if (match && solo && !enPause) {
+    } else if (match && solo && !enPause && !(calme.matches && mode === "menu")) {
       reste += dtMatch;
       while (reste >= PAS) {
         pas(match, PAS);

@@ -12,7 +12,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 :where(.lu-jeu) button:not(dialog *){font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 
 /* Les écrans par-dessus la scène */
-.lu-ecran{position:absolute;inset:0;z-index:5;display:grid;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.lu-ecran{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .lu-voile{background:linear-gradient(180deg,rgb(11 16 48/.82) 0%,rgb(11 16 48/.2) 34%,rgb(11 16 48/.25) 55%,rgb(11 16 48/.92) 100%)}
 .lu-centre{place-items:center;background:rgb(11 16 48/.55)}
 .lu-carte{background:var(--lu-panneau);border-radius:22px;padding:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -27,7 +27,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-rond:active{transform:translateY(2px);box-shadow:inset 0 -1px rgb(0 0 0/.3)}
 .lu-rond .ic{width:22px;height:22px}
 .lu-petit{font-size:.8125rem;color:var(--lu-doux);margin:0}
-.lu-petit a{color:var(--lu-jaune);font-weight:700}
+.lu-petit a{display:inline-flex;align-items:center;min-height:2rem;padding:0 .7em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 14%,transparent);color:var(--lu-jaune);font-weight:700}
 .lu-portrait{width:44px;height:44px;border-radius:50%;background:#2a3170;flex:none;object-fit:cover}
 .lu-coin{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none}
 .lu-coin>*{pointer-events:auto}
@@ -40,12 +40,14 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 @media (orientation:portrait){.lu-jeu[data-tactile=true] .lu-indice{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 250px)}}
 .lu-feuille{--j-titre:Bungee,var(--police);--j-titre-graisse:400}
 .lu-bas{display:grid;gap:10px;align-content:end;align-self:end;max-width:30rem;width:100%;justify-self:center}
-.lu-panneau{grid-template-rows:auto 1fr;gap:10px}
+.lu-panneau{grid-template-rows:auto 1fr;gap:10px;overflow:hidden auto;touch-action:pan-y}
 .lu-panneau h2{font-size:1.625rem}
+/* Deux colonnes de panneaux quand le téléphone est couché (plus bas) ; ailleurs, elles se suivent. */
+.lu-colonne{display:contents}
 
 /* Accueil */
 .lu-accueil{grid-template-rows:auto auto 1fr;gap:12px}
-.lu-accueil header{text-align:center;margin-top:52px}
+.lu-accueil>header{text-align:center;margin-top:52px}
 .lu-accueil h1{font-size:clamp(2.5rem,11vw,4.75rem);line-height:.95;color:var(--lu-jaune);text-shadow:0 4px 0 #b4471d,0 8px 24px rgb(0 0 0/.5)}
 .lu-accroche{margin:6px 0 0;font-size:1.0625rem}
 .lu-moi{display:flex;align-items:center;gap:12px;text-align:left}
@@ -67,11 +69,12 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-grille button{aspect-ratio:1;border-radius:50%;padding:0;background:#2a3170;overflow:hidden;transition:transform .1s,box-shadow .1s}
 .lu-grille img{width:100%;height:100%;display:block}
 .lu-grille [aria-checked=true]{box-shadow:0 0 0 3px var(--lu-jaune);transform:scale(1.08)}
-.lu-grille[data-nombre=beaucoup]{grid-template-columns:repeat(8,minmax(0,1fr))}
-.lu-grille[data-nombre=tres]{grid-template-columns:repeat(9,minmax(0,1fr))}
+/* Autant de ronds par ligne que possible, jamais sous 44 px : à neuf, cinq par ligne au téléphone. */
+.lu-grille[data-nombre]{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+@media (max-width:30rem),(max-height:33rem){.lu-grille:not([data-nombre]){grid-template-columns:repeat(5,minmax(44px,56px));justify-content:space-evenly}}
 /* Les personnages à gagner : en ombre, avec un cadenas, tant que leur objectif n'est pas atteint. */
-.lu-grille button[data-verrou]{position:relative;background:#1b2050;overflow:visible}
-.lu-grille [data-verrou] img{filter:brightness(0) opacity(.55);border-radius:50%}
+.lu-grille button[data-verrou]{position:relative;background:#59629f;overflow:visible}
+.lu-grille [data-verrou] img{filter:brightness(0) opacity(.75);border-radius:50%}
 .lu-grille [data-verrou]::after{content:"";position:absolute;right:2%;bottom:2%;width:36%;height:36%;border-radius:50%;background:var(--lu-jaune) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%230b1030'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%230b1030' stroke-width='1.6'/%3E%3C/svg%3E") center/70% no-repeat}
 .lu-objectif{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:4px;padding:10px;border-radius:12px;background:rgb(255 210 63/.1)}
 .lu-cadenas{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%23ffd23f'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%23ffd23f' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -87,7 +90,10 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-nouveau figure{margin:0;display:grid;justify-items:center;gap:4px;animation:lu-sortie .6s cubic-bezier(.3,1.6,.5,1) both}
 .lu-nouveau .lu-portrait{width:72px;height:72px}
 .lu-prochain{display:flex;gap:10px;align-items:center;justify-content:center;font-size:.875rem;color:var(--lu-doux);margin:0}
-.lu-prochain img{width:34px;height:34px;filter:brightness(0) opacity(.6)}
+.lu-prochain b{color:var(--lu-blanc)}
+.lu-prochain>span{text-align:left}
+.lu-prochain i{flex:none;width:40px;height:40px;border-radius:50%;background:#59629f;overflow:hidden}
+.lu-prochain img{display:block;width:100%;height:100%;filter:brightness(0) opacity(.75)}
 .lu-prochain em{font-style:normal;color:var(--lu-jaune);font-weight:800}
 @keyframes lu-sortie{from{transform:scale(.2);opacity:0}}
 .lu-fiche{display:grid;gap:6px}
@@ -121,9 +127,9 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 
 /* Classement */
 .lu-classement{grid-template-rows:auto minmax(0,1fr) auto}
-.lu-liste{display:grid;gap:6px;align-content:start;overflow:hidden;margin:0;padding:0;list-style:none;max-width:30rem;width:100%;justify-self:center}
-.lu-liste li{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:rgb(255 255 255/.06)}
-.lu-liste [data-toi]{background:rgb(255 210 63/.18);box-shadow:inset 0 0 0 2px var(--lu-jaune)}
+.lu-liste{display:grid;gap:6px;align-content:start;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;margin:0;padding:0;list-style:none;max-width:30rem;width:100%;justify-self:center}
+.lu-liste li{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:var(--lu-panneau)}
+.lu-liste [data-toi]{background:color-mix(in srgb,var(--lu-jaune) 22%,rgb(13 17 48));box-shadow:inset 0 0 0 2px var(--lu-jaune)}
 .lu-liste em{font-style:normal;font-family:var(--lu-titre);color:var(--lu-doux)}
 .lu-liste img{width:40px;height:40px;border-radius:50%;background:#2a3170}
 .lu-liste span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -143,8 +149,8 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-reglage .bl-segments{display:flex;gap:3px;padding:3px;border-radius:16px;background:#1b2050}
 .lu-reglage .bl-segments button{min-height:38px;padding:0 14px;border-radius:13px;font-weight:700;color:var(--lu-blanc)}
 .lu-reglage .bl-segments button[aria-checked=true]{background:var(--lu-jaune);color:var(--lu-nuit)}
-.lu-places{display:flex;gap:18px;align-items:center;justify-content:center}
-.lu-places>div{display:grid;justify-items:center;gap:6px;font-size:.875rem;max-width:8rem}
+.lu-places{display:flex;gap:18px;align-items:center;justify-content:center;width:100%}
+.lu-places>div{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;font-size:.875rem;flex:0 1 8rem;min-width:0}
 .lu-places .lu-portrait,.lu-place-vide{width:64px;height:64px}
 .lu-place-vide{border-radius:50%;border:3px dashed rgb(255 255 255/.35)}
 .lu-places b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -188,6 +194,20 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-pave-droit[data-pret=true] [data-t=pouvoir] img{filter:none}
 .lu-pave-droit[data-pret=true] [data-t=pouvoir]{animation:lu-pret .6s infinite alternate}
 @keyframes lu-pret{to{box-shadow:0 0 0 6px rgb(255 210 63/.5)}}
+/* Petit téléphone debout : les cinq boutons tiennent, et le nom passe sous la tête pour se lire en entier. */
+@media (orientation:portrait) and (max-width:22.49rem){
+  .lu-touche{width:60px;height:60px}
+  .lu-touche[data-t=saut]{width:70px;height:70px}
+  .lu-touche[data-t=pouvoir]{width:56px;height:56px}
+  .lu-joueur{flex-wrap:wrap;gap:4px 8px}
+  .lu-joueur>div{flex:1 1 100%}
+  .lu-nom{font-size:.8125rem}
+  /* Le choix : une carte plus courte et six ronds par ligne, la figurine se voit au-dessus. */
+  .lu-grille{gap:4px}
+  .lu-fiche{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 8px;padding:12px 14px}.lu-fiche>:is(p,.lu-stats,.lu-objectif){grid-column:1/-1}
+  .lu-fiche b{font-size:1.1875rem}.lu-pv{font-size:.9375rem}.lu-choix .lu-principal{min-height:52px;font-size:1.125rem}
+  .lu-rang{gap:6px}.lu-rang .lu-bouton{font-size:.8125rem;padding-inline:4px}
+}
 @media (orientation:landscape){
   .lu-touche{width:64px;height:64px;background:rgb(255 255 255/.14)}
   .lu-touche[data-t=saut]{width:72px;height:72px}
@@ -211,7 +231,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 
 @media (min-width:900px) and (min-aspect-ratio:4/3){
   .lu-accueil{grid-template-columns:minmax(0,26rem) 1fr}
-  .lu-accueil header{text-align:left;grid-column:1;margin-top:60px}
+  .lu-accueil>header{text-align:left;grid-column:1;margin-top:60px}
   .lu-accueil .lu-bas{grid-column:1;justify-self:start}
   .lu-accueil .lu-demo{grid-column:1;justify-items:start}
   .lu-voile{background:linear-gradient(90deg,rgb(11 16 48/.9) 0%,rgb(11 16 48/.55) 32%,rgb(11 16 48/0) 60%)}
@@ -228,7 +248,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 /* Téléphone couché : le titre et les boutons à gauche, le match à droite */
 @media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
   .lu-accueil{grid-template-columns:minmax(0,24rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
-  .lu-accueil header{grid-column:1;margin:0 0 0 56px;text-align:left}
+  .lu-accueil>header{grid-column:1;margin:0 0 0 56px;text-align:left}
   .lu-accueil h1{font-size:2rem}
   .lu-accroche{margin-top:2px;font-size:.9375rem}
   .lu-accueil .lu-bas{grid-column:1;gap:8px;justify-self:start}
@@ -237,6 +257,12 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
   .lu-accueil .lu-moi .lu-portrait{width:40px;height:40px}
   .lu-accueil .lu-principal{min-height:48px;padding-block:8px;font-size:1.0625rem}
   /* Le choix de la figurine : sa fiche à gauche, toutes les figurines et le bouton à droite. */
+  .lu-panneau{grid-template-columns:minmax(0,1fr)}
+  .lu-panneau>*{grid-column:1}
+  /* Le duel, pareil : qui joue à gauche, la figurine et le bouton à droite. Le titre est entre les boutons du haut. */
+  .lu-panneau .lu-deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;max-width:52rem;justify-self:center;gap:16px}
+  .lu-deux .lu-colonne{display:grid;gap:10px}
+  .lu-salon{gap:8px}
   .lu-choix .lu-bas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:end;max-width:none;gap:10px 16px}
   .lu-choix .lu-bas>:first-child{grid-row:1/3}
   .lu-voile.lu-accueil{background:linear-gradient(90deg,rgb(11 16 48/.9) 0%,rgb(11 16 48/.55) 45%,rgb(11 16 48/0) 75%)}
@@ -255,6 +281,19 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-bandeau{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:4;margin:0;padding:8px 14px;border-radius:999px;background:var(--lu-panneau);font-weight:700;white-space:nowrap}
 .lu-erreur-flottante{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;z-index:8;width:min(calc(100% - 32px),26rem);text-align:center;cursor:pointer}
 @media (min-width:900px) and (min-aspect-ratio:4/3){.lu-jeu .lu-titre-duel,.lu-score-fin{text-align:left}}
+/* Couché : le titre et le score sur la ligne des boutons du haut. */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .lu-jeu .lu-titre-duel{margin-top:0;line-height:44px;text-align:center}
+  .lu-jeu .lu-titre-duel[data-fin]{font-size:1.75rem;line-height:44px}
+  .lu-tete-duel{display:flex;justify-content:center;align-items:center;gap:20px;padding-inline:56px 108px}
+  .lu-tete-duel .lu-score-fin{margin:0;font-size:1.75rem}
+}
+/* Petit téléphone : le salon de la fin tient au-dessus de la revanche. */
+@media (orientation:portrait) and (max-width:22.49rem){
+  .lu-jeu .lu-titre-duel{margin-top:48px}.lu-jeu .lu-titre-duel[data-fin]{font-size:1.4375rem}.lu-score-fin{margin:0;font-size:1.5rem}
+  .lu-panneau{gap:6px}.lu-salon{gap:8px;padding:12px}.lu-salon .lu-bouton,.lu-deux .lu-principal{min-height:48px;padding-block:8px}
+  .lu-deux .lu-moi{padding:10px 14px}
+}
 
 /* Grand écran (la règle : grands-ecrans.css) : le titre et les boutons s'éloignent des bords. */
 @media (min-width:100rem) and (min-height:50rem){

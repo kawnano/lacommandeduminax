@@ -145,9 +145,13 @@ export function PoidsLourd({ figurineCompte }: { figurineCompte: string | null }
             />
           )}
           <div className="pl-coin pl-coin-combat">
-            <button type="button" className="pl-rond" aria-label="Pause" onClick={() => mettrePause(true)}>
-              <Icone nom="pause" />
-            </button>
+            <span>
+              <button type="button" className="pl-rond" aria-label="Pause" onClick={() => mettrePause(true)}>
+                <Icone nom="pause" />
+              </button>
+              {/* Les réglages, sous la pause : les ouvrir met le combat en pause. */}
+              <BoutonReglages className="pl-rond" clavier="poids" avantOuvrir={() => mettrePause(true)} />
+            </span>
           </div>
         </>
       )}

@@ -148,7 +148,7 @@ test("duel en direct : l'un crée le salon, l'autre rejoint par le lien, le matc
   await page.getByPlaceholder("Ton pseudo").fill("Hôte");
   await page.getByRole("radio", { name: "Le Chat" }).click();
   await page.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(page.getByRole("button", { name: "Lancer le match" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "En attente d'un ami" })).toBeDisabled();
   await sansDefiler(page, "salon du duel");
 
   const autre = (await nouvelAppareil(browser)).page;
@@ -157,7 +157,7 @@ test("duel en direct : l'un crée le salon, l'autre rejoint par le lien, le matc
   await expect(autre).toHaveURL(new RegExp(`/jeux/lucarne/${code}$`));
   await autre.getByPlaceholder("Ton pseudo").fill("Invité");
   await autre.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(autre.getByText("Le match part quand l'autre le lance.")).toBeVisible();
+  await expect(autre.getByText("En attente de Hôte")).toBeVisible();
   await expect(autre.locator(".lu-places")).toContainText("Hôte");
 
   await page.getByRole("button", { name: "Lancer le match" }).click();

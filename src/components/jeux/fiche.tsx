@@ -18,6 +18,9 @@ export type Fiche = {
   etapes: { image: ReactNode; texte: string }[];
 };
 
+/** Un « : » ou un « ? » ne commence jamais une ligne : l'espace qui le précède ne se coupe pas. */
+const insecable = (texte: string) => texte.replace(/ (?=[:;!?])/g, "\u00a0");
+
 /** La fiche : le but en grand, les étapes en vignettes numérotées, à combien on joue. */
 export function FicheJeu({ fiche }: { fiche: Fiche }) {
   return (
@@ -28,7 +31,7 @@ export function FicheJeu({ fiche }: { fiche: Fiche }) {
         </span>
         <p>
           <small>Le but</small>
-          <b>{fiche.but.texte}</b>
+          <b>{insecable(fiche.but.texte)}</b>
         </p>
       </div>
       <ol className="jf-etapes" style={{ ["--n" as string]: fiche.etapes.length }}>
@@ -38,7 +41,7 @@ export function FicheJeu({ fiche }: { fiche: Fiche }) {
               {e.image}
               <i className="jf-num">{i + 1}</i>
             </span>
-            <b>{e.texte}</b>
+            <b>{insecable(e.texte)}</b>
           </li>
         ))}
       </ol>

@@ -269,8 +269,11 @@ function Place({ j, toi }: { j: JoueurPoidsVue; toi: boolean }) {
 /** Avant le combat et entre deux : qui est là, sa figurine, combien sur le ring, lancer (l'hôte) ou attendre. */
 function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; agir: (g: GestePoids) => Promise<void> }) {
   const [change, setChange] = useState(false);
+  /** À la fin : le classement et la revanche d'abord ; qui est là et les réglages, derrière « Le salon ». */
+  const [salon, setSalon] = useState(false);
   const [copie, setCopie] = useState(false);
-  const r = vue.phase === "fin" ? vue.resultat : null;
+  const joue = vue.phase === "fin";
+  const r = joue && !salon ? vue.resultat : null;
   const enLigne = vue.joueurs.filter((j) => j.enLigne).length;
   const hote = vue.joueurs.find((j) => j.hote);
   const surLeRing = Math.max(vue.taille, vue.joueurs.length);
@@ -292,6 +295,14 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
     }
   };
 
+  const lancer = moi.hote ? (
+    <button type="button" className="pl-bouton pl-action" disabled={enLigne < 2} onClick={() => void agir({ type: "lancer" })}>
+      {enLigne < 2 ? "En attente d'un ami" : joue ? "Revanche" : "Lancer le combat"}
+    </button>
+  ) : (
+    <p className="pl-attente">{hote ? `En attente de ${hote.nom}` : "En attente du combat"}</p>
+  );
+
   return (
     <section className={`pl-ecran pl-panneau${r ? " pl-fin" : ""}`} aria-label="Le salon">
       <h2>{titre}</h2>
@@ -304,9 +315,18 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
               OK
             </button>
           </>
+        ) : r ? (
+          <>
+            <Ordre lignes={r.map((l) => ({ id: l.perso, nom: l.nom, toi: l.joueur === vue.moi }))} marques={marquer(r)} moi={r.findIndex((l) => l.joueur === vue.moi)} />
+            <div className="pl-duo">
+              {lancer}
+              <button type="button" className="pl-bouton" onClick={() => setSalon(true)}>
+                Le salon
+              </button>
+            </div>
+          </>
         ) : (
           <>
-            {r && <Ordre lignes={r.map((l) => ({ id: l.perso, nom: l.nom, toi: l.joueur === vue.moi }))} marques={marquer(r)} moi={r.findIndex((l) => l.joueur === vue.moi)} />}
             <ul className="pl-places" aria-label="Dans le salon">
               {vue.joueurs.map((j) => (
                 <Place key={j.id} j={j} toi={j.id === vue.moi} />
@@ -326,17 +346,13 @@ function Salon({ vue, moi, agir }: { vue: VueSalonPoids; moi: JoueurPoidsVue; ag
                 Ma figurine
               </button>
             </div>
-            {moi.hote ? (
+            {moi.hote && (
               <>
                 <Nombres titre="Sur le ring" valeurs={TAILLES} choisi={vue.taille} choisir={(n) => void agir({ type: "taille", taille: n as Taille })} />
                 <SurAccueil code={vue.code} hote={moi.hote} className="pl-nombre pl-sur-accueil" />
-                <button type="button" className="pl-bouton pl-action" disabled={enLigne < 2} onClick={() => void agir({ type: "lancer" })}>
-                  {enLigne < 2 ? "En attente d'un ami" : r ? "Revanche" : "Lancer le combat"}
-                </button>
               </>
-            ) : (
-              <p className="pl-attente">{hote ? `En attente de ${hote.nom}` : "En attente du combat"}</p>
             )}
+            {lancer}
           </>
         )}
       </div>

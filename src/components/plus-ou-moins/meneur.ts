@@ -118,6 +118,8 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
   /** Annule les suites prévues quand on change d'écran. */
   let acte = 0;
   let calme = false;
+  /** On a touché la flèche en pleine partie : la barre se pose, et on montre le résultat. */
+  let rendu = false;
   const abonnes = new Set<() => void>();
   let ecrireTemps: ((reste: number) => void) | null = null;
 
@@ -137,6 +139,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
     reste = REGLES.temps;
     changer({ tour, glisse: vue.tour?.b.id === tour.a.id, paire: vue.paire + 1, ouvert: true, choix: null, verdict: null, juge: false, presse: false, pose: "tient", message: null });
     ecrireTemps?.(reste);
+    if (rendu) void repondre(null);
   }
 
   // ——— La démo de l'accueil : le vrai jeu, qui répond tout seul ———
@@ -144,6 +147,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
   function demo() {
     acte++;
     partie = null;
+    rendu = false;
     const tours = demos[vue.sujet];
     changer({ ...VIDE, paire: vue.paire, tour: null });
     if (calme) return changer({ tour: tours[0], paire: vue.paire + 1, disques: [10, 20, 20, 30], kilos: 180 });
@@ -175,6 +179,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
     const r = await commencerPlus(vue.sujet).catch(() => null);
     if (!r?.ok) return changer({ attente: false, message: r?.message ?? "Pas de réseau. Réessaie." });
     acte++;
+    rendu = false;
     partie = r.donnees.partie;
     changer({ ...VIDE, phase: "jeu", paire: vue.paire, tour: null, bulle: dire("debut"), indice: !dejaVu(INDICE) });
     montrer(r.donnees.tour);
@@ -214,12 +219,12 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
         vibrer(18);
         return plusTard(calme ? 900 : 1050, () => montrer(suite));
       }
-      changer({ juge: true, pose: "lache", bulle: dire(choix ? "rate" : "tard") });
+      changer({ juge: true, pose: "lache", bulle: rendu ? null : dire(choix ? "rate" : "tard") });
       plusTard(330, () => {
         jouerEffet("fracas");
         vibrer([60, 60, 120]);
       });
-      plusTard(calme ? 1200 : 2100, () => {
+      plusTard(calme || rendu ? 1200 : 2100, () => {
         acte++;
         partie = null;
         // Sans compte, le record reste sur l'appareil.
@@ -228,7 +233,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
         if (sansCompte && record) garderMemo({ record: kilos });
         const avant = sansCompte ? vue.record : aBattre;
         if (record) aBattre = kilos;
-        changer({ phase: "fin", bulle: record && avant > 0 && kilos > 200 ? dire("record") : null, record: sansCompte && record ? kilos : vue.record, fin: { tour, valeur, tard: !choix, kilos, record: record && avant > 0, classement: fin?.classement ?? null } });
+        changer({ phase: "fin", bulle: record && avant > 0 && kilos > 200 ? dire("record") : null, record: sansCompte && record ? kilos : vue.record, fin: { tour, valeur, tard: !choix && !rendu, kilos, record: record && avant > 0, classement: fin?.classement ?? null } });
       });
     });
   }
@@ -284,8 +289,16 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
     },
     lancer,
     repondre,
-    /** Retour à l'accueil ; en pleine partie, les kilos déjà soulevés comptent. */
+    /**
+     * Retour à l'accueil. En pleine partie, dès qu'un disque est chargé : la barre se pose et le résultat s'affiche (les kilos
+     * comptent) ; un second appui, si le réseau ne répond pas, ramène à l'accueil.
+     */
     quitter() {
+      if (vue.phase === "jeu" && partie && !rendu && vue.disques.length) {
+        rendu = true;
+        if (vue.ouvert) void repondre(null);
+        return;
+      }
       if (partie) void arreterPlus(partie).catch(() => {});
       demo();
     },

@@ -160,13 +160,13 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-kg{font:400 1.0625rem/1 var(--titre);white-space:nowrap}
 .pm-rangs [data-toi]{background:#f1d68c;color:#1d1708}.pm-rangs [data-toi] .pm-rang{color:inherit}
 .pm-compte,.pm-fin .pm-message{text-align:center;font-size:var(--t-petit);color:var(--pm-craie-doux)}
-.pm-compte a{color:var(--pm-craie)}
+.pm-compte a{display:inline-flex;align-items:center;min-height:2rem;padding:0 .7em;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 14%,transparent);color:var(--pm-craie);font-weight:var(--fort)}
 .pm-deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pm-feuille .pm-sources{font-size:var(--t-mini);text-align:center}
 
 /* Petits téléphones */
 @media (max-width:26rem){.pm-sujets button{font-size:.78125rem;letter-spacing:-.015em}}
-@media (max-width:374px){.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-sujets button{font-size:.75rem;letter-spacing:-.02em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
+@media (max-width:374px){.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-sujets button{font-size:.75rem;letter-spacing:-.02em}.pm-sujets{gap:8px 4px}.pm-sujets button{padding:0;letter-spacing:-.03em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
 @media (max-height:620px) and (max-width:899px){.pm-titre p{display:none}.pm-app{gap:9px}.pm-choix button{min-height:58px}.pm-fin{gap:10px}.pm-rangs li{padding-block:3px}.pm-total b{font-size:2.7rem}}
 
 /* Téléphone couché : la question en haut, une carte de chaque côté, les réponses au milieu */
