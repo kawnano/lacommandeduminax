@@ -1,6 +1,6 @@
 /* La tour du Roi gobelin · la scène : l'entrée de la mine, le filon à toucher, les piocheurs, les porteurs,
-   le Roi sur son trésor (docs/design/tour-gobelin/README.md). Les gobelins sont des images calculées par Blender
-   (sprites.ts) ; le filon, la pépite, le trésor et le rat sont rendus une fois par le moteur 3D (moteur3d.ts).
+   le Roi sur son trésor (docs/design/tour-gobelin/README.md). Les gobelins et le trésor sont des images calculées
+   par Blender (sprites.ts) ; le filon, la pépite et le rat sont rendus une fois par le moteur 3D (moteur3d.ts).
    La scène pose le tout sur une toile 2D. */
 import { METIERS, court } from "@/lib/tour-gobelin/regles";
 import type { Image3d, Moteur3d } from "./moteur3d";
@@ -50,7 +50,7 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
   let roiP = { x: 0, y: 0, h: 0 };
   let decor: HTMLCanvasElement | null = null;
   let echG = 1;
-  let IM: { filon: Image3d; pep: Image3d; tresor: Image3d[]; rat: Image3d[] } | null = null;
+  let IM: { filon: Image3d; pep: Image3d; rat: Image3d[] } | null = null;
   const piocheurs = POSTES.map((d) => ({ ph: Math.random(), d }));
   let marcheurs: Marcheur[] = [], parts: Part[] = [], textes: Texte[] = [], ondes: { x: number; y: number; t: number }[] = [];
   let tps = 0, ecrase = 0, secoue = 0, hopRoi = 0;
@@ -64,12 +64,11 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
     echG = Math.max(0.8, roc.r / 95);
     // Les gobelins qu'on voit tout de suite ; les porteurs viendront avec leur métier.
     for (const r of ["0", "1", "2", "rire", "colere"]) sprite(`roi-${r}`);
+    for (let n = 0; n < 4; n++) sprite(`tresor-${n}`);
     for (let v = 0; v < ALLURES; v++) for (let j = 0; j < 3; j++) sprite(`pioche-${v}-${j}`);
     IM = {
       filon: m.piece({ obj: 7, ech: 1 }, roc.r * 0.98 * DPR, 1.4, -0.4),
       pep: m.piece({ obj: 5, ech: 0.9 }, 120 * DPR * Math.min(1.4, echG), 1.4),
-      // Le trésor : quatre tailles, de la poignée de pièces à la montagne.
-      tresor: [0, 0.33, 0.66, 1].map((f) => m.piece({ obj: 8, ech: 1, fill: f }, roiP.h * DPR * 0.62, 1.3, 0)),
       rat: [1.5, -1.5].map((a) => m.piece({ obj: 6, ech: 1 }, roiP.h * DPR * 0.55, 1.3, a)),
     };
   }
@@ -226,8 +225,9 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
   }
   /** Le trésor du Roi : un tas de pièces qui grossit avec l'or gagné dans la tour, et qui scintille. Rend la hauteur où se tient le Roi. */
   function tresor(): number {
-    const n = niveauTresor(), im = IM!.tresor[n];
-    const w = im.width / DPR, h = im.height / DPR, x = roiP.x + roiP.h * 0.06, y = sol + 6;
+    // Le trésor (une image calculée par Blender), un peu en avant du Roi : il se tient sur son sommet.
+    const n = niveauTresor(), im = sprite(`tresor-${n}`), ppu = roiP.h * 0.32;
+    const w = (im?.l ?? 3) * ppu, h = (im?.h ?? 1) * ppu, x = roiP.x + roiP.h * 0.06, y = sol + 6;
     cx.fillStyle = "rgba(0,0,0,.35)";
     cx.beginPath();
     cx.ellipse(x, y, w * 0.42, w * 0.07, 0, 0, 7);
@@ -237,14 +237,14 @@ export function creerScene(cv: HTMLCanvasElement, m: Moteur3d, partie: Partie, o
     gl.addColorStop(1, "rgba(255,180,50,0)");
     cx.fillStyle = gl;
     cx.fillRect(x - w, y - h * 1.5, w * 2, h * 2);
-    cx.drawImage(im, x - w * im.cx, y - h * (1 - im.pied), w, h);
-    const top = 0.68 * (0.5 + 0.7 * [0, 0.33, 0.66, 1][n]) * roiP.h * 0.62;
+    poser(cx, im, x, y, ppu);
+    const top = (im?.sommet ?? 0.5) * ppu;
     if (!reduit)
       for (const e of ETINC) {
         const k = Math.max(0, Math.sin(tps * 1.6 + e.ph * 9));
         if (k >= 0.25) etoile(x + Math.cos(e.a * 3.7) * w * 0.3, y - top * (0.25 + 0.6 * Math.abs(Math.sin(e.a * 2.1))), (3 + 5 * k) * echG, k);
       }
-    return y - top * 0.55;
+    return y - top * 0.9;
   }
   function regarder(r: number) {
     if (roi.regard !== r) {
