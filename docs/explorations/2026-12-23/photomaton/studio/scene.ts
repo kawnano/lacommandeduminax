@@ -2,8 +2,8 @@
 import { EXPRESSIONS, etatDe, traits, type NomExpression } from "@/lib/expressions";
 import { VISAGES } from "@/lib/visages";
 import { ajouterFond, ajouterLampe, recu, type V3 } from "./lumiere";
-import { aCacher, ACCESSOIRES, AJUSTEMENTS, COMPAGNONS, GESTES, pieces, teteNue, type Endroit, type Geste, type Tenue } from "./bazar";
-import { C, K, lireBras, lireCompagnon, lireDecor, lireFigurine, lireObjet, NB_OS, OS, type Corps, type Squelette } from "./modeles";
+import { aCacher, AJUSTEMENTS, COMPAGNONS, GESTES, pieces, teteNue, type Endroit, type Geste, type Tenue } from "./bazar";
+import { C, K, lireBras, lireCompagnon, lireDecor, lireFigurine, lireObjet, NB_OS, OS, type Squelette } from "./modeles";
 import { axes, projection, type Camera, type Lampe, type Modele, type ModeleDecor, type Moteur, type Objet, type Tirage, type Vue } from "./moteur";
 import { echelle, ID, mul, suite, tourY, translation } from "@/components/jeux/matrices";
 import { poser, type Corpulence, type Os, type Pose } from "./corps";
