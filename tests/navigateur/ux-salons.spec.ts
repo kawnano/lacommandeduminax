@@ -75,6 +75,7 @@ test("La file : le haut de la partie et les trois sortes de réponse tiennent da
       await toutSeTouche(p, ".lf-genres");
     }
   // Couché, « Valider » ne couvre plus le champ.
+  await invite.getByRole("radio", { name: "Mot" }).click();
   await invite.getByPlaceholder("Ta réponse").click({ trial: true });
 });
 
