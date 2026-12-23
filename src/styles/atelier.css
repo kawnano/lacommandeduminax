@@ -65,6 +65,30 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
   .at-scene{height:min(30rem,64svh)}
   .at-actions{justify-content:flex-start}
 }
+/* Téléphone debout : la vitrine laisse toujours voir une rangée entière de choix au-dessus de Retour et Suivant. */
+@media (max-width:859.9px){
+  .at-scene{height:clamp(8rem,100svh - 28.5rem,min(25rem,44svh))}
+  .at-atelier{gap:var(--e3)}
+  .at-panneau{gap:var(--e3)}
+  .at-etape{min-height:2rem}
+  .at-points{margin-block:-.875rem}
+  .at-actions{padding-block:var(--e3) calc(var(--e2) + env(safe-area-inset-bottom))}
+}
+@media (max-width:859.9px) and (max-height:44rem){
+  .at-page{gap:var(--e2)}
+  .at-tuile.corps canvas{width:60px;height:76px}
+  .at-vitrine{padding-bottom:var(--e3)}
+  .at-outils{top:var(--e2);right:var(--e2)}
+}
+/* Téléphone couché : la figurine à gauche sur toute la hauteur, les choix à droite, Retour et Suivant toujours là. */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .at-page{padding-bottom:0}
+  .at-atelier{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--e5);align-items:start}
+  .at-vitrine{position:sticky;top:3.75rem}
+  .at-scene{height:clamp(8rem,100svh - 11.5rem,20rem)}
+  .at-panneau{margin-top:-3.25rem;padding-top:var(--e1)}
+  .at-actions{justify-content:flex-start}
+}
 @media (prefers-reduced-motion:reduce){.at-scene.saute canvas{animation:none}.at-points button::after{transition:none}}
 
 /* Grand écran (la règle : grands-ecrans.css) : la vitrine plus haute, les choix plus larges. */
