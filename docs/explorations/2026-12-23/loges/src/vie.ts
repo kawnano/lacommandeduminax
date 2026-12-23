@@ -9,12 +9,12 @@ import type { Gerbe } from "./etincelles";
 import type { Geste, P3 } from "./format";
 import { carteSol, chemin, libreIci, meubleDe, placeDans, poseDe, SALLE, type Loge, type Objet, type Pose3d, type Sol } from "./monde";
 import type { ModeleFigurine, PoseFigurine } from "./moteur";
+import { FICHES, mouvoir, RIGIDE, TAILLE, type Anim, type ModelePieces } from "./pieces";
 import type { sons as Sons } from "./sons";
 
 export type Lieu = { loge: Loge; sol: Sol; decor: Decor; gerbe: Gerbe; sons: typeof Sons; calme: boolean; amenage: boolean; /** D'où on regarde la pièce : on se tourne un peu vers nous. */ oeil: number };
 export const lireLieu = (loge: Loge) => ({ loge, sol: carteSol(loge) });
 
-const TAILLE = 0.68;
 const PI = Math.PI;
 const versAngle = (a: number, b: number, k: number) => a + (((((b - a) % (2 * PI)) + 3 * PI) % (2 * PI)) - PI) * k;
 const doux = (k: number) => k * k * (3 - 2 * k);
@@ -461,7 +461,7 @@ export function creerPersonne(id: string, modele: ModeleFigurine, proportions: P
 
 /* ── Les compagnons ── */
 
-type Allure = { vole: number; vite: number; taille: number; aime: readonly string[]; traverse?: boolean; trace?: "etincelle" | "bulle" };
+type Allure = { vole: number; vite: number; taille: number; aime: readonly string[]; traverse?: boolean; trace?: "etincelle" | "bulle"; /** Un compagnon du Bazar : sa famille, et son étape (1 à 3). */ lignee?: string; stade?: number };
 /** Chacun sa façon de bouger, et ce qu'il aime dans une loge. */
 export const COMPAGNONS: Record<string, Allure & { nom: string }> = {
   fantome: { nom: "Fantôme", vole: 0.32, vite: 1.3, taille: 0.33, aime: ["paravent", "rideau-velours", "rideau-scene", "squelette", "fenetre"], traverse: true },
@@ -474,6 +474,23 @@ export const COMPAGNONS: Record<string, Allure & { nom: string }> = {
   sirene: { nom: "Sirène", vole: 0.36, vite: 1.2, taille: 0.31, aime: ["aquarium", "monstera", "bouquet", "borne-incendie", "coiffeuse"], trace: "bulle" },
   fee: { nom: "L'IA", vole: 0.62, vite: 2, taille: 0.27, aime: ["tele", "borne", "lampe-table", "neon-etoile", "machine-a-ecrire"], trace: "etincelle" },
 };
+/** Ceux du Bazar : ils grandissent en trois étapes, ou viennent d'un secret. Leurs gestes sont dans leur fiche (pieces.ts). */
+const RARES: Record<string, Partial<Allure>> = {
+  cactus: { vite: 1.4, aime: ["cactus", "monstera", "fenetre", "bazar-juke-box", "tourne-disque"] },
+  chevalier: { vite: 1.7, aime: ["trone-gobelin", "coffre", "table-basse", "bibliotheque", "cheminee"] },
+  dragon: { vite: 1.8, aime: ["cheminee", "bazar-cheminee-noel", "tas-or", "chandelier"] },
+  yeti: { vite: 1.4, aime: ["frigo", "bazar-aquarium", "fenetre", "canape"] },
+  momie: { vite: 1.1, aime: ["lit", "paravent", "squelette", "bazar-citrouille"] },
+  genie: { vole: 0.3, vite: 1.6, aime: ["lanterne-mine", "tas-or", "coffre", "boule-disco"], trace: "etincelle" },
+  coupe: { vite: 1.7, aime: ["podium", "vitrine", "bazar-statue-minax", "miroir"] },
+};
+for (const f of FICHES.values()) {
+  const lignee = f.id.replace(/-\d$/, "");
+  if (!RARES[lignee]) continue;
+  COMPAGNONS[f.id] = { nom: f.titre ?? f.nom, ...{ vole: 0, vite: 1.5, aime: [] }, ...RARES[lignee], ...(f.id === "dragon-1" ? { vite: 0.8 } : f.id === "dragon-3" ? { vole: 0.3 } : {}), taille: TAILLE * (f.taille ?? 0.6) * 0.86, lignee, stade: f.stade };
+}
+/** Les compagnons du Bazar, réunis par lignée. */
+export const LIGNEES = [...new Set(Object.values(COMPAGNONS).flatMap((c) => c.lignee ?? []))].map((l) => ({ id: l, nom: [...FICHES.values()].find((f) => f.id.replace(/-\d$/, "") === l)!.nom, ids: Object.keys(COMPAGNONS).filter((k) => COMPAGNONS[k].lignee === l) }));
 export const NOMS_COMPAGNONS = Object.keys(COMPAGNONS);
 const PETIT: Proportions = { hr: 0.5, cou: -0.4, hanche: -1.12, larg: 0.4, tete: 1, corps: 1, bas: -1.44 };
 
@@ -490,6 +507,7 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
   let bond = 0;
   let phase = Math.random() * 6;
   let salto = 0;
+  let quoi: Anim = "repos";
   const c = { dy: 0, ecrase: 0, roulis: 0, tangage: 0, dl: 0 };
 
   function vivre(l: Lieu, dt: number, t: number, maitre: Personne) {
@@ -572,11 +590,19 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
         q.dl = (1 - salto) * 2 * PI;
       }
     }
-    bond = Math.max(0, bond - dt * 2.3);
+    // Ce que joue un compagnon du Bazar : la joie dure plus longtemps, et son tour à lui revient de temps en temps.
+    quoi = marche ? "marche" : envie === "dodo" ? "dodo" : envie === "aime" || t % 14 < 3.4 ? "special" : "repos";
+    bond = Math.max(0, bond - dt * ("groupes" in modele ? 0.6 : 2.3));
     salto = Math.max(0, salto - dt * 1.8);
     const k = l.calme ? 1 : 1 - Math.exp(-dt * 20);
     for (const n of ["dy", "ecrase", "roulis", "tangage"] as const) c[n] += (q[n] - c[n]) * k;
     c.dl = q.dl;
+  }
+  /** Un compagnon du Bazar bouge ses bras, sa tête et ses yeux : sa fiche dit comment. */
+  function enPieces(choisi: number, t: number, calme: boolean): PoseFigurine {
+    const m = modele as ModelePieces;
+    const anim = bond > 0 ? "joie" : quoi;
+    return { modele: m, proportions: RIGIDE, taille: a.taille, x: p.x, y: Math.max(0, p.y), z: p.z, lacet: p.lacet, choisi, pieces: mouvoir(m, anim, t, calme) };
   }
   return {
     id,
@@ -587,6 +613,6 @@ export function creerCompagnon(id: string, modele: ModeleFigurine, ou: { x: numb
       l.sons.coeur();
       l.gerbe.lancer("coeur", p.x, p.y + 0.9, p.z, 4, { taille: 0.09, force: 0.6 });
     },
-    pose: (choisi = 0): PoseFigurine => ({ modele, proportions: PETIT, taille: a.taille, x: p.x, y: Math.max(0, p.y + c.dy), z: p.z, lacet: p.lacet + c.dl, ecrase: c.ecrase, roulis: c.roulis, tangage: c.tangage, choisi, fantome: id === "fantome" ? 0.28 : 0 }),
+    pose: (choisi = 0, t = 0, calme = false): PoseFigurine => ("groupes" in modele ? enPieces(choisi, t, calme) : { modele, proportions: PETIT, taille: a.taille, x: p.x, y: Math.max(0, p.y + c.dy), z: p.z, lacet: p.lacet + c.dl, ecrase: c.ecrase, roulis: c.roulis, tangage: c.tangage, choisi, fantome: id === "fantome" ? 0.28 : 0 }),
   };
 }

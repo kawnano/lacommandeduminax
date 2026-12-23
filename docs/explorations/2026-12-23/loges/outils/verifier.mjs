@@ -27,6 +27,15 @@ const glisser = async (p, a, b, tactile) => {
 };
 const toucher = async (p, [x, y], tactile) => { tactile ? await p.touchscreen.tap(x, y) : await p.mouse.click(x, y); await p.avancer(0.3); };
 
+/** Fait avancer la maquette jusqu'à ce que ce soit vrai, `s` secondes au plus. */
+const jusqua = async (p, f, s) => {
+  for (let k = 0; k < s * 4; k++) {
+    await p.avancer(0.25);
+    await p.waitForTimeout(40);
+    if (await p.evaluate(f)) return true;
+  }
+  return false;
+};
 async function amenagement(taille) {
   const t = ["tel", "petit", "couche", "tablette"].includes(taille);
   const p = await m.page(taille, "moi=nain");
@@ -37,6 +46,8 @@ async function amenagement(taille) {
   await p.avancer(2.5);
   await p.waitForTimeout(350);
   await p.avancer(0.5);
+  // Au téléphone, la vue s'approche de l'objet choisi : on reprend du recul avant le geste suivant.
+  const recul = async () => { if (t && (await etat(p)).choisi !== null) await p.click("#bulle [data-geste=fini]"); if (t) await p.avancer(2); };
   // Déplacer
   let a = await point(p, 1);
   const s0 = await sol(p, -2, -1), s1 = await sol(p, 1.5, -1.5);
@@ -45,6 +56,7 @@ async function amenagement(taille) {
   D("un canapé glissé arrive où on le lâche", Math.abs(o.x - 1.5) < 0.4 && Math.abs(o.z + 1.5) < 0.4, `${o.x}, ${o.z}`);
   D("il est choisi, ses réglages s'ouvrent", (await etat(p)).choisi === 1 && (await p.isVisible("#bulle [data-geste=tourner]")));
   // Collision : le lâcher sur la table le ramène
+  await recul();
   const avant = await objet(p, 1);
   a = await point(p, 1);
   const b0 = await sol(p, avant.x, avant.z), b1 = await sol(p, 1, 0.5);
@@ -57,6 +69,7 @@ async function amenagement(taille) {
   const r0 = (await objet(p, 1)).r ?? 0;
   await p.click("#bulle [data-geste=tourner]");
   D("tourner d'un huitième", (await objet(p, 1)).r === (r0 + 1) % 8);
+  if (t) D("un seul bouton rouge quand un objet est choisi", !(await p.isVisible("#fini")));
   await p.click('#bulle [data-c="2"]');
   D("changer de couleur", (await objet(p, 1)).c === 2);
   if (t) await p.click("#bulle [data-geste=fini]");
@@ -66,21 +79,25 @@ async function amenagement(taille) {
   await p.click("#refaire");
   D("refaire", (await objet(p, 1)).r === (r0 + 1) % 8);
   // Le cactus suit la table, puis descend au sol
+  await recul();
   a = await point(p, 2, 0.4);
   const t0 = await sol(p, 1, 0.5), t1 = await sol(p, -1.5, 1.25);
   await glisser(p, a, [a[0] + t1[0] - t0[0], a[1] + t1[1] - t0[1]], t);
   const table = await objet(p, 2), v = await p.evaluate(() => { const q = window.loges.decor.vivant(3); return [q.x, q.z]; });
   D("ce qui est posé sur la table la suit", Math.hypot(v[0] - table.x, v[1] - table.z) < 0.05 && Math.abs(table.x + 1.5) < 0.5, `${table.x}, ${table.z}`);
   await p.avancer(0.5);
+  await recul();
   const bas = await sol(p, 2.6, 1.6);
   await glisser(p, await point(p, 3, 0.4), [bas[0], bas[1] + (t ? 34 : 0)], t); // au doigt, l'objet flotte au-dessus
   let c = await objet(p, 3);
   D("le cactus descend de la table", c.sur === undefined && Math.abs(c.x - 2.6) < 0.8, JSON.stringify(c));
+  await recul();
   const dessus = await p.evaluate(() => { const L = window.loges; const q = L.decor.vivant(2); const s = L.projeter([q.x, 0.9, q.z]); return [s.x, s.y + 0]; });
   await glisser(p, await point(p, 3, 0.4), [dessus[0], dessus[1] + (t ? 34 : 0)], t);
   c = await objet(p, 3);
   D("et y remonte", c.sur === 2, JSON.stringify(c));
   // Au mur : du fond vers la gauche
+  await recul();
   const g = await p.evaluate(() => { const q = window.loges.projeter([-4, 1.9, 0]); return [q.x, q.y]; });
   await glisser(p, await point(p, 4), g, t);
   const h = await objet(p, 4);
@@ -103,6 +120,18 @@ async function amenagement(taille) {
   // Recharger garde tout
   await p.click("[data-rayon=piece]");
   await p.click('[data-mur="briques"]');
+  // Une ambiance d'un toucher, et le retour en arrière
+  await p.click("[data-rayon=ambiances]");
+  await p.click('[data-ambiance="tresor"]');
+  await p.click("#mot button");
+  D("« Remettre ma pièce » après une ambiance", (await etat(p)).loge.mur === "briques" && !(await p.locator("#mot[data-ici]").count()));
+  // Un compagnon et un meuble du Bazar
+  await p.click("[data-rayon=compagnon]");
+  await p.click('[data-compagnon="cactus-2"]');
+  await p.click("[data-rayon=jeux]");
+  await p.click('[data-objet="bazar-juke-box"]');
+  D("un compagnon et un meuble du Bazar arrivent", (await jusqua(p, () => window.loges.ami()?.id === "cactus-2" && window.loges.decor.pret(), 15)) && (await etat(p)).loge.objets.some((o) => o.m === "bazar-juke-box"));
+  if (t) await p.click("#bulle [data-geste=fini]");
   await p.click("#fini");
   const garde = JSON.stringify((await etat(p)).loge);
   await p.reload();
@@ -156,8 +185,9 @@ async function vie(taille) {
   await p.waitForTimeout(700);
   await p.avancer(1);
   D("le couloir s'ouvre", (await etat(p)).mode === "couloir");
-  await p.click("#avant");
-  await p.avancer(2);
+  const avant = +(await p.textContent("#neufs"));
+  await p.evaluate(() => window.loges.couloir.vers(1));
+  await p.avancer(3);
   await p.click("#entrer");
   for (let k = 0; k < 12; k++) (await p.avancer(0.2), await p.waitForTimeout(150));
   await p.pret();
@@ -165,11 +195,14 @@ async function vie(taille) {
   D("on entre chez quelqu'un", e.mode === "visite" && e.hote !== e.moi, e.hote);
   await p.avancer(3);
   D("les deux figurines sont là", (await p.evaluate(() => window.loges.gens().length)) === 2);
+  D("ce qui est nouveau se montre", await jusqua(p, () => /Nouveau chez/.test(document.querySelector("#mot[data-ici]")?.textContent ?? ""), 20));
   await p.click("#coucou");
+  D("le coucou : les deux se rejoignent", await jusqua(p, () => { const [a, b] = window.loges.gens(); return a.mode() === "repos" && b.mode() === "repos" && Math.hypot(a.ou().x - b.ou().x, a.ou().z - b.ou().z) < 1.7; }, 16));
   const lui = await p.evaluate(() => window.loges.etat().loge.objets.length);
   await p.click("#maison");
   await p.waitForTimeout(500);
   await p.pret();
+  D("une nouveauté vue ne compte plus", +(await p.textContent("#neufs")) === avant - 1);
   D("on rentre chez soi", (await etat(p)).mode === "vivre" && (await etat(p)).hote === "randonneur" && lui > 5);
 }
 async function cadres(taille) {

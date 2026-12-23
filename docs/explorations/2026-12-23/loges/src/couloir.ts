@@ -3,13 +3,14 @@
  * On le parcourt du doigt ; sa propre figurine marche avec nous et entre.
  */
 import { surnomDe } from "@/lib/bande";
-import { echelle, mul, suite, tourY, translation } from "@/components/jeux/plein-jour/matrices";
+import { echelle, mul, suite, tourY, tourZ, translation } from "@/components/jeux/plein-jour/matrices";
 import { AMBIANCES } from "./ambiances";
 import { parId } from "./catalogue";
 import type { Decor } from "./decor";
 import type { P3 } from "./format";
 import type { Envoi, Halo, Image3d, Lampe, ModeleFigurine, Moteur, Objet, PoseFigurine, Scene } from "./moteur";
 import { MURS, SOLS } from "./piece";
+import { mouvoir, RIGIDE, type ModelePieces } from "./pieces";
 import { PROFILS, type Profil } from "./profils";
 import type { sons as Sons } from "./sons";
 import { nuance, Volume } from "./volume";
@@ -35,22 +36,22 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
     return e;
   };
   const plaques = new Map<string, WebGLTexture>();
-  function plaque(p: Profil) {
-    let t = plaques.get(p.id);
+  const plaque = (p: Profil) => ecrit(surnomDe(p.id).toUpperCase(), "#2a1c08");
+  function ecrit(nom: string, encre: string, corps = 62) {
+    let t = plaques.get(nom);
     if (!t) {
       const c = document.createElement("canvas");
       c.width = 512;
       c.height = 112;
       const g = c.getContext("2d")!;
-      const nom = surnomDe(p.id).toUpperCase();
       g.textAlign = "center";
       g.textBaseline = "middle";
-      let k = 62;
+      let k = corps;
       do g.font = `${(k -= 2)}px Bungee, sans-serif`;
       while (g.measureText(nom).width > 470 && k > 20);
-      g.fillStyle = "#2a1c08";
+      g.fillStyle = encre;
       g.fillText(nom, 256, 60);
-      plaques.set(p.id, (t = moteur.texture(c)));
+      plaques.set(nom, (t = moteur.texture(c)));
     }
     return t;
   }
@@ -68,6 +69,9 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
   const ouvertes = PROFILS.map(() => 0);
   const amis = new Map<string, ModeleFigurine | null>();
   let chargerAmi: ((id: string) => Promise<ModeleFigurine>) | null = null;
+
+  /** Chez qui il y a du nouveau depuis notre dernière visite. */
+  let neufs: ReadonlySet<string> = new Set();
 
   function vivre(dt: number, t: number, tenu: boolean) {
     const max = centre(PROFILS.length - 1);
@@ -174,6 +178,20 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
         choisi: survol === i && !entree ? 0.35 : 0,
         mobile: o > 0.001,
       });
+      if (neufs.has(p.id)) {
+        // Un petit panneau pendu à la poignée : quelque chose a changé derrière cette porte.
+        const pend = calme ? 0.05 : Math.sin(t * 1.9 + i) * 0.07 + 0.03;
+        const N = suite(D, translation(-L / 2, 0, Z), tourY(-o * 1.75), translation(L - 0.13, 1.07, 0.15), tourZ(pend));
+        objets.push({
+          maille: maille("neuf", (v) => {
+            v.or().tube([[-0.16, -0.17, 0], [0, 0.02, 0.01], [0.16, -0.17, 0]], 0.012);
+            v.or("#d99a2b").bloc(0, -0.36, 0, 0.29, 0.2, 0.02, 0.05).laque("#c8281c").bloc(0, -0.36, 0.012, 0.265, 0.175, 0.02, 0.045);
+            v.or("#ffd45c").etoile(0, -0.28, 0.034, 0.075, 0.03);
+          }),
+          M: N, mobile: true, allume: 1,
+        });
+        images.push({ texture: ecrit("NOUVEAU", "#fff4d6", 98), M: suite(N, translation(0, -0.45, 0.04), echelle(0.54, 0.118, 1)) });
+      }
       images.push({ texture: plaque(p), M: suite(D, translation(0, H + 0.48, Z * 0.5 + 0.18), echelle(1.62, 0.354, 1)) });
       objets.push({
         maille: maille(`paillasson|${couleur}`, (v) => {
@@ -207,7 +225,10 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
         const ami = p.compagnon ? amis.get(p.compagnon) : null;
         if (ami && pres < TRAVEE * 2.4) {
           const s = calme ? 0 : Math.abs(Math.sin(t * 2.2 + i));
-          figurines.push({ modele: ami, proportions: { hr: 0.5, cou: -0.4, hanche: -1.12, larg: 0.4, tete: 1, corps: 1, bas: -1.44 }, x: xPorte(i) - 0.98, y: s * 0.05, z: 0.95, taille: 0.3, lacet: 0.5, ecrase: calme ? 0 : (0.5 - s) * -0.05, fantome: p.compagnon === "fantome" ? 0.28 : 0 });
+          const m = "groupes" in ami ? (ami as ModelePieces) : null;
+          const ou = { x: xPorte(i) - 0.98, z: 0.95, lacet: 0.5 };
+          if (m) figurines.push({ modele: m, proportions: RIGIDE, y: 0, ...ou, taille: 0.36, pieces: mouvoir(m, pres < 0.5 ? "joie" : "repos", t + i, calme) });
+          else figurines.push({ modele: ami, proportions: { hr: 0.5, cou: -0.4, hanche: -1.12, larg: 0.4, tete: 1, corps: 1, bas: -1.44 }, x: xPorte(i) - 0.98, y: s * 0.05, z: 0.95, taille: 0.3, lacet: 0.5, ecrase: calme ? 0 : (0.5 - s) * -0.05, fantome: p.compagnon === "fantome" ? 0.28 : 0 });
         }
       }
     }
@@ -239,7 +260,8 @@ export function creerCouloir(moteur: Moteur, decor: Decor, sons: typeof Sons, ca
       const i = Math.round(a / TRAVEE);
       return t > 0 && b > -0.7 && b < HAUT && PROFILS[i] ? i : -1;
     },
-    ouvrir(i: number, qui: { modele: ModeleFigurine; proportions: PoseFigurine["proportions"] }, ami: typeof chargerAmi) {
+    ouvrir(i: number, qui: { modele: ModeleFigurine; proportions: PoseFigurine["proportions"] }, ami: typeof chargerAmi, nouveaux: ReadonlySet<string>) {
+      neufs = nouveaux;
       x = centre(i);
       but = i;
       vitesse = 0;

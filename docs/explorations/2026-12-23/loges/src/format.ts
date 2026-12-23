@@ -62,4 +62,7 @@ export type Meuble = {
   /** Un trophée : comment on le gagne. */
   trophee?: { jeu: string; quoi: string; but: number; unite: string };
   prix?: number;
+  /** Un meuble rare du Bazar : son modèle est un fichier (pieces.ts) au lieu de `corps`, à cette échelle. */
+  fichier?: string;
+  echelle?: number;
 };

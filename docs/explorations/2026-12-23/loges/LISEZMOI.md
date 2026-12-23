@@ -4,9 +4,9 @@ Chacun a sa pièce en 3D : sa figurine y vit, son compagnon la suit, ses vrais t
 
 ## Ce qu'on peut faire
 - **Vivre** : toucher un meuble (18 gestes : s'asseoir, dormir, jouer, cuisiner, danser…), une lampe, un trophée, la figurine, le compagnon ou le sol. Laissée seule, la figurine s'occupe.
-- **Aménager** : 134 objets, 14 ambiances toutes faites, murs, sols, trois heures de la journée, 9 compagnons. On glisse, on tourne, on recolore, on range ; annuler et refaire. Un objet se pose au sol, au mur, au plafond ou sur un autre meuble, qu'il suit.
+- **Aménager** : 142 objets (dont 8 meubles rares du Bazar), 14 ambiances toutes faites, murs, sols, trois heures de la journée, 24 compagnons (dont 15 du Bazar, qui grandissent en trois étapes). On glisse, on tourne, on recolore, on range ; annuler et refaire. Un objet se pose au sol, au mur, au plafond ou sur un autre meuble, qu'il suit.
 - **Trophées** : 13 trophées, en bronze, argent ou or selon les scores. Un trophée pas encore gagné montre où on en est et ne se pose pas.
-- **Le couloir** : une porte par personne, à ses couleurs. On entre, on visite, on fait coucou.
+- **Le couloir** : une porte par personne, à ses couleurs. On entre, on visite, on fait coucou : les deux figurines se rejoignent et la vue s'approche. L'hôte apprend en rentrant qui est passé. Un panneau « Nouveau » pend à la porte de ceux chez qui quelque chose a changé depuis la dernière visite.
 
 Ordinateur : panneau à droite, on tire une vignette dans la pièce, molette, clavier (R tourne, flèches, Suppr, Ctrl+Z, E). Téléphone : la vue suit la figurine, le panneau monte du bas, l'objet tenu flotte au-dessus du doigt, deux doigts pour tourner et zoomer.
 
@@ -19,6 +19,8 @@ node outils/loge.mjs <ambiance>   regarder une ambiance        node outils/planc
 node outils/vignettes.mjs [rayon] recalculer les vignettes
 npx tsc -p tsconfig.json
 ```
+Les modèles du Bazar viennent de `../bazar/modeles` (branche `claude/explo-bazar`) ou du dossier commun du projet ; `node outils/raretes.mjs` recopie leurs fiches.
+
 Aucune dépendance ajoutée : esbuild et Playwright sont déjà ceux du site. Ajouter un meuble : `MODELER.md`.
 
 ## Comment c'est fait
@@ -28,6 +30,7 @@ Aucune dépendance ajoutée : esbuild et Playwright sont déjà ceux du site. Aj
 | `src/moteur.ts`, `src/decor.ts` | Le rendu (WebGL2, sans bibliothèque), la pièce, les lumières |
 | `src/vie.ts` | La figurine et le compagnon : où aller, quoi faire, comment bouger |
 | `src/meubles/` | Les 134 objets, modelés en code : aucun fichier 3D à télécharger |
+| `src/pieces.ts`, `src/raretes.json` | Les modèles du Bazar, animés pièce par pièce |
 | `src/ambiances.ts`, `src/profils.ts` | Les 14 loges prêtes, les profils et scores fictifs |
 | `src/couloir.ts`, `src/app.ts` | Le couloir, l'interface |
 
@@ -38,7 +41,7 @@ Mesuré sans carte graphique : 0,8 à 0,9 Mo à la première visite, 30 à 42 de
 
 ## Pour le mettre sur le site
 Complexité moyenne à forte, en trois étapes :
-1. Une table `loge` (une ligne par compte, la pièce en JSON, environ 3 Ko). Le serveur refait `valider()` de `monde.ts` : objets connus, à leur place, trophées réellement gagnés.
+1. Une table `loge` (une ligne par compte, la pièce en JSON, environ 3 Ko) et une table `visite` (qui, chez qui, quand, coucou ou non) : elle suffit pour « Nouveau » et pour savoir qui est passé. Le serveur refait `valider()` de `monde.ts` : objets connus, à leur place, trophées réellement gagnés.
 2. Les scores réels à la place de `profils.ts` : ils existent déjà pour les statistiques et les exploits.
 3. L'écran `/profil/<pseudo>/loge`, chargé à la demande ; le moteur peut rejoindre celui des autres jeux en 3D.
 

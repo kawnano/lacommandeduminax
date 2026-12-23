@@ -54,6 +54,7 @@ header>*{pointer-events:auto}
 #qui[data-fixe]{pointer-events:none}
 #portrait{width:52px;height:52px;border-radius:50%;background:var(--carte);box-shadow:0 3px 0 var(--bord-carte),var(--ombre-carte);object-fit:cover;flex:none}
 h1{font:400 clamp(17px,1.9vw + 9px,30px)/1.06 Bungee,system-ui;letter-spacing:-.01em;text-wrap:balance}
+h1{transition:opacity .25s}[data-pres] h1{opacity:0}
 #heures{display:flex;background:var(--carte);border-radius:23px;padding:4px;box-shadow:inset 0 1px 0 var(--carte-filet),0 3px 0 var(--bord-carte),var(--ombre-carte)}
 #heures button{width:40px;height:38px;border-radius:19px;display:grid;place-items:center;color:var(--texte-doux)}
 #heures button[aria-pressed=true]{background:var(--or);color:var(--or-texte)}
@@ -106,7 +107,11 @@ h3{font:400 15px/1.2 Bungee,system-ui;margin:4px 0}
 .gagne[data-metal=or] b{color:#a87a13}.gagne[data-metal=argent] b{color:#68757e}.gagne[data-metal=bronze] b{color:#a45f2c}
 [data-theme=sombre] .gagne[data-metal=or] b{color:#f3d37a}[data-theme=sombre] .gagne[data-metal=argent] b{color:#c3cdd4}[data-theme=sombre] .gagne[data-metal=bronze] b{color:#e3a06c}
 
-#mot{position:absolute;left:50%;bottom:calc(112px + var(--bas));translate:-50% 14px;z-index:6;max-width:min(88vw,420px);background:var(--texte);color:var(--fond);border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s var(--courbe)}
+#mot{position:absolute;left:50%;width:max-content;bottom:calc(112px + var(--bas));translate:-50% 14px;z-index:6;max-width:min(88vw,420px);background:var(--texte);color:var(--fond);border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s var(--courbe)}
+#mot:has(img){display:flex;align-items:center;gap:12px;text-align:left;padding:8px 20px 8px 10px}#mot img{border-radius:50%;background:var(--fond);flex:none}
+#mot button{display:flex;align-items:center;gap:9px;padding:13px 20px;font-weight:600;font-size:16px}#mot:has(button){padding:0}#mot[data-ici] button{pointer-events:auto}
+#neufs{font:400 14px/22px Bungee,system-ui;min-width:24px;height:24px;padding:1px 6px;border-radius:12px;background:var(--or);color:var(--or-texte);text-align:center;margin-left:2px}
+#coucou:disabled{opacity:.55;cursor:default}
 #mot b{display:block;font:400 17px/1.2 Bungee,system-ui}
 #mot[data-ici]{opacity:1;translate:-50% 0}
 [data-mode=amenager] #mot{bottom:auto;top:calc(76px + var(--haut))}
@@ -139,6 +144,7 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   .fini{display:none}
   .bas{bottom:34px}
 }
+@media (min-width:900px) and (min-height:540px){.trois{grid-template-columns:repeat(3,1fr)}}
 /* ── Téléphone : le panneau monte du bas, l'objet choisi prend sa place ── */
 @media not all and (min-width:900px) and (min-height:540px){
   #panneau{left:0;right:0;bottom:0;flex-direction:column;border-radius:26px 26px 0 0;box-shadow:0 -10px 34px rgb(20 30 36 / .22);translate:0 105%;padding-bottom:calc(8px + var(--bas))}
@@ -164,6 +170,7 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   .fini{background:var(--action);color:#fff;box-shadow:0 3px 0 var(--bord-action)}
   [data-mode=amenager] :is(#heures,#son,#qui){display:none}
   [data-mode=amenager] header{justify-content:flex-end}
+  [data-choisi] #fini{display:none}
   #heures button{width:36px}
 }
 @media (max-width:420px){
@@ -173,7 +180,7 @@ dialog::backdrop{background:rgb(12 16 18 / .55)}
   #heures button{width:33px}
   .action,.carte{padding:0 20px;font-size:16px}
 }
-@media (max-width:360px){[data-mode=vivre] h1{display:none}}
+@media (max-width:360px){[data-mode=vivre] h1{display:none}.bas{gap:8px}[data-pour=vivre] :is(.action,.carte){padding:0 14px;gap:8px}}
 /* ── Téléphone couché : tout sur le côté ── */
 @media (max-height:539px) and (orientation:landscape){
   header{padding-top:calc(8px + var(--haut));padding-bottom:6px}

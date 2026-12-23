@@ -37,7 +37,7 @@ window.loge = async ({ loge, id, heure, l, h, vue, t = 3, figurines = [] }) => {
   moteur.taille(l, h, 1);
   const s = decor.scene(t);
   const debut = performance.now();
-  moteur.rendre({ vue: v, salle: { l: 8, p: 6.5, h: 3.6 }, figurines: poses, grille: 0, empreinte: null, pose: { c: [0.05, 0.07, 0.09], a: 0.35, y: -0.5 }, ...s });
+  moteur.rendre({ vue: v, salle: { l: 8, p: 6.5, h: 3.6 }, grille: 0, empreinte: null, pose: { c: [0.05, 0.07, 0.09], a: 0.35, y: -0.5 }, ...s, figurines: [...s.figurines, ...poses] });
   moteur.gl.finish();
   const c = document.createElement("canvas");
   c.width = l;

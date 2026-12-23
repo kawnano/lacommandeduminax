@@ -7,7 +7,8 @@ import type { Meuble } from "./format";
 import { matriceBouge } from "./monde";
 import { creerMoteur, type Objet, type Scene } from "./moteur";
 import { MURS, SOLS } from "./piece";
-import { COMPAGNONS, NOMS_COMPAGNONS } from "./vie";
+import { chargerPieces, FICHES, mouvoir, RIGIDE, TAILLE } from "./pieces";
+import { NOMS_COMPAGNONS } from "./vie";
 import { Volume } from "./volume";
 
 const toile = document.createElement("canvas");
@@ -39,6 +40,12 @@ async function rendre(s: Partial<Scene> & { objets: Scene["objets"] }, b: { x: n
   return c;
 }
 async function objet(m: Meuble, c: number) {
+  if (m.fichier) {
+    const modele = await chargerPieces(moteur, m.fichier);
+    const taille = TAILLE * (m.echelle ?? 1);
+    console.log(m.id, "haut de", ((modele.haut - modele.bas) * taille).toFixed(2));
+    return rendre({ objets: [], figurines: [{ modele, proportions: RIGIDE, x: 0, y: 0, z: 0, taille, pieces: mouvoir(modele, "repos", 0.6, false) }] }, { x: m.l / 2, y0: 0, y1: m.h, z: m.p / 2 }, 0.45, 0.3, 192, 192);
+  }
   const r = decor.maillage(m, c);
   const etat = { allume: true, depuis: 0, occupe: false, t: 0.6 };
   const objets: Objet[] = [{ maille: r.corps, M: IDENTITE, allume: 0.8 }];
@@ -102,11 +109,15 @@ FEUILLES.ambiances = async () => {
 FEUILLES.compagnon = async () => {
   const l: [string, HTMLCanvasElement][] = [];
   for (const id of NOMS_COMPAGNONS) {
+    if (FICHES.has(id)) {
+      const modele = await chargerPieces(moteur, id);
+      l.push([`compagnon:${id}`, await rendre({ objets: [], figurines: [{ modele, proportions: RIGIDE, x: 0, y: 0, z: 0, taille: 0.4, lacet: 0.1, pieces: mouvoir(modele, "repos", 0.6, true) }] }, { x: 0.4, y0: 0, y1: (modele.haut - modele.bas) * 0.4, z: 0.2 }, 0.35, 0.12, 192, 192, 1.02)]);
+      continue;
+    }
     const modele = await moteur.charger(id === "fee" ? "/bande/corps/fee.corps" : `/loges/compagnons/${id}.corps`);
     const f = { modele, proportions: { hr: 0.5, cou: -0.4, hanche: -1.12, larg: 0.4, tete: 1, corps: 1, bas: -1.44 }, x: 0, y: 0, z: 0, taille: 0.4, lacet: 0.1, fantome: id === "fantome" ? 0.2 : 0 };
     l.push([`compagnon:${id}`, await rendre({ objets: [], figurines: [f] }, { x: 0.36, y0: 0, y1: (modele.haut - modele.bas) * 0.4, z: 0.2 }, 0.35, 0.12, 192, 192, 1.02)]);
   }
-  void COMPAGNONS;
   return l;
 };
 window.feuilles = () => Object.keys(FEUILLES);

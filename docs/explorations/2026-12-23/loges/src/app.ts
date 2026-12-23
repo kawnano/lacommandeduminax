@@ -14,12 +14,13 @@ import { AFFICHES, PORTRAITS } from "./ecrans";
 import { creerGerbe } from "./etincelles";
 import type { Meuble, P3 } from "./format";
 import { ICONES, type NomIcone } from "./icones";
-import { avecDessus, carteSol, HUITIEME, libre, MAX_OBJETS, meubleDe, PAS, SALLE, trouverPlace, valider, type Heure, type Loge, type Objet } from "./monde";
+import { avecDessus, carteSol, chemin, HUITIEME, libre, libreIci, MAX_OBJETS, meubleDe, PAS, SALLE, trouverPlace, valider, type Heure, type Loge, type Objet } from "./monde";
 import { creerMoteur, type ModeleFigurine, type PoseFigurine, type Scene, type Vue } from "./moteur";
 import { MURS, SOLS } from "./piece";
 import { accorder, logeDe, metal, METAUX, paliers, profilDe, PROFILS, TROPHEES } from "./profils";
 import { sons } from "./sons";
-import { COMPAGNONS, creerCompagnon, creerPersonne, NOMS_COMPAGNONS, type Compagnon, type Lieu, type Personne } from "./vie";
+import { chargerPieces, FICHES } from "./pieces";
+import { COMPAGNONS, creerCompagnon, creerPersonne, LIGNEES, NOMS_COMPAGNONS, type Compagnon, type Lieu, type Personne } from "./vie";
 import VIGNETTES from "./vignettes.json";
 
 declare const FICHIERS: string;
@@ -98,6 +99,12 @@ function demarrer() {
   const charger = (id: string) => {
     let p = modeles.get(id);
     if (!p) {
+      if (FICHES.has(id)) {
+        p = chargerPieces(moteur, id);
+        p.catch(() => modeles.delete(id));
+        modeles.set(id, p);
+        return p;
+      }
       const ami = NOMS_COMPAGNONS.includes(id) && id !== "fee";
       const adresse = ami ? (FICHIERS ? `${FICHIERS}/compagnons/${id}.bin` : `/loges/compagnons/${id}.corps`) : lien(sansCarte && !demande.has("visages") ? `/bande/corps/${id}.corps` : adresseVisage(id));
       p = moteur.charger((s) => lireModele(adresse, s), ami || (sansCarte && !demande.has("visages")) ? undefined : preparerVisage(id));
@@ -122,12 +129,17 @@ function demarrer() {
     gens = [];
     ami = null;
     choisi = null;
+    neuf = null;
+    coucou = false;
+    $<HTMLButtonElement>("#coucou").disabled = false;
+    taire();
     placer(true);
     peindre();
     const chez = visiteur !== null;
     const p = await figurine(habitant, chez ? 0.6 : 0.2, chez ? 0.4 : 3.0);
     if (tour !== arrivee) return;
-    if (chez) p.poser(0.6, 0.6, 0);
+    const ici = chemin(lieu.sol, 0.6, 0.6, 0.6, 0.6).at(-1) ?? [0.6, 0.6]; // la place libre la plus proche
+    if (chez) p.poser(ici[0], ici[1], 0);
     else p.aller(lieu, 0.4, 1.2, () => (p.regarder(p.ou().x + 0.4, 9), p.ressentir("content", temps, 3)));
     p.patienter(5);
     gens = [p];
@@ -136,9 +148,9 @@ function demarrer() {
       const v = await figurine(visiteur, -0.6, 3);
       if (tour !== arrivee) return;
       gens = [p, v];
-      v.aller(lieu, -0.5, 1.5, () => void saluer());
+      v.aller(lieu, -0.5, 1.5, () => (saluer(), montrerNeuf(tour)));
       p.patienter(12);
-    }
+    } else if (mode === "vivre") accueillir(tour);
   }
   async function mettreCompagnon(id: string | null) {
     const tour = arrivee;
@@ -148,6 +160,99 @@ function demarrer() {
     const o = gens[0]?.ou() ?? { x: 0, z: 1 };
     ami = creerCompagnon(id, m, { x: o.x - 0.8, z: Math.min(2.8, o.z + 0.5) });
     ami.caresser(lieu);
+  }
+  /* ── D'une loge à l'autre ── */
+  const vus = new Set((lire("loges:vus") as string[] | null) ?? []);
+  const neufs = () => new Set(PROFILS.filter((p) => p.neuf && p.id !== moi && !vus.has(`${p.id}:${p.neuf.m}`)).map((p) => p.id));
+  let neuf: number | null = null;
+  /** Ce qui a changé ici depuis notre dernière visite brille, et on s'en approche un instant. */
+  function montrerNeuf(tour: number) {
+    const p = profilDe(hote);
+    const o = p.neuf && neufs().has(hote) ? loge.objets.find((q) => q.m === p.neuf!.m) : undefined;
+    if (!o) return;
+    neuf = o.i;
+    setTimeout(() => {
+      const v = decor.vivant(o.i);
+      if (tour !== arrivee || !v) return;
+      vus.add(`${p.id}:${o.m}`);
+      garder("loges:vus", [...vus]);
+      const m = meubleDe(o);
+      if (!coucou) cadrer([v.x, v.y + m.h * 0.5, v.z], H > L ? 0.36 : 0.42, 3.6);
+      dire(`<b>${m.nom}</b>Nouveau chez ${surnomDe(hote).replace(/^L(?=e |a |')/, "l")}`, { html: true, ms: 3400 });
+      sons.magie();
+      v.secoue = 1;
+      gerbe.lancer("etincelle", v.x, v.y + m.h * 0.7, v.z, 14, { taille: 0.09, force: 0.9, monte: 0.5 });
+    }, 1900);
+  }
+  /** Chez soi, on apprend qui est passé. */
+  const coucous = (lire("loges:coucous") as Record<string, string | null> | null) ?? {};
+  function accueillir(tour: number) {
+    const qui = coucous[moi] === undefined ? profilDe(moi).passe : coucous[moi];
+    if (!qui) return;
+    setTimeout(() => {
+      if (tour !== arrivee || mode !== "vivre") return;
+      coucous[moi] = null;
+      garder("loges:coucous", coucous);
+      dire(`<img src="${lien(`/bande/portraits/${qui}-128.webp`)}" alt="" width="44" height="44"><span><b>${surnomDe(qui)}</b>vous a fait coucou</span>`, { html: true, ms: 4200 });
+      gens[0]?.ressentir("attendri", temps, 2.4);
+      sons.coeur();
+    }, 2600);
+  }
+  /** Le coucou : les deux se rejoignent, la vue s'approche, elles sautent de joie. */
+  let coucou = false;
+  function faireCoucou() {
+    const [p, v] = gens;
+    if (!p || !v || coucou) return;
+    coucou = true;
+    $<HTMLButtonElement>("#coucou").disabled = true;
+    const tour = arrivee;
+    const [cx, cz] = [Math.cos(vue.lacet) * 0.62, -Math.sin(vue.lacet) * 0.62];
+    let mieux = { d: Infinity, x: 0, z: 1 };
+    for (let x = -3; x <= 3; x += 0.25)
+      for (let z = -2.2; z <= 2.6; z += 0.25) {
+        // Rien entre eux et nous, et pas trop loin d'où ils sont.
+        const cache = [0.6, 1.1, 1.6, 2.1].reduce((s, k) => {
+          const [a, b] = [x + Math.sin(vue.lacet) * k, z + Math.cos(vue.lacet) * k];
+          return s + [-0.8, 0, 0.8].filter((c) => Math.abs(a + cx * c) < SALLE.l / 2 && Math.abs(b + cz * c) < SALLE.p / 2 && !libreIci(lieu.sol, a + cx * c, b + cz * c)).length;
+        }, 0);
+        const d = Math.hypot(x - v.ou().x, z - v.ou().z) * 0.7 + Math.hypot(x - p.ou().x, z - p.ou().z) * 0.4 + cache * 0.9;
+        if (d < mieux.d && [-1.2, 1.2].every((k) => libreIci(lieu.sol, x + cx * k, z + cz * k)) && libreIci(lieu.sol, x, z)) mieux = { d, x, z };
+      }
+    const { x, z } = mieux;
+    // Chacun arrive de son côté.
+    const cote = (v.ou().x - p.ou().x) * cx + (v.ou().z - p.ou().z) * cz >= 0 ? 1 : -1;
+    v.ressentir("content", temps, 4);
+    p.ressentir("surpris", temps, 1);
+    cadrer([x, 0.85, z], H > L ? 0.36 : 0.44, 9);
+    let la = 0;
+    const pret = () => {
+      if (++la < 2 || tour !== arrivee) return;
+      const devant = [Math.sin(vue.lacet) * 1.5, Math.cos(vue.lacet) * 1.5];
+      p.regarder(x + cx * cote * 0.4 + devant[0], z + cz * cote * 0.4 + devant[1]);
+      v.regarder(x - cx * cote * 0.4 + devant[0], z - cz * cote * 0.4 + devant[1]);
+      ami?.caresser(lieu);
+      for (const [k, ms] of [0, 620, 1240].entries())
+        setTimeout(() => {
+          if (tour !== arrivee) return;
+          for (const q of k === 0 ? [v] : k === 1 ? [p] : [p, v]) {
+            q.sauter(lieu);
+            q.ressentir(k === 2 ? "victoire" : "rire", temps, 2.4);
+            gerbe.lancer("coeur", q.ou().x, q.haut() + 0.1, q.ou().z, k === 2 ? 7 : 4, { taille: 0.13, force: 0.7 });
+          }
+          if (k === 2) gerbe.lancer("etincelle", x, 1.7, z, 16, { taille: 0.09, force: 1.1, monte: 0.6 });
+          sons.coeur();
+        }, ms);
+      setTimeout(() => {
+        coucou = false;
+        $<HTMLButtonElement>("#coucou").disabled = false;
+        if (tour !== arrivee) return;
+        reprendre();
+        dire(`${surnomDe(hote)} le saura en rentrant`);
+      }, 3300);
+    };
+    for (const [q, k] of [[p, -cote], [v, cote]] as const) (q.aller(lieu, x + cx * k, z + cz * k, pret), q.patienter(14));
+    coucous[hote] = moi;
+    garder("loges:coucous", coucous);
   }
   function saluer() {
     const [p, v] = gens;
@@ -171,6 +276,7 @@ function demarrer() {
     decor.poser(loge, temps, entree);
   }
   function changer(l: Loge, { memoire = true } = {}) {
+    if ($("#mot").querySelector("button")) taire();
     if (memoire) {
       passe.push(JSON.stringify(loge));
       if (passe.length > 80) passe.shift();
@@ -189,6 +295,7 @@ function demarrer() {
     vers.push(JSON.stringify(loge));
     choisi = null;
     changer(JSON.parse(s) as Loge, { memoire: false });
+    rapprocher();
     sons.clic();
   }
   const objet = (i: number | null) => loge.objets.find((o) => o.i === i);
@@ -209,6 +316,7 @@ function demarrer() {
     const partis = new Set([i, ...avecDessus(loge, i).map((o) => o.i)]);
     choisi = null;
     changer({ ...loge, objets: loge.objets.filter((o) => !partis.has(o.i)) });
+    rapprocher();
     sons.ranger();
   }
   function tourner(n = 1) {
@@ -228,17 +336,29 @@ function demarrer() {
   function choisir(i: number | null) {
     choisi = i;
     peindre();
+    if (!prise) rapprocher();
+  }
+  /** Au téléphone, la vue s'approche de l'objet choisi, puis reprend du recul. */
+  function rapprocher() {
+    if (mode !== "amenager" || large.matches) return;
+    const v = choisi === null ? null : decor.vivant(choisi);
+    if (v) cadrer([v.but.x * 0.9, Math.min(1.6, v.but.y * 0.8 + 0.5), v.but.z * 0.9], couche.matches ? 0.66 : 0.52, Infinity);
+    else reprendre();
   }
 
   /* ── Les mots ── */
   let effacer = 0;
-  function dire(texte: string, html = false) {
+  function taire() {
+    clearTimeout(effacer);
+    delete $("#mot").dataset.ici;
+  }
+  function dire(texte: string, { html = false, ms = 2600 }: { html?: boolean; ms?: number } = {}) {
     const m = $("#mot");
     if (html) m.innerHTML = texte;
     else m.textContent = texte;
     m.dataset.ici = "";
     clearTimeout(effacer);
-    effacer = window.setTimeout(() => delete m.dataset.ici, 2600);
+    effacer = window.setTimeout(() => delete m.dataset.ici, ms);
   }
 
   /* ── Le panneau ── */
@@ -264,7 +384,11 @@ function demarrer() {
         <div class="moitie"><h3>Sol</h3>${couleurs("cs", sol.couleurs, loge.cs % sol.couleurs.length)}</div><div class="grille larges">${SOLS.map((q) => tuile(`data-sol="${q.id}"`, `sol:${q.id}`, q.nom, "", q.id === loge.sol)).join("")}</div>`;
     }
     if (rayon === "compagnon")
-      return `<div class="grille">${NOMS_COMPAGNONS.map((c) => tuile(`data-compagnon="${c}"`, `compagnon:${c}`, COMPAGNONS[c].nom, "", loge.compagnon === c)).join("")}</div>`;
+{
+      const amis = (l: readonly string[], serre = "") => `<div class="grille${serre}">${l.map((c) => tuile(`data-compagnon="${c}"`, `compagnon:${c}`, COMPAGNONS[c].nom, "", loge.compagnon === c)).join("")}</div>`;
+      const grandir = LIGNEES.filter((l) => l.ids.length > 1);
+      return `${amis(NOMS_COMPAGNONS.filter((c) => !COMPAGNONS[c].lignee))}${amis(LIGNEES.filter((l) => l.ids.length === 1).flatMap((l) => l.ids))}<h3>Ils grandissent</h3>${grandir.map((l) => amis(l.ids, " trois")).join("")}`;
+    }
     if (rayon === "trophees") {
       const poses = new Set(loge.objets.map((o) => o.m));
       const gagnes = TROPHEES.map((m) => ({ m, k: metal(p, m.id), s: p.scores[m.id] ?? 0 })).sort((a, b) => (b.k ?? -1) - (a.k ?? -1) || b.s / b.m.trophee!.but - a.s / a.m.trophee!.but);
@@ -297,6 +421,10 @@ function demarrer() {
 
   const retour = $("#retour");
   function peindre() {
+    const n = neufs().size;
+    $("#neufs").hidden = !n;
+    $("#neufs").textContent = String(n);
+    $("#neufs").setAttribute("aria-label", `${n} nouveautés`);
     racine.dataset.mode = mode;
     racine.dataset.theme = mode !== "couloir" && loge.heure === "nuit" ? "sombre" : "clair";
     racine.toggleAttribute("data-choisi", mode === "amenager" && choisi !== null);
@@ -360,8 +488,8 @@ function demarrer() {
     choisi = null;
     if (oui) {
       but.pente = 0.72;
-      but.zoom = 1;
-      but.suit = false;
+      but.suit = vise = false;
+      but.zoom = large.matches ? 1 : 0.92;
     } else recadrer();
     gens[0]?.lever(lieu);
     gens[0]?.patienter(4);
@@ -374,7 +502,7 @@ function demarrer() {
     const depuis = mode === "visite" ? hote : moi;
     void fondu(() => {
       void charger(moi).then((modele) => {
-        couloir.ouvrir(PROFILS.findIndex((p) => p.id === depuis), { modele, proportions: PROPORTIONS[moi as IdAnimable] }, charger);
+        couloir.ouvrir(PROFILS.findIndex((p) => p.id === depuis), { modele, proportions: PROPORTIONS[moi as IdAnimable] }, charger, neufs());
         mode = "couloir";
         arrivee++;
         peindre();
@@ -415,6 +543,8 @@ function demarrer() {
     but.lacet = 0.62;
     but.pente = 0.46;
     // Au téléphone debout, on s'approche et on suit la figurine : la pièce entière y serait minuscule.
+    vise = false;
+    jusqua = Infinity;
     but.suit = H > L * 1.1;
     but.zoom = but.suit ? pres() : 0.9;
     if (!but.suit) but.cible = [0, 1.15, 0.1];
@@ -459,12 +589,22 @@ function demarrer() {
   }
   /** Un trophée que l'on regarde de près. */
   let vise = false;
-  function approcher(v: Vivant) {
+  let jusqua = Infinity;
+  /** Regarde ce point de près, un moment ou jusqu'à nouvel ordre. */
+  function cadrer(c: P3, zoom: number, duree: number) {
     vise = true;
     but.suit = false;
-    but.cible = [v.x, v.y + (v.o.mur ? 0 : v.m.h * 0.5), v.z];
-    but.zoom = H > L ? 0.26 : 0.3;
+    but.cible = c;
+    but.zoom = zoom;
+    jusqua = temps + duree;
   }
+  function reprendre() {
+    vise = false;
+    jusqua = Infinity;
+    but.suit = mode !== "amenager" && H > L * 1.1;
+    but.zoom = mode === "amenager" ? (large.matches ? 1 : 0.92) : but.suit ? pres() : 0.9;
+  }
+  const approcher = (v: Vivant) => cadrer([v.x, v.y + (v.o.mur ? 0 : v.m.h * 0.5), v.z], H > L ? 0.26 : 0.3, Infinity);
 
   /* ── Les gestes ── */
   const doigts = new Map<number, { x: number; y: number }>();
@@ -602,11 +742,16 @@ function demarrer() {
       but.pente = Math.max(0.1, Math.min(1.25, but.pente + dy * k * 0.8));
       return;
     }
-    const v = prise.v!;
+    deplacer(p);
+  });
+  /** L'objet tenu suit le doigt. */
+  function deplacer(p: { x: number; y: number }) {
+    if (!prise?.v) return;
+    const v = prise.v;
     const o = loge.objets.find((q) => q.i === v.o.i);
     if (!o) return;
     // Un petit objet se montre au-dessus du doigt, pour ne pas être caché dessous.
-    const r = moteur.rayon(p.x, p.y - (prise.tactile && v.m.pose === "objet" ? 34 : 0));
+    const r = moteur!.rayon(p.x, p.y - (prise.tactile && v.m.pose === "objet" ? 34 : 0));
     const q = am.viser(loge, decor, o, r, prise);
     if (!q || JSON.stringify(q) === JSON.stringify(o)) return;
     loge = am.remplacer(loge, q);
@@ -615,7 +760,17 @@ function demarrer() {
     v.alerte = bon ? 0 : 1;
     decor.poser(loge, temps);
     if ((q.sur ?? -1) !== (o.sur ?? -1) || q.mur !== o.mur) sons.clic();
-  });
+  }
+  /** Au téléphone, tenu contre un bord, il entraîne la vue avec lui. */
+  function entrainer(dt: number) {
+    const p = prise?.tactile && prise.quoi === "objet" && prise.bouge ? [...doigts.values()][0] : null;
+    if (!p || large.matches || but.zoom > 0.8) return; // toute la pièce se voit déjà
+    const bord = (v: number, a: number, b: number) => (v < a + 54 ? (v - a - 54) / 54 : v > b - 54 ? (v - b + 54) / 54 : 0);
+    const [dx, dy] = [bord(p.x, marges[3], L - marges[1]), bord(p.y, marges[0], H - marges[2])].map((v) => Math.max(-1, Math.min(1, v)));
+    if (!dx && !dy) return;
+    glisserVue(dx * dt * 230, dy * dt * 230);
+    deplacer(p);
+  }
   const finir = (e: PointerEvent) => {
     if (!doigts.delete(e.pointerId)) return;
     ecart = 0;
@@ -627,6 +782,7 @@ function demarrer() {
         prise = g;
         lacher(e.type === "pointercancel");
         prise = null;
+        rapprocher();
       } else if (mode === "couloir") couloir.lancer(performance.now() - g.quand < 90 ? -g.vx : 0);
       return;
     }
@@ -648,6 +804,7 @@ function demarrer() {
   function glisserVue(dx: number, dy: number) {
     but.suit = false;
     vise = true;
+    jusqua = Infinity;
     const k = (vue.dist * Math.tan(fov / 2) * 2) / H;
     const [s, c] = [Math.sin(vue.lacet), Math.cos(vue.lacet)];
     const [a, b] = [dx * k, (dy * k) / Math.max(0.35, Math.sin(vue.pente))];
@@ -667,11 +824,7 @@ function demarrer() {
       else if (choisi !== null) choisir(null);
       return;
     }
-    if (vise) {
-      vise = false;
-      if (H > L * 1.1) (but.suit = true), (but.zoom = pres());
-      else but.zoom = 0.9;
-    }
+    if (vise && !coucou) reprendre();
     const pers = quiEstLa(x, y);
     if (pers) {
       if ("caresser" in pers) return pers.caresser(lieu);
@@ -689,7 +842,7 @@ function demarrer() {
       if (v.m.trophee) {
         approcher(v);
         const s = profilDe(hote).scores[v.m.id] ?? 0;
-        dire(`<b>${v.m.nom}</b>${v.m.trophee.quoi} : ${s.toLocaleString("fr")}`, true);
+        dire(`<b>${v.m.nom}</b>${v.m.trophee.quoi} : ${s.toLocaleString("fr")}`, { html: true });
         sons.magie();
         gerbe.lancer("etincelle", v.x, v.y + 0.4, v.z, 6, { taille: 0.06, force: 0.35, monte: 0.3 });
         moiIci?.utiliser(lieu, o, gens);
@@ -759,8 +912,10 @@ function demarrer() {
       // De nouveaux numéros : tout arrive, plutôt que de se transformer.
       const n = numero();
       choisi = null;
+      rapprocher();
       changer({ ...l, objets: l.objets.map((o) => ({ ...o, i: o.i + n, ...(o.sur !== undefined ? { sur: o.sur + n } : {}) })) });
       sons.magie();
+      dire(`<button type="button">${$("#defaire").innerHTML}Remettre ma pièce</button>`, { html: true, ms: 8000 });
       gens[0]?.ressentir("waouh", temps, 2);
     } else if (d.mur) (changer({ ...loge, mur: d.mur, cm: d.mur === loge.mur ? loge.cm : 0 }), sons.poser(0.3));
     else if (d.sol) (changer({ ...loge, sol: d.sol, cs: d.sol === loge.sol ? loge.cs : 0 }), sons.poser(0.3));
@@ -843,7 +998,8 @@ function demarrer() {
   $("#amenager").addEventListener("click", () => (sons.ouvrir(), amenager(true)));
   $("#fini").addEventListener("click", () => amenager(false));
   $("#visiter").addEventListener("click", () => (sons.ouvrir(), allerCouloir()));
-  $("#coucou").addEventListener("click", () => (sons.ouvrir(), saluer()));
+  $("#coucou").addEventListener("click", () => (sons.ouvrir(), faireCoucou()));
+  $("#mot").addEventListener("click", (e) => (e.target as Element).closest("button") && (taire(), remonter(passe, futur)));
   $("#maison").addEventListener("click", rentrer);
   retour.addEventListener("click", () => (mode === "visite" ? allerCouloir() : rentrer()));
   $("#defaire").addEventListener("click", () => remonter(passe, futur));
@@ -961,6 +1117,10 @@ function demarrer() {
       moteur!.rendre({ ...s, halos: [...s.halos, ...gerbe.vivre(dt)] });
       return;
     }
+    if (temps > jusqua) reprendre();
+    entrainer(dt);
+    // De près, le mur passe derrière le titre : il s'efface.
+    racine.toggleAttribute("data-pres", vise && mode !== "amenager");
     regarderAutour(dt);
     lieu.oeil = vue.lacet;
     decor.vivre(dt, temps, vue.lacet);
@@ -971,8 +1131,11 @@ function demarrer() {
     void curseur;
     for (const p of gens) p.vivre(lieu, dt, temps, gens, regard);
     if (ami && gens[0]) ami.vivre(lieu, dt, temps, gens[0]);
+    const brille = neuf === null ? undefined : decor.vivant(neuf);
+    if (brille && !calme && Math.random() < dt * 2.6) gerbe.lancer("etincelle", brille.x + (Math.random() - 0.5) * brille.m.l, brille.y + (0.3 + Math.random() * 0.8) * brille.m.h, brille.z + brille.m.p * 0.4, 1, { taille: 0.09, force: 0.12, monte: 0.12 });
+    if (brille) brille.choisi = Math.max(brille.choisi, 0.22 + 0.16 * Math.sin(temps * 3));
     const s = decor.scene(temps);
-    const figurines: PoseFigurine[] = [...gens.map((p) => p.pose(temps)), ...(ami ? [ami.pose()] : [])];
+    const figurines: PoseFigurine[] = [...s.figurines, ...gens.map((p) => p.pose(temps)), ...(ami ? [ami.pose(0, temps, calme)] : [])];
     const o = objet(choisi);
     // Un projecteur doux suit la figurine : la nuit, on la voit toujours.
     const ici = (mode === "visite" ? gens[1] : gens[0])?.ou();

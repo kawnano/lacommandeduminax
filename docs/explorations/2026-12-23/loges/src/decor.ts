@@ -4,11 +4,12 @@ import { parId } from "./catalogue";
 import { creerEcrans } from "./ecrans";
 import type { Bouge, Meuble, P3 } from "./format";
 import { COTES, longueurMur, matriceBouge, meubleDe, poseDe, repereMur, SALLE, type Cote, type Heure, type Loge, type Objet as Pose, type Pose3d } from "./monde";
-import type { Envoi, Halo, Image3d, Lampe, Moteur, Objet, Scene } from "./moteur";
+import type { Envoi, Halo, Image3d, Lampe, Moteur, Objet, PoseFigurine, Scene } from "./moteur";
 import { MURS, socle, SOLS } from "./piece";
+import { chargerPieces, mouvoir, RIGIDE, TAILLE, type ModelePieces } from "./pieces";
 import { Volume } from "./volume";
 
-type Maillage = { corps: Envoi; verre?: Envoi; parties: Envoi[]; triangles: number };
+type Maillage = { corps: Envoi; verre?: Envoi; parties: Envoi[]; triangles: number; /** Un meuble rare : son modèle, une fois chargé. */ modele?: ModelePieces };
 /** Un objet vivant : sa place suit celle de la loge avec un peu de retard, comme si on le portait. */
 export type Vivant = {
   o: Pose;
@@ -47,7 +48,7 @@ export const HEURES: Record<Heure, { clair: P3; sombre: P3; lampes: number; halo
   nuit: { clair: [0.31, 0.36, 0.6], sombre: [0.17, 0.19, 0.36], lampes: 1, halo: 0.36 },
 };
 /** Ce qui tremble comme une flamme. */
-const FLAMMES = new Set(["cheminee", "chandelier", "lustre", "lanterne-mine"]);
+const FLAMMES = new Set(["cheminee", "bazar-cheminee-noel", "chandelier", "lustre", "lanterne-mine"]);
 const ZERO: Required<Bouge> = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, e: 1 };
 const vers = (a: number, b: number, k: number) => a + (b - a) * k;
 const versAngle = (a: number, b: number, k: number) => a + (((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * k;
@@ -67,6 +68,19 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
   let premier = true;
 
   const cle = (m: Meuble, c: number) => `${m.id}|${m.couleurs ? c % m.couleurs.length : 0}`;
+  /** Les modèles des meubles rares arrivent par le réseau : ils se posent quand ils sont là. */
+  const modeles = new Map<string, Promise<void>>();
+  function rare(m: Meuble) {
+    let p = modeles.get(m.id);
+    if (!p) {
+      p = chargerPieces(moteur, m.fichier!).then((modele) => {
+        mailles.set(cle(m, 0), { corps: moteur.mailler(new Volume(), { ao: false }), parties: [], triangles: modele.nb / 3, modele });
+      });
+      p.catch(() => modeles.delete(m.id));
+      modeles.set(m.id, p);
+    }
+    return p;
+  }
   function maillage(m: Meuble, c = 0): Maillage {
     const k = cle(m, c);
     let r = mailles.get(k);
@@ -180,7 +194,8 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
     let budget = 9;
     for (const v of vivants.values()) {
       const avant = v.x + v.y * 7 + v.z * 13 + v.ry * 3 + v.e * 5 + v.leve;
-      if (!v.maille && t >= v.quand && budget > 0) {
+      if (!v.maille && v.m.fichier && !mailles.has(cle(v.m, 0))) void rare(v.m);
+      else if (!v.maille && t >= v.quand && budget > 0) {
         const d = performance.now();
         v.maille = maillage(v.m, v.o.c);
         budget -= performance.now() - d;
@@ -238,12 +253,13 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
   }
 
   /** Tout ce que le moteur dessine de la loge. */
-  function scene(t: number): Pick<Scene, "objets" | "verres" | "images" | "lampes" | "clair" | "sombre" | "version"> & { halos: Halo[] } {
+  function scene(t: number): Pick<Scene, "objets" | "verres" | "images" | "lampes" | "clair" | "sombre" | "version" | "figurines"> & { halos: Halo[] } {
     const objets: Objet[] = [];
     const verres: Objet[] = [];
     const images: Image3d[] = [];
     const halos: Halo[] = [];
     const lampes: (Lampe & { f: number })[] = [];
+    const figurines: PoseFigurine[] = [];
     if (loge) {
       const { l, p, h } = SALLE;
       const s = SOLS.find((q) => q.id === loge!.sol) ?? SOLS[0];
@@ -263,7 +279,13 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
       if (!v.maille || v.e < 0.01 || (cote && visibles[cote] < 0.02)) continue;
       const mobile = v.tenu || v.e !== 1 || v.secoue > 0;
       const commun = { allume: v.allume, choisi: v.choisi, alerte: v.alerte };
-      objets.push({ maille: v.maille.corps, M: v.M, mobile, sansOmbre: v.m.pose === "tapis", ...commun });
+      const r = v.maille.modele;
+      if (r)
+        figurines.push({
+          modele: r, proportions: RIGIDE, x: v.x, y: v.y + v.leve, z: v.z, lacet: v.ry, roulis: v.penche[0] + (v.secoue > 0 && !calme ? Math.sin((1 - v.secoue) * 34) * v.secoue * 0.05 : 0), taille: TAILLE * (v.m.echelle ?? 1) * v.e, choisi: v.choisi,
+          pieces: mouvoir(r, v.occupe || v.secoue > 0 ? "joie" : "repos", t + v.o.i * 0.7, calme),
+        });
+      else objets.push({ maille: v.maille.corps, M: v.M, mobile, sansOmbre: v.m.pose === "tapis", ...commun });
       v.m.parties?.forEach((p, i) => objets.push({ maille: v.maille!.parties[i], M: mul(v.M, mul(translation(...p.pivot), matriceBouge(v.parties[i]))), mobile: true, ...commun }));
       if (v.maille.verre) verres.push({ maille: v.maille.verre, M: v.M, allume: v.allume });
       for (const q of v.m.ecrans ?? []) {
@@ -283,7 +305,7 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
       }
     }
     lampes.sort((a, b) => b.f - a.f);
-    return { objets, verres, images, halos, lampes: lampes.slice(0, 6), clair: teinte.clair, sombre: teinte.sombre, version };
+    return { objets, verres, images, halos, figurines, lampes: lampes.slice(0, 6), clair: teinte.clair, sombre: teinte.sombre, version };
   }
 
   /** L'objet touché par ce rayon : le plus proche dont la boîte est traversée. */
@@ -320,7 +342,7 @@ export function creerDecor(moteur: Moteur, calme: boolean) {
   }
 
   return {
-    poser, vivre, scene, viser, maillage, ecrans,
+    poser, vivre, scene, viser, maillage, rare, ecrans,
     vivant: (i: number) => vivants.get(i),
     vivants: () => vivants.values(),
     /** Tout est modelé et posé. */

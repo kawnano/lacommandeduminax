@@ -37,6 +37,8 @@ export type PoseFigurine = {
   choisi?: number;
   /** De 0 (opaque) à 1 (invisible) : le Fantôme. */
   fantome?: number;
+  /** Un modèle en plusieurs pièces (pieces.ts) : quoi dessiner, et où. */
+  pieces?: readonly { debut: number; nb: number; M: Matrice }[];
 };
 export type Vue = { cible: P3; lacet: number; pente: number; dist: number; fov: number; marges: [number, number, number, number] };
 export type Scene = {
@@ -313,6 +315,19 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
         gl.drawElements(gl.TRIANGLES, m.nb, gl.UNSIGNED_SHORT, 0);
         gl.depthFunc(gl.LESS);
         gl.disable(gl.BLEND);
+      } else if (f.pieces) {
+        const r = rotation(lacet, f.tangage ?? 0, f.roulis ?? 0);
+        for (const { debut, nb, M } of f.pieces) {
+          const q = new Float32Array(9);
+          const o = [0, 0, 0];
+          for (let l = 0; l < 3; l++) {
+            for (let c = 0; c < 3; c++) q[c * 3 + l] = r[l] * M[c * 4] + r[3 + l] * M[c * 4 + 1] + r[6 + l] * M[c * 4 + 2];
+            o[l] = (r[l] * M[12] + r[3 + l] * M[13] + r[6 + l] * M[14]) * f.taille;
+          }
+          gl.uniformMatrix3fv(u.rot, false, q);
+          gl.uniform3f(u.pos, f.x + o[0], f.y + o[1], f.z + o[2]);
+          gl.drawElements(gl.TRIANGLES, nb, gl.UNSIGNED_SHORT, debut * 2);
+        }
       } else gl.drawElements(gl.TRIANGLES, m.nb, gl.UNSIGNED_SHORT, 0);
     }
   }

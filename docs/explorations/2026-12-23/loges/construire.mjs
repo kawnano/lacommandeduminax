@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
 import { ICI, options, RACINE } from "./outils/empaqueter.mjs";
+import { BAZAR, modeles } from "./outils/raretes.mjs";
 
 const D = path.join(ICI, "dist");
 fs.rmSync(D, { recursive: true, force: true });
@@ -20,6 +21,7 @@ for (const f of FIGURINES) {
 }
 for (const f of ["course", "lucarne", "neuf", "poids", "bal", "plus", "tour", "etage", "balance", "nain", "contrat", "file", "tierlist"]) copier(path.join(P, `jeux/affiches/${f}.webp`), `fichiers/jeux/affiches/${f}.webp`);
 for (const f of fs.readdirSync(path.join(ICI, "compagnons"))) copier(path.join(ICI, "compagnons", f), `fichiers/compagnons/${f.replace(".corps", ".bin")}`);
+for (const f of modeles()) copier(path.join(BAZAR, `modeles/${f}.corps`), `fichiers/loges/bazar/${f}.bin`);
 for (const f of fs.readdirSync(path.join(ICI, "vignettes"))) copier(path.join(ICI, "vignettes", f), `fichiers/vignettes/${f}`);
 const tout = fs.readdirSync(D, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
 console.log(`${tout.length} fichiers, ${Math.round(tout.reduce((s, f) => s + fs.statSync(path.join(f.parentPath, f.name)).size, 0) / 1024)} Ko ; app.js ${Math.round(fs.statSync(path.join(D, "app.js")).size / 1024)} Ko`);
