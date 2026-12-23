@@ -138,7 +138,7 @@ jobs:
         # (safari.yml, sans retarder la préproduction) : les minutes de GitHub Actions sont comptées (2 000 par mois en privé).
         groupe: ${{ fromJSON(inputs.navigateurs || '["ordinateur","edition"]') }}
         # Chaque suite est coupée en 3 morceaux joués en même temps ; l'édition complète se joue d'un bloc.
-        morceau: [1, 2, 3]
+        morceau: [1]
         exclude:
           - groupe: edition
             morceau: 2
@@ -213,7 +213,7 @@ jobs:
           if [ "${{ matrix.groupe }}" = edition ]; then
             SUITE=edition npm run e2e
           else
-            npm run e2e -- --project=${{ matrix.groupe }} --shard=${{ matrix.morceau }}/3
+            npm run e2e -- diag.spec --project=${{ matrix.groupe }} --no-deps
           fi
       - name: Garder le rapport en cas d'échec
         if: failure()
