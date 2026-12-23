@@ -7,7 +7,7 @@ import { couleurLibre, teinteJoueur } from "@/lib/joueurs";
 import { sansArticle, surnomDe } from "@/lib/bande";
 import { IDS as LUTTEURS } from "@/lib/poids-lourd/regles";
 import type { NomExpression } from "@/lib/expressions";
-import { EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type JoueurVue, type Phase, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette } from "./commun";
+import { EPREUVES, EQUIPES, IDS_EPREUVES, POSES, SURPRISES, type Geste, type IdEpreuve, type IdSurprise, type JoueurVue, type Phase, type Reglages, type Trophee, type VueCommune, type VueEcran, type VueManette } from "./commun";
 import { creerEpreuve, type Epreuve, type Faits, type Participant } from "./epreuves";
 import { creerVoix, type Moment } from "./textes";
 
@@ -310,6 +310,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
       hasard,
       vus,
       t: () => t,
+      heure: () => horloge,
       dans: (ms, f) => plusTard(ms, () => cette === etape && f(), true),
       minuteur,
       changer,
@@ -357,11 +358,11 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     if (reglages.surprises && joueurs.size > 2 && (avantFinale || numero % 2 === 0)) return surprendre(avantFinale);
     tirer();
   }
-  function surprendre(avantFinale: boolean) {
+  function surprendre(avantFinale: boolean, voulue?: IdSurprise) {
     const l = classement();
     const [premier, dernier] = [l[0], l.at(-1)!];
     const possibles = (Object.keys(SURPRISES) as IdSurprise[]).filter((s) => !surprisesFaites.includes(s) && (s !== "rideau" || avantFinale) && (s !== "impots" || premier.points - dernier.points > 60) && (s !== "choix" || proposer().length > 1));
-    const id = possibles[Math.floor(hasard() * possibles.length)];
+    const id = voulue ?? possibles[Math.floor(hasard() * possibles.length)];
     if (!id) return tirer();
     surprisesFaites.push(id);
     let montant = 0;
@@ -562,6 +563,40 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
     for (const j of joueurs.values()) if (!j.robot) envoyer(j.id, vueManette(j, c));
   }
 
+  /** Pour la démonstration : aller droit à un moment, avec des points déjà gagnés pour que le classement raconte quelque chose. */
+  function sauterA(quoi: IdEpreuve | IdSurprise | "ceremonie" | "photo") {
+    if (joueurs.size < 2) return;
+    if (jeu) jeu = null;
+    dedans.clear();
+    pause = null;
+    surprise = tirage = ceremonie = null;
+    photo = null;
+    rideau = false;
+    allies = null;
+    imposeur = null;
+    for (const j of joueurs.values()) {
+      if (!j.points) j.points = 60 + Math.round(hasard() * 150);
+      if (!j.bilan.length) j.bilan.push({ epreuve: "quiz", gain: j.points, place: 1 });
+      Object.assign(j, { gain: null, pret: false, pose: null });
+    }
+    if (!numero) numero = 1;
+    classer();
+    if (quoi in EPREUVES) {
+      if (numero >= reglages.nombre) numero = reglages.nombre - 1;
+      return annoncer(quoi as IdEpreuve);
+    }
+    if (quoi === "ceremonie") {
+      for (const j of joueurs.values()) if (!j.faits.bonnes && !j.faits.pris) Object.assign(j.faits, { pris: Math.floor(hasard() * 4), bonnes: 2 + Math.floor(hasard() * 3), rapide: 5000 + hasard() * 9000, vols: hasard() < 0.2 ? 1 : 0, partages: 1 });
+      numero = reglages.nombre;
+      return cloturer();
+    }
+    if (quoi === "photo") {
+      numero = reglages.nombre;
+      return photographier();
+    }
+    surprendre(quoi === "rideau", quoi as IdSurprise);
+  }
+
   /** Le temps passe. À appeler souvent (toutes les 16 à 50 ms) avec l'heure réelle. */
   function battre(maintenant: number) {
     const dt = horloge ? Math.min(120, maintenant - horloge) : 0;
@@ -590,7 +625,7 @@ export function creerSoiree({ code, hasard = Math.random, envoyerEcran, envoyer 
   }
   dire("accueil");
   return {
-    code, rejoindre, robots, connecter, ecran, geste, battre, retirer, vueEcran,
+    code, rejoindre, robots, connecter, ecran, geste, battre, retirer, vueEcran, sauterA,
     vueDe: (id: string) => (joueurs.has(id) ? vueManette(joueurs.get(id)!) : null),
     joueurDuJeton: (jeton: string) => liste().find((j) => j.jeton === jeton)?.id ?? null,
     get phase() { return phase; },

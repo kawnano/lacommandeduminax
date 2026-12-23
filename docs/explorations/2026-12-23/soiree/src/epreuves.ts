@@ -19,6 +19,8 @@ export type Contexte = {
   vus: Set<string>;
   /** Le temps de la soirée (ms) : il s'arrête quand elle est en pause. */
   t: () => number;
+  /** L'heure réelle, pour dater les images : elle, ne s'arrête jamais. */
+  heure: () => number;
   /** Faire quelque chose plus tard, si l'épreuve tourne encore. */
   dans: (ms: number, f: () => void) => void;
   /** Le minuteur montré à tous. */
@@ -357,7 +359,7 @@ function poids(c: Contexte): Epreuve {
       }
     },
     image: () => {
-      const t = emballer(m, c.t(), m.fini ? 0 : intro, evts);
+      const t = emballer(m, c.heure(), m.fini ? 0 : intro, evts);
       evts = [];
       return t;
     },
@@ -461,7 +463,7 @@ function controle(c: Contexte): Epreuve {
           c.dans(1320, c.changer);
           continue;
         }
-        x.p += (dt / COURSE) * (x.j.robot ? 0.9 + x.j.force * 0.14 : 1);
+        x.p += (dt / COURSE) * (x.j.robot ? 0.72 + x.j.force * 0.36 : 1);
         if (x.p >= 1) {
           x.p = 1;
           x.tenu = false;
@@ -475,7 +477,7 @@ function controle(c: Contexte): Epreuve {
     },
     image: () => {
       const t = c.t();
-      const i: ImageControle = { k: "c", ms: t, c: etape === "course" ? etat : 0, l: l.map((x) => [Math.round(x.p * 1000) / 1000, x.arrive ? 3 : x.pris > t ? 2 : x.tenu && etape === "course" ? 1 : 0]) };
+      const i: ImageControle = { k: "c", ms: c.heure(), c: etape === "course" ? etat : 0, l: l.map((x) => [Math.round(x.p * 1000) / 1000, x.arrive ? 3 : x.pris > t ? 2 : x.tenu && etape === "course" ? 1 : 0]) };
       return JSON.stringify(i);
     },
     gains: () => gains,
