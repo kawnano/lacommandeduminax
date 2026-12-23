@@ -3,6 +3,7 @@ import { adresseVisage, preparerVisage } from "@/components/figurines/visage-jeu
 import type { NomExpression } from "@/lib/expressions";
 import { habitDeSaison } from "@/components/site/periode";
 import { PROPORTIONS, type IdAnimable } from "@/lib/figurines-animees";
+import { imageSite } from "@/lib/images";
 
 /**
  * Le moteur des surprises : une horloge, des figurines 3D posées sur la page, un peu de poussière. Règle : tout ce qu'une surprise
@@ -590,5 +591,4 @@ export class Doublure {
   }
 }
 
-export const DESSIN =
-  '<span class="bi-corps"><img class="bi-leve" src="/menu/bouton-haut.webp" alt="" draggable="false"><img class="bi-enfonce" src="/menu/bouton-bas.webp" alt="" draggable="false"></span>';
+export const DESSIN = `<span class="bi-corps"><img class="bi-leve" src="${imageSite("/menu/bouton-haut.webp")}" alt="" draggable="false"><img class="bi-enfonce" src="${imageSite("/menu/bouton-bas.webp")}" alt="" draggable="false"></span>`;

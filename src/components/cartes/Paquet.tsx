@@ -6,6 +6,7 @@ import type { CarteDTO, PaquetDTO } from "@/lib/types";
 import { portraitFigurine } from "@/lib/figurines";
 import { teinteDe } from "@/components/jungles/couverture";
 import { nomCandidat } from "@/components/libelles";
+import { imageSite } from "@/lib/images";
 import { Carte, DosCarte } from "./Carte";
 import { Couverture } from "./Couverture";
 import { DetailCarte } from "./Detail";
@@ -405,7 +406,7 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
 function Miniature({ carte }: { carte: CarteDTO }) {
   if (carte.fermee) {
     // eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite
-    return <img className="kc-m-img" src="/awards/cloche-480.webp" alt="" width={480} height={480} />;
+    return <img className="kc-m-img" src={imageSite("/awards/cloche-480.webp")} alt="" width={480} height={480} />;
   }
   if (carte.resume) {
     return (

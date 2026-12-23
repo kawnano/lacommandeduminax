@@ -9,6 +9,7 @@ import { Cloche } from "@/components/awards/Cloche";
 import { Icone } from "@/components/ui/Icone";
 import { formatMoyenne, pluriel } from "@/components/palmares/resultats";
 import "@/styles/ceremonie.css";
+import { imageSite } from "@/lib/images";
 import { Affiche } from "./Affiche";
 import { Confettis } from "./Confettis";
 import { jouer } from "./son";
@@ -337,14 +338,14 @@ function Podium({ marches, ouvertes, decompte }: { marches: Marche[]; ouvertes: 
           >
             <div className="c-socle">
               {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-              <img src="/awards/assiette-960.webp" alt="" className="assiette" />
+              <img src={imageSite("/awards/assiette-960.webp")} alt="" className="assiette" />
               <div className="poses" data-nb={n}>
                 {m.lignes.slice(0, 3).map((l) => (
                   <Affiche key={l.candidat.cle} c={l.candidat} />
                 ))}
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-              <img src="/awards/cloche-960.webp" alt="" className="cloche" />
+              <img src={imageSite("/awards/cloche-960.webp")} alt="" className="cloche" />
               {decompte > 0 && m.rang === 1 && (
                 <span key={decompte} className="chiffre" aria-hidden="true">
                   {decompte}

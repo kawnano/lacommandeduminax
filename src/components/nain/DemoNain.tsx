@@ -6,6 +6,7 @@ import { CadreDemo } from "@/components/jeux/accueil";
 import { useMouvementsReduits } from "@/components/ui/useMouvementsReduits";
 import { portraitNet } from "@/lib/figurines";
 import type { VueNain } from "@/lib/nain";
+import { imageSite } from "@/lib/images";
 import { useMaintenant } from "./commun";
 import { duree, ouvrir, repliqueDemo, suivant, vueDemo, type Instant } from "./demo";
 import { Galerie } from "./Galerie";
@@ -111,7 +112,7 @@ function DemoAPlat() {
           <img {...portraitNet("gobelin", 256)} alt="" />
           <span className="nn-d-an nn-d-gain">+870</span>
         </span>
-        <img src="/jeux/nain/nain.webp" alt="" className="nn-d-an nn-d-nain" />
+        <img src={imageSite("/jeux/nain/nain.webp")} alt="" className="nn-d-an nn-d-nain" />
         <span className="nn-d-tete" data-adv="">
           <img {...portraitNet("parrain", 256)} alt="" />
         </span>
