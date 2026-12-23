@@ -107,7 +107,7 @@ const bilan = () => {
     h('div.bilan', {},
       h('section', {}, h('div.tableau', {}, suivi.map(([t, cs]) => h('div', {}, h('h2', {}, t), h('ul.points', {}, cs.map(c => h('li', {}, h('a', { href: '#' + c.id }, c.titre))))))
         , ['bloque', 'ameliorer'].map(k => B?.[k]?.length > 0 && h('div', {}, h('h2', {}, k === 'bloque' ? 'Bloqué' : 'À améliorer'), h('ul.points', {}, B[k].map(x => h('li', {}, x))))))),
-      (B?.sections || []).map(s => h('section', {}, h('h2', {}, s.titre), s.texte && h('p', {}, s.texte),
+      (B?.sections || []).map(s => h('section', {}, h('h2', {}, s.titre), s.texte && h('p', {}, s.texte), surLien(s.url) && h('a.bouton.petit.second', { href: s.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'),
         s.rangs ? h('ol.rangs', {}, s.rangs.map((r, i) => h('li', {}, h('b.n', {}, i + 1), h('div', {}, h('h3', {}, r.lien ? h('a', { href: '#' + r.lien }, r.titre) : r.titre), h('p.doux', {}, r.texte))))) : h('ul.points', {}, (s.points || []).map(x => h('li', {}, x))))))];
 };
 const router = () => {

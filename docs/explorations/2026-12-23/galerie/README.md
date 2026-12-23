@@ -9,5 +9,7 @@ Un point d'entrée unique pour tout ce que la grande session du 23/12 a produit 
 | `assembler.mjs` | Lit les fiches des équipes, réduit les images, écrit la page prête à mettre en ligne |
 | `affiche.py` | L'image d'accueil, une scène en 3D (atelier : `docs/design/affiches-jeux/atelier/`) |
 | `avis.json`, `bilan.json` | L'avis de la revue sur chaque chantier, le bilan de la session |
+| `avant-apres.json` | Les légendes des comparaisons avant et après de l'audit des écrans |
+| `PASSATION.md` | La note de passation : branches, PR, tests, ordre conseillé |
 
 Les réponses du PO aux questions sont gardées avec la page (collection `choix`).
