@@ -101,6 +101,13 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
     // Le menu s'affiche tout de suite, puis son exemplaire définitif (onglet en cours marqué) prend sa place : on attend l'échange.
     const menu = page.locator("nav.barre.fixe");
     await expect(menu, chemin).toHaveCount(1);
+    // L'accueil d'un jeu (ex. /contrat sans contrat en cours) couvre tout l'écran, menu compris, exprès (jeux.css) :
+    // le menu, derrière, ne se voit pas et ne s'atteint pas (navigation.css).
+    await expect(page.locator("main :is(h1,h2)").filter({ visible: true }).first(), chemin).toBeVisible();
+    if (await page.locator(".j-accueil").filter({ visible: true }).count()) {
+      await expect(menu, chemin).toBeHidden();
+      continue;
+    }
     await expect(menu, chemin).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForFunction(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) < 2);
@@ -108,7 +115,6 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
       const nav = document.querySelector("nav.barre.fixe")!.getBoundingClientRect();
       const main = document.querySelector("main")!;
       // Ce qui est replié (le détail de la commande du jour) n'est pas une fin de page.
-      // L'accueil d'un jeu (ex. /contrat sans contrat en cours) couvre tout l'écran, menu compris, exprès (jeux.css) : il n'a pas de fin de page.
       // Le décor du profil (la scène de la figurine) va jusqu'en bas de l'écran, derrière le menu : seul ce qui se lit et se touche compte.
       const elements = [...main.querySelectorAll<HTMLElement>("*")].filter((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility({ visibilityProperty: true }) && getComputedStyle(e).position !== "fixed" && getComputedStyle(e).position !== "sticky" && !e.closest(".j-accueil,.j-salon,.loge-estrade") && !e.matches(".loge,.loge-identite"));
       const finContenu = Math.max(...elements.map((e) => e.getBoundingClientRect().bottom));
