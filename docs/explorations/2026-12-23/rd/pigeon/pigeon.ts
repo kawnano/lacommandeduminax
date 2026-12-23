@@ -250,6 +250,8 @@ export class Pigeon {
   tangage = 0;
   roulis = 0;
   papier = false;
+  /** Sa casquette est tombée. */
+  nue = false;
   /** Tenu en l'air : les pattes pendent et pédalent, les ailes battent. */
   tenu = false;
   mine: NomMine = "blase";
@@ -388,6 +390,6 @@ export class Pigeon {
       const secoue = d * (vole * 1.5 + v.gonfle * 0.05);
       liste.push({ partie: d === 1 ? "aileG" : "aileD", M: suite(buste, translation(d * 0.5, 1.03, 0.1), tourZ(secoue), tourY(d * -1.15 * v.ailes), tourX(0.1 * v.ailes)) });
     }
-    return this.vole ? liste.filter((q) => q.partie !== "casquette" && !q.partie.startsWith("patte")) : liste;
+    return liste.filter((q) => !((this.vole || this.nue) && q.partie === "casquette") && !(this.vole && q.partie.startsWith("patte")));
   }
 }

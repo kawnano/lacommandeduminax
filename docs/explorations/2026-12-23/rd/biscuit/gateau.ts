@@ -152,7 +152,10 @@ function modeler(moteur: PleinJour): Eclat[] {
     const sens: P3 = [0, 0, 0];
     let nb = 0;
     for (let i = 0; i < NT; i++) for (let j = 0; j < NS; j++) if (mien(i, j)) {
-      for (const k of [0, 1, 2]) (c[k] += P[i][j][k]), (sens[k] += N[i][j][k]);
+      for (const k of [0, 1, 2]) {
+        c[k] += P[i][j][k];
+        sens[k] += N[i][j][k];
+      }
       nb++;
     }
     for (const k of [0, 1, 2]) c[k] /= Math.max(1, nb);
@@ -288,7 +291,10 @@ export function creerGateau(moteur: PleinJour) {
         if (chute <= 0) {
           chute = 0;
           if (vitesse < -1.2) {
-            if (vitesse < -4) (secoue = 0.35), (fait = "pose");
+            if (vitesse < -4) {
+              secoue = 0.35;
+              fait = "pose";
+            }
             vitesse *= -0.32;
           } else vitesse = 0;
         }

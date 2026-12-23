@@ -20,6 +20,8 @@ void main(){if(ombre>0.){s=vec4(.09*ombre,.12*ombre,.2*ombre,ombre);return;}
  vec3 c=a*L+(vec3(1.7,1.6,1.4)*pow(max(dot(n,h),0.),mix(14.,90.,C.a))*.4+vec3(.6,.7,.9)*f*.3)*C.a;
  s=vec4(fin(c+a*E.r*2.6),1);}`;
 
+/** Une pièce du pigeon tombée toute seule, `e` : sa taille en pixels. */
+export type Chute = { partie: Partie; x: number; y: number; r: number; e: number };
 export type Plume = { x: number; y: number; r: number; b: number; e: number; o: number };
 
 export function creerCalque(toile: HTMLCanvasElement) {
@@ -51,7 +53,7 @@ export function creerCalque(toile: HTMLCanvasElement) {
       toile.height = Math.round(h * finesse);
     },
     /** `pose` en pixels, l'horizontale comptée depuis la gauche de l'écran ; `py` : la hauteur du rebord ; `e` : la taille du pigeon. */
-    dessiner(pose: { partie: Partie; M: Matrice }[] | null, py: number, e: number, plumes: readonly Plume[]) {
+    dessiner(pose: { partie: Partie; M: Matrice }[] | null, py: number, e: number, plumes: readonly Plume[], chutes: readonly Chute[] = []) {
       gl.viewport(0, 0, toile.width, toile.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -72,6 +74,12 @@ export function creerCalque(toile: HTMLCanvasElement) {
         gl.uniform1f(u.ombre, 0);
         gl.uniformMatrix4fv(u.VP, false, vue(0, py, 1, e * 8));
         for (const { partie, M } of pose) poser(pieces[partie], M);
+      }
+      for (const q of chutes) {
+        const [c, s] = [Math.cos(q.r), Math.sin(q.r)];
+        gl.uniform1f(u.ombre, 0);
+        gl.uniformMatrix4fv(u.VP, false, vue(q.x, q.y, 1, q.e * 8));
+        poser(pieces[q.partie], new Float32Array([c * q.e, s * q.e, 0, 0, -s * q.e, c * q.e, 0, 0, 0, 0, q.e, 0, 0, 0, q.e * 2, 1]));
       }
       for (const q of plumes) {
         gl.uniform1f(u.ombre, 0);

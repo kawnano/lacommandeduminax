@@ -41,7 +41,7 @@ const BLEU = "#24509f";
 const TAU = Math.PI * 2;
 
 /** Une surface tournée, peinte point par point : `couleur(a, u)`, l'angle et la hauteur, de 0 à 1. */
-function tourner(m: Maille, [x, y, z]: P3, profil: readonly (readonly [number, number])[], seg: number, couleur: (a: number, u: number) => Couleur, matiere = { brille: 0.7 } as { brille?: number; braise?: number }, plis = (_a: number, _u: number) => 0, contour?: (a: number, r: number) => [number, number]) {
+function tourner(m: Maille, [x, y, z]: P3, profil: readonly (readonly [number, number])[], seg: number, couleur: (a: number, u: number) => Couleur, matiere = { brille: 0.7 } as { brille?: number; braise?: number }, plis: (a: number, u: number) => number = () => 0, contour?: (a: number, r: number) => [number, number]) {
   const n = profil.length;
   const point = (i: number, j: number): P3 => {
     const a = (i / seg) * TAU;

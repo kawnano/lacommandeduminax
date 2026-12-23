@@ -185,6 +185,7 @@ function demarrer(r: Rendu) {
     if (!g) return;
     if (g.genre === "dessin") {
       if (g.dernier) voyage.noter(g.dernier.x);
+      souvenirs.laisser();
       if (g.dernier && g.fait > 0.2) buee.lever(g.dernier.x, g.dernier.y);
       if (visage < 2 && g.fait > 0.3) finirVisage();
       else if (visage === 1) dessine = false;
@@ -237,6 +238,16 @@ function demarrer(r: Rendu) {
     // Elle n'attend pas : on remonte aussitôt.
     partir();
   });
+  /** Une seule fois, quand on est bien assis : l'heure se touche. */
+  let montree = false;
+  let assisDepuis = 0;
+  function montrerHeure(dt: number) {
+    if (montree || voyage.mien.ou !== "assis" || dessine || !glisse.hidden) return;
+    if ((assisDepuis += dt) < 7) return;
+    montree = true;
+    heure.classList.add("montre");
+    setTimeout(() => heure.classList.remove("montre"), calme ? 6000 : 5200);
+  }
   function fermerHeure() {
     if (glisse.hidden) return;
     glisse.hidden = true;
@@ -244,6 +255,8 @@ function demarrer(r: Rendu) {
     heure.setAttribute("aria-expanded", "false");
   }
   heure.addEventListener("click", () => {
+    montree = true;
+    heure.classList.remove("montre");
     if (!voyage.demarre() || !glisse.hidden) return fermerHeure();
     glisse.hidden = false;
     refaire.hidden = true;
@@ -401,6 +414,7 @@ function demarrer(r: Rendu) {
       }
     }
     // Juste avant le jour, les dessins de la nuit se rangent dans ce que l'écran montrera.
+    montrerHeure(dt);
     if (voyage.heure() < 28.15) aRanger = true;
     else if (aRanger && L > 1) {
       aRanger = false;

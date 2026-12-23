@@ -1,6 +1,6 @@
 {
   "titre": "La série",
-  "recherche": "Prototype en 3D : une sitcom jouée par les figurines. Trois épisodes tournés en public, et une table de scénariste pour écrire le sien.",
+  "recherche": "Une sitcom jouée par les figurines, en 3D, tournée en public. On regarde un épisode, puis on écrit le sien : qui entre, ce qu'il dit, quand le public rit. Prototype de la R&D du 23 décembre, avec des données inventées.",
   "figurines": ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag", "fee"],
   "fichiers": []
 }

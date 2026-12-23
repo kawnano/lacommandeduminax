@@ -5,7 +5,7 @@ import { $, attendre, borne, boucle, calme, doux, fichier, PAS_A_PAS } from "../
 import { boutonSon, dureeVoix, parler } from "../commun/son";
 import { surnomDe } from "@/lib/bande";
 import type { NomExpression } from "@/lib/expressions";
-import { creerCalque, type Plume } from "./calque";
+import { creerCalque, type Chute, type Plume } from "./calque";
 import { AMIS, couper, DIT, ENVOIS, FIERS, PASSAGES, PRIS, RECUS, REPONSES, trafiquer, type Courrier } from "./messages";
 import { Papier, poserGrain } from "./papier";
 import { Pigeon } from "./pigeon";
@@ -183,11 +183,12 @@ async function etapeEcrire(a: string) {
   $("#ecrire .pour").innerHTML = `<img src="${portrait(a)}" alt=""><span>Pour ${surnomDe(a)}</span>`;
   await montrer("#ecrire");
   papier = new Papier($("#ecrire .place-pli"));
-  prendre();
+  ecrireLeMien();
   await papier.derouler();
 }
 function prendre() {
-  $("#mien").classList.remove("ici");
+  $("#mien").hidden = false;
+  $("#autre span").textContent = "Une autre";
   $("#ecrire textarea")?.remove();
   $("#ecrire .compte")?.remove();
   const e = suivant(ENVOIS);
@@ -200,8 +201,13 @@ $("#autre").addEventListener("click", () => {
   prendre();
 });
 $("#mien").addEventListener("click", () => {
-  if ($("#ecrire textarea")) return $("#ecrire textarea").focus();
-  $("#mien").classList.add("ici");
+  ecrireLeMien();
+  $("#ecrire textarea").focus();
+});
+/** La feuille blanche, d'abord : le meilleur message est le sien. */
+function ecrireLeMien() {
+  $("#mien").hidden = true;
+  $("#autre span").textContent = "Une idée";
   papier.ecrire([]);
   const z = document.createElement("textarea");
   z.maxLength = 90;
@@ -225,8 +231,7 @@ $("#mien").addEventListener("click", () => {
   });
   suivre();
   papier.el.querySelector(".pli-feuille")!.append(z, c);
-  z.focus();
-});
+}
 $("#confier").addEventListener("click", async () => {
   if (occupe || !mien) return;
   occupe = true;
@@ -267,6 +272,10 @@ $("#confier").addEventListener("click", async () => {
 const marcheur = new Pigeon(calme);
 let surSite = false;
 let pris = false;
+/** Il en faut trois : la casquette, les plumes, puis lui. */
+let prises = 0;
+let esquive = false;
+let chutes: (Chute & { vx: number; vy: number; vr: number })[] = [];
 let py = 0;
 let bord = 0;
 let plumes: (Plume & { vx: number; vy: number; vr: number; vie: number })[] = [];
@@ -307,7 +316,9 @@ async function etapeSite() {
   pris = false;
   perche = null;
   main = null;
-  Object.assign(marcheur, { papier: true, tenu: false, mine: "fier", roulis: 0, tangage: 0 });
+  prises = 0;
+  chutes = [];
+  Object.assign(marcheur, { papier: true, nue: false, tenu: false, mine: "fier", roulis: 0, tangage: 0 });
   // Sur un grand écran, il sort de derrière la carte de gauche.
   const voisin = $("#site [data-voisin]");
   bord = couche() ? voisin.offsetLeft + voisin.offsetWidth - 4 : 0;
@@ -351,8 +362,28 @@ async function etapeSite() {
   }
 }
 const attrape = $("#attraper");
+/** On l'a touché, il se dégage : il y laisse sa casquette, puis des plumes, et il presse le pas. */
+function echapper() {
+  esquive = true;
+  const e = marcheur.e;
+  marcheur.mine = "panique";
+  marcheur.sursauter();
+  marcheur.changerAllure(1.45 + prises * 0.3);
+  voix.crier();
+  if (prises === 1) {
+    marcheur.nue = true;
+    chutes.push({ partie: "casquette", x: marcheur.x, y: py - e * 1.9, r: 0, e, vx: -Math.sign(marcheur.lacet) * 90, vy: -330, vr: 5 });
+  }
+  eclater(prises === 1 ? 4 : 22);
+  parlerMarcheur(DIT.esquive[prises - 1], 0.6);
+  void attendre(850).then(() => {
+    esquive = false;
+    if (!pris) marcheur.mine = "vexe";
+  });
+}
 async function attraper(e: { clientX: number; clientY: number } | null) {
-  if (pris || !surSite) return;
+  if (pris || esquive || !surSite) return;
+  if (++prises < 3) return echapper();
   pris = true;
   marcheur.arreter();
   marcheur.tenu = true;
@@ -385,10 +416,10 @@ attrape.addEventListener("pointerdown", (e) => {
   if (attrape.hasPointerCapture(e.pointerId)) attrape.releasePointerCapture(e.pointerId);
   void attraper(e);
 });
-attrape.addEventListener("click", () => void attraper(null));
+attrape.addEventListener("click", (e) => e.detail === 0 && void attraper(null));
 addEventListener("pointermove", (e) => main && (main = { x: e.clientX, y: e.clientY }));
 $("#site").addEventListener("pointerdown", () => {
-  if (pris || !surSite || ditMarcheur) return;
+  if (pris || esquive || !surSite || ditMarcheur) return;
   marcheur.mine = "moqueur";
   parlerMarcheur(varier(DIT.rate), 0.7);
   void attendre(1300).then(() => !pris && (marcheur.mine = "fier"));
@@ -562,13 +593,17 @@ async function etapeRecu(c: Courrier, arrive: boolean) {
 async function accuser(c: Courrier, j: HTMLButtonElement) {
   j.hidden = true;
   papier.mots.forEach((m) => (m.disabled = true));
+  // Le compte d'abord, la vérité ensuite : on sait qu'on s'est trompé avant de savoir où.
+  const justes = c.modifs.filter((m) => soupcons.includes(m.i)).length;
+  titre.textContent = ["Aucun bon", "Un seul bon", "Deux bons sur trois", "Les trois !"][justes];
+  pigeon.mine = justes === 3 ? "vexe" : "moqueur";
+  pigeon.sursauter();
+  await attendre(calme ? 700 : 1500);
   titre.textContent = "La vérité";
-  let justes = 0;
   const places = [-0.42, 0.86, 2.12];
   // De la dernière modification à la première, jusqu'à l'original
   for (const [n, m] of [...c.modifs].reverse().entries()) {
     const trouve = soupcons.includes(m.i);
-    if (trouve) justes++;
     papier.lever(m.i);
     await attendre(420);
     const [excuse, honte] = PRIS[m.qui];
@@ -742,6 +777,13 @@ function avancerSite(dt: number) {
     if (q.vie < 0.4) q.e *= 1 - dt * 6;
   }
   plumes = plumes.filter((q) => q.vie > 0);
+  for (const q of chutes) {
+    q.vy += 1150 * dt;
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    q.r += q.vr * dt;
+  }
+  chutes = chutes.filter((q) => q.y < innerHeight + 90);
   attrape.style.width = `${m.e * 2.3}px`;
   attrape.style.height = `${m.e * 2.4}px`;
   attrape.style.transform = `translate(${m.x - m.e * 1.15}px,${py - m.e * 2.2}px)`;
@@ -769,7 +811,7 @@ boucle(
   () => {
     if ((window as unknown as { __aveugle?: boolean }).__aveugle) return; // les essais avancent sans dessiner
     scene.dessiner();
-    if (surSite) calque.dessiner(marcheur.pose(), py, marcheur.e, plumes);
+    if (surSite) calque.dessiner(marcheur.pose(), py, marcheur.e, plumes, chutes);
   },
 );
 

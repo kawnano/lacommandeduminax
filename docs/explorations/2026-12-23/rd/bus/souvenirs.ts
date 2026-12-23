@@ -4,7 +4,7 @@
  */
 import { BOUCHE, VISAGE } from "./dessins";
 import type { Point } from "./buee";
-import { VITRE, type Trait } from "./rendu";
+import type { Trait } from "./rendu";
 
 type Boite = { x0: number; x1: number; y0: number; y1: number };
 type Dessin = { qui: string; lignes: Point[][]; r: number };
@@ -16,6 +16,17 @@ const boite = (lignes: Point[][], r: number): Boite => {
   return { x0: Math.min(...x) - r, x1: Math.max(...x) + r, y0: Math.min(...y) - r, y1: Math.max(...y) + r };
 };
 const touche = (a: Boite, b: Boite, d = 0) => a.x0 < b.x1 + d && a.x1 > b.x0 - d && a.y0 < b.y1 + d && a.y1 > b.y0 - d;
+
+/** Ce que le passager d'avant a laissé dans la buée. Sur cet appareil seulement : c'est une démonstration. */
+const CLE = "minax-rd-dernier-bus";
+export function laisses(): Point[][] {
+  try {
+    const l: unknown = JSON.parse(localStorage.getItem(CLE) ?? "[]");
+    return Array.isArray(l) ? l.filter((t): t is Point[] => Array.isArray(t) && t.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function creerSouvenirs() {
   let amis: Dessin[] = [];
@@ -48,6 +59,14 @@ export function creerSouvenirs() {
       const l = miens[miens.length - 1];
       const [a, b] = l[l.length - 1];
       if (Math.hypot(x - a, y - b) > 0.035) l.push([x, y]);
+    },
+    /** Je lève le doigt : ce que j'ai dessiné attendra le prochain passager. */
+    laisser() {
+      try {
+        if (miens.length) localStorage.setItem(CLE, JSON.stringify(miens.slice(-24).map((l) => l.slice(0, 160).map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]))));
+      } catch {
+        // Pas de stockage : la buée s'efface, comme une vraie.
+      }
     },
     a: (qui: string) => amis.some((d) => d.qui === qui),
     nombre: () => amis.length + miens.length,

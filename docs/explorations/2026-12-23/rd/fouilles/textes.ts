@@ -199,6 +199,8 @@ export const ACCUEILS = [
 ];
 /** Au milieu du travail. */
 export const PATIENCES = ["Ne mets pas de terre sur ma robe.", "Frotte mieux que ça, il date d'avant moi.", "On voit presque l'erreur que je vais faire.", "Continue, je prends des notes. Fausses.", "Joli geste. Aucun diplôme, mais joli."];
+/** Ce qu'on lui répond, de plus en plus fort : elle s'enfonce à chaque fois. */
+export const REFUS = ["N'importe quoi", "Encore pire", "Arrête", "Je m'en vais"];
 /** On lui dit « N'importe quoi ». */
 export const VEXEES: [string, NomExpression][] = [
   ["Pardon ? J'ai mille ans d'expérience.", "choque"],

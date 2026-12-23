@@ -34,3 +34,10 @@ body{background:#0a080d;color:#fff4de}
 @media (max-width:340px){.monter,.refaire{min-width:0;padding-inline:1.1rem}.heure{padding:0 11px 0 9px}}
 /* Téléphone couché : le bouton se range à droite, il ne cache personne. */
 @media (max-height:460px){.bas{padding-bottom:8px}.bas:not(.ouvert){grid-template-columns:auto 1fr auto}.monter,.refaire{justify-self:end}}
+
+/* Une fois, l'heure dit qu'elle se touche. */
+.heure .mot{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;margin-left:-8px;transition:max-width .45s,opacity .3s,margin .45s}
+.heure.montre{background:#f5d77e;color:#221a0a}.heure.montre svg{fill:#221a0a;animation:lune 1.1s ease-in-out infinite}
+.heure.montre .mot{max-width:10rem;opacity:1;margin-left:0}
+@keyframes lune{50%{transform:rotate(-24deg) scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.heure .mot{transition:none}.heure.montre svg{animation:none}}

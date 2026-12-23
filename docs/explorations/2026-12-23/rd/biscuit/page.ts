@@ -1,6 +1,6 @@
 /**
  * Le biscuit : on casse un biscuit de la chance, on lit ses deux faces (ce qui va m'arriver ; ce que je dois faire arriver à quelqu'un),
- * la semaine passe sur le plateau tournant, puis on désigne son complice. Un biscuit sur quatre n'en a pas.
+ * les jours passent sur le plateau tournant, puis on désigne son complice. Un biscuit sur quatre n'en a pas.
  */
 import { $, attendre, borne, calme, doux, fichier } from "../commun/kit";
 import { creerPlateau, type Cadre } from "../commun/plateau";
@@ -141,7 +141,7 @@ function cadreMural() {
 }
 function cadrer(sec = false) {
   const [H, m] = [innerHeight, mode()];
-  const droite = m === "pc" ? 500 : m === "couche" ? 330 : 0;
+  const droite = m === "pc" ? 540 : m === "couche" ? 330 : 0;
   const c: Partial<Cadre> = { lacet: 0, vite: 3 };
   if (cadrage === "biscuit") {
     const bas = m === "haut" ? H * 0.17 : m === "pc" ? 110 : 70;
@@ -170,11 +170,11 @@ function cadrer(sec = false) {
       });
     } else {
       Object.assign(c, { cible: [0, 0.22, -0.5], pente: 0.4, demiL: 3.8, demiH: 2.12, fov: 0.42, marges: [m === "pc" ? 70 : 24, droite, m === "pc" ? 30 : 4, 0] });
-      if (cadrage === "plateau") Object.assign(c, { cible: [0, 0.3, -0.35], demiL: 3.1, demiH: 1.75, pente: 0.5 });
+      if (cadrage === "plateau") Object.assign(c, { cible: [0, 0.3, -0.35], demiL: m === "pc" ? 3.75 : 3.1, demiH: 1.75, pente: 0.5 });
       if (cadrage === "qui") {
         const t = table.tete(vedette);
-        const k = 0.5;
-        Object.assign(c, { cible: [t[0] * k, 0.22 + (t[1] - 0.22) * k * 0.7, -0.4 + (t[2] + 0.4) * k * 0.8], lacet: -table.de(vedette).a * 0.2, demiL: 3.8 * (m === "pc" ? 0.84 : 0.72), demiH: 2.2 * 0.72, pente: 0.38 });
+        const k = m === "pc" ? 0.26 : 0.5;
+        Object.assign(c, { cible: [t[0] * k, 0.22 + (t[1] - 0.22) * k * 0.7, -0.4 + (t[2] + 0.4) * k * 0.8], lacet: -table.de(vedette).a * 0.2, demiL: 3.8 * (m === "pc" ? 1 : 0.72), demiH: 2.2 * 0.72, pente: 0.38 });
       }
     }
   }
@@ -534,7 +534,7 @@ async function lireLePapier(M: Manche) {
   regarderQui(null);
 }
 
-// --- 3. La semaine ---
+// --- 3. Les jours qui passent ---
 const titreJour = (n: number) => {
   etiquette.textContent = JOURS[n];
   rejouer(etiquette);
@@ -595,8 +595,8 @@ const OEIL = [
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-label="un peu voyant"><path d="M2.500 11h19c-3 7-16 7-19 0z"/><path d="M8.800 11a3.200 3.200 0 0 0 6.400 0z" fill="currentColor"/></svg>`,
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-label="très voyant"><path d="M2 13C5.500 5.500 18.500 5.500 22 13c-3.500 7.500-16.500 7.500-20 0z"/><circle cx="12" cy="13" r="3.400" fill="currentColor"/><path d="M12 3.500V1.500M5.500 5.200 4.300 3.600M18.500 5.200l1.200-1.600"/></svg>`,
 ];
-/** Ma mission. Rend vrai quand c'est réglé (en bien ou en mal) ; faux s'il faut réessayer demain. */
-async function mission(M: Manche, faites: Set<number>): Promise<boolean> {
+/** Ma mission : un seul essai, à moi de choisir s'il se voit. */
+async function mission(M: Manche) {
   const { cible, mission: p } = M;
   regarderQui(cible, true);
   montrerFace(1);
@@ -605,9 +605,7 @@ async function mission(M: Manche, faites: Set<number>): Promise<boolean> {
   son.secret();
   // À l'ordinateur, mon papier est déjà sous mes yeux
   legende(mode() === "pc" ? null : citer(p.dos, cible));
-  const reste = [0, 1, 2].filter((i) => !faites.has(i));
-  const n = reste[await demander(reste.map((i) => ({ t: p.approches[i].t, cls: "second approche", svg: OEIL[i] })))];
-  faites.add(n);
+  const n = await demander([0, 1, 2].map((i) => ({ t: p.approches[i].t, cls: "second approche", svg: OEIL[i] })));
   montrerFace(0);
   table.S.secretBut = 0;
   legende(null);
@@ -620,15 +618,9 @@ async function mission(M: Manche, faites: Set<number>): Promise<boolean> {
     son.manque();
     table.humeur(cible, "blase");
     await raconter(a.rate, cible);
-    if (faites.size < 2) {
-      await raconter("Demain, peut-être.");
-      remettre(cible);
-      return false;
-    }
     M.dos = { t: "Raté", ton: "or" };
     await raconter("Tant pis. Le destin fera un effort.");
-    remettre(cible);
-    return true;
+    return remettre(cible);
   }
   table.de(cible).saut = 0.7;
   table.humeur(cible, n === 2 ? "choque" : auHasard(["content", "rire", "emerveille"] as const));
@@ -636,8 +628,7 @@ async function mission(M: Manche, faites: Set<number>): Promise<boolean> {
   const doute = force().doute ?? Math.random() < [0, 0.45, 0.85][n];
   if (doute && !(await duel(cible))) {
     M.dos = { t: "Grillé", ton: "or" };
-    remettre(cible);
-    return true;
+    return remettre(cible);
   }
   M.dos = { t: "Accompli", ton: "or" };
   son.reussi();
@@ -649,7 +640,6 @@ async function mission(M: Manche, faites: Set<number>): Promise<boolean> {
   await lire(dureeLecture(p.devant) + 1.4);
   ranger(sien);
   remettre(cible);
-  return true;
 }
 /** Il se rassoit comme avant ; `sage` : et reprend un air innocent. */
 function remettre(qui: Ami, sage = true) {
@@ -777,8 +767,7 @@ let surTemps: ((dt: number) => void) | null = null;
 async function semaine(M: Manche) {
   aller("semaine", "table");
   titreJour(0);
-  const [s1, s2, s3, s4] = M.suspects;
-  const faites = new Set<number>();
+  const [s1, s2, s3] = M.suspects;
   const expliques = new Set<Suspect>();
   const expliquer = async (...qui: Suspect[]) => {
     for (const s of qui) if (!expliques.has(s)) {
@@ -800,19 +789,12 @@ async function semaine(M: Manche) {
   table.lacher();
   await faireLouche(M, s1);
 
+  await mission(M);
+
   await tourner(2);
   await faireLouche(M, s2);
-  let regle = await mission(M, faites);
-
-  await tourner(3);
-  if (!regle) regle = await mission(M, faites);
-  else await expliquer(s1);
   await faireLouche(M, s3);
-  await expliquer(s1);
-
-  await tourner(4);
-  await faireLouche(M, s4);
-  await expliquer(s2, s3, s4);
+  await expliquer(s1, s2, s3);
   // Et là, ça m'arrive
   regarderQui(JOUEUR, true);
   table.humeur(JOUEUR, "surpris");
@@ -845,9 +827,9 @@ async function accuser(M: Manche): Promise<Ami | null> {
   aller("accuser", "table");
   regarderQui(null);
   table.S.angleBut += PAS_JOUR;
-  table.jour(5, -1);
+  table.jour(3, -1);
   son.tourner();
-  titreJour(5);
+  titreJour(3);
   table.lacher();
   const airs = melanger(["suspicieux", "malicieux", "sceptique", "siffle", "gene", "blase", "inquiet", "pensif", "neutre"] as const);
   table.convives.forEach((c, i) => {
@@ -877,7 +859,7 @@ async function accuser(M: Manche): Promise<Ami | null> {
       table.humeur(qui, auHasard(["surpris", "gene", "inquiet", "sceptique", "choque"] as const));
       dire(qui, auHasard(MOI));
       const su = M.souvenirs.get(qui);
-      legende(su?.fait ?? auHasard(["Rien à signaler. C'est bien ça qui est louche.", "Il n'a rien fait de la semaine. Trop facile.", "Aucun souvenir de lui. Pratique."]), su?.note);
+      legende(su?.fait ?? auHasard(["Rien à signaler. C'est bien ça qui est louche.", "Il n'a rien fait depuis mardi. Trop facile.", "Aucun souvenir de lui. Pratique."]), su?.note);
       const cote = zone.childElementCount;
       boutons([{ t: "C'est toi" }, destin]);
       if (cote > 1) zone.classList.remove("neuf");
@@ -965,7 +947,7 @@ async function reveler(M: Manche, choix: Ami | null): Promise<Tampon> {
     await lire(dureeLecture(M.sort.aveu) + 0.3);
     taire();
     // Ce qu'il fallait voir
-    legende(M.suspects.find((s) => s.qui === complice)?.avis ? "Son excuse était inventée. Et samedi, il regardait ailleurs." : "Pas d'excuse. Et samedi, il regardait ailleurs.");
+    legende(M.suspects.find((s) => s.qui === complice)?.avis ? "Son excuse était inventée. Et jeudi, il regardait ailleurs." : "Pas d'excuse. Et jeudi, il regardait ailleurs.");
     await lire(3);
     table.S.secretBut = 0.8;
     legende("Son papier, depuis mardi.");
@@ -1213,18 +1195,17 @@ function tirer(): Manche {
   premiere = false;
   const destin = force().destin ?? sorts.pop()!;
   const [cible, ...autres] = melanger(AMIS.filter((a) => a !== JOUEUR)).sort((a, b) => Number(b === force().cible) - Number(a === force().cible));
-  const [x, y, z, w, ...temoins] = autres;
+  const [x, y, z, ...temoins] = autres;
   const pistes = melanger(FAUSSES_PISTES);
-  // Deux suspects collent à la prédiction, deux n'ont rien à voir. Le complice est l'un des deux premiers : son excuse ne tient jamais tout à
-  // fait, mais celle de l'autre non plus. Seul un « j'y étais » innocente vraiment, et un des quatre, n'importe lequel, refuse de s'expliquer.
+  // Deux suspects collent à la prédiction, le troisième n'a rien à voir. Le complice est l'un des deux premiers : son excuse ne tient jamais tout à
+  // fait, mais celle de l'autre non plus. Seul un « j'y étais » innocente vraiment, et l'un d'eux, n'importe lequel, refuse de s'expliquer.
   const [l1, l2] = melanger([[sort.louche, sort.alibi], sort.double] as const);
   const [v1, v2] = melanger(["mou", "doute"] as const);
-  const muet = auHasard([x, w, w]);
+  const muet = auHasard([x, z, z]);
   const suspects: Suspect[] = melanger([
     { qui: x, louche: citer(l1[0], x), alibi: l1[1], avis: muet === x ? null : v1 },
     { qui: y, louche: citer(l2[0], y), alibi: l2[1], avis: v2 },
-    { qui: z, louche: citer(pistes[0][0], z), alibi: pistes[0][1], avis: "ferme" },
-    { qui: w, louche: citer(pistes[1][0], w), alibi: pistes[1][1], avis: muet === w ? null : v1 },
+    { qui: z, louche: citer(pistes[0][0], z), alibi: pistes[0][1], avis: muet === z ? null : "ferme" },
   ]);
   return { sort, mission: auHasard(PAPIERS.filter((p) => p !== sort)), cible, complice: destin ? null : x, suspects, temoins, souvenirs: new Map() };
 }

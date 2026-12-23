@@ -321,7 +321,7 @@ export const FAUSSES_PISTES: readonly (readonly [louche: string, alibi: string])
 
 /**
  * Ce qu'un voisin pense d'une excuse. `ferme` : elle est vraie, à coup sûr. `mou` et `doute` ne prouvent rien : le complice en a toujours
- * un des deux (ou pas d'excuse du tout), mais il n'est pas le seul. `note` : ce qu'on s'en rappelle le dimanche.
+ * un des deux (ou pas d'excuse du tout), mais il n'est pas le seul. `note` : ce qu'on s'en rappelle à la fin.
  */
 export type Avis = "ferme" | "mou" | "doute";
 export const AVIS: Record<Avis, { dit: readonly string[]; note: string }> = {

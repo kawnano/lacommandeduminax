@@ -11,7 +11,7 @@ import * as bruits from "./bruits";
 import { CADRES, creerChantier, PLACES_IA, SOIR, type Format } from "./chantier";
 import { creerIA } from "./ia";
 import { creerMusee, NB, SALLE, type Expose } from "./musee";
-import { ACCUEILS, FLATTEES, INTEGRALE, PATIENCES, TOUS, TROP_TARD, TROUVAILLES, VERNISSAGE, VEXEES, type NomObjet } from "./textes";
+import { ACCUEILS, FLATTEES, INTEGRALE, PATIENCES, REFUS, TOUS, TROP_TARD, TROUVAILLES, VERNISSAGE, VEXEES, type NomObjet } from "./textes";
 
 declare global {
   interface Window {
@@ -257,6 +257,7 @@ async function creuser() {
 // --- 2. L'expertise ---
 const dit = $("#expert .dit");
 const savant = $("#expert .savant");
+const raye = $("#expert .raye");
 const actions = $("#expert .actions");
 const bulle = $("#expert .bulle-ia");
 let repondre: ((exact: boolean) => void) | null = null;
@@ -289,6 +290,7 @@ async function expertise() {
   actions.classList.add("attend");
   dit.replaceChildren();
   savant.textContent = "";
+  raye.hidden = true;
   aller("expert");
   E.expert.style.visibility = "hidden";
   ia.faire("emerveille", 3, "emerveille");
@@ -303,6 +305,10 @@ async function expertise() {
   E.expert.style.visibility = "";
   for (let v = 0; ; v++) {
     const { nom: titre, dit: texte, tete } = f.versions[v];
+    // Ses versions d'avant restent là, rayées : on voit jusqu'où elle s'enfonce.
+    raye.hidden = !v;
+    raye.textContent = f.versions.slice(0, v).map((x) => x.nom).join(", ");
+    $(".faux").textContent = REFUS[v];
     await declarer(texte, "concentre", tete, 0.35, titre);
     if (moi !== fil) return;
     ia.faire(tete, 99, tete);

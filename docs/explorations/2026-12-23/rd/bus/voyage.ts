@@ -15,7 +15,7 @@ import type { Perle, Pose, Rendu } from "./rendu";
 import { VITRE } from "./rendu";
 import { BONSOIRS, ENCORE, EXCUSES, FAUX_ARRETS, MON_ARRET, RANCUNES, REACTIONS, SURSAUTS, VOISINS, type Reaction } from "./repliques";
 import { sons } from "./sons";
-import type { Souvenirs } from "./souvenirs";
+import { laisses, type Souvenirs } from "./souvenirs";
 import { ARRETS, JUMEAU, PAS, SOL_VILLE, type Arret, type Decor, type Jumeau } from "./ville";
 
 export const DEBUT = 23;
@@ -130,7 +130,7 @@ export function creerVoyage({ rendu, buee, souvenirs, moi }: { rendu: Rendu; bue
   const faits = { course: false, rat: false, controle: false, jumeau: false };
   let elan = 0;
   let cahot = 3;
-  let camera = { secousse: 0 };
+  const camera = { secousse: 0 };
 
   function prochain(distance = 84 + Math.random() * 14) {
     iArret = (iArret + 1) % ARRETS.length;
@@ -1043,6 +1043,10 @@ export function creerVoyage({ rendu, buee, souvenirs, moi }: { rendu: Rendu; bue
     const debut: [IdAnimable, number][] = [["ours", 3], ["chat", 1], ["coureur", 5], ["gobelin", 7]];
     for (const [qui, i] of debut) if (qui !== moi) placer(qui, i);
     buee.nouvelleNuit();
+    // Le passager d'avant a dessiné dans la buée : c'est encore là, un peu refermé, et ça reviendra à l'aube.
+    const avant = laisses();
+    for (const l of avant) l.forEach((p, i) => buee.tracer(...l[Math.max(0, i - 1)], ...p, 0.09, false));
+    if (avant.length) souvenirs.ajouter("avant", avant, 0.09);
     artiste = tous.find((p) => p.ou === "assis" && p.place === 5) ?? autres()[0] ?? null;
     void ebaucher();
   }
