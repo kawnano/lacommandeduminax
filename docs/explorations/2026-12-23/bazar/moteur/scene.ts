@@ -51,7 +51,7 @@ const SOL_P = `#version 300 es
 precision highp float;in vec2 u;uniform float force;out vec4 s;void main(){float r=length(u);float a=force*pow(max(0.,1.-r),1.6);s=vec4(vec3(.12,.07,.03)*a,a);}`;
 
 export type Modele = { vao: WebGLVertexArrayObject; nb: number; ek: number; portee: number; haut: number; bas: number; boite: [number[], number[]]; visage?: VisageJeu; perso?: string };
-export type Dessin = { m: Modele; monde: Mat; os?: Mat[]; lacet?: number; flash?: number; fondu?: number; opaque?: number; humeur?: Humeur };
+export type Dessin = { m: Modele; monde: Mat; os?: Mat[]; lacet?: number; flash?: number; fondu?: number; opaque?: number; humeur?: Humeur; /** Accroché au fond : il ne tourne pas avec le plateau. */ fond?: boolean };
 export type Ombre = { x: number; y: number; z: number; r: number; prof?: number; force?: number };
 
 const pente = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -149,9 +149,16 @@ export function creerCabine(toile: HTMLCanvasElement) {
   }
 
   let vp: Mat = ID, oeil = [0, 1.4, 9];
-  /** La caméra vise (0, `vise`, 0) de loin ; `cadre` : la hauteur du monde que l'on voit ; `cx`, `cyy` : décalage de l'image (-1 à 1). */
-  function viser(l: number, h: number, cadre: number, vise: number, hauteur = 0.16, dx = 0) {
+  const zone = [1, 1];
+  function tailler(l: number, h: number) {
     if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
+  }
+  /**
+   * La caméra vise (0, `vise`, 0) de loin et dessine dans un coin de `l` par `h` pixels de la toile ; `cadre` : la hauteur du monde que
+   * l'on voit ; `dx` : l'image décalée, en demi-largeurs.
+   */
+  function viser(l: number, h: number, cadre: number, vise: number, hauteur = 0.16, dx = 0) {
+    zone[0] = l; zone[1] = h;
     const f = 5.2, dist = (cadre * f) / 2, asp = l / h;
     const pres = 1, loin = dist + 12;
     const P: Mat = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (loin + pres) / (pres - loin), -1, 0, 0, (2 * loin * pres) / (pres - loin), 0]);
@@ -162,7 +169,7 @@ export function creerCabine(toile: HTMLCanvasElement) {
 
   function dessiner(objets: Dessin[], ombres: Ombre[], tour: number) {
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
-    gl!.viewport(0, 0, toile.width, toile.height);
+    gl!.viewport(0, 0, zone[0], zone[1]);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     gl!.enable(gl!.DEPTH_TEST);
@@ -180,11 +187,11 @@ export function creerCabine(toile: HTMLCanvasElement) {
       gl!.uniform1f(U.flash, d.flash ?? 0);
       gl!.uniform1f(U.fondu, d.fondu ?? 0);
       gl!.uniform1f(U.opaque, d.opaque ?? 1);
-      gl!.uniformMatrix4fv(U.monde, false, mul(T, d.monde));
+      gl!.uniformMatrix4fv(U.monde, false, d.fond ? d.monde : mul(T, d.monde));
       const os = d.os ?? IMMOBILE, plat = new Float32Array(16 * PIECES);
       for (let i = 0; i < PIECES; i++) plat.set(os[i] ?? ID, i * 16);
       gl!.uniformMatrix4fv(U.os, false, plat);
-      gl!.uniform3fv(U.L, tourner(L, tour + (d.lacet ?? 0), R));
+      gl!.uniform3fv(U.L, tourner(L, (d.fond ? 0 : tour) + (d.lacet ?? 0), R));
       gl!.bindVertexArray(m.vao);
       gl!.drawElements(gl!.TRIANGLES, m.nb, gl!.UNSIGNED_SHORT, 0);
     }
@@ -204,7 +211,12 @@ export function creerCabine(toile: HTMLCanvasElement) {
     gl!.disable(gl!.BLEND);
     gl!.bindVertexArray(null);
   }
-  return { gl, objet, figurine, viser, dessiner, perdue: () => gl.isContextLost() };
+  /** Où tombe un point du plateau dans l'image (0 à 1, depuis le haut à gauche). */
+  function projeter(x: number, y: number, z: number, tour: number) {
+    const m = mul(vp, tourY(tour)), w = m[3] * x + m[7] * y + m[11] * z + m[15];
+    return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2];
+  }
+  return { gl, objet, figurine, tailler, projeter, viser, dessiner, perdue: () => gl.isContextLost() };
 }
 export type Cabine = NonNullable<ReturnType<typeof creerCabine>>;
 

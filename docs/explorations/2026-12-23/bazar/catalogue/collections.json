@@ -1,0 +1,13 @@
+[
+ {"id": "banquet", "nom": "Le banquet", "teinte": "#e8743b", "objets": ["toque", "casserole", "lunettes-soupe", "chevalier-1", "socle-burger"]},
+ {"id": "fiesta", "nom": "Fiesta", "teinte": "#e2609a", "objets": ["lunettes-coeur", "sombrero", "collier-fleurs", "cactus-1", "juke-box"]},
+ {"id": "dragons", "nom": "Au temps des dragons", "teinte": "#7d2f3a", "objets": ["casque-viking", "cape", "dragon-1", "socle-tresor", "trone-gobelin"]},
+ {"id": "froid", "nom": "Grand froid", "teinte": "#3f8fc9", "objets": ["masque-ski", "bonnet-pompon", "yeti-1", "socle-nuage", "cheminee-noel"]},
+ {"id": "fete", "nom": "Minuit passé", "teinte": "#5a3a9c", "objets": ["lunettes-2027", "chapeau-fete", "noeud-papillon", "socle-piste", "machine-pince"]},
+ {"id": "bain", "nom": "L'heure du bain", "teinte": "#2d9d94", "objets": ["canard", "bob", "aquarium", "decor-ciel"]},
+ {"id": "atelier", "nom": "Fait maison", "teinte": "#a9753a", "objets": ["casquette-helice", "cone-chantier", "lunettes-3d", "ailes-carton", "fusee-dos", "cle-remontoir"]},
+ {"id": "frime", "nom": "La frime", "teinte": "#b8861f", "objets": ["lunettes-pixel", "lunettes-aviateur", "haut-de-forme", "monocle", "lunettes-etoile", "socle-or"]},
+ {"id": "peur", "nom": "Nuit de peur", "teinte": "#4b3576", "objets": ["momie", "citrouille", "lampe-champignon", "aura-orage", "ent-eclair"]},
+ {"id": "epreuves", "nom": "Les épreuves", "teinte": "#8a2f26", "objets": ["couronne-laurier", "medaille-or", "coupe", "socle-gateau", "statue-minax", "vic-geant", "vic-pluie"]},
+ {"id": "secrets", "nom": "Les secrets", "teinte": "#2b2f45", "objets": ["aureole", "oeuf-au-plat", "genie", "armoire-secrete"]}
+]

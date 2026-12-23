@@ -18,12 +18,14 @@ Object.assign(window, {
       const o = await modeles.get(fiche.id)!, sur = fiche.repere === "crane" || fiche.repere === "yeux" ? mul(p.tete, place(qui, fiche.repere)) : place(qui, fiche.repere);
       liste.push({ m: o, monde: mul(p.monde, sur), os: poserPieces(fiche, "repos", t) });
     }
+    cabine.tailler(l, h);
     cabine.viser(l, h, cadre, vise, 0.08);
     cabine.dessiner(liste, [], tour);
     return image();
   },
   seul: async ({ fiche, brut, c, tour = 0.4, haut = 0.16, anim = "repos", t = 0, marge = 1.12 }: { fiche: Fiche; brut: string; c: number; tour?: number; haut?: number; anim?: string; t?: number; marge?: number }) => {
     const m = await cabine.objet(octets(brut)), [lo, hi] = m.boite, large = Math.max(hi[0] - lo[0], (hi[2] - lo[2]) * 0.75), cote = Math.max(hi[1] - lo[1] + 0.12, large) * marge;
+    cabine.tailler(c, c);
     cabine.viser(c, c, cote, (hi[1] + lo[1]) / 2, haut);
     cabine.dessiner([{ m, monde: suite(tourY(0), translation(-(hi[0] + lo[0]) / 2, 0, -(hi[2] + lo[2]) / 2), echelle(1, 1, 1)), os: poserPieces(fiche, anim, t) }], [], tour);
     return image();
