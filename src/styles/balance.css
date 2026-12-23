@@ -152,7 +152,7 @@
 .bl-ajoutees{display:grid;gap:var(--e2);margin-top:var(--e4);max-height:40svh;overflow-y:auto}
 .bl-ajoutees li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--e2);padding:var(--e2) 0 var(--e2) var(--e3);border-radius:var(--r-champ);background:var(--fond)}
 .bl-ajoutees li>span{display:flex;align-items:center;gap:var(--e2);min-width:0}
-.bl-ajoutees li b{min-width:0;overflow-wrap:break-word;hyphens:auto}
+.bl-ajoutees li b{max-width:60%;overflow-wrap:break-word}
 .bl-ajoutees i{flex:none;width:1.25rem;height:2px;background:var(--trait)}
 .bl-ajoutees small{color:var(--texte-doux);font-size:var(--t-mini)}
 

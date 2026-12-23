@@ -271,7 +271,7 @@
 /* Petit téléphone : les têtes de ceux qui ont choisi ne couvrent pas la réponse. */
 @media (max-width:24.3rem){
   .nn-qui{bottom:-14px;right:2px}
-  .nn-qui .mq-tete{width:26px}
+  .nn-qui .mq-tete{width:28px;margin-left:0}
 }
 
 /* Ordinateur : la question en grand, la lettre du clavier sur chaque dalle */
