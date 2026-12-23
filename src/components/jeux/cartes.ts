@@ -1,9 +1,10 @@
 import { dans, type WidgetContratDTO } from "@/lib/contrat";
+import { jourParis } from "@/lib/jour";
 
 /**
  * Les jeux du site, une affiche chacun, au même format partout : sur l'accueil (le carrousel) et dans Jeux (la grille).
  * Le PO, 18/12 (docs/design/navigation/README.md) et 19/12 (docs/design/affiches-jeux/README.md). Un nouveau jeu = une entrée ici
- * et son affiche (docs/design/affiches-jeux/atelier/LISEZMOI.md) : ni l'accueil ni le menu ne changent. Un nom qui change : refaire ses lettres
+ * (avec son jour d'arrivée dans ARRIVEES) et son affiche (docs/design/affiches-jeux/atelier/LISEZMOI.md) : ni l'accueil ni le menu ne changent. Un nom qui change : refaire ses lettres
  * dans public/polices/titres/ s'il y est.
  */
 export type IdJeu = "contrat" | "balance" | "tierlist" | "file" | "nain" | "etage" | "course" | "lucarne" | "plus" | "neuf" | "tour" | "poids" | "bal";
@@ -27,9 +28,30 @@ export type CarteJeu = {
   seul: boolean;
   /** Se joue en direct, dans un salon (src/server/salons/). */
   direct: boolean;
+  /** Arrivé depuis moins de deux semaines : « Nouveau » au-dessus du nom (le PO, 23/12). */
+  nouveau: boolean;
 };
 
-type SansDefi = Omit<CarteJeu, "defi">;
+type SansDefi = Omit<CarteJeu, "defi" | "nouveau">;
+
+/** Le jour d'arrivée des jeux (à Paris). Les plus anciens n'en ont pas. L'étiquette « Nouveau » s'en va toute seule : rien à retirer ici. */
+const ARRIVEES: Partial<Record<IdJeu, string>> = {
+  plus: "2026-12-22",
+  neuf: "2026-12-22",
+  poids: "2026-12-22",
+  bal: "2026-12-22",
+  tour: "2026-12-23",
+};
+/** Le nombre de jours où un jeu reste « Nouveau », celui de son arrivée compris. */
+const JOURS_NOUVEAU = 14;
+
+/** Un jeu est nouveau du jour de son arrivée jusqu'à la fin du 14e jour. */
+export function estNouveau(id: IdJeu, date = new Date()): boolean {
+  const arrivee = ARRIVEES[id];
+  if (!arrivee) return false;
+  const jours = (Date.parse(jourParis(date)) - Date.parse(arrivee)) / 86_400_000;
+  return jours >= 0 && jours < JOURS_NOUVEAU;
+}
 
 /** Le contrat, selon ce qui presse : répondre, voter, sa mission et le temps qui reste, ou en écrire un. */
 function etatContrat(d: WidgetContratDTO | null): { etat: string; aToi: boolean } {
@@ -53,11 +75,14 @@ export function cartesJeux({
   connecte,
   contrat,
   defis = {},
+  date,
 }: {
   connecte: boolean;
   contrat: WidgetContratDTO | null;
   /** Les étiquettes des défis du jour encore à faire, par jeu. */
   defis?: Record<string, string>;
+  /** Pour les tests : le jour où l'on regarde. */
+  date?: Date;
 }): CarteJeu[] {
   const libre = { etat: null, aToi: false };
   const cartes: SansDefi[] = [
@@ -78,5 +103,5 @@ export function cartesJeux({
     { id: "tierlist", nom: "Tierlist", accroche: "Classe tout, de S à D", href: "/tierlist", joueurs: "Seul", seul: true, direct: false, ...libre },
   ];
   const rang = (c: Pick<CarteJeu, "aToi" | "href">) => (c.aToi ? 0 : c.href ? 1 : 2);
-  return cartes.map((c, i) => ({ c: { ...c, defi: defis[c.id] ?? null }, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);
+  return cartes.map((c, i) => ({ c: { ...c, defi: defis[c.id] ?? null, nouveau: estNouveau(c.id, date) }, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);
 }

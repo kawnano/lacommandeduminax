@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cartesJeux } from "@/components/jeux/cartes";
+import { cartesJeux, estNouveau } from "@/components/jeux/cartes";
 import type { WidgetContratDTO } from "@/lib/contrat";
 
 const vide: WidgetContratDTO = { contrat: null, aReconnaitre: null, aTrancher: null, eu: null, nbMissions: 0 };
@@ -30,5 +30,18 @@ describe("les affiches des jeux", () => {
     const aTrancher = { id: "a" } as unknown as WidgetContratDTO["aTrancher"];
     const cartes = cartesJeux({ connecte: true, contrat: { ...vide, aTrancher } });
     expect(cartes[0]).toMatchObject({ id: "contrat", etat: "À toi de voter", aToi: true });
+  });
+
+  it("un jeu est « Nouveau » deux semaines, à l'heure de Paris, puis l'étiquette s'en va toute seule", () => {
+    // Arrivé le 22/12 : du 22/12 au 4/1 compris.
+    expect(estNouveau("bal", new Date("2026-12-21T22:59:00Z"))).toBe(false);
+    expect(estNouveau("bal", new Date("2026-12-21T23:01:00Z"))).toBe(true);
+    expect(estNouveau("bal", new Date("2027-01-04T22:59:00Z"))).toBe(true);
+    expect(estNouveau("bal", new Date("2027-01-04T23:01:00Z"))).toBe(false);
+    expect(estNouveau("course", new Date("2026-12-23T12:00:00Z"))).toBe(false);
+    const nouveaux = (date: string) => cartesJeux({ connecte: true, contrat: vide, date: new Date(date) }).filter((c) => c.nouveau).map((c) => c.id);
+    expect(nouveaux("2026-12-23T12:00:00Z")).toEqual(["poids", "bal", "plus", "neuf", "tour"]);
+    expect(nouveaux("2027-01-05T12:00:00Z")).toEqual(["tour"]);
+    expect(nouveaux("2027-02-01T12:00:00Z")).toEqual([]);
   });
 });

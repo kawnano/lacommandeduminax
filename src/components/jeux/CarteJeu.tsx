@@ -36,6 +36,7 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false, membre =
       </span>
       {carte.defi && <span className="cj-defi">{carte.defi}</span>}
       <span className="cj-bas">
+        {carte.nouveau && <span className="cj-nouveau">Nouveau</span>}
         <b className="carte-jeu-nom">{carte.nom}</b>
         {membre ? <Occupants jeu={carte.id}>{accroche}</Occupants> : accroche}
         {carte.etat && (
