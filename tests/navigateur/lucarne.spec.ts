@@ -14,7 +14,7 @@ async function sansDefiler(page: Page, etape: string) {
 
 async function ouvrir(page: Page, chemin = "/jeux/lucarne") {
   await page.goto(chemin);
-  await expect(page.locator(".lu-chargement")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".lu-chargement").filter({ visible: true })).toHaveCount(0, { timeout: 30_000 });
 }
 
 test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, classement", async ({ page }) => {
@@ -23,7 +23,7 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   await page.goto("/jeux");
   await ouvrirJeuAccueil(page, "lucarne");
   await expect(page).toHaveURL(/\/jeux\/lucarne$/);
-  await expect(page.locator(".lu-chargement")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".lu-chargement").filter({ visible: true })).toHaveCount(0, { timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "La lucarne" })).toBeVisible();
   await sansDefiler(page, "accueil du jeu");
   await sansDefilementHorizontal(page, "/jeux/lucarne");
@@ -144,7 +144,7 @@ test("duel en direct : l'un crée le salon, l'autre rejoint par le lien, le matc
   await page.getByRole("button", { name: "Créer un duel" }).click();
   await expect(page).toHaveURL(/\/jeux\/lucarne\/[A-Z0-9]+$/);
   const code = page.url().split("/").pop()!;
-  await expect(page.locator(".lu-chargement")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".lu-chargement").filter({ visible: true })).toHaveCount(0, { timeout: 30_000 });
   await page.getByPlaceholder("Ton pseudo").fill("Hôte");
   await page.getByRole("radio", { name: "Le Chat" }).click();
   await page.getByRole("button", { name: "Rejoindre" }).click();

@@ -610,6 +610,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       arret.abort();
       cancelAnimationFrame(image);
       cancelAnimationFrame(attente);
+      sc.detruire();
     },
   };
   /** La première image du serveur n'est pas encore là : on commence dès qu'elle arrive. */

@@ -8,7 +8,7 @@ import { Nom, Sigle, Tete, teinte } from "@/components/jeux/marque";
 import { actionAppuyee } from "@/components/jeux/touches";
 import { Icone } from "@/components/ui/Icone";
 import { jouerEffet } from "@/components/son/effets";
-import { Cadran, Coin, LETTRES, LIGNES, Piece, choisir, useMaintenant, type Agir, type Decalage } from "./commun";
+import { BoutonAideEtage, Cadran, Coin, LETTRES, LIGNES, Piece, choisir, useMaintenant, type Agir, type Decalage } from "./commun";
 import { useSonQuand, useTicFinal } from "./sons";
 
 const nom = (j: JoueurEtageVue | undefined, moi: string) => (!j ? "" : j.id === moi ? "Toi" : j.nom);
@@ -131,9 +131,11 @@ export function PartieEtage({ vue, agir, decalage }: { vue: VueEtage; agir: Agir
   return (
     <div className="de-ecran de-partie" data-phase={vue.phase} data-secoue={vue.phase === "chute" ? "" : undefined}>
       <div className="de-haut">
-        <span />
+        <span>
+          <BoutonAideEtage />
+        </span>
         <Cadran etage={position} surs={vue.surs} chute={vue.phase === "chute"} />
-        <Coin agir={agir} />
+        <Coin agir={agir} enPartie />
       </div>
 
       <button type="button" className="de-puits" onClick={() => setFeuille("etages")} aria-label="Voir les étages et les gains">

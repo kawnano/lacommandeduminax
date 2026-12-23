@@ -195,14 +195,26 @@ async function valider(q: LigneQuestion, entree: ValeurEntree, compte: CompteCon
   }
 }
 
-export async function versValeur(s: Stockee): Promise<Valeur> {
-  if (s.type === "oeuvre" || s.type === "vote") return { type: "oeuvre", candidats: await candidatsParCles(s.cles) };
-  if (s.type === "moment") {
-    const media = s.fichierId ? (await medias([s.fichierId])).get(s.fichierId) : undefined;
-    return { type: "moment", ...(s.texte ? { texte: s.texte } : {}), ...(media ? { media } : {}) };
-  }
-  return s;
+type ParCle = ReadonlyMap<string, CandidatDTO>;
+const clesDe = (s: Stockee) => (s.type === "oeuvre" || s.type === "vote" ? s.cles : []);
+const dansLOrdre = (cles: readonly string[], parCle: ParCle) => cles.map((c) => parCle.get(c)).filter((c): c is CandidatDTO => c !== undefined);
+const lireCandidats = async (cles: Iterable<string>): Promise<ParCle> => new Map((await candidatsParCles([...new Set(cles)])).map((c) => [c.cle, c]));
+
+/** Met des réponses en forme pour l'écran, dans le même ordre : toutes leurs œuvres en une lecture, toutes leurs photos en une autre. */
+export async function versValeurs(liste: readonly Stockee[], dejaLus?: ParCle): Promise<Valeur[]> {
+  const fichiers = liste.flatMap((s) => (s.type === "moment" && s.fichierId ? [s.fichierId] : []));
+  const [parCle, parFichier] = await Promise.all([dejaLus ?? lireCandidats(liste.flatMap(clesDe)), medias(fichiers)]);
+  return liste.map((s): Valeur => {
+    if (s.type === "oeuvre" || s.type === "vote") return { type: "oeuvre", candidats: dansLOrdre(s.cles, parCle) };
+    if (s.type === "moment") {
+      const media = s.fichierId ? parFichier.get(s.fichierId) : undefined;
+      return { type: "moment", ...(s.texte ? { texte: s.texte } : {}), ...(media ? { media } : {}) };
+    }
+    return s;
+  });
 }
+
+export const versValeur = async (s: Stockee): Promise<Valeur> => (await versValeurs([s]))[0];
 
 // --- Lectures pour un compte ------------------------------------------------------------
 
@@ -238,8 +250,11 @@ export async function mesDonnees(e: LigneEdition, compteId: Id, questions: Quest
   return donnees;
 }
 
+/** À quelles questions quelqu'un a répondu, sans dire quoi. */
+type Faites = Record<keyof MesDonnees, { has(questionId: Id): boolean }>;
+
 /** Ce que la personne a à faire dans l'étape en cours, et ce qu'elle a fait. */
-function progression(phase: Phase, questions: QuestionDTO[], d: MesDonnees) {
+function progression(phase: Phase, questions: QuestionDTO[], d: Faites) {
   const aFaire =
     phase === "propositions"
       ? questions.filter((q) => q.etape === "propositions")
@@ -259,12 +274,11 @@ export async function nommesEdition(questions: QuestionDTO[]): Promise<Map<Id, s
   return parQuestion;
 }
 
+const ranger = (parQuestion: Map<Id, string[]>, parCle: ParCle): Record<Id, CandidatDTO[]> =>
+  Object.fromEntries([...parQuestion].map(([id, cles]) => [id, dansLOrdre(cles, parCle)]));
+
 export async function enCandidats(parQuestion: Map<Id, string[]>): Promise<Record<Id, CandidatDTO[]>> {
-  const tous = await candidatsParCles([...new Set([...parQuestion.values()].flat())]);
-  const parCle = new Map(tous.map((c) => [c.cle, c]));
-  return Object.fromEntries(
-    [...parQuestion.entries()].map(([id, cles]) => [id, cles.map((c) => parCle.get(c)).filter((c): c is CandidatDTO => c !== undefined)]),
-  );
+  return ranger(parQuestion, await lireCandidats([...parQuestion.values()].flat()));
 }
 
 export async function editionPourCompte(e: LigneEdition, compte: CompteConnecte, groupeId: Id): Promise<EditionDTO> {
@@ -274,15 +288,19 @@ export async function editionPourCompte(e: LigneEdition, compte: CompteConnecte,
     mesDonnees(e, compte.id, questions),
     phaseAtteinte(phase, "nominations") ? nommesEdition(questions) : Promise.resolve(new Map<Id, string[]>()),
   ]);
-  const reponses = await Promise.all([...d.reponses.entries()].map(async ([id, s]) => [id, await versValeur(s)] as const));
+  const ids = [...d.reponses.keys()];
+  const stockees = [...d.reponses.values()];
+  // Tout ce que la page montre, lu en une fois : propositions, nommés, votes et réponses.
+  const parCle = await lireCandidats([...[d.propositions, nommes, d.votes].flatMap((m) => [...m.values()].flat()), ...stockees.flatMap(clesDe)]);
+  const valeurs = await versValeurs(stockees, parCle);
   return {
     ...awards.resumeEdition(e),
     themes: awards.enThemes(questions),
     participants,
-    mesPropositions: await enCandidats(d.propositions),
-    nommes: await enCandidats(nommes),
-    mesVotes: await enCandidats(d.votes),
-    mesReponses: Object.fromEntries(reponses),
+    mesPropositions: ranger(d.propositions, parCle),
+    nommes: ranger(nommes, parCle),
+    mesVotes: ranger(d.votes, parCle),
+    mesReponses: Object.fromEntries(ids.map((id, i) => [id, valeurs[i]])),
     progression: progression(phase, questions, d),
   };
 }
@@ -307,12 +325,34 @@ export async function propositionsPourCompte(compte: CompteConnecte, groupeId: I
   };
 }
 
+/** À quelles questions chaque membre a répondu, lu en trois requêtes pour tout le groupe. Une réponse secrète est comptée sans être déchiffrée. */
+async function donneesMembres(e: LigneEdition, comptes: Id[], questions: QuestionDTO[]): Promise<Map<Id, Faites>> {
+  const ids = questions.map((q) => q.id);
+  const parCompte = new Map(comptes.map((id) => [id, { propositions: new Set<Id>(), votes: new Set<Id>(), reponses: new Set<Id>() }]));
+  if (!ids.length || !comptes.length) return parCompte;
+  const phase = e.phase as Phase;
+  const secretes = phaseAtteinte(phase, "propositions") && !phaseAtteinte(phase, "ceremonie") ? questions.filter((q) => q.secrete) : [];
+  const [props, signees, rangees] = await Promise.all([
+    db().selectDistinct({ q: proposition.questionId, c: proposition.compteId }).from(proposition).where(inArray(proposition.questionId, ids)),
+    db().select({ q: reponseSignee.questionId, c: reponseSignee.compteId }).from(reponseSignee).where(inArray(reponseSignee.questionId, ids)),
+    secretes.length ? db().select({ cle: reponseSecrete.cle }).from(reponseSecrete).where(inArray(reponseSecrete.questionId, secretes.map((q) => q.id))) : [],
+  ]);
+  for (const p of props) parCompte.get(p.c)?.propositions.add(p.q);
+  for (const r of signees) parCompte.get(r.c)?.reponses.add(r.q);
+  if (secretes.length) {
+    const cles = clesVerifiees(e);
+    const connues = new Set(rangees.map((l) => l.cle));
+    for (const [compteId, d] of parCompte)
+      for (const q of secretes) if (connues.has(cleRangement(cles, compteId, q.id))) (q.type === "categorie" ? d.votes : d.reponses).add(q.id);
+  }
+  return parCompte;
+}
+
 /** Coulisses : combien chacun a fait dans l'étape en cours (jamais le contenu). */
 export async function participationEdition(e: LigneEdition, groupeId: Id): Promise<ParticipationDTO> {
   const [questions, membres] = await Promise.all([awards.questionsEdition(e), awards.participantsGroupe(groupeId)]);
-  const lignes = await Promise.all(
-    membres.map(async (membre) => ({ membre, faites: progression(e.phase as Phase, questions, await mesDonnees(e, membre.compteId, questions)).faites })),
-  );
+  const donnees = await donneesMembres(e, membres.map((m) => m.compteId), questions);
+  const lignes = membres.map((membre) => ({ membre, faites: progression(e.phase as Phase, questions, donnees.get(membre.compteId)!).faites }));
   return { phase: e.phase as Phase, participants: lignes, total: progression(e.phase as Phase, questions, { propositions: new Map(), votes: new Map(), reponses: new Map() }).total };
 }
 
@@ -497,8 +537,12 @@ export async function palmaresEdition(e: LigneEdition): Promise<PalmaresDTO> {
     ids.length ? db().select().from(reponseSignee).where(inArray(reponseSignee.questionId, ids)) : [],
     awards.participantsGroupe(e.groupeId),
   ]);
-  const candidats = new Map((await candidatsParCles([...new Set(lignes.flatMap((l) => (l.candidatCle ? [l.candidatCle] : [])))])).map((c) => [c.cle, c]));
   const membres = new Map(participants.map((m) => [m.compteId, m]));
+  const montrees = signees.filter((s) => membres.has(s.compteId));
+  const candidats = await lireCandidats([...lignes.flatMap((l) => (l.candidatCle ? [l.candidatCle] : [])), ...montrees.flatMap((s) => clesDe(s.valeur as Stockee))]);
+  const valeurs = await versValeurs(montrees.map((s) => s.valeur as Stockee), candidats);
+  const reponsesDe = new Map<Id, NonNullable<ResultatQuestionDTO["reponses"]>>();
+  montrees.forEach((s, i) => reponsesDe.set(s.questionId, [...(reponsesDe.get(s.questionId) ?? []), { membre: membres.get(s.compteId)!, valeur: valeurs[i] }]));
 
   const resultats: ResultatQuestionDTO[] = [];
   for (const q of questions) {
@@ -526,11 +570,7 @@ export async function palmaresEdition(e: LigneEdition): Promise<PalmaresDTO> {
       r.totaux = ls.map((l) => ({ libelle: l.libelle, candidat: l.candidatCle ? candidats.get(l.candidatCle) : undefined, nb: l.nb ?? 0 }));
     }
     if (!q.secrete && ss.length) {
-      r.reponses = await Promise.all(
-        ss
-          .filter((s) => membres.has(s.compteId))
-          .map(async (s) => ({ membre: membres.get(s.compteId)!, valeur: await versValeur(s.valeur as Stockee) })),
-      );
+      r.reponses = reponsesDe.get(q.id) ?? [];
     }
     resultats.push(r);
   }

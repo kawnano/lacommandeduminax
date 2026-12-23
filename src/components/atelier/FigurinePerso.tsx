@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as EvenementPointeur } from "react";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { rythme3d } from "@/components/site/rythme3d";
 import { type Apparence, reglages } from "@/lib/atelier";
 import { creerJeu, type Jeu, type NomExpression, TAILLE_TRAITS } from "@/lib/expressions";
@@ -38,6 +39,9 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
   const boite = useRef<HTMLDivElement>(null);
   const anim = useRef<HTMLDivElement>(null);
   const [sans3d, setSans3d] = useState(false);
+  /** Une page retrouvée, ou une carte graphique reprise par le téléphone, a besoin d'une toile neuve. */
+  const [neuve, setNeuve] = useState(0);
+  const essais = useRef(0);
   const [prete, setPrete] = useState(false);
   const vue = useRef({ angle: REPOS, vitesse: 0, tenu: false, etat: "a-faire" as "a-faire" | "flou" | "lisser" | "fini" });
   const reglagesActuels = useRef(reglages(apparence));
@@ -71,12 +75,16 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
   useEffect(() => {
     const c = toile.current;
     if (!c) return;
+    if (toileRendue(c)) return setNeuve((n) => n + 1);
     const m = creerMoteur(c, { vivant: true });
     if (!m) {
       setSans3d(true);
       return;
     }
     const v = vue.current;
+    v.etat = "a-faire";
+    const ouverte = performance.now();
+    let relance = 0;
     const net = Math.min(devicePixelRatio || 1, 2);
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const visage = creerJeu({ graine: 4, calme });
@@ -179,11 +187,16 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
     if (boite.current) ro.observe(boite.current);
     const perdu = (ev: Event) => {
       ev.preventDefault();
-      setSans3d(true);
+      cancelAnimationFrame(image);
+      // Le téléphone a repris la carte graphique (application quittée un moment) : on refait la toile, deux fois de suite au plus.
+      if (performance.now() - ouverte > 10_000) essais.current = 0;
+      if (essais.current++ < 2) relance = window.setTimeout(() => setNeuve((n) => n + 1), 400);
+      else setSans3d(true);
     };
     c.addEventListener("webglcontextlost", perdu);
     return () => {
       cancelAnimationFrame(image);
+      clearTimeout(relance);
       ro.disconnect();
       ecran.disconnect();
       window.removeEventListener("pointermove", regarder);
@@ -191,7 +204,7 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
       c.removeEventListener("webglcontextlost", perdu);
       m.liberer();
     };
-  }, []);
+  }, [neuve]);
 
   function appuyer(e: EvenementPointeur<HTMLDivElement>) {
     depart.current = { x: e.clientX, y: e.clientY, t: performance.now(), dernier: e.clientX };
@@ -248,7 +261,7 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
             // eslint-disable-next-line @next/next/no-img-element -- le portrait, quand l'appareil n'a pas la 3D
             <img src={portraitFigurine(id, 512)} alt="" width={512} height={512} draggable={false} />
           ) : (
-            <canvas ref={toile} aria-hidden="true" />
+            <canvas key={neuve} ref={toile} aria-hidden="true" />
           )}
         </div>
       </div>

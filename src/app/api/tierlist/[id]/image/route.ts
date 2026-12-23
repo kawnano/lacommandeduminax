@@ -11,7 +11,7 @@ import { imageTierlist } from "@/server/tierlist/image";
  * Ouverte sans compte ; signée du nom du compte connecté, sinon « Tierlist ».
  */
 export async function GET(requete: Request, contexte: { params: Promise<{ id: string }> }): Promise<Response> {
-  if (!consommer(`tierlist:partage:${await adresseIp()}`, 30, 60_000)) return new Response(null, { status: 429 });
+  if (!consommer(`tierlist:partage:${await adresseIp()}`, 10, 60_000)) return new Response(null, { status: 429 });
   const { id } = await contexte.params;
   try {
     const moi = await compteOuVisiteur();

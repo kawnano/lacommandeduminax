@@ -114,7 +114,7 @@ function Chacun({ stats }: { stats: StatsTierlistDTO }) {
               <span>
                 {liste.map((t, i) => (
                   <i key={i} style={{ animationDelay: `${i * 35}ms` }}>
-                    {t.titre}
+                    {stats.titres[t]}
                   </i>
                 ))}
               </span>

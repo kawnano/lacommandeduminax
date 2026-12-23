@@ -1,8 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
-import type { CompteAdminDTO, Id, LienReinitialisationDTO, MoiDTO, Resultat, Role } from "@/lib/types";
+import type { CompteAdminDTO, Id, LienReinitialisationDTO, MoiDTO, Resultat } from "@/lib/types";
 import { compte, membre, passkey, reinitialisation } from "../../../db/schema";
+import { roleDans } from "../acces";
 import { idCommunaute } from "../communaute";
 import { db } from "../db";
 import { estFigurine } from "@/lib/figurines";
@@ -169,16 +170,17 @@ function noterEchecIp(cle: string): boolean {
 
 export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
   const base = db();
-  const [[ligne], cles, role] = await Promise.all([
+  const [[ligne], cles, role, reinitialise] = await Promise.all([
     base.select({ motDePasseHash: compte.motDePasseHash, visibleEnLigne: compte.visibleEnLigne, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
     base.select({ id: passkey.id, nom: passkey.nom, creeLe: passkey.creeLe }).from(passkey).where(eq(passkey.compteId, c.id)).orderBy(asc(passkey.creeLe)),
-    roleCommunaute(c.id),
+    idCommunaute().then((groupeId) => roleDans(c.id, groupeId)),
+    derniereReinitialisation(c.id),
   ]);
   return {
     compteId: c.id,
     nomAffiche: c.nomAffiche,
     figurine: avecFigurine(ligne ?? { figurineChoisie: null, identifiantFigurine: c.identifiant }).figurine,
-    derniereReinitialisation: await derniereReinitialisation(c.id),
+    derniereReinitialisation: reinitialise,
     identifiant: c.identifiant,
     role: role ?? "membre",
     adminSite: c.adminSite,
@@ -206,14 +208,6 @@ export async function moiDepuisId(compteId: Id): Promise<MoiDTO | null> {
     .from(compte)
     .where(and(eq(compte.id, compteId), isNull(compte.desactiveLe)));
   return c ? moiDepuisCompte({ ...c, desactive: false, sessionCreeLe: new Date() }) : null;
-}
-
-async function roleCommunaute(compteId: Id): Promise<Role | null> {
-  const [ligne] = await db()
-    .select({ role: membre.role })
-    .from(membre)
-    .where(and(eq(membre.compteId, compteId), eq(membre.groupeId, await idCommunaute())));
-  return ligne?.role ?? null;
 }
 
 export async function modifierNom(compteId: Id, nomAffiche: string): Promise<Resultat<null>> {

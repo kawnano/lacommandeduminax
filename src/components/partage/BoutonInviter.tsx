@@ -1,4 +1,5 @@
 import { AmisEnLigne } from "@/components/site/AmisEnLigne";
+import { imageSite } from "@/lib/images";
 import { adresseSite, codeQr } from "./qr";
 import { Inviter } from "./Inviter";
 
@@ -11,7 +12,7 @@ export function BoutonInviter() {
   return (
     <Inviter adresse={adresse} qr={codeQr(adresse)} className="rond bouton-inviter" etiquette="Inviter des amis">
       {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur, comme les illustrations du menu */}
-      <img src="/menu/inviter.webp" alt="" width={160} height={160} decoding="async" draggable={false} className="jouet" />
+      <img src={imageSite("/menu/inviter.webp")} alt="" width={160} height={160} decoding="async" draggable={false} className="jouet" />
     </Inviter>
   );
 }

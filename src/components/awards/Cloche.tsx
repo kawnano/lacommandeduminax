@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { imageSite } from "@/lib/images";
 
 /**
  * L'objet des awards : une assiette et sa cloche de service.
@@ -21,10 +22,10 @@ export function Cloche({
   return (
     <div className={`service${grande ? " grande" : ""} ${className}${ferme ? " ferme" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-      <img src={`/awards/assiette-${taille}.webp`} alt="" className="assiette" />
+      <img src={imageSite(`/awards/assiette-${taille}.webp`)} alt="" className="assiette" />
       {children}
       {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}
-      <img src={`/awards/cloche-${taille}.webp`} alt="" className="cloche" />
+      <img src={imageSite(`/awards/cloche-${taille}.webp`)} alt="" className="cloche" />
     </div>
   );
 }

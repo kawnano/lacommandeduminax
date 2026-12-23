@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonReglages } from "@/components/site/Reglages";
-import { Icone } from "@/components/ui/Icone";
+import { BoutonAide, GestesQuiz } from "@/components/jeux/aide";
+import { FicheJeu } from "@/components/jeux/fiche";
+import { FICHES } from "@/components/jeux/fiches";
+import { BoutonQuitter } from "@/components/jeux/salon";
 import type { GesteNain } from "@/lib/nain";
 import type { Resultat } from "@/lib/types";
 
@@ -31,23 +34,35 @@ export function useMaintenant(actif: boolean, decalage: Decalage, pas = 100) {
   return t;
 }
 
-/** Les réglages (son, apparence) et quitter le duel, dans le coin : aux mêmes places sur tous les écrans du jeu. */
-export function Coin({ agir }: { agir?: Agir }) {
+/** L'aide du nain : les règles en étapes, la commande pour répondre. */
+export function AideNain() {
+  return (
+    <>
+      <FicheJeu fiche={FICHES.nain} />
+      <GestesQuiz />
+    </>
+  );
+}
+
+/** Comment jouer, les réglages (son, apparence) et quitter le duel, dans le coin : aux mêmes places sur tous les écrans du jeu. */
+export function Coin({ agir, enPartie }: { agir?: Agir; enPartie?: boolean }) {
   const router = useRouter();
   return (
     <span className="bl-coin">
+      <BoutonAide className="bl-rond">
+        <AideNain />
+      </BoutonAide>
       <BoutonReglages className="bl-rond" clavier="quiz" />
-      <button
-        type="button"
-        className="bl-rond"
-        aria-label="Quitter le duel"
-        onClick={async () => {
+      <BoutonQuitter
+        libelle="Quitter le duel"
+        question="Quitter le duel ?"
+        texte="Le duel s'arrête, et tu le perds."
+        enPartie={enPartie}
+        quitter={async () => {
           if (agir) await agir({ type: "quitter" });
           router.push("/jeux");
         }}
-      >
-        <Icone nom="sortie" />
-      </button>
+      />
     </span>
   );
 }

@@ -137,9 +137,9 @@ export function JaiUnCode({ children }: { children: (fermer: () => void) => Reac
 }
 
 /** Taper le code reçu d'un ami : les codes sont communs à tous les jeux en salon, /jouer/CODE choisit le jeu. */
-export function SaisieCode() {
+export function SaisieCode({ depart = "" }: { /** Un code déjà tapé, à corriger. */ depart?: string }) {
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(depart);
   const champ = useSaisieRattrapee<HTMLInputElement>(code, (t) => setCode(t.toUpperCase()));
   const lu = lireCode(code);
   return (

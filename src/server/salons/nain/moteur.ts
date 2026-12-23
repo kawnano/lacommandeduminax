@@ -83,9 +83,13 @@ type Salon = {
 
 export const MAX_SALONS = 50;
 const VIDE_APRES_MS = 15 * 60_000;
+/** Plus de place pour un nouveau salon : ceux où il n'y a personne ferment plus tôt. */
+const VIDE_SI_PLEIN_MS = 60_000;
 const DUREE_MAX_MS = 6 * 3600_000;
 const GRACE_HORS_LIGNE_MS = 4_000;
 const PASSE_LA_MAIN_MS = 20_000;
+/** Le temps d'ouvrir son flux après avoir pris sa place. */
+const ARRIVEE_MS = 20_000;
 /** Marge ajoutée au chrono, pour la latence du réseau. */
 const MARGE_MINUTEUR_MS = 400;
 /** Un défi reste affiché chez l'invité ce temps-là. */
@@ -107,9 +111,10 @@ function etat(): Etat {
 }
 
 function menage(maintenant = Date.now()) {
+  const patience = etat().salons.size < MAX_SALONS ? VIDE_APRES_MS : VIDE_SI_PLEIN_MS;
   for (const [code, s] of etat().salons) {
     const connectes = [...s.joueurs.values()].some((j) => j.connexions > 0);
-    if ((!connectes && maintenant - s.actifLe > VIDE_APRES_MS) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
+    if ((!connectes && maintenant - s.actifLe > patience) || maintenant - s.creeLe > DUREE_MAX_MS) fermer(code);
   }
 }
 
@@ -284,6 +289,7 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
   // Une place prise par quelqu'un d'autre que l'invité : l'invitation tombe aussi (le duel est complet).
   if (s.invite && (s.invite.compteId === identite.compteId || s.joueurs.size >= MAX_JOUEURS_NAIN)) s.invite = null;
   diffuser(s);
+  attendreFlux(code, id);
   return id;
 }
 
@@ -311,6 +317,7 @@ export function ecouter(code: string, jeton: string, recevoir: (vue: VueNain) =>
   j.connexions += 1;
   const revient = !j.enLigne;
   j.enLigne = true;
+  veillerHote(code, s);
   recevoir(vue(s, j));
   if (revient) diffuser(s);
   return () => {
@@ -322,10 +329,16 @@ export function ecouter(code: string, jeton: string, recevoir: (vue: VueNain) =>
   };
 }
 
+/** Une place prise par un écran qui n'ouvre jamais son flux (page fermée aussitôt) : il n'est pas là, personne ne l'attend. */
+function attendreFlux(code: string, id: string) {
+  const t = setTimeout(() => horsLigne(code, id), ARRIVEE_MS);
+  t.unref?.();
+}
+
 function horsLigne(code: string, id: string) {
   const s = etat().salons.get(code);
   const j = s?.joueurs.get(id);
-  if (!s || !j || j.connexions > 0) return;
+  if (!s || !j || j.connexions > 0 || !j.enLigne) return;
   j.enLigne = false;
   // On n'attend pas celui qui est parti : la question se ferme dès que ceux qui sont là ont répondu.
   verifier(s);
@@ -334,6 +347,14 @@ function horsLigne(code: string, id: string) {
     const t = setTimeout(() => passerLaMain(code, id), PASSE_LA_MAIN_MS);
     t.unref?.();
   }
+}
+
+/** Quelqu'un arrive et l'hôte n'est pas là (tout le monde était coupé quand il est parti) : s'il ne revient pas, la main passe. */
+function veillerHote(code: string, s: Salon) {
+  const hote = s.hoteId;
+  if (s.joueurs.get(hote)?.enLigne) return;
+  const t = setTimeout(() => passerLaMain(code, hote), PASSE_LA_MAIN_MS);
+  t.unref?.();
 }
 
 function passerLaMain(code: string, ancien: string) {

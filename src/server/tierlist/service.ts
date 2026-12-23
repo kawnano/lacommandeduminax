@@ -243,6 +243,30 @@ function auteurDe(l: LigneTierlist): PersonneDTO | null {
   return l.importeId ? personne({ id: l.importeId, nom: l.importeNom!, figurine: l.importeFigurine }) : null;
 }
 
+/** Combien de tierlists on montre d'un coup. */
+const MAX_LISTE = 100;
+/** Ce qu'un visiteur (ou un compte) voit dans la liste. */
+const visibles = (connecte: boolean) => and(isNull(tierlist.retireeLe), connecte ? undefined : eq(tierlist.reservee, false));
+
+/** La tierlist mise en avant à l'accueil de la Tierlist : la plus récente sur les membres, parmi celles de la liste. Cherchée par petits lots, elle est presque toujours dans le premier. */
+export async function surLesMembres(connecte: boolean): Promise<Pick<ResumeTierlistDTO, "id" | "titre" | "nbClassements"> | null> {
+  const recentes = await db().select({ id: tierlist.id, titre: tierlist.titre }).from(tierlist).where(visibles(connecte)).orderBy(desc(tierlist.creeLe)).limit(MAX_LISTE);
+  for (const [de, a] of [[0, 10], [10, MAX_LISTE]]) {
+    const lot = recentes.slice(de, a);
+    if (!lot.length) return null;
+    const cartes = await db()
+      .select({ tierlistId: carteTierlist.tierlistId, genre: carteTierlist.genre, type: oeuvre.type })
+      .from(carteTierlist)
+      .leftJoin(oeuvre, eq(oeuvre.id, carteTierlist.oeuvreId))
+      .where(inArray(carteTierlist.tierlistId, lot.map((t) => t.id)))
+      .orderBy(asc(carteTierlist.ordre));
+    const parTierlist = Map.groupBy(cartes, (c) => c.tierlistId);
+    const t = lot.find((x) => familleDe(parTierlist.get(x.id) ?? []) === "Les membres");
+    if (t) return { ...t, nbClassements: (await nombres([t.id])).get(t.id) ?? 0 };
+  }
+  return null;
+}
+
 /** Les tierlists encore en ligne, les plus récentes d'abord (100 au plus) ; sans compte, pas les réservées. `avant` : pour charger la suite. `auteurId` : seulement les siennes. */
 export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Promise<ResumeTierlistDTO[]> {
   const lignes = await db()
@@ -250,13 +274,14 @@ export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Pro
     .from(tierlist)
     .leftJoin(compte, eq(compte.id, tierlist.auteurId))
     .leftJoin(classementImporte, eq(classementImporte.tierlistId, tierlist.id))
-    .where(and(isNull(tierlist.retireeLe), moiId ? undefined : eq(tierlist.reservee, false), avant ? lt(tierlist.creeLe, avant) : undefined, auteurId ? eq(tierlist.auteurId, auteurId) : undefined))
+    .where(and(visibles(moiId !== null), avant ? lt(tierlist.creeLe, avant) : undefined, auteurId ? eq(tierlist.auteurId, auteurId) : undefined))
     .orderBy(desc(tierlist.creeLe))
-    .limit(100);
+    .limit(MAX_LISTE);
   const ids = lignes.map((l) => l.id);
   const [cartes, nb] = await Promise.all([cartesDe(ids), nombres(ids)]);
+  const parTierlist = Map.groupBy(cartes, (c) => c.tierlistId);
   return lignes.map((l) => {
-    const siennes = cartes.filter((c) => c.tierlistId === l.id);
+    const siennes = parTierlist.get(l.id) ?? [];
     return {
       id: l.id,
       titre: l.titre,
@@ -299,13 +324,14 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
   const { auteurId, ...t } = await lire(id, moi !== null);
   const sansAuteur = !auteurId;
   if (!moi) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [] };
-  const importes = await db().select().from(classementImporte).where(eq(classementImporte.tierlistId, id)).orderBy(asc(classementImporte.faitLe));
-  const lignes = await db()
+  const lireImportes = db().select().from(classementImporte).where(eq(classementImporte.tierlistId, id)).orderBy(asc(classementImporte.faitLe));
+  const lireComptes = db()
     .select({ compteId: classementTierlist.compteId, places: classementTierlist.places, aveugle: classementTierlist.aveugle, nom: compte.nomAffiche, figurine: compte.figurine, identifiant: compte.identifiant })
     .from(classementTierlist)
     .innerJoin(compte, eq(compte.id, classementTierlist.compteId))
     .where(and(eq(classementTierlist.tierlistId, id), isNull(compte.desactiveLe)))
     .orderBy(asc(classementTierlist.majLe));
+  const [importes, lignes] = await Promise.all([lireImportes, lireComptes]);
   const valides = new Set(t.cartes.map((c) => c.id));
   const lisibles = (places: Places): Places => Object.fromEntries(Object.entries(places).filter(([k, v]) => valides.has(k) && v < t.lignes.length));
   const enDTO = (l: (typeof lignes)[number]): ClassementDTO => ({

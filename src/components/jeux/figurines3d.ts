@@ -7,6 +7,7 @@
 import corps from "@/components/accueil/corps.json";
 import { ouvrirModele, type Humeur, type Preparateur, type VisageJeu } from "@/components/figurines/visage-jeu";
 import type { Proportions } from "@/lib/figurines-animees";
+import { rendreToile } from "./toile-rendue";
 
 /** L'adresse du modèle d'une figurine, avec sa tenue (par exemple "-noel") ; la version suit les modèles recalculés. */
 export const adresseCorps = (id: string, habit = "") => `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
@@ -217,6 +218,7 @@ export type Rendu3D = {
   effacer: (l: number, h: number, cam: { x: number; y: number; hx: number; hy: number }) => void;
   dessiner: (f: Pose) => void;
   perdue: () => boolean;
+  detruire: () => void;
 };
 
 const UNIFORMES = ["angle", "echelle", "portee", "pied", "cou", "hanche", "tete", "corps", "jA", "jB", "cote", "ecrase", "penche", "regard", "taille", "larg", "prof", "pos", "cam", "L", "flash", "teinte"] as const;
@@ -324,5 +326,5 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
     g.drawElements(g.TRIANGLES, m.nb, g.UNSIGNED_SHORT, 0);
   }
 
-  return { charger, effacer, dessiner, perdue: () => gl.isContextLost() };
+  return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), detruire: () => rendreToile(gl) };
 }

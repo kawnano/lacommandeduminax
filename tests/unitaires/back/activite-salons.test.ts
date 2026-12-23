@@ -1,5 +1,6 @@
 /** Les parties des salons (La balance, La file, le nain) arrivent dans l'historique des parties, une fois chacune. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { VueFile } from "@/lib/file";
 import type { VueNain } from "@/lib/nain";
 import type { PartieFinie } from "@/server/activite/service";
 import * as balance from "@/server/salons/moteur";
@@ -85,6 +86,22 @@ describe("historique des parties des salons", () => {
     expect(notees).toHaveLength(2);
     expect(notees[1].resultat).toMatchObject({ issue: "interrompue", manches: 0 });
     expect(notees[1].joueurs.map((j) => j.gagnant)).toEqual([null]);
+  });
+
+  it("La file : un double appui sur « Ne plus attendre » ne saute qu'une étape", () => {
+    file.fournirCartes(Array.from({ length: 12 }, (_, i) => ({ paquet: i % 2 ? "bouffe" : "culture", question: `Question ${i}`, bas: "Peu", haut: "Beaucoup" })));
+    const code = file.creerSalon();
+    let vue: VueFile | undefined;
+    file.rejoindre(code, "a", qui("Hôte"));
+    file.ecouter(code, "a", (v) => (vue = v));
+    file.rejoindre(code, "b", qui("Ami"));
+    file.ecouter(code, "b", () => {});
+    file.lancer(code, "a");
+    file.passer(code, "a", "ecrire");
+    file.passer(code, "a", "ecrire");
+    expect(vue?.phase).toBe("ranger");
+    file.passer(code, "a", "ranger");
+    expect(vue?.phase).toBe("appel");
   });
 
   it("Le nain : le duel fini est noté avec le vainqueur ; celui qui part en pleine partie la perd", () => {

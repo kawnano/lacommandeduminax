@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BoutonAide } from "@/components/jeux/aide";
 import { Nom } from "@/components/jeux/marque";
+import { Coupure, useEntrerSeul } from "@/components/jeux/connexion";
 import { SurAccueil } from "@/components/jeux/salon";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
@@ -30,8 +31,8 @@ export function SalonBal({ code, compte, present, ferme: dejaFerme }: { code: st
   const [absent, setAbsent] = useState(dejaFerme);
   const [erreur, setErreur] = useState<string | null>(null);
   const [invite, setInvite] = useState<IdBal>("chat");
-  const { recu, ferme: coupe, agir } = useSalonBal(rejoint && !absent ? code : null);
-  const ferme = absent || coupe;
+  const { recu, ferme: disparu, coupe, agir } = useSalonBal(rejoint && !absent ? code : null);
+  const ferme = absent || disparu;
   const scene = useScene();
   const { racine, moteur, etat } = scene;
   const vue = recu?.vue ?? null;
@@ -40,10 +41,7 @@ export function SalonBal({ code, compte, present, ferme: dejaFerme }: { code: st
   const visiteur = !rejoint && !compte && !ferme;
 
   // Avec un compte : on rejoint tout de suite.
-  useEffect(() => {
-    if (rejoint || !compte || ferme) return;
-    void envoyerBal(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setAbsent(true) : setErreur(r.message)));
-  }, [code, compte, rejoint, ferme]);
+  useEntrerSeul(!rejoint && !!compte && !ferme, () => envoyerBal(code, { type: "rejoindre" }), { entre: () => setRejoint(true), ferme: () => setAbsent(true), erreur: setErreur });
 
   // La salle suit le salon ; avant d'entrer, elle montre la figurine choisie.
   useEffect(() => {
@@ -108,6 +106,7 @@ export function SalonBal({ code, compte, present, ferme: dejaFerme }: { code: st
           {erreur}
         </p>
       )}
+      <Coupure oui={coupe && !ferme} />
       <Chargement etat={etat} />
     </div>
   );

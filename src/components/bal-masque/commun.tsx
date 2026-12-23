@@ -7,6 +7,7 @@ import { FICHES } from "@/components/jeux/fiches";
 import { IDS, type IdBal, type MotIntrus, type Theme } from "@/lib/bal-masque/regles";
 import { SURNOMS } from "@/lib/bande";
 import { teinte } from "@/components/jeux/marque";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { portraitNet } from "@/lib/figurines";
 import { demarrerMoteur, type MoteurBal } from "./moteur";
 
@@ -34,10 +35,13 @@ export function useScene() {
   const moteur = useRef<MoteurBal | null>(null);
   const toucherRef = useRef<((id: IdBal) => void) | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
+  /** Une page retrouvée a besoin d'une toile 3D neuve (../jeux/toile-rendue.ts). */
+  const [neuve, setNeuve] = useState(0);
   const [legende, setLegende] = useState<string | null>(null);
   /** Le numéro de la partie dont le masque est tombé. */
   const [tombe, setTombe] = useState(0);
   useEffect(() => {
+    if (toileRendue(toile.current!)) return setNeuve((n) => n + 1);
     const m = demarrerMoteur({
       toile: toile.current!,
       racine: racine.current!,
@@ -60,11 +64,12 @@ export function useScene() {
       setEtat("chargement");
       setTombe(0);
     };
-  }, []);
+  }, [neuve]);
   useClavierTelephone(racine);
   const decor = (
     <>
       <canvas
+        key={neuve}
         ref={toile}
         className="bm-toile"
         aria-hidden="true"

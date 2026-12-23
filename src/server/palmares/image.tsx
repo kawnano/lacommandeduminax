@@ -1,6 +1,6 @@
 import "server-only";
-import { ImageResponse } from "next/og";
 import type { CandidatDTO, PalmaresDTO } from "@/lib/types";
+import { reponsePng } from "../dessin";
 import { texteSur } from "./texte";
 
 /**
@@ -39,14 +39,14 @@ export function lignesPalmares(p: PalmaresDTO): Ligne[] {
   });
 }
 
-export function imagePalmares(p: PalmaresDTO, entetes: Record<string, string> = {}): ImageResponse {
+export function imagePalmares(p: PalmaresDTO, entetes: Record<string, string> = {}): Promise<Response> {
   const lignes = lignesPalmares(p).slice(0, 18);
   const place = HAUTEUR - 360 - 120;
   const hauteurLigne = Math.min(118, Math.floor(place / Math.max(lignes.length, 1)));
   const grand = Math.round(hauteurLigne * 0.36);
   const petit = Math.round(hauteurLigne * 0.22);
 
-  return new ImageResponse(
+  return reponsePng(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: STYLE.fond, color: STYLE.texte, padding: "96px 80px 64px" }}>
         <div style={{ display: "flex", flexDirection: "column", height: 264 }}>

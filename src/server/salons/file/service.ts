@@ -63,7 +63,7 @@ const schemaGeste = z.discriminatedUnion("type", [
   z.object({ type: z.literal("repondre"), reponse: schemaReponse.nullable(), valide: z.boolean() }),
   z.object({ type: z.literal("bouger"), sens: z.union([z.literal(-1), z.literal(1)]) }),
   z.object({ type: z.literal("pret"), pret: z.boolean() }),
-  z.object({ type: z.literal("passer") }),
+  z.object({ type: z.literal("passer"), phase: z.enum(["ecrire", "ranger"]).optional() }),
   z.object({ type: z.literal("suivante") }),
   z.object({ type: z.literal("salon") }),
 ]);
@@ -89,7 +89,8 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
   const g = schemaGeste.safeParse(brut);
   if (!g.success) return echec("INVALIDE", "Vérifie ce que tu as écrit.");
   const geste = g.data as GesteFile;
-  if (!consommer(`salon:geste:${adresse}`, 240, 60_000)) return echec("TROP_DE_TENTATIVES", "Doucement.");
+  // Se déplacer dans la file : un envoi par place, à neuf derrière la même adresse (le même wifi).
+  if (!(geste.type === "bouger" ? consommer(`file:bouger:${adresse}`, 2400, 60_000) : consommer(`salon:geste:${adresse}`, 240, 60_000))) return echec("TROP_DE_TENTATIVES", "Doucement.");
   return enResultat(async () => {
     if (geste.type === "rejoindre") {
       if (!moteur.existe(code)) throw new moteur.ErreurFile("INTROUVABLE", "Ce salon n'existe plus.");
@@ -129,7 +130,7 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
         moteur.pret(code, jeton, geste.pret);
         break;
       case "passer":
-        moteur.passer(code, jeton);
+        moteur.passer(code, jeton, geste.phase);
         break;
       case "suivante":
         moteur.suivante(code, jeton);

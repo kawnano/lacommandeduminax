@@ -63,6 +63,9 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     const avant = await service.nbMissions();
     const { nbMissions } = await service.ecrire(ana, { texte: `Fais-lui dire « bonjour ${s} » en arrivant.`, cibleId: null, jours: 7 });
     expect(nbMissions).toBe(avant + 1);
+    // Le nombre montré à celui qui écrit ne bouge pas quand on le vise.
+    await service.ecrire(ben, { texte: `Une mission pour elle, ${s}.`, cibleId: ana, jours: 7 });
+    expect((await service.ecrire(ana, { texte: `Encore une, ${s}.`, cibleId: null, jours: 7 })).nbMissions).toBe(nbMissions + 1);
     // Ce qu'ana peut tirer : jamais ce qu'elle a écrit.
     const pourAna = await service.nbMissions(ana);
     for (const [auteur, i] of [[ben, 1], [cleo, 2], [dan, 3], [eve, 4], [ben, 5], [cleo, 6]] as const) {

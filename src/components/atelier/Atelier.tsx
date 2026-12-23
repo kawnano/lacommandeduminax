@@ -15,6 +15,7 @@ import {
   reglages,
 } from "@/lib/atelier";
 import { enregistrerFigurine } from "@/server/actions/comptes";
+import { toileRendue } from "@/components/jeux/toile-rendue";
 import { Icone } from "@/components/ui/Icone";
 import { CADRAGES, type Cadrage, creerMoteur, type Moteur, type NomCadrage } from "./moteur";
 
@@ -77,6 +78,9 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
   const [historique, setHistorique] = useState<Apparence[]>([]);
   const [etape, setEtape] = useState(0);
   const [sans3d, setSans3d] = useState(false);
+  /** Une page retrouvée, ou une carte graphique reprise par le téléphone, a besoin d'une toile neuve. */
+  const [neuve, setNeuve] = useState(0);
+  const essais = useRef(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const e = ETAPES[etape];
@@ -167,6 +171,7 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
   useEffect(() => {
     const c = toile.current;
     if (!c) return;
+    if (toileRendue(c)) return setNeuve((n) => n + 1);
     const m = creerMoteur(c);
     if (!m) {
       setSans3d(true);
@@ -174,6 +179,9 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     }
     moteur.current = m;
     const v = vue.current;
+    v.etat = "a-faire";
+    const debut = performance.now();
+    let relance = 0;
     let image = 0;
     const net = Math.min(devicePixelRatio || 1, 2);
     function approcher() {
@@ -230,17 +238,22 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     if (scene.current) ro.observe(scene.current);
     const perdu = (ev: Event) => {
       ev.preventDefault();
-      setSans3d(true);
+      cancelAnimationFrame(image);
+      // Le téléphone a repris la carte graphique (application quittée un moment) : on refait la toile, la figurine en cours reste là.
+      if (performance.now() - debut > 10_000) essais.current = 0;
+      if (essais.current++ < 2) relance = window.setTimeout(() => setNeuve((n) => n + 1), 400);
+      else setSans3d(true);
     };
     c.addEventListener("webglcontextlost", perdu);
     return () => {
       cancelAnimationFrame(image);
+      clearTimeout(relance);
       ro.disconnect();
       c.removeEventListener("webglcontextlost", perdu);
       moteur.current = null;
       m.liberer();
     };
-  }, []);
+  }, [neuve]);
 
   // Chaque changement : la figurine et le cadrage de l'étape.
   useEffect(() => {
@@ -272,7 +285,7 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     };
     image = requestAnimationFrame(suite);
     return () => cancelAnimationFrame(image);
-  }, [apparence, etape, sans3d]);
+  }, [apparence, etape, sans3d, neuve]);
 
   // Tourner au doigt, avec un peu d'élan au lâcher.
   const doigt = useRef({ x: 0, t: 0 });
@@ -333,7 +346,7 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
             ev.preventDefault();
           }}
         >
-          <canvas ref={toile} />
+          <canvas key={neuve} ref={toile} />
         </div>
         <span className="at-plaque">{nom}</span>
         <div className="at-outils">

@@ -119,6 +119,18 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     expect(siennes.every((x) => x.deMoi)).toBe(true);
   });
 
+  it("met en avant la même tierlist sur les membres que la liste, avec le même nombre de personnes", async () => {
+    for (const moi of [null, ana.id]) {
+      const attendue = (await service.lister(moi)).find((x) => x.famille === "Les membres");
+      const vue = await service.surLesMembres(moi !== null);
+      expect(vue).toEqual(attendue ? { id: attendue.id, titre: attendue.titre, nbClassements: attendue.nbClassements } : null);
+    }
+    const { id } = await service.creer({ ...entree(`Que la bande ${s}`), cartes: ["parrain", "ours", "chat", "nain"].map((figurine) => ({ genre: "bande" as const, figurine })) }, ana.id);
+    ids.push(id);
+    await service.classer(id, ben.id, {}, false);
+    expect(await service.surLesMembres(false)).toMatchObject({ id, nbClassements: 1 });
+  });
+
   it("garde le classement d'un compte et ne montre ceux des autres qu'aux comptes", async () => {
     const { id, cle } = await service.creer(entree(`Avec compte ${s}`), ana.id);
     expect(cle).toBeNull();

@@ -5,7 +5,7 @@
  * `progression` garde les totaux, changés dans la même transaction. Le serveur seul y écrit.
  */
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { compte } from "./commun";
 
 export const progression = pgTable(
@@ -40,5 +40,11 @@ export const gain = pgTable(
     /** Quand la personne a vu ce gain à l'écran ; vide : à montrer. */
     vuLe: timestamp("vu_le", { withTimezone: true, mode: "date" }),
   },
-  (t) => [primaryKey({ columns: [t.compteId, t.cle] }), check("gain_cle_format", sql`${t.cle} ~ '^[a-z0-9:-]{1,60}$'`), check("gain_xp_positive", sql`${t.xp} >= 0`)],
+  (t) => [
+    primaryKey({ columns: [t.compteId, t.cle] }),
+    // Lu sur toutes les pages : les gains à montrer et les achats, sans relire tout le livre de comptes (src/server/progression/service.ts, même condition).
+    index("gain_a_montrer").on(t.compteId).where(sql`${t.vuLe} is null or ${t.cle} like 'achat:%'`),
+    check("gain_cle_format", sql`${t.cle} ~ '^[a-z0-9:-]{1,60}$'`),
+    check("gain_xp_positive", sql`${t.xp} >= 0`),
+  ],
 );

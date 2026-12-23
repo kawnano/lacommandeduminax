@@ -8,6 +8,7 @@ import { Salon } from "@/components/balance/Salon";
 import { SalonFile } from "@/components/file/SalonFile";
 import { SalonEtage } from "@/components/etage/SalonEtage";
 import { SalonNain } from "@/components/nain/SalonNain";
+import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { Chargement } from "@/components/ui/Chargement";
 import { modeSimulation } from "@/server/mode";
 import * as etage from "@/server/salons/etage/service";
@@ -35,7 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): 
               ? "Le poids lourd"
               : code && bal.existe(code)
                 ? "Le bal masqué"
-                : "La balance";
+                : code && existe(code)
+                  ? "La balance"
+                  : null;
   const titre =
     jeu === "Le nain et les 5 questions" || jeu === "La lucarne"
       ? `${jeu} : je te défie`
@@ -45,10 +48,11 @@ export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): 
           ? "Le poids lourd : monte sur le ring"
           : jeu === "Le bal masqué"
             ? "Le bal masqué : qui est l'intrus ?"
-            : `Rejoins ma partie de ${jeu}`;
+            : `Rejoins ma partie de ${jeu ?? "La balance"}`;
   const apercu = { title: titre, description: code ? `Code ${code}, sans compte.` : "Sans compte." };
   return {
-    title: jeu,
+    // Un code qui ne mène nulle part n'annonce aucun jeu dans l'onglet ; l'aperçu du lien, lui, garde son image et son titre.
+    title: jeu ?? "Rejoindre une partie",
     description: apercu.description,
     openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
     twitter: { card: "summary_large_image", ...apercu },
@@ -73,11 +77,15 @@ async function Contenu({ params }: { params: PageProps<"/jouer/[code]">["params"
   const identite = compte ? { nom: compte.nom, figurine: compte.figurine } : null;
   const noms = nomsFigurines();
   if (code && file.existe(code))
-    return <SalonFile key={code} code={code} compte={identite} present={!!jeton && file.joueurPresent(code, jeton)} ferme={false} noms={noms} />;
+    return <SalonFile key={code} code={code} compte={identite} present={!!jeton && file.joueurPresent(code, jeton)} noms={noms} />;
   if (code && nain.existe(code))
     return <SalonNain key={code} code={code} compte={identite} present={!!jeton && nain.joueurPresent(code, jeton)} noms={noms} />;
   if (code && etage.existe(code))
     return <SalonEtage key={code} code={code} compte={identite} present={!!jeton && etage.joueurPresent(code, jeton)} noms={noms} />;
-  const ouvert = code !== "" && existe(code);
-  return <Salon key={code} code={code} compte={identite} present={ouvert && !!jeton && joueurPresent(code, jeton)} ferme={!ouvert} noms={noms} />;
+  if (code && existe(code)) return <Salon key={code} code={code} compte={identite} present={!!jeton && joueurPresent(code, jeton)} noms={noms} />;
+  return (
+    <div className="bl-plein">
+      <SalonFerme key={code} raison="inconnu" code={code} />
+    </div>
+  );
 }

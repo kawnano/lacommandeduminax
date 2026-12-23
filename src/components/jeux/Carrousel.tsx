@@ -41,6 +41,8 @@ function place(o: number): CSSProperties {
     opacity: `clamp(0, var(--vus, 2) - ${a}, 1)`,
     zIndex: 10 - Math.round(a * 3),
     visibility: a >= 3 ? "hidden" : undefined,
+    // Son image ne se télécharge qu'à l'approche : à l'arrivée, l'accueil ne demande que les affiches proches du milieu.
+    contentVisibility: a >= 3 ? "hidden" : undefined,
   };
 }
 

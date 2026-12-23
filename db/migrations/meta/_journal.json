@@ -225,6 +225,20 @@
       "when": 1797978262533,
       "tag": "0031_tour_gobelin",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798023779182,
+      "tag": "0032_partie_fin",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798023780315,
+      "tag": "0033_gain_a_montrer",
+      "breakpoints": true
     }
   ]
 }
