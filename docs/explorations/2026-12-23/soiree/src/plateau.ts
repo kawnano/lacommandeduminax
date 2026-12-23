@@ -9,16 +9,17 @@ import { creerPleinJour, type Ambiance, type Envoi, type Objet, type PanneauPose
 import { ecrire, type Panneau } from "@/components/jeux/plein-jour/panneaux";
 import { creerPieces } from "@/components/jeux/plein-jour/pieces";
 import { creerTroupe } from "@/components/jeux/plein-jour/troupe";
-import type { P3 } from "@/components/jeux/ville3d/briques";
+import type { Maille, P3 } from "@/components/jeux/ville3d/briques";
 import type { NomExpression } from "@/lib/expressions";
 import { butinA, EPREUVES, type ImageControle, type ImageJet, type JoueurVue, type VueEcran } from "./commun";
 import { gainDe, mise, peurDuCoffre, ranger } from "./mise";
 import * as M from "./modeles";
+import { creerMoteurPlat } from "./plat";
 
 const TITRE = "400 $ 'Bowlby One', sans-serif";
 /** La hauteur d'une figurine. */
-const HAUTEUR = 2.3;
-const LUMIERE: Ambiance = {
+export const HAUTEUR = 2.3;
+export const LUMIERE: Ambiance = {
   soleil: [-0.34, 0.86, 0.72],
   cSoleil: [1.62, 1.44, 1.16],
   ciel: [0.34, 0.38, 0.6],
@@ -29,13 +30,20 @@ const LUMIERE: Ambiance = {
   bas: [0.05, 0.11, 0.42],
   montee: 1,
 };
-const JOUR_QUAI: Ambiance = { ...LUMIERE, soleil: [-0.45, 0.9, 0.6], cSoleil: [1.45, 1.36, 1.18], ciel: [0.42, 0.47, 0.56], sol: [0.34, 0.34, 0.38], brume: [0.35, 0.42, 0.52], haut: [0.2, 0.26, 0.36], bas: [0.35, 0.42, 0.52] };
+export const JOUR_QUAI: Ambiance = { ...LUMIERE, soleil: [-0.45, 0.9, 0.6], cSoleil: [1.45, 1.36, 1.18], ciel: [0.42, 0.47, 0.56], sol: [0.34, 0.34, 0.38], brume: [0.35, 0.42, 0.52], haut: [0.2, 0.26, 0.36], bas: [0.35, 0.42, 0.52] };
 const CONFETTIS: P3[] = [[1, 0.6, 0.03], [0.75, 0.06, 0.04], [1, 0.9, 0.65], [0.06, 0.2, 0.85], [0.1, 0.65, 0.6]];
 const L_IA = { x: -8.05, z: 0.5 };
-const CONTROLEUR = { x: 8.55, z: 0.1, taille: 1.95 };
+export const CONTROLEUR = { x: 8.55, z: 0.1, taille: 1.95 };
 /** Un coureur, par rapport à sa taille sur le plateau. */
 const COUREUR = 0.84;
 const VOL = 0.62;
+/** Le quai se regarde d'un peu haut : chaque couloir se voit en entier. */
+export const PENTE_QUAI = 0.8;
+/** Le quai se cadre sur ses couloirs : à deux joueurs, ils sont plus gros qu'à dix. En bas, de quoi écrire ce que dit L'IA. */
+export function vueQuai(n: number) {
+  const demiH = Math.max(4.8, n * M.PISTE.large * 0.38 + 2.55);
+  return { cible: [0.75, 0.62, 0.35] as P3, lacet: 0, pente: PENTE_QUAI, demiL: 10.2, demiH };
+}
 type Jet = ImageJet & { t: number; x0: number; y0: number; z0: number; pose: boolean };
 
 type Acteur = {
@@ -75,31 +83,37 @@ const tourX = (a: number): Matrice => {
 
 export type Plateau = NonNullable<ReturnType<typeof creerPlateau>>;
 
-/** La scène sur cette toile ; null si l'appareil ne sait pas faire (l'écran passe alors à son dessin à plat). */
-export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme = false }: { forcer?: boolean; calme?: boolean } = {}) {
-  const moteur = creerPleinJour(toile, { forcer });
+/** Les volumes, envoyés à la carte graphique. */
+function volumes(toile: HTMLCanvasElement, forcer: boolean, arret: AbortSignal) {
+  const m = creerPleinJour(toile, { forcer });
+  return m && { ...m, forme: (_: string, faire: () => Maille) => m.mailler(faire()), troupe: creerTroupe(m, HAUTEUR, arret) };
+}
+
+/** `plat` : avec des images toutes faites (plat.ts), pour une télé sans carte graphique. La scène sur cette toile ; null si l'appareil ne sait pas faire (l'écran passe alors à son dessin à plat). */
+export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme = false, plat = false }: { forcer?: boolean; calme?: boolean; plat?: boolean } = {}) {
+  const arret = new AbortController();
+  const moteur = plat ? creerMoteurPlat(toile, HAUTEUR) : volumes(toile, forcer, arret.signal);
   if (!moteur) return null;
   const r = moteur;
-  const arret = new AbortController();
-  const troupe = creerTroupe(r, HAUTEUR, arret.signal);
+  const { forme, troupe } = r;
   troupe.charger("fee");
   const pieces = creerPieces(CONFETTIS);
   const maille = {
-    rayons: r.mailler(M.rayons()),
-    sol: r.mailler(M.sol()),
-    ecran: r.mailler(M.ecranGeant()),
-    pupitre: r.mailler(M.pupitre()),
-    rampe: r.mailler(M.rampe()),
-    plaque: r.mailler(M.plaque()),
-    couronne: r.mailler(M.couronne()),
-    ampoules: [0, 1, 2].map((s) => [r.mailler(M.ampoules(s, false)), r.mailler(M.ampoules(s, true))]),
+    rayons: forme("rayons", () => M.rayons()),
+    sol: forme("sol", () => M.sol()),
+    ecran: forme("ecran", () => M.ecranGeant()),
+    pupitre: forme("pupitre", () => M.pupitre()),
+    rampe: forme("rampe", () => M.rampe()),
+    plaque: forme("plaque", () => M.plaque()),
+    couronne: forme("couronne", () => M.couronne()),
+    ampoules: [0, 1, 2].map((s) => [forme("ampoules", () => M.ampoules(s, false)), forme("ampoules", () => M.ampoules(s, true))]),
   };
   let coffre: Record<"corps" | "porte" | "butin" | "tablette", Envoi> | null = null;
   let quai: { n: number; sol: Envoi; ligne: Envoi; signal: Envoi; guerite: Envoi } | null = null;
   const teintes = new Map<string, { colonne: Envoi; anneau: Envoi; anneauAllume: Envoi; trace: Envoi }>();
   function aLaCouleur(c: string) {
     let m = teintes.get(c);
-    if (!m) teintes.set(c, (m = { colonne: r.mailler(M.colonne(c)), anneau: r.mailler(M.anneau(c, false)), anneauAllume: r.mailler(M.anneau(c, true)), trace: r.mailler(M.trace(c)) }));
+    if (!m) teintes.set(c, (m = { colonne: forme(`colonne-${c}`, () => M.colonne(c)), anneau: forme(`anneau-${c}`, () => M.anneau(c, false)), anneauAllume: forme(`anneauAllume-${c}`, () => M.anneau(c, true)), trace: forme(`trace-${c}`, () => M.trace(c)) }));
     return m;
   }
   const plaques = new Map<string, Panneau>();
@@ -199,7 +213,11 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       change = true;
       return { j, x: Infinity, z: NaN, h: calme ? M.COLONNE.bas : -1.6, but: M.COLONNE.bas, saut: null, sauts: j.sauts, humeur: "content", danse: 0, lacet: 0, allume: false, score: j.points ?? 0, ecrit: "", course: 0, pas: 0, recu: null };
     });
-    if (n.epreuve === "controle") troupe.charger("controleur");
+    // Dès la règle affichée : le quai est prêt quand la course part.
+    if (n.epreuve === "controle") {
+      troupe.charger("controleur");
+      batirQuai(n.joueurs.length);
+    }
     if (n.parole && n.parole.n !== paroleN) {
       paroleN = n.parole.n;
       parleT = Math.min(4, 0.9 + n.parole.texte.length * 0.045);
@@ -259,9 +277,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     balance = 0;
     const de = (id: string | null | undefined) => acteurs.find((a) => a.j.id === id) as (Acteur & { bx: number }) | undefined;
     if (decor() === "quai") {
-      // Le quai se cadre sur ses couloirs : à deux joueurs, ils sont deux fois plus gros qu'à dix.
-      const demi = (acteurs.length * M.PISTE.large) / 2;
-      c = { cible: [0.75, 1.15, 0.1], lacet: 0, pente: 0.8, demiL: 10.2, demiH: Math.max(4.6, demi * 0.72 + 2), vite: 30 };
+      c = { ...vueQuai(acteurs.length), vite: 30 };
     }
     else if (v.phase === "bilan" && v.joueurs.some((j) => j.points !== null)) {
       c = { cible: [-0.4, 3.95, 0], pente: 0.02, demiL: 8.9, demiH: 4.7, lacet: 0, vite: 2.2 };
@@ -402,7 +418,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
   }
   function dessinerJets(o: Objet[]) {
     if (!jets.length) return;
-    munitions ??= { tomate: r.mailler(M.tomate()), fleur: r.mailler(M.fleur()), flaque: r.mailler(M.flaque()) };
+    munitions ??= { tomate: forme("tomate", () => M.tomate()), fleur: forme("fleur", () => M.fleur()), flaque: forme("flaque", () => M.flaque()) };
     jets.forEach((x, i) => {
       const p = ouEst(x.vers);
       if (!p || !munitions) return;
@@ -464,7 +480,7 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
       if (gagnant === a.j.id || (v?.phase === "photo" && a.j.place === 1 && acteurs.length > 2)) o.push({ maille: maille.couronne, M: suite(translation(x, y + HAUTEUR + 0.28 + (calme ? 0 : Math.sin(t * 2) * 0.06), z), tourY(t * (calme ? 0 : 1.4)), echelle(1.25)) });
     }
     if (descente > 0.02) {
-      coffre ??= { corps: r.mailler(M.coffreCorps()), porte: r.mailler(M.coffrePorte()), butin: r.mailler(M.butin()), tablette: r.mailler(M.tablette()) };
+      coffre ??= { corps: forme("corps", () => M.coffreCorps()), porte: forme("porte", () => M.coffrePorte()), butin: forme("butin", () => M.butin()), tablette: forme("tablette", () => M.tablette()) };
       const j = v?.jeu?.id === "coffre" ? v.jeu : null;
       const tremble = calme ? 0 : alarmeT > 1.6 ? Math.sin(t * 47) * 0.05 : j?.etape === "monte" ? Math.sin(t * 41) * Math.min(0.03, Math.max(0, t - montee - 4) * 0.006) : 0;
       const T = translation(M.COFFRE.x + tremble, M.COFFRE.y + (1 - descente) * 7, M.COFFRE.z);
@@ -486,17 +502,21 @@ export function creerPlateau(toile: HTMLCanvasElement, { forcer = false, calme =
     if (j && "gains" in j && j.gains) return Object.values(j.gains).some((g) => g > 0) ? "content" : "sceptique";
     return parleT > 0 ? "content" : "sourire";
   }
+  function batirQuai(n: number) {
+    if (quai?.n !== n) quai = { n, sol: forme(`quai-${n}`, () => M.quai(n)), ligne: forme("ligne", () => M.ligneDepart(n)), signal: forme("signal", () => M.signal()), guerite: forme("guerite", () => M.guerite()) };
+    return quai;
+  }
   function dessinerQuai(o: Objet[], f: PoseFigurine[], p: PanneauPose[]) {
     const n = acteurs.length;
-    if (quai?.n !== n) quai = { n, sol: r.mailler(M.quai(n)), ligne: r.mailler(M.ligneDepart(n)), signal: r.mailler(M.signal()), guerite: r.mailler(M.guerite()) };
+    const { sol, ligne, signal, guerite } = batirQuai(n);
     const demi = (n * M.PISTE.large) / 2;
-    o.push({ maille: quai.sol }, { maille: quai.ligne, sansOmbre: true });
+    o.push({ maille: sol }, { maille: ligne, sansOmbre: true });
     const ySignal = 3.5;
     const zSignal = -demi - 0.7;
-    o.push({ maille: quai.signal, M: translation(-0.2, ySignal, zSignal), sansOmbre: true }, { maille: quai.guerite, M: translation(CONTROLEUR.x, 0, CONTROLEUR.z) });
+    o.push({ maille: signal, M: translation(-0.2, ySignal, zSignal), sansOmbre: true }, { maille: guerite, M: translation(CONTROLEUR.x, 0, CONTROLEUR.z) });
     p.push({ p: pSignal[etatControle], M: suite(translation(-0.2, ySignal, zSignal + 0.18), echelle(5.6, 1.05, 1)), lueur: 1 });
     if (regard > 0.05 && etatControle > 0) p.push({ p: pRegard, M: suite(translation((M.PISTE.x0 + M.PISTE.x1) / 2, 0.012, 0), tourX(-Math.PI / 2), echelle(M.PISTE.x1 - M.PISTE.x0 + 0.6, demi * 2, 1)), lueur: 1, opacite: etatControle === 2 ? regard : regard * 0.3 });
-    f.push(...troupe.poser("controleur", { x: CONTROLEUR.x, y: 0.6, z: CONTROLEUR.z, taille: CONTROLEUR.taille * (1 + secousse * 0.14), lacet: 1.9 - regard * 3.15, tangage: regard * (0.12 + secousse * 0.16), humeur: { nom: etatControle === 2 ? "suspicieux" : etatControle === 1 ? "sceptique" : "siffle", t: t * 1000 } }));
+    f.push(...troupe.poser("controleur", { x: CONTROLEUR.x, y: 0.6, z: CONTROLEUR.z, taille: CONTROLEUR.taille * (1 + secousse * 0.14), lacet: 1.9 - regard * 2.6, tangage: regard * (secousse * 0.2 - 0.3), humeur: { nom: etatControle === 2 ? "rage" : etatControle === 1 ? "sceptique" : "siffle", t: t * 1000 } }));
     acteurs.forEach((a, i) => {
       const z = (i - (n - 1) / 2) * M.PISTE.large;
       const x = M.PISTE.x0 + a.course * (M.PISTE.x1 - M.PISTE.x0) + (a.course >= 1 ? 0.75 : 0);

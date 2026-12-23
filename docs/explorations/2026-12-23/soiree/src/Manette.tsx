@@ -606,18 +606,18 @@ const Dessin = ({ quoi }: { quoi: Projectile }) =>
 function Lancer({ vue, envoyer }: { vue: VueManette; envoyer: Envoyer }) {
   const [quoi, setQuoi] = useState<Projectile>("tomate");
   const [vols, setVols] = useState<{ n: number; id: string; quoi: Projectile }[]>([]);
-  const n = useRef(0);
-  const dernier = useRef(0);
+  const attend = useRef(false);
   const jeter = (id: string) => {
     if (id === vue.moi) {
       vibrer(15);
       return envoyer({ type: "sauter" });
     }
-    if (performance.now() - dernier.current < 350) return;
-    dernier.current = performance.now();
+    if (attend.current) return;
+    attend.current = true;
+    setTimeout(() => (attend.current = false), 350);
     vibrer(12);
     envoyer({ type: "jeter", quoi, id });
-    setVols((l) => [...l.slice(-5), { n: ++n.current, id, quoi }]);
+    setVols((l) => [...l.slice(-5), { n: (l.at(-1)?.n ?? 0) + 1, id, quoi }]);
   };
   return (
     <div className="gs-lancer">
@@ -645,9 +645,9 @@ function Lancer({ vue, envoyer }: { vue: VueManette; envoyer: Envoyer }) {
 }
 /** Ce que je prends en pleine figure s'écrase aussi sur mon téléphone. */
 function Recu({ recu }: { recu: VueManette["recu"] }) {
-  const premier = useRef(recu?.n ?? 0);
   const n = recu?.n ?? 0;
-  const neuf = n > premier.current;
+  const [premier] = useState(n);
+  const neuf = n > premier;
   useEffect(() => {
     if (neuf) vibrer([30, 30, 30]);
   }, [n, neuf]);

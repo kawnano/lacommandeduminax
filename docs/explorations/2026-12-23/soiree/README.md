@@ -25,27 +25,31 @@ La commande affiche deux adresses. Le grand écran s'ouvre sur l'ordinateur reli
 | Tirage | Les affiches défilent, ou chacun vote. | 5 s |
 | Règle | Une phrase, et le geste à faire sur le téléphone. Part dès que tout le monde est prêt. | 12 s au plus |
 | Épreuve | Voir ci-dessous. | 50 à 90 s |
-| Bilan | Les colonnes montent. | 7 s |
-| Surprise | Contrôle des impôts, Le dernier décide, Rideau, L'alliance. | 7 s |
+| Bilan | Les colonnes montent. Chacun lance des tomates et des fleurs depuis son téléphone, elles s'écrasent sur la télé et sur le téléphone visé. | 7 s |
+| Surprise | Contrôle des impôts, Le dernier décide, Rideau, L'alliance, Tête mise à prix, Erreur de vestiaire. | 7 s |
 | Cérémonie | Trophées tirés de ce qui s'est vraiment passé, troisième, deuxième, premier. | moins de 30 s |
 | Photo | Chacun choisit sa pose, la photo part sur tous les téléphones avec le classement. | 13 s |
 
-Quatre épreuves durent 7 à 8 minutes (vingt soirées simulées). La finale compte double.
+Quatre épreuves durent environ 7 minutes. La finale compte double.
 
 | Épreuve | D'où elle vient |
 |---|---|
 | La balance | Le jeu du site, en deux manches |
 | Le poids lourd | La mêlée et le ring du site, tels quels |
 | Quiz express | Nouveau : la vitesse compte |
-| Un, deux, trois, contrôle | Nouveau : on tient pour avancer, on lâche quand le contrôleur se retourne |
+| Un, deux, trois, contrôle | Nouveau : on tient pour avancer, on lâche quand le contrôleur se retourne. Une fois passé, on siffle pour qu'il se retourne sur les autres |
 | Qui de nous | Nouveau : voter comme les autres |
-| Le coffre | Nouveau : partager ou tout prendre |
+| Le coffre | Nouveau : le butin monte, on sort quand on veut, qui reste quand l'alarme sonne repart sans rien. Trois manches |
+
+## D'une soirée à l'autre
+
+La soirée se souvient de ce qui est déjà sorti : questions, cartes, répliques de L'IA, surprises et ordre des épreuves. Elle repioche ce qui est sorti il y a le plus longtemps. Cinq soirées de suite (`tests/passe2.test.ts`) : aucune question en double, une seule phrase redite sur 188, jamais les mêmes surprises deux fois de suite, ni la même épreuve d'ouverture. La maquette garde cette mémoire dans le navigateur ; sur le site, ce serait une ligne par groupe en base.
 
 ## Synchronisation
 
 Le serveur décide de tout, les écrans montrent. Chaque appareil garde un flux ouvert (SSE) et envoie ses gestes par des requêtes courtes : c'est déjà le principe des salons du site, sans service externe.
 
-- **Le téléphone ne reçoit que ce qui le regarde.** La cible de La balance, le choix du coffre, les votes en cours ne partent jamais vers la télé avant la révélation.
+- **Le téléphone ne reçoit que ce qui le regarde.** La cible de La balance et les votes en cours ne partent jamais vers la télé avant la révélation ; l'heure de l'alarme du coffre reste sur le serveur.
 - **Le grand écran a un léger retard voulu** (80 ms) pendant la course, pour glisser entre deux images au lieu de sauter.
 - **Le retard de la télé ne pénalise personne.** Certaines télés affichent avec un dixième de seconde de retard ou plus hors mode jeu. Les réponses du quiz arrivent donc aussi sur le téléphone, et la course laisse un quart de seconde de grâce après le « Stop ».
 - **Les gestes d'un même téléphone partent dans l'ordre.** « Lâcher » n'arrive jamais avant « tenir ».
@@ -84,7 +88,7 @@ Vérifié avec une télé et quatre téléphones dans de vrais navigateurs, chac
 - LG publie [la version du navigateur par année](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine) : Chromium 120 en 2025, 108 en 2024, 87 en 2022, 68 en 2020.
 - Samsung aussi [publie la sienne](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html) : Chromium 120 en 2025, 108 en 2024, 94 en 2023, 76 en 2021. Le WebGL y est annoncé ; WebGL 2, dont notre 3D a besoin, n'est pas précisé.
 
-Sans 3D, ou si l'image traîne, l'écran passe tout seul à un plateau dessiné à plat, avec les mêmes épreuves. Aucun essai n'a été fait sur une vraie télé.
+Sans 3D, ou si l'image traîne, l'écran passe tout seul à des images rendues d'avance par notre moteur 3D (`src/plat.ts`, `fichiers/plat/`) : mêmes places, mêmes sauts, même caméra, 1,7 Mo chargés seulement dans ce cas. Seul Le poids lourd a encore besoin de WebGL 2 : à retirer du tirage sur une télé qui ne l'a pas. Aucun essai n'a été fait sur une vraie télé.
 
 ## Passer sur le site
 
@@ -101,19 +105,21 @@ Sans 3D, ou si l'image traîne, l'écran passe tout seul à un plateau dessiné 
 |---|---|
 | `src/moteur.ts`, `src/epreuves.ts`, `src/textes.ts` | La soirée, sans écran ni réseau |
 | `src/plateau.ts`, `src/modeles.ts`, `src/Ring.tsx` | La 3D (moteur « plein jour » et ring du site) |
+| `src/mise.ts` | Qui se tient où, à quelle hauteur, avec quelle tête |
+| `src/plat.ts`, `fichiers/plat/` | La même scène en images, sans carte graphique |
 | `src/Ecran.tsx`, `src/Manette.tsx`, `src/styles.css` | La télé et le téléphone |
 | `src/demo.tsx` | La maquette publiée |
 | `src/serveur.ts`, `src/tele.tsx`, `src/telephone.tsx`, `src/lien.ts`, `src/qr.ts` | La version à plusieurs appareils |
-| `construire.mjs`, `lancer.mjs`, `fabriquer.mjs` | Assembler, lancer, refaire les affiches et les têtes |
-| `tests/` | Moteur, n'importe quoi envoyé par un téléphone, charge, coupures |
+| `construire.mjs`, `lancer.mjs`, `fabriquer.mjs` | Assembler, lancer, refaire les affiches, les têtes et le plateau en images (`fabriquer.mjs plat`) |
+| `tests/` | Moteur, soirées qui se suivent, n'importe quoi envoyé par un téléphone, charge, coupures |
 
 Tests du moteur : `npx vitest run --config docs/explorations/2026-12-23/soiree/tests/vitest.config.mts`
 
-Pour des captures sans carte graphique, ajouter `?soiree3d&visages` à l'adresse.
+Pour des captures en 3D sans carte graphique, ajouter `?soiree3d&visages` à l'adresse.
 
 ## Reste à faire
 
 - Essayer sur une vraie télé et de vrais téléphones, sons compris.
-- Écrire plus de questions (quiz et « Qui de nous ») avant une vraie utilisation.
+- Écrire plus de questions de quiz avant une vraie utilisation.
 - Au poids lourd, regarder si la prise en main est assez rapide pour quelqu'un qui n'y a jamais joué.
 - Si une figurine n'arrive pas à se charger sur la télé, sa place reste vide jusqu'à la fin : réessayer dans `src/components/jeux/plein-jour/troupe.ts` (partagé avec les autres jeux, donc pas touché ici).

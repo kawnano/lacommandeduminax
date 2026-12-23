@@ -89,7 +89,7 @@ function Demo() {
     session.brancher(setEcran, setTel);
     const battre = () => soiree.battre(horloge());
     if (A_LA_MAIN) {
-      Object.assign(window, { gsSoiree: soiree, gsBattre: battre });
+      Object.assign(window, { gsSoiree: soiree, gsBattre: battre, gsImages: session.images });
       return;
     }
     const i = setInterval(battre, 16);
@@ -161,6 +161,7 @@ function Demo() {
       </div>
       <button type="button" className="demo-ouvrir" aria-expanded={ouvert} onClick={() => setOuvert((x) => !x)}>Démo</button>
       <div className="demo-barre" data-ouvert={ouvert || undefined}>
+        <button type="button" className="demo-plein" onClick={() => void tele.current?.requestFullscreen?.().catch(() => {})}>La télé en plein écran</button>
         {ecran.phase === "salon" && (
           <p className="demo-nombre">
             <button type="button" aria-label="Un joueur fictif de moins" disabled={fictifs.length < 2} onClick={() => changerNombre(-1)}>−</button>
@@ -170,7 +171,7 @@ function Demo() {
         )}
         {moi && (
           <>
-            <button type="button" aria-pressed={auto} onClick={() => setAuto((x) => !x)}>Joue pour moi</button>
+            <button type="button" aria-pressed={auto} onClick={() => { setAuto((x) => !x); setOuvert(false); }}>Joue pour moi</button>
             <button type="button" aria-pressed={coupe} onClick={couperTel}>{coupe ? "Rallumer mon téléphone" : "Couper mon téléphone"}</button>
             {ecran.phase !== "salon" && ecran.phase !== "souvenir" && <button type="button" onClick={() => envoyer({ type: "passer" })}>Passer</button>}
             <label>
@@ -186,7 +187,6 @@ function Demo() {
           </>
         )}
         <button type="button" aria-pressed={son} onClick={() => { couper(son); setSon(!son); }}>Son</button>
-        <button type="button" className="demo-plein" onClick={() => void tele.current?.requestFullscreen?.().catch(() => {})}>Plein écran</button>
       </div>
     </div>
   );

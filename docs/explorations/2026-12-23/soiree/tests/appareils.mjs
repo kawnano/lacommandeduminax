@@ -77,9 +77,9 @@ const parti = (page, texte, ms) => page.getByText(texte).first().waitFor({ state
 try {
   const tele = await appareil("/ecran", { viewport: { width: 1280, height: 720 } });
   const [a, b, c] = [await telephone("Un", 1), await telephone("Deux", 2), await telephone("Trois", 3)];
-  noter("Trois téléphones arrivent sur la télé", (await tele.page.locator(".gs-aplat [data-gagne], .gs-aplat > div").count()) === 3);
+  noter("Trois téléphones arrivent sur la télé", (await tele.page.locator(".gs-noms .gs-place").count()) === 3);
   await a.page.getByRole("button", { name: "Lancer la soirée" }).tap();
-  noter("La soirée part sur tous les écrans", (await vu(tele.page, "Épreuve 1", 3000)) && (await vu(c.page, "Regarde l'écran", 3000)));
+  noter("La soirée part sur tous les écrans", (await vu(tele.page, "Épreuve 1", 3000)) && (await vu(c.page, "Vise quelqu'un", 3000)));
 
   // Un trou d'une demi-seconde
   b.couper();
@@ -92,12 +92,12 @@ try {
   b.couper();
   const dit = await vu(b.page, "Connexion perdue", 4000);
   await attendre(5500);
-  const dort = await tele.page.locator(".gs-aplat [data-absent]").count();
+  const dort = await tele.page.locator(".gs-noms .gs-nom[data-absent]").count();
   b.rendre();
   let t = Date.now();
   const revenu = await parti(b.page, "Connexion perdue", 6000);
   noter("Une coupure de sept secondes : le téléphone le dit, la figurine s'endort", dit && dort === 1);
-  noter("Il revient tout seul à sa place", revenu && !(await tele.page.locator(".gs-aplat [data-absent]").count()), `${Date.now() - t} ms`);
+  noter("Il revient tout seul à sa place", revenu && !(await tele.page.locator(".gs-noms .gs-nom[data-absent]").count()), `${Date.now() - t} ms`);
 
   // Le Wi-Fi meurt sans prévenir
   c.geler();

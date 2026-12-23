@@ -78,7 +78,7 @@ export function mise(v: VueEcran, x: JoueurVue, avant: VueEcran | null): Mise {
     case "photo":
       // Deux rangs, et le gagnant devant, sur la plus haute colonne.
       m.humeur = x.pose ?? "content";
-      m.h = x.place === 1 && n > 2 ? 1.75 : devant(v, x.id) ? COLONNE.bas : 1.22;
+      m.h = x.place === 1 && n > 2 ? 1.5 : devant(v, x.id) ? COLONNE.bas : 1.22;
       m.allume = !!x.pose;
       break;
     case "souvenir":

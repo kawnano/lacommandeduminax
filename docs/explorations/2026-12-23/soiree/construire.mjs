@@ -34,7 +34,8 @@ const images = [
   "jeux/affiches/balance-moyen.webp",
   "jeux/affiches/poids-moyen.webp",
 ];
-const modeles = [...ids, "fee", "controleur"].map((i) => `bande/visages/${i}.corps`);
+// Le visage fixe (bande/corps) sert aux lutteurs quand il n'y a pas de carte graphique.
+const modeles = [...[...ids, "fee", "controleur"].map((i) => `bande/visages/${i}.corps`), ...ids.map((i) => `bande/corps/${i}.corps`)];
 const polices = ["bowlby-one.woff2", "geologica-400.woff2", "geologica-600.woff2"];
 const style = (base) => (lire("src/styles/tokens.css") + readFileSync(join(ici, "src/base.css"), "utf8") + readFileSync(join(ici, "src/styles.css"), "utf8")).replace(/url\(\/polices\/([\w-]+\.woff2)\)/g, (_, n) => base(n));
 const propres = join(ici, "fichiers");
@@ -47,6 +48,8 @@ writeFileSync(
   join(page, "images.js"),
   `window.GS_IMAGES=${JSON.stringify(Object.fromEntries([...images.map((f) => [`/${f}`, enTexte(join(racine, "public", f))]), ...siennes.map((f) => [`/soiree/${f}`, enTexte(join(propres, f))])]))};`,
 );
+// Le plateau en images, à part : la page ne le demande que sans carte graphique.
+writeFileSync(join(page, "plat.js"), `Object.assign(window.GS_IMAGES,${JSON.stringify(Object.fromEntries(readdirSync(join(propres, "plat")).filter((f) => f.endsWith(".webp")).map((f) => [`/soiree/plat/${f}`, enTexte(join(propres, "plat", f))])))});`);
 writeFileSync(join(page, "soiree.css"), style((n) => `url(data:font/woff2;base64,${base64(join(racine, "public/polices", n))})`) + readFileSync(join(ici, "src/demo.css"), "utf8"));
 writeFileSync(
   join(page, "donnees.js"),

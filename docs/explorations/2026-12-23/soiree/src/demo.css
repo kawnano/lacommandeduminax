@@ -13,7 +13,9 @@ body{font-family:var(--police);color:#f3ecff;overscroll-behavior:none}
 .demo-barre{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;font-size:.9375rem}
 .demo-barre>button,.demo-barre label,.demo-nombre{min-height:2.75rem;margin:0;padding:0 1rem;display:inline-flex;align-items:center;gap:.5rem;border:0;border-radius:1rem;background:#ffffff17;color:inherit;font:600 .9375rem/1 var(--police);cursor:pointer}
 .demo-barre>button[aria-pressed=true]{background:#ffc526;color:#101c4d}
+.demo-barre>.demo-plein{background:#fff1d0;color:#101c4d}
 .demo-barre button:focus-visible,.demo-barre select:focus-visible,.demo-ouvrir:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.demo-barre label span{white-space:nowrap}
 .demo-barre select{min-height:2.75rem;padding:0 .25rem;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .demo-barre option{color:#101c4d;background:#fff}
 .demo-nombre{padding:0 .25rem;cursor:default}

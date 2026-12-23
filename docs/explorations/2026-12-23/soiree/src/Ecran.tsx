@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- images déjà à la bonne taille */
 /**
  * Le grand écran : le plateau 3D (plateau.ts), ce qui s'écrit sur l'écran géant, les noms, L'IA et sa bulle. Il ne décide de rien :
- * il montre la vue du serveur. Sans carte graphique (le navigateur d'une télé), le même contenu s'affiche sur un plateau dessiné à plat.
+ * il montre la vue du serveur. Sans carte graphique (le navigateur d'une télé), le même plateau se joue avec des images toutes faites (plat.ts).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { creerFinesse } from "@/components/jeux/finesse";
@@ -13,7 +13,6 @@ import { Affiche, calmeVoulu, couleurDe, fichier, Minuteur, ordinal, signe, Tete
 import { creerPlateau, type Plateau } from "./plateau";
 import { Ring, type Images } from "./Ring";
 import { jouer } from "./sons";
-import { photoAPlat } from "./souvenir";
 
 export type FluxEcran = { vue: VueEcran; images: (f: (texte: string) => void) => () => void };
 /** Dans les captures, le temps avance à la main : window.gsPas(dt). */
@@ -67,24 +66,21 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
     const calme = calmeVoulu();
     let p: Plateau | null = null;
     try {
-      p = creerPlateau(c, { forcer: forcee("soiree"), calme });
+      p = creerPlateau(c, { forcer: forcee("soiree"), calme, plat });
     } catch {
-      p = null; // La carte graphique a refusé un dessin : le plateau à plat prend la suite.
+      p = null; // La carte graphique a refusé un dessin : le plateau en images prend la suite.
     }
-    const fin = boucle.demarrer();
     if (!p) {
       const t = setTimeout(() => setPlat(true), 0);
-      return () => {
-        clearTimeout(t);
-        fin();
-      };
+      return () => clearTimeout(t);
     }
+    const fin = boucle.demarrer();
     boite.append(c);
     plateau.current = p;
     const scene = p;
     const finesse = creerFinesse();
     let [l, h] = [1, 1];
-    const remettre = () => scene.taille(l, h, forcee("soiree") ? (window.devicePixelRatio ?? 1) : finesse.valeur());
+    const remettre = () => scene.taille(l, h, forcee("soiree") || plat ? (window.devicePixelRatio ?? 1) : finesse.valeur());
     const observer = new ResizeObserver(() => {
       l = Math.max(1, boite.clientWidth);
       h = Math.max(1, boite.clientHeight);
@@ -98,7 +94,7 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
       if (scene.perdue()) return setPlat(true);
       scene.avancer(dt);
       scene.dessiner();
-      if (!forcee("soiree")) {
+      if (!forcee("soiree") && !plat) {
         if (finesse.mesurer(dt * 1000)) remettre();
         else if (finesse.traine(110)) return setPlat(true);
       }
@@ -133,7 +129,7 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
       plateau.current = null;
       c.remove();
     };
-  }, [boucle, images]);
+  }, [boucle, images, plat]);
 
   useLayoutEffect(() => {
     vueRef.current = vue;
@@ -150,7 +146,6 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
     const p = plateau.current;
     const boite = hote.current;
     if (p && boite) surPhotoRef.current(p.photographier(1280, 720, () => p.taille(boite.clientWidth, boite.clientHeight, window.devicePixelRatio || 1)));
-    else void photoAPlat(vueRef.current).then((i) => surPhotoRef.current(i));
   }, [prise]);
 
   useSons(vue);
@@ -172,13 +167,12 @@ export function Ecran({ flux, adresse, qr, surPhoto, photo, surSon }: { flux: Fl
   return (
     <div className="gs-tele" ref={racine} data-plat={plat || undefined} data-phase={vue.phase} data-jeu={vue.jeu?.id}>
       <div className="gs-scene">
-        <div className="gs-toile" ref={hote} hidden={auRing && !plat} />
-        {plat && <PlateauPlat vue={vue} images={images} />}
+        <div className="gs-toile" ref={hote} hidden={auRing} />
         {auRing && <Ring jeu={vue.jeu as VuePoids} joueurs={vue.joueurs} images={imagesRing} surPas={boucle.ajouter} />}
         {!auRing && (
           <>
             <div className="gs-dalle" ref={dalle} data-vide={dalleVide || undefined}>
-              {!dalleVide && <Dalle vue={vue} adresse={adresse} qr={qr} plat={plat} />}
+              {!dalleVide && <Dalle vue={vue} adresse={adresse} qr={qr} />}
             </div>
             <Noms vue={vue} refNoms={noms} />
           </>
@@ -307,7 +301,7 @@ function Pause({ vue }: { vue: VueEcran }) {
 }
 
 // --- L'écran géant -------------------------------------------------------------------------------
-function Dalle({ vue, adresse, qr, plat }: { vue: VueEcran; adresse: string; qr?: string | null; plat: boolean }) {
+function Dalle({ vue, adresse, qr }: { vue: VueEcran; adresse: string; qr?: string | null }) {
   const j = vue.jeu;
   const minuteur = <Minuteur reste={vue.reste} duree={vue.duree} arrete={!!vue.pause} cle={`${vue.phase}${vue.numero}${j && "n" in j ? j.n : ""}`} />;
   if (vue.phase === "salon") return <DalleSalon vue={vue} adresse={adresse} qr={qr} />;
@@ -317,7 +311,7 @@ function Dalle({ vue, adresse, qr, plat }: { vue: VueEcran; adresse: string; qr?
   if (j?.id === "quiz") return <><DalleQuiz j={j} joueurs={vue.joueurs} />{minuteur}</>;
   if (j?.id === "balance") return <><DalleBalance j={j} joueurs={vue.joueurs} />{minuteur}</>;
   if (j?.id === "qui") return <><DalleQui j={j} joueurs={vue.joueurs} />{minuteur}</>;
-  if (j?.id === "coffre") return <><DalleCoffre j={j} joueurs={vue.joueurs} />{plat && <Affiche id="coffre" />}{minuteur}</>;
+  if (j?.id === "coffre") return <><DalleCoffre j={j} joueurs={vue.joueurs} />{minuteur}</>;
   return null;
 }
 function DalleSalon({ vue, adresse, qr }: { vue: VueEcran; adresse: string; qr?: string | null }) {
@@ -703,64 +697,6 @@ function Souvenir({ vue, photo }: { vue: VueEcran; photo: string | null }) {
           </li>
         ))}
       </ol>
-    </div>
-  );
-}
-
-// --- Le plateau à plat ---------------------------------------------------------------------------
-/** Sans WebGL 2 : les colonnes et les figurines en images, au même endroit. */
-function PlateauPlat({ vue, images }: { vue: VueEcran; images: FluxEcran["images"] }) {
-  if (vue.phase === "jeu" && vue.jeu?.id === "controle") return <CourseAPlat vue={vue} images={images} />;
-  const maxi = Math.max(160, ...vue.joueurs.map((j) => j.points ?? 0));
-  const c = vue.ceremonie;
-  const haut = vue.phase === "bilan" || vue.phase === "surprise" || vue.phase === "ceremonie";
-  const j = vue.jeu;
-  const gains = j?.id === "coffre" ? Object.fromEntries(j.sortis) : vue.phase === "bilan" ? Object.fromEntries(vue.joueurs.map((x) => [x.id, x.gain ?? 0])) : j && "gains" in j ? j.gains : null;
-  return (
-    <div className="gs-aplat">
-      <img className="gs-ia" src={fichier("/bande/entiere/fee.webp")} alt="" />
-      {vue.joueurs.map((x) => (
-        <div key={x.id} data-absent={!x.enLigne || undefined} data-gagne={(c?.pas === "premier" && c.podium[0] === x.id) || undefined} style={{ ...couleurDe(x), "--h": haut && x.points !== null ? (x.points / maxi) * (vue.phase === "surprise" ? 0.3 : 1) : 0 } as CSSProperties}>
-          {gains && !!gains[x.id] && <b key={`${vue.numero}${j && "n" in j ? j.n : ""}`}>{signe(gains[x.id])}</b>}
-          <img src={fichier(`/bande/entiere/${x.figurine}.webp`)} alt="" />
-          <i>{haut ? (x.points ?? "?") : ""}</i>
-          <span>{x.nom}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-const ORDRES = ["Avance", "Attention", "Stop"];
-function CourseAPlat({ vue, images }: { vue: VueEcran; images: FluxEcran["images"] }) {
-  const piste = useRef<HTMLDivElement>(null);
-  const [etat, setEtat] = useState(0);
-  useEffect(
-    () =>
-      images((texte) => {
-        if (!texte.startsWith('{"k":"c"')) return;
-        const i = JSON.parse(texte) as ImageControle;
-        setEtat(i.c);
-        i.l.forEach(([p, e], k) => {
-          const l = piste.current?.children[k] as HTMLElement | undefined;
-          l?.style.setProperty("--p", String(p));
-          l?.toggleAttribute("data-pris", e === 2);
-        });
-      }),
-    [images],
-  );
-  return (
-    <div className="gs-course" data-c={etat}>
-      <h2>{ORDRES[etat]}</h2>
-      <div ref={piste}>
-        {vue.joueurs.map((x) => (
-          <p key={x.id} style={couleurDe(x)}>
-            <span className="gs-nom" style={couleurDe(x)}>{x.nom}</span>
-            <i />
-            <img src={fichier(`/bande/entiere/${x.figurine}.webp`)} alt="" />
-          </p>
-        ))}
-      </div>
-      <img src={fichier("/bande/portraits/controleur-512.webp")} alt="" />
     </div>
   );
 }
