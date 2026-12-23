@@ -56,7 +56,7 @@ describe("image du palmarès", () => {
       requetes.push(adresse);
       throw new Error("Aucune requête vers l'extérieur.");
     });
-    const reponse = imagePalmares(palmares, { "Cache-Control": "private, no-cache" });
+    const reponse = await imagePalmares(palmares, { "Cache-Control": "private, no-cache" });
     const png = Buffer.from(await reponse.arrayBuffer());
     expect(requetes).toEqual([]);
     expect(reponse.headers.get("content-type")).toBe("image/png");

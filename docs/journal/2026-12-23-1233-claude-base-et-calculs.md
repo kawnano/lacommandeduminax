@@ -1,0 +1,5 @@
+# Moins de requêtes en base, moins de calculs sur le serveur
+- Qui : claude (dev-back) · Tâche : audit demandé par le chef, sans fiche · PR : à ouvrir par le chef
+- Fait : une page ne relit plus plusieurs fois la même session ; The Jungles lit toutes ses réponses d'un coup (palmarès publié : 927 requêtes, puis 25, avec 60 comptes fictifs) ; deux index ; le contrat n'écrit plus à chaque affichage ; statistiques des tierlists trois fois plus légères ; images faites une à la fois, aperçus de liens gardés en mémoire ; sessions expirées retirées à la connexion.
+- Fichiers : `src/server/` (session, acces, auth, awards, contrat, lecture, progression, reponses, tierlist, apercu, cartes, palmares, `dessin.ts`), `src/lib/tierlist-stats.ts`, `src/components/tierlist/Statistiques.tsx`, `src/app/(site)/tierlist/page.tsx`, migrations 0032 et 0033, tests.
+- Pour reprendre : dessiner une image occupe encore le serveur 0,2 à 0,3 seconde ; un fil séparé (worker) serait la vraie solution. Toute nouvelle image passe par `src/server/dessin.ts`. Si une autre branche a aussi une migration 0032, regénérer celles-ci avec `npm run db:generate`.

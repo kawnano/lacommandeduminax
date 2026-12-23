@@ -1,0 +1,1 @@
+CREATE INDEX "partie_fin" ON "partie" USING btree ("fin_le");

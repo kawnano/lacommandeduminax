@@ -1,0 +1,1 @@
+CREATE INDEX "gain_a_montrer" ON "gain" USING btree ("compte_id") WHERE "gain"."vu_le" is null or "gain"."cle" like 'achat:%';

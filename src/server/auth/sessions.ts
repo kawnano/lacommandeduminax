@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, lt, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { session } from "../../../db/schema";
 import { db } from "../db";
@@ -15,9 +15,10 @@ export function nouveauJeton(): string {
   return randomBytes(32).toString("base64url");
 }
 
-/** Crée la session en base et renvoie le jeton (à poser dans le cookie). */
+/** Crée la session en base et renvoie le jeton (à poser dans le cookie). Les sessions expirées, elles, partent. */
 export async function creerSession(compteId: string): Promise<string> {
   const jeton = nouveauJeton();
+  await db().delete(session).where(lt(session.expireLe, new Date()));
   await db()
     .insert(session)
     .values({ id: empreinteJeton(jeton), compteId, expireLe: new Date(Date.now() + DUREE_SESSION_MS) });

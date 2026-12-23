@@ -1,10 +1,10 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import type { EditionResumeDTO, Phase } from "@/lib/types";
 import { policesCartes } from "@/server/cartes/images";
+import { dessiner } from "@/server/dessin";
 
 /**
  * Les images d'aperçu des liens partagés (Discord, WhatsApp, iMessage…), 1200 × 630, faites par notre serveur.
@@ -15,7 +15,7 @@ export const TAILLE = { width: 1200, height: 630 };
 /** En JPEG : WhatsApp ignore les aperçus trop lourds (environ 600 Ko), le PNG du moteur d'image en fait souvent plus. */
 export const TYPE = "image/jpeg";
 
-/** Gardée dix minutes par les applis et par Caddy : l'étape des Jungles change rarement. */
+/** Gardée dix minutes par les applis : l'étape des Jungles change rarement. */
 const ENTETES = { "Cache-Control": "public, max-age=600, stale-while-revalidate=86400" };
 
 const C = {
@@ -51,10 +51,22 @@ function figurine(nom: "alignement" | "gobelin" | "chat"): Promise<string> {
   return images.get(nom)!;
 }
 
-async function reponse(vue: React.ReactElement): Promise<Response> {
-  const png = await new ImageResponse(vue, { ...TAILLE, fonts: await policesCartes() }).arrayBuffer();
-  const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
-  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": TYPE, ...ENTETES } });
+/** Les dernières images faites, une par contenu (`cle` : tout ce qui change dans l'image) : un lien collé plusieurs fois ne la redessine pas. */
+const GARDEES = 30;
+const faites = new Map<string, Promise<Uint8Array<ArrayBuffer>>>();
+
+async function reponse(cle: string, vue: React.ReactElement): Promise<Response> {
+  let image = faites.get(cle);
+  if (!image) {
+    image = policesCartes()
+      .then((fonts) => dessiner(vue, { ...TAILLE, fonts }))
+      .then((png) => sharp(png).jpeg({ quality: 86, mozjpeg: true }).toBuffer())
+      .then((jpeg) => new Uint8Array(jpeg));
+    if (faites.size >= GARDEES) faites.delete(faites.keys().next().value!);
+    faites.set(cle, image);
+    image.catch(() => faites.delete(cle));
+  }
+  return new Response(await image, { headers: { "Content-Type": TYPE, ...ENTETES } });
 }
 
 function romain(numero: number): string {
@@ -80,6 +92,7 @@ export function tamponEdition(e: EditionResumeDTO | null): string | null {
 export async function imageSite(edition: EditionResumeDTO | null): Promise<Response> {
   const [alignement, tampon] = [await figurine("alignement"), tamponEdition(edition)];
   return reponse(
+    `site ${tampon ?? ""}`,
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: C.fond, color: C.texte, fontFamily: POLICE }}>
       <div style={{ position: "absolute", left: 64, top: 52, display: "flex", flexDirection: "column", fontFamily: TITRE, fontSize: 84, lineHeight: 0.92 }}>
         <div>LA COMMANDE</div>
@@ -121,6 +134,7 @@ export async function imageJungles(edition: EditionResumeDTO | null): Promise<Re
   const phase: Phase = edition?.phase ?? "preparation";
   const ici = { preparation: -1, propositions: 0, nominations: 0, vote: 1, ceremonie: 2, publiee: 3 }[phase];
   return reponse(
+    `jungles ${JSON.stringify([edition?.nom, edition?.numero, edition?.annee, edition?.phase])}`,
     <div
       style={{
         width: "100%",
@@ -218,6 +232,7 @@ export async function imageJungles(edition: EditionResumeDTO | null): Promise<Re
 export async function imagePartie(jeu: "La balance" | "La file", code: string | null): Promise<Response> {
   const chat = await figurine("chat");
   return reponse(
+    `partie ${jeu} ${code ?? ""}`,
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: C.nuit, color: C.nuitTexte, fontFamily: POLICE }}>
       <div style={{ position: "absolute", left: 72, top: 70, fontFamily: TITRE, fontSize: 40, color: C.jaune }}>{jeu.toUpperCase()}</div>
       <div style={{ position: "absolute", left: 72, top: 130, display: "flex", flexDirection: "column", fontFamily: TITRE, fontSize: 96, lineHeight: 0.95 }}>

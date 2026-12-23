@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, like, or } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { compagnonOffert, garderobe, objet, type Rayon } from "@/lib/bazar";
 import { BONUS_COMMANDE, cadeauDe, defisDuJour, etatDesDefis, MINAX_BIENVENUE, niveauDe, progressionDe, type CommandeDTO, type GainDTO, type Journee } from "@/lib/progression";
 import type { Id } from "@/lib/types";
@@ -20,6 +20,8 @@ type Ligne = { cle: string; xp?: number; minax?: number; vu?: boolean };
 
 /** La clé d'un achat : « achat:pirate ». Un objet ne s'achète qu'une fois. */
 const ACHAT = "achat:";
+/** Les gains pas encore vus et les achats. Écrit en toutes lettres, comme l'index `gain_a_montrer`, pour que PostgreSQL s'en serve. */
+const A_MONTRER = sql`(${gain.vuLe} is null or ${gain.cle} like 'achat:%')`;
 
 async function figurineDe(compteId: Id): Promise<string> {
   const [l] = await db().select(colonnesFigurine).from(compte).where(eq(compte.id, compteId));
@@ -87,7 +89,7 @@ export async function avancer(compteId: Id, maintenant = new Date()): Promise<Co
   const [[total], figurine, lignes] = await Promise.all([
     db().select().from(progression).where(eq(progression.compteId, compteId)),
     figurineDe(compteId),
-    db().select().from(gain).where(and(eq(gain.compteId, compteId), or(isNull(gain.vuLe), like(gain.cle, `${ACHAT}%`)))).orderBy(asc(gain.creeLe), asc(gain.cle)),
+    db().select().from(gain).where(and(eq(gain.compteId, compteId), A_MONTRER)).orderBy(asc(gain.creeLe), asc(gain.cle)),
   ]);
   const achats = lignes.filter((l) => l.cle.startsWith(ACHAT)).map((l) => l.cle.slice(ACHAT.length));
   return { le: Date.now(), defis, faits: defis.filter((d) => d.fait).length, finie, progression: progressionDe(total?.xp ?? 0, total?.minax ?? 0), ...garderobe(achats, { compagnon: total?.compagnon ?? null, aura: total?.aura ?? null }, figurine), gains: lignes.map(enGain).filter((g) => g !== null) };
