@@ -69,6 +69,8 @@ export type Moteur = {
   traces: (dessin: HTMLCanvasElement) => void;
   taille: (l: number, h: number, finesse: number) => void;
   rendre: (s: Scene) => void;
+  /** Place l'œil sans rien dessiner. */
+  cadrer: (v: Vue) => void;
   projeter: (p: P3) => { x: number; y: number; devant: boolean };
   /** Le rayon qui part de l'œil et passe par ce point de l'écran. */
   rayon: (x: number, y: number) => { o: P3; d: P3 };
@@ -481,7 +483,7 @@ export function creerMoteur(toile: HTMLCanvasElement): Moteur | null {
   }
 
   return {
-    mailler, texture, charger, traces, taille, rendre, projeter, rayon, ombres, gl,
+    mailler, texture, charger, traces, taille, rendre, cadrer, projeter, rayon, ombres, gl,
     oeil: () => oeil,
     perdue: () => gl.isContextLost(),
     detruire: () => void gl.getExtension("WEBGL_lose_context")?.loseContext(),

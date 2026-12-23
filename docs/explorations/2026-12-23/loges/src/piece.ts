@@ -190,7 +190,7 @@ export const MURS: readonly Revetement[] = [
       for (let i = 0; i < Math.round(l * 1.1); i++) {
         const x = (R() - 0.5) * (l - 0.8);
         const y = 0.7 + R() * (h - 1.2);
-        m.lueur(gemme, 0.22);
+        m.peindre(gemme, { brille: 0.9, braise: 0.06 });
         for (let k = 0; k < 3; k++) m.poser(x + (R() - 0.5) * 0.16, y + (R() - 0.5) * 0.12, 0.16, { rz: R() * 3, rx: 1.1 + R() * 0.6 }, () => void m.tour(0, 0, 0, [[0.045, 0], [0.055, 0.07], [0, 0.15]], 5));
       }
       // Les étais

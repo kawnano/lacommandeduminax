@@ -1,4 +1,5 @@
 /** Les images vivantes d'une loge : les affiches des jeux, la télé, la borne d'arcade, l'ardoise, les portraits. */
+import { lien } from "./adresses";
 import type { Ecran } from "./format";
 import type { Moteur } from "./moteur";
 
@@ -135,7 +136,7 @@ export function creerEcrans(moteur: Moteur) {
     const tetes = PORTRAITS.map((id) => {
       const i = new Image();
       i.onload = () => dessiner(tetes);
-      i.src = `/bande/portraits/${id}-128.webp`;
+      i.src = lien(`/bande/portraits/${id}-128.webp`);
       return i;
     });
     dessiner(tetes);
@@ -144,8 +145,8 @@ export function creerEcrans(moteur: Moteur) {
   return {
     /** L'image de cet écran, ou rien tant qu'elle n'est pas prête. `n` : la version de l'objet. */
     texture(quoi: Ecran["quoi"], n: number, allume: boolean): WebGLTexture | null {
-      if (quoi === "affiche") return image(`/jeux/affiches/${AFFICHES[n % AFFICHES.length][0]}.webp`);
-      if (quoi === "photo") return image(`/bande/portraits/${PORTRAITS[n % PORTRAITS.length]}-256.webp`);
+      if (quoi === "affiche") return image(lien(`/jeux/affiches/${AFFICHES[n % AFFICHES.length][0]}.webp`));
+      if (quoi === "photo") return image(lien(`/bande/portraits/${PORTRAITS[n % PORTRAITS.length]}-256.webp`));
       if (quoi === "ardoise") {
         if (!tArdoise) ardoise();
         return tArdoise;

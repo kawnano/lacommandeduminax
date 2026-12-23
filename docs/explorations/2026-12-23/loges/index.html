@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr" data-mode="vivre" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Maquette : chaque figurine a sa loge en 3D, à meubler, à habiter et à visiter.">
+<meta name="claude:search" content="loges 3D figurines meubler aménager visiter compagnon trophées La Commande du Minax maquette">
+<title>Les loges</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <canvas id="toile" tabindex="0" aria-label="La loge en 3D"></canvas>
+  <p class="sans3d">Cet appareil n'affiche pas la 3D.</p>
+
+  <header>
+    <button type="button" class="rond" id="retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
+    <button type="button" id="qui"><img id="portrait" alt="" width="52" height="52"><h1 id="titre">Les loges</h1></button>
+    <div class="pas">
+      <button type="button" class="rond" id="defaire" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button type="button" class="rond" id="refaire" aria-label="Refaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    </div>
+    <div id="heures" role="group" aria-label="Heure">
+      <button type="button" data-heure="jour" aria-label="Jour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 .01 0ZM12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M5.500 18.500l1.400-1.400M17.100 6.900l1.400-1.400"/></svg></button>
+      <button type="button" data-heure="soir" aria-label="Soir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6.500 13.500a5.500 5.500 0 0 1 11 0M12 3.500v2.500M4.500 7.500l1.700 1.700M19.500 7.500l-1.700 1.700M7 20.500h10"/></svg></button>
+      <button type="button" data-heure="nuit" aria-label="Nuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A7.500 7.500 0 1 1 9.500 4.500a6 6 0 0 0 10 10Z"/></svg></button>
+    </div>
+    <button type="button" class="rond" id="son" aria-label="Bruitages"></button>
+    <button type="button" class="action petite" id="fini">Terminé</button>
+  </header>
+
+  <nav class="bas" data-pour="vivre">
+    <button type="button" class="action" id="amenager">Aménager</button>
+    <button type="button" class="carte" id="visiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.500h12V21M3.500 21h17M14.500 12v1.500"/></svg>Le couloir</button>
+  </nav>
+  <nav class="bas" data-pour="visite">
+    <button type="button" class="action" id="coucou">Faire coucou</button>
+    <button type="button" class="carte" id="maison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4Z"/></svg>Ma loge</button>
+  </nav>
+  <nav class="bas" data-pour="couloir">
+    <button type="button" class="rond" id="avant" aria-label="Porte précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
+    <button type="button" class="action" id="entrer">Entrer</button>
+    <button type="button" class="rond" id="apres" aria-label="Porte suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5l7 7-7 7"/></svg></button>
+  </nav>
+
+  <aside id="panneau" aria-label="Aménager">
+    <div id="onglets" role="tablist" aria-label="Rayons"></div>
+    <div id="contenu" role="tabpanel"></div>
+  </aside>
+  <div id="bulle" role="group" aria-label="Objet choisi" inert></div>
+  <p id="mot" role="status"></p>
+  <div id="voile"></div>
+</main>
+<dialog id="choix" aria-label="Votre figurine"><div id="figurines"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
