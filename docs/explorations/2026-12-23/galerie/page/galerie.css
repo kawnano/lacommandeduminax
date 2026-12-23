@@ -63,7 +63,7 @@ h3{font-size:1.0625rem;line-height:1.25;letter-spacing:-.015em;font-weight:600}
 .fiche-haut p{font-size:1.125rem;max-width:44ch}
 .bande-h{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;margin:0 -4px}
 .bande-h>*{flex:none;scroll-snap-align:start}
-.bande-h img{height:min(62vh,440px);width:auto;max-width:86vw;object-fit:contain;border-radius:16px;box-shadow:var(--ombre)}
+.bande-h{align-items:center}.bande-h img{height:auto;width:auto;max-height:min(62vh,440px);max-width:min(86vw,760px);border-radius:16px;box-shadow:var(--ombre)}
 .protos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
 .proto{display:grid;gap:12px;align-content:start;justify-items:start}.proto .vignette{width:100%}
 .partie{display:grid;gap:14px}
