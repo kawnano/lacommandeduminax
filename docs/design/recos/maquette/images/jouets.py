@@ -1,5 +1,6 @@
+"""Les trois jouets 3D de Recos (menu, resto, vêtement), avec l'atelier des affiches : python3 jouets.py <recos, burger ou tshirt> → /tmp/<nom>.png."""
 import sys,math,os
-sys.path.insert(0,'/home/user/lacommandeduminax/docs/design/affiches-jeux/atelier')
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../affiches-jeux/atelier'))
 from studio import *
 quoi=sys.argv[1]
 s=scene((.92,.94,1),.55)
@@ -64,4 +65,4 @@ r=s.render;r.film_transparent=True;r.resolution_x=r.resolution_y=384;r.resolutio
 bpy.context.scene.camera.data.sensor_width=36
 s.cycles.samples=40;s.cycles.use_denoising=True;r.threads_mode='FIXED';r.threads=2
 r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA'
-r.filepath=f'/home/user/travail/obj/{quoi}.png';bpy.ops.render.render(write_still=True)
+r.filepath=f'/tmp/{quoi}.png';bpy.ops.render.render(write_still=True)

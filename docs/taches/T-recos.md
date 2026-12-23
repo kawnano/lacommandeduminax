@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: en relecture
 dépend de:
 branche: claude/project-thread-d25lx1
-pr:
+pr: 219
 ---
 # Recos : se conseiller des choses entre nous
 Fichiers : `docs/design/recos/`
