@@ -6,7 +6,6 @@
 import { adresseVisage } from "@/components/figurines/visage-jeu";
 import { creerFinesse } from "@/components/jeux/finesse";
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
-import { habitDeSaison } from "@/components/site/periode";
 import { INTRO, RECHARGE } from "@/lib/poids-lourd/melee";
 import { avancer, CHUTES, creer, enJeu, IDS, lancerObjet, OBJETS, PAS, type Entree, type EtatLutteur, type Evenement, type IdLutteur, type Lutteur, type Melee, type TypeObjet } from "@/lib/poids-lourd/regles";
 import { creerScene, type Camera } from "./scene";
@@ -95,7 +94,6 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let sc = premiere;
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
   const arret = new AbortController();
-  const habit = habitDeSaison();
 
   let mode: Mode = "menu";
   let melee: Melee | null = null;
@@ -136,12 +134,12 @@ export function demarrerMoteur(o: Options): Moteur | null {
   const moi = () => (moiK === null ? null : (melee?.lutteurs[moiK] ?? null));
 
   // --- Les figurines : deux pour le premier écran, les autres juste après ---
+  // Jamais de bonnet de Noël ici : vu d'en haut, il cache les visages (le PO, 23/12).
   const demandees = new Map<IdLutteur, Promise<void>>();
-  const adresses = (id: IdLutteur) => [habit && adresseVisage(id, habit), adresseVisage(id)].filter(Boolean) as string[];
   function besoin(ids: readonly IdLutteur[]) {
     return Promise.all(
       ids.map((id) => {
-        const p = demandees.get(id) ?? sc.charger(id, adresses(id), arret.signal);
+        const p = demandees.get(id) ?? sc.charger(id, [adresseVisage(id)], arret.signal);
         demandees.set(id, p);
         p.catch(() => demandees.delete(id));
         return p;

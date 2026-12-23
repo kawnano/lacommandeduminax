@@ -24,7 +24,7 @@ describe("statistiques des tierlists", () => {
     const r = Object.fromEntries(s.records.map((x) => [x.id, x]));
     expect(r.tete).toMatchObject({ titre: "Le plus souvent en S", figurines: ["chat"], nombre: 3, unite: "fois sur 4" });
     expect(r.tete.tierlists.map((t) => t.id)).toEqual(["t1", "t2", "t3"]);
-    expect(r.queue).toMatchObject({ figurines: ["nain"], nombre: 2 });
+    expect(r.queue).toMatchObject({ titre: "Le plus souvent en D", figurines: ["nain"], nombre: 2 });
     expect(r.chouchou).toMatchObject({ titre: "Le chouchou de l'Ours", figurines: ["chat"], nombre: 3, unite: "fois en S sur 3" });
     expect(new Set(r["jamais-dernier"].figurines)).toEqual(new Set(["ours", "chat"]));
     expect(r.opposes).toMatchObject({ titre: "Jamais sur la même ligne", nombre: 0, tierlists: [] });

@@ -1,7 +1,7 @@
 # T-bilan-23-12 · Deuxième passe au peigne fin
 
 - **Responsable** : Claude (testeur, dev interface)
-- **Statut** : fini, en préproduction (PR 179) ; trois choix attendus du PO
+- **Statut** : fini, les trois choix du PO compris
 - **Demande du PO (23/12)** : « après l'installation du roi gobelin […] refaire une passe sur tout le site au peigne fin »
 
 ## Corrigé
@@ -18,10 +18,10 @@
 - The Jungles : neige plus discrète derrière les questions.
 - La lucarne, Le bal masqué, Le poids lourd : le compte est lu à la visite (erreur serveur dans le journal).
 
-## Au PO
-- Statistiques des tierlists : le dernier rang s'appelle F, le site classe de S à D.
-- Le poids lourd vu de dessus : les bonnets de Noël cachent les visages.
-- Accueil au téléphone : la bulle du Roi couvre le logo de The Jungles.
+## Choix du PO (« les 3 me vont », 23/12), faits
+- Le poids lourd : plus de bonnet de Noël, ni sur le ring ni sur les portraits du jeu.
+- Statistiques des tierlists : le dernier rang s'appelle D, comme sur le reste du site.
+- Accueil au téléphone : le Roi parle à côté de sa tête, le titre The Jungles reste dégagé.
 
 ## Reste ouvert
 - 49 questions communes à Dernier étage et au Nain ; la cérémonie (chantier à part).
