@@ -257,7 +257,7 @@ function Passer({ vue, agir }: { vue: VueFile; agir: Agir }) {
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
   if (!hote || (vue.phase !== "ecrire" && vue.phase !== "ranger")) return null;
   return (
-    <button type="button" className="bl-rond" aria-label="Ne plus attendre" title="Ne plus attendre" onClick={() => void agir({ type: "passer" })}>
+    <button type="button" className="bl-rond" aria-label="Ne plus attendre" title="Ne plus attendre" onClick={() => void agir({ type: "passer", phase: vue.phase })}>
       <Icone nom="droite" />
     </button>
   );

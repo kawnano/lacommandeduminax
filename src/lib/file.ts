@@ -140,7 +140,8 @@ export type GesteFile =
   | { type: "repondre"; reponse: ReponseFile | null; valide: boolean }
   | { type: "bouger"; sens: -1 | 1 }
   | { type: "pret"; pret: boolean }
-  | { type: "passer" }
+  /** `phase` : celle que l'hôte voyait. Un double appui ne saute pas deux étapes. */
+  | { type: "passer"; phase?: PhaseFile }
   | { type: "suivante" }
   | { type: "salon" };
 

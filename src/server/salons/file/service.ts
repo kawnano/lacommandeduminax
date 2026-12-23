@@ -63,7 +63,7 @@ const schemaGeste = z.discriminatedUnion("type", [
   z.object({ type: z.literal("repondre"), reponse: schemaReponse.nullable(), valide: z.boolean() }),
   z.object({ type: z.literal("bouger"), sens: z.union([z.literal(-1), z.literal(1)]) }),
   z.object({ type: z.literal("pret"), pret: z.boolean() }),
-  z.object({ type: z.literal("passer") }),
+  z.object({ type: z.literal("passer"), phase: z.enum(["ecrire", "ranger"]).optional() }),
   z.object({ type: z.literal("suivante") }),
   z.object({ type: z.literal("salon") }),
 ]);
@@ -130,7 +130,7 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
         moteur.pret(code, jeton, geste.pret);
         break;
       case "passer":
-        moteur.passer(code, jeton);
+        moteur.passer(code, jeton, geste.phase);
         break;
       case "suivante":
         moteur.suivante(code, jeton);
