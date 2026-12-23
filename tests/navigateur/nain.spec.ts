@@ -147,3 +147,37 @@ test("des amis arrivent en ligne pendant qu'on appuie sur « Créer un salon » 
   await a.mouse.up();
   await expect(a).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/, { timeout: 15_000 });
 });
+
+test("dès l'appui sur « Créer un salon », la démo en 3D s'arrête et laisse la place à l'écran suivant ; un refus la relance", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype;
+    const fenetre = window as unknown as { dessins: number };
+    fenetre.dessins = 0;
+    for (const nom of ["drawArrays", "drawElements"] as const) {
+      const d = p[nom] as (...a: unknown[]) => void;
+      p[nom] = function (this: WebGL2RenderingContext, ...a: unknown[]) {
+        if ((this.canvas as HTMLCanvasElement).closest?.(".nn-accueil")) fenetre.dessins++;
+        return d.apply(this, a);
+      } as never;
+    }
+  });
+  const dessins = () => page.evaluate(() => (window as unknown as { dessins: number }).dessins);
+  // Le serveur ne répond que quand on le décide.
+  let repondre = () => {};
+  await page.route("**/api/nain", async (route) => {
+    await new Promise<void>((ok) => (repondre = ok));
+    await route.fulfill({ json: { ok: false, erreur: "TROP_DE_TENTATIVES", message: "Réessaie plus tard." } });
+  });
+  // `?nain3d` : la démo ne passe pas au dessin à plat, même sans carte graphique.
+  await page.goto("/jouer/nain?nain3d");
+  await expect.poll(dessins, { timeout: 30_000 }).toBeGreaterThan(10);
+  await page.getByRole("button", { name: "Créer un salon" }).click();
+  await page.waitForTimeout(500);
+  const avant = await dessins();
+  await page.waitForTimeout(1500);
+  expect(await dessins()).toBe(avant);
+  repondre();
+  await expect(page.getByText("Réessaie plus tard.")).toBeVisible();
+  await expect.poll(dessins, { timeout: 10_000 }).toBeGreaterThan(avant);
+});

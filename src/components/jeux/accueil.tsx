@@ -14,6 +14,7 @@ import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
 import { FeuilleAide } from "./aide";
+import { partir } from "./plein-jour/depart";
 import type { JeuClavier } from "./touches";
 
 export function AccueilJeu({
@@ -50,7 +51,7 @@ export function AccueilJeu({
   return (
     <div className={`j-accueil${className ? ` ${className}` : ""}`}>
       <div className="j-coin">
-        <Link href={retour} className="rond j-rond" aria-label="Retour aux jeux">
+        <Link href={retour} className="rond j-rond" aria-label="Retour aux jeux" onNavigate={partir}>
           <Icone nom="gauche" />
         </Link>
         <span className="j-coin-d">
@@ -147,7 +148,9 @@ export function SaisieCode({ depart = "" }: { /** Un code déjà tapé, à corri
       className="j-code-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (lu) router.push(`/jouer/${lu}`);
+        if (!lu) return;
+        partir();
+        router.push(`/jouer/${lu}`);
       }}
     >
       <label>

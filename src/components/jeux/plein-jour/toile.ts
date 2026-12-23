@@ -5,6 +5,7 @@
  * repart avec une toile neuve.
  */
 import { creerFinesse } from "../finesse";
+import { enPartance } from "./depart";
 import { forcee, noterTropLent, tropLent } from "./possible";
 
 /** Une image qui ne bouge pas (démos, mouvements réduits) ne se redessine que de temps en temps : un visage qui cligne, une figurine qui arrive. */
@@ -65,7 +66,8 @@ export function monterToile<S extends SceneToile>(
   observateur.observe(hote);
 
   let image = 0;
-  let avant = performance.now();
+  const nee = performance.now();
+  let avant = nee;
   let vivante = true;
   const panne = (perdue?: boolean) => {
     if (!vivante) return;
@@ -85,6 +87,10 @@ export function monterToile<S extends SceneToile>(
     if (scene.perdue()) return panne(true);
     const dt = Math.max(0, (t - avant) / 1000);
     avant = t;
+    if (enPartance(nee, performance.now())) {
+      image = requestAnimationFrame(boucle);
+      return;
+    }
     pas(dt);
     if (!immobile) {
       scene.dessiner();

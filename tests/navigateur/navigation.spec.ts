@@ -210,3 +210,21 @@ test("une feuille restée ouverte sur la page quittée ne bloque pas la suivante
   await menu(page).getByRole("link", { name: "Jeux" }).click();
   await expect(page).toHaveURL(/\/jeux$/);
 });
+
+for (const [jeu, adresse, bouton] of [
+  ["Le nain", "/jouer/nain", "Créer un salon"],
+  ["La balance", "/jouer", "Créer un salon"],
+  ["La file", "/jouer/file", "Créer un salon"],
+  ["Dernier étage", "/jouer/etage", "Ouvrir une cabine"],
+] as const) {
+  test(`${jeu} : retour en arrière depuis un salon qu'on vient d'ouvrir, on peut en ouvrir un autre`, async ({ page }) => {
+    await page.goto(adresse);
+    const ouvrir = page.getByRole("button", { name: bouton }).filter({ visible: true });
+    await ouvrir.click();
+    await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/, { timeout: 15_000 });
+    await expect(page.getByPlaceholder("Ton pseudo")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${adresse}$`));
+    await expect(ouvrir).toBeEnabled();
+  });
+}

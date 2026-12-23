@@ -7,6 +7,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { portraitNet } from "@/lib/figurines";
 import type { MembreEnLigne } from "@/lib/presence";
 import type { Resultat } from "@/lib/types";
+import { useDepart } from "@/components/jeux/useDepart";
 import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
 import { AideNain, TitreNain } from "./commun";
 import { DemoNain } from "./DemoNain";
@@ -74,13 +75,13 @@ function useSansBouger<T>(valeur: T): T {
 function Entree({ enLigne, attend = false }: { enLigne: MembreEnLigne[]; attend?: boolean }) {
   const router = useRouter();
   const [choisi, setChoisi] = useState<MembreEnLigne | null>(null);
-  const [envoi, setEnvoi] = useState(false);
+  const { enCours: envoi, commencer, renoncer } = useDepart();
   const [erreur, setErreur] = useState<string | null>(null);
 
   const cible = choisi && enLigne.some((m) => m.id === choisi.id) ? choisi : null;
 
   const ouvrir = async (defier?: string) => {
-    setEnvoi(true);
+    commencer();
     setErreur(null);
     try {
       const r = (await (
@@ -91,7 +92,7 @@ function Entree({ enLigne, attend = false }: { enLigne: MembreEnLigne[]; attend?
     } catch {
       setErreur("Réseau coupé. Réessaie.");
     }
-    setEnvoi(false);
+    renoncer();
   };
 
   const creer = (
