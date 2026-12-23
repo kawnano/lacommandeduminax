@@ -146,7 +146,7 @@
   .ct-pile{width:min(46%,10rem)}
 }
 
-@media (max-width:22.5rem){.ct-bureau:not(.affiche-ct) .ct-titre{font-size:6.4vw}.ct-delais button{font-size:.75rem}}
+@media (max-width:22.5rem){.ct-delais button{font-size:.75rem}}
 
 /* Téléphone : ce qui presse passe avant le bureau. */
 .ct-urgent{order:-1}
@@ -170,6 +170,7 @@
 /* Le « ? » du bureau, dans le coin */
 .ct-aide{flex:none;margin-left:auto;margin-right:calc(var(--e2)*-1);background:var(--creux);color:var(--texte)}
 .ct-bureau:not(.affiche-ct) .ct-titre{min-width:0;white-space:nowrap;font-size:min(clamp(2rem,1.6rem + 2vw,3rem),7.4vw)}
+@media (max-width:22.5rem){.ct-bureau:not(.affiche-ct) .ct-titre{font-size:6.2vw}}
 .affiche-ct .ct-aide{position:absolute;top:var(--e3);right:var(--e3);z-index:2;margin:0}
 
 /* L'accueil du jeu, sans contrat (docs/design/accueil-jeux/) : la salle sombre du parrain, la lampe au-dessus. */

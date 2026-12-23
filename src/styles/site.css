@@ -46,6 +46,7 @@ html,body{overflow-x:clip}
 /* Une page qu'on ne peut pas encore voir (sans compte, fermée) : son titre et la suite, au milieu de la hauteur. */
 .page:has(.vide-page:not([style*="display: none"]):not([style*="display: none"] *)){align-content:center!important}
 .page:has(.vide-page:not([style*="display: none"]):not([style*="display: none"] *))>:is(.titre,.titre-page){text-align:center}
+:is(.titre,.titre-page)+.vide-page{padding-top:0}
 /* Marge du bas des pages ; avec le menu du bas, elle lui laisse aussi sa place (navigation.css). */
 main.contenu{padding-bottom:2.5rem}
 /* Pendant les questions, rien d'autre que la question : le menu du téléphone se retire. */

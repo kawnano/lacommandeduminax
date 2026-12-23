@@ -44,7 +44,7 @@ function Centre({ children }: { children: React.ReactNode }) {
   return (
     <>
       <EnTete />
-      <main className="page flex flex-1 flex-col justify-center py-10">{children}</main>
+      <main className="page contenu pile flex-1 content-center pt-4">{children}</main>
     </>
   );
 }

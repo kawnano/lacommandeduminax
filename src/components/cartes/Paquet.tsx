@@ -388,7 +388,7 @@ export function Paquet({ paquet, retour, exportBase }: { paquet: PaquetDTO; reto
               }}
             >
               <IconeCarte nom="partager" />
-              Partager seulement « {carte.nom} »
+              Partager seulement « {carte.nom} »
             </button>
           </div>
         )}

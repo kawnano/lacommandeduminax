@@ -67,7 +67,7 @@ body:has(.at-page:not([style*="display: none"]):not([style*="display: none"] *))
 }
 /* Téléphone debout : la vitrine laisse toujours voir une rangée entière de choix au-dessus de Retour et Suivant. */
 @media (max-width:859.9px){
-  .at-scene{height:clamp(8rem,100svh - 28.5rem,min(25rem,44svh))}
+  .at-scene{height:clamp(7rem,100svh - 28.5rem,min(25rem,44svh))}
   .at-atelier{gap:var(--e3)}
   .at-panneau{gap:var(--e3)}
   .at-etape{min-height:2rem}
