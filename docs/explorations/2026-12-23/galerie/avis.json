@@ -12,8 +12,8 @@
   "texte": "C'est l'âme du site : la roue du Rat, la porte du Dealer, la bataille de neige. Touche « Montrer », tout se joue seul."
  },
  "jeux": {
-  "verdict": "Notre avis : trois jeux à garder",
-  "texte": "« Perdre la boule » d'abord : on comprend en un geste, et la tête qui roule fait rire toute seule. « Pas un geste » donne envie de relancer tout de suite. « Le magot » est le plus drôle à plusieurs : après chaque mensonge, on revoit le visage qui l'a trahi."
+  "verdict": "Notre avis : trois jeux à garder, un à finir",
+  "texte": "« Perdre la boule » d'abord : on comprend en un geste, et la tête qui roule fait rire toute seule. « Pas un geste » donne envie de relancer. « Le magot » est le plus drôle à plusieurs. « Allô la tour » est une très bonne idée à deux, mais la première nuit doit encore mieux s'expliquer."
  },
  "loges": {
   "verdict": "Notre avis : à garder, la plus belle surprise",
@@ -32,7 +32,7 @@
   "texte": "Le Bazar est vide au bout de dix semaines : on le voit tout de suite. Commence par un nouvel objet chaque semaine, puis la caisse qu'on remplit en jouant et qu'on ouvre ensemble le dimanche. La statue du groupe peut attendre."
  },
  "photomaton": {
-  "verdict": "Notre avis : à garder, les plus belles images",
-  "texte": "La cabine à quatre poses fait rire tout de suite. Le mieux : la photo qui se compose seule après une partie, avec le score en légende. Quelques poses vont encore mal à certaines figurines."
+  "verdict": "Notre avis : à garder",
+  "texte": "Les plus belles images de la session. Les souvenirs composés tout seuls après une partie sont la meilleure idée : à commencer par là, le studio complet vient ensuite."
  }
 }
