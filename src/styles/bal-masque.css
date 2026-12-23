@@ -3,7 +3,7 @@
 
 /* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
 html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
-.bm-page{--bm-nuit:#0a231e;--bm-vert:#144036;--bm-vert2:#1d574a;--bm-papier:#f8edd6;--bm-encre:#12302a;--bm-gris:#56695f;--bm-or:#efbb45;--bm-or-bas:#b07f17;--bm-rose:#c22f63;--bm-rouge:#e23a28;--bm-rouge-bas:#97190c;--bm-titre:"Rozha One",Georgia,serif;--bm-ht:max(12px,env(safe-area-inset-top));--bm-bs:max(14px,env(safe-area-inset-bottom));--bm-gd:max(14px,env(safe-area-inset-left));color-scheme:dark;-webkit-tap-highlight-color:transparent}
+.bm-page{--bm-nuit:#0a231e;--bm-vert:#144036;--bm-vert2:#1d574a;--bm-papier:#f8edd6;--bm-encre:#12302a;--bm-gris:#56695f;--bm-or:#efbb45;--bm-or-bas:#b07f17;--bm-rose:#c22f63;--bm-rouge:#cf2f1e;--bm-rouge-bas:#97190c;--bm-titre:"Rozha One",Georgia,serif;--bm-ht:max(12px,env(safe-area-inset-top));--bm-bs:max(14px,env(safe-area-inset-bottom));--bm-gd:max(14px,env(safe-area-inset-left));color-scheme:dark;-webkit-tap-highlight-color:transparent}
 .bm-jeu{position:fixed;inset:0;height:100dvh;overflow:hidden;background:var(--bm-nuit);color:var(--bm-papier);font:500 1rem/1.35 var(--police);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bm-toile{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bm-voile{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgb(10 35 30/0) 45%,rgb(10 35 30/.62) 100%)}
@@ -192,6 +192,7 @@ html:has(.bm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .bm-sources{margin-top:14px;font-size:var(--t-mini);text-align:center}
 
 /* La fin */
+@media (max-aspect-ratio:1/1){.bm-panneau.bm-fin{background:linear-gradient(180deg,rgb(10 35 30/.94),rgb(10 35 30/.7) 16%,rgb(10 35 30/0) 32%)}}
 .bm-jeu .bm-fin h2{font-size:clamp(2.375rem,11vw,4.25rem);line-height:.95;text-align:center;padding-top:60px;text-wrap:balance;text-shadow:0 2px 0 var(--bm-or-bas),0 10px 24px rgb(0 0 0/.6)}
 .bm-mots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bm-mots>div{background:var(--bm-papier);color:var(--bm-encre);border-radius:16px;padding:12px 8px;text-align:center;display:grid;grid-template-rows:auto auto 1fr;gap:6px;container-type:inline-size}

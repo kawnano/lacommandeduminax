@@ -3,7 +3,7 @@
 
 /* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
 html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.pl-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
-.pl-page{--pl-nuit:#220b2a;--pl-prune:#3a1440;--pl-clair:#fff4e0;--pl-doux:#d9bfd6;--pl-rouge:#e23a28;--pl-rouge-bas:#97190c;--pl-jaune:#ffcf33;--pl-jaune-bas:#b98a0c;--pl-turquoise:#46b3a8;--pl-titre:"Bowlby One",Impact,var(--police);color-scheme:dark;-webkit-tap-highlight-color:transparent}
+.pl-page{--pl-nuit:#220b2a;--pl-prune:#3a1440;--pl-clair:#fff4e0;--pl-doux:#d9bfd6;--pl-rouge:#cf2f1e;--pl-rouge-bas:#97190c;--pl-jaune:#ffcf33;--pl-jaune-bas:#b98a0c;--pl-turquoise:#46b3a8;--pl-titre:"Bowlby One",Impact,var(--police);color-scheme:dark;-webkit-tap-highlight-color:transparent}
 .pl-jeu{position:fixed;inset:0;overflow:hidden;background:var(--pl-nuit);color:var(--pl-clair);font:500 1rem/1.35 var(--police);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .pl-toile{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Les feuilles (réglages, comment jouer) gardent l'allure du site, même ouvertes dans le jeu. */

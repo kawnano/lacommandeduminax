@@ -262,10 +262,6 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
   /* Le duel, pareil : qui joue à gauche, la figurine et le bouton à droite. Le titre est entre les boutons du haut. */
   .lu-panneau .lu-deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;max-width:52rem;justify-self:center;gap:16px}
   .lu-deux .lu-colonne{display:grid;gap:10px}
-  .lu-jeu .lu-titre-duel{margin-top:0;line-height:44px;text-align:center}
-  .lu-jeu .lu-titre-duel[data-fin]{font-size:1.75rem;line-height:44px}
-  .lu-tete-duel{display:flex;justify-content:center;align-items:center;gap:20px;padding-inline:56px 108px}
-  .lu-tete-duel .lu-score-fin{margin:0;font-size:1.75rem}
   .lu-salon{gap:8px}
   .lu-choix .lu-bas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:end;max-width:none;gap:10px 16px}
   .lu-choix .lu-bas>:first-child{grid-row:1/3}
@@ -285,6 +281,19 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-bandeau{position:absolute;left:50%;top:40%;translate:-50% 0;z-index:4;margin:0;padding:8px 14px;border-radius:999px;background:var(--lu-panneau);font-weight:700;white-space:nowrap}
 .lu-erreur-flottante{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;z-index:8;width:min(calc(100% - 32px),26rem);text-align:center;cursor:pointer}
 @media (min-width:900px) and (min-aspect-ratio:4/3){.lu-jeu .lu-titre-duel,.lu-score-fin{text-align:left}}
+/* Couché : le titre et le score sur la ligne des boutons du haut. */
+@media (orientation:landscape) and (max-height:33rem) and (max-width:68.74rem){
+  .lu-jeu .lu-titre-duel{margin-top:0;line-height:44px;text-align:center}
+  .lu-jeu .lu-titre-duel[data-fin]{font-size:1.75rem;line-height:44px}
+  .lu-tete-duel{display:flex;justify-content:center;align-items:center;gap:20px;padding-inline:56px 108px}
+  .lu-tete-duel .lu-score-fin{margin:0;font-size:1.75rem}
+}
+/* Petit téléphone : le salon de la fin tient au-dessus de la revanche. */
+@media (orientation:portrait) and (max-width:22.49rem){
+  .lu-jeu .lu-titre-duel{margin-top:48px}.lu-jeu .lu-titre-duel[data-fin]{font-size:1.4375rem}.lu-score-fin{margin:0;font-size:1.5rem}
+  .lu-panneau{gap:6px}.lu-salon{gap:8px;padding:12px}.lu-salon .lu-bouton,.lu-deux .lu-principal{min-height:48px;padding-block:8px}
+  .lu-deux .lu-moi{padding:10px 14px}
+}
 
 /* Grand écran (la règle : grands-ecrans.css) : le titre et les boutons s'éloignent des bords. */
 @media (min-width:100rem) and (min-height:50rem){

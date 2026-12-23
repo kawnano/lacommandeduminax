@@ -137,7 +137,7 @@ export function demarrerMoteur(o: Options): MoteurBal | null {
     }
     const bas = page ? Math.max(0, 1 - page.top / h) : 0.4;
     if (mode === "accueil") return { large, gauche: 0, haut: 0.27, bas: Math.min(0.4, bas) };
-    return { large, gauche: 0, haut: mode === "fin" ? 0.2 : 0.09, bas: Math.min(0.72, bas) };
+    return { large, gauche: 0, haut: mode === "fin" ? 0.25 : 0.09, bas: Math.min(0.72, bas) };
   }
   function camera(): Camera {
     const z = zone();
