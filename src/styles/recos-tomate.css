@@ -11,7 +11,8 @@
 .coulure{position:absolute;z-index:-1;height:var(--h);border-radius:0 0 99px 99px;background:linear-gradient(90deg,#b5150a,#ea3a22 45%,#c21a0c);transform-origin:top;animation:recos-coule 1.9s cubic-bezier(.3,.1,.5,1) both}
 .giclure{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5e,#d9240f 45%,#a5150a)}
 /* Celui qui a conseillé la reçoit à sa prochaine visite. */
-.tomates{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:1.5rem;background:radial-gradient(34rem 30rem at 50% 42%,rgb(255 226 150/.3),transparent),rgb(20 12 16/.86);color:#fff6dc;text-align:center;animation:recos-voile .3s}
+.tomates{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;overflow:hidden;align-content:center;justify-items:center;gap:1.5rem;background:radial-gradient(34rem 30rem at 50% 42%,rgb(255 226 150/.3),transparent),rgb(20 12 16/.86);color:#fff6dc;text-align:center;animation:recos-voile .3s}
+.tomates[open]{display:grid}
 .tomates::backdrop{background:none}
 .victime{position:relative;width:min(68vw,42svh,22rem);aspect-ratio:1}.victime>img{width:100%;height:100%;object-fit:contain;animation:recos-entre .5s cubic-bezier(.3,1.5,.5,1)}
 .d-verdict{min-height:3.2em;font-size:1.375rem;line-height:1.2;text-wrap:balance}.d-verdict b{color:#ffd95e;font-weight:var(--fort)}

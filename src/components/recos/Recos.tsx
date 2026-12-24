@@ -294,7 +294,7 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
               <span>{MENU[t][1]}</span>
             </button>
           ))}
-          <button type="button" className="ma-liste" onClick={() => ouvrir({ quoi: "liste" })}>
+          <button type="button" className="ma-liste" aria-label={`Ma liste${etat.liste.length ? `, ${etat.liste.length}` : ""}`} onClick={() => ouvrir({ quoi: "liste" })}>
             <span className="objet-liste">
               <Objet nom="signet" />
               <b>{etat.liste.length || ""}</b>

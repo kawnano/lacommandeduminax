@@ -17,8 +17,8 @@ export function Tete({ de, className = "tete" }: { de: Id; className?: string })
   const { personne, nom } = useRecos();
   const p = personne(de);
   if (!p) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- portrait fixe servi par notre serveur
-  return <img {...portraitNet(p.figurine, 128)} alt={nom(de)} title={nom(de)} className={className} decoding="async" draggable={false} />;
+  // eslint-disable-next-line @next/next/no-img-element -- portrait fixe servi par notre serveur ; le bonnet de saison peut arriver avant React
+  return <img {...portraitNet(p.figurine, 128)} alt={nom(de)} title={nom(de)} className={className} decoding="async" draggable={false} suppressHydrationWarning />;
 }
 
 export const NOM_GENRE: Record<GenreReco, string> = { film: "Film", serie: "Série", anime: "Animé", musique: "Musique", playlist: "Playlist", livre: "Livre", jeu: "Jeu", resto: "Resto", bonplan: "Bon plan" };

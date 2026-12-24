@@ -42,7 +42,7 @@ export async function importer(recoId: Id, compteId: Id): Promise<ImportDTO> {
   const deja = enCours.get(cle);
   if (deja?.etat === "en cours") return deja;
   const [[r], [fait]] = await Promise.all([
-    db().select({ titre: reco.titre, lien: reco.lien }).from(reco).where(and(eq(reco.id, recoId), isNull(reco.retireeLe))),
+    db().select({ titre: reco.titre, lien: reco.lien, nbTitres: reco.nbTitres }).from(reco).where(and(eq(reco.id, recoId), isNull(reco.retireeLe))),
     db().select().from(importPlaylist).where(and(eq(importPlaylist.recoId, recoId), eq(importPlaylist.compteId, compteId))),
   ]);
   if (fait) return { etat: "fait", fait: 0, total: 0, message: null, lien: lienVers(fait.playlist) };
@@ -51,7 +51,9 @@ export async function importer(recoId: Id, compteId: Id): Promise<ImportDTO> {
   const place = Math.min(titresPossibles(), MAX_IMPORT);
   if (place < 1) return { etat: "echec", fait: 0, total: 0, message: PLEIN, lien: null };
 
-  // Réservé avant la première attente : deux touchers de suite ne font qu'une copie.
+  // Deux touchers de suite ne font qu'une copie : le premier a pu réserver la place pendant la lecture de la base.
+  const devance = enCours.get(cle);
+  if (devance?.etat === "en cours") return devance;
   enCours.set(cle, { etat: "en cours", fait: 0, total: 0, message: null, lien: null });
   let jeton: string;
   try {
@@ -69,8 +71,10 @@ export async function importer(recoId: Id, compteId: Id): Promise<ImportDTO> {
         compte = n;
         enCours.set(cle, { etat: "en cours", fait: n, total, message: null, lien: null });
       });
+      if (!c.copies) throw new ErreurYoutube(c.quota ? "quota" : "introuvable");
+      const entiere = Math.max(c.total, r.nbTitres ?? 0); // coupée si elle est très longue ou si le quota du jour est presque atteint
       await db().insert(importPlaylist).values({ recoId, compteId, playlist: c.id }).onConflictDoNothing();
-      enCours.set(cle, { etat: "fait", fait: c.copies, total: c.total, message: c.copies < c.total ? `${c.copies} titres copiés sur ${c.total}.` : null, lien: lienVers(c.id) });
+      enCours.set(cle, { etat: "fait", fait: c.copies, total: c.total, message: c.copies < entiere ? `${c.copies} titres copiés sur ${entiere}.` : null, lien: lienVers(c.id) });
     } catch (e) {
       enCours.set(cle, echec(e));
     }
