@@ -8,10 +8,13 @@ L'œuvre est la vedette. Celui qui conseille n'est qu'une petite tête à côté
 Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Musique, Livres, Jeux, Restos, Habits, un objet en 3D chacun. Toucher un thème filtre toute la page et lui donne son décor.
 
 De haut en bas, partout pareil :
-1. le menu des thèmes, et « Ma liste » à côté (un marque-page qui ouvre les affiches gardées, avec un dé qui choisit) ;
-2. « En ce moment » : de grandes affiches, la tête de chacun dans le coin. La première, « Et toi ? », sert à conseiller ;
-3. une reco en grand, posée dans son lieu en 3D, puis trois en compact ;
-4. « Et aussi » : toutes les autres, en affiches collées. Dans « Tout », après quelques rangées, le reste est un tas à fouiller.
+1. le menu des thèmes, avec « Ma liste » au bout de la même ligne (un marque-page qui ouvre les affiches gardées, et un dé qui choisit) ;
+2. « En ce moment » : des affiches, la tête de chacun dans le coin. La première, « Et toi ? », sert à conseiller ;
+3. les recos, toutes au même format.
+
+Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
+
+Une colonne sur téléphone, de deux à six ailleurs.
 
 | Thème | Son décor |
 |---|---|
@@ -25,19 +28,15 @@ De haut en bas, partout pareil :
 
 Les murs et les enseignes sont dessinés en CSS (`app.css`), sauf les briques.
 
-### Ne rien laisser tomber dans l'oubli
-- Une reco ne disparaît jamais : elle reste dans son thème.
-- La dernière des quatre du haut est une ancienne, « Ressortie ». Dans un thème, c'est celle que le moins de gens ont essayée.
-- Réagir à une ancienne la remet en circulation pour les autres.
-
-### Ne pas noyer celui qui revient
-- En haut, quatre recos au plus, même après douze jours : celle qui m'est adressée, la plus aimée, celle qui divise, une ancienne.
-- Aucun compteur de choses manquées, aucune marque « non lu ».
+### Toutes la même importance
+- Aucun classement, aucune étiquette, aucune reco plus grande qu'une autre. Une reco adressée à quelqu'un le dit seulement à côté de l'heure.
+- Les dernières d'abord, avec une plus ancienne glissée toutes les deux : rien ne tombe dans l'oubli.
+- Aucun compteur de choses manquées. Tout en bas : « Tu as tout vu. »
 
 ### Des gestes, pas des boutons
-Réagir, c'est prendre un objet (cœur, tomate, marque-page). Conseiller, c'est prendre l'affiche « Et toi ? » ou remplir une place vide parmi les affiches. Écrire, c'est une ligne en pointillés. Tirer au sort, c'est un dé. Chaque geste garde une zone d'au moins 44 px et fonctionne au clavier.
+Réagir, c'est prendre un objet (cœur, tomate, marque-page). Conseiller, c'est prendre l'affiche « Et toi ? ». Écrire, c'est une ligne en pointillés. Tirer au sort, c'est un dé. Chaque geste garde une zone d'au moins 44 px et fonctionne au clavier.
 
-Avis du PO déjà donnés, le 23/12 : première version, « les figurines prennent toute la place » et trop de clics ; deuxième (grille de cartes chargées), « la présentation est horrible » ; troisième (trois présentations en 3D plein écran), « un truc un peu plus classique avec notre DA » ; quatrième (fil classique), « je veux ça mais avec un mélange avec le mur et les endroits par thème, je veux que les boutons se ressentent pas comme des boutons », que les recos « ne tombent pas dans l'oubli » et que ceux qui ont raté des choses ne se sentent pas débordés. Cinquième : « c'est très bien », avec un tri dans les trois vues et toujours pas de boutons qui se voient. Sixième : ce tri. Septième, la version actuelle : le mélange avec l'exploration de Codex (grandes affiches « En ce moment », recos suivantes en compact, « Tout » au début des genres, réactions plus petites), à la suite de « vasy je veux voir ça » (24/12). Avis : « j'aime toujours pas, la séparation du fil et du mur je la comprends pas vraiment ». Huitième, la version actuelle : une seule page, les thèmes en menu, la liste derrière son marque-page.
+Avis du PO déjà donnés, le 23/12 : première version, « les figurines prennent toute la place » et trop de clics ; deuxième (grille de cartes chargées), « la présentation est horrible » ; troisième (trois présentations en 3D plein écran), « un truc un peu plus classique avec notre DA » ; quatrième (fil classique), « je veux ça mais avec un mélange avec le mur et les endroits par thème, je veux que les boutons se ressentent pas comme des boutons », que les recos « ne tombent pas dans l'oubli » et que ceux qui ont raté des choses ne se sentent pas débordés. Cinquième : « c'est très bien », avec un tri dans les trois vues et toujours pas de boutons qui se voient. Sixième : ce tri. Septième, la version actuelle : le mélange avec l'exploration de Codex (grandes affiches « En ce moment », recos suivantes en compact, « Tout » au début des genres, réactions plus petites), à la suite de « vasy je veux voir ça » (24/12). Avis : « j'aime toujours pas, la séparation du fil et du mur je la comprends pas vraiment ». Huitième : une seule page, les thèmes en menu ; « c'est beaucoup mieux », sauf les recos mises en avant et la liste à l'écart du menu. Neuvième, la version actuelle : toutes les recos au même format, à la manière d'Instagram, et la liste sur la ligne du menu.
 
 ## Les décors
 `decors/decors.py` (Blender en Python, avec l'atelier des affiches de jeux) : `python3 decors.py <nom> fini`, deux à quatre minutes par image en session cloud. Chaque lieu garde un cadre vide vu de face ; sa place exacte est écrite à côté de l'image, et la page y pose l'affiche. Images et places : fichiers du projet, `recos/decors`. Les objets des réactions : `maquette/images/jouets.py`.

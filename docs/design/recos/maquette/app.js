@@ -44,25 +44,21 @@ const MUR=[
  ['etranger','chat','en septembre','Cent pages, deux heures.','randonneur'],['alchimiste','coureur','cet été','Ma mère me l\'a offert.','','parrain'],['hobbit','gobelin','en octobre','Mes cousins sont mal décrits.','randonneur'],['shoedog','coureur','en novembre','L\'histoire de Nike, par son patron.'],
  ['expedition33','nain','en novembre','La musique, déjà.','chat randonneur'],['silksong','chat','en octobre','J\'ai cassé une manette.','','ours'],['eldenring','gobelin','cet été','Demande-moi de l\'aide.','chat'],['hades2','durag','en octobre','Une partie, vingt minutes.'],['ittakestwo','ours','en septembre','À deux, sur le canapé.','coureur'],['rdr2','ours','cet été','Je n\'ai fait que pêcher.','parrain randonneur'],
  ['sushi','randonneur','en novembre','Prenez le menu du midi.','chat'],['veste','coureur','en octobre','Friperie, au fond à gauche.']];
-const VIDE={cinema:'Un film',salon:'Une série',disques:'Un album',biblio:'Un livre',arcade:'Un jeu',resto:'Un resto',cabine:'Un vêtement'};
 MUR.forEach(([o,de,quand,dit,aime='',nul='',note=''],i)=>RECOS.push({id:20+i,o,de,quand,dit,vieux:1,mots:[],reac:Object.fromEntries([[aime,'aime'],[nul,'nul'],[note,'note']].flatMap(([l,v])=>l.split(' ').filter(Boolean).map(f=>[f,v])))}));
-/* En haut de la page : trois recos choisies pour moi depuis ma dernière visite, puis une ancienne que tout le monde a laissée passer. */
-const CHOIX={2:'Pour toi',1:'La plus aimée',4:'Ça divise',20:'Ressortie'};
-let filet=[2,1,4,20];
 const LISTE=[14,11,8,13];for(const i of LISTE)RECOS.find(r=>r.id===i).reac.nain='note';
 const REAC=[['aime',"J'aime",'jaime'],['nul','Nul','nul'],['note','Je note','signet']];
 /* Des mots tout prêts, envoyés d'un toucher ; le même toucher les retire. */
 const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],vetement:['Il me le faut','Trop cher','Tu n\'oseras jamais']};
 const MOMENTS={
  nain:{regarde:'arcane',ecoute:'gnx',joue:'expedition33'},
- ours:{regarde:'severance',joue:'rdr2'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
- parrain:{regarde:'soprano',ecoute:'jvlivs'},gobelin:{regarde:'onepiece',joue:'eldenring'},coureur:{regarde:'spiderverse',joue:'fm',ecoute:'deuxfreres'},randonneur:{lit:'dunelivre',regarde:'frieren'},durag:{ecoute:'anderson',regarde:'heat'}};
-const VERBES={regarde:['Regarde',['film','serie','anime']],ecoute:['Écoute',['musique']],lit:['Lit',['livre']],joue:['Joue à',['jeu']]};
+ ours:{regarde:'severance',joue:'rdr2',mange:'burger-resto'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
+ parrain:{regarde:'soprano',ecoute:'jvlivs',mange:'pizza'},gobelin:{regarde:'onepiece',joue:'eldenring'},coureur:{regarde:'spiderverse',joue:'fm',ecoute:'deuxfreres',porte:'veste'},randonneur:{lit:'dunelivre',regarde:'frieren',mange:'sushi'},durag:{ecoute:'anderson',regarde:'heat',porte:'baskets'}};
+const VERBES={regarde:['Regarde',['film','serie','anime']],ecoute:['Écoute',['musique']],lit:['Lit',['livre']],joue:['Joue à',['jeu']],mange:['Mange',['resto']],porte:['Porte',['vetement']]};
 const REAGIT={
  aime:{ours:'Je le savais !',gorille:'Voilà.',parrain:'Tu as du goût, petit.',chat:'Enfin quelqu\'un.',durag:'De rien.',coureur:'Bonne recrue.',randonneur:'Ravi.',gobelin:'Le roi a toujours raison.'},
  nul:{ours:'Tu me fais de la peine.',gorille:'Refais une série.',parrain:'On en reparlera.',chat:'Tu n\'as rien compris.',durag:'Pas remboursé.',coureur:'Je te vends.',randonneur:'Dommage.',gobelin:'Au cachot.'}};
 
-let tri=null,neuve=null,etale=false;
+let tri=null,neuve=null;
 const reco=id=>RECOS.find(r=>r.id===+id),oeuvre=r=>O[r.o];
 const genre=t=>({musique:'disque',livre:'livre',jeu:'boite',resto:'photo',vetement:'photo'}[t]||'affiche');
 const NOMLIEU={cinema:'Le cinéma',salon:'Le salon',disques:'Les disques',biblio:'La biblio',arcade:"L'arcade",resto:'Le resto',cabine:'La cabine'};
@@ -92,54 +88,27 @@ function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=
  let h=large?Math.min(place,.58*H)*(carre?.84:1):Math.min(place,(carre?.76:.68)*L/ratio),dh=Math.max(h/d.h,L/1.5);h=dh*d.h;
  const w=h*ratio,x=(L-w)/2,y=Math.min(haut+Math.max(0,place-h)*.5,d.y*dh),k=$('.decor',s).style,o=$('.oeuvre',s).style;
  k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px';s.style.setProperty('--fin',Math.min(100,(y-d.y*dh+dh)/H*100)+'%');s.style.setProperty('--milieu',y+h/2+'px')}
-/* Le même lieu, dans une vignette de n'importe quelle taille : la pièce autour, l'œuvre dans son cadre. */
-const scene=(o,n=LIEU[o.type])=>`<span class="scene" data-lieu="${n}"><img class="decor" src="img/d-${n}.webp" alt=""><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span>`;
-function cadrer(s){const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=s.clientHeight;if(!L)return;const ratio=1.5*d.l/d.h,p=+getComputedStyle(s).getPropertyValue('--part')||.78;
- const h=Math.max(Math.min(H*p,L*p/ratio),d.h*H,d.h*L/1.5),dh=h/d.h,w=h*ratio,x=Math.min(d.x*dh*1.5,Math.max((L-w)/2,L-dh*1.5+d.x*dh*1.5)),y=Math.min(d.y*dh,Math.max((H-h)/2,H-dh+d.y*dh)),k=$('.decor',s).style,o=$('.oeuvre',s).style;
- k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px'}
-const cadrerTout=()=>document.querySelectorAll('.scene').forEach(cadrer);
-new ResizeObserver(cadrerTout).observe(document.body);
-new ResizeObserver(()=>document.querySelectorAll('.lieu').forEach(caler)).observe(document.body);
-
 /* Le menu : un objet par thème. Celui qu'on touche filtre toute la page et lui donne son décor. */
 const TRI={tout:['recos','Tout'],cinema:['film','Films','film','Aucun film'],salon:['tele','Séries','série','Aucune série'],disques:['disque','Musique','album','Aucun album'],biblio:['livre','Livres','livre','Aucun livre'],arcade:['manette','Jeux','jeu','Aucun jeu'],resto:['burger','Restos','resto','Aucun resto'],cabine:['tshirt','Habits','vêtement','Aucun vêtement']};
 const lieuDe=r=>LIEU[oeuvre(r).type];
-/* Dans un thème : les plus récentes, puis une ancienne que peu de gens ont essayée. */
-const duFil=()=>{if(!tri)return filet.slice(0,4).map(reco);const l=RECOS.filter(r=>!r.muet&&r.de!==MOI&&lieuDe(r)===tri),neuves=l.filter(r=>!r.vieux),vieilles=l.filter(r=>r.vieux),oubli=[...vieilles].sort((a,b)=>essais(a)-essais(b))[0],n=[...neuves.slice(0,3)];
- vieilles.filter(r=>r!==oubli).sort((a,b)=>poids(b)-poids(a)).forEach(r=>n.length<3&&n.push(r));if(oubli)n.push(oubli);return n};
+/* Toutes les recos, au même format, sans classement : les dernières d'abord, avec une plus ancienne glissée toutes les deux pour qu'aucune ne se perde. */
+const melange=l=>{const p={};l.forEach(r=>(p[lieuDe(r)]??=[]).push(r));const s=[];for(let i=0;s.length<l.length;i++)Object.values(p).forEach(q=>q[i]&&s.push(q[i]));return s};
+const suiteDe=()=>{const l=RECOS.filter(r=>!r.muet&&(!tri||lieuDe(r)===tri)),n=l.filter(r=>!r.vieux),v=melange(l.filter(r=>r.vieux)),s=[];while(n.length||v.length){s.push(...n.splice(0,2));if(v.length)s.push(v.shift())}return s};
 
-/* Une reco dans le fil : l'œuvre d'un côté, qui la conseille et ce qu'on en dit de l'autre, comme un billet. */
+/* Une reco : qui la conseille, l'œuvre en entier, les réactions juste dessous, puis le titre, la phrase et les mots. */
 const reponses=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-2),n=r.mots.length-l.length;return (n?`<li class="suite"><button data-tous>Voir ${n===1?'le mot précédent':`les ${n} mots précédents`}</button></li>`:'')+l.map((m,i)=>`<li${m[2]&&i===l.length-1?' class="arrive"':''}>${TETE(m[0])}<p><b>${net(nom(m[0]))}</b> ${net(m[1])}</p></li>`).join('')};
-const etiquette=r=>{const t=r.a?`Pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:CHOIX[r.id];return t?`<span class="etiquette${r.vieux?' or':''}">${t}</span>`:''};
 const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'');
-const post=r=>{const o=oeuvre(r);return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
- <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand">${scene(o)}</button>
- <div class="corps-post"><header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}</small></p>${etiquette(r)}</header>
- ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}
- <div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${ic(TYPES[o.type][1])}${precision(o)}</small></div>
- <div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div>
- <div class="echange"><ul class="mots">${reponses(r)}</ul>${ecrire_(r)}</div></div></article>`};
+const forme=o=>o.r||{musique:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
+const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
+ <header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></p></header>
+ <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="oeuvre" style="aspect-ratio:${forme(o)}"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></button>
+ <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div>
+ <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
+ ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}<ul class="mots">${reponses(r)}</ul><div class="echange" hidden>${ecrire_(r)}</div></div></article>`};
 
 /* Une figurine me dit un mot. */
 const dialogue=(t,f='gobelin')=>`<div class="dialogue"><p class="d-eux">${TETE(f)}<span>${t}</span></p></div>`;
 
-/* Et tout le reste, collé en dessous. */
-const poids=r=>Object.values(r.reac).reduce((s,v)=>s+(v==='aime'?2:v==='note'?1:0),0);
-const essais=r=>Object.keys(r.reac).length;
-const affiche=(r,i)=>{const o=oeuvre(r),m=r.reac[MOI],c=Object.values(r.reac).filter(v=>v==='aime').length;return `<li style="--i:${(i*37%7)-3}"><button class="collee ${genre(o.type)}" data-voir="${r.id}" aria-label="${net(o.titre)}, par ${net(nom(r.de))}"><img src="${net(o.image)}" alt="" loading="lazy"${o.dessin?' class="dessin"':''}><img class="tete" src="img/p-${r.de}.webp" alt="">${m||c>1?`<img class="colle" src="img/${{aime:'jaime',nul:'nul',note:'signet'}[m||'aime']}.webp" alt="">`:''}</button></li>`};
-/* D'abord ce qui plaît le plus, en variant les thèmes. Après quelques rangées pleines, le reste est un tas à fouiller. */
-const melange=l=>{const p={};l.sort((a,b)=>poids(b)-poids(a)).forEach(r=>(p[lieuDe(r)]??=[]).push(r));const s=[];for(let i=0;s.length<l.length;i++)Object.values(p).forEach(q=>q[i]&&s.push(q[i]));return s};
-const autres=()=>{const f=duFil(),l=melange(RECOS.filter(r=>!r.muet&&!f.includes(r)&&(!tri||lieuDe(r)===tri))),c=getComputedStyle($('#autres')).gridTemplateColumns.split(' ').length,max=Math.max(c*(c<4?6:3),16),vus=etale||l.length<=max?l:l.slice(0,Math.floor(max/c)*c-1),reste=l.slice(vus.length);
- return `${tri?`<li><button class="place" data-poser="${tri}"><img src="img/p-nain.webp" alt=""><b>${VIDE[tri]} ?</b></button></li>`:''}${vus.map(affiche).join('')}${reste.length?`<li><button class="tas" data-etaler aria-label="Étaler les ${reste.length} autres">${reste.slice(0,3).map(r=>`<img src="${net(oeuvre(r).image)}" alt="" loading="lazy">`).join('')}<b>Fouiller</b></button></li>`:''}`};
-
-/* Les suivantes, en petit : l'œuvre à gauche, l'essentiel à droite. La bulle ouvre la ligne pour écrire, sur place. */
-const mince=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post mince${neuve===r.id?' neuve':''}" data-carte="${r.id}">
- <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></button>
- <div class="corps-post"><header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}</small></p></header>${etiquette(r)}
- <div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
- ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}
- <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div></div>
- <div class="echange" hidden><ul class="mots">${reponses(r)}</ul>${ecrire_(r)}</div></article>`};
 const enCeMoment=()=>{const l=lesMoments();return tri&&!l?'':`<li><button class="a-moi" ${tri?`data-poser="${tri}"`:'data-ouvrir'}><span class="cadre"><em>Et toi ?</em><img class="tete" src="img/p-${MOI}.webp" alt=""></span><b>Je conseille</b></button></li>`+l};
 const lesMoments=()=>Object.entries(MOMENTS).sort(([a],[b])=>(a===MOI)-(b===MOI)).map(([f,m])=>{const e=Object.entries(m).find(([,i])=>!tri||LIEU[O[i].type]===tri);if(!e)return '';const [v,i]=e,o=O[i];
  return `<li><button data-moment="${f}" aria-label="${f===MOI?'Toi':net(NOMS[f])}, ${VERBES[v][0].toLowerCase()} ${net(o.titre)}"><span class="cadre"><img src="${net(o.image)}" alt=""><img class="tete" src="img/p-${f}.webp" alt=""></span><b>${f===MOI?'Toi':COURT[f]}</b></button></li>`}).join('');
@@ -151,13 +120,21 @@ const majMots=(r,tout)=>partout(r.id,c=>{const k=$('.nb-mots',c);if(k)k.textCont
 
 /* La page. */
 const compte=()=>$('#nb').textContent=LISTE.length||'';
-const DEPUIS='Douze jours ! Commence par ça.';
 function dessiner(){compte();if(tri)document.body.dataset.lieu=tri;else delete document.body.dataset.lieu;
  if(!$('#tri').children.length)$('#tri').innerHTML=Object.entries(TRI).map(([n,[i,t]])=>`<button data-tri="${n}"><img src="img/${i}.webp" alt=""><span>${t}</span></button>`).join('');
  document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tri===(tri||'tout')));
- $('#enseigne').hidden=!tri;$('#enseigne').innerHTML=tri?`<span>${NOMLIEU[tri]}</span>`:'';$('#moments').innerHTML=enCeMoment();const f=duFil();
- $('#page').innerHTML=`${tri?'':dialogue(DEPUIS)}${f.slice(0,1).map(post).join('')}<div class="suivantes">${f.slice(1).map(mince).join('')}</div><h2 class="et-aussi">Et aussi</h2><ul class="affiches" id="autres"></ul>`;$('#autres').innerHTML=autres();if(!$('#autres .collee'))$('.et-aussi').textContent='À toi';
- cadrerTout();neuve=null}
+ $('#enseigne').hidden=!tri;$('#enseigne').innerHTML=tri?`<span>${NOMLIEU[tri]}</span>`:'';$('#moments').innerHTML=enCeMoment();
+ file=suiteDe();montre=8;etaler();neuve=null}
+
+/* Le fil : une colonne sur téléphone, autant que la page en contient ailleurs. La suite arrive en descendant. */
+let file=[],montre=0,colonnes=0;
+const largeur=()=>{const L=$('#page').clientWidth;return Math.max(1,Math.floor((L+24)/283))};
+function poser(l){const c=[...document.querySelectorAll('.colonne')];l.forEach(r=>c.reduce((a,x)=>x.offsetHeight<a.offsetHeight-24?x:a).insertAdjacentHTML('beforeend',post(r)))}
+function etaler(){colonnes=largeur();$('#page').style.setProperty('--n',colonnes);$('#page').innerHTML=`${Array.from({length:colonnes},()=>'<div class="colonne"></div>').join('')}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
+const boucler=()=>{if(montre>=file.length&&$('#fin')&&!$('#fin').children.length)$('#fin').innerHTML=dialogue('Tu as tout vu.')};
+function descendre(){while(montre<file.length&&$('#fin').getBoundingClientRect().top<innerHeight*2){poser(file.slice(montre,montre+=6))}boucler()}
+addEventListener('scroll',descendre,{passive:true});
+new ResizeObserver(()=>{if(largeur()!==colonnes)etaler();descendre()}).observe(document.body);
 
 /* Ma liste : les affiches gardées, dans une feuille qui s'ouvre par-dessus. */
 function liste(){const l=LISTE.map(reco);
@@ -177,7 +154,7 @@ function ecrire(id,t){const r=reco(id);if(!t)return;r.mots.push([MOI,t,1]);majMo
 const F=$('#feuille');
 function feuille(html,pleine=false){F.classList.remove('grand');F.classList.toggle('pleine',pleine);F.innerHTML=html;if(!F.open)F.showModal();F.scrollTop=0}
 const fermer=()=>F.close();
-F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML='';$('#moments').innerHTML=enCeMoment();$('#autres').innerHTML=autres()});
+F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML='';$('#moments').innerHTML=enCeMoment()});
 F.addEventListener('click',e=>{if(e.target===F)fermer()});
 const croix=`<button class="rond fermer flotte" data-fermer aria-label="Fermer">${ic('croix')}</button>`;
 let minuteur;
@@ -185,7 +162,7 @@ function dire(t,f){const m=$('#mot');m.innerHTML=(f?`<img src="img/p-${f}.webp" 
 
 function moment(f){const m=MOMENTS[f],moi=f===MOI;
  feuille(`<div class="corps"><div class="haut-feuille">${TETE(f)}<h2>${moi?'Toi, en ce moment':net(NOMS[f])}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
- <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
+ <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi&&!['mange','porte'].includes(v)).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
  const r=RECOS.find(x=>x.o===o.id&&x.de===f),g=r&&LISTE.includes(r.id);
  return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div></div>`)}
 
@@ -208,7 +185,7 @@ function composer(o){choisi=o;pour??='';
  <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div></div>`);
  qui();$('#phrase').focus({preventScroll:true})}
 const qui=()=>{const d=$('#pour').scrollLeft;$('#pour').innerHTML=`<button data-pour="" aria-pressed="${!pour}"><span class="tete tous">Tous</span>Tout le monde</button>`+Object.keys(COURT).map(f=>`<button data-pour="${f}" aria-pressed="${pour===f}"><img class="tete" src="img/p-${f}.webp" alt="">${COURT[f]}</button>`).join('');$('#pour').scrollLeft=d};
-function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);filet.unshift(id);neuve=id;tri=null;fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
+function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);neuve=id;tri=null;fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
  const f=pour||'chat';setTimeout(()=>{r.reac[f]='note';r.frais=f;majReac(r);delete r.frais},3600);setTimeout(()=>{r.mots.push([f,'Je note.',1]);majMots(r);r.mots.at(-1).length=2},5600)}
 
 /* Le tirage au sort dans sa liste. */
@@ -225,7 +202,7 @@ function tirage(){const l=LISTE.map(reco);let i=Math.floor(Math.random()*l.lengt
 const id=e=>e.closest('[data-carte]')?.dataset.carte;
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if('hors' in d){e.preventDefault();dire('La maquette montre seulement Recos.')}
- else if(d.tri){tri=d.tri==='tout'||tri===d.tri?null:d.tri;etale=false;dessiner();scrollTo(0,0);$('#page').animate?.([{opacity:.2,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ else if(d.tri){tri=d.tri==='tout'||tri===d.tri?null:d.tri;dessiner();scrollTo(0,0);$('#page').animate?.([{opacity:.2,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
  else if('liste' in d)liste()
  else if('parler' in d){const c=b.closest('.post'),z=$('.echange',c);z.hidden=!z.hidden;b.setAttribute('aria-expanded',!z.hidden);if(!z.hidden)$('input',z).focus({preventScroll:true})}
  else if(d.reagir)reagir(id(b),d.reagir)
@@ -233,7 +210,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if('tous' in d){const c=b.closest('[data-carte]');b.closest('.mots').innerHTML=(c.matches('.post')?reponses:mots)(reco(id(b)),1)}
  else if(d.voir){feuille(lieu(reco(d.voir),b.closest('.liste')),true);F.classList.add('grand');caler($('.lieu',F))}
  else if(d.ranger){const i=b.closest('[data-id]').dataset.id;reagir(i,d.ranger);liste();dire(d.ranger==='aime'?'Validé.':'Nul, noté.',reco(i).de)}
- else if('etaler' in d){etale=true;$('#autres').innerHTML=autres()}
  else if(d.poser){d.poser==='resto'||d.poser==='cabine'?alamain(d.poser==='resto'?'resto':'vetement'):chercher()}
  else if('fermer' in d)fermer()
  else if('ouvrir' in d)chercher()

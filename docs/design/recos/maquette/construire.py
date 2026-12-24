@@ -66,6 +66,7 @@ for o in oeuvres:
     im.thumbnail((800, 900))
     o["fond"] = fond(im)
     o.pop("h", None), o.pop("s", None)
+    o["r"] = round(im.width / im.height, 3)
     im.save(f"{OUT}/img/{o['id']}.webp", quality=82)
     del o["fichier"]
 open(f"{OUT}/donnees.js", "w", encoding="utf8").write("const OEUVRES=" + json.dumps(oeuvres, ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\nconst DECORS=" + json.dumps(decors) + ";\n")
