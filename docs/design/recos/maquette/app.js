@@ -98,7 +98,7 @@ large.addEventListener('change',()=>document.querySelectorAll('.lieu3d').forEach
 const tailles=new ResizeObserver(l=>l.forEach(e=>cadrer(e.target)));
 
 /* Le menu : un objet par thème. Celui qu'on touche filtre toute la page et lui donne son décor. */
-const TRI={tout:['recos','Tout'],cinema:['film','Films','film','quel film'],salon:['tele','Séries','série','quelle série'],disques:['disque','Musique','album','quel album'],biblio:['livre','Livres','livre','quel livre'],arcade:['manette','Jeux','jeu','quel jeu'],resto:['burger','Restos','resto','quel resto'],cabine:['tshirt','Habits','vêtement','quel vêtement']};
+const TRI={tout:['recos','Tout'],cinema:['film','Films','film'],salon:['tele','Séries','série'],disques:['disque','Musique','album'],biblio:['livre','Livres','livre'],arcade:['manette','Jeux','jeu'],resto:['burger','Restos','resto'],cabine:['tshirt','Habits','vêtement']};
 const lieuDe=r=>LIEU[oeuvre(r).type];
 /* Toutes les recos, au même format, sans classement : les dernières d'abord, avec une plus ancienne glissée toutes les deux pour qu'aucune ne se perde. */
 const melange=l=>{const p={};l.forEach(r=>(p[lieuDe(r)]??=[]).push(r));const s=[];for(let i=0;s.length<l.length;i++)Object.values(p).forEach(q=>q[i]&&s.push(q[i]));return s};
@@ -121,7 +121,6 @@ const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${n
 const dialogue=(t,f='gobelin')=>`<div class="dialogue"><p class="d-eux">${TETE(f)}<span>${t}</span></p></div>`;
 
 /* Conseiller : ma ligne, en haut de la page. */
-const maLigne=()=>`<button class="ma-ligne" ${tri?`data-poser="${tri}"`:'data-ouvrir'}>${TETE(MOI)}<span>${tri?`Tu conseilles ${TRI[tri][3]} ?`:'Tu conseilles quoi ?'}</span></button>`;
 
 /* La même reco peut être affichée deux fois (le fil et la fenêtre) : on met à jour ses morceaux partout, sans redessiner. */
 const partout=(id,f)=>document.querySelectorAll(`[data-carte="${id}"]:not(.part)`).forEach(f);
@@ -139,7 +138,7 @@ function dessiner(){compte();if(tri)document.body.dataset.lieu=tri;else delete d
 /* Le fil : une affiche à la fois. La suite arrive en descendant. */
 let file=[],montre=0;
 const poser=l=>{$('#fin').insertAdjacentHTML('beforebegin',l.map(post).join(''));document.querySelectorAll('.lieu3d:not([data-la])').forEach(s=>{s.dataset.la='';cadrer(s);tailles.observe(s)})};
-function etaler(){tailles.disconnect();$('#page').innerHTML=`${maLigne()}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
+function etaler(){tailles.disconnect();$('#page').innerHTML=`<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
 const boucler=()=>{if(montre>=file.length&&$('#fin')&&!$('#fin').children.length)$('#fin').innerHTML=dialogue('Tu as tout vu.')};
 function descendre(){while(montre<file.length&&$('#fin').getBoundingClientRect().top<innerHeight*2)poser(file.slice(montre,montre+=6));boucler()}
 addEventListener('scroll',descendre,{passive:true});addEventListener('resize',descendre);
@@ -177,7 +176,7 @@ function moment(f){const m=MOMENTS[f],moi=f===MOI;
 /* Recommander : chercher, puis faire parler sa figurine. */
 let mode=null,choisi=null,pour=null;
 function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
- feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Tu conseilles quoi ?'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
+ feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Ajouter une reco'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie">${ic('recherche')}<input id="q" type="search" placeholder="${{regarde:'Un film, une série',ecoute:'Un album, un artiste',lit:'Un livre',joue:'Un jeu'}[verbe]||'Un film, un album, un jeu, un livre'}" aria-label="Chercher" autocomplete="off" enterkeyhint="search"></label>
  ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="vetement"><img src="img/tshirt.webp" alt="">Un vêtement</button></div>`}
  <div class="resultats" id="res"></div></div>`,true);resultats('');$('#q').focus({preventScroll:true})}
@@ -218,9 +217,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if('tous' in d){const c=b.closest('[data-carte]');b.closest('.mots').innerHTML=(c.matches('.post')?reponses:mots)(reco(id(b)),1)}
  else if(d.voir){feuille(lieu(reco(d.voir),b.closest('.liste')),true);F.classList.add('grand');caler($('.lieu',F))}
  else if(d.ranger){const i=b.closest('[data-id]').dataset.id;reagir(i,d.ranger);liste();dire(d.ranger==='aime'?'Validé.':'Nul, noté.',reco(i).de)}
- else if(d.poser){d.poser==='resto'||d.poser==='cabine'?alamain(d.poser==='resto'?'resto':'vetement'):chercher()}
  else if('fermer' in d)fermer()
  else if('ouvrir' in d)chercher()
+ else if('ajout' in d)tri==='resto'||tri==='cabine'?alamain(tri==='resto'?'resto':'vetement'):chercher()
  else if(d.moment)moment(d.moment)
  else if(d.changer)chercher(d.changer)
  else if(d.prendre){let r=RECOS.find(x=>x.o===d.prendre&&x.de===d.chez);if(!r){r={id:++suite,o:d.prendre,de:d.chez,quand:'en ce moment',dit:'',reac:{},mots:[],muet:1};RECOS.push(r)}reagir(r.id,'note');const g=LISTE.includes(r.id);b.classList.toggle('ici',g);b.setAttribute('aria-pressed',g)}

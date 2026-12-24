@@ -9,7 +9,7 @@ Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Mus
 
 De haut en bas, partout pareil :
 1. le menu des thèmes, avec « Ma liste » au bout de la même ligne (un marque-page qui ouvre les affiches gardées, et un dé qui choisit) ;
-2. ma ligne, « Tu conseilles quoi ? » : la toucher pour conseiller ;
+2. un bouton rouge toujours visible pour ajouter une reco : un rond avec un plus sous le pouce au téléphone, « Ajouter une reco » dans le menu de gauche sur ordinateur ;
 3. les recos, toutes au même format.
 
 Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
@@ -36,7 +36,7 @@ Les murs et les enseignes sont dessinés en CSS (`app.css`), sauf les briques.
 - Aucun compteur de choses manquées. Tout en bas : « Tu as tout vu. »
 
 ### Des gestes, pas des boutons
-Réagir, c'est prendre un objet (cœur, tomate, marque-page). Conseiller, c'est prendre sa ligne en haut de la page. Écrire, c'est une ligne en pointillés. Tirer au sort, c'est un dé. Chaque geste garde une zone d'au moins 44 px et fonctionne au clavier.
+Réagir, c'est prendre un objet (cœur, tomate, marque-page). Conseiller, c'est le seul vrai bouton, à la demande du PO. Écrire, c'est une ligne en pointillés. Tirer au sort, c'est un dé. Chaque geste garde une zone d'au moins 44 px et fonctionne au clavier.
 
 Avis du PO déjà donnés, le 23/12 : première version, « les figurines prennent toute la place » et trop de clics ; deuxième (grille de cartes chargées), « la présentation est horrible » ; troisième (trois présentations en 3D plein écran), « un truc un peu plus classique avec notre DA » ; quatrième (fil classique), « je veux ça mais avec un mélange avec le mur et les endroits par thème, je veux que les boutons se ressentent pas comme des boutons », que les recos « ne tombent pas dans l'oubli » et que ceux qui ont raté des choses ne se sentent pas débordés. Cinquième : « c'est très bien », avec un tri dans les trois vues et toujours pas de boutons qui se voient. Sixième : ce tri. Septième, la version actuelle : le mélange avec l'exploration de Codex (grandes affiches « En ce moment », recos suivantes en compact, « Tout » au début des genres, réactions plus petites), à la suite de « vasy je veux voir ça » (24/12). Avis : « j'aime toujours pas, la séparation du fil et du mur je la comprends pas vraiment ». Huitième : une seule page, les thèmes en menu ; « c'est beaucoup mieux », sauf les recos mises en avant et la liste à l'écart du menu. Neuvième : toutes les recos au même format, à la manière d'Instagram, et la liste sur la ligne du menu. Dixième, la version actuelle : sans « En ce moment », et une affiche à la fois sur ordinateur.
 

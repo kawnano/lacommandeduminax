@@ -148,8 +148,6 @@ body{transition:background-color .3s}
 /* Le fil. */
 #page{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;width:100%;margin:.5rem auto 0}.fin{justify-self:center;padding:.5rem 0 1rem}
 /* Ma ligne : ma tête, et une ligne en pointillés à remplir. */
-.ma-ligne{display:flex;align-items:center;gap:.625rem;width:100%;min-height:60px;padding:.625rem .875rem;border-radius:24px;background:var(--carte);box-shadow:var(--ombre-carte);text-align:left}.ma-ligne .tete{width:40px;height:40px;object-fit:contain;flex:none;transition:rotate .25s cubic-bezier(.3,1.7,.5,1)}
-.ma-ligne span{flex:1;padding:.375rem 0;border-bottom:2px dashed var(--pointille);color:var(--texte-doux)}@media(hover:hover){.ma-ligne:hover span{color:var(--texte);border-color:currentColor}.ma-ligne:hover .tete{rotate:-8deg}}
 .post{border-radius:24px;background:var(--carte);box-shadow:var(--ombre-carte)}
 .neuve{animation:tombe .55s cubic-bezier(.3,1.4,.5,1)}@keyframes tombe{0%{transform:translateY(-40px) scale(.94);opacity:0}}
 .de-qui{display:flex;align-items:center;gap:.625rem;padding:.625rem .875rem;text-align:left}.post header .tete{width:40px;height:40px;object-fit:contain;flex:none}
@@ -246,7 +244,15 @@ body{transition:background-color .3s}
 @keyframes defile{0%{transform:translateY(-60px);opacity:.3}}
 .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
 
+/* Ajouter une reco, toujours là : sous le pouce au téléphone, dans le menu sur ordinateur. */
+.conseiller .ic{width:1.5rem;height:1.5rem;stroke-width:3.2;flex:none}
+.conseiller-menu{display:none}
+.conseiller-pouce{position:fixed;z-index:19;right:max(1rem,env(safe-area-inset-right));bottom:calc(6.5rem + env(safe-area-inset-bottom));width:3.75rem;height:3.75rem;min-height:0;padding:0 0 3px;border-radius:50%;outline:3px solid var(--carte);transition:scale .2s var(--courbe),transform var(--vite)}
+.conseiller-pouce .ic{width:1.875rem;height:1.875rem}
+body:has(.echange input:focus) .conseiller-pouce{scale:0}
+@media (min-width:68.75rem){.conseiller-pouce{display:none}.conseiller-menu{display:flex;width:100%;padding-inline:.5rem;gap:.375rem;white-space:nowrap;margin-top:.75rem}}
 .message{position:fixed;inset:auto auto calc(6.75rem + env(safe-area-inset-bottom)) 50%;translate:-50% 0;margin:0;border:0;width:max-content;max-width:calc(100% - 2rem);box-shadow:var(--ombre-feuille)}
+@media (max-width:68.74rem){.message{bottom:calc(11rem + env(safe-area-inset-bottom))}}
 .message:not(:popover-open){display:none}.message img{width:32px;height:32px;margin-left:-6px;object-fit:contain}
 .message:popover-open{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 
