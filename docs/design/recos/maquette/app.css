@@ -232,10 +232,6 @@ body{transition:background-color .3s}
 .portes button{display:grid;justify-items:center;align-content:center;gap:.375rem;min-height:72px;font-weight:var(--fort);font-size:var(--t-petit);text-align:center}
 .portes img{transition:rotate .3s cubic-bezier(.3,1.7,.5,1);width:56px;height:56px;object-fit:contain;flex:none}
 .sous{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
-.pour{display:flex;gap:.75rem;margin-inline:-1.125rem;padding:.375rem 1.125rem .25rem;overflow-x:auto;scrollbar-width:none}
-.pour button{flex:none;width:4.25rem;display:grid;justify-items:center;gap:.375rem;font-size:var(--t-mini);font-weight:var(--fort);line-height:1.1}
-.pour .tete{width:54px;height:54px;object-fit:contain;background:var(--creux)}.pour .tous{font:400 .9375rem Bungee,var(--police)}
-.pour [aria-pressed=true] .tete{background:var(--or-ici);color:var(--or-texte);box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
 .ajout{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;align-items:start}
 .ajout .prise{position:relative;display:grid;place-items:center;align-content:center;gap:.25rem;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--fond);border:2px dashed var(--trait);font-size:var(--t-petit);font-weight:var(--fort);cursor:pointer}
 .ajout .prise input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}.ajout .prise img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

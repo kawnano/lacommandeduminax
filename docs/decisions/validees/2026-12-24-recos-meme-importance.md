@@ -16,3 +16,6 @@ Date : 24/12/2026. Le PO, sur la huitième maquette : « c'est beaucoup mieux ma
 - « La tomate doit se jeter sur l'affiche et s'éclabousser quand tu cliques dessus. » Et : « la personne qui a reco se reçoit la tomate quand elle se connecte la prochaine fois ».
 
 Les thèmes en menu et leur décor sont gardés (`2026-12-24-recos-une-seule-page.md`). La construction a commencé sur la branche ; rien n'est fusionné avant l'accord du PO.
+
+## Une reco est pour tout le monde
+« enlève le truc pour tout le monde ou pour quelqu'un en particulier les recos c'est pour tout le monde » : plus de choix de destinataire en ajoutant une reco, plus de « pour toi » sur les affiches.

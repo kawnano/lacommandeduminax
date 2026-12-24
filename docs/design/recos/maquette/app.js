@@ -8,7 +8,6 @@ signet:'M7 4h10v16l-5-4-5 4Z',fleche:'M12 19V5M6 11l6-6 6 6',coeur:'M12 20 4.6 1
 manette:'M6 8h12a4 4 0 0 1 3.900 4.900l-1 4A3 3 0 0 1 15.600 18L14 16h-4l-1.600 2a3 3 0 0 1-5.300-1.100l-1-4A4 4 0 0 1 6 8ZM8 11v3M6.500 12.500h3M16.500 12.500h.01',couverts:'M7 3v18M4.500 3v5a2.500 2.500 0 0 0 5 0V3M17 21v-7h-2.500c0-6 1-10 2.500-11Z',etiquette:'M4 12V4h8l8 8-8 8ZM8 8h.01'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAITS[n]}"/></svg>`;
 const NOMS={nain:'Le Nain',gobelin:'Le Roi gobelin',chat:'Le Chat',parrain:'Le Parrain',randonneur:'Le Randonneur',coureur:'Le Roi du mercato',gorille:'Le Gorille',ours:"L'Ours",durag:'Le Dealer'};
-const COURT={gobelin:'Gobelin',chat:'Chat',parrain:'Parrain',randonneur:'Randonneur',coureur:'Mercato',gorille:'Gorille',ours:'Ours',durag:'Dealer'};
 const MOI='nain',nom=f=>f===MOI?'Toi':NOMS[f];
 const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],playlist:['Playlist','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],bonplan:['Bon plan','etiquette']};
 const TETE=f=>`<img class="tete" src="img/p-${f}.webp" alt="${net(nom(f))}">`;
@@ -18,7 +17,7 @@ const O=Object.fromEntries(OEUVRES.map(o=>[o.id,{...o,image:`img/${o.id}.webp`}]
 let suite=100;
 const RECOS=[
  {id:1,o:'severance',de:'ours',quand:'12 min',dit:"Regardez ça, c'est une dinguerie.",reac:{chat:'aime',gorille:'note',parrain:'aime'},mots:[['parrain','Le générique, déjà.'],['chat','Trois épisodes et je dors plus.']]},
- {id:2,o:'whiplash',de:'gorille',a:'nain',quand:'1 h',dit:'Tu regardes ça ce soir.',reac:{randonneur:'aime'},mots:[['randonneur','La dernière scène !']]},
+ {id:2,o:'whiplash',de:'gorille',quand:'1 h',dit:'Regardez ça ce soir.',reac:{randonneur:'aime'},mots:[['randonneur','La dernière scène !']]},
  {id:3,o:'pizza',de:'parrain',quand:'3 h',dit:'Demandez la table du fond.',reac:{ours:'aime',coureur:'note',durag:'note'},mots:[['ours',"J'en ai pris deux."]]},
  {id:4,o:'lux',de:'chat',quand:'hier',dit:'Au casque, dans le noir.',reac:{durag:'aime',gobelin:'nul'},mots:[['gobelin','Ça manque de basses.']]},
  {id:5,o:'baskets',de:'durag',quand:'hier',dit:'Prenez une pointure au-dessus.',reac:{coureur:'note'},mots:[]},
@@ -90,7 +89,7 @@ const majOu=()=>document.querySelectorAll('[data-ou]').forEach(z=>z.outerHTML=ou
 const ou=o=>{const l=lire(o)+(o.lieu||o.plan?lienOu(o.plan||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.type==='resto'?o.titre+' ':'')+o.lieu),'lieu',o.lieu||'La carte'):'')+(o.lien?lienOu(o.lien,'lien',site(o.lien)):'');return l?`<div class="ou" data-ou="${o.id}">${l}</div>`:''};
 const quoi=o=>`<div class="quoi"><b>${net(o.titre)}</b>${o.sous?`<small>${net(o.sous)}</small>`:''}</div>`;
 const parole=r=>`<div class="parole">${TETE(r.de)}<p class="dit">${phrase(r)}</p></div>`;
-const phrase=(r,t=r.dit)=>{const o=oeuvre(r);return `${t?`<b>${net(t)}</b>`:''}<small>${net(nom(r.de))}${r.a?` pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''} · ${net(r.quand)}</small><small class="titre">${net(o.titre)}${o.sous?', '+net(o.sous):''}</small>`};
+const phrase=(r,t=r.dit)=>{const o=oeuvre(r);return `${t?`<b>${net(t)}</b>`:''}<small>${net(nom(r.de))} · ${net(r.quand)}</small><small class="titre">${net(o.titre)}${o.sous?', '+net(o.sous):''}</small>`};
 const reactions=(r,vif)=>REAC.map(([v,t,i])=>{const g=Object.keys(r.reac).filter(f=>r.reac[f]===v).sort((a,b)=>(b===MOI)-(a===MOI)),fige=r.de===MOI,b=fige?'div':'button';if(fige&&!g.length)return '';
  return `<${b} class="jeton${vif===v?' vif':''}"${fige?'':` data-reagir="${v}" aria-pressed="${r.reac[MOI]===v}"`} aria-label="${net(t)}${g.length?', '+g.length:''}"><img class="jouet3d" src="img/${i}.webp" alt=""><span class="gens">${g.slice(0,3).map(f=>`<img src="img/p-${f}.webp" alt="" title="${net(nom(f))}"${r.frais===f?' class="arrive"':''}>`).join('')}</span><span class="nom">${t}</span></${b}>`}).join('');
 const mots=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-1),n=r.mots.length-l.length;return l.map((m,i)=>`<li${m[2]&&i===l.length-1?' class="arrive"':''}>${TETE(m[0])}<span><b>${net(nom(m[0]))}</b> ${net(m[1])}</span>${n?`<button class="plus-mots" data-tous aria-label="Voir les ${n+1} mots">+${n}</button>`:''}</li>`).join('')};
@@ -132,7 +131,7 @@ const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous
 const encore=r=>{const v=Object.entries(MOMENTS[r.de]||{}).find(([,i])=>i===r.o);return v?` · ${{regarde:'le regarde',ecoute:"l'écoute",lit:'le lit',joue:'y joue'}[v[0]]} en ce moment`:''};
 const forme=o=>o.r||{musique:1,playlist:1,resto:.926,bonplan:.926}[o.type]||(o.main?1:.667);
 const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
- <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
+ <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}</small></span></button></header>
  <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="lieu3d" data-lieu="${LIEU[o.type]}" style="--forme:${forme(o)}"><img class="decor" src="img/d-${LIEU[o.type]}.webp" alt="" loading="lazy"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span></button>
  <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div>
  <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small>${ou(o)}</div>
@@ -220,8 +219,8 @@ function moment(f){const m=MOMENTS[f],moi=f===MOI;
  return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div>${moi?`<div><p class="sous">J'écoute sur</p><div class="services regler">${servir(null,'regler')}</div></div>`:''}</div>`)}
 
 /* Recommander : chercher, puis faire parler sa figurine. */
-let mode=null,choisi=null,pour=null;
-function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
+let mode=null,choisi=null;
+function chercher(verbe=null){mode=verbe;choisi=null;
  feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Ajouter une reco'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie">${ic('recherche')}<input id="q" type="search" placeholder="${{regarde:'Un film, une série',ecoute:'Un album, un artiste',lit:'Un livre',joue:'Un jeu'}[verbe]||'Un film, un album, un jeu, un livre'}" aria-label="Chercher" autocomplete="off" enterkeyhint="search"></label>
  ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="bonplan"><img src="img/bonplan.webp" alt="">Un bon plan</button><button data-main="playlist"><img src="img/cassette.webp" alt="">Une playlist</button></div>`}
@@ -240,28 +239,26 @@ function proposer(e){const parNom=e.id==='mn',z=$('#lieux'),l=lieux(e.value);z.i
 const signe=()=>{const o=$('#mo');if(o)$('#main .trouver img').src=`img/${adresse(o.value)&&!CARTE.test(adresse(o.value))?'lien':'lieu'}.webp`};
 const CARTE=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.(google|apple)\.)/i;
 /* Une playlist : son lien suffit, le nom et la pochette viennent avec. */
-function playlist(l=''){pour='';feuille(`<form class="corps" id="main" data-type="playlist"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>Une playlist</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
+function playlist(l=''){feuille(`<form class="corps" id="main" data-type="playlist"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>Une playlist</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie trouver"><img src="img/lien.webp" alt=""><input id="mp" inputmode="url" required aria-label="Le lien de ta playlist" placeholder="Colle le lien de ta playlist" value="${net(l)}" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
- <div class="reconnue" id="reconnue" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);qui();reconnaitre();(l?$('#phrase'):$('#mp')).focus({preventScroll:true})}
+ <div class="reconnue" id="reconnue" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);reconnaitre();(l?$('#phrase'):$('#mp')).focus({preventScroll:true})}
 function reconnaitre(){const i=$('#mp'),s=chezQui(adresse(i.value)),v=i.value.trim();i.setCustomValidity(v&&!s?'Colle un lien de playlist Spotify, YouTube Music ou Apple Music.':'');$('#reconnue').innerHTML=s?`<img src="img/pl-nuit.webp" alt=""><span><b>Ta playlist</b><small>${SERVICES[s][0]} · 24 titres</small></span>`:''}
 /* Le choix du service, une seule fois. */
 const servir=(o,quoi)=>Object.entries(SERVICES).filter(([s])=>quoi!=='ecouter'||!o.pas?.includes(s)).map(([s,[n,c]])=>quoi==='ecouter'?`<a data-service="${s}" href="${net(album(o,s))}" target="_blank" rel="noopener noreferrer"><i class="galette" style="--c:${c}"></i>${n}</a>`:`<button data-service="${s}"${quoi==='regler'?` aria-pressed="${service===s}"`:` data-pour-importer="${o.id}"`}><i class="galette" style="--c:${c}"></i>${n}</button>`).join('');
 function choisirService(o,quoi){const pas=service&&quoi==='ecouter';feuille(`<div class="corps"><div class="haut-feuille"><h2>${pas?`Pas sur ${SERVICES[service][0]}`:'Tu écoutes sur quoi ?'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="services"${pas?' data-une-fois':''}>${servir(o,quoi)}</div></div>`)}
 function importer(o){if(!service)return choisirService(o,'importer');importees[o.id]='encours';majOu();const n=parseInt(o.sous),m=o.id==='pl-refuge'?2:0;setTimeout(()=>{importees[o.id]='fait';majOu();dire(m?`${n-m} titres sur ${n}. Les autres ne sont pas sur ${SERVICES[service][0]}.`:`${n} titres ajoutés sur ${SERVICES[service][0]}.`)},1600)}
-function alamain(type,n=''){if(type==='playlist')return playlist(n);pour='';const t={resto:['Un resto','Quel resto ?'],bonplan:['Un bon plan','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
+function alamain(type,n=''){if(type==='playlist')return playlist(n);const t={resto:['Un resto','Quel resto ?'],bonplan:['Un bon plan','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>
  ${t[0]==='Ajouter'?`<div class="saisie"><input id="ms" aria-label="Une précision" placeholder="Une précision" maxlength="60" autocomplete="off"></div>`:`<label class="saisie trouver"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Une adresse ou un lien" placeholder="Adresse ou lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}</div></div>
- <div class="resultats lieux" id="lieux" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);$('#mn').focus({preventScroll:true});qui()}
-const maPhrase=b=>`<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" ${b} aria-label="Envoyer">${ic('fleche')}</button></div>
- <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div>`;
-function composer(o){choisi=o;pour??='';
+ <div class="resultats lieux" id="lieux" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);$('#mn').focus({preventScroll:true})}
+const maPhrase=b=>`<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" ${b} aria-label="Envoyer">${ic('fleche')}</button></div>`;
+function composer(o){choisi=o;
  feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}${maPhrase('data-publier')}</div>`);
- qui();$('#phrase').focus({preventScroll:true})}
-const qui=()=>{const d=$('#pour').scrollLeft;$('#pour').innerHTML=`<button data-pour="" aria-pressed="${!pour}"><span class="tete tous">Tous</span>Tout le monde</button>`+Object.keys(COURT).map(f=>`<button data-pour="${f}" aria-pressed="${pour===f}"><img class="tete" src="img/p-${f}.webp" alt="">${COURT[f]}</button>`).join('');$('#pour').scrollLeft=d};
-function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);neuve=id;tri=null;fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
- const f=pour||'chat';setTimeout(()=>{r.reac[f]='note';r.frais=f;majReac(r);delete r.frais},3600);setTimeout(()=>{r.mots.push([f,'Je note.',1]);majMots(r);r.mots.at(-1).length=2},5600)}
+ $('#phrase').focus({preventScroll:true})}
+function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);neuve=id;tri=null;fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
+ const f='chat';setTimeout(()=>{r.reac[f]='note';r.frais=f;majReac(r);delete r.frais},3600);setTimeout(()=>{r.mots.push([f,'Je note.',1]);majMots(r);r.mots.at(-1).length=2},5600)}
 
 /* Le tirage au sort dans sa liste. */
 let roule;
@@ -298,7 +295,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.service){if(!b.closest('[data-une-fois]'))service=d.service;majOu();if(d.pourImporter){fermer();importer(O[d.pourImporter])}else if(b.hasAttribute('aria-pressed'))b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));else setTimeout(fermer,60)}
  else if(d.lieuChoisi){const [n,a]=$('#lieux').choix[d.lieuChoisi];if(n&&(F.querySelector('#main').dataset.type==='resto'||!$('#mn').value.trim()))$('#mn').value=n;$('#mo').value=a;$('#lieux').innerHTML='';signe();$('#phrase').focus({preventScroll:true})}
  else if(d.choisir){if(mode){MOMENTS[MOI][mode]=d.choisir;moment(MOI)}else composer(O[d.choisir])}
- else if('pour' in d){pour=d.pour;qui()}
  else if('publier' in d)publier()
  else if('tirage' in d)tirage()
  else if(d.va){const f=reco(d.va).de;fermer();dire('Bon choix. Tu me diras.',f)}

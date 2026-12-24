@@ -31,7 +31,7 @@ Pas de rangée « En ce moment », elle faisait doublon avec les recos. Si la pe
 Les murs et les enseignes sont dessinés en CSS (`app.css`), sauf les briques.
 
 ### Toutes la même importance
-- Aucun classement, aucune étiquette, aucune reco plus grande qu'une autre. Une reco adressée à quelqu'un le dit seulement à côté de l'heure.
+- Aucun classement, aucune étiquette, aucune reco plus grande qu'une autre. Une reco est toujours pour tout le monde : on ne choisit pas à qui elle s'adresse (le PO, 24/12).
 - Les dernières d'abord, avec une plus ancienne glissée toutes les deux : rien ne tombe dans l'oubli.
 - Aucun compteur de choses manquées. Tout en bas : « Tu as tout vu. »
 
