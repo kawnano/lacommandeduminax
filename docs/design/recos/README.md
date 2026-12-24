@@ -14,7 +14,7 @@ De haut en bas, partout pareil :
 
 Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
 
-Une affiche à la fois, sur téléphone comme sur ordinateur. Sur grand écran, la carte est réglée sur la hauteur de la fenêtre : l'affiche et ses réactions se voient ensemble.
+Une affiche à la fois, sur téléphone comme sur ordinateur. Dès la tablette, la carte prend toute la largeur : l'œuvre dans son lieu en 3D à gauche (l'écran du cinéma, la télé du salon, la pochette sur le disque), la phrase, le titre, les réactions et les mots à droite. Elle est réglée sur la hauteur de la fenêtre.
 
 Pas de rangée « En ce moment », elle faisait doublon avec les recos. Si la personne est encore dedans, c'est écrit à côté de l'heure (« l'écoute en ce moment »). Toucher sa tête montre tout ce qu'elle regarde, écoute, lit ou joue.
 

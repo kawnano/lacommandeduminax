@@ -88,6 +88,15 @@ function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=
  let h=large?Math.min(place,.58*H)*(carre?.84:1):Math.min(place,(carre?.76:.68)*L/ratio),dh=Math.max(h/d.h,L/1.5);h=dh*d.h;
  const w=h*ratio,x=(L-w)/2,y=Math.min(haut+Math.max(0,place-h)*.5,d.y*dh),k=$('.decor',s).style,o=$('.oeuvre',s).style;
  k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px';s.style.setProperty('--fin',Math.min(100,(y-d.y*dh+dh)/H*100)+'%');s.style.setProperty('--milieu',y+h/2+'px')}
+/* Sur grand écran, l'œuvre est posée dans son lieu en 3D : elle tombe pile dans le cadre du décor, qui remplit toute la place. */
+const large=matchMedia('(min-width:46rem)');
+function cadrer(s){const k=$('.decor',s).style,o=$('.oeuvre',s).style;if(!large.matches){k.cssText=o.cssText='';return}
+ const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=s.clientHeight;if(!L)return;const ratio=1.5*d.l/d.h;
+ const h=Math.max(Math.min(H*.84,L*.8/ratio),d.h*H,d.h*L/1.5),dh=h/d.h,w=h*ratio,x=Math.min(d.x*dh*1.5,Math.max((L-w)/2,L-dh*1.5+d.x*dh*1.5)),y=Math.min(d.y*dh,Math.max((H-h)/2,H-dh+d.y*dh));
+ k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px'}
+large.addEventListener('change',()=>document.querySelectorAll('.lieu3d').forEach(cadrer));
+const tailles=new ResizeObserver(l=>l.forEach(e=>cadrer(e.target)));
+
 /* Le menu : un objet par thème. Celui qu'on touche filtre toute la page et lui donne son décor. */
 const TRI={tout:['recos','Tout'],cinema:['film','Films','film','quel film'],salon:['tele','Séries','série','quelle série'],disques:['disque','Musique','album','quel album'],biblio:['livre','Livres','livre','quel livre'],arcade:['manette','Jeux','jeu','quel jeu'],resto:['burger','Restos','resto','quel resto'],cabine:['tshirt','Habits','vêtement','quel vêtement']};
 const lieuDe=r=>LIEU[oeuvre(r).type];
@@ -103,7 +112,7 @@ const encore=r=>{const v=Object.entries(MOMENTS[r.de]||{}).find(([,i])=>i===r.o)
 const forme=o=>o.r||{musique:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
 const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
  <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
- <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="oeuvre" style="aspect-ratio:${forme(o)}"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></button>
+ <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="lieu3d" data-lieu="${LIEU[o.type]}" style="--forme:${forme(o)}"><img class="decor" src="img/d-${LIEU[o.type]}.webp" alt="" loading="lazy"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span></button>
  <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div>
  <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
  ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}<ul class="mots">${reponses(r)}</ul><div class="echange" hidden>${ecrire_(r)}</div></div></article>`};
@@ -129,8 +138,8 @@ function dessiner(){compte();if(tri)document.body.dataset.lieu=tri;else delete d
 
 /* Le fil : une affiche à la fois. La suite arrive en descendant. */
 let file=[],montre=0;
-const poser=l=>$('#fin').insertAdjacentHTML('beforebegin',l.map(post).join(''));
-function etaler(){$('#page').innerHTML=`${maLigne()}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
+const poser=l=>{$('#fin').insertAdjacentHTML('beforebegin',l.map(post).join(''));document.querySelectorAll('.lieu3d:not([data-la])').forEach(s=>{s.dataset.la='';cadrer(s);tailles.observe(s)})};
+function etaler(){tailles.disconnect();$('#page').innerHTML=`${maLigne()}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
 const boucler=()=>{if(montre>=file.length&&$('#fin')&&!$('#fin').children.length)$('#fin').innerHTML=dialogue('Tu as tout vu.')};
 function descendre(){while(montre<file.length&&$('#fin').getBoundingClientRect().top<innerHeight*2)poser(file.slice(montre,montre+=6));boucler()}
 addEventListener('scroll',descendre,{passive:true});addEventListener('resize',descendre);

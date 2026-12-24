@@ -155,7 +155,7 @@ body{transition:background-color .3s}
 .de-qui{display:flex;align-items:center;gap:.625rem;padding:.625rem .875rem;text-align:left}.post header .tete{width:40px;height:40px;object-fit:contain;flex:none}
 .de-qui span{min-width:0;line-height:1.2}.post header b{display:block;font-weight:var(--fort)}.post header small{color:var(--texte-doux);font-size:var(--t-petit)}
 .visuel{position:relative;display:block;width:100%;overflow:hidden;background:var(--creux)}.visuel:focus-visible{outline-offset:-5px}
-.visuel .oeuvre{position:relative;display:block}.visuel .oeuvre>img:first-child{display:block;width:100%;height:100%;object-fit:cover;transition:scale .6s var(--courbe)}.visuel .dessin{padding:14%;object-fit:contain!important;background:#d9efe4}@media(hover:hover){.visuel:hover .oeuvre>img:first-child{scale:1.03}}
+.lieu3d{display:block}.lieu3d .decor{display:none}.visuel .oeuvre{position:relative;display:block;aspect-ratio:var(--forme)}.visuel .oeuvre>img:first-child{display:block;width:100%;height:100%;object-fit:cover;transition:scale .6s var(--courbe)}.visuel .dessin{padding:14%;object-fit:contain!important;background:#d9efe4}@media(hover:hover){.visuel:hover .oeuvre>img:first-child{scale:1.03}}
 /* Réagir : les objets posés juste sous l'affiche, le marque-page au bout. */
 .gestes{display:flex;align-items:center;gap:.375rem;padding:.375rem .625rem 0}.gestes .reac{display:contents}
 .gestes .jeton{min-width:52px;min-height:52px;place-content:center}.gestes .jouet3d{width:38px;height:38px;filter:drop-shadow(0 4px 3px rgb(0 0 0/.22))}.gestes .nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -255,8 +255,18 @@ body{transition:background-color .3s}
 @media (max-width:23.5rem){.lieu .reac{gap:.75rem}.dialogue span,.dialogue button{font-size:1rem}}
 @media (min-width:46rem){
   .recos.recos{padding-inline:1.625rem}
-  /* Une affiche à la fois : elle tient dans l'écran avec ses réactions. */
-  #page{width:clamp(21rem,calc((100svh - 19rem)*.6667),36rem);gap:2rem}
+  /* Une affiche à la fois, sur toute la largeur : l'œuvre dans son lieu à gauche, ce qu'on en dit à droite. */
+  #page{max-width:100rem;gap:1.75rem}
+  .post{display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);grid-template-rows:repeat(4,auto) 1fr auto;min-height:clamp(27rem,calc(100svh - 15.5rem),50rem);border-radius:28px;padding-bottom:1.25rem}
+  .post .visuel{grid-column:1;grid-row:1/-1;height:auto;margin-bottom:-1.25rem;border-radius:28px 0 0 28px}.post>:not(.visuel),.corps-post>*{grid-column:2;margin-inline:1.5rem}.corps-post{display:contents}
+  .lieu3d{position:absolute;inset:0;overflow:hidden;transition:scale .6s var(--courbe)}.lieu3d .decor{display:block;position:absolute;max-width:none;object-fit:fill}.visuel .lieu3d .oeuvre{position:absolute;aspect-ratio:auto}
+  .visuel:hover .oeuvre>img:first-child{scale:1!important}
+  .post header{grid-row:1}.de-qui{padding:1.25rem 0 .75rem}.post header .tete{width:52px;height:52px}.de-qui b{font-size:1.125rem}
+  .post .bulle-dit{grid-row:2;position:relative;padding:.75rem 1.125rem .875rem;border-radius:18px;font-size:1.3125rem}.post .bulle-dit::before{content:"";position:absolute;left:18px;top:-9px;width:20px;height:11px;background:inherit;clip-path:polygon(35% 0,100% 100%,0 100%)}
+  .nom-oeuvre{grid-row:3;padding-top:1.125rem}.post h2{font-size:1.75rem}.nom-oeuvre small{font-size:1rem}
+  .post>.gestes{grid-row:4;gap:1.25rem;padding:1rem 0 .5rem;margin-inline:1.125rem}.gestes .parler{display:none}.gestes [aria-label^="Je note"]{margin-left:0}
+  .gestes .jeton{min-width:64px}.gestes .jouet3d{width:52px;height:52px}.gestes .nom{position:static;width:auto;height:auto;clip-path:none;overflow:visible}.gestes .gens,.gestes [aria-label^="Je note"] .gens{left:calc(50% + 16px);right:auto;top:-3px}.gestes .gens img{width:24px;height:24px}
+  .post .mots{grid-row:5;align-content:start;padding-top:1rem}.post .mots li{font-size:1rem}.post .echange,.post .echange[hidden]{grid-row:6;display:block!important}.post .pretes{display:none}.post .ouvert .pretes{display:flex}
   .feuille{width:min(30rem,calc(100% - 2rem));border-radius:var(--r-feuille)}
   .tri{gap:clamp(.75rem,2.2vw,2rem);justify-content:center;margin:0;padding:.75rem .75rem .25rem;margin-inline:-.75rem}.tri button{flex:none;min-width:60px;gap:.375rem;font:400 .8125rem/1.1 Bungee,var(--police);letter-spacing:0}.tri img{width:60px;height:60px}.tri button::before{width:96px;height:62px}.tri .ma-liste::after{content:"";position:absolute;left:calc(clamp(.75rem,2.2vw,2rem)*-.5 - 1px);top:12px;bottom:6px;width:2px;border-radius:2px;background:currentColor;opacity:.22}.objet-liste b{right:0;top:-2px;min-width:22px;height:22px;border-radius:11px;font-size:.75rem;line-height:22px}
   .enseigne{margin-top:.25rem;font-size:1.75rem}
@@ -275,7 +285,6 @@ body{transition:background-color .3s}
   #feuille.grand{width:min(72rem,calc(100% - 3rem));height:min(92svh,56rem);max-height:none}
 }
 @media (min-width:68.75rem){
-  #page{width:clamp(21rem,calc((100svh - 13.5rem)*.6667),38rem)}
   .haut{overflow:visible}.menu{margin-bottom:auto}
   .recos.recos{padding:1.5rem 2.125rem 2rem 1.625rem;max-width:80rem}
   .message{bottom:2rem}
@@ -284,4 +293,4 @@ body{transition:background-color .3s}
 @media (min-width:82rem){
   .tri{gap:1.875rem}.tri button{font-size:.875rem}.tri img{width:66px;height:66px}
 }
-@media (min-width:114rem){.recos.recos{max-width:112rem}}
+@media (min-width:114rem){.post{grid-template-columns:minmax(0,63fr) minmax(0,37fr)}.post>:not(.visuel),.corps-post>*{margin-inline:2rem}.post>.gestes{margin-inline:1.625rem}.post .bulle-dit{font-size:1.5rem}.post h2{font-size:2rem}.recos.recos{max-width:112rem}}
