@@ -67,7 +67,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - **Serveur et préproduction en service** : Docker Compose (application, PostgreSQL, Caddy), mise à jour automatique à chaque fusion dans `main`.
 - Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
-- **Production en service** depuis le 17/12. Le 23/12 au soir, elle est à la Version 218 (`54ad7cfa`, d'après le PO). Suivante : Version 225 (`11dffa50`), dossier `docs/livraison/2026-12-23-version-225.md`, résultat noté en bas du dossier. Elle part uniquement du Mac du PO, par le PO, avec la Tour de contrôle (`deploy/MISE-EN-PRODUCTION.md`).
+- **Production en service** depuis le 17/12. Version 225 (`11dffa50`) en ligne depuis le 24/12, vérifiée (`docs/livraison/2026-12-23-version-225.md`) ; avant elle, la Version 218 (`54ad7cfa`). Elle part uniquement du Mac du PO, par le PO, avec la Tour de contrôle (`deploy/MISE-EN-PRODUCTION.md`).
 - Tour de contrôle (22/12) : app du Mac du PO (sonnette dans le Dock) avec les versions en ligne et en préproduction (« Version N », N = rang dans main), ce qui partira, la mise en ligne et le retour en arrière, les stats d'usage, l'état du serveur (mesures toutes les 5 minutes) et l'historique. Installée par `deploy/mac/installer-tour.sh` ; serveur : `deploy/tableau/` (clé `minax-tableau` en lecture seule). Même script et même clé de production que dans Terminal.
 
 ## Reprendre sur Codex
@@ -80,7 +80,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 ## Qui fait quoi maintenant
 | Qui | Quoi | Tâche |
 |---|---|---|
-| Le PO | essayer la préproduction, lancer la production, donner son avis sur les prototypes | `deploy/MISE-EN-PRODUCTION.md` |
+| Le PO | essayer la préproduction, donner son avis sur les prototypes, lancer la production quand une version est prête | `deploy/MISE-EN-PRODUCTION.md` |
 | Codex | explorations design ponctuelles, sur demande seulement | `docs/design/explorations/` |
 | Claude | tous les rôles, interface et tests navigateur compris ; test renforcé de l'accueil (`T-tests-accueil`) ; TMDB dès que le PO a son compte ; idées de la R&D dans `docs/idees/` | `docs/taches/` |
 
@@ -112,7 +112,7 @@ Corrigées le 16/12 : pays du serveur (Erith), sauvegarde OVHcloud hebdomadaire,
 Joué en local sur une vraie base (8 comptes, toutes les étapes, téléphone et ordinateur) : tout le parcours marche. Corrections dans #28 et #29. Méthode : `docs/taches/T-test-edition-complete.md`.
 
 ## Prochaines étapes
-1. Le PO : essayer la Version 225 en préproduction, puis la lancer depuis la Tour de contrôle (`docs/livraison/2026-12-23-version-225.md`) ; envoyer les anciennes tierlists depuis sa page Admin, si ce n'est pas déjà fait.
+1. Le PO : donner son avis sur les prototypes du 23/12 ; envoyer les anciennes tierlists depuis sa page Admin, si ce n'est pas déjà fait.
 2. Claude : test renforcé de l'accueil ; image du palmarès aux couleurs du comptoir.
 3. Claude : passe de finition (animations, transitions, figurines) ; idées de la R&D à présenter au PO.
 4. Le PO, quand il le souhaite : place des figurines, compte TMDB, règles des phases encore ouvertes.
