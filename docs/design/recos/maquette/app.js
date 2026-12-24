@@ -102,7 +102,7 @@ new ResizeObserver(cadrerTout).observe(document.body);
 new ResizeObserver(()=>document.querySelectorAll('.lieu').forEach(caler)).observe(document.body);
 
 /* Trier : sept objets posés sous le titre, les mêmes dans les trois vues. On en prend un, les autres s'effacent ; on le repose pour tout revoir. */
-const TRI={cinema:['film','Films','film','Aucun film'],salon:['tele','Séries','série','Aucune série'],disques:['disque','Musique','album','Aucun album'],biblio:['livre','Livres','livre','Aucun livre'],arcade:['manette','Jeux','jeu','Aucun jeu'],resto:['burger','Restos','resto','Aucun resto'],cabine:['tshirt','Habits','vêtement','Aucun vêtement']};
+const TRI={tout:['recos','Tout'],cinema:['film','Films','film','Aucun film'],salon:['tele','Séries','série','Aucune série'],disques:['disque','Musique','album','Aucun album'],biblio:['livre','Livres','livre','Aucun livre'],arcade:['manette','Jeux','jeu','Aucun jeu'],resto:['burger','Restos','resto','Aucun resto'],cabine:['tshirt','Habits','vêtement','Aucun vêtement']};
 const lieuDe=r=>LIEU[oeuvre(r).type],garde=l=>tri?l.filter(r=>lieuDe(r)===tri):l;
 /* Trié, le fil reste court : les plus récentes du genre, puis une ancienne que peu de gens ont essayée. */
 const duFil=()=>{if(!tri)return filet.map(reco);const l=RECOS.filter(r=>!r.muet&&r.de!==MOI&&lieuDe(r)===tri),neuves=l.filter(r=>!r.vieux),vieilles=l.filter(r=>r.vieux),oubli=[...vieilles].sort((a,b)=>essais(a)-essais(b))[0],n=[...neuves.slice(0,3)];
@@ -135,28 +135,37 @@ const pan=n=>{const v=vedette(n),l=dans(n).filter(r=>r!==v).sort((a,b)=>(b.id===
  <button class="piece-mur" data-voir="${v.id}" aria-label="${net(oeuvre(v).titre)}, en grand">${scene(oeuvre(v),n)}<span class="etiquette or">${essais(v)?'À ressortir':'Personne n\'a répondu'}</span></button>
  <ul class="affiches">${vus.map(affiche).join('')}${reste?`<li><button class="tas" data-etaler="${n}" aria-label="Étaler les ${reste} autres">${l.slice(6,9).reverse().map(r=>`<img src="${net(oeuvre(r).image)}" alt="" loading="lazy">`).join('')}<b>Fouiller</b></button></li>`:''}<li><button class="place" data-poser="${n}"><img src="img/p-nain.webp" alt=""><b>${VIDE[n]} ?</b></button></li></ul></section>`};
 
-const enCeMoment=()=>Object.entries(MOMENTS).map(([f,m])=>{const [v,i]=Object.entries(m)[0],o=O[i];return `<li><button data-moment="${f}">${TETE(f)}<span><b>${f===MOI?'Toi':net(NOMS[f])}</b><small>${VERBES[v][0]} ${net(o.titre)}</small></span><img class="vignette" src="${net(o.image)}" alt="" loading="lazy"></button></li>`}).join('');
+/* Les suivantes, en petit : l'œuvre à gauche, l'essentiel à droite. La bulle ouvre la ligne pour écrire, sur place. */
+const mince=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post mince${neuve===r.id?' neuve':''}" data-carte="${r.id}">
+ <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></button>
+ <div class="corps-post"><header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}</small></p></header>${etiquette(r)}
+ <div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
+ ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}
+ <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div></div>
+ <div class="echange" hidden><ul class="mots">${reponses(r)}</ul>${ecrire_(r)}</div></article>`};
+const enCeMoment=()=>`<li><button class="a-moi" ${tri?`data-poser="${tri}"`:'data-ouvrir'}><span class="cadre"><em>Et toi ?</em><img class="tete" src="img/p-${MOI}.webp" alt=""></span><b>Je conseille</b></button></li>`+Object.entries(MOMENTS).sort(([a],[b])=>(a===MOI)-(b===MOI)).map(([f,m])=>{const e=Object.entries(m).find(([,i])=>!tri||LIEU[O[i].type]===tri);if(!e)return '';const [v,i]=e,o=O[i];
+ return `<li><button data-moment="${f}" aria-label="${f===MOI?'Toi':net(NOMS[f])}, ${VERBES[v][0].toLowerCase()} ${net(o.titre)}"><span class="cadre"><img src="${net(o.image)}" alt=""><img class="tete" src="img/p-${f}.webp" alt=""></span><b>${f===MOI?'Toi':COURT[f]}</b></button></li>`}).join('');
 
 /* La même reco peut être affichée deux fois (le fil et la fenêtre) : on met à jour ses morceaux partout, sans redessiner. */
 const partout=(id,f)=>document.querySelectorAll(`[data-carte="${id}"]:not(.part)`).forEach(f);
 const majReac=(r,vif)=>partout(r.id,c=>{const v=document.activeElement?.closest?.('[data-reagir]')?.dataset.reagir,la=c.contains(document.activeElement);$('.reac',c).innerHTML=reactions(r,vif);if(la&&v)$(`[data-reagir="${v}"]`,c)?.focus({preventScroll:true})});
-const majMots=(r,tout)=>partout(r.id,c=>{$('.mots',c).innerHTML=(c.matches('.post')?reponses:mots)(r,tout||'tout' in c.dataset);c.querySelectorAll('[data-pret]').forEach(b=>b.setAttribute('aria-pressed',r.mots.some(m=>m[0]===MOI&&m[1]===b.textContent)))});
+const majMots=(r,tout)=>partout(r.id,c=>{const k=$('.nb-mots',c);if(k)k.textContent=r.mots.length||'';$('.mots',c).innerHTML=(c.matches('.post')?reponses:mots)(r,tout||'tout' in c.dataset);c.querySelectorAll('[data-pret]').forEach(b=>b.setAttribute('aria-pressed',r.mots.some(m=>m[0]===MOI&&m[1]===b.textContent)))});
 
 /* La page. */
 const compte=()=>$('#nb').textContent=LISTE.length||'';
 const MAX=6,NOMBRE=['','Un','Deux','Trois','Quatre'];
 const accueil=l=>{if(!tri)return DEPUIS;const t=TRI[tri][2],s=l.length>1&&t!=='vêtement'?(t==='jeu'?'x':'s'):l.length>1?'s':'',f=t==='série';return `${l.length===1&&f?'Une':NOMBRE[l.length]} ${t}${s}, pas plus.`};
-function trier(){$('#tri').innerHTML=Object.entries(TRI).map(([n,[i,t]])=>`<button data-tri="${n}" aria-pressed="${tri===n}"><img src="img/${i}.webp" alt=""><span>${t}</span></button>`).join('');$('#tri').classList.toggle('pris',!!tri)}
+function trier(){$('#tri').innerHTML=Object.entries(TRI).map(([n,[i,t]])=>`<button data-tri="${n}" aria-pressed="${(tri||'tout')===n}"><img src="img/${i}.webp" alt=""><span>${t}</span></button>`).join('');$('#tri').classList.toggle('pris',!!tri)}
 function dessiner(){compte();document.body.dataset.vue=vue;document.body.classList.toggle('trie',!!tri);
  document.querySelectorAll('button[data-vue]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vue===vue));
- if(!$('#tri').children.length)trier();else document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tri===tri)),$('#tri').classList.toggle('pris',!!tri);
+ if(!$('#tri').children.length)trier();else document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tri===(tri||'tout'))),$('#tri').classList.toggle('pris',!!tri);
  $('#moments').innerHTML=enCeMoment();const l=garde(LISTE.map(reco)),f=duFil(),reste=!tri&&RECOS.some(r=>!r.vieux&&!r.muet&&!filet.includes(r.id));
- $('#page').innerHTML=vue==='fil'?`${dialogue(accueil(f),'Moi, je conseille… <i class="curseur"></i>',tri?`data-poser="${tri}"`:'data-ouvrir')}${f.map(post).join('')}
+ $('#page').innerHTML=vue==='fil'?`<div class="dialogue"><p class="d-eux">${TETE('gobelin')}<span>${accueil(f)}</span></p></div>${f.slice(0,1).map(post).join('')}<div class="suivantes">${f.slice(1).map(mince).join('')}</div>
   ${tri?dialogue(`C'est tout. Le reste est sur le mur.`,"J'y vais.",'data-vue="mur"'):(reste&&filet.length<MAX?dialogue("C'est tout. Le reste t'attend sur le mur.","Allez, une dernière.",'data-encore'):dialogue("Va vivre. Le reste ne bouge pas du mur.","Je passe quand même voir.",'data-vue="mur"'))+portes()}`:
  vue==='mur'?(tri?[tri]:Object.keys(NOMLIEU)).map(pan).join(''):
  l.length?`${l.length>1?`<button class="de" data-tirage><img src="img/de.webp" alt=""><b>Le dé choisit pour toi</b></button>`:''}<ul class="affiches liste">${l.map((r,i)=>`<li data-id="${r.id}" style="--i:${(i*37%7)-3}"><button class="collee ${genre(oeuvre(r).type)}" data-voir="${r.id}" aria-label="${net(oeuvre(r).titre)}, en grand"><img src="${net(oeuvre(r).image)}" alt=""${oeuvre(r).dessin?' class="dessin"':''}><img class="tete" src="img/p-${r.de}.webp" alt="${net(NOMS[r.de])}"></button><b>${net(oeuvre(r).titre)}</b><div class="vu"><button data-ranger="aime" aria-label="Vu, j'aime"><img src="img/jaime.webp" alt=""></button><button data-ranger="nul" aria-label="Vu, nul"><img src="img/nul.webp" alt=""></button></div></li>`).join('')}</ul>`:dialogue(tri?`${TRI[tri][3]} dans ta liste.`:'Ta liste est vide.','Je vais fouiller le mur.','data-vue="mur"');
  cadrerTout();neuve=null}
-const DEPUIS='Douze jours sans toi. Je t\'en ai gardé quatre.';
+const DEPUIS='Douze jours ! En voici quatre.';
 
 /* Réagir : un toucher. Le même toucher l'enlève. */
 const dite=(c,r,t=r.dit)=>c.matches('.post')?net(t):phrase(r,t);
@@ -220,7 +229,8 @@ const id=e=>e.closest('[data-carte]')?.dataset.carte;
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if('hors' in d){e.preventDefault();dire('La maquette montre seulement Recos.')}
  else if(d.vue){e.preventDefault();vue=d.vue;dessiner();scrollTo(0,0)}
- else if(d.tri){tri=tri===d.tri?null:d.tri;const h=$('.titres').getBoundingClientRect().top+scrollY-20;dessiner();if(scrollY>h)scrollTo(0,Math.max(0,h));$('#page').animate?.([{opacity:.2,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ else if(d.tri){tri=d.tri==='tout'||tri===d.tri?null:d.tri;const h=$('.titres').getBoundingClientRect().top+scrollY-20;dessiner();if(scrollY>h)scrollTo(0,Math.max(0,h));$('#page').animate?.([{opacity:.2,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ else if('parler' in d){const c=b.closest('.post'),z=$('.echange',c);z.hidden=!z.hidden;b.setAttribute('aria-expanded',!z.hidden);if(!z.hidden)$('input',z).focus({preventScroll:true})}
  else if(d.reagir)reagir(id(b),d.reagir)
  else if('pret' in d){const r=reco(id(b)),i=r.mots.findIndex(m=>m[0]===MOI&&m[1]===b.textContent);if(i<0)ecrire(r.id,b.textContent);else{r.mots.splice(i,1);majMots(r)}}
  else if('tous' in d){const c=b.closest('[data-carte]');b.closest('.mots').innerHTML=(c.matches('.post')?reponses:mots)(reco(id(b)),1)}
@@ -243,7 +253,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.va){const f=reco(d.va).de;fermer();dire('Bon choix. Tu me diras.',f)}
 });
 /* Les mots tout prêts n'apparaissent que quand on écrit. */
-document.addEventListener('focusin',e=>{const f=e.target.closest('.ecrire');document.querySelectorAll('.ecrire.ouvert').forEach(x=>x!==f&&x.classList.remove('ouvert'));if(f)f.classList.add('ouvert')});
+document.addEventListener('focusin',e=>{const f=e.target.closest('.ecrire');if(!f)return;document.querySelectorAll('.ecrire.ouvert').forEach(x=>x!==f&&x.classList.remove('ouvert'));f.classList.add('ouvert')});
 /* Envoyer ne ferme pas le clavier. */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.ecrire .rond,.pret'))e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
