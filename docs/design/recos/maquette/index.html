@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recos</title>
+<meta name="claude:search" content="Maquette à manipuler d'une page de recommandations entre amis : films, séries, musique, livres, jeux, restos et bons plans. Chaque œuvre est montrée en grand, avec la phrase de celui qui la conseille. On réagit et on commente en un clic, on garde pour plus tard, on publie la sienne, on voit ce que chacun regarde ou écoute en ce moment.">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="haut">
+  <a class="logo" href="#" data-hors aria-label="La Commande du Minax"><img class="logo-tete" src="img/tete-gobelin.webp" alt="" width="96" height="96"><span>La Commande<br>du Minax</span></a>
+  <nav class="menu" aria-label="Navigation principale" data-nav></nav>
+  <div class="carte-compte">
+    <span class="solde solde-menu"><b class="piece">M</b>240</span>
+    <button class="rond bouton-reglages" data-hors aria-label="Réglages"><img class="jouet" src="img/reglages.webp" alt=""></button>
+    <button class="rond lien-profil" data-moment="nain" aria-label="Mon profil"><span class="avatar"><img class="tete grande" src="img/p-nain.webp" alt=""><b class="niveau">4</b></span><span class="lien-profil-nom"><b>Le Nain</b><small>Niveau 4</small></span></button>
+  </div>
+</header>
+<nav class="barre onglets fixe" aria-label="Navigation principale" data-nav></nav>
+<main class="recos contenu">
+  <h1 class="cache">Recos</h1>
+  <nav class="tri" aria-label="Les thèmes"><div id="tri"></div>
+   <button class="ma-liste" data-liste><span class="objet-liste"><img src="img/signet.webp" alt=""><b id="nb"></b></span><span>Ma liste</span></button></nav>
+  <p class="enseigne" id="enseigne" hidden></p>
+  <section id="page"></section>
+</main>
+<button class="conseiller" data-ajout aria-label="Ajouter une reco"><img src="img/plus.webp" alt=""></button>
+<dialog class="feuille" id="feuille" aria-label="Recos"></dialog>
+<div class="message" id="mot" popover="manual" role="status"></div>
+<script src="donnees.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

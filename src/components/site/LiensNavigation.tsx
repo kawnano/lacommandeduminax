@@ -14,6 +14,7 @@ import { Jouet, type NomJouet } from "./Jouet";
 const LIENS: { href: string; texte: string; icone: NomJouet; aussi?: string[]; /** Caché aux visiteurs (progression.css). */ compte?: boolean }[] = [
   { href: "/", texte: "Accueil", icone: "maison" },
   { href: "/jungles", texte: "The Jungles", icone: "trophee", aussi: ["/historique", "/recap/bande"] },
+  { href: "/recos", texte: "Recos", icone: "recos", compte: true },
   { href: "/jeux", texte: "Jeux", icone: "manette", aussi: ["/tierlist", "/contrat", "/jouer"] },
   { href: "/bazar", texte: "Bazar", icone: "bazar", compte: true },
 ];

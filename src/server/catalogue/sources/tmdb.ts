@@ -54,3 +54,10 @@ export const tmdb: Source = {
     return ficheTmdb(type, r);
   },
 };
+
+/** Le numéro IMDb d'un film ou d'une série (« tt1375666 »), pour l'ouvrir dans Stremio ; null si TMDB ne le connaît pas. */
+export async function numeroImdb(type: "film" | "serie", id: string): Promise<string | null> {
+  if (!tmdb.actif() || !tmdb.formeId.test(id)) return null;
+  const r = await lireJson<{ imdb_id?: string | null }>("tmdb", `${API}/${type === "film" ? "movie" : "tv"}/${id}/external_ids`, { headers: entetes() });
+  return typeof r.imdb_id === "string" && /^tt\d{5,10}$/.test(r.imdb_id) ? r.imdb_id : null;
+}
