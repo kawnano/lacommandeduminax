@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CarteJeu } from "@/components/jeux/CarteJeu";
-import { PartiesGrille } from "@/components/jeux/PartiesGrille";
 import { cartesJeux } from "@/components/jeux/cartes";
+import { Rangements } from "@/components/jeux/Rangements";
 import { RejoindrePartie } from "@/components/jeux/RejoindrePartie";
 import { Chargement } from "@/components/ui/Chargement";
 import { Icone } from "@/components/ui/Icone";
 import { widgetContrat } from "@/server/contrat/lecture";
 import { etiquettes } from "@/lib/progression";
+import { lireMesJeux } from "@/server/jeux-ranges/lecture";
 import { partiesDuMembre } from "@/server/presence/service";
 import { moi } from "@/server/lecture/comptes";
 import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
@@ -17,7 +17,8 @@ export const metadata: Metadata = { title: "Jeux" };
 
 /**
  * Tous les jeux, une affiche chacun, dans une seule grille (le PO, 19/12 : pas de séparation, la pastille de l'affiche dit seul ou à plusieurs).
- * En haut, le code d'une partie (toujours la première chose) et les classements. Sans compte aussi.
+ * En haut, le code d'une partie (toujours la première chose) et les classements ; dessous, les rangements, qui ne gardent que certains jeux
+ * de la grille (le PO, 24/12, docs/design/jeux-ranges/). Sans compte aussi.
  */
 export default function PageJeux() {
   return (
@@ -39,16 +40,7 @@ export default function PageJeux() {
 
 async function Grille() {
   const m = await moi();
-  const [contrat, commande] = m ? await Promise.all([widgetContrat(), commandeDuJour(m.compteId)]) : [null, await commandeVisiteur()];
+  const [contrat, commande, mesJeux, parties] = await Promise.all([m ? widgetContrat() : null, m ? commandeDuJour(m.compteId) : commandeVisiteur(), lireMesJeux(m?.compteId ?? null), m ? partiesDuMembre(m.compteId) : []]);
   const cartes = cartesJeux({ connecte: Boolean(m), contrat, defis: etiquettes(commande) });
-  return (
-    <ul className="grille-jeux">
-      {m && <PartiesGrille parties={await partiesDuMembre(m.compteId)} moi={m.figurine} />}
-      {cartes.map((c, i) => (
-        <li key={c.id}>
-          <CarteJeu carte={c} taille="grande" tot={i < 4} vedette={i === 0} membre={Boolean(m)} />
-        </li>
-      ))}
-    </ul>
-  );
+  return <Rangements key={m?.compteId ?? "visiteur"} cartes={cartes} mesJeux={mesJeux} membre={m ? { parties, figurine: m.figurine } : undefined} />;
 }

@@ -29,11 +29,9 @@
   .editions .affiche .temps{row-gap:1.75rem}
   .carte-edition{padding:2.5rem}
 
-  /* Jeux : assez de colonnes pour deux rangées, visibles d'un coup. */
-  .grille-jeux{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.25rem}
-  .grille-jeux:has(>:nth-child(11)){grid-template-columns:repeat(6,minmax(0,1fr))}
-  /* Des amis en partie ajoutent leurs affiches : une colonne de plus plutôt qu'une troisième rangée coupée. */
-  .grille-jeux:has(>:nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr))}
+  /* Jeux : assez de colonnes pour deux rangées, visibles d'un coup (Rangements.tsx les compte). Un rangement garde la taille des affiches
+     et la hauteur de la grille entière : la page, centrée, ne bouge pas quand on range. */
+  .grille-jeux{grid-template-columns:repeat(var(--colonnes,5),minmax(0,1fr));align-content:start;gap:1.25rem;min-height:var(--haut-grille,0)}
   .classements-grille{grid-template-columns:repeat(3,minmax(0,1fr))}
   .classements-grille:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 

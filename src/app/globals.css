@@ -13,6 +13,7 @@
 @import "../styles/son.css" layer(components);
 @import "../styles/partage.css" layer(components);
 @import "../styles/parties.css" layer(components);
+@import "../styles/jeux-ranges.css" layer(components);
 @import "../styles/jeux.css" layer(components);
 @import "../styles/inscription.css" layer(components);
 @import "../styles/sombre.css" layer(components);

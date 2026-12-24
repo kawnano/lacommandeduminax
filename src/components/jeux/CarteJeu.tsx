@@ -18,10 +18,12 @@ function Tete({ f }: { f: string }) {
  * En haut, à combien on joue (et « En direct ») ; en bas, le nom, une ligne, et l'état quand quelque chose attend.
  * Toute l'affiche se touche. Pas de rouge : il reste à l'action principale de l'écran.
  * `tot` : visible dès l'arrivée, chargée tout de suite ; `vedette` : la toute première, demandée avant le reste.
- * `membre` : montrer ceux qui y jouent en ce moment.
+ * `membre` : montrer ceux qui y jouent en ce moment. `quand` : la dernière fois qu'on y a joué, à la place de la ligne.
+ * Dans la grille, le coin du haut est à l'étoile des favoris (Rangements.tsx) : « En direct » passe au-dessus du nom.
  */
-export function CarteJeu({ carte, taille, tot = false, vedette = false, membre = false }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean; vedette?: boolean; membre?: boolean }) {
-  const accroche = <span className="carte-jeu-accroche">{carte.accroche}</span>;
+export function CarteJeu({ carte, taille, tot = false, vedette = false, membre = false, quand }: { carte: Carte; taille: "petite" | "grande"; tot?: boolean; vedette?: boolean; membre?: boolean; quand?: string }) {
+  const accroche = quand ? <b className="cj-quand">{quand}</b> : <span className="carte-jeu-accroche">{carte.accroche}</span>;
+  const direct = carte.direct && <span className="cj-direct">En direct</span>;
   return (
     <Link href={carte.href ?? "/jeux"} prefetch={false} className="carte-jeu" data-jeu={carte.id} data-taille={taille}>
       <span className="cj-decor" aria-hidden="true">
@@ -32,10 +34,11 @@ export function CarteJeu({ carte, taille, tot = false, vedette = false, membre =
           <IconeJoueurs seul={carte.seul} />
           {carte.joueurs}
         </span>
-        {carte.direct && <span className="cj-direct">En direct</span>}
+        {taille === "petite" && direct}
       </span>
       {carte.defi && <span className="cj-defi">{carte.defi}</span>}
       <span className="cj-bas">
+        {taille === "grande" && direct}
         {carte.nouveau && <span className="cj-nouveau">Nouveau</span>}
         <b className="carte-jeu-nom">{carte.nom}</b>
         {membre ? <Occupants jeu={carte.id}>{accroche}</Occupants> : accroche}
