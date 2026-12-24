@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page Jeux rangée</title>
+<meta name="claude:search" content="Maquette à manipuler de la page Jeux de La Commande du Minax. Une ligne d'objets en 3D filtre une seule grille d'affiches : favoris, récents, à plusieurs, action, quiz, ambiance, tranquille. Une étoile sur chaque affiche met le jeu en favori. Vue téléphone et vue ordinateur.">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#c5ced2;color:#16191b;font:600 15px/1.2 ui-sans-serif,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+nav{flex:none;display:flex;justify-content:center;gap:4px;margin:12px auto 0;padding:4px;border-radius:16px;background:#e4e8ea}
+nav button{min-height:44px;padding:0 20px;border:0;border-radius:12px;background:none;color:#525c61;font:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:#16191b;color:#fff}
+nav button:focus-visible{outline:3px solid #16191b;outline-offset:2px}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+iframe{position:absolute;left:50%;top:50%;border:0;background:#e4e8ea;transform-origin:0 0}
+body[data-vue=telephone] iframe{border-radius:44px;box-shadow:0 0 0 10px #16191b,0 30px 60px -20px rgb(0 0 0/.5)}
+body[data-vue=ordinateur] iframe{border-radius:14px;box-shadow:0 0 0 6px #16191b,0 30px 60px -20px rgb(0 0 0/.5)}
+@media(max-width:600px){nav{display:none}iframe{position:static;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;box-shadow:none!important}}
+</style>
+</head>
+<body data-vue="telephone">
+<nav aria-label="Taille d'écran"><button type="button" id="telephone" aria-pressed="true">Téléphone</button><button type="button" id="ordinateur" aria-pressed="false">Ordinateur</button></nav>
+<main><iframe id="page" src="page.html" title="La page Jeux"></iframe></main>
+<script>
+{
+  const TAILLES = { telephone: [390, 844], ordinateur: [1440, 900] };
+  const cadre = document.getElementById("page"), scene = document.querySelector("main");
+  const poser = () => {
+    const [l, h] = TAILLES[document.body.dataset.vue];
+    const k = Math.min(1, (scene.clientWidth - 44) / l, (scene.clientHeight - 44) / h);
+    cadre.style.width = l + "px";
+    cadre.style.height = h + "px";
+    cadre.style.transform = `scale(${k}) translate(-50%,-50%)`;
+  };
+  for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
+    document.body.dataset.vue = b.id;
+    for (const x of document.querySelectorAll("nav button")) x.setAttribute("aria-pressed", x === b);
+    poser();
+  };
+  addEventListener("resize", poser);
+  poser();
+}
+</script>
+</body>
+</html>
