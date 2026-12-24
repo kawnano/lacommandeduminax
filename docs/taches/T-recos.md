@@ -9,4 +9,4 @@ pr: 219
 Fichiers : `docs/design/recos/`
 Fini quand : le PO a donné son avis sur la maquette ; la construction sera une autre tâche.
 
-Fait : cinquième maquette acceptée par le PO (« c'est très bien »), tri par genre ajouté ensuite dans les trois vues à sa demande, puis mélange avec les idées de Codex (24/12). Le PO ne comprend pas la séparation fil et mur : une seule page, les thèmes en menu, chacun avec son décor (« c'est beaucoup mieux »). Puis toutes les recos au même format, comme sur Instagram. Avis attendu. Vérifiée de 320 à 2560 px dans Chromium, clair et sombre. Pas essayée sur un vrai téléphone ni dans Safari.
+Fait : cinquième maquette acceptée par le PO (« c'est très bien »), tri par genre ajouté ensuite dans les trois vues à sa demande, puis mélange avec les idées de Codex (24/12). Le PO ne comprend pas la séparation fil et mur : une seule page, les thèmes en menu, chacun avec son décor (« c'est beaucoup mieux »). Puis toutes les recos au même format, comme sur Instagram, une affiche à la fois, sans « En ce moment ». Avis attendu. Vérifiée de 320 à 2560 px dans Chromium, clair et sombre. Pas essayée sur un vrai téléphone ni dans Safari.

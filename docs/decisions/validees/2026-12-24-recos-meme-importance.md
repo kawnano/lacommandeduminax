@@ -5,5 +5,6 @@ Date : 24/12/2026. Le PO, sur la huitième maquette : « c'est beaucoup mieux ma
 - Aucune reco mise en avant, aucune étiquette de classement.
 - Présentation à la manière d'Instagram : l'affiche prend le dessus, les réactions juste dessous, puis le titre et le commentaire.
 - « Ma liste » est sur la même ligne que les thèmes, au même format.
+- Ensuite, le même jour : « le en ce moment, est-ce qu'il fait pas doublon avec les recos tout simplement, et pour la version desktop je mettrais une affiche par affiche ». La rangée « En ce moment » disparaît, et l'ordinateur montre une seule colonne.
 
 Les thèmes en menu et leur décor sont gardés (`2026-12-24-recos-une-seule-page.md`). La construction sur le site n'est pas encore décidée.

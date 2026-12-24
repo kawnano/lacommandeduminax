@@ -51,9 +51,9 @@ const REAC=[['aime',"J'aime",'jaime'],['nul','Nul','nul'],['note','Je note','sig
 const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],vetement:['Il me le faut','Trop cher','Tu n\'oseras jamais']};
 const MOMENTS={
  nain:{regarde:'arcane',ecoute:'gnx',joue:'expedition33'},
- ours:{regarde:'severance',joue:'rdr2',mange:'burger-resto'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
- parrain:{regarde:'soprano',ecoute:'jvlivs',mange:'pizza'},gobelin:{regarde:'onepiece',joue:'eldenring'},coureur:{regarde:'spiderverse',joue:'fm',ecoute:'deuxfreres',porte:'veste'},randonneur:{lit:'dunelivre',regarde:'frieren',mange:'sushi'},durag:{ecoute:'anderson',regarde:'heat',porte:'baskets'}};
-const VERBES={regarde:['Regarde',['film','serie','anime']],ecoute:['Écoute',['musique']],lit:['Lit',['livre']],joue:['Joue à',['jeu']],mange:['Mange',['resto']],porte:['Porte',['vetement']]};
+ ours:{regarde:'severance',joue:'rdr2'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
+ parrain:{regarde:'soprano',ecoute:'jvlivs'},gobelin:{regarde:'onepiece',joue:'eldenring'},coureur:{regarde:'spiderverse',joue:'fm',ecoute:'deuxfreres'},randonneur:{lit:'dunelivre',regarde:'frieren'},durag:{ecoute:'anderson',regarde:'heat'}};
+const VERBES={regarde:['Regarde',['film','serie','anime']],ecoute:['Écoute',['musique']],lit:['Lit',['livre']],joue:['Joue à',['jeu']]};
 const REAGIT={
  aime:{ours:'Je le savais !',gorille:'Voilà.',parrain:'Tu as du goût, petit.',chat:'Enfin quelqu\'un.',durag:'De rien.',coureur:'Bonne recrue.',randonneur:'Ravi.',gobelin:'Le roi a toujours raison.'},
  nul:{ours:'Tu me fais de la peine.',gorille:'Refais une série.',parrain:'On en reparlera.',chat:'Tu n\'as rien compris.',durag:'Pas remboursé.',coureur:'Je te vends.',randonneur:'Dommage.',gobelin:'Au cachot.'}};
@@ -89,7 +89,7 @@ function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=
  const w=h*ratio,x=(L-w)/2,y=Math.min(haut+Math.max(0,place-h)*.5,d.y*dh),k=$('.decor',s).style,o=$('.oeuvre',s).style;
  k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px';s.style.setProperty('--fin',Math.min(100,(y-d.y*dh+dh)/H*100)+'%');s.style.setProperty('--milieu',y+h/2+'px')}
 /* Le menu : un objet par thème. Celui qu'on touche filtre toute la page et lui donne son décor. */
-const TRI={tout:['recos','Tout'],cinema:['film','Films','film','Aucun film'],salon:['tele','Séries','série','Aucune série'],disques:['disque','Musique','album','Aucun album'],biblio:['livre','Livres','livre','Aucun livre'],arcade:['manette','Jeux','jeu','Aucun jeu'],resto:['burger','Restos','resto','Aucun resto'],cabine:['tshirt','Habits','vêtement','Aucun vêtement']};
+const TRI={tout:['recos','Tout'],cinema:['film','Films','film','quel film'],salon:['tele','Séries','série','quelle série'],disques:['disque','Musique','album','quel album'],biblio:['livre','Livres','livre','quel livre'],arcade:['manette','Jeux','jeu','quel jeu'],resto:['burger','Restos','resto','quel resto'],cabine:['tshirt','Habits','vêtement','quel vêtement']};
 const lieuDe=r=>LIEU[oeuvre(r).type];
 /* Toutes les recos, au même format, sans classement : les dernières d'abord, avec une plus ancienne glissée toutes les deux pour qu'aucune ne se perde. */
 const melange=l=>{const p={};l.forEach(r=>(p[lieuDe(r)]??=[]).push(r));const s=[];for(let i=0;s.length<l.length;i++)Object.values(p).forEach(q=>q[i]&&s.push(q[i]));return s};
@@ -98,9 +98,11 @@ const suiteDe=()=>{const l=RECOS.filter(r=>!r.muet&&(!tri||lieuDe(r)===tri)),n=l
 /* Une reco : qui la conseille, l'œuvre en entier, les réactions juste dessous, puis le titre, la phrase et les mots. */
 const reponses=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-2),n=r.mots.length-l.length;return (n?`<li class="suite"><button data-tous>Voir ${n===1?'le mot précédent':`les ${n} mots précédents`}</button></li>`:'')+l.map((m,i)=>`<li${m[2]&&i===l.length-1?' class="arrive"':''}>${TETE(m[0])}<p><b>${net(nom(m[0]))}</b> ${net(m[1])}</p></li>`).join('')};
 const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'');
+/* Encore dedans : c'est dit à côté de l'heure, plus besoin d'une rangée à part. */
+const encore=r=>{const v=Object.entries(MOMENTS[r.de]||{}).find(([,i])=>i===r.o);return v?` · ${{regarde:'le regarde',ecoute:"l'écoute",lit:'le lit',joue:'y joue'}[v[0]]} en ce moment`:''};
 const forme=o=>o.r||{musique:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
 const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
- <header>${TETE(r.de)}<p><b>${net(nom(r.de))}</b><small>${net(r.quand)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></p></header>
+ <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
  <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="oeuvre" style="aspect-ratio:${forme(o)}"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></button>
  <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div>
  <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
@@ -109,9 +111,8 @@ const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${n
 /* Une figurine me dit un mot. */
 const dialogue=(t,f='gobelin')=>`<div class="dialogue"><p class="d-eux">${TETE(f)}<span>${t}</span></p></div>`;
 
-const enCeMoment=()=>{const l=lesMoments();return tri&&!l?'':`<li><button class="a-moi" ${tri?`data-poser="${tri}"`:'data-ouvrir'}><span class="cadre"><em>Et toi ?</em><img class="tete" src="img/p-${MOI}.webp" alt=""></span><b>Je conseille</b></button></li>`+l};
-const lesMoments=()=>Object.entries(MOMENTS).sort(([a],[b])=>(a===MOI)-(b===MOI)).map(([f,m])=>{const e=Object.entries(m).find(([,i])=>!tri||LIEU[O[i].type]===tri);if(!e)return '';const [v,i]=e,o=O[i];
- return `<li><button data-moment="${f}" aria-label="${f===MOI?'Toi':net(NOMS[f])}, ${VERBES[v][0].toLowerCase()} ${net(o.titre)}"><span class="cadre"><img src="${net(o.image)}" alt=""><img class="tete" src="img/p-${f}.webp" alt=""></span><b>${f===MOI?'Toi':COURT[f]}</b></button></li>`}).join('');
+/* Conseiller : ma ligne, en haut de la page. */
+const maLigne=()=>`<button class="ma-ligne" ${tri?`data-poser="${tri}"`:'data-ouvrir'}>${TETE(MOI)}<span>${tri?`Tu conseilles ${TRI[tri][3]} ?`:'Tu conseilles quoi ?'}</span></button>`;
 
 /* La même reco peut être affichée deux fois (le fil et la fenêtre) : on met à jour ses morceaux partout, sans redessiner. */
 const partout=(id,f)=>document.querySelectorAll(`[data-carte="${id}"]:not(.part)`).forEach(f);
@@ -123,18 +124,16 @@ const compte=()=>$('#nb').textContent=LISTE.length||'';
 function dessiner(){compte();if(tri)document.body.dataset.lieu=tri;else delete document.body.dataset.lieu;
  if(!$('#tri').children.length)$('#tri').innerHTML=Object.entries(TRI).map(([n,[i,t]])=>`<button data-tri="${n}"><img src="img/${i}.webp" alt=""><span>${t}</span></button>`).join('');
  document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tri===(tri||'tout')));
- $('#enseigne').hidden=!tri;$('#enseigne').innerHTML=tri?`<span>${NOMLIEU[tri]}</span>`:'';$('#moments').innerHTML=enCeMoment();
+ $('#enseigne').hidden=!tri;$('#enseigne').innerHTML=tri?`<span>${NOMLIEU[tri]}</span>`:'';
  file=suiteDe();montre=8;etaler();neuve=null}
 
-/* Le fil : une colonne sur téléphone, autant que la page en contient ailleurs. La suite arrive en descendant. */
-let file=[],montre=0,colonnes=0;
-const largeur=()=>{const L=$('#page').clientWidth;return Math.max(1,Math.floor((L+24)/283))};
-function poser(l){const c=[...document.querySelectorAll('.colonne')];l.forEach(r=>c.reduce((a,x)=>x.offsetHeight<a.offsetHeight-24?x:a).insertAdjacentHTML('beforeend',post(r)))}
-function etaler(){colonnes=largeur();$('#page').style.setProperty('--n',colonnes);$('#page').innerHTML=`${Array.from({length:colonnes},()=>'<div class="colonne"></div>').join('')}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
+/* Le fil : une affiche à la fois. La suite arrive en descendant. */
+let file=[],montre=0;
+const poser=l=>$('#fin').insertAdjacentHTML('beforebegin',l.map(post).join(''));
+function etaler(){$('#page').innerHTML=`${maLigne()}<div class="fin" id="fin"></div>`;poser(file.slice(0,montre));boucler()}
 const boucler=()=>{if(montre>=file.length&&$('#fin')&&!$('#fin').children.length)$('#fin').innerHTML=dialogue('Tu as tout vu.')};
-function descendre(){while(montre<file.length&&$('#fin').getBoundingClientRect().top<innerHeight*2){poser(file.slice(montre,montre+=6))}boucler()}
-addEventListener('scroll',descendre,{passive:true});
-new ResizeObserver(()=>{if(largeur()!==colonnes)etaler();descendre()}).observe(document.body);
+function descendre(){while(montre<file.length&&$('#fin').getBoundingClientRect().top<innerHeight*2)poser(file.slice(montre,montre+=6));boucler()}
+addEventListener('scroll',descendre,{passive:true});addEventListener('resize',descendre);
 
 /* Ma liste : les affiches gardées, dans une feuille qui s'ouvre par-dessus. */
 function liste(){const l=LISTE.map(reco);
@@ -154,7 +153,7 @@ function ecrire(id,t){const r=reco(id);if(!t)return;r.mots.push([MOI,t,1]);majMo
 const F=$('#feuille');
 function feuille(html,pleine=false){F.classList.remove('grand');F.classList.toggle('pleine',pleine);F.innerHTML=html;if(!F.open)F.showModal();F.scrollTop=0}
 const fermer=()=>F.close();
-F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML='';$('#moments').innerHTML=enCeMoment()});
+F.addEventListener('close',()=>{clearTimeout(roule);F.innerHTML=''});
 F.addEventListener('click',e=>{if(e.target===F)fermer()});
 const croix=`<button class="rond fermer flotte" data-fermer aria-label="Fermer">${ic('croix')}</button>`;
 let minuteur;
@@ -162,7 +161,7 @@ function dire(t,f){const m=$('#mot');m.innerHTML=(f?`<img src="img/p-${f}.webp" 
 
 function moment(f){const m=MOMENTS[f],moi=f===MOI;
  feuille(`<div class="corps"><div class="haut-feuille">${TETE(f)}<h2>${moi?'Toi, en ce moment':net(NOMS[f])}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
- <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi&&!['mange','porte'].includes(v)).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
+ <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
  const r=RECOS.find(x=>x.o===o.id&&x.de===f),g=r&&LISTE.includes(r.id);
  return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div></div>`)}
 
