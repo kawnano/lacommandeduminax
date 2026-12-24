@@ -214,7 +214,7 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
   .conseiller img{width:3.375rem;height:3.375rem;object-fit:contain;filter:drop-shadow(0 4px 5px rgb(0 0 0/.38));transition:rotate .35s cubic-bezier(.3,1.7,.5,1)}
   .conseiller:active{scale:.88}@media(hover:hover){.conseiller:hover{scale:1.1}.conseiller:hover img{rotate:90deg}}
   &:has(.echange input:focus) .conseiller{scale:0}
-  .fil{padding-bottom:4rem}
+  .fil{padding-bottom:5.5rem}
   @media (min-width:68.75rem){.conseiller{bottom:1.25rem;width:4rem;height:4rem}.conseiller img{width:3.875rem;height:3.875rem}}
 
   /* Où le trouver. */

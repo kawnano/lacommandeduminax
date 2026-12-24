@@ -11,8 +11,10 @@ Fini quand : la page est en préproduction, comme la maquette, et le PO l'a vue.
 
 Fait le 24/12 : la page, l'ajout (œuvres, restos, bons plans, playlists), les réactions et les mots, la liste et le dé, « en ce moment », Regarder et Écouter, l'import YouTube Music, la tomate reçue à la visite suivante, la page « Tes données ».
 
+Fait l'après-midi : réglages Google et adresse de contact en préproduction, premier vrai import réussi (une playlist privée créée chez le PO). Deux défauts trouvés et corrigés : voir le journal du 24/12 à 17 h.
+
 Reste :
-- fusionner une fois la version 225 en production ;
-- les réglages Google du PO, puis un vrai import en préproduction (essayé seulement avec un faux Google) ;
+- les retours du PO sur la page ;
+- à la prochaine mise en production, le PO refait les trois secrets (`GOOGLE_ID`, `GOOGLE_SECRET`, `CONTACT_SITE`) avec `production` ;
 - un essai sur un vrai téléphone ;
 - plus tard : adresses proposées, import dans Spotify et Apple Music.

@@ -236,6 +236,11 @@ describe.skipIf(!avecBase)("recos (base réelle)", async () => {
       const deux = await Promise.all([importer.importer(id, ben), importer.importer(id, ben)]);
       expect(deux.map((d) => d.etat)).toEqual(["en cours", "en cours"]);
       expect(await finie(id, ben)).toMatchObject({ etat: "fait", fait: 3, total: 3, message: null, lien: "https://music.youtube.com/playlist?list=PLcopie012345" });
+      // L'API qui donne l'avancement charge sa propre copie du fichier : elle doit voir la copie lancée par l'action.
+      vi.resetModules();
+      const vuParLApi = await import("@/server/recos/importer");
+      expect(vuParLApi.avancement).not.toBe(importer.avancement);
+      expect(vuParLApi.avancement(id, ben)).toMatchObject({ etat: "fait", fait: 3 });
       const creees = demandes.filter((d) => d.methode === "POST" && d.adresse.includes("/playlists?"));
       expect(creees).toHaveLength(1);
       expect(creees[0].corps).toContain('"private"');

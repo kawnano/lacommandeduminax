@@ -10,8 +10,12 @@ import { ErreurYoutube, acces, copier, importActif } from "./youtube";
 /**
  * Copier la playlist d'une reco dans son YouTube Music. La copie dure (un titre à la fois) : elle continue côté serveur et l'écran demande où elle en est.
  * L'avancement est en mémoire : si le serveur redémarre pendant une copie, l'écran propose de recommencer.
+ * Il est posé sur `globalThis` : Next charge ce fichier une fois pour les actions et une fois pour l'API, qui doivent voir la même copie.
  */
-const enCours = new Map<string, ImportDTO>();
+type Etat = { enCours: Map<string, ImportDTO>; depense: { jour: string; unites: number } };
+const CLE = Symbol.for("minax.recos-import");
+const etat = ((globalThis as typeof globalThis & { [CLE]?: Etat })[CLE] ??= { enCours: new Map(), depense: { jour: "", unites: 0 } });
+const { enCours } = etat;
 const cleDe = (recoId: Id, compteId: Id) => `${recoId}:${compteId}`;
 const lienVers = (playlist: string) => `https://music.youtube.com/playlist?list=${playlist}`;
 const PLEIN = "YouTube a fait le plein pour aujourd'hui. Réessaie demain.";
@@ -19,10 +23,9 @@ const PLEIN = "YouTube a fait le plein pour aujourd'hui. Réessaie demain.";
 /** Ce qu'on garde du quota de Google (10 000 unités par jour) pour les copies ; 50 par titre, remis à zéro à minuit en Californie, comme chez eux. */
 const BUDGET = 9000;
 const jourGoogle = () => new Date().toLocaleDateString("fr-CA", { timeZone: "America/Los_Angeles" });
-let depense = { jour: "", unites: 0 };
 function titresPossibles(): number {
-  if (depense.jour !== jourGoogle()) depense = { jour: jourGoogle(), unites: 0 };
-  return Math.floor((BUDGET - depense.unites) / 50) - 1;
+  if (etat.depense.jour !== jourGoogle()) etat.depense = { jour: jourGoogle(), unites: 0 };
+  return Math.floor((BUDGET - etat.depense.unites) / 50) - 1;
 }
 
 export function avancement(recoId: Id, compteId: Id): ImportDTO | null {
@@ -64,10 +67,10 @@ export async function importer(recoId: Id, compteId: Id): Promise<ImportDTO> {
   }
   void (async () => {
     try {
-      depense.unites += 50; // la playlist elle-même
+      etat.depense.unites += 50; // la playlist elle-même
       let compte = 0;
       const c = await copier(source, r.titre, jeton, place, (n, total) => {
-        depense.unites += (n - compte) * 50;
+        etat.depense.unites += (n - compte) * 50;
         compte = n;
         enCours.set(cle, { etat: "en cours", fait: n, total, message: null, lien: null });
       });
