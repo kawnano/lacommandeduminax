@@ -245,18 +245,20 @@ body{transition:background-color .3s}
 .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
 
 /* Ajouter une reco : fixe, au milieu en bas ; au téléphone, juste au-dessus du menu. */
-.conseiller{position:fixed;z-index:19;left:calc(50% + var(--colonne)/2);bottom:calc(6.625rem + env(safe-area-inset-bottom));translate:-50% 0;min-height:3.25rem;padding-inline:1rem 1.25rem;gap:.375rem;white-space:nowrap;outline:3px solid var(--carte);transition:scale .2s var(--courbe),transform var(--vite)}
-.conseiller .ic{width:1.5rem;height:1.5rem;stroke-width:3.2;flex:none}
+.conseiller{position:fixed;z-index:19;left:calc(50% + var(--colonne)/2);bottom:calc(6.375rem + env(safe-area-inset-bottom));translate:-50% 0;width:3.5rem;height:3.5rem;display:grid;place-items:center;border-radius:50%;transition:scale .25s cubic-bezier(.3,1.7,.5,1)}
+.conseiller img{width:3.375rem;height:3.375rem;object-fit:contain;filter:drop-shadow(0 4px 5px rgb(0 0 0/.38));transition:rotate .35s cubic-bezier(.3,1.7,.5,1)}
+.conseiller:active{scale:.88}@media(hover:hover){.conseiller:hover{scale:1.1}.conseiller:hover img{rotate:90deg}}
 body:has(.echange input:focus) .conseiller{scale:0}
 #page{padding-bottom:4rem}
-@media (min-width:68.75rem){.conseiller{bottom:1.5rem}}@media (min-width:82rem){.conseiller{min-height:3.5rem;font-size:1.125rem;padding-inline:1.25rem 1.625rem}}
+@media (min-width:68.75rem){.conseiller{bottom:1.25rem;width:4rem;height:4rem}.conseiller img{width:3.875rem;height:3.875rem}}
 
 /* Où le trouver. */
 .ou{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin-top:.25rem}
 .ou a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;min-width:0;font-weight:var(--fort);line-height:1.15;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 .lieu .ou{margin-top:0}.ou img{width:30px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22));transition:rotate .25s cubic-bezier(.3,1.7,.5,1),translate .25s cubic-bezier(.3,1.7,.5,1)}
 @media(hover:hover){.ou a:hover img{rotate:-10deg;translate:0 -3px}}
-.trouver{display:grid;grid-template-columns:minmax(0,1fr);gap:.625rem}.trouver img{width:30px;height:32px;object-fit:contain;flex:none}
+.saisie.trouver{gap:.5rem}.trouver img{width:26px;height:30px;object-fit:contain;flex:none}.trouver input{min-width:0}
+.lieux:empty{display:none}.lieux button{min-height:3.5rem}.lieux img{width:30px;height:34px;object-fit:contain;border-radius:0;box-shadow:none}
 
 .message{position:fixed;inset:auto auto calc(6.75rem + env(safe-area-inset-bottom)) 50%;translate:-50% 0;margin:0;border:0;width:max-content;max-width:calc(100% - 2rem);box-shadow:var(--ombre-feuille)}
 @media (max-width:68.74rem){.message{bottom:calc(10.75rem + env(safe-area-inset-bottom))}}

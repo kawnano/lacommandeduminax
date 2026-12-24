@@ -187,14 +187,25 @@ function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
 function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','vetement'].includes(o.type)&&(!ok||ok.includes(o.type)));
  if(n)l=l.filter(o=>simple(o.titre+' '+(o.sous||'')).includes(n)).slice(0,8);else if(mode)l=l.slice(0,8);else l=Object.values(MOMENTS[MOI]).map(i=>O[i]);
  $('#res').innerHTML=(!n&&!mode?'<p class="sous">Toi, en ce moment</p>':'')+l.map(o=>`<button data-choisir="${o.id}"><img class="${o.type==='musique'?'carre':''}" src="${net(o.image)}" alt="" loading="lazy"><span><b>${net(o.titre)}</b><small>${net([TYPES[o.type][0],o.sous].filter(Boolean).join(' · '))}</small></span>${ic('droite')}</button>`).join('')+(n&&!mode?`<button data-main="film" data-nom="${net(q.trim())}"><span class="tete grande">${ic('plus')}</span><span><b>Ajouter « ${net(q.trim())} »</b><small>Avec ta photo</small></span></button>`:n&&!l.length?'<p class="sous">Rien trouvé.</p>':'')}
-function alamain(type,n=''){const t={resto:['Un resto','Le nom'],vetement:['Un vêtement','Ce que c\'est']}[type]||['Ajouter','Le titre','Une précision'];
+/* Ajouter soi-même : un seul écran. Un resto se trouve avec son nom, l'adresse vient avec ; un lien collé est reconnu tout seul. */
+const VILLES=['Paris 11e','Lyon 7e','Lille','Marseille 6e'],ADRESSES=[['Chez Lulu','18 rue des Tanneurs, Lille'],['La Bonne Table','4 place du Marché, Lyon 7e'],['Le Petit Four','27 rue des Oliviers, Marseille 6e'],['Pizza Nonna','9 rue du Canal, Paris 11e'],['Noodle Club','31 rue des Écoles, Paris 13e'],['Le Comptoir du Grill','2 quai des Pêcheurs, Bordeaux'],['Friperie du Coin','15 rue des Lilas, Nantes'],['Seconde Vie','8 rue de la Gare, Rennes'],['Le Vestiaire','40 rue Neuve, Toulouse']];
+/* Simulé : sur le site, ces propositions viendront d'une vraie carte. */
+function lieux(q){const n=simple(q.trim());if(n.length<2||adresse(q))return [];
+ const l=ADRESSES.filter(a=>simple(a.join(' ')).includes(n)).slice(0,3);if(l.length)return l;
+ return VILLES.slice(0,3).map(v=>[q.trim(),v])}
+function proposer(e){const parNom=e.id==='mn',z=$('#lieux'),l=lieux(e.value);z.innerHTML=l.map(([n,a],i)=>`<button type="button" data-lieu-choisi="${i}"><img src="img/lieu.webp" alt=""><span><b>${net(n)}</b><small>${net(a)}</small></span></button>`).join('');
+ z.choix=l.map(([n,a])=>parNom||ADRESSES.some(x=>x[0]===n)?[n,a]:[null,`${n}, ${a}`])}
+const signe=()=>{const o=$('#mo');if(o)$('#main .trouver img').src=`img/${adresse(o.value)&&!CARTE.test(adresse(o.value))?'lien':'lieu'}.webp`};
+const CARTE=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.(google|apple)\.)/i;
+function alamain(type,n=''){pour='';const t={resto:['Un resto','Quel resto ?'],vetement:['Un vêtement','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
- <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>${t[2]?`<div class="saisie"><input id="ms" aria-label="${t[2]}" placeholder="${t[2]}" maxlength="60" autocomplete="off"></div>`:''}</div></div>
- ${t[2]?'':`<div class="trouver"><label class="saisie"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Le lieu" placeholder="${type==='resto'?'L\'adresse ou le quartier':'La boutique, l\'adresse'}" maxlength="300" autocomplete="off"></label><label class="saisie"><img src="img/lien.webp" alt=""><input id="ml" inputmode="url" aria-label="Le lien" placeholder="Un lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>`}
- <button class="geste suite-f">Continuer${ic('droite')}</button></form>`,true)}
+ <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>
+ ${t[0]==='Ajouter'?`<div class="saisie"><input id="ms" aria-label="Une précision" placeholder="Une précision" maxlength="60" autocomplete="off"></div>`:`<label class="saisie trouver"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Une adresse ou un lien" placeholder="Adresse ou lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}</div></div>
+ <div class="resultats lieux" id="lieux" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);$('#mn').focus({preventScroll:true});qui()}
+const maPhrase=b=>`<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" ${b} aria-label="Envoyer">${ic('fleche')}</button></div>
+ <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div>`;
 function composer(o){choisi=o;pour??='';
- feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}${ou(o)}<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" data-publier aria-label="Envoyer">${ic('fleche')}</button></div>
- <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div></div>`);
+ feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}${maPhrase('data-publier')}</div>`);
  qui();$('#phrase').focus({preventScroll:true})}
 const qui=()=>{const d=$('#pour').scrollLeft;$('#pour').innerHTML=`<button data-pour="" aria-pressed="${!pour}"><span class="tete tous">Tous</span>Tout le monde</button>`+Object.keys(COURT).map(f=>`<button data-pour="${f}" aria-pressed="${pour===f}"><img class="tete" src="img/p-${f}.webp" alt="">${COURT[f]}</button>`).join('');$('#pour').scrollLeft=d};
 function publier(){const id=++suite,r={id,o:choisi.id,de:MOI,a:pour||undefined,quand:"à l'instant",dit:$('#phrase').value.trim(),reac:{},mots:[]};RECOS.unshift(r);neuve=id;tri=null;fermer();dessiner();scrollTo({top:0,behavior:'smooth'});dire("C'est parti.");
@@ -229,6 +240,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.changer)chercher(d.changer)
  else if(d.prendre){let r=RECOS.find(x=>x.o===d.prendre&&x.de===d.chez);if(!r){r={id:++suite,o:d.prendre,de:d.chez,quand:'en ce moment',dit:'',reac:{},mots:[],muet:1};RECOS.push(r)}reagir(r.id,'note');const g=LISTE.includes(r.id);b.classList.toggle('ici',g);b.setAttribute('aria-pressed',g)}
  else if(d.main)alamain(d.main,d.nom)
+ else if(d.lieuChoisi){const [n,a]=$('#lieux').choix[d.lieuChoisi];if(n&&(F.querySelector('#main').dataset.type==='resto'||!$('#mn').value.trim()))$('#mn').value=n;$('#mo').value=a;$('#lieux').innerHTML='';signe();$('#phrase').focus({preventScroll:true})}
  else if(d.choisir){if(mode){MOMENTS[MOI][mode]=d.choisir;moment(MOI)}else composer(O[d.choisir])}
  else if('pour' in d){pour=d.pour;qui()}
  else if('publier' in d)publier()
@@ -239,10 +251,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
 document.addEventListener('focusin',e=>{const f=e.target.closest('.ecrire');if(!f)return;document.querySelectorAll('.ecrire.ouvert').forEach(x=>x!==f&&x.classList.remove('ouvert'));f.classList.add('ouvert')});
 /* Envoyer ne ferme pas le clavier. */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.ecrire .rond,.pret'))e.preventDefault()});
-document.addEventListener('input',e=>{if(e.target.id==='ml')e.target.setCustomValidity('');if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
+document.addEventListener('input',e=>{if(e.target.id==='mo'||e.target.id==='mn'&&e.target.form.dataset.type==='resto')proposer(e.target);if(e.target.id==='mo')signe();if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
- if(f.id==='main'){const l=$('#ml'),lien=l?.value.trim()?adresse(l.value):'';if(lien===null){l.setCustomValidity('Ce lien ne marche pas.');l.reportValidity();return}
-  const ici=$('#mo')?.value.trim()||'',plan=ici&&adresse(ici),t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite);O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(plan?{plan}:ici&&{lieu:ici}),...(lien&&{lien}),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};composer(O[id])}
+ if(f.id==='main'){const t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite),ici=$('#mo')?.value.trim()||'',l=ici&&adresse(ici);
+  O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(l?{[CARTE.test(l)?'plan':'lien']:l}:ici&&{lieu:ici}),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};choisi=O[id];publier()}
  else if('mot' in f.dataset){const i=$('input',f);ecrire(id(f),i.value.trim());i.value=''}});
 
 document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=[['maison','Accueil'],['trophee','The Jungles'],['recos','Recos'],['manette','Jeux'],['bazar','Bazar']].map(([i,t])=>`<a href="#" ${i==='recos'?'aria-current="page" data-vue="fil"':'data-hors'}><img class="jouet" src="img/${i}.webp" alt="">${n.classList.contains('menu')?`<span>${t}</span>`:t}</a>`).join(''));

@@ -28,7 +28,7 @@ for n in ("index.html", "app.css", "app.js"):
 
 for m in ("maison", "trophee", "manette", "bazar", "reglages"):
     shutil.copy(f"{R}/public/menu/{m}.webp", f"{OUT}/img/")
-for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "bulle", "de", "film", "tele", "disque", "livre", "lieu", "lien"):
+for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "bulle", "de", "film", "tele", "disque", "livre", "lieu", "lien", "plus"):
     shutil.copy(f"{ICI}/images/{m}.webp", f"{OUT}/img/")
 shutil.copy(f"{R}/public/bande/portraits/gobelin-256.webp", f"{OUT}/img/tete-gobelin.webp")
 for f in "nain gobelin chat parrain randonneur coureur gorille ours durag".split():

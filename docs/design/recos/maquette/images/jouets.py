@@ -124,6 +124,14 @@ if quoi in('lieu','lien'):                                 # où trouver un rest
     for o in L:o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in T])
     camera((0,-9,.4),(0,0,0 if quoi=='lien' else -.02),92)
+if quoi=='plus':                                           # ajouter une reco
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e)
+    def croix(b,l):return doux([(-l,b),(-l,-b),(-b,-b),(-b,-l),(b,-l),(b,-b),(l,-b),(l,b),(b,b),(b,l),(-b,l),(-b,b)],3,.24)
+    # un jeton rouge et un plus doré aux branches fines : rouge et blanc, il ferait pharmacie
+    L=[forme([(1.34*math.cos(math.pi*k/40),1.34*math.sin(math.pi*k/40)) for k in range(80)],.7,matiere('#e2281c',.24,vernis=.8),tourne=(90,0,0),bord=.24),forme(croix(.17,.9),.36,matiere('#ffd23c',.28,vernis=.6),ou=(0,-.4,0),tourne=(90,0,0),bord=.11)]
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in(-8,-5,-20)])
+    camera((0,-9,.4),(0,0,0),96)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)
