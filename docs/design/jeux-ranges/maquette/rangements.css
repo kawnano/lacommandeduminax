@@ -1,0 +1,52 @@
+/* Les rangements de la page Jeux : une ligne d'objets à toucher, au-dessus de la grille unique. Même geste et mêmes couleurs que le menu. */
+.rangements{display:flex;gap:var(--e2);margin:0 calc(-1*var(--marge)) -4px;padding:6px var(--marge) 10px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:var(--marge);overscroll-behavior-x:contain}
+.rangements::-webkit-scrollbar{display:none}
+.rangement{flex:none;display:grid;justify-items:center;align-content:end;gap:3px;width:4.75rem;min-height:5rem;padding:4px 2px 9px;border:0;border-radius:22px;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte);font:var(--fort) var(--t-mini)/1.1 var(--police);letter-spacing:-.03em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background var(--vite),translate var(--vite)}
+.rangement .jouet{width:44px;height:44px;pointer-events:none}
+.rangement:active{translate:0 2px}
+.rangement[aria-pressed=true]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord)}
+.rangement[aria-pressed=true] .jouet{transform:translateY(-4px) scale(1.14) rotate(-5deg)}
+.rangement:focus-visible,.cj-etoile:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+@media (hover:hover){.rangement:not([aria-pressed=true]):hover{background:var(--carte-survol)}.rangement:not([aria-pressed=true]):hover .jouet{transform:rotate(-7deg) scale(1.1)}}
+
+/* L'étoile d'une affiche : creuse, puis en or et en relief. Un bouton à part, à côté du lien. */
+.grille-jeux>li{position:relative}
+.cj-etoile{position:absolute;z-index:4;right:1.5%;top:1.4%;display:grid;place-items:center;width:2.875rem;height:2.875rem;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--pose) var(--courbe)}
+.cj-etoile::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgb(14 18 24 / .46);transition:opacity var(--vite)}
+.cj-etoile svg{position:relative;width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:opacity var(--vite)}
+.cj-etoile img{position:absolute;width:2.625rem;height:2.625rem;opacity:0;scale:.3;rotate:-50deg;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .45));transition:scale .32s cubic-bezier(.3,1.9,.5,1),rotate .32s cubic-bezier(.3,1.5,.5,1),opacity .12s}
+.cj-etoile[aria-pressed=true]::before,.cj-etoile[aria-pressed=true] svg{opacity:0}
+.cj-etoile[aria-pressed=true] img{opacity:1;scale:1;rotate:0deg}
+.cj-etoile:active img{scale:.85}
+@media (hover:hover){.cj-etoile:not([aria-pressed=true]):hover::before{background:rgb(14 18 24 / .7)}}
+/* L'affiche et son étoile bougent ensemble. */
+.grille-jeux>li{transition:transform var(--pose) var(--courbe)}
+@media (hover:hover){.grille-jeux>li a.carte-jeu:hover{transform:none}.grille-jeux>li:hover{transform:translateY(-4px) rotate(-.6deg)}}
+/* « En direct » laisse le coin à l'étoile et passe au-dessus du nom. */
+.cj-bas .cj-direct{margin-bottom:.6cqi;text-shadow:0 1px 3px rgb(0 0 0 / .35)}
+.carte-jeu[data-jeu=balance] .cj-bas .cj-direct{text-shadow:none}
+.carte-jeu[data-jeu=balance] .cj-bas .cj-direct::before{background:#c2410c;box-shadow:0 0 0 1cqi rgb(194 65 12 / .2)}
+.cj-quand{display:none}
+.grille-jeux[data-rangement=recents] .cj-quand{display:block}
+.grille-jeux[data-rangement=recents] .carte-jeu-accroche{display:none}
+.cj-quand{font-size:max(.75rem,5cqi);line-height:1.2;font-weight:var(--fort)}
+
+/* Rien encore : une place vide, à la taille d'une affiche. */
+.place-vide{display:grid;place-items:center;align-content:center;gap:12px;aspect-ratio:3/4;padding:12%;border:3px dashed var(--trait);border-radius:24px;color:var(--texte-doux);font-weight:var(--fort);text-align:center;text-wrap:balance;line-height:1.25}
+.place-vide .jouet{width:64px;height:64px;opacity:.55;filter:grayscale(.6)}
+
+@media (min-width:48rem){.rangements{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
+/* Ordinateur : l'objet et son nom côte à côte, tout tient sur une ligne. */
+@media (min-width:68.75rem){
+  .rangements{flex-wrap:nowrap;gap:.625rem;overflow:visible;padding-block:0;margin-bottom:0}
+  .rangement{flex:1 1 auto;width:auto;min-height:3.75rem;grid-auto-flow:column;justify-content:center;align-items:center;align-content:center;gap:6px;padding:0 10px 3px 6px;border-radius:20px;font-size:.9375rem}
+  .rangement .jouet{width:42px;height:42px}
+  .cj-etoile{right:2.2%;top:2%;width:3.25rem;height:3.25rem}
+  .cj-etoile svg{width:24px;height:24px}
+  .cj-etoile img{width:3.25rem;height:3.25rem}
+}
+@media (prefers-reduced-motion:reduce){.rangement,.rangement .jouet,.cj-etoile,.cj-etoile *,.grille-jeux>li{transition:none}}
+/* Petit téléphone : la pastille perd son dessin pour laisser son coin à l'étoile. */
+@media (max-width:24.3rem){.grille-jeux .cj-joueurs{padding-left:4cqi}.grille-jeux .cj-joueurs .cj-ic{display:none}}
+/* La maquette seulement : la tête qui tourne du logo est un dessin en direct sur le site, ici une image. */
+.logo-bande>img.fixe{width:100%;height:100%;object-fit:contain}

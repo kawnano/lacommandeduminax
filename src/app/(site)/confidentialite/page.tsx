@@ -14,7 +14,7 @@ export default function PageConfidentialite() {
       <h2>Ce que le site garde</h2>
       <ul>
         <li>Ton pseudo, ta figurine, et ton mot de passe sous une forme illisible (ou la clé de ton appareil).</li>
-        <li>Ce que tu y fais : réponses, votes, recos, mots, photos, parties et temps passé dessus.</li>
+        <li>Ce que tu y fais : réponses, votes, recos, mots, photos, parties, jeux favoris et temps passé dessus.</li>
         <li>Un cookie pour rester connecté.</li>
       </ul>
       <p>Tout est sur notre serveur, au Royaume-Uni, chez OVHcloud.</p>

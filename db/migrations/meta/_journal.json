@@ -246,6 +246,13 @@
       "when": 1798109443879,
       "tag": "0034_recos",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798115494554,
+      "tag": "0035_jeux_favoris",
+      "breakpoints": true
     }
   ]
 }
