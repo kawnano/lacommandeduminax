@@ -67,6 +67,10 @@ const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',livre:'b
 /* Les morceaux d'une reco, les mêmes dans les trois présentations. */
 const objet=o=>{const g=genre(o.type);return `<span class="objet ${g}">${g==='disque'?'<i class="vinyle"></i>':''}<img class="face${o.dessin?' dessin':''}" src="${net(o.image)}" alt="" loading="lazy"></span>`};
 const vitrine=o=>`<div class="vitrine"${o.fond?` style="--f:url(${o.fond})"`:''}>${objet(o)}</div>`;
+const adresse=t=>{t=t.trim();if(!/^https?:\/\//i.test(t)){if(!/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(t))return null;t='https://'+t}try{const u=new URL(t);return u.hostname.includes('.')?u.href:null}catch{return null}};
+const site=l=>new URL(l).hostname.replace(/^www\./,'');
+const lienOu=(h,i,t)=>`<a href="${net(h)}" target="_blank" rel="noopener noreferrer"><img src="img/${i}.webp" alt="">${net(t)}</a>`;
+const ou=o=>o.lieu||o.plan||o.lien?`<div class="ou">${o.lieu||o.plan?lienOu(o.plan||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.type==='resto'?o.titre+' ':'')+o.lieu),'lieu',o.lieu||'La carte'):''}${o.lien?lienOu(o.lien,'lien',site(o.lien)):''}</div>`:'';
 const quoi=o=>`<div class="quoi"><b>${net(o.titre)}</b>${o.sous?`<small>${net(o.sous)}</small>`:''}</div>`;
 const parole=r=>`<div class="parole">${TETE(r.de)}<p class="dit">${phrase(r)}</p></div>`;
 const phrase=(r,t=r.dit)=>{const o=oeuvre(r);return `${t?`<b>${net(t)}</b>`:''}<small>${net(nom(r.de))}${r.a?` pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''} · ${net(r.quand)}</small><small class="titre">${net(o.titre)}${o.sous?', '+net(o.sous):''}</small>`};
@@ -81,7 +85,7 @@ const lieu=(r,deListe)=>{const o=oeuvre(r),n=LIEU[o.type],d=DECORS[n];return `<a
  <img class="decor" src="img/d-${n}.webp" alt=""><i class="nuit"></i>
  <div class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></div>
  <button class="rond ferme" ${deListe?'data-liste aria-label="Retour à ma liste"':'data-fermer aria-label="Fermer"'}>${ic('croix')}</button>
- <div class="bande">${parole(r)}<div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><div class="dire"><ul class="mots">${mots(r)}</ul>${ecrire_(r)}</div></div></article>`};
+ <div class="bande">${parole(r)}${ou(o)}<div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><div class="dire"><ul class="mots">${mots(r)}</ul>${ecrire_(r)}</div></div></article>`};
 /* L'œuvre tombe pile dans le cadre du décor ; le décor couvre toujours tout l'écran. */
 function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=s.clientHeight,b=$('.bande',s).offsetTop,haut=16*parseFloat(getComputedStyle(s).getPropertyValue('--haut')),large=L>=880;
  const ratio=1.5*d.l/d.h,carre=ratio>.9,place=b-haut-(large?26:10);
@@ -114,13 +118,13 @@ const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${n
  <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
  <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="lieu3d" data-lieu="${LIEU[o.type]}" style="--forme:${forme(o)}"><img class="decor" src="img/d-${LIEU[o.type]}.webp" alt="" loading="lazy"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span></button>
  <div class="gestes"><div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><button class="jeton parler" data-parler aria-expanded="false" aria-label="Écrire un mot${n?`, ${n}`:''}"><img class="jouet3d" src="img/bulle.webp" alt=""><b class="nb-mots">${n||''}</b></button></div>
- <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small></div>
+ <div class="corps-post"><div class="nom-oeuvre"><h2>${net(o.titre)}</h2><small>${precision(o)}</small>${ou(o)}</div>
  ${r.dit?`<p class="dit bulle-dit">${net(r.dit)}</p>`:''}<ul class="mots">${reponses(r)}</ul><div class="echange" hidden>${ecrire_(r)}</div></div></article>`};
 
 /* Une figurine me dit un mot. */
 const dialogue=(t,f='gobelin')=>`<div class="dialogue"><p class="d-eux">${TETE(f)}<span>${t}</span></p></div>`;
 
-/* Conseiller : ma ligne, en haut de la page. */
+/* Où le trouver : une épingle ouvre la carte, un maillon ouvre le lien. */
 
 /* La même reco peut être affichée deux fois (le fil et la fenêtre) : on met à jour ses morceaux partout, sans redessiner. */
 const partout=(id,f)=>document.querySelectorAll(`[data-carte="${id}"]:not(.part)`).forEach(f);
@@ -183,12 +187,13 @@ function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
 function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','vetement'].includes(o.type)&&(!ok||ok.includes(o.type)));
  if(n)l=l.filter(o=>simple(o.titre+' '+(o.sous||'')).includes(n)).slice(0,8);else if(mode)l=l.slice(0,8);else l=Object.values(MOMENTS[MOI]).map(i=>O[i]);
  $('#res').innerHTML=(!n&&!mode?'<p class="sous">Toi, en ce moment</p>':'')+l.map(o=>`<button data-choisir="${o.id}"><img class="${o.type==='musique'?'carre':''}" src="${net(o.image)}" alt="" loading="lazy"><span><b>${net(o.titre)}</b><small>${net([TYPES[o.type][0],o.sous].filter(Boolean).join(' · '))}</small></span>${ic('droite')}</button>`).join('')+(n&&!mode?`<button data-main="film" data-nom="${net(q.trim())}"><span class="tete grande">${ic('plus')}</span><span><b>Ajouter « ${net(q.trim())} »</b><small>Avec ta photo</small></span></button>`:n&&!l.length?'<p class="sous">Rien trouvé.</p>':'')}
-function alamain(type,n=''){const t={resto:['Un resto','Le nom','La ville, le quartier'],vetement:['Un vêtement','Ce que c\'est','Le lien ou la boutique']}[type]||['Ajouter','Le titre','Une précision'];
+function alamain(type,n=''){const t={resto:['Un resto','Le nom'],vetement:['Un vêtement','Ce que c\'est']}[type]||['Ajouter','Le titre','Une précision'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
- <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div><div class="saisie"><input id="ms" aria-label="${t[2]}" placeholder="${t[2]}" maxlength="60" autocomplete="off"></div></div></div>
+ <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>${t[2]?`<div class="saisie"><input id="ms" aria-label="${t[2]}" placeholder="${t[2]}" maxlength="60" autocomplete="off"></div>`:''}</div></div>
+ ${t[2]?'':`<div class="trouver"><label class="saisie"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Le lieu" placeholder="${type==='resto'?'L\'adresse ou le quartier':'La boutique, l\'adresse'}" maxlength="300" autocomplete="off"></label><label class="saisie"><img src="img/lien.webp" alt=""><input id="ml" inputmode="url" aria-label="Le lien" placeholder="Un lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>`}
  <button class="geste suite-f">Continuer${ic('droite')}</button></form>`,true)}
 function composer(o){choisi=o;pour??='';
- feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" data-publier aria-label="Envoyer">${ic('fleche')}</button></div>
+ feuille(`${croix}${vitrine(o)}<div class="corps">${quoi(o)}${ou(o)}<div class="parole">${TETE(MOI)}<textarea class="dit" id="phrase" rows="2" maxlength="80" placeholder="Dis pourquoi…" aria-label="Ta phrase"></textarea><button class="rond envoi" data-publier aria-label="Envoyer">${ic('fleche')}</button></div>
  <div><p class="sous">Pour</p><div class="pour" id="pour"></div></div></div>`);
  qui();$('#phrase').focus({preventScroll:true})}
 const qui=()=>{const d=$('#pour').scrollLeft;$('#pour').innerHTML=`<button data-pour="" aria-pressed="${!pour}"><span class="tete tous">Tous</span>Tout le monde</button>`+Object.keys(COURT).map(f=>`<button data-pour="${f}" aria-pressed="${pour===f}"><img class="tete" src="img/p-${f}.webp" alt="">${COURT[f]}</button>`).join('');$('#pour').scrollLeft=d};
@@ -234,9 +239,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
 document.addEventListener('focusin',e=>{const f=e.target.closest('.ecrire');if(!f)return;document.querySelectorAll('.ecrire.ouvert').forEach(x=>x!==f&&x.classList.remove('ouvert'));f.classList.add('ouvert')});
 /* Envoyer ne ferme pas le clavier. */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.ecrire .rond,.pret'))e.preventDefault()});
-document.addEventListener('input',e=>{if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
+document.addEventListener('input',e=>{if(e.target.id==='ml')e.target.setCustomValidity('');if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
- if(f.id==='main'){const t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite);O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms').value.trim(),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};composer(O[id])}
+ if(f.id==='main'){const l=$('#ml'),lien=l?.value.trim()?adresse(l.value):'';if(lien===null){l.setCustomValidity('Ce lien ne marche pas.');l.reportValidity();return}
+  const ici=$('#mo')?.value.trim()||'',plan=ici&&adresse(ici),t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite);O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(plan?{plan}:ici&&{lieu:ici}),...(lien&&{lien}),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};composer(O[id])}
  else if('mot' in f.dataset){const i=$('input',f);ecrire(id(f),i.value.trim());i.value=''}});
 
 document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=[['maison','Accueil'],['trophee','The Jungles'],['recos','Recos'],['manette','Jeux'],['bazar','Bazar']].map(([i,t])=>`<a href="#" ${i==='recos'?'aria-current="page" data-vue="fil"':'data-hors'}><img class="jouet" src="img/${i}.webp" alt="">${n.classList.contains('menu')?`<span>${t}</span>`:t}</a>`).join(''));

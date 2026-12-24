@@ -9,7 +9,7 @@ Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Mus
 
 De haut en bas, partout pareil :
 1. le menu des thèmes, avec « Ma liste » au bout de la même ligne (un marque-page qui ouvre les affiches gardées, et un dé qui choisit) ;
-2. un bouton rouge toujours visible pour ajouter une reco : un rond avec un plus sous le pouce au téléphone, « Ajouter une reco » dans le menu de gauche sur ordinateur ;
+2. un bouton rouge toujours visible pour ajouter une reco : « Ajouter une reco », fixe, au milieu en bas (juste au-dessus du menu au téléphone) ;
 3. les recos, toutes au même format.
 
 Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
@@ -52,3 +52,7 @@ Avis du PO déjà donnés, le 23/12 : première version, « les figurines prenne
 ## Refaire la maquette
 `python3 maquette/construire.py /mnt/project-files/recos/images <dossier de sortie>` (Pillow). Les affiches et les photos ne sont pas dans le dépôt : elles sont dans les fichiers du projet.
 Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), Dale Cruse (burger), Paul Sableman (sushis), Shinji (baskets), beatrice contardi (veste).
+
+## Où le trouver
+
+Un resto ou un vêtement peut porter un lieu, un lien, ou les deux, sans obligation. L'épingle ouvre la carte, le maillon ouvre le site et montre son nom. Un lien de carte collé à la place de l'adresse marche aussi. Dans la maquette, l'épingle ouvre Google Maps dans un nouvel onglet : un simple lien, rien n'est chargé dans la page. À confirmer avec le PO à la construction.

@@ -106,6 +106,24 @@ if quoi in('film','tele','disque','livre'):                # les genres, pour tr
     e.rotation_euler=Euler([math.radians(v) for v in T])
     if quoi=='tele':e.scale=(.93,)*3;e.location.z=-.12
     camera((0,-9,.5),(0,0,-.03),96)
+if quoi in('lieu','lien'):                                 # où trouver un resto ou un vêtement
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e);L=[]
+    if quoi=='lieu':                                         # une épingle de carte
+        P=[(.98*math.cos(math.radians(a)),.42+.98*math.sin(math.radians(a))) for a in range(-28,209,6)]+[(-.4,-.72),(0,-1.42),(.4,-.72)]
+        L.append(forme(doux(P,3,.2),.72,matiere('#12a594',.24,vernis=.8),tourne=(90,0,0),bord=.22))
+        L.append(sphere(.43,matiere('#fff6e2',.3,vernis=.5),(0,-.36,.42),taille=(1,.42,1)))
+        T=(-6,-6,-20)
+    if quoi=='lien':                                         # deux maillons
+        def maillon(x,z,m,plat):
+            l,r=.42,.52;P=[]
+            for i in range(20):a=math.pi*(i/19-.5);P.append((l+r*math.cos(a),r*math.sin(a)))
+            for i in range(20):a=math.pi*(i/19+.5);P.append((-l+r*math.cos(a),r*math.sin(a)))
+            return tube([(x+u,0,z+v) if plat else (x+u,v,z) for u,v in P],.21,m,ferme=True)
+        L+=[maillon(-.62,0,matiere('#7b4df0',.24,vernis=.8),True),maillon(.62,0,matiere('#ffc62e',.26,vernis=.7),False)]
+        T=(24,-36,-12)
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in T])
+    camera((0,-9,.4),(0,0,0 if quoi=='lien' else -.02),92)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)
