@@ -9,7 +9,7 @@
 
 **17/12 : nouveau dépôt public, sans aucun nom réel** : `kawnano/lacommandeduminax` (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). Le compte GitHub du PO s'appelle désormais `kawnano`. L'ancien dépôt, avec tout l'historique et les anciennes PR, est `kawnano/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les figurines s'affichent par leur surnom (`src/lib/bande.ts`, le PO, 18/12) ; le réglage `BANDE_PRENOMS` du serveur ne sert plus qu'à reconnaître un pseudo. La vitesse ressentie sur téléphone est refaite ici (#2). Fusion dans `main` : garder des commits signés `Claude`, car une fusion « squash » par l'API prend le nom affiché du compte du PO.
 
-Backend V1 fini, serveur et préproduction en service, tous les écrans habillés avec « Le comptoir », les awards avec le jaune et la cloche. Sécurité : feu vert pour la production. Dossier de livraison prêt : le PO peut lancer la première mise en production depuis son Mac quand il le souhaite. Le logo animé est revenu, allégé (#39).
+Backend V1 fini, serveur et préproduction en service, tous les écrans habillés avec « Le comptoir », les awards avec le jaune et la cloche. Sécurité : feu vert pour la production, en ligne depuis le 17/12 (voir « Infrastructure »). Le logo animé est revenu, allégé (#39).
 
 Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque fusion dans `main`).
 
@@ -58,6 +58,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | Parties en cours (22/12, PR 122) : l'affiche d'une partie d'amis dans le carrousel et dans Jeux, avec leurs têtes et « Rejoindre » ; visible par défaut, l'hôte peut la cacher ; membres connectés seulement | `src/server/salons/parties.ts`, `src/server/presence/`, `src/components/jeux/CartePartie.tsx`, `docs/design/parties-en-cours/` |
 | Affiches des jeux en 3D (22/12, PR 176 à 178 ; visage du Nain refait partout le 23/12, PR 181 et 183, validé) : les treize au niveau du Bal masqué (validées par le PO le 23/12), chacune dans l'univers de son jeu ; décors vides pour « Rejoindre » | `docs/design/affiches-jeux/atelier/` (les scènes), `public/jeux/affiches/`, `src/components/jeux/Scene.tsx`, `src/styles/affiches-jeux.css` |
 | Qui est en ligne (22/12, PR 119) : le bouton des amis (point vert ou nombre) ouvre la liste, avec Rejoindre, Défier, la dernière connexion et Inviter ; réglage « Visible en ligne » ; au téléphone, logo seul et Minax avec la figurine dans une pastille | `src/components/site/AmisEnLigne.tsx`, `src/server/en-ligne.ts`, `docs/taches/T-en-ligne.md` |
+| Audit technique et corrections des écrans (23/12, PR 210 à 218) : serveur et base plus rapides, salons qui se reconnectent, mémoire de la 3D rendue, images gardées, limites et vérification des parties ; jeux solo, Tierlist et tailles d'écran corrigés ; bulle de l'accueil ; « Créer un salon » toujours utilisable après un retour ; démo 3D en pause dès qu'on part | `docs/taches/T-audit-technique-23-12.md`, `src/components/jeux/connexion.tsx`, `src/components/jeux/useDepart.ts`, `src/components/jeux/plein-jour/depart.ts`, `src/server/salons/flux.ts`, `src/server/dessin.ts` |
 
 **Backend V1 : fini** (B0 à B8).
 
@@ -66,7 +67,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - **Serveur et préproduction en service** : Docker Compose (application, PostgreSQL, Caddy), mise à jour automatique à chaque fusion dans `main`.
 - Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
-- Production : pas encore lancée, dossier prêt (`docs/livraison/2026-12-16-premiere-production.md`, pas-à-pas `deploy/MISE-EN-PRODUCTION.md`). Elle part uniquement du Mac du PO, par le PO. Juste après, fusionner une PR pour remettre la préproduction en route (#31).
+- **Production en service** depuis le 17/12. Version 225 (`11dffa50`) en ligne depuis le 24/12, vérifiée (`docs/livraison/2026-12-23-version-225.md`) ; avant elle, la Version 218 (`54ad7cfa`). Elle part uniquement du Mac du PO, par le PO, avec la Tour de contrôle (`deploy/MISE-EN-PRODUCTION.md`).
 - Tour de contrôle (22/12) : app du Mac du PO (sonnette dans le Dock) avec les versions en ligne et en préproduction (« Version N », N = rang dans main), ce qui partira, la mise en ligne et le retour en arrière, les stats d'usage, l'état du serveur (mesures toutes les 5 minutes) et l'historique. Installée par `deploy/mac/installer-tour.sh` ; serveur : `deploy/tableau/` (clé `minax-tableau` en lecture seule). Même script et même clé de production que dans Terminal.
 
 ## Reprendre sur Codex
@@ -79,7 +80,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 ## Qui fait quoi maintenant
 | Qui | Quoi | Tâche |
 |---|---|---|
-| Le PO | essayer la préproduction ; lancer la première production quand il le souhaite ; place des figurines | `deploy/MISE-EN-PRODUCTION.md` |
+| Le PO | essayer la préproduction, donner son avis sur les prototypes, lancer la production quand une version est prête | `deploy/MISE-EN-PRODUCTION.md` |
 | Codex | explorations design ponctuelles, sur demande seulement | `docs/design/explorations/` |
 | Claude | tous les rôles, interface et tests navigateur compris ; test renforcé de l'accueil (`T-tests-accueil`) ; TMDB dès que le PO a son compte ; idées de la R&D dans `docs/idees/` | `docs/taches/` |
 
@@ -87,6 +88,8 @@ Depuis le 16/12 au soir, Claude reprend tous les rôles (designer et dev-front r
 
 ## PR et branches
 - Fusionnées le 16/12 : #5, #2, #7 (qui contient #3, #4 et #1), #8, #9, #11, #12, #13, #14 (installation de Docker), #15 (photos et vidéos), #16 (préproduction marquée réussie), #17 (écrans en version neutre), #18 (image du palmarès), #19 (design system « Le comptoir »), #20 (écrans habillés avec le comptoir), #21 à #26, #27 (8 nommés, retrait d'une proposition hors sujet), #28 (corrections après le test d'une édition complète), #29 (palmarès replié, infobulle des égalités), #30 (logo animé, retiré par #36 car il bloquait Safari), #31 (sécurité avant production), #33 (Claude reprend tous les rôles), #34 (R&D), #35 (dossier de livraison), #36, #37 (tests iPhone et poids), #38 (awards : jaune et cloche), #39 (logo allégé), #41 (copie de la sauvegarde sur le Mac). Fermées sans fusion : #6 (design v1 avec emojis, dépassé), #32 (pistes d'ambiance, reprises dans #38).
+- Fusionnées le 23/12 au soir, dans cet ordre : #210 (contient #197, #201 à #204 et #209), #212, #214 (contient #206, #207 et #208), #215, #216, #217, #218. Les PR 197, 201 à 204, 206 à 209 sont donc closes.
+- Prototypes du 23/12, en brouillon, à ne pas fusionner sans l'avis du PO : #193 à #196, #198 à #200, #205, #211, #213.
 - `codex/reprise-site` : copie de travail de Codex (au commit du socle). Ne pas la modifier ni la supprimer.
 
 ## Décisions
@@ -109,7 +112,7 @@ Corrigées le 16/12 : pays du serveur (Erith), sauvegarde OVHcloud hebdomadaire,
 Joué en local sur une vraie base (8 comptes, toutes les étapes, téléphone et ordinateur) : tout le parcours marche. Corrections dans #28 et #29. Méthode : `docs/taches/T-test-edition-complete.md`.
 
 ## Prochaines étapes
-1. Le PO : essayer la préproduction (compte avec passkey, awards en jaune, palmarès 2025 en diaporama), lancer une fois la copie de sauvegarde sur son Mac, puis lancer la première production depuis son Mac (`deploy/MISE-EN-PRODUCTION.md`).
+1. Le PO : donner son avis sur les prototypes du 23/12 ; envoyer les anciennes tierlists depuis sa page Admin, si ce n'est pas déjà fait.
 2. Claude : test renforcé de l'accueil ; image du palmarès aux couleurs du comptoir.
 3. Claude : passe de finition (animations, transitions, figurines) ; idées de la R&D à présenter au PO.
 4. Le PO, quand il le souhaite : place des figurines, compte TMDB, règles des phases encore ouvertes.
