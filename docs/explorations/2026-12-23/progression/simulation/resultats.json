@@ -1,0 +1,1292 @@
+{
+ "annees": 300,
+ "regles": {
+  "defi": [
+   4,
+   5,
+   6
+  ],
+  "complete": 10,
+  "tickets": 3,
+  "grande": [
+   10,
+   10,
+   15
+  ],
+  "plafondSemaine": 10,
+  "objectif": 0.9,
+  "arrivages": 1,
+  "prix": 1,
+  "statueSemaines": 8,
+  "orParPartie": 5,
+  "titresJusqua": 60
+ },
+ "aujourdhui": {
+  "lignes": {
+   "quotidien": {
+    "30": {
+     "niveau": 9,
+     "minax": 60,
+     "objets": 6,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 130
+    },
+    "90": {
+     "niveau": 17,
+     "minax": 405,
+     "objets": 13,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 530
+    },
+    "365": {
+     "niveau": 35,
+     "minax": 6715,
+     "objets": 13,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 6990
+    },
+    "attente": 293,
+    "vide": 73
+   },
+   "habitue": {
+    "30": {
+     "niveau": 6,
+     "minax": 65,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 11,
+     "minax": 70,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 140
+    },
+    "365": {
+     "niveau": 23,
+     "minax": 1195,
+     "objets": 13,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 1470
+    },
+    "attente": 148,
+    "vide": 219
+   },
+   "weekend": {
+    "30": {
+     "niveau": 4,
+     "minax": 65,
+     "objets": 1,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 140
+    },
+    "90": {
+     "niveau": 7,
+     "minax": 60,
+     "objets": 3,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 130
+    },
+    "365": {
+     "niveau": 16,
+     "minax": 75,
+     "objets": 10,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 140
+    },
+    "attente": 56,
+    "vide": null
+   },
+   "passage": {
+    "30": {
+     "niveau": 2,
+     "minax": 100,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 4,
+     "minax": 60,
+     "objets": 1,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 150
+    },
+    "365": {
+     "niveau": 9,
+     "minax": 40,
+     "objets": 3,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 85
+    },
+    "attente": 128,
+    "vide": null
+   },
+   "pause": {
+    "30": {
+     "niveau": 6,
+     "minax": 70,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 6,
+     "minax": 70,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 135
+    },
+    "365": {
+     "niveau": 20,
+     "minax": 485,
+     "objets": 13,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 750
+    },
+    "attente": 49,
+    "vide": 318
+   },
+   "nouveau": {
+    "30": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 0
+    },
+    "90": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 0
+    },
+    "365": {
+     "niveau": 19,
+     "minax": 130,
+     "objets": 12,
+     "verse": 0,
+     "disponibles": 13,
+     "minaxHaut": 260
+    },
+    "attente": 38,
+    "vide": null
+   }
+  },
+  "statues": 0,
+  "paliers": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "objets": {
+  "lignes": {
+   "quotidien": {
+    "30": {
+     "niveau": 9,
+     "minax": 55,
+     "objets": 7,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 130
+    },
+    "90": {
+     "niveau": 17,
+     "minax": 55,
+     "objets": 19,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 150
+    },
+    "365": {
+     "niveau": 35,
+     "minax": 55,
+     "objets": 74,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 145
+    },
+    "attente": 13,
+    "vide": null
+   },
+   "habitue": {
+    "30": {
+     "niveau": 6,
+     "minax": 55,
+     "objets": 3,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 11,
+     "minax": 60,
+     "objets": 7,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 140
+    },
+    "365": {
+     "niveau": 23,
+     "minax": 55,
+     "objets": 25,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 145
+    },
+    "attente": 35,
+    "vide": null
+   },
+   "weekend": {
+    "30": {
+     "niveau": 4,
+     "minax": 60,
+     "objets": 1,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 160
+    },
+    "90": {
+     "niveau": 7,
+     "minax": 50,
+     "objets": 3,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 120
+    },
+    "365": {
+     "niveau": 16,
+     "minax": 35,
+     "objets": 15,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 85
+    },
+    "attente": 49,
+    "vide": null
+   },
+   "passage": {
+    "30": {
+     "niveau": 2,
+     "minax": 60,
+     "objets": 1,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 4,
+     "minax": 50,
+     "objets": 1,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 150
+    },
+    "365": {
+     "niveau": 9,
+     "minax": 35,
+     "objets": 4,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 70
+    },
+    "attente": 121,
+    "vide": null
+   },
+   "pause": {
+    "30": {
+     "niveau": 6,
+     "minax": 50,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 135
+    },
+    "90": {
+     "niveau": 6,
+     "minax": 50,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 135
+    },
+    "365": {
+     "niveau": 20,
+     "minax": 55,
+     "objets": 23,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 120
+    },
+    "attente": 24,
+    "vide": null
+   },
+   "nouveau": {
+    "30": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 0
+    },
+    "90": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 0
+    },
+    "365": {
+     "niveau": 19,
+     "minax": 50,
+     "objets": 22,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 115
+    },
+    "attente": 27,
+    "vide": null
+   }
+  },
+  "statues": 0,
+  "paliers": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "proposition": {
+  "lignes": {
+   "quotidien": {
+    "30": {
+     "niveau": 10,
+     "minax": 55,
+     "objets": 8,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 134
+    },
+    "90": {
+     "niveau": 17,
+     "minax": 58,
+     "objets": 24,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 135
+    },
+    "365": {
+     "niveau": 36,
+     "minax": 68,
+     "objets": 97,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 161
+    },
+    "attente": 10,
+    "vide": null
+   },
+   "habitue": {
+    "30": {
+     "niveau": 8,
+     "minax": 65,
+     "objets": 6,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 143
+    },
+    "90": {
+     "niveau": 14,
+     "minax": 63,
+     "objets": 17,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 143
+    },
+    "365": {
+     "niveau": 30,
+     "minax": 77,
+     "objets": 67,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 14,
+    "vide": null
+   },
+   "weekend": {
+    "30": {
+     "niveau": 6,
+     "minax": 89,
+     "objets": 4,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 170
+    },
+    "90": {
+     "niveau": 12,
+     "minax": 68,
+     "objets": 12,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 144
+    },
+    "365": {
+     "niveau": 24,
+     "minax": 87,
+     "objets": 49,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 20,
+    "vide": null
+   },
+   "passage": {
+    "30": {
+     "niveau": 3,
+     "minax": 84,
+     "objets": 2,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 168
+    },
+    "90": {
+     "niveau": 6,
+     "minax": 81,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 157
+    },
+    "365": {
+     "niveau": 13,
+     "minax": 88,
+     "objets": 21,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 168
+    },
+    "attente": 40,
+    "vide": null
+   },
+   "pause": {
+    "30": {
+     "niveau": 7,
+     "minax": 98,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 168
+    },
+    "90": {
+     "niveau": 7,
+     "minax": 98,
+     "objets": 5,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 168
+    },
+    "365": {
+     "niveau": 24,
+     "minax": 70,
+     "objets": 47,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 174
+    },
+    "attente": 12,
+    "vide": null
+   },
+   "nouveau": {
+    "30": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 152,
+     "minaxHaut": 0
+    },
+    "90": {
+     "niveau": 1,
+     "minax": 0,
+     "objets": 0,
+     "verse": 0,
+     "disponibles": 161,
+     "minaxHaut": 0
+    },
+    "365": {
+     "niveau": 24,
+     "minax": 81,
+     "objets": 46,
+     "verse": 0,
+     "disponibles": 200,
+     "minaxHaut": 164
+    },
+    "attente": 14,
+    "vide": null
+   }
+  },
+  "statues": 6,
+  "paliers": [
+   0,
+   0,
+   0.12128205128205129,
+   0.8787179487179487
+  ]
+ },
+ "sans": {
+  "tickets": {
+   "lignes": {
+    "quotidien": {
+     "30": {
+      "niveau": 9,
+      "minax": 57,
+      "objets": 8,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 139
+     },
+     "90": {
+      "niveau": 17,
+      "minax": 58,
+      "objets": 23,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 142
+     },
+     "365": {
+      "niveau": 35,
+      "minax": 58,
+      "objets": 94,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 146
+     },
+     "attente": 10,
+     "vide": null
+    },
+    "habitue": {
+     "30": {
+      "niveau": 6,
+      "minax": 67,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 150
+     },
+     "90": {
+      "niveau": 11,
+      "minax": 61,
+      "objets": 12,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 137
+     },
+     "365": {
+      "niveau": 23,
+      "minax": 75,
+      "objets": 48,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 169
+     },
+     "attente": 19,
+     "vide": null
+    },
+    "weekend": {
+     "30": {
+      "niveau": 4,
+      "minax": 89,
+      "objets": 3,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 171
+     },
+     "90": {
+      "niveau": 7,
+      "minax": 64,
+      "objets": 8,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 141
+     },
+     "365": {
+      "niveau": 16,
+      "minax": 93,
+      "objets": 31,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 184
+     },
+     "attente": 27,
+     "vide": null
+    },
+    "passage": {
+     "30": {
+      "niveau": 2,
+      "minax": 87,
+      "objets": 1,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 163
+     },
+     "90": {
+      "niveau": 4,
+      "minax": 72,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 151
+     },
+     "365": {
+      "niveau": 9,
+      "minax": 83,
+      "objets": 18,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 151
+     },
+     "attente": 42,
+     "vide": null
+    },
+    "pause": {
+     "30": {
+      "niveau": 6,
+      "minax": 88,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 173
+     },
+     "90": {
+      "niveau": 6,
+      "minax": 88,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 173
+     },
+     "365": {
+      "niveau": 20,
+      "minax": 73,
+      "objets": 36,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 152
+     },
+     "attente": 15,
+     "vide": null
+    },
+    "nouveau": {
+     "30": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 0
+     },
+     "90": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 0
+     },
+     "365": {
+      "niveau": 19,
+      "minax": 86,
+      "objets": 35,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 183
+     },
+     "attente": 18,
+     "vide": null
+    }
+   },
+   "statues": 6,
+   "paliers": [
+    0,
+    0,
+    0.12128205128205129,
+    0.8787179487179487
+   ]
+  },
+  "grande": {
+   "lignes": {
+    "quotidien": {
+     "30": {
+      "niveau": 10,
+      "minax": 61,
+      "objets": 7,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 148
+     },
+     "90": {
+      "niveau": 17,
+      "minax": 55,
+      "objets": 20,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 137
+     },
+     "365": {
+      "niveau": 36,
+      "minax": 60,
+      "objets": 82,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 145
+     },
+     "attente": 11,
+     "vide": null
+    },
+    "habitue": {
+     "30": {
+      "niveau": 8,
+      "minax": 59,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 134
+     },
+     "90": {
+      "niveau": 14,
+      "minax": 60,
+      "objets": 13,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 140
+     },
+     "365": {
+      "niveau": 30,
+      "minax": 59,
+      "objets": 53,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 155
+     },
+     "attente": 17,
+     "vide": null
+    },
+    "weekend": {
+     "30": {
+      "niveau": 6,
+      "minax": 56,
+      "objets": 3,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 145
+     },
+     "90": {
+      "niveau": 12,
+      "minax": 58,
+      "objets": 9,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 150
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 63,
+      "objets": 34,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 154
+     },
+     "attente": 26,
+     "vide": null
+    },
+    "passage": {
+     "30": {
+      "niveau": 3,
+      "minax": 62,
+      "objets": 1,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 145
+     },
+     "90": {
+      "niveau": 6,
+      "minax": 58,
+      "objets": 3,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 123
+     },
+     "365": {
+      "niveau": 13,
+      "minax": 38,
+      "objets": 13,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 86
+     },
+     "attente": 49,
+     "vide": null
+    },
+    "pause": {
+     "30": {
+      "niveau": 7,
+      "minax": 59,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 137
+     },
+     "90": {
+      "niveau": 7,
+      "minax": 59,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 137
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 62,
+      "objets": 36,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 152
+     },
+     "attente": 15,
+     "vide": null
+    },
+    "nouveau": {
+     "30": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 0
+     },
+     "90": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 0
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 54,
+      "objets": 37,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 137
+     },
+     "attente": 17,
+     "vide": null
+    }
+   },
+   "statues": 6,
+   "paliers": [
+    0,
+    0,
+    0.12128205128205129,
+    0.8787179487179487
+   ]
+  },
+  "arrivages": {
+   "lignes": {
+    "quotidien": {
+     "30": {
+      "niveau": 10,
+      "minax": 59,
+      "objets": 8,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 135
+     },
+     "90": {
+      "niveau": 17,
+      "minax": 63,
+      "objets": 24,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 141
+     },
+     "365": {
+      "niveau": 36,
+      "minax": 62,
+      "objets": 96,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 145
+     },
+     "attente": 9,
+     "vide": null
+    },
+    "habitue": {
+     "30": {
+      "niveau": 8,
+      "minax": 75,
+      "objets": 6,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 156
+     },
+     "90": {
+      "niveau": 14,
+      "minax": 66,
+      "objets": 16,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 141
+     },
+     "365": {
+      "niveau": 30,
+      "minax": 83,
+      "objets": 67,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 162
+     },
+     "attente": 14,
+     "vide": null
+    },
+    "weekend": {
+     "30": {
+      "niveau": 6,
+      "minax": 91,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 173
+     },
+     "90": {
+      "niveau": 12,
+      "minax": 62,
+      "objets": 12,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 146
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 92,
+      "objets": 49,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 174
+     },
+     "attente": 20,
+     "vide": null
+    },
+    "passage": {
+     "30": {
+      "niveau": 3,
+      "minax": 85,
+      "objets": 2,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 169
+     },
+     "90": {
+      "niveau": 6,
+      "minax": 74,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 146
+     },
+     "365": {
+      "niveau": 13,
+      "minax": 94,
+      "objets": 21,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 156
+     },
+     "attente": 40,
+     "vide": null
+    },
+    "pause": {
+     "30": {
+      "niveau": 7,
+      "minax": 92,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 170
+     },
+     "90": {
+      "niveau": 7,
+      "minax": 92,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 170
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 73,
+      "objets": 46,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 156
+     },
+     "attente": 12,
+     "vide": null
+    },
+    "nouveau": {
+     "30": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 0
+     },
+     "90": {
+      "niveau": 1,
+      "minax": 0,
+      "objets": 0,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 0
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 83,
+      "objets": 46,
+      "verse": 0,
+      "disponibles": 148,
+      "minaxHaut": 169
+     },
+     "attente": 14,
+     "vide": null
+    }
+   },
+   "statues": 6,
+   "paliers": [
+    0,
+    0,
+    0.12128205128205129,
+    0.8787179487179487
+   ]
+  }
+ },
+ "groupes": {
+  "petit": {
+   "lignes": {
+    "quotidien": {
+     "30": {
+      "niveau": 10,
+      "minax": 63,
+      "objets": 8,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 135
+     },
+     "90": {
+      "niveau": 17,
+      "minax": 58,
+      "objets": 23,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 138
+     },
+     "365": {
+      "niveau": 36,
+      "minax": 57,
+      "objets": 96,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 162
+     },
+     "attente": 10,
+     "vide": null
+    },
+    "weekend": {
+     "30": {
+      "niveau": 6,
+      "minax": 85,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 153
+     },
+     "90": {
+      "niveau": 11,
+      "minax": 73,
+      "objets": 12,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 147
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 88,
+      "objets": 48,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 171
+     },
+     "attente": 20,
+     "vide": null
+    },
+    "passage": {
+     "30": {
+      "niveau": 3,
+      "minax": 84,
+      "objets": 2,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 173
+     },
+     "90": {
+      "niveau": 6,
+      "minax": 79,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 159
+     },
+     "365": {
+      "niveau": 13,
+      "minax": 83,
+      "objets": 21,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 153
+     },
+     "attente": 41,
+     "vide": null
+    }
+   },
+   "statues": 6,
+   "paliers": [
+    0,
+    0.017243589743589742,
+    0.21865384615384614,
+    0.764102564102564
+   ]
+  },
+  "rare": {
+   "lignes": {
+    "habitue": {
+     "30": {
+      "niveau": 8,
+      "minax": 69,
+      "objets": 6,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 153
+     },
+     "90": {
+      "niveau": 14,
+      "minax": 53,
+      "objets": 16,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 134
+     },
+     "365": {
+      "niveau": 30,
+      "minax": 83,
+      "objets": 66,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 160
+     },
+     "attente": 15,
+     "vide": null
+    },
+    "weekend": {
+     "30": {
+      "niveau": 6,
+      "minax": 89,
+      "objets": 4,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 163
+     },
+     "90": {
+      "niveau": 11,
+      "minax": 62,
+      "objets": 12,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 141
+     },
+     "365": {
+      "niveau": 24,
+      "minax": 94,
+      "objets": 48,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 187
+     },
+     "attente": 20,
+     "vide": null
+    },
+    "passage": {
+     "30": {
+      "niveau": 3,
+      "minax": 86,
+      "objets": 2,
+      "verse": 0,
+      "disponibles": 152,
+      "minaxHaut": 171
+     },
+     "90": {
+      "niveau": 6,
+      "minax": 73,
+      "objets": 5,
+      "verse": 0,
+      "disponibles": 161,
+      "minaxHaut": 151
+     },
+     "365": {
+      "niveau": 13,
+      "minax": 81,
+      "objets": 21,
+      "verse": 0,
+      "disponibles": 200,
+      "minaxHaut": 157
+     },
+     "attente": 41,
+     "vide": null
+    }
+   },
+   "statues": 6,
+   "paliers": [
+    0,
+    0.01044871794871795,
+    0.25083333333333335,
+    0.7387179487179487
+   ]
+  }
+ }
+}

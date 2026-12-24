@@ -1,0 +1,57 @@
+{
+  "_lire": "x, y : où poser le milieu du bas de l'image du compagnon, en % de l'image du diorama. h : la hauteur du fichier du compagnon (3:4, public/bande/compagnons/), en % de celle du diorama ; la figurine elle-même, sans le vide au-dessus, en fait environ 45 %. duo : la même chose pour deux compagnons côte à côte, à poser dans cet ordre (le second passe devant).",
+  "lune": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54
+  },
+  "western": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54
+  },
+  "abordage": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54
+  },
+  "lagon": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54
+  },
+  "manoir": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54,
+    "duo": [
+      {
+        "x": 36.6,
+        "y": 81.5,
+        "h": 44
+      },
+      {
+        "x": 63.5,
+        "y": 82.6,
+        "h": 44
+      }
+    ]
+  },
+  "temple": {
+    "x": 50.0,
+    "y": 82.2,
+    "h": 54,
+    "duo": [
+      {
+        "x": 36.6,
+        "y": 81.5,
+        "h": 44
+      },
+      {
+        "x": 63.5,
+        "y": 82.6,
+        "h": 44
+      }
+    ]
+  }
+}
