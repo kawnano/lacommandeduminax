@@ -21,12 +21,9 @@
 <nav class="barre onglets fixe" aria-label="Navigation principale" data-nav></nav>
 <main class="recos contenu">
   <h1 class="cache">Recos</h1>
-  <nav class="titres" aria-label="Recos">
-    <button aria-pressed="true" data-vue="fil">Le fil</button>
-    <button aria-pressed="false" data-vue="mur">Le mur</button>
-    <button aria-pressed="false" data-vue="liste">Ma liste<sup id="nb"></sup></button>
-  </nav>
-  <div class="tri" id="tri" role="group" aria-label="Trier par genre"></div>
+  <nav class="tri" id="tri" aria-label="Les thèmes"></nav>
+  <button class="ma-liste" data-liste><img src="img/signet.webp" alt=""><span>Ma liste</span><b id="nb"></b></button>
+  <p class="enseigne" id="enseigne" hidden></p>
   <section class="cote" aria-label="En ce moment"><h2>En ce moment</h2><ul id="moments"></ul></section>
   <section id="page"></section>
 </main>

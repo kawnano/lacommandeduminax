@@ -51,8 +51,8 @@ for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine"):
     im.save(f"{OUT}/img/d-{n}.webp", quality=80, method=6)
     decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
 
-# Le mur de briques, peint d'une couleur par lieu.
-MURS = dict(cinema="#8f2129", salon="#4d3596", disques="#22408a", biblio="#2a6650", arcade="#8a2c86", resto="#b9592a", cabine="#c9587f")
+# Les briques du resto. Les murs des autres lieux sont dessinés dans app.css.
+MURS = dict(resto="#b9592a")
 brique = Image.open(f"{D}/mur.png").convert("L").resize((900, 600))
 for n, c in MURS.items():
     teinte = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
