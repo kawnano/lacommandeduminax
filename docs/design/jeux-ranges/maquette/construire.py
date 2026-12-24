@@ -14,7 +14,7 @@ os.makedirs(sortie, exist_ok=True)
 page = open(source, encoding="utf-8").read()
 css = "\n".join(urllib.request.urlopen(SITE + u).read().decode() for u in re.findall(r'<link rel="stylesheet" href="([^"]+)"', page))
 corps = page[page.index("<body") : page.index("</body>")]
-for motif in (r"<script.*?</script>", r"<nextjs-portal.*?</nextjs-portal>", r"<next-route-announcer.*?</next-route-announcer>"):
+for motif in (r"<link[^>]*>", r"<script.*?</script>", r"<nextjs-portal.*?</nextjs-portal>", r"<next-route-announcer.*?</next-route-announcer>"):
     corps = re.sub(motif, "", corps, flags=re.S)
 # Une seule taille par image : la plus grande utile à la maquette.
 corps = re.sub(r'(/jeux/affiches/\w+)\.webp(\?v=\w+)?" srcset="[^"]*"', r'\1-moyen.webp"', corps)
