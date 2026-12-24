@@ -1,6 +1,6 @@
 """Les décors de Recos : un lieu en vraie 3D par genre d'œuvre, avec un cadre vide au milieu où la page pose l'affiche.
 
-    python3 decors.py <cinema|salon|disques|biblio|arcade|resto|cabine|mur|rayon> [fini]   → /tmp/affiches/reco-<nom>.png et la place du cadre dans reco-<nom>.json
+    python3 decors.py <cinema|salon|disques|biblio|arcade|resto|affaires|mur|rayon> [fini]   → /tmp/affiches/reco-<nom>.png et la place du cadre dans reco-<nom>.json
 
 Vue de face, sans aucune perspective sur le cadre : la page n'a qu'à poser une image droite par-dessus.
 """
@@ -94,7 +94,7 @@ def plante(x, y, z=0.0, t=1.0, pot="#e8643c", vert="#3f9a57"):
 OR = dict(couleur="#f0b43c", mat=0.22, metal=1.0)
 yeux = dict(flou=((0, 0, CZ), 2.2))
 D = 8.3333
-F = dict(cinema=((0.02, 0.03, 0.09), 1), salon=((0.10, 0.06, 0.2), 1), disques=((0.03, 0.02, 0.10), 1), biblio=((0.10, 0.08, 0.05), 1), arcade=((0.03, 0.01, 0.10), 1), resto=((0.95, 0.75, 0.6), 0.45), cabine=((1, 0.85, 0.88), 0.5), mur=((0.8, 0.85, 1), 0.5), rayon=((0.9, 0.7, 0.5), 0.35))[nom]
+F = dict(cinema=((0.02, 0.03, 0.09), 1), salon=((0.10, 0.06, 0.2), 1), disques=((0.03, 0.02, 0.10), 1), biblio=((0.10, 0.08, 0.05), 1), arcade=((0.03, 0.01, 0.10), 1), resto=((0.95, 0.75, 0.6), 0.45), affaires=((0.72, 0.95, 0.92), 0.5), mur=((0.8, 0.85, 1), 0.5), rayon=((0.9, 0.7, 0.5), 0.35))[nom]
 scene(*F)
 LAMPE = matiere("#ffdf9e", 0.4, lueur=9)
 camera((0, -D, CZ - 0.18), (0, 0, CZ - 0.18), 50, **yeux)
@@ -347,40 +347,63 @@ if nom == "resto":
     zone((-4, -6, 6), (0, 0, 2.2), 620, "#ffe2b8", 2.5)
     zone((4, -4, 3), (0, 0, 2), 130, "#ffb0a0", 3)
 
-if nom == "cabine":
+if nom == "affaires":                            # la boutique des bons plans : étiquettes géantes, sacs, cadeaux, outils
     cadre(2.16, 2.88, 0.35)
-    boite((18, 0.2, 9), matiere("#ffd3dc", 0.8), (0, 1.2, 4), bord=0)
+    boite((18, 0.2, 9), matiere("#17a08f", 0.75), (0, 1.2, 4), bord=0)
     for i in range(-14, 15):
-        boite((0.05, 0.1, 9), matiere("#ffbccb", 0.7), (i * 0.5, 1.08, 4), bord=0.02)
-    o = matiere(**OR)
-    boite((2.7, 0.35, 3.42), matiere("#fff4ea", 0.35, vernis=0.5), (0, 0.24, CZ), bord=0.12)
-    bordure(2.16, 2.88, 0.09, 0.2, o, -0.02, 0.04)
-    ampoules(2.16, 2.88, 0.34, 34, matiere("#fff0cf", 0.4, lueur=6), 0.02, 0.07)
-    rouge = matiere("#e2355f", 0.62)
-    for x in (-1, 1):
-        rideau(x * 1.62, x * 2.75, 0.03, 4.95, -0.25, rouge, 6, 0.12)
-        tore(0.3, 0.05, o, (x * 2.2, -0.25, 2.1), (0, 0, 0), (1.9, 0.9, 1))
-    tube([(-5, -0.25, 4.95), (5, -0.25, 4.95)], 0.055, o)
-    for i in range(12):
-        for x in (-1, 1):
-            tore(0.09, 0.018, o, (x * (1.65 + i * 0.1), -0.25, 4.95), (0, 90, 0))
-    boite((3.0, 0.9, 0.5), matiere("#fff4ea", 0.4, vernis=0.4), (0, 0.1, 0.62), bord=0.1)
-    boite((2.9, 0.86, 0.35), rouge, (0, 0.1, 0.22), bord=0.05)
-    damier("#fff4ea", "#5b2a4a", 0.8, 0.14)
-    # Le portant et ses habits, les boîtes.
-    for x in (2.95, 4.6):
-        tube([(x, -0.6, 0), (x, -0.6, 3.1)], 0.045, o)
-    tube([(2.95, -0.6, 3.1), (4.6, -0.6, 3.1)], 0.045, o)
-    T = [(-.42, 1.05), (-.85, .95), (-1.45, .35), (-1.08, -.05), (-.8, .15), (-.8, -1.2), (.8, -1.2), (.8, .15), (1.08, -.05), (1.45, .35), (.85, .95), (.42, 1.05), (.2, .82), (-.2, .82)]
-    for i, c_ in enumerate(("#ffcf3d", "#2d6fd0", "#2fa7a0", "#ff7a3d", "#7d5bd6")):
-        forme(T, 0.13, matiere(c_, 0.8), (3.15 + i * 0.3, -0.62 - 0.01 * i, 2.05), (90, 0, 62), 0.05, taille=0.72)
-        tube([(3.15 + i * 0.3, -0.6, 2.72), (3.15 + i * 0.3, -0.6, 3.05)], 0.016, matiere("#d9dbe6", 0.2, metal=1))
-    for i, (l, h, c_, r) in enumerate(((1.15, 0.42, "#2fa7a0", 6), (1.0, 0.4, "#ffcf3d", -8), (0.85, 0.36, "#7d5bd6", 4))):
-        z = 0.21 + (0, 0.42, 0.81)[i]
-        boite((l, 0.75, h), matiere(c_, 0.5), (-3.45, -0.7, z), (0, 0, r), bord=0.03)
-        boite((l + 0.05, 0.8, 0.13), matiere("#fff4ea", 0.5), (-3.45, -0.7, z + h / 2 - 0.05), (0, 0, r), bord=0.03)
-    zone((0, -6, 6), (0, 0, 2.2), 520, "#fff0e4", 3)
-    zone((-4, -4, 4), (-2, 0, 1.5), 160, "#ffc0d4", 3)
+        boite((0.3, 0.08, 9), matiere("#1fae9c", 0.7), (i * 0.62, 1.08, 4), bord=0.03)
+    o, jaune, creme, rouge = matiere(**OR), matiere("#ffc62e", 0.34, vernis=0.5), matiere("#fff4dc", 0.45), matiere("#e2281c", 0.34, vernis=0.5)
+    boite((2.78, 0.35, 3.5), jaune, (0, 0.24, CZ), bord=0.14)
+    bordure(2.16, 2.88, 0.08, 0.2, creme, -0.02, 0.04)
+    ampoules(2.16, 2.88, 0.34, 26, matiere("#fff0cf", 0.4, lueur=6), 0.02, 0.055)
+    # Le store, au-dessus.
+    n = 26
+    for i in range(n):
+        l = 13 / n
+        x, m = -6.5 + (i + 0.5) * l, rouge if i % 2 else creme
+        boite((l, 1.2, 0.05), m, (x, -0.1, 5.02), (38, 0, 0), bord=0.012)
+        cylindre(l / 2, 0.05, m, (x, -0.58, 4.62), (90, 0, 0), bord=0.01)
+    # Le comptoir sous l'affiche.
+    boite((3.5, 0.95, 0.14), creme, (0, 0.0, 0.84), bord=0.05)
+    boite((3.3, 0.8, 0.78), rouge, (0, 0.1, 0.39), bord=0.05)
+    for x in (-1.1, 0, 1.1):
+        boite((0.9, 0.06, 0.46), matiere("#c51f16", 0.4), (x, -0.32, 0.4), bord=0.05)
+
+    def etiquette(x, z, t, c_, r, mot, y=-0.55):
+        """Une étiquette de prix qui pend, avec son œillet et sa ficelle."""
+        P = [(-0.42, 0.42), (0.0, 0.8), (0.42, 0.42), (0.42, -0.75), (-0.42, -0.75)]
+        forme(P, 0.12, c_, (x, y, z), (90, r, 0), 0.05, taille=t)
+        a = math.radians(r)
+        hx, hz = x + 0.5 * t * math.sin(a), z + 0.5 * t * math.cos(a)
+        tore(0.1 * t, 0.032 * t, o, (hx, y - 0.08 * t, hz), (90, 0, 0))
+        tube([(hx, y - 0.1 * t, hz), (hx + 0.05, y, (hz + 4.5) / 2), (hx, y + 0.05, 4.6)], 0.014, matiere("#fff4dc", 0.6), lisse=True)
+        texte(mot, matiere("#1d1708", 0.5) if c_ is not rouge else creme, (0.95 if mot == "%" else 0.46) * t, 0.05, ou=(x - 0.2 * t * math.sin(a), y - 0.09 * t, z - 0.22 * t), tourne=(90, r, 0))
+
+    etiquette(-2.25, 3.3, 1.12, jaune, -7, "%")
+    etiquette(-3.45, 2.75, 0.95, creme, 6, "-50")
+    etiquette(2.25, 2.95, 1.12, creme, 7, "%")
+    etiquette(3.5, 3.35, 0.95, rouge, -6, "-30")
+    damier("#fff4dc", "#0f6f68", 0.8, 0.14)
+    # Des sacs, des cadeaux, une boîte à outils.
+    for x, y, l, h, c_, r in ((-2.35, -0.75, 0.95, 1.25, jaune, 8), (-3.3, -0.35, 1.05, 1.5, rouge, -8)):
+        boite((l, 0.5, h), c_, (x, y, h / 2), (0, 0, r), bord=0.03)
+        for d in (-0.2, 0.2):
+            tube([(x - 0.2, y + d, h - 0.02), (x - 0.17, y + d, h + 0.3), (x + 0.17, y + d, h + 0.3), (x + 0.2, y + d, h - 0.02)], 0.028, creme, lisse=True)
+        etoile = [((0.26 if i % 2 == 0 else 0.13) * math.cos(math.radians(90 + 36 * i)), (0.26 if i % 2 == 0 else 0.13) * math.sin(math.radians(90 + 36 * i))) for i in range(10)]
+        forme(etoile, 0.04, creme, (x + 0.27 * math.sin(math.radians(r)), y - 0.27 * math.cos(math.radians(r)), h * 0.48), (90, 0, r), 0.012)
+    bleu, acier = matiere("#2d6fd0", 0.35, vernis=0.5), matiere("#dfe4ea", 0.22, metal=1.0)
+    boite((1.5, 0.7, 0.62), bleu, (2.75, -0.75, 0.33), (0, 0, -7), bord=0.05)       # la boîte à outils
+    boite((1.54, 0.74, 0.12), matiere("#2359ac", 0.35), (2.75, -0.75, 0.66), (0, 0, -7), bord=0.03)
+    tube([(2.4, -0.71, 0.7), (2.42, -0.71, 0.96), (3.08, -0.79, 0.96), (3.1, -0.79, 0.7)], 0.05, jaune, lisse=True)
+    boite((0.22, 0.06, 0.16), acier, (2.7, -1.13, 0.6), (0, 0, -7), bord=0.02)
+    cadeau = ((4.0, -0.3, 0.55, 1.1, "#ff7a3d"), (3.95, -0.3, 1.45, 0.72, "#7d5bd6"))
+    for x, y, z, l, c_ in cadeau:
+        boite((l, l * 0.8, l if l > 1 else 0.7), matiere(c_, 0.45), (x, y, z), (0, 0, 9), bord=0.04)
+        boite((0.16, l * 0.83, (l if l > 1 else 0.7) + 0.03), creme, (x, y, z), (0, 0, 9), bord=0.02)
+    for s_ in (-1, 1):
+        tore(0.16, 0.05, creme, (3.95 + s_ * 0.17, -0.3, 1.92), (90, 0, s_ * 25), (1, 1, 0.8))
+    zone((0, -6, 6), (0, 0, 2.2), 560, "#fff4e0", 3)
+    zone((-4, -4, 4), (-2, 0, 1.5), 170, "#ffe9b0", 3)
 
 # ---------------------------------------------------------------- deux surfaces qui se répètent sans raccord
 REPETE = dict(mur=(6.0, 4.0, 1200, 800), rayon=(6.0, 4.2, 1200, round(840 * math.cos(math.radians(14))))).get(nom)

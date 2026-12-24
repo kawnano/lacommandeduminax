@@ -11,5 +11,8 @@ Date : 24/12/2026. Le PO, sur la huitième maquette : « c'est beaucoup mieux ma
 - « Je voudrais que pour les restos ou les habits on puisse rajouter une localisation ou un lien. »
 - « Le bouton plus, ça doit rester juste un plus stylisé, là ça prend un peu trop de place. Il ne faut pas sortir de l'appli en ajoutant une adresse, je veux que ce soit ultra simple. »
 - « Je veux qu'il y ait un bouton écouter ou regarder qui t'emmène sur ton service de streaming (YouTube Music, Spotify ou Apple Music, Stremio pour les films ou séries), selon ton choix et la disponibilité. Je veux aussi que les gens puissent partager leurs playlists facilement et que les gens puissent les importer en un bouton. »
+- « Ajoutons au moins YouTube Music » : l'import de playlist de la première version ne marche qu'avec YouTube Music.
+- « À la place d'habit j'appellerais ça bon plan, pour pouvoir ajouter des promos, des bons deals, des outils, etc. » Le thème Habits devient « Bons plans », avec sa boutique en décor.
+- « La tomate doit se jeter sur l'affiche et s'éclabousser quand tu cliques dessus. » Et : « la personne qui a reco se reçoit la tomate quand elle se connecte la prochaine fois ».
 
-Les thèmes en menu et leur décor sont gardés (`2026-12-24-recos-une-seule-page.md`). La construction sur le site n'est pas encore décidée.
+Les thèmes en menu et leur décor sont gardés (`2026-12-24-recos-une-seule-page.md`). La construction a commencé sur la branche ; rien n'est fusionné avant l'accord du PO.

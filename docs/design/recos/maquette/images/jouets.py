@@ -124,6 +124,32 @@ if quoi in('lieu','lien'):                                 # où trouver un rest
     for o in L:o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in T])
     camera((0,-9,.4),(0,0,0 if quoi=='lien' else -.02),92)
+if quoi=='eclat':                                          # la tomate écrasée sur l'affiche, vue de face
+    import random;random.seed(11);r=matiere('#d9240f',.12,vernis=1);n=15;P=[]
+    for k in range(n):                                     # des langues de jus, longues et courtes, autour d'une flaque
+        a=2*math.pi*(k+random.uniform(-.22,.22))/n;l=random.uniform(1.35,2.15) if k%2 else random.uniform(1.0,1.35);d=2*math.pi/n
+        for t,q in((-.42,.78),(-.13,l*.8),(-.1,l),(.1,l),(.13,l*.8)):P.append((q*math.cos(a+t*d),q*math.sin(a+t*d)))
+        if k%2:                                            # la goutte partie devant
+            q=l+random.uniform(.2,.42);sphere(random.uniform(.08,.17),r,(q*math.cos(a),-.02,q*math.sin(a)),taille=(1,.5,1))
+    forme(doux(P,4,.25),.34,r,tourne=(90,0,0),bord=.16)
+    forme(doux([(q*.62*math.cos(a),q*.62*math.sin(a)) for a,q in((2*math.pi*i/11,random.uniform(.8,1.15)) for i in range(11))],3,.25),.3,matiere('#f0452a',.16,vernis=1),ou=(-.05,-.14,.03),tourne=(90,0,0),bord=.14)
+    for i in range(17):                                    # les pépins
+        a,q=random.random()*6.28,random.uniform(.15,.95);sphere(.075,matiere('#ffd98a',.3,vernis=.6),(q*math.cos(a),-.31 if q<.6 else -.2,q*math.sin(a)),(0,math.degrees(a),0),(1.5,.6,.8))
+    v=matiere('#3f9a3a',.45)                               # la queue, au milieu
+    for k in range(5):
+        a=k*2*math.pi/5+.4;sphere(.42,v,(.1+.3*math.cos(a),-.36,.08+.3*math.sin(a)),(0,-math.degrees(a),0),(1,.16,.3))
+    camera((0,-9,0),(0,0,0),62)
+if quoi=='bonplan':                                        # une étiquette de prix
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e);L=[]
+    L.append(forme(doux([(-.86,-1.32),(.86,-1.32),(.86,.5),(.3,1.2),(-.3,1.2),(-.86,.5)],3,.16),.6,matiere('#ffc62e',.26,vernis=.7),tourne=(90,0,0),bord=.17))
+    r=matiere('#e2281c',.26,vernis=.7)
+    L.append(tube([(.2*math.cos(2*math.pi*i/40),-.33,.66+.2*math.sin(2*math.pi*i/40)) for i in range(40)],.075,matiere('#fff6e2',.3,vernis=.5),ferme=True))
+    L.append(tube([(0,-.36,.66),(.1,-.5,1.2),(.6,-.1,1.62),(1.05,.1,1.3)],.06,r,lisse=True))
+    for x,z in((-.36,-.08),(.36,-.78)):L.append(tube([(x+.17*math.cos(2*math.pi*i/40),-.36,z+.17*math.sin(2*math.pi*i/40)) for i in range(40)],.085,r,ferme=True))
+    L.append(tube([(-.4,-.36,-.88),(.4,-.36,.02)],.095,r))
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in(-6,-14,-20)])
+    camera((0,-9,.4),(.03,0,.1),92)
 if quoi=='plus':                                           # ajouter une reco
     e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e)
     def croix(b,l):return doux([(-l,b),(-l,-b),(-b,-b),(-b,-l),(b,-l),(b,-b),(l,-b),(l,b),(b,b),(b,l),(-b,l),(-b,b)],3,.24)
@@ -172,7 +198,7 @@ if quoi=='tshirt':
     e.rotation_euler=Euler([math.radians(v) for v in(-6,0,-22)])
     camera((0,-9,1.2),(0,0,0),84)
 zone((-4,-6,6),(0,0,0),520,'#fff6e6',4);zone((5,-4,2),(0,0,0),130,'#dfeaff',4);zone((0,5,5),(0,0,0),260,'#ffffff',3)
-r=s.render;r.film_transparent=True;r.resolution_x=r.resolution_y=384;r.resolution_percentage=100
+r=s.render;r.film_transparent=True;r.resolution_x=r.resolution_y=768 if quoi=='eclat' else 384;r.resolution_percentage=100
 bpy.context.scene.camera.data.sensor_width=36
 s.cycles.samples=40;s.cycles.use_denoising=True;r.threads_mode='FIXED';r.threads=2
 r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA'

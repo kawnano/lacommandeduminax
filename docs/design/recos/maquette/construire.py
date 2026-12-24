@@ -28,11 +28,12 @@ for n in ("index.html", "app.css", "app.js"):
 
 for m in ("maison", "trophee", "manette", "bazar", "reglages"):
     shutil.copy(f"{R}/public/menu/{m}.webp", f"{OUT}/img/")
-for m in ("recos", "burger", "tshirt", "jaime", "nul", "signet", "bulle", "de", "film", "tele", "disque", "livre", "lieu", "lien", "plus", "lecture", "cassette"):
+for m in ("recos", "burger", "bonplan", "eclat", "jaime", "nul", "signet", "bulle", "de", "film", "tele", "disque", "livre", "lieu", "lien", "plus", "lecture", "cassette"):
     shutil.copy(f"{ICI}/images/{m}.webp", f"{OUT}/img/")
 shutil.copy(f"{R}/public/bande/portraits/gobelin-256.webp", f"{OUT}/img/tete-gobelin.webp")
 for f in "nain gobelin chat parrain randonneur coureur gorille ours durag".split():
     shutil.copy(f"{R}/public/bande/portraits/{f}-256.webp", f"{OUT}/img/p-{f}.webp")
+shutil.copy(f"{R}/public/bande/portraits/nain-512.webp", f"{OUT}/img/g-nain.webp")
 
 def fond(im):
     """Le fond de la vitrine : l'image réduite à quelques points, que le navigateur étale en couleurs douces."""
@@ -45,8 +46,8 @@ def fond(im):
 D = os.path.join(SRC, "../decors")
 decors = {}
 # La couleur qui prolonge chaque lieu vers le bas, sous les textes.
-SOLS = dict(cinema="#1c0508", salon="#1f1040", disques="#0b0b30", biblio="#231006", arcade="#0d0730", resto="#4a1c0c", cabine="#43102c")
-for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "cabine"):
+SOLS = dict(cinema="#1c0508", salon="#1f1040", disques="#0b0b30", biblio="#231006", arcade="#0d0730", resto="#4a1c0c", affaires="#062f2b")
+for n in ("cinema", "salon", "disques", "biblio", "arcade", "resto", "affaires"):
     im = Image.open(f"{D}/{n}.png").convert("RGB")
     im.save(f"{OUT}/img/d-{n}.webp", quality=80, method=6)
     decors[n] = {**json.loads(lire(f"{D}/{n}.json")), "sol": SOLS[n]}
@@ -61,7 +62,7 @@ for n, c in MURS.items():
 oeuvres = json.loads(lire(f"{SRC}/oeuvres.json"))
 for o in oeuvres:
     im = Image.open(f"{SRC}/{o['fichier']}").convert("RGB")
-    if o["type"] in ("resto", "vetement"):
+    if o["type"] in ("resto", "bonplan"):
         im = ImageOps.fit(im, (800, 864))
     im.thumbnail((800, 900))
     o["fond"] = fond(im)

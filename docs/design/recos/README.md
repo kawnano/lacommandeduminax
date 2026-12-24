@@ -5,7 +5,7 @@ Demande du PO du 23/12/2026 : un fil où l'on se conseille des films, des série
 ## L'idée
 L'œuvre est la vedette. Celui qui conseille n'est qu'une petite tête à côté de sa phrase. Réagir se fait en un toucher avec trois vrais objets : un cœur (« J'aime »), une tomate (« Nul », elle s'écrase sur l'affiche), un marque-page (« Je note », garde dans sa liste). Le même toucher annule.
 
-Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Musique, Livres, Jeux, Restos, Habits, un objet en 3D chacun. Toucher un thème filtre toute la page et lui donne son décor.
+Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Musique, Livres, Jeux, Restos, Bons plans, un objet en 3D chacun. Toucher un thème filtre toute la page et lui donne son décor.
 
 De haut en bas, partout pareil :
 1. le menu des thèmes, avec « Ma liste » au bout de la même ligne (un marque-page qui ouvre les affiches gardées, et un dé qui choisit) ;
@@ -26,7 +26,7 @@ Pas de rangée « En ce moment », elle faisait doublon avec les recos. Si la pe
 | Livres | la biblio : bois, dos de livre relié |
 | Jeux | l'arcade : grille au néon, fronton jaune |
 | Restos | le resto : briques orange, auvent rayé |
-| Habits | la cabine : rayures roses, miroir à ampoules |
+| Bons plans | la boutique : rayures vertes, étiquettes de prix géantes, enseigne en étiquette |
 
 Les murs et les enseignes sont dessinés en CSS (`app.css`), sauf les briques.
 
@@ -51,11 +51,11 @@ Avis du PO déjà donnés, le 23/12 : première version, « les figurines prenne
 
 ## Refaire la maquette
 `python3 maquette/construire.py /mnt/project-files/recos/images <dossier de sortie>` (Pillow). Les affiches et les photos ne sont pas dans le dépôt : elles sont dans les fichiers du projet.
-Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), Dale Cruse (burger), Paul Sableman (sushis), Shinji (baskets), beatrice contardi (veste).
+Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), Dale Cruse (burger), Paul Sableman (sushis), Shinji (baskets), beatrice contardi (veste), MIKI Yoshihito (casque), Dan4th Nicholas (cafetière).
 
 ## Où le trouver
 
-Un resto ou un vêtement s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Dans la maquette, les adresses proposées sont inventées. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
+Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Dans la maquette, les adresses proposées sont inventées. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
 
 ## Écouter, regarder, importer
 
@@ -64,3 +64,7 @@ Un resto ou un vêtement s'ajoute sur un seul écran : photo, nom, une ligne « 
 - Une playlist se partage en collant son lien. « Importer » la copie dans le service de chacun, en un toucher, et dit combien de titres ont été trouvés.
 
 Simulé dans la maquette : l'import, le nom et la pochette d'une playlist collée, et l'album absent d'Apple Music (celui de Laylow, pris comme exemple). Ce que chaque service permet vraiment : `docs/decisions/a-trancher/2026-12-24-recos-ecouter-regarder-importer.md`.
+
+## La tomate
+
+Elle part de l'objet qu'on touche, vole jusqu'à l'affiche (au milieu de ce qu'on en voit), s'écrase, éclabousse, coule, puis s'efface. À sa prochaine visite, celui qui a conseillé la prend en pleine tête : on voit qui l'a lancée et pour quelle reco, « M'essuyer » ferme. Plusieurs tomates arrivent l'une après l'autre. Avec les mouvements réduits, elle apparaît écrasée, sans vol ni coulure animée.

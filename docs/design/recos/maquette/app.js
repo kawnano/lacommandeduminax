@@ -5,12 +5,12 @@ const net=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const simple=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').toLowerCase();
 const TRAITS={plus:'M12 5v14M5 12h14',coche:'M5 12.5 10 17.5 19 7',croix:'M6 6l12 12M18 6 6 18',gauche:'M14.5 5 7.5 12l7 7',droite:'M9.5 5l7 7-7 7',recherche:'M10.5 4.5a6 6 0 1 0 .01 0ZM15 15l5 5',crayon:'M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3',photo:'M4 7h4l1.5-2.5h5L16 7h4v12H4ZM12 9.5a3.2 3.2 0 1 0 .01 0Z',
 signet:'M7 4h10v16l-5-4-5 4Z',fleche:'M12 19V5M6 11l6-6 6 6',coeur:'M12 20 4.6 12.6a4.7 4.7 0 0 1 6.7-6.6l.7.7.7-.7a4.7 4.7 0 0 1 6.7 6.6Z',film:'M4 5h16v14H4ZM8 5v14M16 5v14M4 9.7h4M4 14.300h4M16 9.700h4M16 14.300h4',tele:'M3.500 7h17v11h-17ZM8.500 21h7M8.500 3.500 12 7l3.500-3.500',note:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18ZM19 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 19 16Z',livre:'M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500ZM12 6.500v13',
-manette:'M6 8h12a4 4 0 0 1 3.900 4.900l-1 4A3 3 0 0 1 15.600 18L14 16h-4l-1.600 2a3 3 0 0 1-5.300-1.100l-1-4A4 4 0 0 1 6 8ZM8 11v3M6.500 12.500h3M16.500 12.500h.01',couverts:'M7 3v18M4.500 3v5a2.500 2.500 0 0 0 5 0V3M17 21v-7h-2.500c0-6 1-10 2.500-11Z',cintre:'M12 8.500V7.300a2 2 0 1 0-2-2M12 8.500 21 16v1.500H3V16Z'};
+manette:'M6 8h12a4 4 0 0 1 3.900 4.900l-1 4A3 3 0 0 1 15.600 18L14 16h-4l-1.600 2a3 3 0 0 1-5.300-1.100l-1-4A4 4 0 0 1 6 8ZM8 11v3M6.500 12.500h3M16.500 12.500h.01',couverts:'M7 3v18M4.500 3v5a2.500 2.500 0 0 0 5 0V3M17 21v-7h-2.500c0-6 1-10 2.500-11Z',etiquette:'M4 12V4h8l8 8-8 8ZM8 8h.01'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAITS[n]}"/></svg>`;
 const NOMS={nain:'Le Nain',gobelin:'Le Roi gobelin',chat:'Le Chat',parrain:'Le Parrain',randonneur:'Le Randonneur',coureur:'Le Roi du mercato',gorille:'Le Gorille',ours:"L'Ours",durag:'Le Dealer'};
 const COURT={gobelin:'Gobelin',chat:'Chat',parrain:'Parrain',randonneur:'Randonneur',coureur:'Mercato',gorille:'Gorille',ours:'Ours',durag:'Dealer'};
 const MOI='nain',nom=f=>f===MOI?'Toi':NOMS[f];
-const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],playlist:['Playlist','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],vetement:['Vêtement','cintre']};
+const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],playlist:['Playlist','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],bonplan:['Bon plan','etiquette']};
 const TETE=f=>`<img class="tete" src="img/p-${f}.webp" alt="${net(nom(f))}">`;
 const O=Object.fromEntries(OEUVRES.map(o=>[o.id,{...o,image:`img/${o.id}.webp`}]));
 
@@ -22,6 +22,7 @@ const RECOS=[
  {id:3,o:'pizza',de:'parrain',quand:'3 h',dit:'Demandez la table du fond.',reac:{ours:'aime',coureur:'note',durag:'note'},mots:[['ours',"J'en ai pris deux."]]},
  {id:4,o:'lux',de:'chat',quand:'hier',dit:'Au casque, dans le noir.',reac:{durag:'aime',gobelin:'nul'},mots:[['gobelin','Ça manque de basses.']]},
  {id:5,o:'baskets',de:'durag',quand:'hier',dit:'Prenez une pointure au-dessus.',reac:{coureur:'note'},mots:[]},
+ {id:93,o:'casque',de:'coureur',quand:'hier',dit:'Moitié prix jusqu\'à dimanche.',reac:{chat:'note',gorille:'aime'},mots:[['chat','Merci, le mien a lâché.']]},
  {id:6,o:'thebear',de:'nain',quand:'hier',dit:'Oui, chef.',reac:{parrain:'aime',ours:'aime',durag:'nul'},mots:[['durag','Ça crie trop.'],['parrain',"Ça m'a donné faim."]]},
  {id:7,o:'fm',de:'coureur',quand:'lundi',dit:'Adieu ma vie sociale.',reac:{gorille:'nul'},mots:[['gorille','Va courir.']]},
  {id:8,o:'dunelivre',de:'randonneur',quand:'lundi',dit:'Lisez-le avant de revoir le film.',reac:{chat:'note'},mots:[]},
@@ -43,7 +44,7 @@ const MUR=[
  ['discovery','gobelin','cet été','Le ménage passe tout seul.','chat ours'],['deuxfreres','coureur','en septembre','La 4. Merci.','durag'],['butterfly','chat','en octobre','Lis les paroles en même temps.'],['chromakopia','gorille','en novembre','Mieux à la troisième écoute.','','coureur'],['ipseite','durag','cet été','Dans la voiture, la nuit.','coureur'],['jvlivs','parrain','en septembre','Du cinéma sans image.','durag ours'],['gnx','coureur','en novembre','Pour courir.','gorille'],['civilisation','ours','en octobre','Jusqu\'au bout, le dernier titre.'],['ram','randonneur','cet été','Avec de vraies enceintes.','chat'],['graduation','gorille','en octobre','Avant chaque séance.','coureur'],
  ['etranger','chat','en septembre','Cent pages, deux heures.','randonneur'],['alchimiste','coureur','cet été','Ma mère me l\'a offert.','','parrain'],['hobbit','gobelin','en octobre','Mes cousins sont mal décrits.','randonneur'],['shoedog','coureur','en novembre','L\'histoire de Nike, par son patron.'],
  ['expedition33','nain','en novembre','La musique, déjà.','chat randonneur'],['silksong','chat','en octobre','J\'ai cassé une manette.','','ours'],['eldenring','gobelin','cet été','Demande-moi de l\'aide.','chat'],['hades2','durag','en octobre','Une partie, vingt minutes.'],['ittakestwo','ours','en septembre','À deux, sur le canapé.','coureur'],['rdr2','ours','cet été','Je n\'ai fait que pêcher.','parrain randonneur'],
- ['sushi','randonneur','en novembre','Prenez le menu du midi.','chat'],['veste','coureur','en octobre','Friperie, au fond à gauche.']];
+ ['sushi','randonneur','en novembre','Prenez le menu du midi.','chat'],['veste','coureur','en octobre','Friperie, au fond à gauche.'],['cafetiere','ours','en octobre','Trois cafés dehors et elle est remboursée.','parrain']];
 MUR.forEach(([o,de,quand,dit,aime='',nul='',note=''],i)=>RECOS.push({id:20+i,o,de,quand,dit,vieux:1,mots:[],reac:Object.fromEntries([[aime,'aime'],[nul,'nul'],[note,'note']].flatMap(([l,v])=>l.split(' ').filter(Boolean).map(f=>[f,v])))}));
 RECOS.splice(4,0,{id:90,o:'pl-nuit',de:'durag',quand:'5 h',dit:'Vitres ouvertes, obligatoire.',reac:{parrain:'aime',chat:'note'},mots:[['parrain','La 6, tous les soirs.']]});
 RECOS.splice(9,0,{id:91,o:'pl-seance',de:'gorille',quand:'hier',dit:'Dix-huit titres, zéro excuse.',reac:{coureur:'aime',ours:'nul'},mots:[['ours','J\'ai tenu deux titres.']]});
@@ -51,7 +52,7 @@ RECOS.push({id:92,o:'pl-refuge',de:'randonneur',quand:'en août',dit:'Quatre heu
 const LISTE=[14,11,8,13];for(const i of LISTE)RECOS.find(r=>r.id===i).reac.nain='note';
 const REAC=[['aime',"J'aime",'jaime'],['nul','Nul','nul'],['note','Je note','signet']];
 /* Des mots tout prêts, envoyés d'un toucher ; le même toucher les retire. */
-const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],playlist:['En boucle','Je te la vole','Il manque PNL'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],vetement:['Il me le faut','Trop cher','Tu n\'oseras jamais']};
+const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],playlist:['En boucle','Je te la vole','Il manque PNL'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],bonplan:['J\'en profite','Il me le faut','Encore valable ?']};
 const MOMENTS={
  nain:{regarde:'arcane',ecoute:'gnx',joue:'expedition33'},
  ours:{regarde:'severance',joue:'rdr2'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
@@ -63,9 +64,9 @@ const REAGIT={
 
 let tri=null,neuve=null;
 const reco=id=>RECOS.find(r=>r.id===+id),oeuvre=r=>O[r.o];
-const genre=t=>({musique:'disque',playlist:'disque',livre:'livre',jeu:'boite',resto:'photo',vetement:'photo'}[t]||'affiche');
-const NOMLIEU={cinema:'Le cinéma',salon:'Le salon',disques:'Les disques',biblio:'La biblio',arcade:"L'arcade",resto:'Le resto',cabine:'La cabine'};
-const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',playlist:'disques',livre:'biblio',jeu:'arcade',resto:'resto',vetement:'cabine'};
+const genre=t=>({musique:'disque',playlist:'disque',livre:'livre',jeu:'boite',resto:'photo',bonplan:'photo'}[t]||'affiche');
+const NOMLIEU={cinema:'Le cinéma',salon:'Le salon',disques:'Les disques',biblio:'La biblio',arcade:"L'arcade",resto:'Le resto',affaires:'Les bons plans'};
+const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',playlist:'disques',livre:'biblio',jeu:'arcade',resto:'resto',bonplan:'affaires'};
 
 /* Les morceaux d'une reco, les mêmes dans les trois présentations. */
 const objet=o=>{const g=genre(o.type);return `<span class="objet ${g}">${g==='disque'?'<i class="vinyle"></i>':''}<img class="face${o.dessin?' dessin':''}" src="${net(o.image)}" alt="" loading="lazy"></span>`};
@@ -118,7 +119,7 @@ large.addEventListener('change',()=>document.querySelectorAll('.lieu3d').forEach
 const tailles=new ResizeObserver(l=>l.forEach(e=>cadrer(e.target)));
 
 /* Le menu : un objet par thème. Celui qu'on touche filtre toute la page et lui donne son décor. */
-const TRI={tout:['recos','Tout'],cinema:['film','Films','film'],salon:['tele','Séries','série'],disques:['disque','Musique','album'],biblio:['livre','Livres','livre'],arcade:['manette','Jeux','jeu'],resto:['burger','Restos','resto'],cabine:['tshirt','Habits','vêtement']};
+const TRI={tout:['recos','Tout'],cinema:['film','Films','film'],salon:['tele','Séries','série'],disques:['disque','Musique','album'],biblio:['livre','Livres','livre'],arcade:['manette','Jeux','jeu'],resto:['burger','Restos','resto'],affaires:['bonplan','Bons plans','bon plan']};
 const lieuDe=r=>LIEU[oeuvre(r).type];
 /* Toutes les recos, au même format, sans classement : les dernières d'abord, avec une plus ancienne glissée toutes les deux pour qu'aucune ne se perde. */
 const melange=l=>{const p={};l.forEach(r=>(p[lieuDe(r)]??=[]).push(r));const s=[];for(let i=0;s.length<l.length;i++)Object.values(p).forEach(q=>q[i]&&s.push(q[i]));return s};
@@ -129,7 +130,7 @@ const reponses=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-2),n=r.mots.length-l
 const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'');
 /* Encore dedans : c'est dit à côté de l'heure, plus besoin d'une rangée à part. */
 const encore=r=>{const v=Object.entries(MOMENTS[r.de]||{}).find(([,i])=>i===r.o);return v?` · ${{regarde:'le regarde',ecoute:"l'écoute",lit:'le lit',joue:'y joue'}[v[0]]} en ce moment`:''};
-const forme=o=>o.r||{musique:1,playlist:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
+const forme=o=>o.r||{musique:1,playlist:1,resto:.926,bonplan:.926}[o.type]||(o.main?1:.667);
 const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
  <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
  <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="lieu3d" data-lieu="${LIEU[o.type]}" style="--forme:${forme(o)}"><img class="decor" src="img/d-${LIEU[o.type]}.webp" alt="" loading="lazy"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span></button>
@@ -170,10 +171,35 @@ function liste(){const l=LISTE.map(reco);
 
 /* Réagir : un toucher. Le même toucher l'enlève. */
 const dite=(c,r,t=r.dit)=>c.matches('.post')?net(t):phrase(r,t);
+/* La tomate part d'où on l'a lancée, vole jusqu'à la cible et s'y écrase : la cible tremble, le jus éclabousse et coule, puis tout s'essuie. */
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,alea=(a,b)=>a+Math.random()*(b-a);
+function tomate(depuis,cible,garde){if(!cible)return Promise.resolve();
+ const c=cible.getBoundingClientRect(),L=Math.min(c.width,c.height),fx=alea(.42,.58),
+ /* au milieu de ce qu'on voit de l'affiche, même quand elle dépasse de l'écran */
+ h0=Math.max(c.top,garde?0:70),h1=Math.min(c.bottom,innerHeight),fy=garde?alea(.46,.58):h1-h0>60?((h0+(h1-h0)*alea(.4,.54))-c.top)/c.height:.45;
+ const ecraser=()=>{const e=document.createElement('span');e.className='eclat';e.style.cssText=`left:${fx*100}%;top:${fy*100}%;--l:${L*(garde?.92:.86)}px`;
+  e.innerHTML=`<img src="img/eclat.webp" alt="" style="rotate:${alea(-180,180)}deg">`+[...Array(5)].map((_,i)=>`<i class="coulure" style="left:${50+(i-2)*13+alea(-4,4)}%;top:${alea(56,68)}%;width:${alea(2.4,4.6)}%;--h:${alea(18,48)}%;animation-delay:${alea(.25,.7)}s"></i>`).join('');cible.append(e);
+  if(calme()){if(!garde)setTimeout(()=>e.remove(),1800);return}
+  e.firstChild.animate([{scale:.15},{scale:1.16,offset:.3},{scale:.95,offset:.55},{scale:1}],{duration:380,easing:'ease-out'});
+  for(let i=0;i<14;i++){const g=document.createElement('i');g.className='giclure';const a=Math.PI*2*i/14+alea(-.2,.2),d=L*alea(.5,.95),t=L*alea(.025,.07);g.style.cssText=`width:${t}px;height:${t}px`;e.append(g);
+   g.animate([{translate:'0 0',scale:1},{translate:`${Math.cos(a)*d}px ${Math.sin(a)*d}px`,scale:1,offset:.55},{translate:`${Math.cos(a)*d*1.1}px ${Math.sin(a)*d*1.1+L*.35}px`,scale:.3,opacity:0}],{duration:alea(520,820),easing:'cubic-bezier(.1,.7,.4,1)',fill:'both'}).onfinish=()=>g.remove()}
+  cible.animate([{translate:'0 0',rotate:'0deg'},{translate:'2% -2.5%',rotate:'2.2deg'},{translate:'-1.6% 1.4%',rotate:'-1.6deg'},{translate:'.8% -.6%',rotate:'.8deg'},{translate:'0 0',rotate:'0deg'}],{duration:420,easing:'ease-out'});navigator.vibrate?.(35);
+  if(!garde)e.animate([{opacity:1,translate:'-50% -50%'},{opacity:0,translate:'-50% -28%'}],{delay:2300,duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()};
+ if(calme()){ecraser();return Promise.resolve()}
+ const t=document.createElement('img'),x=c.left+c.width*fx,y=c.top+c.height*fy,px=Math.max(64,L*.34);t.src='img/nul.webp';t.alt='';t.className='tomate';t.style.cssText=`width:${px}px;left:${x}px;top:${y}px`;(cible.closest('dialog')||document.body).append(t);
+ const dx=depuis.x-x,dy=depuis.y-y,haut=-Math.max(60,Math.abs(dx)*.3);
+ return new Promise(ok=>{t.animate([{translate:`${dx}px ${dy}px`,scale:.45,rotate:'-60deg'},{translate:`${dx*.45}px ${dy*.45+haut}px`,scale:1.5,rotate:'250deg',offset:.55,easing:'ease-in'},{translate:'0 0',scale:.9,rotate:'560deg'}],{duration:460,easing:'cubic-bezier(.3,.1,.6,1)',fill:'both'}).onfinish=()=>{t.remove();ecraser();ok()}})}
+/* À sa prochaine visite, celui qui a conseillé reçoit les tomates lancées depuis la dernière fois. */
+function recevoir(l){if(!l.length)return;const d=document.createElement('dialog');d.className='tomates';d.setAttribute('aria-label','Tu as reçu une tomate');
+ d.innerHTML=`<div class="victime"><img src="img/g-${MOI}.webp" alt=""></div><p class="d-verdict" role="status"></p><button class="essuyer" hidden>M'essuyer</button>`;document.body.append(d);d.showModal();
+ const v=$('.victime',d),fin=()=>{v.querySelectorAll('.eclat').forEach(e=>e.animate([{opacity:1},{opacity:0,translate:'-50% 10%'}],{duration:calme()?0:380,fill:'forwards'}));setTimeout(()=>{d.close();d.remove()},calme()?0:380)};
+ $('.essuyer',d).onclick=fin;d.addEventListener('cancel',e=>{e.preventDefault();fin()});
+ (async()=>{for(let i=0;i<l.length&&d.open;i++){const [f,r]=l[i],k=document.createElement('img');k.src=`img/p-${f}.webp`;k.alt='';k.className='lanceur'+(i%2?' droite':'');d.append(k);await new Promise(ok=>setTimeout(ok,calme()?0:750));if(!d.open)return;const b=k.getBoundingClientRect();k.classList.add('lance');await tomate({x:b.left+b.width/2,y:b.top+b.height/2},v,true);
+  $('.d-verdict',d).innerHTML=`<b>${net(NOMS[f])}</b> trouve ${net(oeuvre(r).titre)} nul.`;if(i===l.length-1){$('.essuyer',d).hidden=false}else await new Promise(ok=>setTimeout(ok,1100))}})()}
 function reagir(id,v){const r=reco(id),avant=r.reac[MOI],met=avant!==v;if(met)r.reac[MOI]=v;else delete r.reac[MOI];
  const i=LISTE.indexOf(r.id);if(met&&v==='note'){if(i<0)LISTE.unshift(r.id)}else if(i>=0)LISTE.splice(i,1);
  r.frais=MOI;majReac(r,met?v:null);delete r.frais;compte();if(!met)return;
- partout(r.id,c=>{const z=$('.oeuvre',c);z.querySelectorAll('.jete').forEach(x=>x.remove());z.insertAdjacentHTML('beforeend',`<span class="jete ${v}"><img src="img/${{aime:'jaime',nul:'nul',note:'signet'}[v]}.webp" alt=""></span>`);const x=z.lastElementChild;setTimeout(()=>x.remove(),1500);
+ partout(r.id,c=>{const z=$('.oeuvre',c);z.querySelectorAll('.jete,.eclat').forEach(x=>x.remove());if(v==='nul'){if(!F.open||F.contains(c)){const o=$(`[data-reagir=nul]`,c)?.getBoundingClientRect()||z.getBoundingClientRect();tomate({x:o.left+o.width/2,y:o.top+o.height/2},z)}}else{z.insertAdjacentHTML('beforeend',`<span class="jete ${v}"><img src="img/${{aime:'jaime',nul:'nul',note:'signet'}[v]}.webp" alt=""></span>`);const x=z.lastElementChild;setTimeout(()=>x.remove(),1500)}
   const d=$('.dit',c);clearTimeout(r.t);if(v!=='note'){if(d){d.innerHTML=dite(c,r,REAGIT[v][r.de]);d.classList.add('reagit')}}if(r.vieux&&!r.remonte&&v!=='nul'){r.remonte=1;setTimeout(()=>dire('Elle ressort pour les autres.',r.de),1300)}r.t=setTimeout(()=>partout(r.id,k=>{const d=$('.dit',k);if(!d)return;d.innerHTML=dite(k,r);d.classList.remove('reagit')}),2800)})}
 function ecrire(id,t){const r=reco(id);if(!t)return;r.mots.push([MOI,t,1]);majMots(r);r.mots.at(-1).length=2}
 
@@ -198,9 +224,9 @@ let mode=null,choisi=null,pour=null;
 function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
  feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Ajouter une reco'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie">${ic('recherche')}<input id="q" type="search" placeholder="${{regarde:'Un film, une série',ecoute:'Un album, un artiste',lit:'Un livre',joue:'Un jeu'}[verbe]||'Un film, un album, un jeu, un livre'}" aria-label="Chercher" autocomplete="off" enterkeyhint="search"></label>
- ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="vetement"><img src="img/tshirt.webp" alt="">Un vêtement</button><button data-main="playlist"><img src="img/cassette.webp" alt="">Une playlist</button></div>`}
+ ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="bonplan"><img src="img/bonplan.webp" alt="">Un bon plan</button><button data-main="playlist"><img src="img/cassette.webp" alt="">Une playlist</button></div>`}
  <div class="resultats" id="res"></div></div>`,true);resultats('');$('#q').focus({preventScroll:true})}
-function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','vetement','playlist'].includes(o.type)&&(!ok||ok.includes(o.type)));
+function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','bonplan','playlist'].includes(o.type)&&(!ok||ok.includes(o.type)));
  if(n)l=l.filter(o=>simple(o.titre+' '+(o.sous||'')).includes(n)).slice(0,8);else if(mode)l=l.slice(0,8);else l=Object.values(MOMENTS[MOI]).map(i=>O[i]);
  $('#res').innerHTML=(!n&&!mode?'<p class="sous">Toi, en ce moment</p>':'')+l.map(o=>`<button data-choisir="${o.id}"><img class="${o.type==='musique'?'carre':''}" src="${net(o.image)}" alt="" loading="lazy"><span><b>${net(o.titre)}</b><small>${net([TYPES[o.type][0],o.sous].filter(Boolean).join(' · '))}</small></span>${ic('droite')}</button>`).join('')+(n&&!mode?`<button data-main="film" data-nom="${net(q.trim())}"><span class="tete grande">${ic('plus')}</span><span><b>Ajouter « ${net(q.trim())} »</b><small>Avec ta photo</small></span></button>`:n&&!l.length?'<p class="sous">Rien trouvé.</p>':'')}
 /* Ajouter soi-même : un seul écran. Un resto se trouve avec son nom, l'adresse vient avec ; un lien collé est reconnu tout seul. */
@@ -223,7 +249,7 @@ const servir=(o,quoi)=>Object.entries(SERVICES).filter(([s])=>quoi!=='ecouter'||
 function choisirService(o,quoi){const pas=service&&quoi==='ecouter';feuille(`<div class="corps"><div class="haut-feuille"><h2>${pas?`Pas sur ${SERVICES[service][0]}`:'Tu écoutes sur quoi ?'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="services"${pas?' data-une-fois':''}>${servir(o,quoi)}</div></div>`)}
 function importer(o){if(!service)return choisirService(o,'importer');importees[o.id]='encours';majOu();const n=parseInt(o.sous),m=o.id==='pl-refuge'?2:0;setTimeout(()=>{importees[o.id]='fait';majOu();dire(m?`${n-m} titres sur ${n}. Les autres ne sont pas sur ${SERVICES[service][0]}.`:`${n} titres ajoutés sur ${SERVICES[service][0]}.`)},1600)}
-function alamain(type,n=''){if(type==='playlist')return playlist(n);pour='';const t={resto:['Un resto','Quel resto ?'],vetement:['Un vêtement','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
+function alamain(type,n=''){if(type==='playlist')return playlist(n);pour='';const t={resto:['Un resto','Quel resto ?'],bonplan:['Un bon plan','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>
  ${t[0]==='Ajouter'?`<div class="saisie"><input id="ms" aria-label="Une précision" placeholder="Une précision" maxlength="60" autocomplete="off"></div>`:`<label class="saisie trouver"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Une adresse ou un lien" placeholder="Adresse ou lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}</div></div>
@@ -261,7 +287,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.ranger){const i=b.closest('[data-id]').dataset.id;reagir(i,d.ranger);liste();dire(d.ranger==='aime'?'Validé.':'Nul, noté.',reco(i).de)}
  else if('fermer' in d)fermer()
  else if('ouvrir' in d)chercher()
- else if('ajout' in d)tri==='resto'||tri==='cabine'?alamain(tri==='resto'?'resto':'vetement'):chercher()
+ else if('ajout' in d)tri==='resto'||tri==='affaires'?alamain(tri==='resto'?'resto':'bonplan'):chercher()
  else if(d.moment)moment(d.moment)
  else if(d.changer)chercher(d.changer)
  else if(d.prendre){let r=RECOS.find(x=>x.o===d.prendre&&x.de===d.chez);if(!r){r={id:++suite,o:d.prendre,de:d.chez,quand:'en ce moment',dit:'',reac:{},mots:[],muet:1};RECOS.push(r)}reagir(r.id,'note');const g=LISTE.includes(r.id);b.classList.toggle('ici',g);b.setAttribute('aria-pressed',g)}
@@ -285,9 +311,11 @@ document.addEventListener('input',e=>{if(e.target.id==='mo'||e.target.id==='mn'&
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='main'){const t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite),ici=$('#mo')?.value.trim()||'',l=ici&&adresse(ici);
   if(t==='playlist'){const l=adresse($('#mp').value);O[id]={id,main:1,type:t,titre:'Ta playlist',sous:'24 titres',chez:chezQui(l),source:l,image:'img/pl-nuit.webp',r:1};choisi=O[id];publier();return}
-  O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(l?{[CARTE.test(l)?'plan':'lien']:l}:ici&&{lieu:ici}),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};choisi=O[id];publier()}
+  O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(l?{[CARTE.test(l)?'plan':'lien']:l}:ici&&{lieu:ici}),image:p||(t==='resto'?'img/burger.webp':t==='bonplan'?'img/bonplan.webp':'img/recos.webp'),dessin:!p};choisi=O[id];publier()}
  else if('mot' in f.dataset){const i=$('input',f);ecrire(id(f),i.value.trim());i.value=''}});
 
 document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=[['maison','Accueil'],['trophee','The Jungles'],['recos','Recos'],['manette','Jeux'],['bazar','Bazar']].map(([i,t])=>`<a href="#" ${i==='recos'?'aria-current="page" data-vue="fil"':'data-hors'}><img class="jouet" src="img/${i}.webp" alt="">${n.classList.contains('menu')?`<span>${t}</span>`:t}</a>`).join(''));
 dessiner();
+/* La démonstration : Le Dealer n'a pas aimé la série que tu as conseillée. */
+setTimeout(()=>F.open||recevoir([['durag',reco(6)]]),1200);
 }

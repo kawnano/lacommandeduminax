@@ -55,8 +55,21 @@ button.jeton:active .jouet3d{transform:scale(.86)}
 .jete{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none}
 .jete img{width:46%!important;height:auto!important;object-fit:contain!important;position:static!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 12px 14px rgb(0 0 0/.55));animation:lance 1.45s both}
 @keyframes lance{0%{transform:translateY(90%) scale(.3) rotate(-50deg);opacity:0}22%{transform:scale(1.22) rotate(9deg);opacity:1}32%,74%{transform:none;opacity:1}100%{transform:scale(1.25);opacity:0}}
-.jete.nul img{animation-name:tomate}
-@keyframes tomate{0%{transform:translate(-120%,90%) scale(.4) rotate(-200deg);opacity:0}20%{transform:none;opacity:1}27%{transform:scale(1.5,.72)}36%{transform:scale(1.32,.82)}78%{transform:translateY(16%) scale(1.3,.84);opacity:1}100%{transform:translateY(60%) scale(1.25,.86);opacity:0}}
+/* La tomate : elle vole, s'écrase, éclabousse et coule. */
+.tomate{position:fixed;z-index:60;translate:-50% -50%;margin:0;pointer-events:none;filter:drop-shadow(0 10px 10px rgb(0 0 0/.4))}
+.eclat{position:absolute;z-index:4;width:var(--l);aspect-ratio:.85;translate:-50% -50%;pointer-events:none}
+.eclat img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 5px rgb(60 0 0/.45))}
+.coulure{position:absolute;z-index:-1;height:var(--h);border-radius:0 0 99px 99px;background:linear-gradient(90deg,#b5150a,#ea3a22 45%,#c21a0c);transform-origin:top;animation:coule 1.9s cubic-bezier(.3,.1,.5,1) both}@keyframes coule{0%{transform:scaleY(0)}}
+.giclure{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5e,#d9240f 45%,#a5150a)}
+/* Celui qui a conseillé la reçoit à sa prochaine visite. */
+.tomates{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:1.5rem;background:radial-gradient(34rem 30rem at 50% 42%,rgb(255 226 150/.3),transparent),rgb(20 12 16/.86);color:#fff6dc;text-align:center;animation:voile .3s}@keyframes voile{0%{opacity:0}}
+.tomates::backdrop{background:none}
+.victime{position:relative;width:min(68vw,42svh,22rem);aspect-ratio:1}.victime>img{width:100%;height:100%;object-fit:contain;animation:entre .5s cubic-bezier(.3,1.5,.5,1)}@keyframes entre{0%{transform:translateY(40%) scale(.7)}}
+.d-verdict{min-height:3.2em;font-size:1.375rem;line-height:1.2;text-wrap:balance}.d-verdict b{color:#ffd95e;font-weight:var(--fort)}
+.essuyer{min-height:3rem;padding:0 1.25rem;font:400 1.25rem/1 Bungee,var(--police);color:#fff6dc;border-bottom:3px dashed rgb(255 246 220/.5)}.essuyer:focus-visible{outline:3px solid #ffd95e;outline-offset:4px}
+.lanceur{position:absolute;left:1rem;bottom:14%;width:min(26vw,9rem);transform:scaleX(-1);animation:guette .55s cubic-bezier(.3,1.5,.5,1) both}.lanceur.droite{left:auto;right:1rem;transform:none}@keyframes guette{0%{left:-40vw}}.lanceur.droite{animation-name:guette-d}@keyframes guette-d{0%{right:-40vw}}
+.lanceur.lance{animation:lancer .4s}@keyframes lancer{30%{translate:-8% 4%;rotate:-14deg}60%{translate:8% -6%;rotate:12deg}}
+@media(prefers-reduced-motion:reduce){.coulure,.tomates,.victime>img,.lanceur,.lanceur.lance{animation:none}}
 
 /* Les mots. */
 .mots{display:grid;gap:.375rem}.mots:empty{display:none}
@@ -105,6 +118,7 @@ button.jeton:active .jouet3d{transform:scale(.86)}
 .tri [aria-pressed=true]::before{opacity:1;scale:1}.tri [aria-pressed=true] img{transform:translateY(-3px) scale(1.16)}
 .tri button:active img{transform:scale(.9)}
 @media(hover:hover){.tri button:not([aria-pressed=true]):hover img{transform:translateY(-5px) rotate(-7deg)}}
+@media(max-width:45.99rem){.tri [data-tri=affaires],.tri .ma-liste{align-content:start}.tri [data-tri=affaires]>span,.tri .ma-liste>span:last-child{width:min-content;white-space:normal;text-align:center;line-height:1.1}}
 @media(max-width:23.4rem){.tri{padding-inline:.125rem}.tri button{min-width:36px;letter-spacing:-.035em}}
 .objet-liste{display:grid}.objet-liste b{position:absolute;right:-5px;top:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--texte);color:var(--fond);font:600 .6875rem/18px var(--police);letter-spacing:0;text-align:center}.objet-liste b:empty{display:none}
 .recos{overflow-x:clip}
@@ -118,7 +132,7 @@ body{transition:background-color .3s}
 [data-lieu=biblio]{--mur:#54301a;--tenture:radial-gradient(50rem 34rem at 30% 8rem,rgb(255 200 110/.3),transparent),repeating-linear-gradient(0deg,rgb(20 8 0/.5) 0 3px,rgb(255 200 140/.1) 3px 5px,transparent 5px 92px),repeating-linear-gradient(1.2deg,rgb(20 8 0/.14) 0 2px,transparent 2px 11px)}
 [data-lieu=arcade]{--mur:#1f0c47;--tenture:radial-gradient(50rem 32rem at 50% 4rem,rgb(255 60 200/.3),transparent),linear-gradient(90deg,rgb(90 220 255/.2) 2px,transparent 2px) 0 0/56px 56px,linear-gradient(rgb(255 80 210/.24) 2px,transparent 2px) 0 0/56px 56px}
 [data-lieu=resto]{--mur:#99431b;--tenture:radial-gradient(50rem 34rem at 50% 6rem,rgb(255 210 120/.26),transparent),linear-gradient(rgb(90 30 5/.34),rgb(90 30 5/.34)),url(img/m-resto.webp) 0 0/450px 300px}
-[data-lieu=cabine]{--mur:#a83f64;--tenture:radial-gradient(50rem 34rem at 50% 6rem,rgb(255 225 215/.26),transparent),repeating-linear-gradient(90deg,rgb(90 10 45/.2) 0 24px,transparent 24px 48px)}
+[data-lieu=affaires]{--mur:#0f766b;--tenture:radial-gradient(50rem 34rem at 50% 6rem,rgb(255 226 130/.26),transparent),repeating-linear-gradient(90deg,rgb(0 40 36/.3) 0 24px,transparent 24px 48px)}
 [data-lieu] .tri{color:#fff6dc}[data-lieu] .tri button>span:last-child{text-shadow:0 1px 3px rgb(0 0 0/.6)}
 [data-lieu] .objet-liste b{background:#fff6dc;color:#1d1708}[data-lieu] .haut{--fond:var(--mur)}@media(max-width:68.74rem){[data-lieu] .haut{background:linear-gradient(var(--mur) 65%,transparent)}}[data-lieu] .tri [aria-pressed=true]{color:#ffdc66}[data-lieu] .tri [aria-pressed=true]::before{background:radial-gradient(closest-side,#ffe27a,rgb(255 211 77/.75) 50%,transparent)}
 [data-lieu] main :focus-visible{outline-color:#fff6dc}[data-lieu] .post :focus-visible{outline-color:currentColor}
@@ -131,7 +145,7 @@ body{transition:background-color .3s}
 [data-lieu=biblio] .enseigne{border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,rgb(0 0 0/.4),transparent 14px),#1f5a40;box-shadow:inset 0 0 0 4px #1f5a40,inset 0 0 0 5.5px #e3bd62,0 6px 0 -2px #e9dcbd,0 8px 12px rgb(0 0 0/.45);color:#f3d58a}
 [data-lieu=arcade] .enseigne{border-radius:8px;background:linear-gradient(#ffe39a,#ffc24d);box-shadow:0 0 0 3px #45d9ff,0 0 20px #45d9ff,0 0 44px rgb(255 63 180/.6);color:#31107a}
 [data-lieu=resto] .enseigne{padding-top:16px;border-radius:6px 6px 10px 10px;background:radial-gradient(circle at 10px 6px,#d8402f 0 9.6px,transparent 10px) 0 0/40px 16px repeat-x,radial-gradient(circle at 30px 6px,#fff4e0 0 9.6px,transparent 10px) 0 0/40px 16px repeat-x,#1f5135;box-shadow:0 6px 12px rgb(0 0 0/.4);color:#fff4e0}
-[data-lieu=cabine] .enseigne{border-radius:99px;background:#fff3ee;box-shadow:0 0 0 4px #d9a441,0 6px 14px rgb(0 0 0/.35);color:#a83f64}[data-lieu=cabine] .enseigne span{padding-inline:1.125rem}
+[data-lieu=affaires] .enseigne{padding-left:2.25rem;border-radius:6px 14px 14px 6px;background:radial-gradient(circle at 1.5rem 50%,#0b5c53 0 5px,#fff6dc 5.5px 8px,transparent 8.5px),#ffc62e;clip-path:polygon(1.125rem 0,100% 0,100% 100%,1.125rem 100%,0 50%);color:#a11a10}
 
 /* La conversation : une bulle me parle, la mienne répond. */
 .dialogue{display:grid;gap:.625rem;padding:.25rem 0}
