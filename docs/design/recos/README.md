@@ -9,7 +9,7 @@ Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Mus
 
 De haut en bas, partout pareil :
 1. le menu des thèmes, avec « Ma liste » au bout de la même ligne (un marque-page qui ouvre les affiches gardées, et un dé qui choisit) ;
-2. un bouton rouge toujours visible pour ajouter une reco : « Ajouter une reco », fixe, au milieu en bas (juste au-dessus du menu au téléphone) ;
+2. un bouton rouge toujours visible pour ajouter une reco : un plus en 3D, fixe, au milieu en bas (juste au-dessus du menu au téléphone) ;
 3. les recos, toutes au même format.
 
 Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
@@ -55,4 +55,12 @@ Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), 
 
 ## Où le trouver
 
-Un resto ou un vêtement peut porter un lieu, un lien, ou les deux, sans obligation. L'épingle ouvre la carte, le maillon ouvre le site et montre son nom. Un lien de carte collé à la place de l'adresse marche aussi. Dans la maquette, l'épingle ouvre Google Maps dans un nouvel onglet : un simple lien, rien n'est chargé dans la page. À confirmer avec le PO à la construction.
+Un resto ou un vêtement s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Dans la maquette, les adresses proposées sont inventées. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
+
+## Écouter, regarder, importer
+
+- « Regarder » ouvre la fiche du film ou de la série dans Stremio.
+- « Écouter » demande une seule fois « Tu écoutes sur quoi ? » (Spotify, YouTube Music, Apple Music), puis ouvre directement. Le choix se change dans « Toi, en ce moment ». Quand l'album n'y est pas, les autres services sont proposés.
+- Une playlist se partage en collant son lien. « Importer » la copie dans le service de chacun, en un toucher, et dit combien de titres ont été trouvés.
+
+Simulé dans la maquette : l'import, le nom et la pochette d'une playlist collée, et l'album absent d'Apple Music (celui de Laylow, pris comme exemple). Ce que chaque service permet vraiment : `docs/decisions/a-trancher/2026-12-24-recos-ecouter-regarder-importer.md`.

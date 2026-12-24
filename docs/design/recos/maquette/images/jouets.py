@@ -132,6 +132,19 @@ if quoi=='plus':                                           # ajouter une reco
     for o in L:o.parent=e
     e.rotation_euler=Euler([math.radians(v) for v in(-8,-5,-20)])
     camera((0,-9,.4),(0,0,0),96)
+if quoi in('lecture','cassette'):                          # écouter ou regarder ; une playlist à importer
+    e=bpy.data.objects.new('axe',None);bpy.context.scene.collection.objects.link(e);L=[]
+    if quoi=='lecture':
+        L.append(forme(doux([(-.95,1.22),(1.3,0),(-.95,-1.22)],3,.2),.7,matiere('#7b4df0',.24,vernis=.8),tourne=(90,0,0),bord=.22))
+    if quoi=='cassette':
+        L.append(forme(arrondi(2.7,1.75,.26),.55,matiere('#1fa8c9',.28,vernis=.7),tourne=(90,0,0),bord=.12))
+        L.append(forme(arrondi(2.2,1.02,.2),.14,matiere('#fff6e2',.35,vernis=.4),ou=(0,-.31,.16),tourne=(90,0,0),bord=.05))
+        L.append(forme(arrondi(1.55,.56,.27),.14,matiere('#ffc62e',.3,vernis=.5),ou=(0,-.41,.1),tourne=(90,0,0),bord=.05))
+        for x in(-.46,.46):L.append(sphere(.2,matiere('#2a2140',.3),(x,-.5,.1),taille=(1,.45,1)))
+        L.append(forme([(-.72,-.2),(.72,-.2),(.56,.16),(-.56,.16)],.16,matiere('#15788f',.35),ou=(0,-.32,-.66),tourne=(90,0,0),bord=.05))
+    for o in L:o.parent=e
+    e.rotation_euler=Euler([math.radians(v) for v in(-6,-6,-20)])
+    camera((0,-9,.4),(0,0,0),92)
 if quoi=='burger':
     pain=matiere('#dd8b38',.42,vernis=.25)
     tour([(0,-.85),(.95,-.85),(1.17,-.72),(1.2,-.55),(1.12,-.42),(0,-.42)],pain,bord=.05)

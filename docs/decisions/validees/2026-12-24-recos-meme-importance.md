@@ -9,5 +9,7 @@ Date : 24/12/2026. Le PO, sur la huitième maquette : « c'est beaucoup mieux ma
 - Puis : « sur ordi c'est trop vide sur les côtés des affiches ». Sur ordinateur, la carte occupe la largeur. L'œuvre dans son décor à gauche et le texte à droite sont une proposition, son avis est attendu.
 - Puis : « au lieu de tu conseilles quoi, je verrais un bouton simple d'accessibilité, tout le temps, pour ajouter une reco ». Puis sa place : « au milieu, juste au-dessus du menu sur téléphone, et au milieu en bas sur desktop, de manière fixe et visible ».
 - « Je voudrais que pour les restos ou les habits on puisse rajouter une localisation ou un lien. »
+- « Le bouton plus, ça doit rester juste un plus stylisé, là ça prend un peu trop de place. Il ne faut pas sortir de l'appli en ajoutant une adresse, je veux que ce soit ultra simple. »
+- « Je veux qu'il y ait un bouton écouter ou regarder qui t'emmène sur ton service de streaming (YouTube Music, Spotify ou Apple Music, Stremio pour les films ou séries), selon ton choix et la disponibilité. Je veux aussi que les gens puissent partager leurs playlists facilement et que les gens puissent les importer en un bouton. »
 
 Les thèmes en menu et leur décor sont gardés (`2026-12-24-recos-une-seule-page.md`). La construction sur le site n'est pas encore décidée.

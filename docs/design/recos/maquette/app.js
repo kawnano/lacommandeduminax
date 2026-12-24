@@ -10,7 +10,7 @@ const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">
 const NOMS={nain:'Le Nain',gobelin:'Le Roi gobelin',chat:'Le Chat',parrain:'Le Parrain',randonneur:'Le Randonneur',coureur:'Le Roi du mercato',gorille:'Le Gorille',ours:"L'Ours",durag:'Le Dealer'};
 const COURT={gobelin:'Gobelin',chat:'Chat',parrain:'Parrain',randonneur:'Randonneur',coureur:'Mercato',gorille:'Gorille',ours:'Ours',durag:'Dealer'};
 const MOI='nain',nom=f=>f===MOI?'Toi':NOMS[f];
-const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],vetement:['Vêtement','cintre']};
+const TYPES={film:['Film','film'],serie:['Série','tele'],anime:['Animé','tele'],musique:['Musique','note'],playlist:['Playlist','note'],livre:['Livre','livre'],jeu:['Jeu','manette'],resto:['Resto','couverts'],vetement:['Vêtement','cintre']};
 const TETE=f=>`<img class="tete" src="img/p-${f}.webp" alt="${net(nom(f))}">`;
 const O=Object.fromEntries(OEUVRES.map(o=>[o.id,{...o,image:`img/${o.id}.webp`}]));
 
@@ -45,10 +45,13 @@ const MUR=[
  ['expedition33','nain','en novembre','La musique, déjà.','chat randonneur'],['silksong','chat','en octobre','J\'ai cassé une manette.','','ours'],['eldenring','gobelin','cet été','Demande-moi de l\'aide.','chat'],['hades2','durag','en octobre','Une partie, vingt minutes.'],['ittakestwo','ours','en septembre','À deux, sur le canapé.','coureur'],['rdr2','ours','cet été','Je n\'ai fait que pêcher.','parrain randonneur'],
  ['sushi','randonneur','en novembre','Prenez le menu du midi.','chat'],['veste','coureur','en octobre','Friperie, au fond à gauche.']];
 MUR.forEach(([o,de,quand,dit,aime='',nul='',note=''],i)=>RECOS.push({id:20+i,o,de,quand,dit,vieux:1,mots:[],reac:Object.fromEntries([[aime,'aime'],[nul,'nul'],[note,'note']].flatMap(([l,v])=>l.split(' ').filter(Boolean).map(f=>[f,v])))}));
+RECOS.splice(4,0,{id:90,o:'pl-nuit',de:'durag',quand:'5 h',dit:'Vitres ouvertes, obligatoire.',reac:{parrain:'aime',chat:'note'},mots:[['parrain','La 6, tous les soirs.']]});
+RECOS.splice(9,0,{id:91,o:'pl-seance',de:'gorille',quand:'hier',dit:'Dix-huit titres, zéro excuse.',reac:{coureur:'aime',ours:'nul'},mots:[['ours','J\'ai tenu deux titres.']]});
+RECOS.push({id:92,o:'pl-refuge',de:'randonneur',quand:'en août',dit:'Quatre heures de montée.',vieux:1,reac:{ours:'aime'},mots:[]});
 const LISTE=[14,11,8,13];for(const i of LISTE)RECOS.find(r=>r.id===i).reac.nain='note';
 const REAC=[['aime',"J'aime",'jaime'],['nul','Nul','nul'],['note','Je note','signet']];
 /* Des mots tout prêts, envoyés d'un toucher ; le même toucher les retire. */
-const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],vetement:['Il me le faut','Trop cher','Tu n\'oseras jamais']};
+const PRETS={film:['Je lance ça ce soir','Vu deux fois','Surcoté'],serie:['Je lance ça ce soir','Déjà finie','Surcotée'],anime:['Je commence ce soir','Déjà fini','Trop long'],musique:['En boucle','Pas mon truc','La 3 !'],playlist:['En boucle','Je te la vole','Il manque PNL'],livre:['Tu me le prêtes ?','Déjà lu','J\'ai abandonné'],jeu:['On y joue à deux ?','J\'y passe mes nuits','J\'ai lâché'],resto:['On y va quand ?','J\'y suis allé','Trop cher'],vetement:['Il me le faut','Trop cher','Tu n\'oseras jamais']};
 const MOMENTS={
  nain:{regarde:'arcane',ecoute:'gnx',joue:'expedition33'},
  ours:{regarde:'severance',joue:'rdr2'},chat:{regarde:'parasite',ecoute:'lux',joue:'balatro',lit:'etranger'},gorille:{regarde:'vinland',ecoute:'graduation'},
@@ -60,9 +63,9 @@ const REAGIT={
 
 let tri=null,neuve=null;
 const reco=id=>RECOS.find(r=>r.id===+id),oeuvre=r=>O[r.o];
-const genre=t=>({musique:'disque',livre:'livre',jeu:'boite',resto:'photo',vetement:'photo'}[t]||'affiche');
+const genre=t=>({musique:'disque',playlist:'disque',livre:'livre',jeu:'boite',resto:'photo',vetement:'photo'}[t]||'affiche');
 const NOMLIEU={cinema:'Le cinéma',salon:'Le salon',disques:'Les disques',biblio:'La biblio',arcade:"L'arcade",resto:'Le resto',cabine:'La cabine'};
-const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',livre:'biblio',jeu:'arcade',resto:'resto',vetement:'cabine'};
+const LIEU={film:'cinema',serie:'salon',anime:'salon',musique:'disques',playlist:'disques',livre:'biblio',jeu:'arcade',resto:'resto',vetement:'cabine'};
 
 /* Les morceaux d'une reco, les mêmes dans les trois présentations. */
 const objet=o=>{const g=genre(o.type);return `<span class="objet ${g}">${g==='disque'?'<i class="vinyle"></i>':''}<img class="face${o.dessin?' dessin':''}" src="${net(o.image)}" alt="" loading="lazy"></span>`};
@@ -70,7 +73,20 @@ const vitrine=o=>`<div class="vitrine"${o.fond?` style="--f:url(${o.fond})"`:''}
 const adresse=t=>{t=t.trim();if(!/^https?:\/\//i.test(t)){if(!/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(t))return null;t='https://'+t}try{const u=new URL(t);return u.hostname.includes('.')?u.href:null}catch{return null}};
 const site=l=>new URL(l).hostname.replace(/^www\./,'');
 const lienOu=(h,i,t)=>`<a href="${net(h)}" target="_blank" rel="noopener noreferrer"><img src="img/${i}.webp" alt="">${net(t)}</a>`;
-const ou=o=>o.lieu||o.plan||o.lien?`<div class="ou">${o.lieu||o.plan?lienOu(o.plan||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.type==='resto'?o.titre+' ':'')+o.lieu),'lieu',o.lieu||'La carte'):''}${o.lien?lienOu(o.lien,'lien',site(o.lien)):''}</div>`:'';
+/* Écouter ou regarder : chacun choisit son service une fois, ensuite un toucher suffit. */
+const SERVICES={spotify:['Spotify','#1ed760',q=>`https://open.spotify.com/search/${q}/albums`],youtube:['YouTube Music','#ff3b30',q=>`https://music.youtube.com/search?q=${q}`],apple:['Apple Music','#ff5c8a',q=>`https://music.apple.com/fr/search?term=${q}`]};
+const PLAYLIST={spotify:/^https:\/\/open\.spotify\.com\/(intl-\w+\/)?playlist\/\w+/,youtube:/^https:\/\/(music|www)\.youtube\.com\/.*[?&]list=/,apple:/^https:\/\/music\.apple\.com\/.*playlist\//};
+const chezQui=l=>Object.keys(PLAYLIST).find(s=>PLAYLIST[s].test(l||''));
+let service=null;const importees={};
+const VIDEO=['film','serie','anime'],stremio=o=>{const t=o.type==='film'?'movie':'series';return 'https://web.stremio.com/#/'+(o.imdb?`detail/${t}/${o.imdb}${t==='movie'?'/'+o.imdb:''}`:'search?search='+encodeURIComponent(o.titre))};
+const album=(o,s)=>SERVICES[s][2](encodeURIComponent(`${o.titre} ${o.sous||''}`.trim()));
+const dehors=(h,i,t,s,plus='')=>`<a href="${net(h)}" target="_blank" rel="noopener noreferrer"${plus}><img src="img/${i}.webp" alt=""><span>${net(t)}<small>${net(s)}</small></span></a>`;
+const lire=o=>{if(VIDEO.includes(o.type))return dehors(stremio(o),'lecture','Regarder','Stremio');
+ if(o.type==='musique')return service&&!o.pas?.includes(service)?dehors(album(o,service),'lecture','Écouter',SERVICES[service][0]):`<button data-ecouter="${o.id}"><img src="img/lecture.webp" alt=""><span>Écouter${service?`<small>Pas sur ${SERVICES[service][0]}</small>`:''}</span></button>`;
+ if(o.type==='playlist'){const e=importees[o.id];return (o.source?dehors(o.source,'lecture','Écouter',SERVICES[o.chez][0]):`<button data-exemple><img src="img/lecture.webp" alt=""><span>Écouter<small>${SERVICES[o.chez][0]}</small></span></button>`)+`<button data-importer="${o.id}" class="${e||''}"${e?' disabled':''}><img src="img/cassette.webp" alt=""><span>${e==='fait'?'Importée':e?'Import…':'Importer'}${service?`<small>${SERVICES[service][0]}</small>`:''}</span></button>`}
+ return ''};
+const majOu=()=>document.querySelectorAll('[data-ou]').forEach(z=>z.outerHTML=ou(O[z.dataset.ou]));
+const ou=o=>{const l=lire(o)+(o.lieu||o.plan?lienOu(o.plan||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.type==='resto'?o.titre+' ':'')+o.lieu),'lieu',o.lieu||'La carte'):'')+(o.lien?lienOu(o.lien,'lien',site(o.lien)):'');return l?`<div class="ou" data-ou="${o.id}">${l}</div>`:''};
 const quoi=o=>`<div class="quoi"><b>${net(o.titre)}</b>${o.sous?`<small>${net(o.sous)}</small>`:''}</div>`;
 const parole=r=>`<div class="parole">${TETE(r.de)}<p class="dit">${phrase(r)}</p></div>`;
 const phrase=(r,t=r.dit)=>{const o=oeuvre(r);return `${t?`<b>${net(t)}</b>`:''}<small>${net(nom(r.de))}${r.a?` pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''} · ${net(r.quand)}</small><small class="titre">${net(o.titre)}${o.sous?', '+net(o.sous):''}</small>`};
@@ -88,7 +104,7 @@ const lieu=(r,deListe)=>{const o=oeuvre(r),n=LIEU[o.type],d=DECORS[n];return `<a
  <div class="bande">${parole(r)}${ou(o)}<div class="reac" role="group" aria-label="Réagir">${reactions(r)}</div><div class="dire"><ul class="mots">${mots(r)}</ul>${ecrire_(r)}</div></div></article>`};
 /* L'œuvre tombe pile dans le cadre du décor ; le décor couvre toujours tout l'écran. */
 function caler(s){if(!s)return;const d=DECORS[s.dataset.lieu],L=s.clientWidth,H=s.clientHeight,b=$('.bande',s).offsetTop,haut=16*parseFloat(getComputedStyle(s).getPropertyValue('--haut')),large=L>=880;
- const ratio=1.5*d.l/d.h,carre=ratio>.9,place=b-haut-(large?26:10);
+ const ratio=1.5*d.l/d.h,carre=ratio>.9,place=b-haut-(large?26:24);
  let h=large?Math.min(place,.58*H)*(carre?.84:1):Math.min(place,(carre?.76:.68)*L/ratio),dh=Math.max(h/d.h,L/1.5);h=dh*d.h;
  const w=h*ratio,x=(L-w)/2,y=Math.min(haut+Math.max(0,place-h)*.5,d.y*dh),k=$('.decor',s).style,o=$('.oeuvre',s).style;
  k.width=dh*1.5+'px';k.height=dh+'px';k.left=x-d.x*dh*1.5+'px';k.top=y-d.y*dh+'px';o.width=w+'px';o.height=h+'px';o.left=x+'px';o.top=y+'px';s.style.setProperty('--fin',Math.min(100,(y-d.y*dh+dh)/H*100)+'%');s.style.setProperty('--milieu',y+h/2+'px')}
@@ -113,7 +129,7 @@ const reponses=(r,tout)=>{const l=tout?r.mots:r.mots.slice(-2),n=r.mots.length-l
 const precision=o=>o.type==='resto'&&o.sous?net(o.sous):TYPES[o.type][0]+(o.sous?`, ${net(o.sous)}`:'');
 /* Encore dedans : c'est dit à côté de l'heure, plus besoin d'une rangée à part. */
 const encore=r=>{const v=Object.entries(MOMENTS[r.de]||{}).find(([,i])=>i===r.o);return v?` · ${{regarde:'le regarde',ecoute:"l'écoute",lit:'le lit',joue:'y joue'}[v[0]]} en ce moment`:''};
-const forme=o=>o.r||{musique:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
+const forme=o=>o.r||{musique:1,playlist:1,resto:.926,vetement:.926}[o.type]||(o.main?1:.667);
 const post=r=>{const o=oeuvre(r),n=r.mots.length;return `<article class="post${neuve===r.id?' neuve':''}" data-carte="${r.id}">
  <header><button class="de-qui" data-moment="${r.de}">${TETE(r.de)}<span><b>${net(nom(r.de))}</b><small>${net(r.quand)}${encore(r)}${r.a?` · pour ${r.a===MOI?'toi':net(NOMS[r.a].replace(/^L/,'l'))}`:''}</small></span></button></header>
  <button class="visuel" data-voir="${r.id}" aria-label="${net(o.titre)}, en grand"><span class="lieu3d" data-lieu="${LIEU[o.type]}" style="--forme:${forme(o)}"><img class="decor" src="img/d-${LIEU[o.type]}.webp" alt="" loading="lazy"><span class="oeuvre"><img src="${net(o.image)}" alt=""${o.dessin?' class="dessin"':''}></span></span></button>
@@ -175,16 +191,16 @@ function moment(f){const m=MOMENTS[f],moi=f===MOI;
  feuille(`<div class="corps"><div class="haut-feuille">${TETE(f)}<h2>${moi?'Toi, en ce moment':net(NOMS[f])}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="tuiles">${Object.entries(VERBES).filter(([v])=>m[v]||moi).map(([v,[t]])=>{const o=O[m[v]];if(!o)return `<div class="tuile"><div class="vitrine vide-v">${ic({regarde:'tele',ecoute:'note',lit:'livre',joue:'manette'}[v])}</div><span><small>${t}</small><b>Rien</b></span><button class="geste" data-changer="${v}">${ic('plus')}Ajouter</button></div>`;
  const r=RECOS.find(x=>x.o===o.id&&x.de===f),g=r&&LISTE.includes(r.id);
- return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div></div>`)}
+ return `<div class="tuile">${vitrine(o,{nu:1})}<span><small>${t}</small><b>${net(o.titre)}</b></span>${moi?`<button class="geste" data-changer="${v}">${ic('crayon')}Changer</button>`:`<button class="geste signet${g?' ici':''}" data-prendre="${o.id}" data-chez="${f}" aria-pressed="${!!g}"><img src="img/signet.webp" alt="">Je note</button>`}</div>`}).join('')}</div>${moi?`<div><p class="sous">J'écoute sur</p><div class="services regler">${servir(null,'regler')}</div></div>`:''}</div>`)}
 
 /* Recommander : chercher, puis faire parler sa figurine. */
 let mode=null,choisi=null,pour=null;
 function chercher(verbe=null){mode=verbe;choisi=null;pour=null;
  feuille(`<div class="corps"><div class="haut-feuille"><h2>${{regarde:'Tu regardes quoi ?',ecoute:'Tu écoutes quoi ?',lit:'Tu lis quoi ?',joue:'Tu joues à quoi ?'}[verbe]||'Ajouter une reco'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <label class="saisie">${ic('recherche')}<input id="q" type="search" placeholder="${{regarde:'Un film, une série',ecoute:'Un album, un artiste',lit:'Un livre',joue:'Un jeu'}[verbe]||'Un film, un album, un jeu, un livre'}" aria-label="Chercher" autocomplete="off" enterkeyhint="search"></label>
- ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="vetement"><img src="img/tshirt.webp" alt="">Un vêtement</button></div>`}
+ ${verbe?'':`<div class="portes"><button data-main="resto"><img src="img/burger.webp" alt="">Un resto</button><button data-main="vetement"><img src="img/tshirt.webp" alt="">Un vêtement</button><button data-main="playlist"><img src="img/cassette.webp" alt="">Une playlist</button></div>`}
  <div class="resultats" id="res"></div></div>`,true);resultats('');$('#q').focus({preventScroll:true})}
-function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','vetement'].includes(o.type)&&(!ok||ok.includes(o.type)));
+function resultats(q){const n=simple(q.trim()),ok=mode&&VERBES[mode][1];let l=Object.values(O).filter(o=>!o.main&&!['resto','vetement','playlist'].includes(o.type)&&(!ok||ok.includes(o.type)));
  if(n)l=l.filter(o=>simple(o.titre+' '+(o.sous||'')).includes(n)).slice(0,8);else if(mode)l=l.slice(0,8);else l=Object.values(MOMENTS[MOI]).map(i=>O[i]);
  $('#res').innerHTML=(!n&&!mode?'<p class="sous">Toi, en ce moment</p>':'')+l.map(o=>`<button data-choisir="${o.id}"><img class="${o.type==='musique'?'carre':''}" src="${net(o.image)}" alt="" loading="lazy"><span><b>${net(o.titre)}</b><small>${net([TYPES[o.type][0],o.sous].filter(Boolean).join(' · '))}</small></span>${ic('droite')}</button>`).join('')+(n&&!mode?`<button data-main="film" data-nom="${net(q.trim())}"><span class="tete grande">${ic('plus')}</span><span><b>Ajouter « ${net(q.trim())} »</b><small>Avec ta photo</small></span></button>`:n&&!l.length?'<p class="sous">Rien trouvé.</p>':'')}
 /* Ajouter soi-même : un seul écran. Un resto se trouve avec son nom, l'adresse vient avec ; un lien collé est reconnu tout seul. */
@@ -197,7 +213,17 @@ function proposer(e){const parNom=e.id==='mn',z=$('#lieux'),l=lieux(e.value);z.i
  z.choix=l.map(([n,a])=>parNom||ADRESSES.some(x=>x[0]===n)?[n,a]:[null,`${n}, ${a}`])}
 const signe=()=>{const o=$('#mo');if(o)$('#main .trouver img').src=`img/${adresse(o.value)&&!CARTE.test(adresse(o.value))?'lien':'lieu'}.webp`};
 const CARTE=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.(google|apple)\.)/i;
-function alamain(type,n=''){pour='';const t={resto:['Un resto','Quel resto ?'],vetement:['Un vêtement','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
+/* Une playlist : son lien suffit, le nom et la pochette viennent avec. */
+function playlist(l=''){pour='';feuille(`<form class="corps" id="main" data-type="playlist"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>Une playlist</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
+ <label class="saisie trouver"><img src="img/lien.webp" alt=""><input id="mp" inputmode="url" required aria-label="Le lien de ta playlist" placeholder="Colle le lien de ta playlist" value="${net(l)}" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ <div class="reconnue" id="reconnue" aria-live="polite"></div>${maPhrase('type="submit"')}</form>`,true);qui();reconnaitre();(l?$('#phrase'):$('#mp')).focus({preventScroll:true})}
+function reconnaitre(){const i=$('#mp'),s=chezQui(adresse(i.value)),v=i.value.trim();i.setCustomValidity(v&&!s?'Colle un lien de playlist Spotify, YouTube Music ou Apple Music.':'');$('#reconnue').innerHTML=s?`<img src="img/pl-nuit.webp" alt=""><span><b>Ta playlist</b><small>${SERVICES[s][0]} · 24 titres</small></span>`:''}
+/* Le choix du service, une seule fois. */
+const servir=(o,quoi)=>Object.entries(SERVICES).filter(([s])=>quoi!=='ecouter'||!o.pas?.includes(s)).map(([s,[n,c]])=>quoi==='ecouter'?`<a data-service="${s}" href="${net(album(o,s))}" target="_blank" rel="noopener noreferrer"><i class="galette" style="--c:${c}"></i>${n}</a>`:`<button data-service="${s}"${quoi==='regler'?` aria-pressed="${service===s}"`:` data-pour-importer="${o.id}"`}><i class="galette" style="--c:${c}"></i>${n}</button>`).join('');
+function choisirService(o,quoi){const pas=service&&quoi==='ecouter';feuille(`<div class="corps"><div class="haut-feuille"><h2>${pas?`Pas sur ${SERVICES[service][0]}`:'Tu écoutes sur quoi ?'}</h2><button class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
+ <div class="services"${pas?' data-une-fois':''}>${servir(o,quoi)}</div></div>`)}
+function importer(o){if(!service)return choisirService(o,'importer');importees[o.id]='encours';majOu();const n=parseInt(o.sous),m=o.id==='pl-refuge'?2:0;setTimeout(()=>{importees[o.id]='fait';majOu();dire(m?`${n-m} titres sur ${n}. Les autres ne sont pas sur ${SERVICES[service][0]}.`:`${n} titres ajoutés sur ${SERVICES[service][0]}.`)},1600)}
+function alamain(type,n=''){if(type==='playlist')return playlist(n);pour='';const t={resto:['Un resto','Quel resto ?'],vetement:['Un vêtement','C\'est quoi ?']}[type]||['Ajouter','Le titre'];
  feuille(`<form class="corps" id="main" data-type="${type}"><div class="haut-feuille"><button type="button" class="rond" data-ouvrir aria-label="Retour">${ic('gauche')}</button><h2>${t[0]}</h2><button type="button" class="rond fermer" data-fermer aria-label="Fermer">${ic('croix')}</button></div>
  <div class="ajout"><label class="prise"><input type="file" accept="image/*" id="ph" aria-label="Ajouter une photo">${ic('photo')}Photo</label><div class="champs"><div class="saisie"><input id="mn" aria-label="${t[1]}" placeholder="${t[1]}" value="${net(n)}" maxlength="40" required autocomplete="off"></div>
  ${t[0]==='Ajouter'?`<div class="saisie"><input id="ms" aria-label="Une précision" placeholder="Une précision" maxlength="60" autocomplete="off"></div>`:`<label class="saisie trouver"><img src="img/lieu.webp" alt=""><input id="mo" aria-label="Une adresse ou un lien" placeholder="Adresse ou lien" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}</div></div>
@@ -240,6 +266,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(d.changer)chercher(d.changer)
  else if(d.prendre){let r=RECOS.find(x=>x.o===d.prendre&&x.de===d.chez);if(!r){r={id:++suite,o:d.prendre,de:d.chez,quand:'en ce moment',dit:'',reac:{},mots:[],muet:1};RECOS.push(r)}reagir(r.id,'note');const g=LISTE.includes(r.id);b.classList.toggle('ici',g);b.setAttribute('aria-pressed',g)}
  else if(d.main)alamain(d.main,d.nom)
+ else if(d.ecouter)choisirService(O[d.ecouter],'ecouter')
+ else if('exemple' in d)dire('Un exemple : la vraie playlist s\'ouvrirait ici.')
+ else if(d.importer)importer(O[d.importer])
+ else if(d.service){if(!b.closest('[data-une-fois]'))service=d.service;majOu();if(d.pourImporter){fermer();importer(O[d.pourImporter])}else if(b.hasAttribute('aria-pressed'))b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));else setTimeout(fermer,60)}
  else if(d.lieuChoisi){const [n,a]=$('#lieux').choix[d.lieuChoisi];if(n&&(F.querySelector('#main').dataset.type==='resto'||!$('#mn').value.trim()))$('#mn').value=n;$('#mo').value=a;$('#lieux').innerHTML='';signe();$('#phrase').focus({preventScroll:true})}
  else if(d.choisir){if(mode){MOMENTS[MOI][mode]=d.choisir;moment(MOI)}else composer(O[d.choisir])}
  else if('pour' in d){pour=d.pour;qui()}
@@ -251,9 +281,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
 document.addEventListener('focusin',e=>{const f=e.target.closest('.ecrire');if(!f)return;document.querySelectorAll('.ecrire.ouvert').forEach(x=>x!==f&&x.classList.remove('ouvert'));f.classList.add('ouvert')});
 /* Envoyer ne ferme pas le clavier. */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.ecrire .rond,.pret'))e.preventDefault()});
-document.addEventListener('input',e=>{if(e.target.id==='mo'||e.target.id==='mn'&&e.target.form.dataset.type==='resto')proposer(e.target);if(e.target.id==='mo')signe();if(e.target.id==='q')resultats(e.target.value);if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
+document.addEventListener('input',e=>{if(e.target.id==='mo'||e.target.id==='mn'&&e.target.form.dataset.type==='resto')proposer(e.target);if(e.target.id==='mo')signe();if(e.target.id==='mp')reconnaitre();if(e.target.id==='q'){if(!mode&&chezQui(adresse(e.target.value))){playlist(e.target.value.trim());return}resultats(e.target.value)}if(e.target.id==='ph'&&e.target.files[0]){const u=URL.createObjectURL(e.target.files[0]);e.target.parentNode.querySelector('img')?.remove();e.target.insertAdjacentHTML('afterend',`<img src="${u}" alt="">`)}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='main'){const t=f.dataset.type,p=$('.prise img',f)?.src,id='m'+(++suite),ici=$('#mo')?.value.trim()||'',l=ici&&adresse(ici);
+  if(t==='playlist'){const l=adresse($('#mp').value);O[id]={id,main:1,type:t,titre:'Ta playlist',sous:'24 titres',chez:chezQui(l),source:l,image:'img/pl-nuit.webp',r:1};choisi=O[id];publier();return}
   O[id]={id,main:1,type:t,titre:$('#mn').value.trim()||'Sans nom',sous:$('#ms')?.value.trim()||'',...(l?{[CARTE.test(l)?'plan':'lien']:l}:ici&&{lieu:ici}),image:p||(t==='resto'?'img/burger.webp':t==='vetement'?'img/tshirt.webp':'img/recos.webp'),dessin:!p};choisi=O[id];publier()}
  else if('mot' in f.dataset){const i=$('input',f);ecrire(id(f),i.value.trim());i.value=''}});
 

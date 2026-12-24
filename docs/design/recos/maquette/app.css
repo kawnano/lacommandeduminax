@@ -214,8 +214,8 @@ body{transition:background-color .3s}
 .resultats img{width:44px;height:62px;object-fit:cover;border-radius:5px;flex:none;box-shadow:0 2px 5px rgb(0 0 0/.25)}.resultats img.carre{height:44px}
 .resultats span:not(.tete){flex:1;min-width:0}.resultats .tete{width:44px;height:44px}.resultats b{display:block;line-height:1.2}.resultats small{color:var(--texte-doux);font-size:var(--t-petit)}
 .resultats>.ic,.resultats button>.ic{color:var(--texte-doux);width:20px;height:20px}
-.portes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-.portes button{display:flex;align-items:center;justify-content:center;gap:.625rem;min-height:72px;font-weight:var(--fort);text-align:left}
+.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.portes button{display:grid;justify-items:center;align-content:center;gap:.375rem;min-height:72px;font-weight:var(--fort);font-size:var(--t-petit);text-align:center}
 .portes img{transition:rotate .3s cubic-bezier(.3,1.7,.5,1);width:56px;height:56px;object-fit:contain;flex:none}
 .sous{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux)}
 .pour{display:flex;gap:.75rem;margin-inline:-1.125rem;padding:.375rem 1.125rem .25rem;overflow-x:auto;scrollbar-width:none}
@@ -253,10 +253,19 @@ body:has(.echange input:focus) .conseiller{scale:0}
 @media (min-width:68.75rem){.conseiller{bottom:1.25rem;width:4rem;height:4rem}.conseiller img{width:3.875rem;height:3.875rem}}
 
 /* Où le trouver. */
-.ou{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin-top:.25rem}
-.ou a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;min-width:0;font-weight:var(--fort);line-height:1.15;color:inherit;text-decoration:none;overflow-wrap:anywhere}
-.lieu .ou{margin-top:0}.ou img{width:30px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22));transition:rotate .25s cubic-bezier(.3,1.7,.5,1),translate .25s cubic-bezier(.3,1.7,.5,1)}
-@media(hover:hover){.ou a:hover img{rotate:-10deg;translate:0 -3px}}
+.ou{display:flex;flex-wrap:wrap;gap:0 1.375rem;margin-top:.25rem}
+.ou>*{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;min-width:0;font-weight:var(--fort);line-height:1.15;color:inherit;text-align:left;text-decoration:none;overflow-wrap:anywhere}
+.ou small{display:block;margin:0;color:inherit;opacity:.72;font-weight:400;font-size:var(--t-mini);line-height:1.2}
+.lieu .ou{margin-top:0}.ou img{width:34px;height:36px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22));transition:rotate .25s cubic-bezier(.3,1.7,.5,1),translate .25s cubic-bezier(.3,1.7,.5,1)}
+.ou img[src*=cassette]{width:42px}.ou :disabled{opacity:1;cursor:default}.ou .encours img{animation:secoue-k7 .32s ease-in-out infinite alternate}@keyframes secoue-k7{0%{rotate:-9deg}to{rotate:9deg;translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){.ou .encours img{animation:none}}
+@media(hover:hover){.ou>:not(:disabled):hover img{rotate:-10deg;translate:0 -3px}}
+/* Les services : trois galettes, celle qu'on prend tourne. */
+.services{display:grid;gap:.375rem}.services>*{display:flex;align-items:center;gap:.875rem;min-height:4.25rem;padding:.375rem .5rem;border-radius:18px;font-weight:var(--fort);font-size:1.125rem;color:inherit;text-decoration:none;text-align:left}
+.galette{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff6e2 0 8%,var(--c) 9% 36%,transparent 37%),repeating-radial-gradient(circle,#1d2230 0 2px,#343b4e 2px 3px);box-shadow:0 3px 5px rgb(0 0 0/.28);transition:rotate .6s var(--courbe)}
+@media(hover:hover){.services>:hover{background:var(--creux)}.services>:hover .galette{rotate:120deg}}
+.services.regler{grid-template-columns:repeat(3,minmax(0,1fr))}.services.regler>*{display:grid;justify-items:center;align-content:start;gap:.375rem;font-size:var(--t-petit);line-height:1.15;text-align:center}.services [aria-pressed=true] .galette{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--or-trait)}
+.reconnue{display:flex;align-items:center;gap:.875rem}.reconnue:empty{display:none}.reconnue img{width:84px;height:84px;border-radius:12px;box-shadow:0 3px 8px rgb(0 0 0/.25)}.reconnue b{display:block;font-size:1.125rem}.reconnue small{color:var(--texte-doux);font-size:var(--t-petit)}
 .saisie.trouver{gap:.5rem}.trouver img{width:26px;height:30px;object-fit:contain;flex:none}.trouver input{min-width:0}
 .lieux:empty{display:none}.lieux button{min-height:3.5rem}.lieux img{width:30px;height:34px;object-fit:contain;border-radius:0;box-shadow:none}
 
