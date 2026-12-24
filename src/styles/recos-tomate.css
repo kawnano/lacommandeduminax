@@ -1,0 +1,22 @@
+/* La tomate de Recos : elle vole, s'écrase, éclabousse et coule ; puis celui qui a conseillé la reçoit, sur n'importe quelle page. */
+@keyframes recos-coule{0%{transform:scaleY(0)}}
+@keyframes recos-voile{0%{opacity:0}}
+@keyframes recos-entre{0%{transform:translateY(40%) scale(.7)}}
+@keyframes recos-guette{0%{left:-40vw}}
+@keyframes recos-guette-d{0%{right:-40vw}}
+@keyframes recos-lancer{30%{translate:-8% 4%;rotate:-14deg}60%{translate:8% -6%;rotate:12deg}}
+.tomate{position:fixed;z-index:60;translate:-50% -50%;margin:0;pointer-events:none;filter:drop-shadow(0 10px 10px rgb(0 0 0/.4))}
+.eclat{position:absolute;z-index:4;width:var(--l);aspect-ratio:.85;translate:-50% -50%;pointer-events:none}
+.eclat img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 5px rgb(60 0 0/.45))}
+.coulure{position:absolute;z-index:-1;height:var(--h);border-radius:0 0 99px 99px;background:linear-gradient(90deg,#b5150a,#ea3a22 45%,#c21a0c);transform-origin:top;animation:recos-coule 1.9s cubic-bezier(.3,.1,.5,1) both}
+.giclure{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5e,#d9240f 45%,#a5150a)}
+/* Celui qui a conseillé la reçoit à sa prochaine visite. */
+.tomates{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;overflow:hidden;align-content:center;justify-items:center;gap:1.5rem;background:radial-gradient(34rem 30rem at 50% 42%,rgb(255 226 150/.3),transparent),rgb(20 12 16/.86);color:#fff6dc;text-align:center;animation:recos-voile .3s}
+.tomates[open]{display:grid}
+.tomates::backdrop{background:none}
+.victime{position:relative;width:min(68vw,42svh,22rem);aspect-ratio:1}.victime>img{width:100%;height:100%;object-fit:contain;animation:recos-entre .5s cubic-bezier(.3,1.5,.5,1)}
+.d-verdict{min-height:3.2em;font-size:1.375rem;line-height:1.2;text-wrap:balance}.d-verdict b{color:#ffd95e;font-weight:var(--fort)}
+.essuyer{min-height:3rem;padding:0 1.25rem;font:400 1.25rem/1 Bungee,var(--police);color:#fff6dc;border-bottom:3px dashed rgb(255 246 220/.5)}.essuyer:focus-visible{outline:3px solid #ffd95e;outline-offset:4px}
+.lanceur{position:absolute;left:1rem;bottom:14%;width:min(26vw,9rem);transform:scaleX(-1);animation:recos-guette .55s cubic-bezier(.3,1.5,.5,1) both}.lanceur.droite{left:auto;right:1rem;transform:none}.lanceur.droite{animation-name:recos-guette-d}
+.lanceur.lance{animation:recos-lancer .4s}
+@media(prefers-reduced-motion:reduce){.coulure,.tomates,.victime>img,.lanceur,.lanceur.lance{animation:none}}

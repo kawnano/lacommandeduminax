@@ -2,7 +2,7 @@ import "server-only";
 import { statfs } from "node:fs/promises";
 import { and, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import type { Id, Resultat } from "@/lib/types";
-import { compte, contrat, edition, fichier, oeuvre, question, reponseSignee } from "../../../db/schema";
+import { compte, contrat, edition, fichier, oeuvre, question, reco, reponseSignee } from "../../../db/schema";
 import { db } from "../db";
 import { modeSimulation } from "../mode";
 import { echec, ok } from "../resultat";
@@ -87,6 +87,7 @@ export async function menageFichiers(maintenant = Date.now()): Promise<number> {
         sql`not exists (select 1 from ${compte} where ${compte.photoId} = ${fichier.id})`,
         sql`not exists (select 1 from ${oeuvre} where ${oeuvre.afficheId} = ${fichier.id})`,
         sql`not exists (select 1 from ${reponseSignee} where ${reponseSignee.valeur}->>'fichierId' = ${fichier.id}::text)`,
+        sql`not exists (select 1 from ${reco} where ${reco.photoId} = ${fichier.id})`,
         sql`not exists (select 1 from ${contrat} where ${contrat.preuveFichierId} = ${fichier.id})`,
       ),
     )

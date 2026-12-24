@@ -31,6 +31,8 @@ export const oeuvre = pgTable(
     image: text("image"),
     /** Suggestion de l'équipe : quand on a cherché son image dans les catalogues (une fois suffit). */
     chercheLe: timestamp("cherche_le", { withTimezone: true, mode: "date" }),
+    /** Film ou série conseillé dans Recos : son numéro IMDb (« tt1375666 »), pour ouvrir sa fiche dans Stremio. */
+    imdb: text("imdb"),
     creeLe: timestamp("cree_le", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("oeuvre_cle_unique").on(t.cle), index("oeuvre_type").on(t.type)],
