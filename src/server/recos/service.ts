@@ -82,8 +82,8 @@ export async function personnes(): Promise<PersonneReco[]> {
 
 // --- Lire --------------------------------------------------------------------------------------
 
-/** L'affiche en 500 px de large : celle du catalogue est plus petite, faite pour une vignette. */
-const enGrand = (image: string | null) => imageCatalogue(image?.replace("image.tmdb.org/t/p/w342/", "image.tmdb.org/t/p/w500/") ?? null)?.url ?? null;
+/** L'affiche en grand (500 px de large, 1000 pour une pochette) : celle du catalogue est plus petite, faite pour une vignette. */
+const enGrand = (image: string | null) => imageCatalogue(image?.replace("image.tmdb.org/t/p/w342/", "image.tmdb.org/t/p/w500/").replace(/(dzcdn\.net\/images\/.*\/)500x500/, "$11000x1000") ?? null)?.url ?? null;
 
 const enLigne = and(isNull(reco.retireeLe), eq(reco.muette, false));
 
@@ -172,12 +172,15 @@ const precisionDe = (o: { sousTitre: string | null; annee: string | null }) => o
 
 /** Ce que chacun regarde, écoute, lit ou joue en ce moment. */
 export async function moments(): Promise<Record<Id, Moments>> {
-  const lignes = await db().select({ m: momentReco, o: oeuvre }).from(momentReco).innerJoin(oeuvre, eq(oeuvre.id, momentReco.oeuvreId));
+  const lignes = await db()
+    .select({ m: momentReco, o: oeuvre, recoId: sql<Id | null>`(select r.id from ${reco} r where r.auteur_id = ${momentReco.compteId} and r.oeuvre_id = ${momentReco.oeuvreId} and r.retiree_le is null order by r.muette, r.cree_le desc limit 1)` })
+    .from(momentReco)
+    .innerJoin(oeuvre, eq(oeuvre.id, momentReco.oeuvreId));
   const tous: Record<Id, Moments> = {};
-  for (const { m, o } of lignes) (tous[m.compteId] ??= {})[m.verbe] = momentDTO(o);
+  for (const { m, o, recoId } of lignes) (tous[m.compteId] ??= {})[m.verbe] = momentDTO(o, recoId);
   return tous;
 }
-const momentDTO = (o: typeof oeuvre.$inferSelect): OeuvreMoment => ({ oeuvreId: o.id, genre: GENRE_OEUVRE[o.type as TypeOeuvre] ?? "film", titre: o.titre, precision: precisionDe(o), image: enGrand(o.image) });
+const momentDTO = (o: typeof oeuvre.$inferSelect, recoId: Id | null): OeuvreMoment => ({ cle: o.cle, recoId, genre: GENRE_OEUVRE[o.type as TypeOeuvre] ?? "film", titre: o.titre, precision: precisionDe(o), image: enGrand(o.image) });
 
 export async function reglages(moiId: Id): Promise<{ service: Service | null; youtube: { connecte: boolean } }> {
   const [l] = await db().select({ service: reglageRecos.service, le: reglageRecos.youtubeLe }).from(reglageRecos).where(eq(reglageRecos.compteId, moiId));
@@ -291,11 +294,11 @@ export async function poserMoment(verbe: Verbe, cle: string | null, moiId: Id): 
     await db().delete(momentReco).where(and(eq(momentReco.compteId, moiId), eq(momentReco.verbe, verbe)));
     return null;
   }
-  const { genre, ...o } = await oeuvreDe(cle);
-  if (!TYPES_VERBE[verbe].some((t) => GENRE_OEUVRE[t] === genre)) throw new ErreurAcces("INVALIDE", "Choisis autre chose.");
+  const o = await oeuvreDe(cle);
+  if (!TYPES_VERBE[verbe].some((t) => GENRE_OEUVRE[t] === o.genre)) throw new ErreurAcces("INVALIDE", "Choisis autre chose.");
   const maj = { oeuvreId: o.id, majLe: new Date() };
   await db().insert(momentReco).values({ compteId: moiId, verbe, ...maj }).onConflictDoUpdate({ target: [momentReco.compteId, momentReco.verbe], set: maj });
-  return momentDTO(o);
+  return (await moments())[moiId]?.[verbe] ?? null;
 }
 
 /** Garde dans ma liste ce que quelqu'un regarde en ce moment : sa reco si elle existe, sinon une fiche gardée hors du fil. */

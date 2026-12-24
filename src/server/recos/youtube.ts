@@ -20,6 +20,7 @@ import { db } from "../db";
 const API = "https://www.googleapis.com/youtube/v3";
 const PORTEE = "https://www.googleapis.com/auth/youtube";
 export const RETOUR = "/api/recos/youtube/retour";
+export const COOKIE_YOUTUBE = "recos-youtube";
 
 /** Une copie arrêtée par YouTube : le quota du jour est atteint, ou la personne doit se reconnecter. */
 export class ErreurYoutube extends Error {

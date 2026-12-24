@@ -14,6 +14,8 @@ import { GainsVisiteur } from "@/components/progression/Visiteur";
 import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
 import { Liens, LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
+import { mesTomates } from "@/server/recos/lecture";
+import { TomatesAuPassage } from "@/components/recos/TomatesAuPassage";
 import { Defis } from "./Defis";
 import { BoutonMenu } from "./BoutonMenu";
 import { BoutonReglages } from "./Reglages";
@@ -69,7 +71,7 @@ async function AppelContrat() {
 
 async function Compte() {
   const m = await moi();
-  const [tampon, commande] = m ? await Promise.all([monTampon(m.compteId), commandeDuJour(m.compteId)]) : [false, null];
+  const [tampon, commande, tomates] = m ? await Promise.all([monTampon(m.compteId), commandeDuJour(m.compteId), mesTomates()]) : [false, null, []];
   if (!m) {
     return (
       <>
@@ -110,6 +112,7 @@ async function Compte() {
       </Link>
       <Defis />
       {commande && <Recompenses initiale={commande} figurine={m.figurine} />}
+      {tomates.length > 0 && <TomatesAuPassage tomates={tomates} figurine={m.figurine} />}
     </>
   );
 }

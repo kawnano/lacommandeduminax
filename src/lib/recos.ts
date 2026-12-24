@@ -87,7 +87,8 @@ export type RecoDTO = {
 /** Une entrée du fil : assez pour ranger tout le fil sans envoyer toutes les recos. */
 export type EntreeFil = { id: Id; theme: Theme; vieux: boolean };
 
-export type OeuvreMoment = { oeuvreId: Id; genre: GenreReco; titre: string; precision: string | null; image: string | null };
+/** `recoId` : la reco de cette personne sur cette œuvre, si elle existe (pour savoir si je l'ai notée). */
+export type OeuvreMoment = { cle: string; recoId: Id | null; genre: GenreReco; titre: string; precision: string | null; image: string | null };
 export type Moments = Partial<Record<Verbe, OeuvreMoment>>;
 
 export type FilRecosDTO = {
