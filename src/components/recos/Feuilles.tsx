@@ -13,7 +13,7 @@ const VERBE: Record<Verbe, [string, NomIcone]> = { regarde: ["Regarde", "lecture
 
 /** Ce que quelqu'un regarde, écoute, lit ou joue en ce moment. Chez moi : de quoi le changer, et où j'écoute ma musique. */
 export function EnCeMoment({ de }: { de: Id }) {
-  const { moi, nom, moments, liste, ouvrir, noterMoment, reagir, changerMoment, youtube, deconnecter } = useRecos();
+  const { moi, nom, moments, liste, ouvrir, noterMoment, reagir, changerMoment } = useRecos();
   const [erreur, setErreur] = useState<string | null>(null);
   const chezMoi = de === moi;
   const siens = moments[de] ?? {};
@@ -75,15 +75,22 @@ export function EnCeMoment({ de }: { de: Id }) {
         <div className="reglage-services">
           <p className="sous">J&apos;écoute sur</p>
           <Services />
-          {youtube.connecte && (
-            <button type="button" className="geste" onClick={deconnecter}>
-              <Icone nom="sortie" />
-              Déconnecter mon compte YouTube
-            </button>
-          )}
+          <Deconnecter />
         </div>
       )}
     </div>
+  );
+}
+
+/** Retirer l'accès à son YouTube, quand on l'a donné. Dans Ma liste, toujours à portée, et chez soi. */
+function Deconnecter() {
+  const { youtube, deconnecter } = useRecos();
+  if (!youtube.connecte) return null;
+  return (
+    <button type="button" className="geste" onClick={deconnecter}>
+      <Icone nom="sortie" />
+      Déconnecter mon compte YouTube
+    </button>
   );
 }
 
@@ -142,6 +149,7 @@ export function MaListe() {
         </ul>
       )}
       {l?.length === 0 && <Dialogue>Rien pour le moment. Touche un marque-page.</Dialogue>}
+      <Deconnecter />
     </div>
   );
 }
@@ -238,7 +246,7 @@ export function ConnecterYoutube({ r }: { r: RecoDTO }) {
         </span>
       </div>
       <p>
-        Google te demande ton accord, une seule fois. S&apos;il affiche un avertissement, touche <b>Paramètres avancés</b> puis continue.
+        Google te demande ton accord, une seule fois. S&apos;il affiche un avertissement, touche <b>Accéder à lacommandeduminax.com</b>, parfois rangé sous <b>Paramètres avancés</b>.
       </p>
       <a className="bouton" href={`/api/recos/youtube/connexion?reco=${r.id}`}>
         Continuer avec Google
