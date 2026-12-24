@@ -25,6 +25,7 @@ export type Effet =
   | "caisse" // un achat au Bazar : les pièces, puis le tiroir
   | "gagnants" // on arrive sur les gagnants d'une édition
   | "disque" // un disque de fonte qui glisse sur la barre
+  | "tomate" // une tomate qui s'écrase (Recos)
   | "fracas"; // la barre et ses disques qui tombent
 
 type Voies = NonNullable<ReturnType<typeof voiesAudio>>;
@@ -181,6 +182,11 @@ export function jouerEffet(effet: Effet) {
     case "disque":
       // Des harmoniques désaccordées, comme une plaque de fonte.
       [1, 2.76, 5.4, 8.9].forEach((m, i) => note(v, 270 * m, t, 0.5 / (i + 1), 0.11 / (i + 1), { attaque: 0.002, echo: 0.15 }));
+      break;
+    case "tomate":
+      note(v, 170, t, 0.13, 0.3, { vers: 60 });
+      souffle(v, t, 0.2, 0.32, "lowpass", 1900, 260);
+      souffle(v, t + 0.09, 0.22, 0.1, "bandpass", 900, 380, 1.4);
       break;
     case "fracas":
       // Elle rebondit deux fois.

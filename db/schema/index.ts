@@ -13,3 +13,4 @@ export * from "./progression";
 export * from "./plus";
 export * from "./neuf-vies";
 export * from "./tour-gobelin";
+export * from "./recos";

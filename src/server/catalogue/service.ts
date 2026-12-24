@@ -105,8 +105,12 @@ const attribution = (s: Source): SourceCatalogueDTO => ({ nom: s.libelle, site: 
  * Un catalogue en panne n'empêche jamais les autres de répondre (et le texte libre reste possible).
  */
 export async function chercher(sourceQuestion: SourceQuestion | null, brut: string): Promise<RechercheCatalogueDTO> {
+  return chercherTypes(typesPourQuestion(sourceQuestion), brut);
+}
+
+/** La même recherche sur une liste de types d'œuvres (Recos : tout ce qui se conseille). */
+export async function chercherTypes(types: readonly TypeOeuvre[], brut: string): Promise<RechercheCatalogueDTO> {
   const texte = normaliserRecherche(brut);
-  const types = typesPourQuestion(sourceQuestion);
   if (texte.length < 2 || !types.length) return { resultats: [], sources: [] };
   const limite = types.length > 2 ? 4 : types.length === 2 ? 6 : 10;
   const reponses = await Promise.allSettled(types.map((t) => chercherType(t, texte, limite)));
