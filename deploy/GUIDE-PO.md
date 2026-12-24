@@ -73,6 +73,8 @@ Suis `deploy/MISE-EN-PRODUCTION.md` : la répétition (une fois), le jour J, et 
 
 **Brancher YouTube** (vidéos et chaînes) : le secret s'appelle `YOUTUBE_CLE` (la clé d'API Google Cloud, restreinte à « YouTube Data API v3 »). Même chemin : `sudo minax-secret preprod YOUTUBE_CLE`.
 
+**Brancher l'import YouTube Music** (Recos) : trois secrets, `GOOGLE_ID`, `GOOGLE_SECRET` et `CONTACT_SITE` (l'adresse montrée sur la page « Tes données »). Dans la console Google Cloud, sur le projet de la clé YouTube : portée `https://www.googleapis.com/auth/youtube`, audience External puis « Publish app », et un client « Web application » avec les adresses de retour `https://preprod.lacommandeduminax.com/api/recos/youtube/retour` et `https://lacommandeduminax.com/api/recos/youtube/retour`.
+
 **Restaurer une sauvegarde** : voir `deploy/RESTAURER.md`.
 
 **Brancher Discord** (tierlists) : dans Discord, Paramètres du serveur, Intégrations, Webhooks, Nouveau webhook ; choisis le salon, puis « Copier l'URL du webhook ». Le secret s'appelle `DISCORD_TIERLIST`, et cette adresse ne se partage pas : qui l'a peut écrire dans le salon. Même chemin : `sudo minax-secret preprod DISCORD_TIERLIST`.

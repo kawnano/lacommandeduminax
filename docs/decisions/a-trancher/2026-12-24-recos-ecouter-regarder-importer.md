@@ -1,6 +1,8 @@
 # Recos : écouter, regarder, importer une playlist
 
-Demande du PO du 24/12. Vérifié ce jour dans les documentations officielles. Rien n'est construit.
+Demande du PO du 24/12. Vérifié ce jour dans les documentations officielles.
+
+Tranché le 24/12 par le PO : « ajoutons au moins YouTube Music ». Construits : Regarder, Écouter, le partage de playlists par lien, et l'import dans YouTube Music. Restent ouverts : l'import dans Spotify et Apple Music, et les adresses proposées toutes seules.
 
 ## Sans compte ni paiement
 - **Regarder dans Stremio** : un lien ouvre la fiche exacte, à partir du numéro IMDb. Il faut ce numéro pour chaque œuvre (TMDB le donne, déjà accepté). Stremio ne dit pas si le film est disponible : cela dépend des extensions de chacun. Sur iPhone, pas d'application dans l'App Store aujourd'hui : on ouvre la version web.

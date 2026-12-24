@@ -1,6 +1,6 @@
 # Recos : se conseiller des choses entre nous
 
-Demande du PO du 23/12/2026 : un fil où l'on se conseille des films, des séries, des livres, de la musique, des vêtements, des restos, et où l'on voit ce que chacun regarde et aime en ce moment. Maquette à manipuler, avis du PO attendu ; rien n'est construit.
+Demande du PO du 23/12/2026 : un fil où l'on se conseille des films, des séries, des livres, de la musique, des vêtements, des restos, et où l'on voit ce que chacun regarde et aime en ce moment. Maquette validée le 24/12 (« ben non construit la comme ça ») et construite sur le site.
 
 ## L'idée
 L'œuvre est la vedette. Celui qui conseille n'est qu'une petite tête à côté de sa phrase. Réagir se fait en un toucher avec trois vrais objets : un cœur (« J'aime »), une tomate (« Nul », elle s'écrase sur l'affiche), un marque-page (« Je note », garde dans sa liste). Le même toucher annule.
@@ -43,11 +43,19 @@ Avis du PO déjà donnés, le 23/12 : première version, « les figurines prenne
 ## Les décors
 `decors/decors.py` (Blender en Python, avec l'atelier des affiches de jeux) : `python3 decors.py <nom> fini`, deux à quatre minutes par image en session cloud. Chaque lieu garde un cadre vide vu de face ; sa place exacte est écrite à côté de l'image, et la page y pose l'affiche. Images et places : fichiers du projet, `recos/decors`. Les objets des réactions : `maquette/images/jouets.py`.
 
-## Si le PO valide
-- Films, séries, animés, musique, livres et jeux passent par la recherche déjà en place (`src/server/catalogue/`), aujourd'hui liée aux questions des Jungles : il faut une entrée sans question.
-- À ajouter en base : la reco, la réaction, le commentaire, la liste, « en ce moment ». Photos par l'envoi déjà en place.
-- L'extrait musical (`/api/catalogue/extrait`) pourra faire tourner le disque.
-- À décider avec le PO : cinquième entrée du menu, page visible sans compte ou non.
+## Sur le site
+| Quoi | Où |
+|---|---|
+| Page et feuilles | `src/app/(site)/recos/`, `src/components/recos/`, `src/styles/recos.css` |
+| La tomate reçue, sur toutes les pages sauf pendant une partie | `TomatesAuPassage.tsx` (chargée seulement s'il y en a), `src/styles/recos-tomate.css` |
+| Règles et base | `src/server/recos/`, `src/lib/recos.ts`, `db/schema/recos.ts` |
+| Décors et objets | `public/recos/`, refaits par `images-du-site.py` depuis les images de l'atelier |
+
+- Il faut un compte. Une réaction par personne et par reco, pas sur les siennes.
+- Une reco de plus de 14 jours est « ancienne » ; un cœur, un marque-page ou un mot la fait remonter, pas une tomate.
+- Garder ce que quelqu'un regarde en ce moment, sans qu'il l'ait conseillé, crée une fiche hors du fil.
+- L'import lit et copie avec l'API de YouTube : 50 unités par titre, 9 000 par jour pour tout le site, 100 titres par playlist. La copie est privée.
+- Sans réglages Google sur le serveur, « Importer » n'apparaît pas.
 
 ## Refaire la maquette
 `python3 maquette/construire.py /mnt/project-files/recos/images <dossier de sortie>` (Pillow). Les affiches et les photos ne sont pas dans le dépôt : elles sont dans les fichiers du projet.
@@ -55,7 +63,7 @@ Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), 
 
 ## Où le trouver
 
-Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Dans la maquette, les adresses proposées sont inventées. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
+Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Sur le site, l'adresse s'écrit à la main : les adresses proposées de la maquette étaient inventées, leur source reste à choisir. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
 
 ## Écouter, regarder, importer
 
