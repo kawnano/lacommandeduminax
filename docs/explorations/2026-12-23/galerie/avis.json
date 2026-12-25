@@ -1,0 +1,46 @@
+{
+ "soiree": {
+  "verdict": "Notre avis : à garder, le plus complet",
+  "texte": "Drôle, et on comprend tout sans explication. Le contrôleur qui se retourne, le ring vu d'en haut et la photo du podium sont les grands moments. Il manque le vrai essai : une télé et vos téléphones, un soir."
+ },
+ "journal": {
+  "verdict": "Notre avis : à garder, prêt à construire",
+  "texte": "Une des plus belles pages du projet, drôle dès le titre. Glissé derrière le menu de l'accueil, il donne une raison de venir chaque matin."
+ },
+ "secrets": {
+  "verdict": "Notre avis : à garder, par petites doses",
+  "texte": "C'est l'âme du site : la roue du Rat, la porte du Dealer, la bataille de neige. Touche « Montrer », tout se joue seul."
+ },
+ "jeux": {
+  "verdict": "Notre avis : quatre jeux à garder",
+  "texte": "« Perdre la boule » d'abord : on comprend en un geste, et la tête qui roule fait rire toute seule. « Allô la tour » ensuite, le jeu d'entraide qui manquait. « Pas un geste » donne envie de relancer, « Le magot » est le plus drôle à plusieurs."
+ },
+ "loges": {
+  "verdict": "Notre avis : à garder, la plus belle surprise",
+  "texte": "On reconnaît chacun à sa pièce en une seconde, et tout se pose au doigt. Un écriteau « Nouveau » sur la porte donne envie de repasser, et le coucou laisse une trace à celui qui rentre."
+ },
+ "rd": {
+  "verdict": "Notre classement : la série d'abord",
+  "texte": "1. La série, la plus drôle : regarde « J'arrive », puis écris la tienne. 2. Le pigeon, qui marche sur la page d'accueil et déforme les messages. 3. Le dernier bus, le plus beau : attends le lever du soleil. 4. Le biscuit, une bonne enquête, à voir comme une suite du Contrat. 5. Fouilles 3026. Et trente idées à trier d'un geste : la place des résolutions n'a de sens que si elle part avant le 1er janvier."
+ },
+ "bazar": {
+  "verdict": "Notre avis : à garder, prêt à construire",
+  "texte": "Les nouveaux compagnons valent ceux du site, et les voir grandir donne une vraie raison de jouer. Les chapeaux tombent juste sur chaque figurine, même sur le chat endormi du Chat."
+ },
+ "progression": {
+  "verdict": "Notre avis : à garder, en trois étapes",
+  "texte": "Le Bazar est vide au bout de dix semaines : on le voit tout de suite. Commence par un nouvel objet chaque semaine, puis la caisse qu'on remplit en jouant et qu'on ouvre ensemble le dimanche. La statue du groupe peut attendre."
+ },
+ "photomaton": {
+  "verdict": "Notre avis : à garder",
+  "texte": "Les plus belles images de la session. Les souvenirs composés tout seuls après une partie sont la meilleure idée : à commencer par là, le studio complet vient ensuite."
+ },
+ "ux": {
+  "verdict": "Notre avis : les trois à garder, l'invitation d'abord",
+  "texte": "Essaie « Autre jeu » à la fin d'une partie : tout le monde change de jeu sans nouveau code. Les défauts trouvés sur le site, eux, sont déjà corrigés et attendent ton accord : glisse le rideau plus bas."
+ },
+ "technique": {
+  "verdict": "Notre avis : à mettre sur le site en premier",
+  "texte": "C'est ce que tes amis sentiront le plus sans le voir : un téléphone qui chauffe moins, et une partie qui reprend quand le wifi lâche. À intégrer avant toute nouveauté."
+ }
+}

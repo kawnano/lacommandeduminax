@@ -1,0 +1,191 @@
+{
+ "titre": "Le bilan de la session",
+ "bloque": [
+  "Rien n'est bloqué. Aucun essai n'a pu se faire sur un vrai téléphone, une vraie télé, ni entre vraies personnes."
+ ],
+ "ameliorer": [
+  "Pas un geste : les règles à plusieurs restent à inventer",
+  "La série : partager un épisode par un lien, plutôt qu'un texte à coller",
+  "Le biscuit : à fondre dans le Contrat",
+  "Tous les sons et musiques : à écouter"
+ ],
+ "sections": [
+  {
+   "titre": "1. Tout ce qui a été réalisé",
+   "points": [
+    "Quatre jeux qui se jouent en entier, et vingt idées classées",
+    "Une grande soirée de sept épreuves, la télé au milieu, les téléphones en manettes",
+    "Un journal illustré qui s'écrit tout seul avec ce que le groupe a joué",
+    "Des loges en 3D à meubler et à visiter",
+    "Un photomaton : studio, cabine, et souvenirs composés après une partie",
+    "68 objets pour le Bazar, essayés sur chaque figurine, et des compagnons qui grandissent",
+    "61 secrets cachés, dont 30 à déclencher",
+    "Une année de jeu simulée, avec une grande commande à remplir ensemble",
+    "Cinq idées que personne n'avait demandées, dont une sitcom à écrire soi-même, et trente autres à trier",
+    "Un audit de tous les écrans et de toute la technique, avec les corrections déjà prêtes",
+    "Trois propositions pour tout le site : une fin de partie, un salon, et des pages d'invitation"
+   ]
+  },
+  {
+   "titre": "2. La galerie",
+   "texte": "C'est cette page. Chaque chantier a sa fiche, son prototype à essayer et ses questions. Tes réponses dans « À trancher » nous arrivent directement."
+  },
+  {
+   "titre": "3. Ce qu'on te recommande de garder",
+   "rangs": [
+    {
+     "titre": "Perdre la boule",
+     "texte": "On comprend en un geste, seul ou à plusieurs, et rien ne lui ressemble sur le site.",
+     "lien": "jeux"
+    },
+    {
+     "titre": "L'invitation, la fin de partie et le salon communs",
+     "texte": "Un nouvel ami comprend où il arrive, et le groupe change de jeu sans nouveau code.",
+     "lien": "ux"
+    },
+    {
+     "titre": "Les photos souvenirs",
+     "texte": "Après une partie, une photo se compose seule avec le score. C'est elle qu'on voudra envoyer sur Discord.",
+     "lien": "photomaton"
+    },
+    {
+     "titre": "Les objets et les compagnons du Bazar",
+     "texte": "Aujourd'hui, un joueur assidu a tout acheté en dix semaines.",
+     "lien": "bazar"
+    },
+    {
+     "titre": "Trois commandes du jour en réserve",
+     "texte": "Celui qui vient une fois par semaine n'est plus largué.",
+     "lien": "progression"
+    },
+    {
+     "titre": "Le journal",
+     "texte": "Une raison d'ouvrir le site même sans jouer.",
+     "lien": "journal"
+    },
+    {
+     "titre": "Six secrets, pas trente",
+     "texte": "La figurine qu'on attrape, le sous-sol, l'arrière-boutique, un deux trois soleil, la bataille de neige, les condoléances.",
+     "lien": "secrets"
+    }
+   ]
+  },
+  {
+   "titre": "4. Les cinq meilleures surprises",
+   "rangs": [
+    {
+     "titre": "Une tête qui roule",
+     "texte": "Dans Perdre la boule, le corps attend au bout du gâteau, coiffé de chantilly.",
+     "lien": "jeux"
+    },
+    {
+     "titre": "La série",
+     "texte": "Une sitcom avec public et rires. Trois épisodes à regarder, et chacun écrit le sien en quelques touchers.",
+     "lien": "rd"
+    },
+    {
+     "titre": "Le dernier bus",
+     "texte": "Après 23 h, ceux qui sont connectés sont assis dans le même bus de nuit et dessinent dans la buée.",
+     "lien": "rd"
+    },
+    {
+     "titre": "Le pigeon",
+     "texte": "Il porte ton message à pied, et chaque ami croisé peut changer un mot.",
+     "lien": "rd"
+    },
+    {
+     "titre": "Le visage du menteur",
+     "texte": "Dans Le magot, on revoit après coup le détail qui l'a trahi.",
+     "lien": "jeux"
+    }
+   ]
+  },
+  {
+   "titre": "5. Les problèmes découverts et corrigés",
+   "texte": "Les corrections attendent dans des branches à part. Rien n'est encore sur le site.",
+   "points": [
+    "Des boutons étaient hors de l'écran dans plusieurs jeux, surtout téléphone couché",
+    "La course du rat gardait 110 Mo de mémoire après la partie, il en reste moins de 2",
+    "Un passage du wifi à la 4G figeait le salon : il se reconnecte seul en 11 secondes",
+    "Entre amis sur le même wifi, jusqu'à la moitié des gestes étaient refusés",
+    "Une tierlist se perdait en quittant ou en s'inscrivant",
+    "L'accueil au téléphone pèse un tiers de moins"
+   ]
+  },
+  {
+   "titre": "6. À abandonner ou à retravailler",
+   "points": [
+    "Le biscuit : devenu une bonne enquête, mais à garder comme suite du Contrat, pas comme un jeu de plus",
+    "Fouilles 3026 : drôle une fois, il lui faut une vraie suite",
+    "Les vingt-quatre autres secrets : à ajouter au compte-gouttes, sinon ce ne sont plus des secrets",
+    "La statue du groupe : belle, mais elle peut attendre",
+    "Vendre les objets cachés du Dealer : non, un secret ne doit donner aucun avantage"
+   ]
+  },
+  {
+   "titre": "7. L'ordre conseillé",
+   "rangs": [
+    {
+     "titre": "Les corrections",
+     "texte": "Écrans et technique d'abord : tout le reste s'appuie dessus.",
+     "lien": "technique"
+    },
+    {
+     "titre": "Les pages d'invitation, puis la fin de partie",
+     "texte": "Quatre pages d'abord, puis les dix jeux un par un.",
+     "lien": "ux"
+    },
+    {
+     "titre": "Le Bazar et les réglages de progression",
+     "texte": "Des objets à acheter avant que les premiers aient tout.",
+     "lien": "bazar"
+    },
+    {
+     "titre": "Perdre la boule",
+     "texte": "Seul d'abord, puis à plusieurs.",
+     "lien": "jeux"
+    },
+    {
+     "titre": "Les photos souvenirs",
+     "texte": "Sur l'écran de fin des jeux à plusieurs. Le studio complet ensuite.",
+     "lien": "photomaton"
+    },
+    {
+     "titre": "Six secrets",
+     "texte": "Petits, rapides, et ils réveillent tout le site.",
+     "lien": "secrets"
+    },
+    {
+     "titre": "Le journal",
+     "texte": "Une fois que les parties sont bien enregistrées partout.",
+     "lien": "journal"
+    },
+    {
+     "titre": "Allô la tour et Le magot",
+     "texte": "Les deux jeux les plus simples à jouer à distance.",
+     "lien": "jeux"
+    },
+    {
+     "titre": "Le pigeon et la série",
+     "texte": "Pour faire rire entre deux soirées de jeu.",
+     "lien": "rd"
+    },
+    {
+     "titre": "Les loges",
+     "texte": "Quand le Bazar a de quoi les meubler.",
+     "lien": "loges"
+    },
+    {
+     "titre": "La grande soirée",
+     "texte": "Le plus gros morceau, à préparer pour une vraie soirée ensemble.",
+     "lien": "soiree"
+    }
+   ]
+  },
+  {
+   "titre": "8. La note de passation",
+   "texte": "Chaque branche, chaque test, l'ordre et ce qui reste à faire, pour reprendre sans rien avoir suivi.",
+   "url": "https://github.com/kawnano/lacommandeduminax/blob/claude/project-thread-bp7hhh/docs/explorations/2026-12-23/galerie/PASSATION.md"
+  }
+ ]
+}
