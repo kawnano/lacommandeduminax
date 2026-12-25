@@ -10,8 +10,9 @@ import { Affiche } from "./Affiche";
 import { ALaMain, Chercher, Composer, Playlist } from "./Ajouter";
 import { ContexteRecos, type EtatRecos, type Ouverte } from "./contexte";
 import { EnGrand } from "./EnGrand";
-import { ConnecterYoutube, EnCeMoment, MaListe, OuEcouter, Retirer, Tirage } from "./Feuilles";
+import { Applis, ConnecterYoutube, EnCeMoment, MaListe, OuEcouter, OuRegarder, Retirer, Tirage } from "./Feuilles";
 import { Dialogue, Objet } from "./morceaux";
+import { useStremio } from "./stremio";
 import { calme } from "./tomate";
 
 /** Le menu : un objet par thème. Celui qu'on touche filtre la page et lui donne son décor. */
@@ -48,6 +49,7 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
     setEtat(depuis(initial));
   }
   const [theme, setTheme] = useState<Theme | null>(null);
+  const stremio = useStremio();
   const [ouverte, ouvrir] = useState<Ouverte | null>(null);
   const [imports, setImports] = useState<Record<Id, ImportDTO>>({});
   const [neuve, setNeuve] = useState<Id | null>(null);
@@ -277,7 +279,7 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
 
   return (
     <ContexteRecos
-      value={{ ...etat, moi, admin, maintenant, theme, imports, personne, nom, ouvrir, dire, charger, reagir, ecrire, effacer, retirer, ajouter, changerMoment, noterMoment, prendreService, importer: (id) => void importer(id), deconnecter }}
+      value={{ ...etat, moi, admin, maintenant, theme, imports, personne, nom, ouvrir, dire, charger, reagir, ecrire, effacer, retirer, ajouter, changerMoment, noterMoment, prendreService, stremio, importer: (id) => void importer(id), deconnecter }}
     >
       <div className="recos">
         <h1 className="cache">Recos</h1>
@@ -340,6 +342,8 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
           {ouverte?.quoi === "playlist" && <Playlist lien={ouverte.lien} />}
           {ouverte?.quoi === "composer" && <Composer trouvaille={ouverte.trouvaille} />}
           {ouverte?.quoi === "ecouter" && surReco && <OuEcouter r={surReco} />}
+          {ouverte?.quoi === "regarder" && surReco && <OuRegarder r={surReco} />}
+          {ouverte?.quoi === "applis" && <Applis />}
           {ouverte?.quoi === "connecter" && surReco && <ConnecterYoutube r={surReco} />}
           {ouverte?.quoi === "retirer" && surReco && <Retirer r={surReco} />}
         </dialog>

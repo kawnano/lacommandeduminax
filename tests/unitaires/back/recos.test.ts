@@ -26,8 +26,10 @@ describe("recos : les liens", () => {
   });
 
   it("ouvre la bonne fiche de Stremio et la bonne recherche de musique", () => {
-    expect(lienRegarder({ genre: "film", titre: "La Haine", imdb: "tt0113247" })).toBe("https://web.stremio.com/#/detail/movie/tt0113247/tt0113247");
-    expect(lienRegarder({ genre: "serie", titre: "The Bear", imdb: null })).toBe("https://web.stremio.com/#/search?search=The%20Bear");
+    expect(lienRegarder({ genre: "film", titre: "La Haine", imdb: "tt0113247" }, "web")).toBe("https://web.stremio.com/#/detail/movie/tt0113247/tt0113247");
+    expect(lienRegarder({ genre: "serie", titre: "The Bear", imdb: null }, "web")).toBe("https://web.stremio.com/#/search?search=The%20Bear");
+    expect(lienRegarder({ genre: "film", titre: "La Haine", imdb: "tt0113247" }, "appli")).toBe("stremio:///detail/movie/tt0113247/tt0113247");
+    expect(lienRegarder({ genre: "serie", titre: "The Bear", imdb: null }, "appli")).toBe("stremio:///search?search=The%20Bear");
     expect(lienEcouter({ titre: "LUX", precision: "Rosalía" }, "spotify")).toBe("https://open.spotify.com/search/LUX%20Rosal%C3%ADa");
   });
 });

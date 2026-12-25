@@ -67,8 +67,8 @@ Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écra
 
 ## Écouter, regarder, importer
 
-- « Regarder » ouvre la fiche du film ou de la série dans Stremio.
-- « Écouter » demande une seule fois « Tu écoutes sur quoi ? » (Spotify, YouTube Music, Apple Music), puis ouvre directement. Le choix se change dans « Toi, en ce moment ». Quand l'album n'y est pas, les autres services sont proposés.
+- « Regarder » ouvre la fiche du film ou de la série dans Stremio. La première fois, on choisit l'appli ou le navigateur ; le choix est retenu par appareil, car l'appli peut être sur l'un et pas sur l'autre. Sur iPhone, où l'appli n'est pas dans l'App Store, on va droit au navigateur. Si l'appli ne s'ouvre pas, le site le dit.
+- « Écouter » demande une seule fois « Tu écoutes sur quoi ? » (Spotify, YouTube Music, Apple Music), puis ouvre directement. Le choix est gardé dans le compte. Il se change dans Ma liste, « Mes applis », comme celui de Stremio, et dans « Toi, en ce moment ». Quand l'album n'y est pas, les autres services sont proposés.
 - Une playlist se partage en collant son lien. « Importer » la copie dans le service de chacun, en un toucher, et dit combien de titres ont été trouvés.
 
 Simulé dans la maquette : l'import, le nom et la pochette d'une playlist collée, et l'album absent d'Apple Music (celui de Laylow, pris comme exemple). Ce que chaque service permet vraiment : `docs/decisions/a-trancher/2026-12-24-recos-ecouter-regarder-importer.md`.

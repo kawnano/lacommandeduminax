@@ -216,10 +216,13 @@ export function lienCarte(r: Pick<RecoDTO, "genre" | "titre" | "adresse">): stri
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.genre === "resto" ? `${r.titre} ` : ""}${r.adresse ?? ""}`)}`;
 }
 
-/** La fiche dans Stremio (version web : elle marche partout) ; sans numéro IMDb, sa recherche. */
-export function lienRegarder(r: Pick<RecoDTO, "genre" | "titre" | "imdb">): string {
+/** Où l'on regarde : l'appli Stremio (son lien ne fait rien si elle n'est pas installée), ou sa version web, qui marche partout. */
+export type Stremio = "appli" | "web";
+
+/** La fiche dans Stremio ; sans numéro IMDb, sa recherche. */
+export function lienRegarder(r: Pick<RecoDTO, "genre" | "titre" | "imdb">, ou: Stremio): string {
   const type = r.genre === "film" ? "movie" : "series";
-  return `https://web.stremio.com/#/${r.imdb ? `detail/${type}/${r.imdb}${type === "movie" ? `/${r.imdb}` : ""}` : `search?search=${encodeURIComponent(r.titre)}`}`;
+  return `${ou === "appli" ? "stremio:///" : "https://web.stremio.com/#/"}${r.imdb ? `detail/${type}/${r.imdb}${type === "movie" ? `/${r.imdb}` : ""}` : `search?search=${encodeURIComponent(r.titre)}`}`;
 }
 
 export function lienEcouter(r: Pick<RecoDTO, "titre" | "precision">, service: Service): string {
