@@ -2,10 +2,11 @@
 
 import { portraitNet } from "@/lib/figurines";
 import { imageSite } from "@/lib/images";
-import { lienCarte, lienEcouter, lienRegarder, nomSite, estCarte, NOM_SERVICE, SERVICES, THEME_DE, type GenreReco, type RecoDTO, type Service } from "@/lib/recos";
+import { lienCarte, lienEcouter, lienRegarder, nomSite, estCarte, NOM_SERVICE, SERVICES, THEME_DE, type GenreReco, type RecoDTO, type Service, type Stremio } from "@/lib/recos";
 import type { Id } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
 import { useRecos } from "./contexte";
+import { choisirStremio, siRienNeSOuvre } from "./stremio";
 
 /** Un objet en 3D de Recos. */
 export function Objet({ nom, className }: { nom: string; className?: string }) {
@@ -77,13 +78,85 @@ function Dehors({ href, objet, titre, sous, onClick }: { href: string; objet: st
   );
 }
 
+/** Un lien vers Stremio. Celui de l'appli reste dans la page : ouvert à côté, il laisserait un onglet vide. */
+function VersStremio({ r, ou, onClick, children }: { r: RecoDTO; ou: Stremio; onClick?: () => void; children: React.ReactNode }) {
+  const { dire } = useRecos();
+  const appli = ou === "appli";
+  return (
+    <a
+      href={lienRegarder(r, ou)}
+      {...(appli ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+      onClick={() => {
+        if (appli) siRienNeSOuvre(() => dire("Stremio ne s'ouvre pas ? Change dans Ma liste, « Mes applis »."));
+        onClick?.();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+const OU_STREMIO: [Stremio, "tele" | "lien", string][] = [
+  ["appli", "tele", "L'appli Stremio"],
+  ["web", "lien", "Le navigateur"],
+];
+
+/** L'appli ou le navigateur. Avec `r` : on part regarder tout de suite, et le choix est gardé sur l'appareil. */
+export function ChoixStremio({ r }: { r?: RecoDTO }) {
+  const { stremio, ouvrir } = useRecos();
+  return (
+    <div className={r ? "services" : "services regler"}>
+      {OU_STREMIO.map(([ou, objet, nom]) =>
+        r ? (
+          <VersStremio
+            key={ou}
+            r={r}
+            ou={ou}
+            onClick={() =>
+              setTimeout(() => {
+                choisirStremio(ou);
+                ouvrir(null);
+              }, 60)
+            }
+          >
+            <Objet nom={objet} />
+            {nom}
+          </VersStremio>
+        ) : (
+          <button key={ou} type="button" aria-pressed={stremio === ou} onClick={() => choisirStremio(ou)}>
+            <Objet nom={objet} />
+            {nom}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+
 /** Regarder, écouter, copier la playlist, y aller : ce qu'on peut faire de cette reco, tout de suite. */
 export function Ou({ r }: { r: RecoDTO }) {
-  const { service, ouvrir } = useRecos();
+  const { service, stremio, ouvrir } = useRecos();
   const theme = THEME_DE[r.genre];
   const video = theme === "cinema" || theme === "salon";
   const liens = [
-    video && <Dehors key="regarder" href={lienRegarder(r)} objet="lecture" titre="Regarder" sous="Stremio" />,
+    video &&
+      (stremio ? (
+        <VersStremio key="regarder" r={r} ou={stremio}>
+          <Objet nom="lecture" />
+          <span>
+            Regarder
+            <small>Stremio</small>
+          </span>
+        </VersStremio>
+      ) : (
+        <button key="regarder" type="button" onClick={() => ouvrir({ quoi: "regarder", id: r.id })}>
+          <Objet nom="lecture" />
+          <span>
+            Regarder
+            <small>Stremio</small>
+          </span>
+        </button>
+      )),
     r.genre === "musique" &&
       (service ? (
         <Dehors key="ecouter" href={lienEcouter(r, service)} objet="lecture" titre="Écouter" sous={NOM_SERVICE[service]} />

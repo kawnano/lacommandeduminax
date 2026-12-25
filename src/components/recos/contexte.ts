@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use } from "react";
-import type { FilRecosDTO, GenreReco, ImportDTO, NouvelleReco, PersonneReco, Reaction, RecoDTO, Service, Theme, TrouvailleReco, Verbe } from "@/lib/recos";
+import type { FilRecosDTO, GenreReco, ImportDTO, NouvelleReco, PersonneReco, Reaction, RecoDTO, Service, Stremio, Theme, TrouvailleReco, Verbe } from "@/lib/recos";
 import type { Id } from "@/lib/types";
 
 /** Ce qui est ouvert par-dessus le fil. */
@@ -15,6 +15,8 @@ export type Ouverte =
   | { quoi: "playlist"; lien: string }
   | { quoi: "composer"; trouvaille: TrouvailleReco }
   | { quoi: "ecouter"; id: Id }
+  | { quoi: "regarder"; id: Id }
+  | { quoi: "applis" }
   | { quoi: "connecter"; id: Id }
   | { quoi: "retirer"; id: Id };
 
@@ -41,6 +43,8 @@ type Magasin = EtatRecos & {
   changerMoment: (verbe: Verbe, cle: string | null) => Promise<string | null>;
   noterMoment: (de: Id, verbe: Verbe) => Promise<void>;
   prendreService: (s: Service) => void;
+  /** Retenu sur l'appareil : l'appli peut être sur le téléphone et pas sur l'ordinateur. */
+  stremio: Stremio | null;
   importer: (id: Id) => void;
   deconnecter: () => void;
 };

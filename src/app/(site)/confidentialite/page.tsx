@@ -27,7 +27,7 @@ export default function PageConfidentialite() {
         <li>Le site lit la playlist que tu choisis et en crée une copie privée dans ton compte. Il ne regarde rien d&apos;autre et ne modifie rien d&apos;autre.</li>
         <li>Il garde l&apos;autorisation de Google, chiffrée, et l&apos;adresse de la copie. Personne d&apos;autre n&apos;y a accès.</li>
         <li>
-          Pour arrêter : dans Recos, ouvre Ma liste, puis « Déconnecter mon compte YouTube ». L&apos;autorisation est effacée tout de suite, chez nous et chez Google. Tu peux aussi la retirer depuis <a href="https://myaccount.google.com/connections">ton compte Google</a>.
+          Pour arrêter : dans Recos, ouvre Ma liste, puis « Mes applis » et « Déconnecter mon compte YouTube ». L&apos;autorisation est effacée tout de suite, chez nous et chez Google. Tu peux aussi la retirer depuis <a href="https://myaccount.google.com/connections">ton compte Google</a>.
         </li>
       </ul>
 

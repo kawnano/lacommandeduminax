@@ -67,6 +67,37 @@ test("on conseille un resto, un ami réagit et répond, et la tomate arrive à l
   await expect(ami.getByRole("article", { name: nom })).toHaveCount(0);
 });
 
+test("« Regarder » demande une fois l'appli ou le navigateur, et « Mes applis » permet d'en changer", async ({ page }) => {
+  page.setDefaultTimeout(10_000);
+  const nom = `Film ${Date.now().toString(36)}`;
+  await creerCompte(page, "cinephile");
+  await page.goto("/recos");
+  await page.getByRole("button", { name: "Ajouter une reco" }).click();
+  await page.getByRole("searchbox", { name: "Chercher" }).fill(nom);
+  await page.getByRole("button", { name: new RegExp(`Ajouter « ${nom} »`) }).click();
+  await page.getByRole("textbox", { name: "Ta phrase" }).fill("À voir.");
+  await page.getByRole("dialog").getByRole("button", { name: "Envoyer" }).click();
+  const film = page.getByRole("article", { name: nom });
+  const vers = film.getByRole("link", { name: /^Regarder/ });
+
+  // Sur iPhone, l'appli n'est pas dans l'App Store : on va droit au navigateur, sans question.
+  if (await page.evaluate(() => /iPhone/.test(navigator.userAgent))) await expect(vers).toHaveAttribute("href", /^https:\/\/web\.stremio\.com/);
+  else {
+    await film.getByRole("button", { name: /^Regarder/ }).click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "L'appli Stremio" })).toHaveAttribute("href", /^stremio:\/\/\/search/);
+    await expect(page.getByRole("dialog").getByRole("link", { name: "Le navigateur" })).toHaveAttribute("href", /^https:\/\/web\.stremio\.com/);
+    await page.keyboard.press("Escape");
+  }
+
+  await page.getByRole("button", { name: /^Ma liste/ }).click();
+  await page.getByRole("button", { name: "Mes applis" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "L'appli Stremio" }).click();
+  await page.keyboard.press("Escape");
+  await expect(vers).toHaveAttribute("href", /^stremio:/);
+  await page.reload();
+  await expect(vers).toHaveAttribute("href", /^stremio:/);
+});
+
 test("sans compte, Recos propose de se connecter ; « Tes données » est lisible par tous", async ({ page }) => {
   await page.goto("/recos");
   await expect(page.getByRole("main").getByRole("link").first()).toBeVisible();

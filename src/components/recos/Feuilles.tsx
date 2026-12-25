@@ -6,7 +6,7 @@ import type { Id } from "@/lib/types";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import { useRecos } from "./contexte";
 import { Parole } from "./EnGrand";
-import { Dialogue, HautFeuille, ImageOeuvre, Objet, ObjetOeuvre, Services, Tete, Vitrine, formeDe } from "./morceaux";
+import { ChoixStremio, Dialogue, HautFeuille, ImageOeuvre, Objet, ObjetOeuvre, Services, Tete, Vitrine, formeDe } from "./morceaux";
 import { calme } from "./tomate";
 
 const VERBE: Record<Verbe, [string, NomIcone]> = { regarde: ["Regarde", "lecture"], ecoute: ["Écoute", "son"], lit: ["Lit", "liste"], joue: ["Joue à", "manette"] };
@@ -72,25 +72,39 @@ export function EnCeMoment({ de }: { de: Id }) {
         </p>
       )}
       {chezMoi && (
-        <div className="reglage-services">
-          <p className="sous">J&apos;écoute sur</p>
-          <Services />
-          <Deconnecter />
-        </div>
+        <MesApplis />
       )}
     </div>
   );
 }
 
-/** Retirer l'accès à son YouTube, quand on l'a donné. Dans Ma liste, toujours à portée, et chez soi. */
-function Deconnecter() {
+/** Où l'on écoute, où l'on regarde, et l'accès à son YouTube quand on l'a donné. */
+function MesApplis() {
   const { youtube, deconnecter } = useRecos();
-  if (!youtube.connecte) return null;
   return (
-    <button type="button" className="geste" onClick={deconnecter}>
-      <Icone nom="sortie" />
-      Déconnecter mon compte YouTube
-    </button>
+    <div className="reglage-services">
+      <p className="sous">J&apos;écoute sur</p>
+      <Services />
+      <p className="sous">Je regarde dans</p>
+      <ChoixStremio />
+      {youtube.connecte && (
+        <button type="button" className="geste" onClick={deconnecter}>
+          <Icone nom="sortie" />
+          Déconnecter mon compte YouTube
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Mes applis, ouvertes depuis Ma liste : à portée de tous, même sans avoir rien conseillé. */
+export function Applis() {
+  const { ouvrir } = useRecos();
+  return (
+    <div className="r-corps">
+      <HautFeuille titre="Mes applis" retour={() => ouvrir({ quoi: "liste" })} />
+      <MesApplis />
+    </div>
   );
 }
 
@@ -149,7 +163,10 @@ export function MaListe() {
         </ul>
       )}
       {l?.length === 0 && <Dialogue>Rien pour le moment. Touche un marque-page.</Dialogue>}
-      <Deconnecter />
+      <button type="button" className="geste" onClick={() => ouvrir({ quoi: "applis" })}>
+        <Icone nom="reglages" />
+        Mes applis
+      </button>
     </div>
   );
 }
@@ -229,6 +246,16 @@ export function OuEcouter({ r }: { r: RecoDTO }) {
     <div className="r-corps">
       <HautFeuille titre="Tu écoutes sur quoi ?" />
       <Services r={r} />
+    </div>
+  );
+}
+
+/** Où regarder : choisi une fois par appareil, puis « Regarder » y va tout seul. */
+export function OuRegarder({ r }: { r: RecoDTO }) {
+  return (
+    <div className="r-corps">
+      <HautFeuille titre="Tu regardes où ?" />
+      <ChoixStremio r={r} />
     </div>
   );
 }
