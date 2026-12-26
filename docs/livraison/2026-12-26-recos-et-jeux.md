@@ -1,9 +1,9 @@
-# Dossier de livraison · Recos et les jeux rangés (Version @N@)
+# Dossier de livraison · Recos et les jeux rangés (Version 231)
 
-*Agent mise-en-ligne. Préparé le 26/12/2026. Statut : **en préparation**, le nouveau bouton « Rejoindre » n'est pas encore en préproduction.*
+*Agent mise-en-ligne. Préparé le 26/12/2026. Statut : **prêt**, à lancer par le PO depuis son Mac.*
 
 ## En bref
-La production est à la **Version 225** (`11dffa50`), lancée par le PO le 24/12. La **Version @N@** (`@C@`) apporte Recos et la page Jeux rangée, que le PO a validés le 26/12. Les comptes, les scores et les réponses restent.
+La production est à la **Version 225** (`11dffa50`), lancée par le PO le 24/12. La **Version 231** (`a455804c`) apporte Recos et la page Jeux rangée, que le PO a validés le 26/12. Les comptes, les scores et les réponses restent.
 
 ## Le lien à essayer avant
 https://preprod.lacommandeduminax.com, sur ton téléphone. C'est exactement ce que recevra la production.
@@ -13,7 +13,7 @@ https://preprod.lacommandeduminax.com, sur ton téléphone. C'est exactement ce 
 - **Regarder et Écouter** : ouvrent Stremio (l'appli ou le navigateur), Spotify, YouTube Music ou Apple Music. Le choix se change dans Ma liste, « Mes applis ».
 - **Importer une playlist** dans son YouTube Music, en un bouton.
 - **Jeux** : rangements par famille, favoris, derniers joués.
-- **Rejoindre avec un code** : nouveau dessin.
+- **Rejoindre avec un code** : quatre cases à remplir, la partie s'ouvre à la dernière lettre.
 - **« Tes données »** : nouvelle page publique, demandée par Google pour l'import.
 
 ## Pas encore validé par le PO
@@ -24,10 +24,11 @@ https://preprod.lacommandeduminax.com, sur ton téléphone. C'est exactement ce 
 ## Ce qui a été vérifié
 | Point | État |
 |---|---|
-| Vérifications automatiques sur la version proposée | @VERIF@ |
-| Safari (iPhone) sur la version proposée | @SAFARI@ |
+| Vérifications automatiques sur la version proposée | **vert** : lint, types, tests unitaires, tous les tests navigateur |
+| Safari (iPhone) sur la version proposée | **vert** : 234 tests, sans échec |
 | Mise à jour de la base, de la 225 à celle-ci, rejouée en local avec 39 comptes fictifs | **vert** : aucune donnée d'avant changée |
 | Retour à la 225 après cette mise à jour, sur la même base | **vert** : 44 tests réussis |
+| Préproduction au format téléphone, avec un compte : 10 pages, dont Recos, Jeux et « Tes données » | **vert**, aucune erreur |
 | Import d'une vraie playlist YouTube Music, en préproduction | **vert** le 24/12 ; pas refait avec Google depuis la correction de l'affichage du suivi |
 | Ligne à coller pour les clés | essayée sur un faux serveur ; elle s'arrête sans rien changer s'il manque une clé |
 | Vraie appli Stremio, vrai téléphone | **pas essayé** |
@@ -41,8 +42,8 @@ Deux migrations, 0034 et 0035, appliquées toutes seules. Elles ajoutent sept ta
 - **Les recos de la préproduction ne suivent pas** : les deux sites ont chacun leur base. Recos commence vide.
 
 ## Le lancement
-1. Dans la Tour de contrôle, vérifie : « En ligne » montre la Version 225 (`11dffa50`), « Préproduction » la Version @N@ (`@C@`).
-2. Clique sur « Mettre en ligne la version @N@ » et tape ta phrase secrète. Au bout d'une à deux minutes : « C'est en ligne ».
+1. Dans la Tour de contrôle, vérifie : « En ligne » montre la Version 225 (`11dffa50`), « Préproduction » la Version 231 (`a455804c`), et la liste « Ce qui partira » compte 6 lignes. Si tu vois autre chose, ne lance pas et demande à Claude.
+2. Clique sur « Mettre en ligne la version 231 » et tape ta phrase secrète. Au bout d'une à deux minutes : « C'est en ligne ».
 3. Ouvre le Terminal et colle cette ligne, d'un bloc. Elle recopie les clés de la préproduction vers le vrai site, sans les afficher :
 
 ```
