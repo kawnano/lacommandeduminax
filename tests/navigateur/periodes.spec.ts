@@ -43,9 +43,15 @@ test("au Nouvel An : étoiles à la place des ampoules, confettis, champagne et 
   const ecran = page.viewportSize()!;
   await page.setViewportSize({ width: ecran.width, height: 420 });
   await expect(page.locator("html")).toHaveAttribute("data-scene", "pied");
-  await expect(page.locator(".scene-saison img.na-ballons")).toBeVisible();
+  // À l'accueil d'un téléphone court, les ballons laissent leur place au bouton violet (bouton-inutile.css) : le champagne reste.
+  await expect(page.locator(".scene-saison img.na-champagne")).toBeVisible();
   await expect(page.locator(".scene-saison img.na-champagne")).toHaveJSProperty("complete", true);
   await expect(page.locator(".scene-saison img.pere-noel")).toBeHidden();
+  // Ailleurs, sans le bouton violet, les ballons et « 2027 » sont là.
+  await page.goto("/jeux");
+  await expect(page.locator("html")).toHaveAttribute("data-scene", "pied");
+  await expect(page.locator(".scene-saison img.na-ballons")).toBeVisible();
+  await expect(page.locator(".scene-saison img.na-annee")).toBeVisible();
   await page.setViewportSize(ecran);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/decor/noel/")).length)).toBe(0);
