@@ -149,13 +149,21 @@ a.carte-jeu:active{transform:scale(.97)}
 /* L'écran Jeux : en haut, le code d'une partie et les classements ; puis toutes les affiches dans une seule grille. */
 .jeux{display:grid;gap:var(--e5)}
 .jeux-barre{display:flex;align-items:center;gap:var(--e2)}
-.rejoindre-partie{flex:1;min-width:0;display:flex;align-items:center;gap:var(--e2);height:3.75rem;padding:0 .375rem 0 var(--e4);border:var(--filet) solid var(--trait);border-radius:var(--r-bouton);background:var(--surface);transition:border-color var(--vite)}
-.rejoindre-partie:focus-within{border-color:var(--texte)}
-.rejoindre-partie label{flex:1;min-width:0}
-.rejoindre-partie input{width:100%;height:2.75rem;border:0;outline:0;background:none;color:var(--texte);font:inherit;font-size:1.0625rem;letter-spacing:.08em}
-.rejoindre-partie input::placeholder{color:var(--texte-doux);letter-spacing:0;opacity:1}
-.rejoindre-partie button{flex:none;height:var(--cible);padding:0 var(--e4);border:0;border-radius:14px;background:var(--texte);color:var(--fond);box-shadow:inset 0 2px color-mix(in srgb,var(--fond) 25%,transparent),inset 0 -3px color-mix(in srgb,var(--texte) 60%,#000);font:inherit;font-weight:var(--fort);cursor:pointer;transition:opacity var(--vite)}
-.rejoindre-partie button:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default}.rejoindre-partie button:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+/* Rejoindre avec un code : une carte en relief comme ses voisines, une clé, quatre places. Le vrai champ, invisible, couvre toute la carte. */
+.rejoindre-partie{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:var(--e2);height:3.75rem;padding:0 .625rem 3px .5rem;border-radius:22px;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte);cursor:text;-webkit-tap-highlight-color:transparent;transition:background var(--vite)}
+.rejoindre-partie .jouet{flex:none;width:36px;height:36px;transition:transform var(--pose) var(--courbe)}
+.rejoindre-partie:focus-within .jouet{transform:rotate(-14deg) scale(1.12)}
+.rejoindre-partie input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;outline:0;opacity:0;font-size:1rem;cursor:text}
+.rp-mots{flex:1;min-width:0;font-size:.75rem;line-height:1.2;color:var(--texte-doux);white-space:nowrap}
+.rp-mots b{display:block;font-size:.9375rem;font-weight:var(--fort);color:var(--texte)}
+.rp-places{flex:none;display:flex;gap:4px}
+.rp-places span{display:grid;place-items:center;width:1.875rem;height:2.375rem;border-radius:10px;background:var(--creux);box-shadow:inset 0 2px 3px rgb(0 0 0 / .14),inset 0 0 0 1.5px color-mix(in srgb,var(--texte) 16%,transparent);font-size:1.25rem;font-weight:var(--fort);line-height:1}
+.rp-places span:not(:empty){background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px var(--or-bord);animation:rp-pose .18s var(--courbe)}
+.rejoindre-partie:focus-within [data-ici]{outline:2.5px solid var(--texte);outline-offset:-1px}
+.rejoindre-partie[data-en-route] .rp-places span{animation:cj-pouls 1s infinite}
+@keyframes rp-pose{from{translate:0 -6px;scale:.8}}
+@media (hover:hover){.rejoindre-partie:hover{background:var(--carte-survol)}}
+@media (prefers-reduced-motion:reduce){.rejoindre-partie,.rejoindre-partie .jouet{transition:none}.rp-places span:not(:empty),.rejoindre-partie[data-en-route] .rp-places span{animation:none}}
 .jeux-classements{flex:none;display:inline-grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:50%;background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -4px var(--bord-carte),var(--ombre-carte);transition:transform var(--vite),background var(--vite),box-shadow var(--vite);font-weight:var(--fort)}
 .jeux-classements .ic{width:24px;height:24px}
 .jeux-classements span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -241,7 +249,7 @@ a.carte-jeu:active{transform:scale(.97)}
 @media (min-width:48rem){
   .grille-jeux{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e5)}
   .jeux-barre{gap:var(--e3)}
-  .rejoindre-partie{flex:0 1 26rem}
+  .rejoindre-partie{flex:0 0 auto;gap:var(--e3);padding-inline:.75rem}.rp-mots{padding-right:var(--e4)}
   .jeux-classements{width:auto;gap:var(--e2);grid-auto-flow:column;padding:0 var(--e5) 3px var(--e4);border-radius:var(--r-relief);margin-left:auto}
   .jeux-classements span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .classements-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
