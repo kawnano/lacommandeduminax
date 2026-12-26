@@ -311,12 +311,25 @@ test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes
   await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
   await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("href", "/jouer/file");
   await expect(grille.filter({ hasText: "La course du rat" })).toHaveAttribute("href", "/jeux/course-du-rat");
-  const rejoindre = page.getByRole("button", { name: "Rejoindre" });
-  await expect(rejoindre).toBeDisabled();
-  await page.getByRole("textbox", { name: "Code d'une partie" }).fill("abcd");
-  await expect(rejoindre).toBeEnabled();
-  await rejoindre.click();
+  // Le code : quatre places, la dernière lettre fait entrer.
+  const code = page.getByRole("textbox", { name: "Code d'une partie" });
+  await code.pressSequentially("ab1c");
+  await expect(page.locator(".rp-places")).toHaveText("ABC");
+  await expect(page).toHaveURL(/\/jeux$/);
+  await code.press("d");
   await expect(page).toHaveURL(/\/jouer\/ABCD$/);
+  await expect(page.getByRole("heading", { name: "Ce code n'existe plus" })).toBeVisible();
+  // De retour, les places sont vides, et on reste sur Jeux.
+  await page.goBack();
+  await expect(code).toHaveValue("");
+  await expect(page).toHaveURL(/\/jeux$/);
+  // Un lien d'invitation collé vaut son code.
+  await code.evaluate((champ) => {
+    const presse = new DataTransfer();
+    presse.setData("text", "Viens : https://lacommandeduminax.com/jouer/KBXT");
+    champ.dispatchEvent(new ClipboardEvent("paste", { clipboardData: presse, bubbles: true, cancelable: true }));
+  });
+  await expect(page).toHaveURL(/\/jouer\/KBXT$/);
 });
 
 test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un", async ({ page }) => {

@@ -1,4 +1,4 @@
-"""Les huit objets des rangements de la page Jeux, en 3D, dans la famille des icônes du menu (public/menu/).
+"""Les objets de la page Jeux (les huit rangements, la clé du code d'une partie), en 3D, dans la famille des icônes du menu (public/menu/).
 
     /tmp/b3d/bin/python icones.py                 # brouillons rapides de tous les objets, dans /tmp/icones
     /tmp/b3d/bin/python icones.py fini etoile     # un objet, à la taille du site
@@ -115,7 +115,19 @@ def tasse():
         tube([(x, y, 0.42), (x + 0.13, y, 0.42 + (h - 0.42) * 0.36), (x - 0.09, y, 0.42 + (h - 0.42) * 0.7), (x + 0.05, y, h)], 0.075, matiere("#c3d3de", 0.6), lisse=True)
 
 
-OBJETS = dict(tous=(tous, 0, -4), favoris=(etoile, -18, -4), recents=(reveil, -20, -6), plusieurs=(pions, 0, -14), action=(eclair, -20, -4), quiz=(ampoule_quiz, 0, -8), ambiance=(masque, -10, -4), tranquille=(tasse, -8, -24))
+def cle():
+    """La clé du code d'une partie : tête rouge, tige en or, penchée."""
+    a = math.radians(45)
+    rouge, or_ = matiere("#ef4136", 0.3, vernis=0.5), matiere("#f4b52a", 0.25, 0.5)
+    pose = lambda le_long, cote=0: (-0.52 + le_long * math.sin(a) + cote * math.cos(a), 0, 0.5 - le_long * math.cos(a) + cote * math.sin(a))  # noqa: E731
+    tore(0.5, 0.21, rouge, pose(0), (90, 0, 0))
+    cylindre(0.15, 1.5, or_, pose(1.32), (0, -45, 0), bord=0.05)
+    cylindre(0.23, 0.2, or_, pose(0.78), (0, -45, 0), bord=0.06)
+    for le_long, long in ((1.42, 0.42), (1.86, 0.54)):
+        boite((long, 0.26, 0.24), or_, pose(le_long, long / 2), (0, -45, 0), bord=0.06)
+
+
+OBJETS = dict(cle=(cle, -14, -6), tous=(tous, 0, -4), favoris=(etoile, -18, -4), recents=(reveil, -20, -6), plusieurs=(pions, 0, -14), action=(eclair, -20, -4), quiz=(ampoule_quiz, 0, -8), ambiance=(masque, -10, -4), tranquille=(tasse, -8, -24))
 
 
 def calculer(nom):
