@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front et dev-back)
-statut: en relecture
+statut: fini
 dépend de:
 branche: claude/project-thread-d25lx1
 pr: 219
@@ -14,7 +14,7 @@ Fait le 24/12 : la page, l'ajout (œuvres, restos, bons plans, playlists), les r
 Fait l'après-midi : réglages Google et adresse de contact en préproduction, premier vrai import réussi (une playlist privée créée chez le PO). Deux défauts trouvés et corrigés : voir le journal du 24/12 à 17 h.
 
 Reste :
-- les retours du PO sur la page ;
-- à la prochaine mise en production, le PO refait les trois secrets (`GOOGLE_ID`, `GOOGLE_SECRET`, `CONTACT_SITE`) avec `production` ;
+- la mise en production (`docs/livraison/2026-12-26-recos-et-jeux.md`) ;
+- juste après, le PO colle la ligne qui recopie les clés de la préproduction (dans le dossier de livraison) ;
 - un essai sur un vrai téléphone ;
 - plus tard : adresses proposées, import dans Spotify et Apple Music.
