@@ -43,6 +43,13 @@ export type Places = Record<string, number>;
 
 export type ClassementDTO = { personne: PersonneDTO; places: Places; aveugle: boolean };
 
+/** Les réactions de Recos, sans le marque-page (le PO, 26/12). */
+export const REACTIONS_TIERLIST = ["aime", "nul"] as const;
+export type ReactionTierlist = (typeof REACTIONS_TIERLIST)[number];
+export type MotTierlistDTO = { id: string; de: PersonneDTO; texte: string };
+/** Ce qu'on a dit d'un classement : une réaction par personne, la dernière d'abord ; les mots, du plus ancien au plus récent. */
+export type EchangeDTO = { reactions: { de: PersonneDTO; valeur: ReactionTierlist }[]; mots: MotTierlistDTO[] };
+
 /** Ce que reçoit la page d'une tierlist. `autres` : seulement pour un compte connecté (comparer demande un compte). */
 export type PageTierlistDTO = {
   tierlist: TierlistDTO;
@@ -59,6 +66,10 @@ export type PageTierlistDTO = {
   autres: ClassementDTO[];
   /** Le classement à montrer en ouvrant : celui d'un ami (le PO, 26/12 : on voit d'abord, on la fait ensuite). null : rien à voir, ou c'est la sienne. */
   dAbord: ClassementDTO | null;
+  /** Réactions et mots de chaque classement, par `personne.id`. Vide sans compte. */
+  echanges: Record<string, EchangeDTO>;
+  /** L'admin efface les mots de tout le monde. */
+  admin: boolean;
 };
 
 /** Ce que dit l'adresse : le classement partagé, par son compte (`de`) ou, sans compte, écrit dans le lien (`p`, voir `coder`). */

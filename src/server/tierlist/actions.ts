@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import type { CarteDTO, ChangementCartes, Places, TierlistEntree } from "@/lib/tierlist";
+import { REACTIONS_TIERLIST, type CarteDTO, type ChangementCartes, type Places, type ReactionTierlist, type TierlistEntree } from "@/lib/tierlist";
 import type { Id, Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces, exigerAdminSite, exigerSession } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
@@ -12,6 +12,7 @@ import { verifier } from "@/server/schemas";
 import { importer, schemaImport } from "./import";
 import { compteOuVisiteur } from "./lecture";
 import { envoyerSurDiscord } from "./discord";
+import * as reactions from "./reactions";
 import * as service from "./service";
 
 /** Créer une tierlist : avec ou sans compte (décision du 17/12). Limité contre les abus. */
@@ -53,6 +54,39 @@ export async function classerTierlist(id: string, places: Places, aveugle: boole
   });
   if (r.ok) refresh();
   return r;
+}
+
+/** Réagir au classement de quelqu'un (`cible` : sa `personne.id`), changer d'avis, ou retirer sa réaction (`null`). */
+export async function reagirTierlist(id: string, cible: string, valeur: ReactionTierlist | null): Promise<Resultat<null>> {
+  const e = verifier(z.object({ id: z.uuid(), cible: z.uuid(), valeur: z.enum(REACTIONS_TIERLIST).nullable() }), { id, cible, valeur });
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    const moi = await exigerSession();
+    if (!consommer(`tierlist:reagir:${moi.id}`, 300, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Doucement. Réessaie dans un moment.");
+    await reactions.reagir(e.donnees.id, e.donnees.cible, e.donnees.valeur, moi.id);
+    return null;
+  });
+}
+
+/** Laisser un mot sur un classement (le sien compris, pour répondre). */
+export async function ecrireMotTierlist(id: string, cible: string, texte: string): Promise<Resultat<{ id: Id }>> {
+  const e = verifier(z.object({ id: z.uuid(), cible: z.uuid(), texte: reactions.schemaMot }), { id, cible, texte });
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    const moi = await exigerSession();
+    if (!consommer(`tierlist:mot:${moi.id}`, 60, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Doucement. Réessaie dans un moment.");
+    return { id: await reactions.ecrire(e.donnees.id, e.donnees.cible, e.donnees.texte, moi.id) };
+  });
+}
+
+/** Effacer un mot : le sien, ou n'importe lequel pour l'admin. */
+export async function effacerMotTierlist(motId: Id): Promise<Resultat<null>> {
+  const e = verifier(z.uuid(), motId);
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    await reactions.effacer(e.donnees, await exigerSession());
+    return null;
+  });
 }
 
 /** Envoyer l'image de son classement dans le salon Discord : un compte seulement, le site est ouvert à tous. */

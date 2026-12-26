@@ -8,6 +8,7 @@ import { jetonDuCookie } from "@/server/auth/sessions";
 import { modeSimulation } from "@/server/mode";
 import { compteDepuisJeton, type CompteConnecte } from "@/server/session";
 import { salonBranche } from "./discord";
+import { lireEchanges } from "./reactions";
 import * as service from "./service";
 import { statistiquesMembres } from "./statistiques";
 
@@ -52,7 +53,8 @@ export async function pageTierlist(id: string, lien: LienTierlist): Promise<Resu
   await connection();
   return enResultat(async () => {
     const moi = await compteOuVisiteur();
-    return { ...(await service.page(id, moi, moi ? await service.figurineDe(moi.id) : null, lien)), discord: moi !== null && salonBranche() };
+    const page = await service.page(id, moi, moi ? await service.figurineDe(moi.id) : null, lien);
+    return { ...page, discord: moi !== null && salonBranche(), echanges: moi ? await lireEchanges(id) : {}, admin: moi?.adminSite ?? false };
   });
 }
 

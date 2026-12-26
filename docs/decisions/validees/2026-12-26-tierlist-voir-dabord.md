@@ -14,5 +14,4 @@
 - Sans compte, on voit le classement de la personne qui a envoyé le lien, et aucun autre. Comparer demande toujours un compte.
 - Le lien d'une tierlist faite sans compte porte le classement, signé « Un ami ».
 
-## Encore ouvert
-« Réagir » : rien n'existe dans la Tierlist. Voir `docs/decisions/a-trancher/2026-12-26-tierlist-reagir.md`.
+La suite, « réagir » : `2026-12-26-tierlist-reagir.md`.

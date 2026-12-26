@@ -116,7 +116,7 @@ async function cartesDe(ids: Id[]): Promise<LigneCarte[]> {
 }
 
 /** Une personne ; sa figurine : celle qu'elle a choisie (ou faite dans l'atelier), sinon celle de son pseudo (prénom ou rôle, `src/lib/bande.ts`). */
-const personne = (p: { id: string; nom: string; figurine: string | null; identifiant?: string | null }): PersonneDTO => {
+export const personne = (p: { id: string; nom: string; figurine: string | null; identifiant?: string | null }): PersonneDTO => {
   const prenoms = prenomsBande();
   const f = lirePerso(p.figurine) ? p.figurine : (figurineActuelle(prenoms, p.figurine) ?? figurineDuNom(prenoms, p.identifiant));
   return { id: p.id, nom: p.nom, figurine: f };
@@ -324,7 +324,7 @@ export async function lire(id: string, connecte = false): Promise<TierlistDTO & 
 }
 
 /** La page d'une tierlist. Sans compte : la tierlist, et le classement du lien reçu s'il en montre un. Avec un compte : son classement et ceux des autres. */
-export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null, lien: LienTierlist = {}): Promise<Omit<PageTierlistDTO, "discord">> {
+export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null, lien: LienTierlist = {}): Promise<Omit<PageTierlistDTO, "discord" | "echanges" | "admin">> {
   const { auteurId, ...t } = await lire(id, moi !== null);
   const sansAuteur = !auteurId;
   // Un code d'une autre longueur date d'avant un changement de cartes : il ne dit plus rien de juste.

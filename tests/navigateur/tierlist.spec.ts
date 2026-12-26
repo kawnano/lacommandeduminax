@@ -265,6 +265,68 @@ test("la tierlist d'un ami s'ouvre sur son classement, avec ou sans compte ; la 
   for (const p of [a, b, v]) await p.close();
 });
 
+test("réagir à la tierlist d'un ami : un cœur, une tomate, un mot ; il les retrouve sur la sienne", async ({ browser }) => {
+  test.slow();
+  const nouvelle = () => browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  const a = await nouvelle();
+  const pseudoA = await creerCompte(a, "rea");
+  await creerTierlistDeLaBande(a, "Qui chante sous la douche", ["Nain", "Chat", "Ours"]);
+  await classer(a, [0, 1, 2, 3]);
+  await expect(a.getByRole("button", { name: /^Réactions/ })).toHaveCount(0);
+  await expect(a).toHaveURL(/\?de=/);
+  const lien = a.url();
+
+  // Sans compte : on voit, sans réagir.
+  const v = await nouvelle();
+  await v.goto(lien);
+  await expect(v.getByRole("button", { name: "Faire la mienne" })).toBeVisible();
+  await expect(v.getByRole("group", { name: "Réagir" })).toHaveCount(0);
+
+  const b = await nouvelle();
+  const pseudoB = await creerCompte(b, "reb");
+  await b.goto(lien);
+  const aime = b.getByRole("button", { name: /^J'aime/ });
+  const nul = b.getByRole("button", { name: /^Nul/ });
+  for (const taille of [{ width: 320, height: 568 }, { width: 390, height: 664 }, { width: 844, height: 390 }, { width: 1280, height: 720 }]) {
+    await b.setViewportSize(taille);
+    for (const e of [aime, nul, b.getByRole("button", { name: "Faire la mienne" }), b.locator('.tl-rang[data-n="4"]')]) await expect(e).toBeInViewport({ ratio: 1 });
+    expect(await b.locator(".tl-plein").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    const [cote, cadre] = [(await b.locator(".tl-actions").boundingBox())!, (await b.locator(".tl-ardoise").boundingBox())!];
+    expect(cote.y + cote.height <= cadre.y || cote.x + cote.width <= cadre.x, `boutons hors de l'ardoise à ${taille.width} px`).toBe(true);
+  }
+  await b.setViewportSize({ width: 390, height: 664 });
+  await aime.click();
+  await expect(aime).toHaveAttribute("aria-pressed", "true");
+  // Une seule réaction : la tomate remplace le cœur, et s'écrase sur l'ardoise.
+  await nul.click();
+  await expect(b.locator(".tl-ardoise .eclat")).toBeVisible();
+  await expect(aime).toHaveAttribute("aria-pressed", "false");
+  await b.getByRole("button", { name: /^Un mot/ }).click();
+  const feuille = b.getByRole("dialog", { name: pseudoA });
+  await feuille.getByRole("textbox", { name: "Ton mot" }).fill("Le chat chante faux");
+  await feuille.getByRole("button", { name: "Envoyer" }).click();
+  await feuille.getByRole("button", { name: "Je conteste" }).click();
+  await expect(feuille.getByRole("list", { name: "Les mots" }).getByRole("listitem")).toHaveCount(2);
+  // Le même toucher le retire.
+  await expect(feuille.getByRole("button", { name: "Effacer « Je conteste »" })).toBeVisible();
+  await feuille.getByRole("button", { name: "Je conteste", exact: true }).click();
+  await expect(feuille.getByRole("list", { name: "Les mots" }).getByRole("listitem")).toHaveCount(1);
+  await b.keyboard.press("Escape");
+  await expect(feuille).toHaveCount(0);
+  // Rechargée : tout est gardé.
+  await b.reload();
+  await expect(nul).toHaveAttribute("aria-pressed", "true");
+  await expect(b.getByRole("button", { name: "Un mot, 1" })).toBeVisible();
+
+  await a.reload();
+  await a.getByRole("button", { name: "Réactions : Nul, 1 ; Mots, 1" }).click();
+  const recues = a.getByRole("dialog", { name: "Ta tierlist" });
+  await expect(recues.getByRole("list", { name: "Les mots" })).toContainText(`${pseudoB} Le chat chante faux`);
+  await expect(recues.getByRole("list", { name: "Les réactions" })).toContainText(pseudoB);
+  await expect(recues.getByRole("button", { name: /^Effacer/ })).toHaveCount(0);
+  for (const p of [a, b, v]) await p.close();
+});
+
 test("modèle Jungle : les 9 membres d'office, on en retire, on en remet ; puis on change les cartes en classant", async ({ page }) => {
   await page.goto("/tierlist/creer");
   await expect(page.getByRole("radio", { name: /Jungle/ })).toHaveAttribute("aria-checked", "true");

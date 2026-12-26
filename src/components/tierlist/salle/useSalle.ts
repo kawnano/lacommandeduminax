@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import type { CarteDTO, ClassementDTO, Places } from "@/lib/tierlist";
+import type { CarteDTO, ClassementDTO, Places, ReactionTierlist } from "@/lib/tierlist";
 import { monterToile, type Toile } from "@/components/jeux/plein-jour/toile";
 import { useRelance } from "@/components/jeux/plein-jour/useRelance";
 import { jouerEffet } from "@/components/son/effets";
@@ -22,6 +22,8 @@ export type Vue = {
   amis: ClassementDTO[];
   vue: string;
   finies: number;
+  /** La réaction qu'un ami vient de recevoir : sa tête sur le cadre la prend bien, ou mal. */
+  reaction: { n: number; figurine: string | null; valeur: ReactionTierlist } | null;
   parole: Parole | null;
 };
 
@@ -136,6 +138,7 @@ export function useSalle(ref: RefObject<HTMLElement | null>, vue: Vue): boolean 
     montrer(arc);
     if (a && a.finies !== vue.finies) s.feter();
     if (a && a.vue !== vue.vue) s.humeur(vue.amis.find((x) => x.personne.id === vue.vue)?.personne.figurine ?? null, "clin", 2.2);
+    if (vue.reaction && a?.reaction?.n !== vue.reaction.n) s.humeur(vue.reaction.figurine, vue.reaction.valeur === "aime" ? "content" : "colere", 2.8);
     if (vue.parole && a?.parole !== vue.parole) s.parler(Math.min(1.4, vue.parole.texte.length * 0.05));
   }); // à chaque affichage, exprès : tout affichage peut déplacer un élément
 

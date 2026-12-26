@@ -186,6 +186,43 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     expect((await service.lire(id)).nbClassements).toBe(2);
   });
 
+  it("réagit au classement d'un ami : une réaction par personne, des mots, jamais à la sienne", async () => {
+    const r = await import("@/server/tierlist/reactions");
+    const { importer, schemaImport } = await import("@/server/tierlist/import");
+    const { id } = await service.creer(entree(`À réagir ${s}`), ana.id);
+    ids.push(id);
+    // Pas encore classée : rien à quoi réagir.
+    await expect(r.reagir(id, ana.id, "aime", ben.id)).rejects.toMatchObject({ code: "INTROUVABLE" });
+    const [carte] = (await service.lire(id)).cartes;
+    await service.classer(id, ana.id, { [carte.id]: 0 }, false);
+    await r.reagir(id, ana.id, "aime", ben.id);
+    await r.reagir(id, ana.id, "nul", ben.id);
+    await expect(r.reagir(id, ana.id, "aime", ana.id)).rejects.toMatchObject({ code: "INTERDIT" });
+    const motBen = await r.ecrire(id, ana.id, r.schemaMot.parse("  Je conteste  "), ben.id);
+    await r.ecrire(id, ana.id, "Tant pis", ana.id);
+    let e = (await r.lireEchanges(id))[ana.id];
+    expect(e.reactions).toMatchObject([{ de: { id: ben.id }, valeur: "nul" }]);
+    expect(e.mots.map((m) => m.texte)).toEqual(["Je conteste", "Tant pis"]);
+    // Le mot d'un autre ne s'efface pas, sauf par l'admin ; le sien, si.
+    await r.effacer(motBen, ana);
+    expect((await r.lireEchanges(id))[ana.id].mots).toHaveLength(2);
+    await r.effacer(motBen, { ...ana, adminSite: true });
+    await r.reagir(id, ana.id, null, ben.id);
+    e = (await r.lireEchanges(id))[ana.id];
+    expect(e).toMatchObject({ reactions: [], mots: [{ texte: "Tant pis" }] });
+
+    // Une ancienne tierlist importée : son classement n'a pas de compte, on y réagit quand même, et ça survit à un nouvel import.
+    const fichier = schemaImport.parse({ tierlists: [{ origine: `reagir-${s}`, reservee: true, titre: `Vieille ${s}`, faitLe: "2024-12-14T03:02:00.000Z", auteur: { nom: "Ours", figurine: "ours" }, lignes: ["S", "A"], cartes: [{ titre: "Un", ligne: 0 }, { titre: "Deux", ligne: 1 }] }] });
+    await importer(fichier);
+    const vieille = (await service.lister(ana.id)).find((x) => x.titre === `Vieille ${s}`)!;
+    ids.push(vieille.id);
+    const importe = async () => (await service.page(vieille.id, ben, null)).autres[0].personne.id;
+    await r.reagir(vieille.id, await importe(), "aime", ben.id);
+    await r.reagir(vieille.id, await importe(), "nul", ben.id);
+    await importer(fichier);
+    expect((await r.lireEchanges(vieille.id))[await importe()].reactions).toMatchObject([{ de: { id: ben.id }, valeur: "nul" }]);
+  });
+
   it("se retire par son auteur seulement, puis disparaît", async () => {
     const { id } = await service.creer(entree(`À retirer ${s}`), ana.id);
     ids.push(id);

@@ -1,0 +1,52 @@
+/* Tierlist : réagir à celle d'un ami. Les objets de Recos (public/recos/), posés sous son nom. Chargé par Reagir.tsx. */
+@keyframes tl-bond{0%{scale:.6}45%{scale:1.35}}
+@keyframes tl-jete{0%{transform:translateY(90%) scale(.3) rotate(-50deg);opacity:0}22%{transform:scale(1.22) rotate(9deg);opacity:1}32%,74%{transform:none;opacity:1}100%{transform:scale(1.25);opacity:0}}
+.tl-reagir{display:flex;justify-content:center;gap:var(--e3)}
+.tl-geste{position:relative;display:grid;place-items:center;min-width:64px;min-height:48px;-webkit-tap-highlight-color:transparent}
+.tl-objet{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 3px rgb(0 0 0/.22));transition:transform .22s cubic-bezier(.3,1.7,.5,1),filter .2s}
+.tl-geste:active .tl-objet{transform:scale(.86)}
+@media (hover:hover){.tl-geste:hover .tl-objet{transform:translateY(-4px) rotate(-7deg) scale(1.06)}}
+.tl-geste[aria-pressed=true] .tl-objet{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 1px #ffe08a) drop-shadow(0 0 7px #ffc93c) drop-shadow(0 5px 4px rgb(0 0 0/.3))}
+.tl-geste.vif .tl-objet{animation:tl-bond .5s cubic-bezier(.3,1.5,.5,1)}
+.tl-gens{position:absolute;left:calc(50% + 14px);top:0;display:flex;pointer-events:none}
+.tl-gens :is(.tl-tete,.tl-moy){flex:none;max-width:none;width:22px;height:22px;margin-left:-9px;border-radius:50%;object-fit:contain;background:#dfe5e8;box-shadow:0 0 0 2px var(--carte);font-size:.6875rem}
+.tl-gens .tl-moy{background:#243034}
+.tl-nb-mots{position:absolute;left:calc(50% + 9px);top:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--texte);color:var(--fond);font-size:.6875rem;line-height:18px;text-align:center}
+/* La réponse de l'ami, à la place du titre. */
+[data-etape=voir] .tl-entete-fini p{position:relative}
+.tl-entete-fini p[data-dit] span{visibility:hidden}
+.tl-entete-fini p[data-dit]::after{content:attr(data-dit);position:absolute;inset:0;display:grid;place-items:center;color:var(--texte);font-weight:var(--fort);animation:tl-surgit .32s cubic-bezier(.2,1.5,.4,1)}
+/* Ce qu'on lance sur son ardoise. */
+[data-etape=voir] .tl-ardoise{position:relative}
+.tl-ardoise .jete{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none}
+.tl-ardoise .jete img{width:min(46%,15rem);filter:drop-shadow(0 12px 14px rgb(0 0 0/.55));animation:tl-jete 1.45s both}
+
+/* Sur la sienne : ce qu'on en a dit. */
+.tl-recues{align-self:center;display:inline-flex;align-items:center;gap:var(--e3);min-height:var(--cible);padding:0 var(--e3);border-radius:var(--r-relief);background:var(--carte);box-shadow:inset 0 2px var(--carte-filet),inset 0 -3px var(--bord-carte),var(--ombre-carte);font-weight:var(--fort)}
+.tl-recues span{display:inline-flex;align-items:center;gap:4px}
+.tl-recues .tl-objet{width:26px;height:26px}
+
+/* Les mots : une feuille au téléphone, une carte au milieu sur grand écran. */
+.tl-dire .tl-feuille-dedans{max-width:30rem}
+.tl-dire input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:1rem}
+.tl-dire .saisie{padding-right:6px}
+.tl-dire .saisie .rond[aria-label=Envoyer]:not(:disabled){background:var(--texte);color:var(--fond)}
+.tl-dire .saisie .rond:disabled{opacity:.3}
+.tl-ecrire,.tl-mots{display:grid;gap:var(--e3)}
+.tl-prets{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.tl-prets [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte)}
+.tl-mots{list-style:none}
+.tl-mots li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--e3);align-items:center;min-height:var(--cible);overflow-wrap:anywhere}
+.tl-mots :is(.tl-tete,.tl-moy){width:36px;height:36px}
+.tl-mots b{font-weight:var(--fort)}
+.tl-mots .tl-objet{width:32px;height:32px}
+@media (min-width:60rem){
+  .tl-geste{min-width:76px;min-height:64px}
+  .tl-geste .tl-objet{width:54px;height:54px}
+  .tl-gens{left:calc(50% + 20px)}
+  .tl-gens :is(.tl-tete,.tl-moy){width:26px;height:26px}
+  .tl-nb-mots{left:calc(50% + 14px)}
+  .tl-feuille.tl-dire{inset:0;width:min(30rem,100vw - 4rem);height:fit-content;max-height:80dvh;margin:auto;padding:var(--e5);border-radius:var(--r-relief)}
+  .tl-dire::backdrop{background:rgb(20 30 36/.5)}
+}
+@media (prefers-reduced-motion:reduce){.tl-geste.vif .tl-objet,.tl-entete-fini p[data-dit]::after{animation:none}.tl-ardoise .jete img{animation:none}}

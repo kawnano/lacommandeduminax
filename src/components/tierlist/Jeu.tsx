@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
-import { adresseTierlist, aUneTete, coder, comparer, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
+import { adresseTierlist, AMI_INCONNU, aUneTete, coder, comparer, type ClassementDTO, type PageTierlistDTO, type PersonneDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
@@ -20,7 +20,9 @@ import { ecrireBrouillon, ecrireLocal, effacerBrouillon, effacerLocal, lireBroui
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
 import { mot, Presentateur, type Parole } from "./Presentateur";
+import { Dire, Reagir, Recues, useRepartie } from "./Reagir";
 import { useSalle } from "./salle/useSalle";
+import { useEchanges } from "./useEchanges";
 import { Visuel } from "./Visuel";
 import { Voir } from "./Voir";
 import "@/styles/tierlist-jeu.css";
@@ -66,6 +68,10 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [enCours, demarrer] = useTransition();
   const [modif, setModif] = useState(false);
   const [cle, setCle] = useState<string | null>(null);
+  const echanges = useEchanges(page);
+  /** La personne dont on lit les mots. */
+  const [mots, setMots] = useState<PersonneDTO | null>(null);
+  const [repartie, repondre] = useRepartie();
   const visuelCarte = useRef<HTMLSpanElement>(null);
   // Ce que dit le Contrôleur.
   const [parole, setParole] = useState<Parole | null>(null);
@@ -293,7 +299,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
 
   // Au clavier : le numéro d'une ligne, ou sa lettre.
   const auClavier = useEffectEvent((e: KeyboardEvent) => {
-    if (modif || e.ctrlKey || e.metaKey || e.altKey || (etape !== "classer" && !choisie) || (e.target as Element).closest?.("input, textarea, dialog")) return;
+    if (modif || mots || e.ctrlKey || e.metaKey || e.altKey || (etape !== "classer" && !choisie) || (e.target as Element).closest?.("input, textarea, dialog")) return;
     const parNumero = Number(e.key) - 1;
     const n = t.lignes[parNumero] !== undefined ? parNumero : t.lignes.findIndex((l) => l.toLowerCase() === e.key.toLowerCase());
     if (n < 0) return;
@@ -330,7 +336,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     [etape, ami, t.cartes, places],
   );
   const enMain = etape === "classer" ? (choisie ?? file[0] ?? null) : null;
-  const troisD = useSalle(salle, { etape, lignes: t.lignes, cartes: t.cartes, places: affichees, enMain, pastilles, amis, vue: etape === "voir" ? vu : vue, finies, parole });
+  const troisD = useSalle(salle, { etape, lignes: t.lignes, cartes: t.cartes, places: affichees, enMain, pastilles, amis, vue: etape === "voir" ? vu : vue, reaction: repartie, finies, parole });
   const glisserMain = useGlisser(enMain && !aveugle ? (id, n, depart) => (id === choisie ? changer(id, n, depart) : poser(n)) : undefined);
 
   const carte = t.cartes.find((c) => c.id === enMain);
@@ -392,7 +398,20 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
         </div>
 
         {amiVu && (
-          <Voir nom={amiVu.personne.nom} titre={t.titre}>
+          <Voir
+            nom={amiVu.personne.nom}
+            titre={t.titre}
+            repartie={repartie?.a === amiVu.personne.id ? repartie.texte : null}
+            reagir={
+              page.moi &&
+              amiVu.personne.id !== AMI_INCONNU.id && (
+                <>
+                  <Reagir key={amiVu.personne.id} ami={amiVu.personne} moi={page.moi} echanges={echanges} repondre={repondre} parler={() => setMots(amiVu.personne)} />
+                  {!mots && echanges.erreur && <MessageErreur texte={echanges.erreur} />}
+                </>
+              )
+            }
+          >
             {faite ? (
               <>
                 {page.monClassement && page.autres.length > 0 && (
@@ -472,6 +491,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               <p className="doux petit">{t.titre}</p>
             </div>
             <MessageErreur texte={erreur} />
+            {page.moi && <Recues echange={echanges.de(page.moi.id)} ouvrir={() => setMots(page.moi)} />}
             <div className="tl-actions">
               {aEnregistrer ? (
                 <>
@@ -595,6 +615,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           </p>
         ) : null}
       </div>
+      {mots && page.moi && <Dire de={mots} moi={page.moi} admin={page.admin} echanges={echanges} fermer={() => setMots(null)} />}
       {modif && <Modifier id={t.id} cartes={cartes} cle={cle} peutRetirer={page.peutRetirer} fermer={() => setModif(false)} quandModifiee={quandModifiee} quandRetiree={() => router.push("/tierlist/toutes")} />}
     </div>
   );
