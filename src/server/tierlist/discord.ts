@@ -1,6 +1,6 @@
 import "server-only";
 import { adresseSite } from "@/components/partage/qr";
-import { decoder } from "@/lib/tierlist";
+import { adresseTierlist, decoder } from "@/lib/tierlist";
 import { ErreurAcces } from "../acces";
 import type { CompteConnecte } from "../session";
 import { imageTierlist } from "./image";
@@ -24,7 +24,7 @@ export const salonBranche = () => webhook() !== null;
 /** Un texte écrit par quelqu'un, sans mise en forme ni lien. */
 const brut = (t: string) => t.replace(/[\\`*_~|<>#[\]()@:-]/g, "\\$&");
 
-/** Envoie l'image de ce classement (`code` : voir `coder`), signée du compte, avec le lien pour la faire à son tour. */
+/** Envoie l'image de ce classement (`code` : voir `coder`), signée du compte, avec le lien qui s'ouvre dessus. */
 export async function envoyerSurDiscord(id: string, code: string, moi: CompteConnecte): Promise<void> {
   const adresse = webhook();
   if (!adresse) throw new ErreurAcces("INTERDIT", "Aucun salon Discord n'est branché.");
@@ -38,7 +38,7 @@ export async function envoyerSurDiscord(id: string, code: string, moi: CompteCon
     "payload_json",
     JSON.stringify({
       username: "La Commande du Minax",
-      content: `**${brut(moi.nomAffiche)}** a fait « ${brut(t.titre)} »\n[À ton tour](<${adresseSite()}/tierlist/${t.id}>)`,
+      content: `**${brut(moi.nomAffiche)}** a fait « ${brut(t.titre)} »\n[Voir sur le site](<${adresseSite()}${adresseTierlist(t.id, moi.id, code)}>)`,
       // Un titre ou un pseudo ne peut appeler personne.
       allowed_mentions: { parse: [] },
     }),

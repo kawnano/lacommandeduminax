@@ -1,7 +1,7 @@
 /** Tierlist : calculs purs (comparaison, codage) et règles sur une vraie base (création, classement, qui voit quoi, retrait). */
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { FIGURINES_BANDE, coder, comparer, decoder, familleDe, listeNoms, pareil, type CarteDTO, type ClassementDTO } from "@/lib/tierlist";
+import { FIGURINES_BANDE, aVoirDAbord, coder, comparer, decoder, familleDe, listeNoms, pareil, type CarteDTO, type ClassementDTO } from "@/lib/tierlist";
 import { avecBase } from "./outils-base";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
@@ -50,6 +50,25 @@ describe("calculs de la tierlist", () => {
       { personne: qui("u2", "ours"), places: { x: 0, y: 2 }, aveugle: false },
     ]);
     expect(c.sansComplexe.map((p) => p.id)).toEqual(["u1"]);
+  });
+
+  it("montre d'abord l'ami du lien, sinon l'auteur, sinon le dernier à l'avoir faite", () => {
+    const c = (id: string, places: ClassementDTO["places"] = { a: 0 }): ClassementDTO => ({ personne: qui(id), places, aveugle: false });
+    const [ours, chat, vide] = [c("ours"), c("chat"), c("vide", {})];
+    const autres = [ours, chat, vide];
+    const lien = c("lien");
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "chat" }, null)).toBe(chat);
+    expect(aVoirDAbord("moi", "ours", true, autres, {}, null)).toBe(ours);
+    expect(aVoirDAbord("moi", null, false, autres, {}, null)).toBe(chat);
+    // Un classement vide ou un compte inconnu dans le lien : on retombe sur l'auteur.
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "vide" }, null)).toBe(ours);
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "inconnu" }, null)).toBe(ours);
+    expect(aVoirDAbord("moi", "ours", false, autres, { p: "0" }, lien)).toBe(lien);
+    // La sienne : son lien, ou la tierlist qu'on a créée et faite. Pas encore faite : les autres d'abord.
+    expect(aVoirDAbord("moi", "ours", true, autres, { de: "moi" }, null)).toBeNull();
+    expect(aVoirDAbord("moi", "moi", true, autres, {}, null)).toBeNull();
+    expect(aVoirDAbord("moi", "moi", false, autres, {}, null)).toBe(chat);
+    expect(aVoirDAbord("moi", "ours", false, [], {}, null)).toBeNull();
   });
 
   it("range une tierlist dans son rayon", () => {
@@ -147,9 +166,19 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     const visiteur = await service.page(id, null, null);
     expect(visiteur.autres).toEqual([]);
     expect(visiteur.monClassement).toBeNull();
+    expect(visiteur.dAbord).toBeNull();
+    // Par le lien d'un ami, un visiteur lit ce classement-là, et aucun autre.
+    const invite = await service.page(id, null, null, { de: ana.id });
+    expect(invite.dAbord).toMatchObject({ personne: { nom: `ana${s}` }, places: { [parrain.id]: 0, [ours.id]: 4 } });
+    expect(invite.autres).toEqual([]);
+    expect((await service.page(id, null, null, { de: "n'importe quoi" })).dAbord).toBeNull();
+    expect((await service.page(id, null, null, { p: "0-1-" })).dAbord).toMatchObject({ personne: { nom: "Un ami" }, places: { [parrain.id]: 0, [tacos.id]: 1 } });
+    // Écrit pour d'autres cartes : ignoré.
+    expect((await service.page(id, null, null, { p: "0-1" })).dAbord).toBeNull();
 
     const pourBen = await service.page(id, ben, null);
     expect(pourBen.monClassement?.places).toEqual({ [parrain.id]: 0 });
+    expect(pourBen.dAbord?.personne.nom).toBe(`ana${s}`);
     expect(pourBen.autres.map((a) => a.personne.nom)).toEqual([`ana${s}`]);
     expect(pourBen.peutRetirer).toBe(false);
     expect((await service.page(id, ana, null)).peutRetirer).toBe(true);

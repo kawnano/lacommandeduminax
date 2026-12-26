@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import type { PageTierlistDTO, ResumeTierlistDTO } from "@/lib/tierlist";
+import type { LienTierlist, PageTierlistDTO, ResumeTierlistDTO } from "@/lib/tierlist";
 import type { StatsTierlistDTO } from "@/lib/tierlist-stats";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces } from "@/server/acces";
@@ -48,11 +48,11 @@ export async function mesTierlists(): Promise<Resultat<ResumeTierlistDTO[]>> {
   });
 }
 
-export async function pageTierlist(id: string): Promise<Resultat<PageTierlistDTO>> {
+export async function pageTierlist(id: string, lien: LienTierlist): Promise<Resultat<PageTierlistDTO>> {
   await connection();
   return enResultat(async () => {
     const moi = await compteOuVisiteur();
-    return { ...(await service.page(id, moi, moi ? await service.figurineDe(moi.id) : null)), discord: moi !== null && salonBranche() };
+    return { ...(await service.page(id, moi, moi ? await service.figurineDe(moi.id) : null, lien)), discord: moi !== null && salonBranche() };
   });
 }
 

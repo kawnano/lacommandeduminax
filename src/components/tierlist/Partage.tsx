@@ -6,10 +6,11 @@ import { Icone } from "@/components/ui/Icone";
 
 /**
  * Partager : l'image de la tierlist (faite par notre serveur) et le lien.
+ * `lien` : l'adresse qui s'ouvre sur ce classement (voir `adresseTierlist`).
  * `discord` : un salon est branché ; une touche y envoie l'image, sans rien télécharger.
  * Au téléphone, la feuille de partage du système (Discord, messages…) ; sinon l'image se télécharge et le lien se copie.
  */
-export function Partage({ id, code, titre, principal = false, discord = false }: { id: string; code: string; titre: string; principal?: boolean; discord?: boolean }) {
+export function Partage({ id, code, titre, lien, principal = false, discord = false }: { id: string; code: string; titre: string; lien: string; principal?: boolean; discord?: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [envoi, setEnvoi] = useState(false);
@@ -60,7 +61,7 @@ export function Partage({ id, code, titre, principal = false, discord = false }:
   }
 
   async function partagerLien() {
-    const url = `${location.origin}/tierlist/${id}`;
+    const url = `${location.origin}${lien}`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       await navigator.share({ url, title: titre }).catch(() => {});
       return;

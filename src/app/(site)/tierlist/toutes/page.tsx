@@ -34,7 +34,7 @@ export default function PageTierlists() {
 async function Liste() {
   const r = await listeTierlists();
   if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
-  const { tierlists } = r.donnees;
+  const { tierlists, connecte } = r.donnees;
   const duJour = tierlists.find((t) => t.famille === "Les membres");
   const autres = tierlists.filter((t) => t !== duJour);
   const rayons = ORDRE.map((f) => ({ f, liste: autres.filter((t) => (f === "Les tiennes" ? t.deMoi : !t.deMoi && t.famille === f)) })).filter((x) => x.liste.length);
@@ -50,7 +50,7 @@ async function Liste() {
           </div>
           <p className="doux petit">{personnes(duJour.nbClassements)}</p>
           <Link href={`/tierlist/${duJour.id}`} className="bouton large">
-            Classer
+            {connecte && duJour.nbClassements ? "Voir" : "Classer"}
           </Link>
         </section>
       ) : (

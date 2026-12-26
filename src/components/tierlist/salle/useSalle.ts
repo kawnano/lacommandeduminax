@@ -12,7 +12,7 @@ import type { Etat, PlaceCarte, SalleTierlist } from "./scene";
 
 /** Ce que l'écran montre en ce moment. */
 export type Vue = {
-  etape: "depart" | "classer" | "fini" | "bande";
+  etape: "voir" | "depart" | "classer" | "fini" | "bande";
   lignes: string[];
   cartes: CarteDTO[];
   /** Les places affichées : les miennes, celles d'un ami ou la moyenne. */

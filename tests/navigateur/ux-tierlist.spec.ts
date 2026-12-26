@@ -261,6 +261,7 @@ test("comparer au téléphone et statistiques : les noms entiers, le chiffre jam
   const { page: b } = await nouvelAppareil(browser);
   await creerCompte(b, "stb");
   await b.goto(chemin);
+  await b.getByRole("button", { name: "Faire la mienne" }).click();
   await b.getByRole("button", { name: "Commencer" }).click();
   await classer(b, [0, 0, 1, 2, 3, 3, 4, 4, 4]);
   await b.setViewportSize(TELEPHONE);

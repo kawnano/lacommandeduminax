@@ -16,9 +16,10 @@ La bande et n'importe qui, avec ou sans compte, surtout sur téléphone. Seul, c
 2. **Les tierlists** : la tierlist du jour en grand, puis par rayon (la bande, musique, animes, jeux, food, les tiennes), et « Créer une tierlist ».
 3. **Créer** : un titre, ce qu'on classe (la bande, catalogue d'œuvres, ses photos, des mots), les cartes, les lignes (S à D, ou Validé à Jamais), publier. On enchaîne directement sur son propre classement.
 4. **Classer** : une carte à la fois en grand, toucher une ligne pour la poser ; annuler, passer. Mode « à l'aveugle » au choix.
-5. **Ta tierlist** : ajuster (toucher une carte puis une ligne), partager l'image, envoyer le lien.
-6. **La bande** : moyenne, plus gros débat, jumeau, opposé, qui s'est mis en S, la tierlist de chaque ami avec vos écarts.
-7. **Une page par tierlist** (adresse partageable) et ses tierlists dans le profil.
+5. **La tierlist d'un ami** (26/12) : l'ouvrir montre d'abord son classement ; la faire, la reprendre ou comparer vient ensuite.
+6. **Ta tierlist** : ajuster (toucher une carte puis une ligne), partager l'image, envoyer le lien.
+7. **La bande** : moyenne, plus gros débat, jumeau, opposé, qui s'est mis en S, la tierlist de chaque ami avec vos écarts.
+8. **Une page par tierlist** (adresse partageable) et ses tierlists dans le profil.
 
 ## Version 1 : doit absolument y être
 - Création libre par tout le monde, sur tous les sujets, sans validation, **même sans compte** (décision du 17/12) : on joue, on crée, on récupère l'image. Le compte sert à garder ses tierlists sur une page, à être compté et comparé.

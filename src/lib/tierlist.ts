@@ -57,7 +57,32 @@ export type PageTierlistDTO = {
   discord: boolean;
   monClassement: ClassementDTO | null;
   autres: ClassementDTO[];
+  /** Le classement à montrer en ouvrant : celui d'un ami (le PO, 26/12 : on voit d'abord, on la fait ensuite). null : rien à voir, ou c'est la sienne. */
+  dAbord: ClassementDTO | null;
 };
+
+/** Ce que dit l'adresse : le classement partagé, par son compte (`de`) ou, sans compte, écrit dans le lien (`p`, voir `coder`). */
+export type LienTierlist = { de?: string; p?: string };
+
+/** L'adresse d'une tierlist, ouverte sur le classement de `moiId`, ou sur celui écrit dans `code` s'il n'est pas dans un compte. */
+export const adresseTierlist = (id: string, moiId: string | null, code: string) => `/tierlist/${id}?${moiId ? `de=${moiId}` : `p=${code}`}`;
+
+/** L'auteur d'un classement partagé sans compte : on ne sait pas qui c'est. */
+export const AMI_INCONNU: PersonneDTO = { id: "lien", nom: "Un ami", figurine: null };
+
+/**
+ * Le classement qu'un compte voit en ouvrant une tierlist : celui du lien, sinon celui de son auteur, sinon le dernier fait
+ * (`autres` va du plus ancien au plus récent). Sa propre tierlist s'ouvre sur son classement s'il l'a faite.
+ */
+export function aVoirDAbord(moiId: string, auteurId: string | null, aClasse: boolean, autres: ClassementDTO[], lien: LienTierlist, duLien: ClassementDTO | null): ClassementDTO | null {
+  if (lien.de === moiId) return null;
+  // Un classement vide (toutes les cartes passées) n'a rien à montrer.
+  const remplis = autres.filter((a) => Object.keys(a.places).length);
+  const partage = remplis.find((a) => a.personne.id === lien.de) ?? duLien;
+  if (partage) return partage;
+  if (auteurId === moiId && aClasse) return null;
+  return remplis.find((a) => a.personne.id === auteurId) ?? remplis.at(-1) ?? null;
+}
 
 /** Ce qu'envoie l'écran « Créer ». Une carte d'œuvre ne porte que sa clé de catalogue : le serveur relit le reste. */
 export type CarteEntree = { genre: "bande"; figurine: string } | { genre: "oeuvre"; cle: string } | { genre: "mot"; titre: string } | { genre: "personne"; figurine: string; titre: string };

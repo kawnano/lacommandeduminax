@@ -33,7 +33,10 @@
 /* Sans erreur à dire, sa place ne pousse pas l'ardoise. */
 @media (max-width:59.99rem){.tl-cote>.erreur:empty{min-height:0;margin-top:-6px}}
 /* Fini : s'il y a plus à lire, la place est prise à l'ardoise, jamais sous les boutons du haut. */
-[data-etape=fini] .tl-jeu{--cote-tel:minmax(clamp(124px,21dvh,190px),auto)}
+:is([data-etape=fini],[data-etape=voir]) .tl-jeu{--cote-tel:minmax(clamp(124px,21dvh,190px),auto)}
+/* La tierlist d'un ami : son nom, puis le titre en entier dessous. */
+[data-etape=voir] .tl-entete-fini{display:block}
+[data-etape=voir] .tl-entete-fini .doux{white-space:normal;text-wrap:balance}
 .tl-entree{animation:tl-entre var(--pose) var(--courbe)}
 @keyframes tl-entre{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .tl-actions{display:flex;flex-wrap:wrap;gap:var(--e2)}
