@@ -3,7 +3,8 @@
    Mêmes règles qu'au comptoir : le rouge du bouton reste la seule couleur pour agir, le contenu reste au centre,
    le décor ne gêne ni la lecture ni le toucher (aucun clic, derrière ou au bord du contenu). */
 
-.guirlande,.neige{display:none}
+.guirlande,.guirlande-etoiles,.neige{display:none}
+.neige .feu{display:none}
 
 /* ------------------------------------------------------------------ Noël */
 :root[data-periode=noel]{
@@ -50,7 +51,7 @@
 @keyframes halo{0%,100%{opacity:var(--halo-force)}50%{opacity:0}}
 
 /* La neige qui tombe : derrière tout le contenu (sous le fond des cartes), deux voiles de flocons. */
-:root[data-periode=noel] .neige{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+:root[data-periode] .neige{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 /* Sur les questions des Jungles, le texte est posé sur le décor : la neige se fait discrète. */
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .neige{opacity:.3}
 .neige::before,.neige::after{content:"";position:absolute;left:0;right:0;will-change:transform}
@@ -99,19 +100,23 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 /* Le bonnet des têtes (logo, comptes, figurines) est dans les modèles 3D eux-mêmes : HabitsDeSaison.tsx, habitDeSaison(). */
 
 @media (prefers-reduced-motion:reduce){
-  .guirlande .ampoule,.guirlande .ampoule .halo,.neige::before,.neige::after{animation:none}
+  .guirlande .ampoule,.guirlande .ampoule .halo,.guirlande-etoiles .etoile,.neige::before,.neige::after{animation:none}
+  .neige .feu{display:none!important}
 }
 
 /* La scène du bas des pages : un banc de neige, un sapin, des cadeaux, un bonhomme de neige, le Père Noël. */
 .scene-saison{display:none}
+:root[data-periode] .scene-saison{display:block;position:absolute;z-index:-1;inset:auto 0 0;height:128px;pointer-events:none;overflow-x:clip}
+:root[data-periode] .scene-saison::before{content:"";position:absolute;inset:auto 0 0;height:34px;background:var(--sol) no-repeat bottom/100% 100%}
+/* Chaque période montre ses objets ; ceux des autres restent cachés (et ne sont donc jamais téléchargés). */
+:root:not([data-periode=noel]) .scene-saison :is(.sapin,.cadeaux,.bonhomme,.pere-noel,.petit-sapin),
+:root:not([data-periode=nouvel-an]) .scene-saison [class^=na-]{display:none}
 :root[data-periode=noel] .scene-saison{
-  display:block;position:absolute;z-index:-1;inset:auto 0 0;height:128px;pointer-events:none;overflow-x:clip;
   --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(120 146 160 / .28)' d='M0 14C40 6 80 6 120 12S200 22 250 12 340 2 400 10V40H0Z'/%3E%3Cpath fill='%23fff' d='M0 18C40 10 80 10 120 16S200 26 250 16 340 6 400 14V40H0Z'/%3E%3C/svg%3E")
 }
 :root[data-periode=noel][data-theme=sombre] .scene-saison{
   --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(0 0 0 / .35)' d='M0 14C40 6 80 6 120 12S200 22 250 12 340 2 400 10V40H0Z'/%3E%3Cpath fill='%23dbe5ea' d='M0 18C40 10 80 10 120 16S200 26 250 16 340 6 400 14V40H0Z'/%3E%3C/svg%3E")
 }
-:root[data-periode=noel] .scene-saison::before{content:"";position:absolute;inset:auto 0 0;height:34px;background:var(--sol) no-repeat bottom/100% 100%}
 .scene-saison img{position:absolute;bottom:12px;width:auto;user-select:none}
 .scene-saison .sapin{left:3%;height:116px;bottom:10px}
 .scene-saison .cadeaux{left:calc(3% + 66px);height:46px}
@@ -120,8 +125,8 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 .scene-saison .petit-sapin{display:none}
 :root[data-theme=sombre] .scene-saison img{filter:brightness(.88)}
 @media (min-width:48rem){
-  :root[data-periode=noel] .scene-saison{height:140px}
-  :root[data-periode=noel] .scene-saison::before{height:44px}
+  :root[data-periode] .scene-saison{height:140px}
+  :root[data-periode] .scene-saison::before{height:44px}
   .scene-saison .sapin{left:2%;height:124px;bottom:12px}
   .scene-saison .cadeaux{left:calc(2% + 72px);height:50px;bottom:16px}
   .scene-saison .petit-sapin{display:block;left:calc(2% + 156px);height:76px;bottom:22px}
@@ -132,15 +137,15 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
    Au téléphone, elle se pose juste au-dessus du menu du bas, et le bas des pages lui laisse sa place.
    Pendant les questions, rien d'autre que la question.
    La place est choisie par PlacerScene.tsx (data-scene) : « fond », « cache » ou « pied ». */
-:root[data-periode=noel] body{position:relative}
-:root[data-periode=noel]:not([data-scene=fond],[data-scene=pied]) .scene-saison{visibility:hidden}
-:root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 140px)}
+:root[data-periode] body{position:relative}
+:root[data-periode]:not([data-scene=fond],[data-scene=pied]) .scene-saison{visibility:hidden}
+:root[data-periode][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 140px)}
 @media (max-width:68.74rem){
-  :root[data-periode=noel][data-scene=pied] body:has(>.haut:not([style*="display: none"])) main{padding-bottom:calc(var(--bas-menu) + 1rem + 128px)}
-  :root[data-periode=noel] body:has(>.haut:not([style*="display: none"])) .scene-saison{bottom:calc(var(--bas-menu) - 10px)}
+  :root[data-periode][data-scene=pied] body:has(>.haut:not([style*="display: none"])) main{padding-bottom:calc(var(--bas-menu) + 1rem + 128px)}
+  :root[data-periode] body:has(>.haut:not([style*="display: none"])) .scene-saison{bottom:calc(var(--bas-menu) - 10px)}
 }
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .scene-saison{display:none!important}
-:root[data-periode=noel][data-scene=pied] body:has(>.haut:not([style*="display: none"])):has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) main{padding-bottom:0}
+:root[data-periode][data-scene=pied] body:has(>.haut:not([style*="display: none"])):has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) main{padding-bottom:0}
 
 /* Les objets de Noël, posés un peu partout (le PO, 18/12 : « utilise-les un peu plus partout »).
    Des images de fond : téléchargées seulement pendant la période, sans toucher aux écrans. */
@@ -159,4 +164,78 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 :root[data-periode=noel] .loge .scene::after{
   content:"";position:absolute;left:calc(50% - var(--h)*.52);bottom:calc(var(--h)*.02);width:calc(var(--h)*.36);height:calc(var(--h)*.36);pointer-events:none;
   background:var(--cadeaux) right bottom/auto 38% no-repeat,var(--sapin) left bottom/auto 100% no-repeat
+}
+
+/* ------------------------------------------------------------------ Nouvel An (27 décembre au 2 janvier)
+   Une fête le soir : des étoiles dorées à la place des ampoules, des confettis à la place de la neige, quelques feux
+   d'artifice qui éclatent au loin, et au bas des pages le champagne, deux flûtes qui trinquent et des ballons.
+   Les objets sont dessinés par le moteur des figurines (docs/design/comptoir/decor-nouvel-an/). */
+:root[data-periode=nouvel-an]{
+  --fil:#8a7440;
+  --etoile-or:#e3ad2c;--etoile-or-bord:#a87912;--etoile-argent:#c4ccd1;--etoile-argent-bord:#7f8b92;
+  --feu-1:#e0a92a;--feu-2:#d8392b;--feu-3:#3f8fe0;--feu-force:.55;
+  --confettis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect x='28.4' y='145.2' width='3.2' height='3.6' rx='.6' fill='%23e0a92a' transform='rotate(137 30 147)'/%3E%3Crect x='48.7' y='86.5' width='2.2' height='5.5' rx='.6' fill='%23d8392b' transform='rotate(81 50 89)'/%3E%3Crect x='113.3' y='135.6' width='3.2' height='3.6' rx='.6' fill='%239aa7ae' transform='rotate(17 115 137)'/%3E%3Ccircle cx='13' cy='145' r='1.6' fill='%233f8fe0'/%3E%3Crect x='131.4' y='6.5' width='3.2' height='3.6' rx='.6' fill='%23e0a92a' transform='rotate(80 133 8)'/%3E%3Crect x='125.2' y='42.8' width='2.2' height='5.5' rx='.6' fill='%23e0a92a' transform='rotate(170 126 46)'/%3E%3Crect x='154.2' y='11.2' width='3.2' height='3.6' rx='.6' fill='%23d8392b' transform='rotate(5 156 13)'/%3E%3Ccircle cx='97' cy='162' r='1.6' fill='%239aa7ae'/%3E%3Crect x='41.9' y='75.4' width='3.2' height='3.6' rx='.6' fill='%233f8fe0' transform='rotate(5 44 77)'/%3E%3C/svg%3E");
+  --confettis-grands:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Crect x='238.9' y='236.6' width='4.8' height='5.4' rx='.6' fill='%23e0a92a' transform='rotate(10 241 239)'/%3E%3Crect x='27.1' y='207.7' width='3.3' height='8.2' rx='.6' fill='%23d8392b' transform='rotate(132 29 212)'/%3E%3Crect x='169.0' y='80.5' width='4.8' height='5.4' rx='.6' fill='%239aa7ae' transform='rotate(109 171 83)'/%3E%3Ccircle cx='156' cy='150' r='2.4' fill='%233f8fe0'/%3E%3Crect x='110.7' y='101.3' width='4.8' height='5.4' rx='.6' fill='%23e0a92a' transform='rotate(130 113 104)'/%3E%3Crect x='249.1' y='235.5' width='3.3' height='8.2' rx='.6' fill='%23e0a92a' transform='rotate(98 251 240)'/%3E%3C/svg%3E");
+  --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(150 120 60 / .16)' d='M0 16C60 10 120 10 200 14S330 18 400 12V40H0Z'/%3E%3Cpath fill='%23f3efe6' d='M0 20C60 14 120 14 200 18S330 22 400 16V40H0Z'/%3E%3Crect x='131' y='26' width='3' height='1.6' fill='%23e0a92a' transform='rotate(117 131 26)'/%3E%3Crect x='32' y='32' width='3' height='1.6' fill='%23d8392b' transform='rotate(66 32 32)'/%3E%3Crect x='27' y='31' width='3' height='1.6' fill='%239aa7ae' transform='rotate(7 27 31)'/%3E%3Crect x='174' y='25' width='3' height='1.6' fill='%233f8fe0' transform='rotate(16 174 25)'/%3E%3Crect x='170' y='36' width='3' height='1.6' fill='%23e0a92a' transform='rotate(22 170 36)'/%3E%3Crect x='92' y='33' width='3' height='1.6' fill='%23e0a92a' transform='rotate(171 92 33)'/%3E%3Crect x='230' y='30' width='3' height='1.6' fill='%23d8392b' transform='rotate(176 230 30)'/%3E%3Crect x='22' y='36' width='3' height='1.6' fill='%239aa7ae' transform='rotate(52 22 36)'/%3E%3Crect x='61' y='26' width='3' height='1.6' fill='%233f8fe0' transform='rotate(56 61 26)'/%3E%3Crect x='324' y='27' width='3' height='1.6' fill='%23e0a92a' transform='rotate(105 324 27)'/%3E%3Crect x='254' y='29' width='3' height='1.6' fill='%23e0a92a' transform='rotate(99 254 29)'/%3E%3Crect x='29' y='25' width='3' height='1.6' fill='%23d8392b' transform='rotate(37 29 25)'/%3E%3Crect x='271' y='30' width='3' height='1.6' fill='%239aa7ae' transform='rotate(57 271 30)'/%3E%3Crect x='234' y='30' width='3' height='1.6' fill='%233f8fe0' transform='rotate(54 234 30)'/%3E%3Crect x='315' y='34' width='3' height='1.6' fill='%23e0a92a' transform='rotate(44 315 34)'/%3E%3Crect x='229' y='31' width='3' height='1.6' fill='%23e0a92a' transform='rotate(158 229 31)'/%3E%3Crect x='290' y='28' width='3' height='1.6' fill='%23d8392b' transform='rotate(176 290 28)'/%3E%3Crect x='50' y='30' width='3' height='1.6' fill='%239aa7ae' transform='rotate(136 50 30)'/%3E%3Crect x='64' y='31' width='3' height='1.6' fill='%233f8fe0' transform='rotate(7 64 31)'/%3E%3Crect x='266' y='35' width='3' height='1.6' fill='%23e0a92a' transform='rotate(103 266 35)'/%3E%3Crect x='347' y='28' width='3' height='1.6' fill='%23e0a92a' transform='rotate(125 347 28)'/%3E%3Crect x='237' y='32' width='3' height='1.6' fill='%23d8392b' transform='rotate(82 237 32)'/%3E%3Crect x='333' y='37' width='3' height='1.6' fill='%239aa7ae' transform='rotate(85 333 37)'/%3E%3Crect x='264' y='25' width='3' height='1.6' fill='%233f8fe0' transform='rotate(126 264 25)'/%3E%3Crect x='258' y='38' width='3' height='1.6' fill='%23e0a92a' transform='rotate(148 258 38)'/%3E%3Crect x='116' y='29' width='3' height='1.6' fill='%23e0a92a' transform='rotate(120 116 29)'/%3E%3Crect x='13' y='30' width='3' height='1.6' fill='%23d8392b' transform='rotate(30 13 30)'/%3E%3Crect x='50' y='25' width='3' height='1.6' fill='%239aa7ae' transform='rotate(138 50 25)'/%3E%3Crect x='55' y='27' width='3' height='1.6' fill='%233f8fe0' transform='rotate(70 55 27)'/%3E%3Crect x='346' y='25' width='3' height='1.6' fill='%23e0a92a' transform='rotate(81 346 25)'/%3E%3Crect x='219' y='36' width='3' height='1.6' fill='%23e0a92a' transform='rotate(147 219 36)'/%3E%3Crect x='343' y='28' width='3' height='1.6' fill='%23d8392b' transform='rotate(75 343 28)'/%3E%3Crect x='145' y='36' width='3' height='1.6' fill='%239aa7ae' transform='rotate(172 145 36)'/%3E%3Crect x='63' y='26' width='3' height='1.6' fill='%233f8fe0' transform='rotate(42 63 26)'/%3E%3Crect x='95' y='31' width='3' height='1.6' fill='%23e0a92a' transform='rotate(106 95 31)'/%3E%3Crect x='107' y='24' width='3' height='1.6' fill='%23e0a92a' transform='rotate(75 107 24)'/%3E%3Crect x='149' y='32' width='3' height='1.6' fill='%23d8392b' transform='rotate(172 149 32)'/%3E%3Crect x='275' y='31' width='3' height='1.6' fill='%239aa7ae' transform='rotate(111 275 31)'/%3E%3Crect x='269' y='25' width='3' height='1.6' fill='%233f8fe0' transform='rotate(162 269 25)'/%3E%3Crect x='310' y='36' width='3' height='1.6' fill='%23e0a92a' transform='rotate(144 310 36)'/%3E%3Crect x='158' y='30' width='3' height='1.6' fill='%23e0a92a' transform='rotate(19 158 30)'/%3E%3Crect x='253' y='25' width='3' height='1.6' fill='%23d8392b' transform='rotate(12 253 25)'/%3E%3Crect x='86' y='26' width='3' height='1.6' fill='%239aa7ae' transform='rotate(61 86 26)'/%3E%3Crect x='25' y='24' width='3' height='1.6' fill='%233f8fe0' transform='rotate(27 25 24)'/%3E%3Crect x='44' y='29' width='3' height='1.6' fill='%23e0a92a' transform='rotate(5 44 29)'/%3E%3Crect x='347' y='33' width='3' height='1.6' fill='%23e0a92a' transform='rotate(27 347 33)'/%3E%3C/svg%3E");
+  --champagne:url("/decor/nouvel-an/champagne.webp");--flutes:url("/decor/nouvel-an/flutes.webp");--ballons:url("/decor/nouvel-an/ballons.webp");
+}
+:root[data-periode=nouvel-an][data-theme=sombre]{
+  --fil:#a68a45;
+  --etoile-or:#ffd25c;--etoile-or-bord:#c99a26;--etoile-argent:#e3eaee;--etoile-argent-bord:#9aa6ad;
+  --feu-1:#ffd25c;--feu-2:#ff6a58;--feu-3:#7cc0ff;--feu-force:.9;
+  --confettis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect x='28.4' y='145.2' width='3.2' height='3.6' rx='.6' fill='%23ffd25c' transform='rotate(137 30 147)'/%3E%3Crect x='48.7' y='86.5' width='2.2' height='5.5' rx='.6' fill='%23ff5a48' transform='rotate(81 50 89)'/%3E%3Crect x='113.3' y='135.6' width='3.2' height='3.6' rx='.6' fill='%23dfe7ec' transform='rotate(17 115 137)'/%3E%3Ccircle cx='13' cy='145' r='1.6' fill='%2368b2ff'/%3E%3Crect x='131.4' y='6.5' width='3.2' height='3.6' rx='.6' fill='%23ffd25c' transform='rotate(80 133 8)'/%3E%3Crect x='125.2' y='42.8' width='2.2' height='5.5' rx='.6' fill='%23ffd25c' transform='rotate(170 126 46)'/%3E%3Crect x='154.2' y='11.2' width='3.2' height='3.6' rx='.6' fill='%23ff5a48' transform='rotate(5 156 13)'/%3E%3Ccircle cx='97' cy='162' r='1.6' fill='%23dfe7ec'/%3E%3Crect x='41.9' y='75.4' width='3.2' height='3.6' rx='.6' fill='%2368b2ff' transform='rotate(5 44 77)'/%3E%3C/svg%3E");
+  --confettis-grands:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Crect x='238.9' y='236.6' width='4.8' height='5.4' rx='.6' fill='%23ffd25c' transform='rotate(10 241 239)'/%3E%3Crect x='27.1' y='207.7' width='3.3' height='8.2' rx='.6' fill='%23ff5a48' transform='rotate(132 29 212)'/%3E%3Crect x='169.0' y='80.5' width='4.8' height='5.4' rx='.6' fill='%23dfe7ec' transform='rotate(109 171 83)'/%3E%3Ccircle cx='156' cy='150' r='2.4' fill='%2368b2ff'/%3E%3Crect x='110.7' y='101.3' width='4.8' height='5.4' rx='.6' fill='%23ffd25c' transform='rotate(130 113 104)'/%3E%3Crect x='249.1' y='235.5' width='3.3' height='8.2' rx='.6' fill='%23ffd25c' transform='rotate(98 251 240)'/%3E%3C/svg%3E");
+  --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(0 0 0 / .35)' d='M0 16C60 10 120 10 200 14S330 18 400 12V40H0Z'/%3E%3Cpath fill='%23232842' d='M0 20C60 14 120 14 200 18S330 22 400 16V40H0Z'/%3E%3Crect x='103' y='29' width='3' height='1.6' fill='%23ffd25c' transform='rotate(66 103 29)'/%3E%3Crect x='52' y='36' width='3' height='1.6' fill='%23ff5a48' transform='rotate(179 52 36)'/%3E%3Crect x='187' y='31' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(15 187 31)'/%3E%3Crect x='44' y='29' width='3' height='1.6' fill='%2368b2ff' transform='rotate(48 44 29)'/%3E%3Crect x='329' y='26' width='3' height='1.6' fill='%23ffd25c' transform='rotate(4 329 26)'/%3E%3Crect x='377' y='31' width='3' height='1.6' fill='%23ffd25c' transform='rotate(26 377 31)'/%3E%3Crect x='217' y='24' width='3' height='1.6' fill='%23ff5a48' transform='rotate(95 217 24)'/%3E%3Crect x='388' y='36' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(125 388 36)'/%3E%3Crect x='106' y='29' width='3' height='1.6' fill='%2368b2ff' transform='rotate(30 106 29)'/%3E%3Crect x='307' y='31' width='3' height='1.6' fill='%23ffd25c' transform='rotate(140 307 31)'/%3E%3Crect x='133' y='27' width='3' height='1.6' fill='%23ffd25c' transform='rotate(146 133 27)'/%3E%3Crect x='390' y='36' width='3' height='1.6' fill='%23ff5a48' transform='rotate(145 390 36)'/%3E%3Crect x='325' y='34' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(41 325 34)'/%3E%3Crect x='207' y='29' width='3' height='1.6' fill='%2368b2ff' transform='rotate(5 207 29)'/%3E%3Crect x='15' y='28' width='3' height='1.6' fill='%23ffd25c' transform='rotate(47 15 28)'/%3E%3Crect x='275' y='37' width='3' height='1.6' fill='%23ffd25c' transform='rotate(81 275 37)'/%3E%3Crect x='371' y='38' width='3' height='1.6' fill='%23ff5a48' transform='rotate(172 371 38)'/%3E%3Crect x='147' y='27' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(41 147 27)'/%3E%3Crect x='81' y='27' width='3' height='1.6' fill='%2368b2ff' transform='rotate(112 81 27)'/%3E%3Crect x='357' y='36' width='3' height='1.6' fill='%23ffd25c' transform='rotate(86 357 36)'/%3E%3Crect x='260' y='35' width='3' height='1.6' fill='%23ffd25c' transform='rotate(15 260 35)'/%3E%3Crect x='263' y='37' width='3' height='1.6' fill='%23ff5a48' transform='rotate(141 263 37)'/%3E%3Crect x='298' y='31' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(32 298 31)'/%3E%3Crect x='313' y='29' width='3' height='1.6' fill='%2368b2ff' transform='rotate(144 313 29)'/%3E%3Crect x='385' y='30' width='3' height='1.6' fill='%23ffd25c' transform='rotate(72 385 30)'/%3E%3Crect x='375' y='34' width='3' height='1.6' fill='%23ffd25c' transform='rotate(31 375 34)'/%3E%3Crect x='54' y='26' width='3' height='1.6' fill='%23ff5a48' transform='rotate(163 54 26)'/%3E%3Crect x='320' y='26' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(149 320 26)'/%3E%3Crect x='388' y='33' width='3' height='1.6' fill='%2368b2ff' transform='rotate(63 388 33)'/%3E%3Crect x='219' y='26' width='3' height='1.6' fill='%23ffd25c' transform='rotate(3 219 26)'/%3E%3Crect x='385' y='33' width='3' height='1.6' fill='%23ffd25c' transform='rotate(95 385 33)'/%3E%3Crect x='370' y='30' width='3' height='1.6' fill='%23ff5a48' transform='rotate(157 370 30)'/%3E%3Crect x='328' y='27' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(45 328 27)'/%3E%3Crect x='119' y='27' width='3' height='1.6' fill='%2368b2ff' transform='rotate(106 119 27)'/%3E%3Crect x='106' y='30' width='3' height='1.6' fill='%23ffd25c' transform='rotate(24 106 30)'/%3E%3Crect x='361' y='29' width='3' height='1.6' fill='%23ffd25c' transform='rotate(82 361 29)'/%3E%3Crect x='233' y='37' width='3' height='1.6' fill='%23ff5a48' transform='rotate(76 233 37)'/%3E%3Crect x='364' y='31' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(96 364 31)'/%3E%3Crect x='209' y='24' width='3' height='1.6' fill='%2368b2ff' transform='rotate(79 209 24)'/%3E%3Crect x='76' y='24' width='3' height='1.6' fill='%23ffd25c' transform='rotate(144 76 24)'/%3E%3Crect x='72' y='31' width='3' height='1.6' fill='%23ffd25c' transform='rotate(131 72 31)'/%3E%3Crect x='222' y='29' width='3' height='1.6' fill='%23ff5a48' transform='rotate(93 222 29)'/%3E%3Crect x='222' y='35' width='3' height='1.6' fill='%23dfe7ec' transform='rotate(19 222 35)'/%3E%3Crect x='224' y='27' width='3' height='1.6' fill='%2368b2ff' transform='rotate(50 224 27)'/%3E%3Crect x='307' y='31' width='3' height='1.6' fill='%23ffd25c' transform='rotate(101 307 31)'/%3E%3Crect x='302' y='37' width='3' height='1.6' fill='%23ffd25c' transform='rotate(80 302 37)'/%3E%3C/svg%3E");
+}
+
+/* Les étoiles qui pendent du fil, à la même place que les ampoules de Noël (derrière le logo et les boutons). */
+:root[data-periode=nouvel-an] .guirlande-etoiles{display:flex;position:absolute;z-index:-1;inset:0 0 auto;height:34px;overflow:hidden;pointer-events:none;justify-content:center}
+.guirlande-etoiles>svg{flex:none;overflow:visible;width:112px;height:34px}
+:root[data-periode=nouvel-an] .haut .guirlande-etoiles{top:-9px}
+.haut .guirlande-etoiles>svg{width:92px;height:28px}
+.guirlande-etoiles .fil,.guirlande-etoiles .attache{fill:none;stroke:var(--fil);stroke-width:1.2}
+.guirlande-etoiles .or .branches{fill:var(--etoile-or);stroke:var(--etoile-or-bord);stroke-width:.8;stroke-linejoin:round}
+.guirlande-etoiles .argent .branches{fill:var(--etoile-argent);stroke:var(--etoile-argent-bord);stroke-width:.8;stroke-linejoin:round}
+/* Chaque étoile se balance un peu au bout de son fil et brille par moments, à son rythme. */
+.guirlande-etoiles .etoile{animation:balance-etoile 4.2s ease-in-out infinite;transform-box:fill-box}
+.guirlande-etoiles .etoile .branches{animation:brille 4.2s ease-in-out infinite;animation-delay:inherit}
+@keyframes balance-etoile{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+@keyframes brille{0%,70%,100%{filter:none}80%{filter:brightness(1.35) drop-shadow(0 0 3px var(--etoile-or))}}
+
+/* Les confettis : les mêmes deux voiles que la neige, en couleurs, qui flottent un peu de côté en tombant. */
+:root[data-periode=nouvel-an] .neige::before{background-image:var(--confettis);left:-24px;right:-24px;animation:tombe-petite 20s linear infinite,flotte 5s ease-in-out infinite alternate}
+:root[data-periode=nouvel-an] .neige::after{background-image:var(--confettis-grands);left:-24px;right:-24px;animation:tombe-grande 15s linear infinite,flotte 6.5s ease-in-out -2s infinite alternate}
+:root[data-periode=nouvel-an] .neige::before,:root[data-periode=nouvel-an] .neige::after{opacity:.75}
+@keyframes flotte{from{translate:-14px 0}to{translate:14px 0}}
+
+/* Les feux d'artifice : trois gerbes qui éclatent au loin, chacune à son tour, derrière le contenu. */
+:root[data-periode=nouvel-an] .neige .feu{display:block;position:absolute;width:150px;height:150px;opacity:0;fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:.1 6.5;animation:eclate 7.5s ease-out infinite}
+.neige .feu-1{top:52%;left:-3%;stroke:var(--feu-1)}
+.neige .feu-2{top:-34px;left:20%;stroke:var(--feu-2);animation-delay:2.5s!important;width:120px!important;height:120px!important}
+.neige .feu-3{top:74%;right:18%;stroke:var(--feu-3);animation-delay:5s!important}
+@media (min-width:68.75rem){.neige .feu-2{top:5%;left:auto;right:3%}}
+@keyframes eclate{0%{opacity:0;scale:.25}6%{opacity:var(--feu-force)}30%{opacity:var(--feu-force);scale:1}45%,100%{opacity:0;scale:1.08}}
+
+/* La scène du bas : un tapis de confettis, le champagne et les flûtes à gauche, les ballons à droite. */
+.scene-saison .na-champagne{left:3%;height:92px;bottom:12px}
+.scene-saison .na-flutes{left:calc(3% + 74px);height:70px;bottom:14px}
+.scene-saison .na-ballons{right:5%;height:118px;bottom:12px}
+.scene-saison .na-petits-ballons{display:none}
+@media (min-width:48rem){
+  .scene-saison .na-champagne{left:2%;height:100px;bottom:16px}
+  .scene-saison .na-flutes{left:calc(2% + 82px);height:76px;bottom:18px}
+  .scene-saison .na-petits-ballons{display:block;right:calc(2% + 104px);height:84px;bottom:22px;transform:scaleX(-1)}
+  .scene-saison .na-ballons{right:2%;height:126px;bottom:16px}
+}
+/* Sur tablette, à côté du nom du site : le champagne et ses flûtes. */
+@media (min-width:48rem) and (max-width:68.74rem){
+  :root[data-periode=nouvel-an] .haut .logo::after{
+    content:"";flex:none;width:76px;height:54px;margin-left:var(--e2);pointer-events:none;
+    background:var(--flutes) right bottom/auto 40px no-repeat,var(--champagne) left bottom/auto 54px no-repeat
+  }
+}
+/* Dans la loge du profil, le champagne et les flûtes au pied de la figurine. */
+:root[data-periode=nouvel-an] .loge .scene::after{
+  content:"";position:absolute;left:calc(50% - var(--h)*.52);bottom:calc(var(--h)*.02);width:calc(var(--h)*.36);height:calc(var(--h)*.36);pointer-events:none;
+  background:var(--flutes) right bottom/auto 70% no-repeat,var(--champagne) left bottom/auto 90% no-repeat
 }

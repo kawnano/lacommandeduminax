@@ -23,7 +23,7 @@
 /* Téléphone court : les affiches descendent jusqu'au menu, le bouton se met à côté de celle du milieu. */
 @media (max-width:68.74rem) and (max-height:47.5rem){
   .bi-place{left:auto;right:14px;translate:none}
-  :root:has(.bi-place[data-accueil]) .scene-saison :is(.pere-noel,.bonhomme){visibility:hidden}
+  :root:has(.bi-place[data-accueil]) .scene-saison :is(.pere-noel,.bonhomme,.na-ballons,.na-petits-ballons){visibility:hidden}
 }
 /* Tablette : à côté du menu, pas sur le jeu du milieu. */
 @media (min-width:48rem) and (max-width:68.74rem){
