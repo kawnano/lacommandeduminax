@@ -34,6 +34,29 @@ test("à Noël : guirlande, neige et scène du bas ; ?periode=aucune rend le com
   await expect(page.locator(".scene-saison")).toBeHidden();
 });
 
+test("au Nouvel An : étoiles à la place des ampoules, confettis, champagne et ballons ; rien de Noël n'est téléchargé", async ({ page }) => {
+  await page.goto("/?periode=nouvel-an");
+  await expect(page.locator("html")).toHaveAttribute("data-periode", "nouvel-an");
+  await expect(page.locator(".guirlande-etoiles")).toBeVisible();
+  await expect(page.locator(".guirlande")).toBeHidden();
+  await expect(page.locator(".neige")).toBeVisible();
+  const ecran = page.viewportSize()!;
+  await page.setViewportSize({ width: ecran.width, height: 420 });
+  await expect(page.locator("html")).toHaveAttribute("data-scene", "pied");
+  // À l'accueil d'un téléphone court, les ballons laissent leur place au bouton violet (bouton-inutile.css) : le champagne reste.
+  await expect(page.locator(".scene-saison img.na-champagne")).toBeVisible();
+  await expect(page.locator(".scene-saison img.na-champagne")).toHaveJSProperty("complete", true);
+  await expect(page.locator(".scene-saison img.pere-noel")).toBeHidden();
+  // Ailleurs, sans le bouton violet, les ballons et « 2027 » sont là.
+  await page.goto("/jeux");
+  await expect(page.locator("html")).toHaveAttribute("data-scene", "pied");
+  await expect(page.locator(".scene-saison img.na-ballons")).toBeVisible();
+  await expect(page.locator(".scene-saison img.na-annee")).toBeVisible();
+  await page.setViewportSize(ecran);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/decor/noel/")).length)).toBe(0);
+});
+
 test("le décor de saison se coupe dans les réglages, et reste coupé sur l'appareil", async ({ page, isMobile }) => {
   await creerCompte(page, "saison");
   await page.goto("/?periode=noel");
