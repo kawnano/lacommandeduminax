@@ -1,6 +1,6 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 26/12/2026, 18 h 35 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 26/12/2026, 20 h 25 (heure de Paris).*
 
 ## En bref
 **22/12 : nouvelle navigation, en construction par étapes** (`docs/taches/T-navigation-progression.md`, maquette et raisons dans `docs/design/navigation/`). Étape 1 faite : menu illustré (colonne à gauche sur ordinateur, au pouce sur téléphone), accueil et The Jungles. Étape 2 faite : la commande du jour (trois défis, XP, niveaux et Minax comptés par le serveur, tables `progression` et `gain`). Étape 3 faite : le Bazar (cinq compagnons, quatre auras ; lunettes et poses plus tard). Étape 4 faite : un visiteur garde ses XP en créant son compte. Étape 5 faite : le profil devient une loge (la figurine, le nom, trois portes : Ma tenue, Exploits, Souvenirs) ; connexion, admin et déconnexion passent dans les Réglages. Reste à regarder l'ensemble en préproduction. Jusqu'à la préproduction seulement.
@@ -69,7 +69,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - **Serveur et préproduction en service** : Docker Compose (application, PostgreSQL, Caddy), mise à jour automatique à chaque fusion dans `main`.
 - Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
-- **Production en service** depuis le 17/12. Version 225 (`11dffa50`) en ligne depuis le 24/12, vérifiée (`docs/livraison/2026-12-23-version-225.md`) ; avant elle, la Version 218 (`54ad7cfa`). La suivante (Recos, jeux rangés) est prête à lancer : `docs/livraison/2026-12-26-recos-et-jeux.md`. Elle part uniquement du Mac du PO, par le PO, avec la Tour de contrôle (`deploy/MISE-EN-PRODUCTION.md`).
+- **Production en service** depuis le 17/12. Version 225 (`11dffa50`) en ligne depuis le 24/12, vérifiée (`docs/livraison/2026-12-23-version-225.md`) ; avant elle, la Version 218 (`54ad7cfa`). La suivante, la Version 233 (Recos, jeux rangés, Nouvel An), est prête à lancer : `docs/livraison/2026-12-26-recos-et-jeux.md`. Elle part uniquement du Mac du PO, par le PO, avec la Tour de contrôle (`deploy/MISE-EN-PRODUCTION.md`).
 - Tour de contrôle (22/12) : app du Mac du PO (sonnette dans le Dock) avec les versions en ligne et en préproduction (« Version N », N = rang dans main), ce qui partira, la mise en ligne et le retour en arrière, les stats d'usage, l'état du serveur (mesures toutes les 5 minutes) et l'historique. Installée par `deploy/mac/installer-tour.sh` ; serveur : `deploy/tableau/` (clé `minax-tableau` en lecture seule). Même script et même clé de production que dans Terminal.
 
 ## Reprendre sur Codex

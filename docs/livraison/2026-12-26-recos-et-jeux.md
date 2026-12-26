@@ -1,9 +1,9 @@
-# Dossier de livraison · Recos et les jeux rangés (Version 231)
+# Dossier de livraison · Recos, les jeux rangés et le Nouvel An (Version 233)
 
 *Agent mise-en-ligne. Préparé le 26/12/2026. Statut : **prêt**, à lancer par le PO depuis son Mac.*
 
 ## En bref
-La production est à la **Version 225** (`11dffa50`), lancée par le PO le 24/12. La **Version 231** (`a455804c`) apporte Recos et la page Jeux rangée, que le PO a validés le 26/12. Les comptes, les scores et les réponses restent.
+La production est à la **Version 225** (`11dffa50`), lancée par le PO le 24/12. La **Version 233** (`1bf52b55`) apporte Recos et la page Jeux rangée, que le PO a validés le 26/12, et le décor du Nouvel An. Les comptes, les scores et les réponses restent.
 
 ## Le lien à essayer avant
 https://preprod.lacommandeduminax.com, sur ton téléphone. C'est exactement ce que recevra la production.
@@ -14,21 +14,23 @@ https://preprod.lacommandeduminax.com, sur ton téléphone. C'est exactement ce 
 - **Importer une playlist** dans son YouTube Music, en un bouton.
 - **Jeux** : rangements par famille, favoris, derniers joués.
 - **Rejoindre avec un code** : quatre cases à remplir, la partie s'ouvre à la dernière lettre.
+- **Nouvel An** : du 27 décembre au 2 janvier, étoiles, confettis, feux d'artifice, serpentins, champagne et « 2027 » en ballons. Se coupe dans les réglages, « Décor de saison ».
 - **« Tes données »** : nouvelle page publique, demandée par Google pour l'import.
 
 ## Pas encore validé par le PO
 1. **Le nouveau bouton « Rejoindre »**, refait le 26/12 à sa demande.
 2. **La page « Tes données »** : elle promet d'effacer les données de quelqu'un « sous sept jours » s'il le demande, à l'adresse de contact. C'est le PO qui répond.
 3. **L'écran de Google pendant un import** : il montre l'adresse Gmail du PO à l'ami qui importe. Pour l'éviter, il faut un compte Google réservé au site.
+4. **Le décor du Nouvel An enrichi** : le PO a vu la maquette, pas encore le résultat sur le site (https://preprod.lacommandeduminax.com/?periode=nouvel-an).
 
 ## Ce qui a été vérifié
 | Point | État |
 |---|---|
 | Vérifications automatiques sur la version proposée | **vert** : lint, types, tests unitaires, tous les tests navigateur |
-| Safari (iPhone) sur la version proposée | **vert** : 234 tests, sans échec |
-| Mise à jour de la base, de la 225 à celle-ci, rejouée en local avec 39 comptes fictifs | **vert** : aucune donnée d'avant changée |
+| Safari (iPhone) sur la version proposée | **vert** : 235 tests. Deux trop lents au premier essai (Tierlist, Le nain), réussis au second ; ils passaient du premier coup sur la 232, dont le site est identique |
+| Mise à jour de la base (migrations 0034 et 0035), depuis la 225, rejouée en local avec 39 comptes fictifs | **vert** : aucune donnée d'avant changée |
 | Retour à la 225 après cette mise à jour, sur la même base | **vert** : 44 tests réussis |
-| Préproduction au format téléphone, avec un compte : 10 pages, dont Recos, Jeux et « Tes données » | **vert**, aucune erreur |
+| Préproduction au format téléphone, avec un compte : 11 pages, dont Recos, Jeux et « Tes données » | **vert**, aucune erreur |
 | Import d'une vraie playlist YouTube Music, en préproduction | **vert** le 24/12 ; pas refait avec Google depuis la correction de l'affichage du suivi |
 | Ligne à coller pour les clés | essayée sur un faux serveur ; elle s'arrête sans rien changer s'il manque une clé |
 | Vraie appli Stremio, vrai téléphone | **pas essayé** |
@@ -42,8 +44,8 @@ Deux migrations, 0034 et 0035, appliquées toutes seules. Elles ajoutent sept ta
 - **Les recos de la préproduction ne suivent pas** : les deux sites ont chacun leur base. Recos commence vide.
 
 ## Le lancement
-1. Dans la Tour de contrôle, vérifie : « En ligne » montre la Version 225 (`11dffa50`), « Préproduction » la Version 231 (`a455804c`), et la liste « Ce qui partira » compte 6 lignes. Si tu vois autre chose, ne lance pas et demande à Claude.
-2. Clique sur « Mettre en ligne la version 231 » et tape ta phrase secrète. Au bout d'une à deux minutes : « C'est en ligne ».
+1. Dans la Tour de contrôle, vérifie : « En ligne » montre la Version 225 (`11dffa50`), « Préproduction » la Version 233 (`1bf52b55`), et la liste « Ce qui partira » compte 8 lignes. Si tu vois autre chose, ne lance pas et demande à Claude.
+2. Clique sur « Mettre en ligne la version 233 » et tape ta phrase secrète. Au bout d'une à deux minutes : « C'est en ligne ».
 3. Ouvre le Terminal et colle cette ligne, d'un bloc. Elle recopie les clés de la préproduction vers le vrai site, sans les afficher :
 
 ```
