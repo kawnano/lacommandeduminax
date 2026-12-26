@@ -19,7 +19,7 @@ import { TomatesAuPassage } from "@/components/recos/TomatesAuPassage";
 import { Defis } from "./Defis";
 import { BoutonMenu } from "./BoutonMenu";
 import { BoutonReglages } from "./Reglages";
-import { Guirlande } from "./Decor";
+import { Guirlande, GuirlandeEtoiles } from "./Decor";
 
 /** Quelques figurines à côté de « Choisir ma figurine », pour qui n'a pas encore de compte. */
 const FIGURINES = ["gobelin", "nain", "chat", "ours"];
@@ -34,6 +34,7 @@ export function EnTete() {
   return (
     <header className="haut">
       <Guirlande />
+      <GuirlandeEtoiles />
       <Link href="/" className="logo">
         <LogoBande />
         <span>

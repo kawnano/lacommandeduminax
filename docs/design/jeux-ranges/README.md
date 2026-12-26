@@ -27,6 +27,7 @@ Chaque jeu est dans une seule famille. « En direct » passe au-dessus du nom po
 - Récents : aucune table en plus. Ils se lisent dans l'historique des parties, complété par la tour, le contrat et la Tierlist, qui n'y sont pas ou pas entièrement (`src/server/jeux-ranges/service.ts`). Huit jeux au plus. Sans compte : les parties de l'appareil. La Tierlist n'y entre qu'avec un compte.
 - De retour d'un jeu, la page relit `/api/jeux-ranges` : le jeu qu'on vient de quitter est en tête.
 - Très grands écrans : la page est centrée en hauteur ; la grille garde sa hauteur entière quand on range, pour que rien ne bouge.
+- Rejoindre avec un code : une carte, une clé, quatre places ; la dernière lettre fait entrer (`src/components/jeux/RejoindrePartie.tsx`, 26/12).
 - Les parties en cours des amis restent en tête de la grille, si leur jeu est dans le rangement choisi.
 
 ## Fichiers

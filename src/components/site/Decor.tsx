@@ -53,20 +53,61 @@ export function Guirlande() {
   );
 }
 
-/** La neige qui tombe derrière le contenu (deux voiles de flocons, l'un plus lent). */
-export function Neige() {
-  return <div className="neige" aria-hidden="true" />;
+/** La guirlande du Nouvel An, à la place des ampoules : des étoiles dorées et argentées qui pendent d'un fil et scintillent. */
+export function GuirlandeEtoiles() {
+  return (
+    <div className="guirlande-etoiles" aria-hidden="true">
+      {Array.from({ length: MORCEAUX }, (_, m) => (
+        <svg key={m} viewBox="0 0 132 40" width="132" height="40">
+          <path d="M0 4Q66 28 132 4" className="fil" />
+          {ATTACHES.map(({ x, y, penche }, i) => {
+            const n = m * ATTACHES.length + i;
+            return (
+              <g key={i} transform={`translate(${x} ${y}) rotate(${penche})`} className={`etoile ${n % 3 === 1 ? "argent" : "or"}`} style={{ animationDelay: `${-((n * 7) % 11) * 0.37}s` }}>
+                <path d="M0 0v4" className="attache" />
+                <path d="M0 4.6l2.1 4.3 4.7.7-3.4 3.3.8 4.7L0 15.4l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" className="branches" />
+              </g>
+            );
+          })}
+        </svg>
+      ))}
+    </div>
+  );
 }
 
-/** Les objets de la scène, de gauche à droite (images de public/decor/noel/, dans l'ordre d'affichage). */
-const OBJETS = ["sapin", "cadeaux", "bonhomme", "pere-noel", "petit-sapin"] as const;
+/** La neige qui tombe derrière le contenu (deux voiles de flocons, l'un plus lent). Au Nouvel An, des confettis à la place,
+ *  et cinq feux d'artifice qui éclatent au loin, derrière le contenu. */
+export function Neige() {
+  return (
+    <div className="neige" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <svg key={n} className={`feu feu-${n}`} viewBox="-50 -50 100 100">
+          {Array.from({ length: 14 }, (_, i) => (
+            <path key={i} d="M0 -14V-40" transform={`rotate(${(i * 360) / 14})`} />
+          ))}
+          {Array.from({ length: 8 }, (_, i) => (
+            <path key={`c${i}`} className="coeur" d="M0 -6V-18" transform={`rotate(${(i * 360) / 8 + 22.5})`} />
+          ))}
+        </svg>
+      ))}
+    </div>
+  );
+}
 
-/** Au bas des pages, sur un banc de neige : un sapin, des cadeaux, un bonhomme de neige et le Père Noël. */
+/** Les objets de la scène, de gauche à droite, période par période (images de public/decor/<période>/, dans l'ordre d'affichage).
+ *  Ceux d'une autre période sont cachés par la feuille de style : une image cachée n'est jamais téléchargée (loading="lazy"). */
+const OBJETS = [
+  ...["sapin", "cadeaux", "bonhomme", "pere-noel", "petit-sapin"].map((o) => ({ classe: o, image: `noel/${o === "petit-sapin" ? "sapin" : o}` })),
+  ...["champagne", "flutes", "annee", "ballons", "petits-ballons"].map((o) => ({ classe: `na-${o}`, image: `nouvel-an/${o === "petits-ballons" ? "ballons" : o}` })),
+];
+
+/** Au bas des pages. À Noël, sur un banc de neige : un sapin, des cadeaux, un bonhomme de neige et le Père Noël.
+ *  Au Nouvel An, sur un tapis de confettis : le champagne dans son seau, deux flûtes qui trinquent, « 2027 » en ballons, d'autres ballons. */
 export function SceneDeSaison() {
   return (
     <div className="scene-saison" aria-hidden="true">
-      {OBJETS.map((o) => (
-        <img key={o} className={o} src={imageSite(`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`)} alt="" loading="lazy" decoding="async" draggable={false} />
+      {OBJETS.map(({ classe, image }) => (
+        <img key={classe} className={classe} src={imageSite(`/decor/${image}.webp`)} alt="" loading="lazy" decoding="async" draggable={false} />
       ))}
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_SCENE }} />
       <PlacerScene />

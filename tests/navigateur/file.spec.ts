@@ -146,8 +146,7 @@ test("un code de La file mène à son salon, depuis le champ de Jeux", async ({ 
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const code = new URL(hote.url()).pathname.split("/").pop()!;
   await page.goto("/jeux");
-  await page.getByPlaceholder("Code d'une partie").fill(code.toLowerCase());
-  await page.getByRole("button", { name: "Rejoindre" }).click();
+  await page.getByRole("textbox", { name: "Code d'une partie" }).fill(code.toLowerCase());
   await expect(page).toHaveURL(new RegExp(`/jouer/${code}$`));
   await expect(page.getByPlaceholder("Ton pseudo")).toBeVisible();
   await expect(page).toHaveTitle(/La file/);
