@@ -1,4 +1,4 @@
-// Les objets du décor du Nouvel An (champagne, flûtes, ballons), dessinés par le moteur des figurines, dans le même style que ceux de Noël.
+// Les objets du décor du Nouvel An (champagne, flûtes, ballons, « 2027 »), dessinés par le moteur des figurines, dans le même style que ceux de Noël.
 //   node decor.mjs apercu [id…]   quatre angles, vite, dans le dossier temporaire
 //   node decor.mjs [id…]          les images du site → public/decor/nouvel-an/<id>.webp (sans id : tous)
 // Session cloud : CHEMIN_CHROMIUM=/opt/pw-browsers/chromium (rendu logiciel, quelques minutes par objet).
@@ -13,11 +13,12 @@ const ici = import.meta.dirname;
 const racine = path.resolve(ici, "../../../..");
 const sortie = path.join(racine, "public/decor/nouvel-an");
 
-/** Chaque objet : sa source, l'angle sous lequel on le montre, la hauteur de l'image sur le site (en px, écran Retina compris). */
+/** Chaque objet : sa source, l'angle sous lequel on le montre, la hauteur de l'image sur le site (en px, écran Retina compris), le cadre du rendu s'il est plus large que haut. */
 const OBJETS = {
   champagne: { angle: 0.5, hauteur: 300, vue: [0.55, 7.5, 0.95], zoom: 2.9 },
   flutes: { angle: 0.2, hauteur: 260, vue: [0.55, 7.5, 0.8], zoom: 3.6 },
   ballons: { angle: 0.3, hauteur: 380, vue: [0.55, 7.5, 1.25], zoom: 2.4 },
+  annee: { angle: 0.15, hauteur: 260, vue: [0.55, 7.5, 1.0], zoom: 2.6, cadre: [1000, 600] },
 };
 
 // Chaque objet a sa source ici, dans un fichier .glsl à son nom.
@@ -39,7 +40,7 @@ const rendre = (id, o) => page.evaluate((a) => globalThis.rendre(a), { nom: id, 
 if (apercu) {
   const pieces = [];
   for (const [i, id] of liste.entries()) {
-    for (const [j, angle] of [OBJETS[id].angle, 1.6, 3.1, -1.2].entries()) pieces.push({ input: await rendre(id, { w: 300, h: 400, n: Number(process.env.PASSES ?? 24), angle }), left: j * 300, top: i * 400 });
+    for (const [j, angle] of [OBJETS[id].angle, 1.6, 3.1, -1.2].entries()) pieces.push({ input: await rendre(id, { w: OBJETS[id].cadre ? 400 : 300, h: OBJETS[id].cadre ? 240 : 400, n: Number(process.env.PASSES ?? 24), angle }), left: j * 300, top: i * 400 });
     console.log("aperçu", id);
   }
   const f = path.join(os.tmpdir(), `decor-${liste.join("-")}.png`);
@@ -49,7 +50,7 @@ if (apercu) {
   fs.mkdirSync(sortie, { recursive: true });
   for (const id of liste) {
     const t = Date.now();
-    const png = await debruiter(await rendre(id, { w: 600, h: 800, n: Number(process.env.PASSES ?? 128), angle: OBJETS[id].angle }));
+    const png = await debruiter(await rendre(id, { w: OBJETS[id].cadre?.[0] ?? 600, h: OBJETS[id].cadre?.[1] ?? 800, n: Number(process.env.PASSES ?? 128), angle: OBJETS[id].angle }));
     const f = path.join(sortie, `${id}.webp`);
     await sharp(png).trim({ threshold: 1 }).resize({ height: OBJETS[id].hauteur, kernel: "lanczos3" }).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(f);
     console.log(id, Math.round(fs.statSync(f).size / 1024), "Ko,", Math.round((Date.now() - t) / 1000), "s");

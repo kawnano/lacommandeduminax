@@ -76,14 +76,17 @@ export function GuirlandeEtoiles() {
 }
 
 /** La neige qui tombe derrière le contenu (deux voiles de flocons, l'un plus lent). Au Nouvel An, des confettis à la place,
- *  et quelques feux d'artifice qui éclatent au loin, derrière le contenu. */
+ *  et cinq feux d'artifice qui éclatent au loin, derrière le contenu. */
 export function Neige() {
   return (
     <div className="neige" aria-hidden="true">
-      {[1, 2, 3].map((n) => (
+      {[1, 2, 3, 4, 5].map((n) => (
         <svg key={n} className={`feu feu-${n}`} viewBox="-50 -50 100 100">
           {Array.from({ length: 14 }, (_, i) => (
             <path key={i} d="M0 -14V-40" transform={`rotate(${(i * 360) / 14})`} />
+          ))}
+          {Array.from({ length: 8 }, (_, i) => (
+            <path key={`c${i}`} className="coeur" d="M0 -6V-18" transform={`rotate(${(i * 360) / 8 + 22.5})`} />
           ))}
         </svg>
       ))}
@@ -95,11 +98,11 @@ export function Neige() {
  *  Ceux d'une autre période sont cachés par la feuille de style : une image cachée n'est jamais téléchargée (loading="lazy"). */
 const OBJETS = [
   ...["sapin", "cadeaux", "bonhomme", "pere-noel", "petit-sapin"].map((o) => ({ classe: o, image: `noel/${o === "petit-sapin" ? "sapin" : o}` })),
-  ...["champagne", "flutes", "ballons", "petits-ballons"].map((o) => ({ classe: `na-${o}`, image: `nouvel-an/${o === "petits-ballons" ? "ballons" : o}` })),
+  ...["champagne", "flutes", "annee", "ballons", "petits-ballons"].map((o) => ({ classe: `na-${o}`, image: `nouvel-an/${o === "petits-ballons" ? "ballons" : o}` })),
 ];
 
 /** Au bas des pages. À Noël, sur un banc de neige : un sapin, des cadeaux, un bonhomme de neige et le Père Noël.
- *  Au Nouvel An, sur un tapis de confettis : le champagne dans son seau, deux flûtes qui trinquent, des ballons. */
+ *  Au Nouvel An, sur un tapis de confettis : le champagne dans son seau, deux flûtes qui trinquent, « 2027 » en ballons, d'autres ballons. */
 export function SceneDeSaison() {
   return (
     <div className="scene-saison" aria-hidden="true">

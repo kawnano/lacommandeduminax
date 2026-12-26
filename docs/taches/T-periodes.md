@@ -23,6 +23,14 @@ Maquette du thème de Noël (captures, vidéos, planche d'écoute) : artifact «
 - `tests/unitaires/periodes.test.ts` : calendrier, jour à Paris, script du `<head>` (décor coupé, `?periode=`).
 - `tests/navigateur/periodes.spec.ts` : décor à Noël, rien qui dépasse, `?periode=aucune`, réglage qui coupe tout et reste coupé, pas d'interrupteur hors période.
 
+## Nouvel An (27 décembre au 2 janvier)
+- Guirlande d'étoiles (`GuirlandeEtoiles`, dans le haut du site) à la place des ampoules.
+- Dans le voile de `Neige` : confettis à la place des flocons, cinq feux d'artifice (`.feu`) qui éclatent au loin.
+- Serpentins sur le haut de l'affiche, des cartes de jeux et du menu du téléphone, à la place de la neige posée.
+- Scène du bas (classes `na-*`) : champagne, flûtes, « 2027 » en ballons, ballons ; aussi à côté du nom du site sur tablette et dans la loge du profil. Objets : `docs/design/comptoir/decor-nouvel-an/decor.mjs` → `public/decor/nouvel-an/` (moins d'une minute et demie par objet en session cloud).
+- Musique et têtes : celles de tous les jours.
+- Piège : `periodes.css` est dans `@layer components`, `tokens.css` hors couche : changer `--fond` par période n'a aucun effet.
+
 ## Reste à faire
-- Avis du PO sur la maquette v2 (la musique, le bonnet et le réglage sont validés sur le principe).
-- Nouvel An et semaine de la cérémonie (maquettes, puis code).
+- Nouvel An : compte à rebours le 31 au soir et bouchon qui saute à minuit, chapeau de fête en 3D, musique festive (planche d'écoute d'abord).
+- Semaine de la cérémonie (maquette, puis code).
