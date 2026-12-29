@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Journal du Minax</title>
+<meta name="claude:search" content="Le Petit Minax, maquette du journal illustré qui raconte la vie du site entre amis : une, sports, records, Bourse des tierlists, météo, kiosque">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="cache" aria-hidden="true">
+  <symbol id="i-haut" viewBox="0 0 12 12"><path d="M6 1.500 11 10H1Z" fill="currentColor"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 12 12"><path d="M6 10.500 1 2h10Z" fill="currentColor"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 2.500-2.500L20 18"/></g><circle cx="15.500" cy="9" r="1.800" fill="currentColor"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-dents" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.600"/><circle cx="10" cy="16" r="2.600"/></g></symbol>
+</svg>
+
+<section id="accueil" aria-label="L'accueil du site">
+  <div id="scene-accueil"><div class="vue"></div><button id="plie" aria-label="Ouvrir le journal"><span class="mini" inert></span><b id="plie-nouveau"></b></button><div class="devant"></div>
+  <button class="essai-accueil" data-ouvrir="essais"><svg class="ic"><use href="#i-dents"/></svg>Essayer</button></div>
+</section>
+<main id="table"><div id="livre" class="simple"></div></main>
+
+<nav id="barre" aria-label="Le journal">
+  <button class="rond" id="refermer" aria-label="Refermer le journal"><svg class="ic"><use href="#i-croix"/></svg></button>
+  <button class="rond" data-ouvrir="kiosque" aria-label="Le kiosque"><img src="images/decors/objet-journal.webp" alt=""><span>Kiosque</span></button>
+  <button class="rond quoi" data-ouvrir="nouvelles" aria-label="Depuis ta dernière visite"><img id="ma-tete" alt=""><b id="nouveau"></b></button>
+  <div id="pages"><button id="avant" class="rond" aria-label="Page précédente"><svg class="ic"><use href="#i-gauche"/></svg></button><div id="points"></div><button id="apres" class="rond" aria-label="Page suivante"><svg class="ic"><use href="#i-droite"/></svg></button></div>
+  <button class="bouton second petit" id="kiosque-retour" hidden>Aujourd'hui</button>
+  <button class="rond essai" data-ouvrir="essais" aria-label="Essayer la maquette"><svg class="ic"><use href="#i-dents"/></svg><span>Essayer</span></button>
+</nav>
+
+<dialog id="coupure" aria-label="L'article"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="papier"><div class="dedans"></div></div></dialog>
+<dialog id="fiche" aria-label="La fiche"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="dedans"></div></dialog>
+<dialog id="nouvelles" aria-label="Depuis ta dernière visite"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="dedans"></div></dialog>
+<dialog id="kiosque" aria-label="Le kiosque"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="dedans"></div></dialog>
+<dialog id="image" aria-label="L'image à garder"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="dedans"></div></dialog>
+<dialog id="essais" aria-label="Essayer la maquette"><button class="rond croix" data-fermer aria-label="Fermer"><svg class="ic"><use href="#i-croix"/></svg></button><div class="dedans"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
