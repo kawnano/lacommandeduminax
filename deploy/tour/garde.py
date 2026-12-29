@@ -30,9 +30,11 @@ import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import socket
 import socketserver
+import stat
 import subprocess
 import sys
 import tempfile
@@ -319,21 +321,34 @@ VERROU_DEPOT = threading.Lock()
 DERNIER_ESSAI = {"le": -1000.0}
 
 
-def git(*arguments, duree=10):
+def git(*arguments, duree=10, depot=DEPOT):
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": DOSSIER, "LC_ALL": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1",
            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"}
-    return executer(["git", "-C", DEPOT, "-c", "gc.auto=0", "-c", "maintenance.auto=false", *arguments], duree, env).decode("utf-8", "replace")
+    return executer(["git", "-C", depot, "-c", "gc.auto=0", "-c", "maintenance.auto=false", *arguments], duree, env).decode("utf-8", "replace")
+
+
+def recevoir_main(depot, duree):
+    git("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", "+refs/heads/main:refs/heads/main", duree=duree, depot=depot)
 
 
 def actualiser_depot(duree=15):
     """Les commits et la liste des fichiers de main, sans leur contenu. L'adresse est fixe : aucune donnée n'est envoyée."""
-    if not os.path.isdir(os.path.join(DEPOT, "objects")):
-        os.makedirs(DEPOT, mode=0o700, exist_ok=True)
-        git("init", "-q", "--bare")
-        git("config", "remote.origin.url", SOURCE)
-        git("config", "remote.origin.promisor", "true")
-        git("config", "remote.origin.partialclonefilter", "blob:none")
-    git("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", "+refs/heads/main:refs/heads/main", duree=duree)
+    with open(os.path.join(DOSSIER, "verrou-depot"), "a", encoding="utf-8") as verrou:
+        fcntl.flock(verrou, fcntl.LOCK_EX)  # l'installation y touche aussi
+        if os.path.isdir(DEPOT):
+            try:
+                return recevoir_main(DEPOT, duree)
+            except (OSError, subprocess.SubprocessError):
+                pass  # GitHub injoignable, ou copie abîmée par une coupure : on en refait une à côté
+        neuf = DEPOT + ".neuf"
+        shutil.rmtree(neuf, ignore_errors=True)
+        os.makedirs(neuf, mode=0o700)
+        git("init", "-q", "--bare", depot=neuf)
+        for k, v in (("url", SOURCE), ("promisor", "true"), ("partialclonefilter", "blob:none")):
+            git("config", "remote.origin." + k, v, depot=neuf)
+        recevoir_main(neuf, duree)
+        shutil.rmtree(DEPOT, ignore_errors=True)
+        os.rename(neuf, DEPOT)
 
 
 def dans_main(version):
@@ -344,13 +359,23 @@ def dans_main(version):
         return False
 
 
+def lire_ordinaire(chemin):
+    """Refuse les liens, sur le fichier comme sur les dossiers : ce qui est vérifié doit être ce qui sera appliqué."""
+    if os.path.realpath(chemin) != os.path.join(os.path.realpath(RACINE), os.path.relpath(chemin, RACINE)):
+        raise OSError("lien")
+    with open(os.open(chemin, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+        s = os.fstat(f.fileno())
+        if not stat.S_ISREG(s.st_mode) or s.st_nlink != 1:
+            raise OSError("fichier spécial")
+        return f.read(1_000_000)
+
+
 def meme_configuration(version):
     """La configuration du serveur envoyée avec cette version est-elle, à l'octet près, celle du dépôt ?"""
     for nom in CONFIGURATION:
         try:
             attendu = git("rev-parse", "--verify", f"{version}:deploy/{nom}").strip()
-            with open(os.path.join(RACINE, "versions", version, "config", nom), "rb") as f:
-                contenu = f.read()
+            contenu = lire_ordinaire(os.path.join(RACINE, "versions", version, "config", nom))
         except (OSError, subprocess.SubprocessError):
             return False
         if hashlib.sha1(b"blob %d\0" % len(contenu) + contenu, usedforsecurity=False).hexdigest() != attendu:

@@ -35,7 +35,7 @@ Codex ne sert plus qu'à explorer le design, ponctuellement, quand le PO ou le c
 3. **Construction en parallèle** : dev-back, dev-front et testeur, sur le contrat `src/lib/types.ts` et des données simulées.
 4. **Intégration** : le chef fusionne une PR dès que les vérifications passent. La préproduction se met à jour toute seule.
 5. **Vérification** : le testeur teste la préproduction (navigateur et accès), la sécurité audite. Les bugs repartent vers leur propriétaire.
-6. **Livraison** : mise-en-ligne prépare `docs/livraison/<date>.md`, le chef le présente au PO en termes simples avec le lien de préproduction. **Le PO lance lui-même la production depuis son Mac.** Ensuite, test rapide de la production.
+6. **Livraison** : mise-en-ligne prépare `docs/livraison/<date>.md`, le chef le présente au PO en termes simples avec le lien de préproduction. **Le PO lance lui-même la production, depuis son Mac ou son iPhone relié.** Ensuite, test rapide de la production.
 7. **Retours** : les retours des amis vont dans `docs/retours/` et deviennent des tâches.
 
 **En continu, la R&D** propose des améliorations, jeux, pages et interactions (`docs/idees/`). Le chef regroupe ses propositions et les présente au PO avec sa recommandation ; une idée acceptée devient un brief (`docs/briefs/`) ou une tâche.

@@ -3,9 +3,9 @@
  * (minax-deployer et minax-tableau remplacés). Un « faux iPhone » signe comme une clé d'accès.
  * Le plus important ici : tout ce qui doit être refusé l'est, et rien ne se lance.
  */
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, type KeyObject } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { connect, type Socket } from "node:net";
 import { tmpdir } from "node:os";
@@ -160,6 +160,7 @@ beforeEach(() => {
   goutte = redirige = false;
   for (const f of ["appels", "echec", "dit", "tableau-casse", "etat/tour/registre.json", "etat/tour/lancement.json"]) rmSync(join(racine, f), { force: true });
   writeFileSync(join(racine, "duree"), "0");
+  rmSync(join(racine, "versions"), { recursive: true, force: true });
   for (const v of [V1, V2, V3, HORS_MAIN])
     for (const [f, t] of Object.entries(CONFIG)) {
       mkdirSync(join(racine, "versions", v, "config", f, ".."), { recursive: true });
@@ -257,7 +258,7 @@ describe("Tour iPhone : quand ça va mal", () => {
   it("trop de demandes d'une même adresse, sans gêner les autres", async () => {
     const de = (ip: string) => api("defi-entrer", {}, null, { "X-Forwarded-For": ip });
     const codes: number[] = [];
-    for (let i = 0; i < 95; i++) codes.push((await de(`2001:db8:1:2::${i}`)).code);
+    for (let i = 0; i < 95; i++) codes.push((await de(i % 2 ? `2001:db8::${i}` : `2001:db8:0:0:${i}::1`)).code);
     expect(codes.filter((c) => c === 429).length).toBeGreaterThan(0);
     expect((await de("2001:db8:1:3::1")).code).toBe(200);
   });
@@ -342,6 +343,34 @@ describe("Tour iPhone : ce qui est refusé", () => {
     writeFileSync(join(etat, "preprod.version"), `${V2} 2026-12-29T00:00:00Z\n`);
     expect((await api("lancer", { ...i.signer(defi), version: V3 }, i.cookie)).code).toBe(409);
     expect(lancements()).toEqual([]);
+  });
+  it("une configuration envoyée comme lien : ni proposée, ni reçue, ni appliquée", async () => {
+    const i = new Iphone();
+    await i.relier();
+    const f = join(racine, "versions", V3, "config/compose.yml");
+    writeFileSync(join(racine, "changeant"), CONFIG["compose.yml"]);
+    rmSync(f);
+    symlinkSync(join(racine, "changeant"), f);
+    expect((await api("defi-lancer", { version: V3 }, i.cookie)).code).toBe(409);
+    const deployer = (cle: string, demande: string, input?: Buffer) =>
+      spawnSync("bash", [join(process.cwd(), "deploy/serveur/minax-deployer"), cle], { env: { ...env, SSH_ORIGINAL_COMMAND: demande }, input, encoding: "utf8" }).stderr;
+    expect(deployer("production", `promouvoir ${V3}`)).toContain("configuration refusée");
+    const paquet = join(racine, "paquet");
+    execFileSync("cp", ["-R", join(racine, "versions", V3), paquet]);
+    writeFileSync(join(paquet, "images.tar"), "");
+    rmSync(join(paquet, "config/compose.yml"));
+    symlinkSync("Caddyfile", join(paquet, "config/compose.yml"));
+    const tar = execFileSync("tar", ["-C", paquet, "-czf", "-", "./images.tar", "./config"]);
+    expect(deployer("preprod", `deployer ${"5".repeat(40)}`, tar)).toContain("paquet refusé (lien");
+    expect(existsSync(join(racine, "versions", "5".repeat(40)))).toBe(false);
+  });
+  it("une copie du dépôt abîmée se refait toute seule", () => {
+    const d = join(etat, "tour/depot.git");
+    writeFileSync(join(d, "refs/heads/main.lock"), "");
+    garde("depot");
+    rmSync(join(d, "HEAD"));
+    garde("depot");
+    expect(execFileSync("git", ["-C", d, "rev-parse", "main"], { encoding: "utf8" }).trim()).toBe(V3);
   });
   it("deux lancements en même temps", async () => {
     writeFileSync(join(racine, "duree"), "1");

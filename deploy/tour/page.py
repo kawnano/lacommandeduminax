@@ -6,6 +6,7 @@ Elle sert les fichiers de la page et transmet les demandes au garde (garde.py), 
 passer le code qui relie un iPhone : c'est pour ça qu'elle est isolée.
 """
 import io
+import ipaddress
 import json
 import os
 import re
@@ -115,8 +116,11 @@ class Page(BaseHTTPRequestHandler):
 
     def adresse(self):
         """Celle que Caddy a vue (il remplace l'en-tête reçu) ; en IPv6, tout le réseau du visiteur compte pour un."""
-        a = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
-        return ":".join(a.split(":")[:4]) if ":" in a else a
+        try:
+            a = ipaddress.ip_address(self.headers.get("X-Forwarded-For", "").split(",")[-1].strip())
+        except ValueError:
+            return ""
+        return str(ipaddress.ip_network((a, 64), strict=False)) if a.version == 6 else str(a)
 
     def repondre(self, code, genre, corps, cache="no-store", cookie=None):
         self.connection.settimeout(15)

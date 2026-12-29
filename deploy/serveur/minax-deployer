@@ -129,6 +129,11 @@ mettre_en_service() { # env version
   fi
 }
 
+fichiers_ordinaires() { # dossier → 0 si tout y est un vrai fichier ou un vrai dossier
+  # Un lien (symbolique ou non) permettrait de changer la configuration après sa vérification.
+  [ -d "$1" ] && [ ! -L "$1" ] && [ -z "$(find "$1" \( ! -type f ! -type d \) -o \( -type f -links +1 \) | head -n 1)" ]
+}
+
 recevoir_paquet() { # version ← paquet sur l'entrée standard
   local version="$1" tmp manifeste tags attendus id_app id_migr
   tmp="$(mktemp -d "$ETAT/tmp.XXXXXX")"
@@ -144,6 +149,7 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
   tar -xzf "$tmp/paquet.tar.gz" -C "$tmp/p" --no-same-owner --no-same-permissions \
     ./images.tar ./config/compose.yml ./config/Caddyfile ./config/postgres/initialiser.sh \
     || erreur "paquet incomplet"
+  fichiers_ordinaires "$tmp/p" || erreur "paquet refusé (lien ou fichier spécial)"
 
   # Les images ne doivent porter que les deux noms attendus pour cette version :
   # un paquet ne peut pas remplacer une autre image du serveur (Caddy, PostgreSQL, production).
@@ -176,6 +182,7 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
 
 appliquer_configuration() { # version : installe compose.yml, Caddyfile… de la version (production seulement)
   local version="$1" src="$VERSIONS/$1/config" f
+  fichiers_ordinaires "$src" || erreur "configuration refusée (lien ou fichier spécial)"
   mkdir -p "$ETAT/config-precedente/postgres"
   for f in compose.yml Caddyfile postgres/initialiser.sh; do
     [ -f "$RACINE/$f" ] && cp "$RACINE/$f" "$ETAT/config-precedente/$f"

@@ -8,9 +8,10 @@ VERSION="${1:-}"
 DOSSIER="$RACINE/etat/tour"
 finir() { echo "$1" > "$DOSSIER/lancement.fin.nouveau" && mv -f "$DOSSIER/lancement.fin.nouveau" "$DOSSIER/lancement.fin"; exit "$1"; }
 # Pas le /tmp du service : systemd l'efface si le garde redémarre, et le retour automatique en a besoin.
-export TMPDIR="$DOSSIER/tmp"
-rm -rf "$TMPDIR"
-mkdir -p "$TMPDIR"
+find "$DOSSIER" -maxdepth 1 -name 'tmp.*' -mmin +1440 -exec rm -rf {} +
+TMPDIR="$(mktemp -d "$DOSSIER/tmp.XXXXXX")" || finir 2
+export TMPDIR
+trap 'rm -rf "$TMPDIR"' EXIT
 [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "ERREUR : version invalide"; finir 2; }
 
 echo "Versions en service :"

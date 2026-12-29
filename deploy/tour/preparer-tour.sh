@@ -65,7 +65,6 @@ if ! getent ahosts "tour.$DOMAINE" > /dev/null; then
   echo "ATTENTION : l'adresse tour.$DOMAINE n'existe pas encore. Ajoute-la chez OVHcloud, puis relance cette ligne."
   exit 0
 fi
-install -o root -g deploiement -m 640 "$SOURCE/tour/tour.caddy" "$RACINE/tour.caddy"
 # Le bloc de la Tour est toujours à la fin : remplacé à chaque fois, et Caddy toujours rechargé (même après une coupure).
 copie="$(mktemp)"
 cat "$RACINE/Caddyfile" > "$copie"
@@ -73,13 +72,13 @@ remettre() { cat "$copie" > "$RACINE/Caddyfile"; }
 trap 'remettre; rm -f "$copie"' EXIT
 caddy() { docker compose --project-directory "$RACINE" -f "$RACINE/compose.yml" exec -T caddy caddy "$@" < /dev/null; }
 # Sur place (même fichier) : c'est celui que lit le conteneur.
-{ sed '/^# Tour de contrôle iPhone/,$d' "$copie"; cat "$RACINE/tour.caddy"; } > "$RACINE/Caddyfile"
+{ sed '/^# Tour de contrôle iPhone/,$d' "$copie"; cat "$SOURCE/tour/tour.caddy"; } > "$RACINE/Caddyfile"
 if ! caddy validate --config /etc/caddy/Caddyfile > /dev/null 2>&1 || ! caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1; then
-  rm -f "$RACINE/tour.caddy"
   echo "ERREUR : Caddy a refusé l'adresse de la Tour ; rien n'a changé pour les sites" >&2
   exit 1
 fi
 trap - EXIT
+install -o root -g deploiement -m 640 "$SOURCE/tour/tour.caddy" "$RACINE/tour.caddy"
 rm -f "$copie"
 sleep 1
 curl -s -o /dev/null -m 5 -w '' "http://127.0.0.1:3002/" || { echo "ERREUR : la page de la Tour ne démarre pas" >&2; exit 1; }

@@ -81,3 +81,89 @@ Ne pas ouvrir `tour.<domaine>` tant que les six problèmes importants (I1 à I6)
 
 ## À refaire avant l'ouverture
 Une fois I1 à I6 corrigés : relire les corrections, ajouter leurs tests, puis essayer sur le serveur les connexions lentes à travers Caddy et l'isolement réseau de la page.
+
+---
+
+# Relecture des corrections (29/12)
+
+Commit relu : `4d5d95d`. L'audit ci-dessus est inchangé.
+
+## Verdict : feu orange, une seule correction avant d'ouvrir
+
+I1, I2, I3, I5 et I6 sont corrigés. **I4 se contourne par un lien symbolique (N1).** Ne pas ouvrir `tour.<domaine>` avant de l'avoir corrigé. N2 est à corriger dans la même passe : la Tour pourrait refuser toute nouvelle version sans se réparer seule. Aucun moyen trouvé, pour un inconnu, de lancer ou de lire.
+
+**Testé** : copie du garde, de la page et du déployeur dans un dossier temporaire, dépôt local, faux Docker ; les 32 tests du dossier passent. **Lu seulement** : systemd, Caddy, GitHub, le Mac, un vrai iPhone.
+
+## Ce que les corrections laissent ou ajoutent
+
+### N1. Important : la configuration comparée à `main` peut changer après la comparaison
+- **Où** : `deploy/tour/garde.py` lignes 347 à 358 ; `deploy/serveur/minax-deployer`, `recevoir_paquet` et `appliquer_configuration`.
+- **Attaque** : avec la clé de préproduction, on envoie une version de `main` que le serveur n'a pas encore reçue. Dans le paquet, `compose.yml` est un lien vers un fichier que le conteneur de préproduction peut écrire (son dossier `donnees/preprod/fichiers`, qu'il peut rendre lisible). Le fichier est conforme pendant la comparaison, puis changé avant la copie. Le PO confirme avec Face ID, avec le vrai titre sous les yeux, et la configuration piégée s'applique : contrôle du serveur.
+- **Vérifié** : testé à partir du lien déjà posé dans `versions/<version>/config`. Le garde propose la version, puis le `compose.yml` changé est appliqué. Un fichier ordinaire différent de `main` est bien refusé.
+- **Lu seulement** : la réception du lien par `tar` (celui de mon environnement remplace les liens par des fichiers ; le contrôle du déployeur ne regarde que les noms), les droits du dossier de préproduction, et le moment exact du changement.
+- **Correction (mise-en-ligne)** : dans `recevoir_paquet`, refuser tout ce qui n'est pas un fichier ordinaire, avant le `cp -R`. Dans `meme_configuration`, refuser aussi les liens (`O_NOFOLLOW`, dossiers compris), car des versions sont déjà sur le serveur. Ajouter le test.
+
+### N2. Mineur : la copie du dépôt peut rester cassée
+- **Où** : `garde.py` lignes 328 à 336.
+- **Scénario** : une coupure entre `git init` et les réglages, ou un arrêt brutal qui laisse `refs/heads/main.lock`. Chaque mise à jour échoue ensuite, même en relançant l'installation, alors que le message dit « le garde réessaiera seul ». Plus aucune nouvelle version ne peut partir de l'iPhone. Le retour en arrière et le Mac marchent toujours.
+- **Vérifié** : les deux cas testés, en créant l'état cassé à la main.
+- **Correction** : préparer la copie à côté puis la renommer ; en cas d'échec avec une copie abîmée, l'effacer et la refaire.
+
+### N3. Mineur : la limite par adresse se contourne en IPv6 abrégé
+- **Où** : `page.py` lignes 116 à 119.
+- **Scénario** : `2001:db8::1:2:3:4` et `2001:db8::5:6:7:8` sont dans le même réseau mais comptent pour deux. Seuls certains réseaux, avec des zéros à cet endroit, le permettent. L'effet se limite au nombre de demandes.
+- **Vérifié** : testé sur la fonction.
+- **Correction** : calculer le réseau `/64` avec le module `ipaddress`.
+
+### N4. Mineur : un échec passager de Caddy retire la Tour à la mise en ligne suivante
+- **Où** : `preparer-tour.sh` lignes 68 et 78.
+- **Scénario** : si le rechargement échoue, `tour.caddy` est effacé même s'il existait avant. Le Caddyfile est bien remis, mais la prochaine mise en production n'y ajoute plus la Tour.
+- **Vérifié** : lu.
+- **Correction** : remettre l'ancien `tour.caddy`.
+
+### N5. Mineur : dossier temporaire commun à deux lancements
+- **Où** : `minax-tour-lancer` lignes 11 à 13 ; `garde.py` lignes 494 à 502.
+- **Scénario** : si le garde s'arrête juste entre le départ du lanceur et l'écriture de `lancement.json`, un second lancement est accepté et efface le dossier temporaire du premier. C'est I3, sur une fenêtre infime.
+- **Vérifié** : lu.
+- **Correction** : un dossier par lancement (`mktemp -d`), effacé à la fin.
+
+## État de chaque point
+
+| Point | État | Vérifié |
+|---|---|---|
+| I1 | Corrigé | Testé : la page répond par un port hérité, dans un réseau vide, et ne joint plus l'adresse locale. L'unité systemd est lue. |
+| I2 | Corrigé | Testé sur la page seule (70 connexions lentes, places rendues). `request_buffers` est lu. |
+| I3 | Corrigé, sauf N5 | Présence du dossier testée ; verrou et redémarrage par systemd lus. |
+| I4 | **Incomplet : N1** | Testé : hors de `main` ou fichier différent refusé ; lien accepté. |
+| I5 | Corrigé | Testé : 6 000 demandes n'effacent rien ; 50 usages simultanés du même défi, un seul accepté ; défi modifié, périmé ou d'un autre garde refusé. |
+| I6 | Corrigé | Testé : site au compte-gouttes, tableau cassé, redirection non suivie. |
+| M1 | Corrigé | Testé. |
+| M2 | Réduit, limite écrite dans la décision | Affichage sur le Mac lu. |
+| M3 | Corrigé, sauf N4 | Testé : un seul bloc après trois passages, une ligne vide de plus à chaque fois, sans effet. Validation et rechargement lus. |
+| M4 | Non traité, assumé | Voir plus bas. |
+| M5 | Corrigé | Lu. |
+| M6 | En partie | Lu. Session de 7 jours. L'usage et l'état du serveur partent toujours en entier, et retirer l'iPhone ne demande pas Face ID. Acceptable. |
+| M7 | Corrigé | Testé. Une ligne très longue, coupée au début, pourrait encore montrer sa fin (lu). |
+| M8 | Corrigé | Lu. |
+| M9 | Corrigé | Lu. |
+
+**X-Forwarded-For** : le Caddyfile ne déclare aucun relais de confiance, donc Caddy remplace l'en-tête reçu. Un visiteur ne peut pas choisir son adresse (lu).
+
+## Les choix assumés
+- **Session de 7 jours** : d'accord.
+- **M4 reporté** : d'accord, puisqu'il existait avant. En faire une tâche : un envoi bloqué retarde aussi un retour en arrière depuis l'iPhone.
+- **Images non signées** : acceptable, mais la limite est trop peu claire dans la décision. Écrire la conséquence : quelqu'un qui vole la clé de préproduction peut envoyer un site piégé sous le vrai titre d'une version de `main`. Si le PO le lance, ce site lit la base et les secrets de production. Ni le Mac ni l'iPhone ne le montrent.
+- **Accord du PO** : la décision est consignée. Elle doit être dans le commit fusionné, avec les règles corrigées.
+
+## Suite donnée à la relecture (mise-en-ligne, 29/12)
+Écrit par celui qui a corrigé, pas par l'auditeur.
+
+| N° | Correction | Vérifié |
+|---|---|---|
+| N1 | Liens et fichiers spéciaux refusés à la réception du paquet, à la vérification par le garde et à la mise en service | Testé (lien interne à la réception ; lien vers un autre fichier pour les deux autres) |
+| N2 | Une copie du dépôt abîmée est refaite à côté, puis remplacée | Testé (verrou resté, fichier manquant) |
+| N3 | Réseau `/64` calculé par `ipaddress` | Testé (adresses abrégées) |
+| N4 | `tour.caddy` n'est remplacé qu'une fois accepté par Caddy | Rejoué avec un Caddy simulé |
+| N5 | Un dossier temporaire par lancement | Lu |
+
+Reste à voir sur le vrai serveur, à l'installation : systemd, Caddy et un vrai iPhone.
