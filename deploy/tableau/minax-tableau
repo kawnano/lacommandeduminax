@@ -31,8 +31,12 @@ version_de() { # env → {"version":…,"depuis":…} ou null
   jq -cn --arg v "$v" --arg d "$d" '{version: $v, depuis: $d}'
 }
 lignes() { jq -Rsc "split(\"\n\") | map(select(length > 0) | split(\" \") | $1)" 2>/dev/null || echo '[]'; }
-historique="$(tail -n 80 "$ETAT/historique.log" 2>/dev/null | lignes '{le: .[0], env: .[1], version: .[2], statut: .[3]}')"
+# Les 80 dernières lignes, et toujours les 20 dernières mises en production.
+historique="$({ grep ' production ' "$ETAT/historique.log" | tail -n 20; tail -n 80 "$ETAT/historique.log"; } 2>/dev/null | sort -u | lignes '{le: .[0], env: .[1], version: .[2], statut: .[3]}')"
 gardees="$(find "$VERSIONS" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | lignes '.[0]')"
+
+# Les iPhone reliés à la Tour (deploy/tour/) : nom et dates, jamais les clés.
+iphones="$(jq -c '[.cles | to_entries[] | {id: .key, nom: .value.nom, ajoute: .value.ajoute, vu: .value.vu}]' "$ETAT/tour/registre.json" 2>/dev/null || echo '[]')"
 
 # ——— Serveur ———
 systeme="$(
@@ -97,9 +101,9 @@ select json_build_object(
                from (select jour, count(distinct compte_id) a, sum(secondes) s from t group by jour) x),
   'par_zone', (select coalesce(json_agg(json_build_object('zone', zone, 'secondes', s) order by s desc), '[]')
                from (select zone, sum(secondes) s from t where jour > $JOUR - 7 group by zone) x),
-  'plus_actifs', (select coalesce(json_agg(json_build_object('nom', nom, 'secondes', s) order by s desc), '[]')
-               from (select c.nom_affiche nom, sum(t.secondes) s from t join compte c on c.id = t.compte_id
-                     where t.jour > $JOUR - 7 group by c.id, c.nom_affiche order by s desc limit 5) x))")"
+  'plus_actifs', (select coalesce(json_agg(json_build_object('nom', nom, 'figurine', figurine, 'secondes', s) order by s desc), '[]')
+               from (select c.nom_affiche nom, c.figurine, sum(t.secondes) s from t join compte c on c.id = t.compte_id
+                     where t.jour > $JOUR - 7 group by c.id, c.nom_affiche, c.figurine order by s desc limit 5) x))")"
 
 parties="$(sql minax_production "
 select json_build_object(
@@ -132,8 +136,8 @@ jq -n \
   --argjson systeme "$systeme" --argjson conteneurs "${conteneurs:-[]}" \
   --argjson mesures "${mesures:-[]}" --argjson sauvegardes "${sauvegardes:-[]}" \
   --argjson bases "$tailles_bases" --argjson comptes "$comptes" --argjson activite "$activite" \
-  --argjson parties "$parties" --argjson jungles "$jungles" \
-  '{le: $le,
+  --argjson parties "$parties" --argjson jungles "$jungles" --argjson iphones "${iphones:-[]}" \
+  '{le: $le, iphones: $iphones,
     versions: {preprod: $preprod, production: $production, historique: $historique, gardees: $gardees},
     serveur: {systeme: $systeme, conteneurs: $conteneurs, mesures: $mesures, sauvegardes: $sauvegardes, bases: $bases},
     usage: {comptes: $comptes, activite: $activite, parties: $parties, jungles: $jungles}}'

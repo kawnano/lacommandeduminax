@@ -1,0 +1,14 @@
+{
+  "name": "Tour de contrôle",
+  "short_name": "Tour",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e4e8ea",
+  "theme_color": "#e4e8ea",
+  "icons": [
+    { "src": "/img/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/img/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

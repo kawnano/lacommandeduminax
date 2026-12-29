@@ -1,0 +1,25 @@
+#!/bin/bash
+# Lancé par garde.py, une fois Face ID vérifié : met en production une version, avec minax-deployer (mêmes contrôles et
+# même verrou que depuis le Mac), puis regarde si le site répond. La dernière ligne, « FIN <code> », dit que c'est terminé.
+set -uo pipefail
+RACINE="${MINAX_RACINE:-/srv/minax}"
+DEPLOYER="${MINAX_DEPLOYER:-/usr/local/bin/minax-deployer}"
+VERSION="${1:-}"
+[[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "ERREUR : version invalide"; echo "FIN 2"; exit 2; }
+
+echo "Versions en service :"
+SSH_ORIGINAL_COMMAND="promouvoir $VERSION" "$DEPLOYER" production
+code=$?
+if [ "$code" = 0 ]; then
+  domaine="$(grep -E '^DOMAINE=' "$RACINE/.env" | cut -d= -f2-)"
+  url="${MINAX_TOUR_SITE:-https://$domaine/api/sante}"
+  for _ in 1 2 3 4 5; do
+    reponse="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$url" || true)"
+    [ "$reponse" = 200 ] && break
+    sleep 2
+  done
+  if [ "$reponse" = 200 ]; then echo "C'est en ligne : le site répond."
+  else echo "Attention : le site répond avec le code $reponse."; code=1; fi
+fi
+echo "FIN $code"
+exit "$code"

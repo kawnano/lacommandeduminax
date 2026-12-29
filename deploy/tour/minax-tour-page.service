@@ -1,0 +1,40 @@
+[Unit]
+Description=Tour de contrôle iPhone : la page web (aucun droit sur le serveur)
+After=network.target minax-tour-garde.service
+
+[Service]
+User=minax-tour
+Group=minax-tour
+ExecStart=/usr/bin/python3 -I /usr/local/lib/minax-tour/page.py
+Restart=always
+RestartSec=3
+MemoryMax=192M
+TasksMax=64
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=/srv/minax
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

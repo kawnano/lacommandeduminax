@@ -13,6 +13,8 @@
 #       promouvoir <version> met en production une version déjà passée en préproduction,
 #                            avec sa configuration (compose.yml, Caddyfile)
 #       etat                 affiche les versions en service
+#       iphone-relier        crée le code à usage unique qui relie un iPhone à la Tour de contrôle (deploy/tour/)
+#       iphone-retirer <id>  retire un iPhone relié
 #
 # Une <version> est l'identifiant complet (40 caractères) d'un commit de main.
 # La clé de préproduction ne peut rien faire sur la production, et inversement.
@@ -155,6 +157,14 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
   id_app="$(docker image inspect --format '{{.Id}}' "minax:$version")"
   id_migr="$(docker image inspect --format '{{.Id}}' "minax-migrations:$version")"
 
+  # Les titres des dernières versions, pour la Tour de contrôle de l'iPhone (texte affiché, jamais exécuté).
+  if tar -xzf "$tmp/paquet.tar.gz" -C "$tmp/p" --no-same-owner --no-same-permissions ./config/versions.txt 2> /dev/null \
+    && [ -f "$tmp/p/config/versions.txt" ] && [ ! -L "$tmp/p/config/versions.txt" ]; then
+    head -c 300000 "$tmp/p/config/versions.txt" > "$ETAT/versions.txt.nouveau"
+    mv -f "$ETAT/versions.txt.nouveau" "$ETAT/versions.txt"
+    rm -f "$tmp/p/config/versions.txt"
+  fi
+
   if [ -d "$VERSIONS/$version" ]; then
     # Une version déjà reçue n'est jamais remplacée par un contenu différent.
     [ "$(cat "$VERSIONS/$version/image_app")" = "$id_app" ] \
@@ -180,6 +190,10 @@ appliquer_configuration() { # version : installe compose.yml, Caddyfile… de la
     # cp écrit dans le fichier existant : les conteneurs qui le montent voient le changement.
     cp "$src/$f" "$RACINE/$f"
   done
+  # La Tour de contrôle de l'iPhone ne dépend pas de la version du site : son adresse est remise à chaque fois.
+  if [ -f "$RACINE/tour.caddy" ] && ! grep -q '^tour\.' "$RACINE/Caddyfile"; then
+    cat "$RACINE/tour.caddy" >> "$RACINE/Caddyfile"
+  fi
   info "configuration du serveur mise à jour"
   compose up -d --no-deps caddy postgres
   compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1 || true
@@ -200,6 +214,17 @@ menage() { # garde les dernières versions de préproduction et celles de la pro
   done
   docker image prune -f > /dev/null 2>&1 || true
 }
+
+# Relier ou retirer un iPhone ne touche à aucune version : pas besoin d'attendre une mise en service en cours.
+case "$ENV_CLE:$ACTION" in
+  production:iphone-relier | production:iphone-retirer)
+    GARDE="${MINAX_TOUR_GARDE:-/usr/local/lib/minax-tour/garde.py}"
+    [ -f "$GARDE" ] || erreur "la Tour de contrôle de l'iPhone n'est pas installée sur le serveur"
+    if [ "$ACTION" = iphone-relier ]; then exec python3 -I "$GARDE" relier; fi
+    [[ "$VERSION" =~ ^[A-Za-z0-9_-]{16,1400}$ ]] || erreur "iPhone inconnu"
+    exec python3 -I "$GARDE" retirer "$VERSION"
+    ;;
+esac
 
 exec 9> "$ETAT/verrou"
 flock -w 600 9 || erreur "une autre mise en service est en cours"
