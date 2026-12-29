@@ -1,6 +1,7 @@
 [Unit]
 Description=Tour de contrôle iPhone : la page web (aucun droit sur le serveur)
-After=network.target minax-tour-garde.service
+Requires=minax-tour-page.socket
+After=minax-tour-page.socket minax-tour-garde.service
 
 [Service]
 User=minax-tour
@@ -15,6 +16,8 @@ ProtectSystem=strict
 ProtectHome=true
 InaccessiblePaths=/srv/minax
 PrivateTmp=true
+# Aucun réseau, même local : ni l'administration de Caddy, ni les sites. Le port vient de minax-tour-page.socket.
+PrivateNetwork=true
 PrivateDevices=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
@@ -29,8 +32,6 @@ RestrictSUIDSGID=true
 LockPersonality=true
 MemoryDenyWriteExecute=true
 RestrictAddressFamilies=AF_UNIX AF_INET
-IPAddressDeny=any
-IPAddressAllow=localhost
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources

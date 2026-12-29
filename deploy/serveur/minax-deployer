@@ -157,14 +157,6 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
   id_app="$(docker image inspect --format '{{.Id}}' "minax:$version")"
   id_migr="$(docker image inspect --format '{{.Id}}' "minax-migrations:$version")"
 
-  # Les titres des dernières versions, pour la Tour de contrôle de l'iPhone (texte affiché, jamais exécuté).
-  if tar -xzf "$tmp/paquet.tar.gz" -C "$tmp/p" --no-same-owner --no-same-permissions ./config/versions.txt 2> /dev/null \
-    && [ -f "$tmp/p/config/versions.txt" ] && [ ! -L "$tmp/p/config/versions.txt" ]; then
-    head -c 300000 "$tmp/p/config/versions.txt" > "$ETAT/versions.txt.nouveau"
-    mv -f "$ETAT/versions.txt.nouveau" "$ETAT/versions.txt"
-    rm -f "$tmp/p/config/versions.txt"
-  fi
-
   if [ -d "$VERSIONS/$version" ]; then
     # Une version déjà reçue n'est jamais remplacée par un contenu différent.
     [ "$(cat "$VERSIONS/$version/image_app")" = "$id_app" ] \

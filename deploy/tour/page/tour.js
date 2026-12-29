@@ -32,7 +32,7 @@ const e = { onglet: "versions", d: null, versions: null, le: 0, hors: null, tout
 class Refus extends Error { constructor(message, code) { super(message); this.code = code; } }
 async function demander(c, corps = {}) {
   let r;
-  try { r = await fetch("/api/" + c, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }); }
+  try { r = await fetch("/api/" + c, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps), signal: AbortSignal.timeout(50000) }); }
   catch { throw new Refus("Pas de connexion.", 0); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Refus(d.erreur || "Le serveur ne répond pas.", r.status);
@@ -79,11 +79,12 @@ const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 
 /* ----- Versions : même lecture que la Tour du Mac (deploy/mac/tour/index.html) ----- */
 function lireVersions(texte) {
+  texte = texte.slice(0, 400000);
   const total = parseInt((/^total (\d+)/m.exec(texte) || [0, "0"])[1], 10);
   const parSha = new Map();
   texte.replace(/^total \d+\n/, "").split("\x1e").map((r) => r.replace(/^\n+/, "")).filter((r) => r.includes("\x1f")).forEach((r, i) => {
-    const [sha, , sujet, corps] = r.split("\x1f");
-    let titre = /^Merge pull request #\d+ from/.test(sujet) ? (corps || "").trim().split("\n")[0] || sujet : sujet;
+    const [sha, , long, corps] = r.split("\x1f"), sujet = long.slice(0, 200);
+    let titre = /^Merge pull request #\d+ from/.test(sujet) ? (corps || "").trim().split("\n")[0].slice(0, 200) || sujet : sujet;
     titre = titre.replace(/^Merge pull request #\d+\s*:?\s*/, "").replace(/\s*\(#\d+\)$/, "");
     parSha.set(sha.trim(), { sha: sha.trim(), titre: titre.charAt(0).toUpperCase() + titre.slice(1), numero: total - i });
   });
@@ -117,6 +118,7 @@ const pages = {
       <a class="bouton court teinte" href="https://preprod.${DOMAINE}" target="_blank" rel="noopener">Voir ${I.ouvrir}</a></div>
       <ul>${vues.map((x) => `<li><span class="n num">${ech(nom(x))}</span><span>${ech(x.titre)}</span></li>`).join("")}</ul>
       ${n.length > vues.length ? `<button class="tout" data-tout>Voir ${n.length - vues.length > 1 ? `les ${n.length - vues.length} autres` : "la dernière"}</button>` : ""}</section>`
+    : e.d.possibles.a_verifier ? `<section class="ticket vide"><img src="/img/liste.webp" alt=""><div><b>Version ${ech(nom(version(e.d.possibles.a_verifier)))} à vérifier</b><br><span class="petit doux">Pas encore reconnue dans le projet. Réessaie dans une minute.</span></div></section>`
     : `<section class="ticket vide"><img src="/img/liste.webp" alt=""><div><b>Rien à lancer</b><br><span class="petit doux">Aucune nouveauté en préproduction.</span></div></section>`);
   },
   usage() {

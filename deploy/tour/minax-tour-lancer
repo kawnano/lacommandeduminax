@@ -1,11 +1,17 @@
 #!/bin/bash
 # Lancé par garde.py, une fois Face ID vérifié : met en production une version, avec minax-deployer (mêmes contrôles et
-# même verrou que depuis le Mac), puis regarde si le site répond. La dernière ligne, « FIN <code> », dit que c'est terminé.
+# même verrou que depuis le Mac), puis regarde si le site répond. Le code de fin va dans un fichier à part.
 set -uo pipefail
 RACINE="${MINAX_RACINE:-/srv/minax}"
 DEPLOYER="${MINAX_DEPLOYER:-/usr/local/bin/minax-deployer}"
 VERSION="${1:-}"
-[[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "ERREUR : version invalide"; echo "FIN 2"; exit 2; }
+DOSSIER="$RACINE/etat/tour"
+finir() { echo "$1" > "$DOSSIER/lancement.fin.nouveau" && mv -f "$DOSSIER/lancement.fin.nouveau" "$DOSSIER/lancement.fin"; exit "$1"; }
+# Pas le /tmp du service : systemd l'efface si le garde redémarre, et le retour automatique en a besoin.
+export TMPDIR="$DOSSIER/tmp"
+rm -rf "$TMPDIR"
+mkdir -p "$TMPDIR"
+[[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "ERREUR : version invalide"; finir 2; }
 
 echo "Versions en service :"
 SSH_ORIGINAL_COMMAND="promouvoir $VERSION" "$DEPLOYER" production
@@ -21,5 +27,4 @@ if [ "$code" = 0 ]; then
   if [ "$reponse" = 200 ]; then echo "C'est en ligne : le site répond."
   else echo "Attention : le site répond avec le code $reponse."; code=1; fi
 fi
-echo "FIN $code"
-exit "$code"
+finir "$code"

@@ -43,11 +43,10 @@ if [ -z "$SANS_SERVEUR" ]; then
   mkdir "$travail/envoi"
   cp -R "$DEPOT/deploy/tableau" "$travail/envoi/tableau"
   cp "$CLE.pub" "$travail/envoi/minax-tableau.pub"
-  # La Tour de l'iPhone (deploy/tour/) : ses programmes, sa page, et les titres des versions.
+  # La Tour de l'iPhone (deploy/tour/) : ses programmes et sa page.
   cp -R "$DEPOT/deploy/tour" "$travail/envoi/tour"
   cp "$DEPOT/deploy/serveur/minax-deployer" "$travail/envoi/minax-deployer"
-  bash "$ICI/commande.sh" historique > "$travail/envoi/versions.txt" || true
-  COPYFILE_DISABLE=1 tar -C "$travail/envoi" -czf - tableau tour minax-tableau.pub minax-deployer versions.txt | ssh "$ADMIN@$HOTE" \
+  COPYFILE_DISABLE=1 tar -C "$travail/envoi" -czf - tableau tour minax-tableau.pub minax-deployer | ssh "$ADMIN@$HOTE" \
     'set -e; d="$(mktemp -d)"; tar -xzf - --no-same-owner -C "$d"; sudo bash "$d/tableau/preparer-tableau.sh" "$d"; sudo bash "$d/tour/preparer-tour.sh" "$d"; rm -rf "$d"'
 fi
 

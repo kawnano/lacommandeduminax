@@ -11,5 +11,8 @@ tour.{$DOMAINE} {
 		output stdout
 		format json
 	}
-	reverse_proxy 127.0.0.1:3002
+	# Caddy attend la demande entière avant de déranger la page : une connexion lente ne lui coûte rien.
+	reverse_proxy 127.0.0.1:3002 {
+		request_buffers 16KB
+	}
 }

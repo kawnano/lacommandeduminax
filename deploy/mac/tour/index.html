@@ -256,7 +256,7 @@ pre{margin-top:8px;max-height:220px;overflow:auto;padding:12px;border-radius:12p
     </form>
     <div id="iph-code" hidden>
       <img id="iph-qr" alt="Code à scanner avec l'iPhone" width="260" height="260">
-      <p><b>Scanne-le avec l'appareil photo de ton iPhone</b><br><span class="doux" id="iph-reste"></span></p>
+      <p role="status"><b id="iph-dit">Scanne-le avec l'appareil photo de ton iPhone</b><br><span class="doux" id="iph-reste"></span></p>
       <div class="boutons"><button type="button" class="bouton second" data-fermer-iphone>Fermer</button></div>
     </div>
   </div>
@@ -755,7 +755,7 @@ $("#dlg-copier").addEventListener("click", () => {
 });
 
 // ——— La Tour sur l'iPhone (deploy/tour/) : relier avec un code à usage unique, retirer ———
-const iph = { retirer: null, minuterie: null, occupe: false };
+const iph = { retirer: null, minuterie: null, occupe: false, guet: null };
 function dessinerIphones() {
   const liste = (etat.tableau && etat.tableau.iphones) || [];
   $("#iph-liste").replaceChildren(liste.length
@@ -765,7 +765,7 @@ function dessinerIphones() {
     : el("p", { class: "doux" }, "Aucun iPhone relié."));
 }
 function demanderPhrase(iphone) {
-  iph.retirer = iphone;
+  iph.retirer = iphone; iph.guet = null;
   clearInterval(iph.minuterie);
   $("#iph-go").textContent = iphone ? `Retirer cet ${iphone.nom}` : "Relier un iPhone";
   $("#iph-go").removeAttribute("aria-busy");
@@ -779,6 +779,24 @@ function fermerIphone() {
   $("#voile-iphone").classList.remove("ouvert");
   demanderPhrase(null);
   toutCharger();
+}
+// Dès qu'un appareil se relie, le Mac le montre : si ce n'est pas le tien, « Retirer » est juste au-dessus.
+async function guetter(connus) {
+  const ici = (iph.guet = {});
+  while (iph.guet === ici) {
+    await new Promise((r) => setTimeout(r, 4000));
+    if (iph.guet !== ici) return;
+    const r = await appeler("tableau");
+    let t = null;
+    try { t = r.code === 0 ? JSON.parse(r.sortie) : null; } catch { /* illisible : on redemande */ }
+    const nouveau = t && (t.iphones || []).find((i) => !connus.has(i.id));
+    if (!nouveau || iph.guet !== ici) continue;
+    iph.guet = null; clearInterval(iph.minuterie);
+    etat.tableau = t; dessinerIphones();
+    $("#iph-qr").hidden = true; $("#iph-qr").removeAttribute("src");
+    $("#iph-dit").textContent = `${nouveau.nom} relié`;
+    $("#iph-reste").textContent = "Ce n'est pas le tien ? Retire-le.";
+  }
 }
 $("#ouvrir-iphone").addEventListener("click", () => { dessinerIphones(); demanderPhrase(null); $("#voile-iphone").classList.add("ouvert"); });
 document.querySelectorAll("[data-fermer-iphone]").forEach((b) => b.addEventListener("click", fermerIphone));
@@ -808,6 +826,8 @@ $("#iph-form").addEventListener("submit", async (e) => {
   if (image.code !== 0) return refuser("Le code n'a pas pu être dessiné.");
   $("#iph-qr").src = image.sortie;
   $("#iph-form").hidden = true; $("#iph-code").hidden = false;
+  $("#iph-qr").hidden = false; $("#iph-dit").textContent = "Scanne-le avec l'appareil photo de ton iPhone";
+  guetter(new Set(((etat.tableau && etat.tableau.iphones) || []).map((i) => i.id)));
   const fin = Date.now() + 300_000;
   const compter = () => {
     const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
