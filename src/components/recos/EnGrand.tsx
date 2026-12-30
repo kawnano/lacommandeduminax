@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { imageSite } from "@/lib/images";
 import { THEME_DE, quand, type RecoDTO } from "@/lib/recos";
 import { Icone } from "@/components/ui/Icone";
+import { TexteAvis } from "./Avis";
 import { useRecos } from "./contexte";
 import { DECORS, caler } from "./decor";
 import { ImageOeuvre, Ou, Tete } from "./morceaux";
@@ -12,17 +13,17 @@ import { Dire, Mots, Reactions, useRepartie } from "./Reactions";
 /** Ce que dit celui qui conseille, avec sa tête. */
 export function Parole({ r, repartie }: { r: RecoDTO; repartie?: string | null }) {
   const { nom, maintenant } = useRecos();
-  const phrase = repartie ?? r.phrase;
   return (
     <div className="parole">
       <Tete de={r.de} />
-      <p className={`r-dit${repartie ? " r-reagit" : ""}`}>
-        {phrase && <b>{phrase}</b>}
+      <div className="r-dit" data-repartie={repartie ? "" : undefined}>
+        <TexteAvis avis={r} />
+        {repartie && <p className="r-reagit">{repartie}</p>}
         <small>
           {nom(r.de)} · {quand(r.creeLe, maintenant)}
         </small>
         <small className="r-titre">{[r.titre, r.precision].filter(Boolean).join(", ")}</small>
-      </p>
+      </div>
     </div>
   );
 }

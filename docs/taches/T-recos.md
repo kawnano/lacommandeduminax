@@ -13,7 +13,10 @@ Fait le 24/12 : la page, l'ajout (œuvres, restos, bons plans, playlists), les r
 
 Fait l'après-midi : réglages Google et adresse de contact en préproduction, premier vrai import réussi (une playlist privée créée chez le PO). Deux défauts trouvés et corrigés : voir le journal du 24/12 à 17 h.
 
+Fait le 30/12 : un avis plus long, avec « les plus » et « les moins » (`docs/decisions/validees/2026-12-30-recos-avis-plus-longs.md`).
+
 Reste :
+- l'avis du PO sur les avis plus longs, en préproduction ;
 - en production depuis la Version 233, clés de l'import posées le 30/12 (`docs/livraison/2026-12-26-recos-et-jeux.md`) ; un premier import sur le vrai site, par le PO ;
 - un essai sur un vrai téléphone ;
 - plus tard : adresses proposées, import dans Spotify et Apple Music.

@@ -9,7 +9,7 @@ async function ajouterResto(page: Page, nom: string, phrase: string) {
   await page.getByRole("button", { name: "Un resto" }).click();
   await page.getByRole("textbox", { name: "Quel resto ?" }).fill(nom);
   await page.getByRole("textbox", { name: "Une adresse ou un lien" }).fill("Paris 11e");
-  await page.getByRole("textbox", { name: "Ta phrase" }).fill(phrase);
+  await page.getByRole("textbox", { name: "Ton avis" }).fill(phrase);
   await page.getByRole("dialog").getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByRole("article", { name: nom })).toBeVisible();
 }
@@ -75,7 +75,7 @@ test("« Regarder » demande une fois l'appli ou le navigateur, et « Mes applis
   await page.getByRole("button", { name: "Ajouter une reco" }).click();
   await page.getByRole("searchbox", { name: "Chercher" }).fill(nom);
   await page.getByRole("button", { name: new RegExp(`Ajouter « ${nom} »`) }).click();
-  await page.getByRole("textbox", { name: "Ta phrase" }).fill("À voir.");
+  await page.getByRole("textbox", { name: "Ton avis" }).fill("À voir.");
   await page.getByRole("dialog").getByRole("button", { name: "Envoyer" }).click();
   const film = page.getByRole("article", { name: nom });
   const vers = film.getByRole("link", { name: /^Regarder/ });
@@ -105,4 +105,40 @@ test("sans compte, Recos propose de se connecter ; « Tes données » est lisibl
   await page.goto("/confidentialite");
   await expect(page.getByRole("heading", { name: "Tes données", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /conditions d'utilisation de YouTube/ })).toBeVisible();
+});
+
+test("un long avis montre l'essentiel dans le fil, et tout d'un toucher", async ({ page }) => {
+  page.setDefaultTimeout(10_000);
+  const nom = `Long ${Date.now().toString(36)}`;
+  await creerCompte(page, "bavard");
+  await page.goto("/recos");
+  await page.getByRole("button", { name: "Ajouter une reco" }).click();
+  await page.getByRole("button", { name: "Un resto" }).click();
+  await page.getByRole("textbox", { name: "Quel resto ?" }).fill(nom);
+  const feuille = page.getByRole("dialog");
+  await feuille.getByRole("textbox", { name: "Ton avis" }).fill(`${"La pâte est fine et le patron est drôle. ".repeat(12)}\n\nViens avant 19 h 30.`);
+  await feuille.getByRole("button", { name: "Les plus" }).click();
+  for (const t of ["La bufala", "Le vin", "Le prix"]) {
+    await page.keyboard.type(t);
+    await page.keyboard.press("Enter");
+  }
+  await feuille.getByRole("button", { name: "Les moins" }).click();
+  await page.keyboard.type("L'attente");
+
+  // Fermée par mégarde : rien n'est perdu.
+  await feuille.getByRole("button", { name: "Fermer" }).click();
+  await page.getByRole("button", { name: "Ajouter une reco" }).click();
+  await page.getByRole("button", { name: "Un resto" }).click();
+  await expect(feuille.getByRole("textbox", { name: "Un plus, 3" })).toHaveValue("Le prix");
+  await page.getByRole("textbox", { name: "Quel resto ?" }).fill(nom);
+  await feuille.getByRole("button", { name: "Envoyer" }).click();
+
+  const reco = page.getByRole("article", { name: nom });
+  await expect(reco.getByRole("listitem").filter({ hasText: /^Un (plus|moins)/ })).toHaveText(["Un plus : La bufala", "Un plus : Le vin", "Un moins : L'attente"]);
+  const ferme = (await reco.locator(".avis").boundingBox())!.height;
+  await reco.getByRole("button", { name: "Tout lire" }).click();
+  await expect(reco.getByText("Le prix")).toBeVisible();
+  expect((await reco.locator(".avis").boundingBox())!.height).toBeGreaterThan(ferme * 1.5);
+  await reco.getByRole("button", { name: "Réduire" }).click();
+  await expect(reco.getByText("Le prix")).toHaveCount(0);
 });

@@ -7,7 +7,9 @@ import {
   LONGUEUR_NOM,
   LONGUEUR_OU,
   LONGUEUR_PHRASE,
+  LONGUEUR_POINT,
   LONGUEUR_PRECISION,
+  MAX_POINTS,
   RECENTE_JOURS,
   THEME_DE,
   TYPES_VERBE,
@@ -52,17 +54,20 @@ const introuvable = () => new ErreurAcces("INTROUVABLE", "Cette reco n'est plus 
 const propre = (t: string) => t.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
 const texteCourt = (max: number, min = 0) => z.string().max(max * 4).transform(propre).pipe(z.string().min(min).max(max));
 
-const phrase = texteCourt(LONGUEUR_PHRASE);
+/** Un long texte garde ses retours à la ligne, une ligne vide au plus. */
+const enLignes = (t: string) => t.split(/\r\n|\r|\n/).map(propre).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+const points = z.array(texteCourt(LONGUEUR_POINT)).max(MAX_POINTS * 2).default([]).transform((l) => l.filter(Boolean)).pipe(z.array(z.string()).max(MAX_POINTS));
+const avis = { phrase: z.string().max(LONGUEUR_PHRASE * 4).transform(enLignes).pipe(z.string().max(LONGUEUR_PHRASE)), plus: points, moins: points };
 export const schemaReco = z.discriminatedUnion("genre", [
-  z.object({ genre: z.literal("oeuvre"), cle: z.string().min(3).max(300).refine(estCleCatalogue), phrase }),
-  z.object({ genre: z.literal("playlist"), lien: z.string().max(LONGUEUR_OU), nom: texteCourt(LONGUEUR_NOM).optional(), phrase }),
+  z.object({ genre: z.literal("oeuvre"), cle: z.string().min(3).max(300).refine(estCleCatalogue), ...avis }),
+  z.object({ genre: z.literal("playlist"), lien: z.string().max(LONGUEUR_OU), nom: texteCourt(LONGUEUR_NOM).optional(), ...avis }),
   z.object({
     genre: z.enum(["resto", "bonplan", "film", "serie", "anime", "musique", "livre", "jeu"]),
     nom: texteCourt(LONGUEUR_NOM, 1),
     precision: texteCourt(LONGUEUR_PRECISION).optional(),
     ou: texteCourt(LONGUEUR_OU).optional(),
     photoId: z.string().refine(estUuid).optional(),
-    phrase,
+    ...avis,
   }),
 ]);
 export const schemaMot = texteCourt(LONGUEUR_MOT, 1);
@@ -144,6 +149,8 @@ export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
       titre: r.titre,
       precision: r.genre === "playlist" && r.nbTitres ? `${r.nbTitres} titre${r.nbTitres > 1 ? "s" : ""}` : r.precision,
       phrase: r.phrase,
+      plus: r.plus,
+      moins: r.moins,
       image: r.photoId ? `/api/fichiers/${r.photoId}` : enGrand(r.genre === "playlist" ? r.image : l.oeuvreImage),
       adresse: r.adresse,
       lien: r.lien,
@@ -219,7 +226,7 @@ async function noterImdb(o: typeof oeuvre.$inferSelect): Promise<void> {
 }
 
 export async function ajouter(entree: z.infer<typeof schemaReco>, moiId: Id): Promise<Id> {
-  const commun = { auteurId: moiId, phrase: entree.phrase };
+  const commun = { auteurId: moiId, phrase: entree.phrase, plus: entree.plus, moins: entree.moins };
   let valeurs: typeof reco.$inferInsert;
   if (entree.genre === "oeuvre") {
     const o = await oeuvreDe(entree.cle);

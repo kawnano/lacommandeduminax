@@ -33,7 +33,10 @@ export const NOM_SERVICE: Record<Service, string> = { spotify: "Spotify", youtub
 export const VERBES = ["regarde", "ecoute", "lit", "joue"] as const;
 export type Verbe = (typeof VERBES)[number];
 
-export const LONGUEUR_PHRASE = 80;
+/** L'avis : autant qu'on veut en dire, et « les plus » et « les moins » si on veut. */
+export const LONGUEUR_PHRASE = 1500;
+export const LONGUEUR_POINT = 100;
+export const MAX_POINTS = 6;
 export const LONGUEUR_MOT = 120;
 export const LONGUEUR_NOM = 60;
 export const LONGUEUR_PRECISION = 60;
@@ -61,7 +64,9 @@ export const TYPES_VERBE: Record<Verbe, readonly TypeOeuvre[]> = {
 export type PersonneReco = { id: Id; nom: string; figurine: string };
 export type MotReco = { id: Id; de: Id; texte: string };
 
-export type RecoDTO = {
+export type Avis = { phrase: string; plus: string[]; moins: string[] };
+
+export type RecoDTO = Avis & {
   id: Id;
   genre: GenreReco;
   de: Id;
@@ -70,7 +75,6 @@ export type RecoDTO = {
   encore: Verbe | null;
   titre: string;
   precision: string | null;
-  phrase: string;
   image: string | null;
   adresse: string | null;
   lien: string | null;
@@ -109,10 +113,12 @@ export type FilRecosDTO = {
 export type TrouvailleReco = { cle: string; genre: GenreReco; titre: string; precision: string | null; image: string | null };
 export type RechercheRecosDTO = { resultats: TrouvailleReco[]; sources: SourceCatalogueDTO[] };
 
-export type NouvelleReco =
-  | { genre: "oeuvre"; cle: string; phrase: string }
-  | { genre: "resto" | "bonplan" | "film" | "serie" | "anime" | "musique" | "livre" | "jeu"; nom: string; precision?: string; ou?: string; photoId?: Id; phrase: string }
-  | { genre: "playlist"; lien: string; nom?: string; phrase: string };
+export type NouvelleReco = Avis &
+  (
+  | { genre: "oeuvre"; cle: string }
+  | { genre: "resto" | "bonplan" | "film" | "serie" | "anime" | "musique" | "livre" | "jeu"; nom: string; precision?: string; ou?: string; photoId?: Id }
+  | { genre: "playlist"; lien: string; nom?: string }
+  );
 
 export type ApercuPlaylist = { service: Service; titre: string | null; nbTitres: number | null; image: string | null };
 
