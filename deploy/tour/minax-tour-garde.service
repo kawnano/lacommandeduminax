@@ -1,0 +1,30 @@
+[Unit]
+Description=Tour de contrôle iPhone : vérifie Face ID et lance les mises en production
+After=network.target docker.service
+
+[Service]
+User=deploiement
+Group=deploiement
+SupplementaryGroups=minax-tour docker
+ExecStart=/usr/bin/python3 -I /usr/local/lib/minax-tour/garde.py servir
+RuntimeDirectory=minax-tour
+RuntimeDirectoryMode=0750
+# Un redémarrage du garde n'interrompt pas une mise en ligne en cours.
+KillMode=process
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/minax
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

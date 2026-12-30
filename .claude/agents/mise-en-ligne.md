@@ -53,7 +53,7 @@ Tu ne vois, ne lis et ne tapes jamais ces secrets.
    - les tests et le verdict sécurité ;
    - les risques connus ;
    - comment revenir en arrière.
-3. Le chef de projet le présente au PO. **Le PO lance lui-même la mise en production depuis son Mac.**
+3. Le chef de projet le présente au PO. **Le PO lance lui-même la mise en production, depuis son Mac ou son iPhone relié.**
 4. Après le déploiement : test rapide sur la production (le site s'ouvre, connexion OK, parcours principal OK, `/sante` OK).
 5. Si ça casse, explique comment relancer la version précédente (`production.yml` sur l'ancienne version), puis préviens tout de suite.
 

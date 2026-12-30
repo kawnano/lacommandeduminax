@@ -143,6 +143,9 @@ pre{margin-top:8px;max-height:220px;overflow:auto;padding:12px;border-radius:12p
 .resultat .grand svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .resultat.ko .grand{background:var(--alerte)}
 .resultat .t{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.iph-erreur{margin-top:12px;color:var(--alerte);font-weight:600;font-size:14px}
+#iph-liste ul{margin-top:10px}#iph-liste li{align-items:center}
+#iph-code{text-align:center}#iph-qr{display:block;margin:20px auto 16px;padding:14px;border-radius:20px;background:#fff;image-rendering:pixelated}
 [hidden]{display:none!important}
 @media (max-width:980px){.tuiles{grid-template-columns:repeat(3,1fr)}.deux,.trois{grid-template-columns:1fr}.versions{grid-template-columns:1fr}.entre{flex-direction:row;padding:14px 0}.entre svg{transform:rotate(90deg)}}
 </style>
@@ -159,6 +162,9 @@ pre{margin-top:8px;max-height:220px;overflow:auto;padding:12px;border-radius:12p
   </nav>
   <div class="droite">
     <span class="doux" id="maj" aria-live="polite"></span>
+    <button class="rond" id="ouvrir-iphone" aria-label="La Tour sur l'iPhone" title="La Tour sur l'iPhone">
+      <svg viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/></svg>
+    </button>
     <button class="rond" id="rafraichir" aria-label="Actualiser" title="Actualiser (Cmd R)">
       <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
     </button>
@@ -230,6 +236,28 @@ pre{margin-top:8px;max-height:220px;overflow:auto;padding:12px;border-radius:12p
         <button type="button" class="bouton texte" id="dlg-copier">Copier pour Claude</button>
         <button type="button" class="bouton second" data-fermer>Fermer</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="voile" id="voile-iphone" role="dialog" aria-modal="true" aria-labelledby="iph-titre">
+  <div class="dialogue">
+    <h2 id="iph-titre">La Tour sur ton iPhone</h2>
+    <div id="iph-liste"></div>
+    <form id="iph-form">
+      <label class="champ"><span id="iph-champ">Phrase secrète de la clé de production</span>
+        <input type="password" id="iph-phrase" autocomplete="off" spellcheck="false" required>
+      </label>
+      <p class="iph-erreur" id="iph-erreur" role="alert" hidden></p>
+      <div class="boutons">
+        <button type="button" class="bouton texte" data-fermer-iphone>Fermer</button>
+        <button type="submit" class="bouton" id="iph-go">Relier un iPhone</button>
+      </div>
+    </form>
+    <div id="iph-code" hidden>
+      <img id="iph-qr" alt="Code à scanner avec l'iPhone" width="260" height="260">
+      <p role="status"><b id="iph-dit">Scanne-le avec l'appareil photo de ton iPhone</b><br><span class="doux" id="iph-reste"></span></p>
+      <div class="boutons"><button type="button" class="bouton second" data-fermer-iphone>Fermer</button></div>
     </div>
   </div>
 </div>
@@ -724,6 +752,89 @@ $("#dlg-copier").addEventListener("click", () => {
   if (pont) appeler("copier", { texte }); else navigator.clipboard && navigator.clipboard.writeText(texte);
   $("#dlg-copier").textContent = "Copié";
   setTimeout(() => { $("#dlg-copier").textContent = "Copier pour Claude"; }, 1600);
+});
+
+// ——— La Tour sur l'iPhone (deploy/tour/) : relier avec un code à usage unique, retirer ———
+const iph = { retirer: null, minuterie: null, occupe: false, guet: null };
+function dessinerIphones() {
+  const liste = (etat.tableau && etat.tableau.iphones) || [];
+  $("#iph-liste").replaceChildren(liste.length
+    ? el("ul", { class: "liste" }, liste.map((i) => el("li", {},
+        el("span", { class: "txt" }, el("b", {}, i.nom), el("span", { class: "doux" }, `  relié le ${quand(new Date(i.ajoute))}`)),
+        el("button", { type: "button", class: "bouton texte petit", onclick: () => demanderPhrase(i) }, "Retirer"))))
+    : el("p", { class: "doux" }, "Aucun iPhone relié."));
+}
+function demanderPhrase(iphone) {
+  iph.retirer = iphone; iph.guet = null;
+  clearInterval(iph.minuterie);
+  $("#iph-go").textContent = iphone ? `Retirer cet ${iphone.nom}` : "Relier un iPhone";
+  $("#iph-go").removeAttribute("aria-busy");
+  $("#iph-form").hidden = false; $("#iph-code").hidden = true; $("#iph-erreur").hidden = true;
+  $("#iph-qr").removeAttribute("src");
+  $("#iph-phrase").value = "";
+  setTimeout(() => { if ($("#voile-iphone").classList.contains("ouvert")) $("#iph-phrase").focus(); }, 60);
+}
+function fermerIphone() {
+  if (iph.occupe) return;
+  $("#voile-iphone").classList.remove("ouvert");
+  demanderPhrase(null);
+  toutCharger();
+}
+// Dès qu'un appareil se relie, le Mac le montre : si ce n'est pas le tien, « Retirer » est juste au-dessus.
+async function guetter(connus) {
+  const ici = (iph.guet = {});
+  while (iph.guet === ici) {
+    await new Promise((r) => setTimeout(r, 4000));
+    if (iph.guet !== ici) return;
+    const r = await appeler("tableau");
+    let t = null;
+    try { t = r.code === 0 ? JSON.parse(r.sortie) : null; } catch { /* illisible : on redemande */ }
+    const nouveau = t && (t.iphones || []).find((i) => !connus.has(i.id));
+    if (!nouveau || iph.guet !== ici) continue;
+    iph.guet = null; clearInterval(iph.minuterie);
+    etat.tableau = t; dessinerIphones();
+    $("#iph-qr").hidden = true; $("#iph-qr").removeAttribute("src");
+    $("#iph-dit").textContent = `${nouveau.nom} relié`;
+    $("#iph-reste").textContent = "Ce n'est pas le tien ? Retire-le.";
+  }
+}
+$("#ouvrir-iphone").addEventListener("click", () => { dessinerIphones(); demanderPhrase(null); $("#voile-iphone").classList.add("ouvert"); });
+document.querySelectorAll("[data-fermer-iphone]").forEach((b) => b.addEventListener("click", fermerIphone));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#voile-iphone").classList.contains("ouvert")) fermerIphone(); });
+$("#iph-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const phrase = $("#iph-phrase").value;
+  if (!phrase || iph.occupe) return;
+  $("#iph-phrase").value = "";
+  iph.occupe = true; $("#iph-go").setAttribute("aria-busy", "true"); $("#iph-erreur").hidden = true;
+  const retire = iph.retirer;
+  const r = retire ? await appeler("iphone-retirer", { iphone: retire.id, phrase }) : await appeler("iphone-relier", { phrase });
+  iph.occupe = false; $("#iph-go").removeAttribute("aria-busy");
+  const refuser = (t) => { $("#iph-erreur").textContent = t; $("#iph-erreur").hidden = false; };
+  if (r.code !== 0) {
+    const t = r.erreurs || "", dit = /ERREUR : (.+)/.exec(t);
+    return refuser(/Permission denied/.test(t) ? "La phrase secrète n'a pas été acceptée." : dit ? dit[1] : "Le serveur n'a pas répondu.");
+  }
+  if (retire) {
+    if (etat.tableau) etat.tableau.iphones = (etat.tableau.iphones || []).filter((i) => i.id !== retire.id);
+    dessinerIphones(); demanderPhrase(null);
+    return;
+  }
+  const code = /^CODE ([A-Za-z0-9_-]{20,64})$/m.exec(r.sortie || "");
+  if (!code) return refuser("Le serveur n'a pas donné de code.");
+  const image = await appeler("qr", { texte: `https://tour.lacommandeduminax.com/#relier=${code[1]}` });
+  if (image.code !== 0) return refuser("Le code n'a pas pu être dessiné.");
+  $("#iph-qr").src = image.sortie;
+  $("#iph-form").hidden = true; $("#iph-code").hidden = false;
+  $("#iph-qr").hidden = false; $("#iph-dit").textContent = "Scanne-le avec l'appareil photo de ton iPhone";
+  guetter(new Set(((etat.tableau && etat.tableau.iphones) || []).map((i) => i.id)));
+  const fin = Date.now() + 300_000;
+  const compter = () => {
+    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+    $("#iph-reste").textContent = s ? `Encore ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}, une seule fois` : "";
+    if (!s) { demanderPhrase(null); refuser("Le code n'est plus valable. Fais-en un autre."); }
+  };
+  clearInterval(iph.minuterie); compter(); iph.minuterie = setInterval(compter, 1000);
 });
 
 // ——— Navigation ———

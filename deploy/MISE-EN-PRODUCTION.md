@@ -27,6 +27,25 @@ Il prépare le serveur (une clé qui ne peut que lire l'état et les stats), con
 
 Le déroulé de chaque lancement est gardé dans `~/Library/Logs/minax-production.log`.
 
+## La Tour sur ton iPhone (depuis le 29/12)
+
+Les mêmes informations, la mise en ligne et le retour en arrière, avec Face ID à chaque lancement. Elle tourne à côté du site : elle répond même s'il est tombé.
+
+**L'installer, une seule fois** :
+1. Chez OVHcloud, dans la zone DNS de `lacommandeduminax.com`, ajoute deux lignes pour le sous-domaine `tour`, comme celles de `preprod` : type **A** vers `51.38.70.134`, type **AAAA** vers `2001:41d0:801:2000::5859`. Attends quelques minutes.
+2. Sur le Mac, dans Terminal :
+   ```
+   cd ~/Document/minax-installation && git pull && bash deploy/mac/installer-tour.sh
+   ```
+   La fin doit dire `Tour de l'iPhone prête`. Si elle dit que l'adresse n'existe pas encore, attends un peu et relance la même ligne.
+3. Dans la Tour du Mac, clique sur le petit téléphone en haut à droite, tape ta phrase secrète, puis « Relier un iPhone ».
+4. Scanne le code avec l'appareil photo de l'iPhone, puis « Relier avec Face ID ». Le Mac doit afficher « iPhone relié ».
+5. Dans Safari, touche Partager, puis « Sur l'écran d'accueil ».
+
+**iPhone perdu** : même fenêtre sur le Mac, « Retirer ». Il ne peut plus rien, tout de suite.
+
+**« Version à vérifier »** : le serveur n'a pas encore reconnu la version de préproduction dans le projet. Réessaie dans une minute ; si ça dure, préviens Claude et ne lance rien, même depuis le Mac.
+
 ---
 
 ## A · La répétition (conseillée la première fois, 5 minutes, rien ne change)

@@ -20,7 +20,7 @@ Quand la limite de Claude est atteinte, le PO continue avec Codex sur les chanti
 2. Une décision produit qui change ce que verront les amis.
 3. Un compte à créer, un paiement, le choix d'un hébergeur.
 4. Une nouvelle dépendance à un service externe.
-5. Le lancement de la production, depuis son Mac, après le dossier de livraison.
+5. Le lancement de la production, depuis son Mac ou son iPhone relié, après le dossier de livraison.
 
 ## Avant toute tâche (rituel de début de session)
 1. Récupère `main` et les branches à jour (`git fetch`).
@@ -95,7 +95,7 @@ Next.js 16 (TypeScript, Tailwind CSS 4, `output: "standalone"`), Node 26, Postgr
 - Serveur : OVHcloud VPS-1 (gamme 2027), centre de données d'Erith (Royaume-Uni), Debian 13, sans engagement. La sauvegarde automatique d'OVHcloud est **hebdomadaire** ; nos propres sauvegardes de nuit la complètent. Domaine : `lacommandeduminax.com`, chez OVHcloud.
 - **Développement** : branches `claude/…` (et `codex/…` pour les explorations), base PostgreSQL locale de test.
 - **Préproduction** (`preprod.lacommandeduminax.com`) : mise à jour automatiquement à chaque fusion dans `main`, si les vérifications passent.
-- **Production** : le dépôt est public (sans aucun nom réel, `docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`) ; la mise en production se lance **uniquement depuis le Mac du PO, par le PO**, avec une clé de déploiement qui n'existe que sur ce Mac. Aucun assistant ne la lance, même si la clé est techniquement accessible (Codex tourne sur ce Mac).
+- **Production** : le dépôt est public (sans aucun nom réel, `docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`) ; la mise en production se lance **uniquement par le PO, depuis son Mac ou son iPhone relié** (Tour de contrôle, `docs/decisions/validees/2026-12-29-production-depuis-l-iphone.md`), avec une clé de déploiement qui n'existe que sur ce Mac. Aucun assistant ne la lance, même si la clé est techniquement accessible (Codex tourne sur ce Mac).
 
 ## Définition de « fini » pour une tâche
 Les critères du brief concernés sont couverts ; lint, tests unitaires et tests navigateur passent ; rendu vérifié à 390 px ; PR ouverte avec une description simple ; tâche mise à jour et entrée de journal écrite.

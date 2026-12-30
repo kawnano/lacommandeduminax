@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tour de contrôle iPhone</title>
+<meta name="claude:search" content="Maquette cliquable d'une tour de contrôle de site web sur iPhone : version en ligne, nouveautés en attente, mise en ligne confirmée par Face ID, usage, état du serveur et historique. Chiffres d'exemple. Tableau de bord mobile de mise en production, avec retour en arrière et cas de panne à essayer.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --fond:light-dark(#e4e8ea,#14181a);--creux:light-dark(#d3dadd,#2c3437);--surface:light-dark(#f6f8f8,#1f2528);
+  --texte:light-dark(#16191b,#edf0f0);--doux:light-dark(#525c61,#a5afb3);--trait:light-dark(#78858d,#6d7a80);
+  --action:light-dark(#c62a1b,#d23a2a);--bord-action:light-dark(#8f1d10,#86200f);
+  --alerte:light-dark(#7d4300,#f2a44f);--succes:light-dark(#2f7d4f,#58b07c);--voile:light-dark(rgb(22 25 27/.48),rgb(0 0 0/.62));
+  --or:light-dark(#f3d37a,#33290f);--or-ici:light-dark(#f5d77e,#4b3e1c);--or-clair:light-dark(#fff4c6,#5a4a20);--or-texte:light-dark(#221a0a,#f6e2a8);--or-doux:light-dark(#56431b,#cdb67e);
+  --ok-sur-or:light-dark(#166039,#83d9aa);
+  --carte:light-dark(#fafbfb,#1f2528);--filet:light-dark(#fff,#ffffff14);--bord-carte:light-dark(#c9d1d5,#0c0f10);
+  --papier:light-dark(#fffdf6,#262621);--pointille:light-dark(#d7d5cb,#56554a);
+  --donnee:light-dark(#35505c,#8fb0bd);--donnee-leger:light-dark(#b9c8ce,#3f4e55);
+  --ombre:0 12px 35px -14px light-dark(rgb(25 36 49/.25),rgb(0 0 0/.6));
+  --ombre-menu:0 8px 28px light-dark(rgb(35 50 56/.25),rgb(0 0 0/.5));
+  --courbe:cubic-bezier(.2,.8,.3,1);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--fond);color:var(--texte);font:400 16px/1.4 Geologica,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ul,ol{list-style:none;padding:0}img{display:block}
+h1,h2,h3,b{font-weight:600}
+:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.tel{max-width:430px;margin:auto;padding:0 16px 200px}
+.doux{color:var(--doux)}.petit{font-size:14px}.num{font-variant-numeric:tabular-nums}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Haut */
+.haut{display:flex;align-items:center;gap:8px;min-height:60px}
+.haut h1{font-size:18px;letter-spacing:-.03em;line-height:1.1;margin-right:auto}
+.haut h1 small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--doux);margin-top:3px}
+.rond{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--carte);box-shadow:inset 0 2px var(--filet),inset 0 -3px var(--bord-carte),var(--ombre)}
+.rond:active{transform:translateY(2px)}.rond img{width:28px}
+.rond[aria-busy=true] .ic{animation:tourne .8s linear infinite}
+
+/* Boutons */
+.bouton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 20px 3px;border-radius:18px;font-weight:600;background:var(--action);color:#fff;box-shadow:inset 0 2px rgb(255 255 255/.22),inset 0 -4px var(--bord-action),0 12px 24px -12px light-dark(rgb(198 42 27/.75),rgb(0 0 0/.7));transition:transform .12s}
+.bouton:active{transform:translateY(3px)}
+.bouton.second{background:var(--carte);color:var(--texte);box-shadow:inset 0 2px var(--filet),inset 0 -4px var(--bord-carte),var(--ombre)}
+.bouton.court{width:auto;min-height:44px;padding:0 14px 2px;font-size:14px;border-radius:14px}
+.bouton.teinte{background:color-mix(in srgb,currentColor 9%,transparent);color:var(--texte);box-shadow:none}
+
+/* La version en ligne */
+.enseigne{position:relative;display:grid;align-content:end;min-height:212px;padding:18px 18px 16px;border-radius:26px;background:var(--or);color:var(--or-texte);overflow:hidden;box-shadow:inset 0 2px light-dark(rgb(255 255 255/.55),#ffffff14)}
+.enseigne::before{content:"";position:absolute;right:-60px;bottom:-90px;width:290px;height:290px;border-radius:50%;background:var(--or-clair)}
+.enseigne img{position:absolute;right:-42px;bottom:4px;width:232px;transition:transform .3s var(--courbe)}
+.enseigne>div{position:relative;max-width:60%}
+.etat{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--succes)}
+.etat::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.enseigne>.etat{color:var(--ok-sur-or);position:absolute;top:16px;left:18px}
+.enseigne .etat:not(.ko)::before{animation:pouls 2.4s infinite}
+.grand{font-size:62px;font-weight:600;letter-spacing:-.06em;line-height:.9}
+.grand small{display:block;font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
+.enseigne p{margin-top:10px;font-size:14px;line-height:1.35;color:var(--or-doux)}
+.enseigne.panne{background:var(--texte);color:var(--fond)}.enseigne.panne::before{background:color-mix(in srgb,var(--fond) 12%,var(--texte))}
+.enseigne.panne p{color:color-mix(in srgb,var(--fond) 78%,var(--texte))}.enseigne.panne .etat{color:light-dark(#ffb765,#7d4300)}
+.enseigne.panne img{transform:rotate(-7deg)}
+
+/* Le ticket : ce qui partira */
+.ticket{position:relative;margin:0 10px;padding:18px 16px 8px;background:var(--papier);box-shadow:var(--ombre);border-radius:0 0 14px 14px}
+.ticket-tete{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.ticket-tete b{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.15}
+.ticket-tete>div{flex:1}
+.ticket li{display:flex;gap:12px;padding:11px 0;border-top:2px dotted var(--pointille);line-height:1.3;font-size:15px}
+.ticket li .n{flex:none;width:34px;color:var(--doux);font-weight:600}
+.ticket .tout{width:100%;min-height:48px;border-top:2px dotted var(--pointille);font-weight:600;font-size:14px}
+.ticket.vide{display:flex;align-items:center;gap:14px;padding:18px 16px}
+.ticket.vide img{width:52px}
+
+/* L'action, au pouce */
+.lancer{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(98px + env(safe-area-inset-bottom));width:min(calc(100% - 32px),398px)}
+.lancer .bouton{min-height:62px;font-size:18px;letter-spacing:-.02em;padding-left:104px;justify-content:flex-start}
+.lancer img{position:absolute;left:8px;bottom:9px;width:92px;pointer-events:none;transform-origin:50% 90%;filter:drop-shadow(0 4px 3px rgb(60 10 4/.4))}
+.lancer .bouton:active+img{transform:scale(1.03,.94)}
+.fondu{position:fixed;z-index:3;inset:auto 0 0;height:190px;background:linear-gradient(transparent,var(--fond) 58%);pointer-events:none}
+.fondu.bas{height:110px}
+
+/* Menu */
+.barre{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:calc(8px + env(safe-area-inset-bottom));width:min(calc(100% - 16px),414px);display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:28px;background:var(--carte);box-shadow:var(--ombre-menu),inset 0 2px var(--filet)}
+.barre button{display:grid;justify-items:center;align-content:end;gap:1px;min-height:70px;padding-bottom:7px;border-radius:22px;font-size:13px;font-weight:600;letter-spacing:-.03em}
+.barre img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 4px 3px rgb(53 40 18/.2));transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.barre [aria-current]{background:var(--or-ici);color:var(--or-texte);box-shadow:inset 0 -3px rgb(199 152 56/.23)}
+.barre [aria-current] img{transform:translateY(-6px) scale(1.14) rotate(-5deg)}
+
+/* Usage, serveur, historique */
+.bloc{margin-top:14px;padding:18px 16px;border-radius:22px;background:var(--carte);box-shadow:inset 0 2px var(--filet),var(--ombre)}
+.bloc h2{font-size:17px;letter-spacing:-.02em;margin-bottom:12px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 2px 0}
+.chiffres b{display:block;font-size:34px;letter-spacing:-.05em;line-height:1}.chiffres span{display:block;margin-top:5px;font-size:13px;line-height:1.25;color:var(--doux)}
+.jours{display:flex;align-items:flex-end;gap:4px;height:128px;touch-action:pan-y}
+.jours button{flex:1;height:100%;display:flex;align-items:flex-end}
+.jours i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--donnee-leger)}
+.jours [aria-pressed=true] i{background:var(--donnee)}
+.lu{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.lu b{font-size:24px;letter-spacing:-.04em}
+.bornes{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--doux)}
+.rangs li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px 12px;padding:7px 0}
+.rangs img{width:44px;height:44px;border-radius:12px;object-fit:cover}.rangs .ronde img{border-radius:50%;background:var(--creux)}
+.rangs b{font-size:15px}.rangs .v{color:var(--doux);font-size:14px}
+.fil{height:8px;border-radius:4px;background:var(--creux);overflow:hidden;margin-top:5px}.fil i{display:block;height:100%;border-radius:4px;background:var(--donnee)}
+.sante{display:flex;align-items:center;gap:14px}.sante img{width:76px}.sante b{display:block;font-size:26px;letter-spacing:-.04em;line-height:1.1}
+.jauges{display:grid;gap:16px}.jauges div>span{display:flex;justify-content:space-between;align-items:baseline}.jauges .fil{height:12px;border-radius:6px}.jauges .fil i{border-radius:6px}.jauges b{font-size:15px}
+.courbe{display:block;width:100%;height:120px;touch-action:pan-y;overflow:visible}
+.services li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--creux)}.services li:first-child{border:0;padding-top:0}.services li:last-child{padding-bottom:0}.services .etat{font-size:14px}
+.passe{position:relative;padding-left:26px}
+.passe::before{content:"";position:absolute;left:7px;top:22px;bottom:30px;width:2px;background:var(--trait);opacity:.45}
+.passe li{position:relative;padding:12px 0}
+.passe li::before{content:"";position:absolute;left:-26px;top:20px;width:16px;height:16px;border-radius:50%;background:var(--fond);box-shadow:inset 0 0 0 3px var(--trait)}
+.passe li.ici::before{background:var(--succes);box-shadow:none}
+.passe .l{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.passe b{font-size:20px;letter-spacing:-.03em}.passe p{font-size:14px;color:var(--doux)}
+
+/* Feuilles */
+dialog{border:0;padding:0;color:inherit}
+.feuille{width:100%;max-width:430px;max-height:92dvh;margin:auto auto 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));background:var(--surface);border-radius:26px 26px 0 0;overflow:auto}
+.feuille[open]{animation:monte .28s var(--courbe)}
+dialog::backdrop{background:var(--voile)}
+.feuille header{display:flex;align-items:start;gap:12px;margin-bottom:16px}.feuille header h2{flex:1;font-size:26px;letter-spacing:-.04em;line-height:1.1;padding-top:6px}
+.feuille header .rond{background:var(--creux);box-shadow:none}
+.passage{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;text-align:center;padding:16px 8px;border-radius:20px;background:var(--fond)}
+.passage b{display:block;font-size:44px;letter-spacing:-.06em;line-height:1}.passage span{font-size:14px;color:var(--doux)}.passage .vers b{color:var(--texte)}.passage .de b{color:var(--trait)}
+.note{display:flex;gap:10px;margin:14px 0 18px;font-size:14px;line-height:1.4}.note .ic{margin-top:-1px}
+.note.garde{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--alerte) 13%,var(--surface))}.note.garde .ic{color:var(--alerte)}
+.etapes{display:grid;gap:14px;margin:20px 2px 22px}.etapes li{display:flex;align-items:center;gap:12px;color:var(--doux)}
+.etapes li::before{content:"";flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--creux)}
+.etapes .cours{color:var(--texte);font-weight:600}.etapes .cours::before{box-shadow:none;border:3px solid var(--texte);border-right-color:transparent;animation:tourne .8s linear infinite}
+.etapes .fait{color:var(--texte)}.etapes .fait::before{box-shadow:none;background:var(--succes) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7.500 13.500l3.800 3.800L18.500 9.500' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.etapes .rate{color:var(--alerte);font-weight:600}.etapes .rate::before{content:"!";display:grid;place-items:center;box-shadow:none;background:var(--alerte);color:var(--surface)}
+.fin{text-align:center;padding-top:6px}.fin img{width:210px;margin:0 auto 10px;transform-origin:50% 90%}.fin.sonne img{animation:ding .7s .1s 2}
+.fin h2{font-size:32px;letter-spacing:-.05em;line-height:1.05}.fin p{margin:8px auto 20px;max-width:30ch;color:var(--doux)}
+.pile{display:grid;gap:10px}
+.garanties li{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--creux)}.garanties li:first-child{border:0}
+.garanties .ic{width:28px;height:28px;justify-self:center}.garanties b{display:block;line-height:1.2}
+.relier li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:10px 0}.relier .vue{height:96px;border-radius:18px;background:var(--or);color:var(--or-texte);display:grid;place-items:center}.relier .vue svg{width:56px;height:56px}
+.relier b{display:block;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.cas{display:grid;gap:8px}.cas button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-radius:16px;background:var(--fond);font-weight:600;text-align:left}.cas [aria-pressed=true]{background:var(--or-ici);color:var(--or-texte)}
+/* Face ID (simulé) */
+.face{width:168px;height:168px;margin:auto;border-radius:34px;background:#1c1c1e;color:#fff}.face[open]{display:grid;place-items:center;align-content:center;gap:10px}
+.face svg{width:74px;height:74px;fill:none;stroke:#4cd964;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.face .visage{animation:cherche 1.3s ease-in-out infinite}.face.bon .visage,.face:not(.bon) .coche{display:none}
+.essai{display:block;margin:18px auto 0;min-height:44px;font-size:13px;color:var(--doux)}
+
+@keyframes tourne{to{transform:rotate(1turn)}}
+@keyframes monte{from{transform:translateY(60px);opacity:0}}
+@keyframes ding{20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1deg)}}
+@keyframes pouls{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 50%,transparent)}60%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes cherche{50%{transform:scale(.9);opacity:.65}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+@media (max-width:360px){.lancer .bouton{font-size:15px;padding-left:92px;padding-right:8px}.lancer img{width:80px}.grand{font-size:52px}.enseigne img{width:196px}.chiffres b{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="tel">
+  <header class="haut">
+    <h1>Tour de contrôle<small id="maj">À jour, il y a 1 min</small></h1>
+    <button class="rond" id="b-garde" aria-label="Sécurité de cet iPhone"><img src="img/cle.webp" alt=""></button>
+    <button class="rond" id="b-maj" aria-label="Actualiser"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.300 5.700"/><path d="M20 4v7h-7"/></svg></button>
+  </header>
+  <main id="page"></main>
+  <button class="essai" id="b-cas">Maquette, chiffres d'exemple. <b>Essayer d'autres cas</b></button>
+</div>
+<div class="fondu" id="fondu"></div>
+<div class="lancer" id="lancer"><button class="bouton" id="b-lancer"></button><img src="img/sonnette.webp" alt=""></div>
+<nav class="barre" id="barre" aria-label="Parties"></nav>
+
+<dialog class="feuille" id="feuille"></dialog>
+<dialog class="face" id="face" aria-label="Face ID, simulé">
+  <svg class="visage" viewBox="0 0 64 64"><path d="M4 18V11a7 7 0 0 1 7-7h7M46 4h7a7 7 0 0 1 7 7v7M60 46v7a7 7 0 0 1-7 7h-7M18 60h-7a7 7 0 0 1-7-7v-7M20 24v5M44 24v5M33 23v11a3 3 0 0 1-3 3h-1M22 45c5.500 5 14.500 5 20 0"/></svg>
+  <svg class="coche" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><path d="M20 33l8.500 8.500L45 24"/></svg>
+  <span>Face ID</span>
+</dialog>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const html = (e, h) => { e.innerHTML = h; };
+const trait = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  fermer: trait('<path d="M6 6l12 12M18 6L6 18"/>'),
+  fleche: trait('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+  attention: trait('<path d="M12 4l9 16H3zM12 10v4M12 17v.01"/>'),
+  visage: trait('<path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M8 9v1.500M16 9v1.500M12.500 9v4h-1M8.500 16c2 1.700 5 1.700 7 0"/>'),
+  colis: trait('<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>'),
+  livre: trait('<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>'),
+  retirer: trait('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M3 3l18 18"/>'),
+  ouvrir: trait('<path d="M7 17L17 7M9 7h8v8"/>'),
+};
+
+// Les vraies versions du projet ; l'usage et le serveur sont des exemples.
+const NOUVEAUTES = [
+  [233, "Nouvel An : les ballons, vérifiés sur petit téléphone"], [232, "Nouvel An : étoiles, confettis et feux d'artifice"],
+  [231, "Jeux : rejoindre avec un code"], [230, "Recos : Stremio et « Mes applis »"],
+  [229, "Recos : l'import YouTube Music suit bien la copie"], [228, "Jeux rangés, favoris et derniers joués"],
+  [227, "Dossier de livraison de la Version 225"], [226, "Recos : films, sons, restos et bons plans"],
+];
+const JOURS = [4, 5, 3, 6, 7, 5, 6, 8, 9, 7, 8, 6, 9, 7];
+const JEUX = [["lucarne", "La lucarne", 34], ["poids", "Le poids lourd", 27], ["bal", "Le bal masqué", 19], ["tour", "La tour du Roi gobelin", 16], ["course", "La course du rat", 11]];
+const GENS = [["chat", "Le Chat", "3 h 10"], ["gobelin", "Le Roi gobelin", "2 h 25"], ["nain", "Le Nain", "1 h 50"]];
+const ONGLETS = [["versions", "Versions", "liste"], ["usage", "Usage", "manette"], ["serveur", "Serveur", "reglages"], ["historique", "Historique", "recents"]];
+const CAS = { nouveautes: "Des nouveautés à lancer", ajour: "Rien à lancer", panne: "Le site ne répond plus", echec: "Une mise en ligne qui échoue", premiere: "Relier l'iPhone, la première fois" };
+
+const e = { onglet: "versions", cas: "nouveautes", ligne: 225, avant: 218, depuis: "4 j 18 h", tout: false, jour: 13, occupe: false };
+const panne = () => e.cas === "panne";
+const attend = () => e.ligne !== 233;
+
+/* ----- Pages ----- */
+const pages = {
+  versions() {
+    const n = NOUVEAUTES.filter((x) => x[0] > e.ligne);
+    const vues = e.tout ? n : n.slice(0, 3);
+    return `<section class="enseigne ${panne() ? "panne" : ""}" aria-label="Version en ligne"><img src="img/nain.webp" alt=""><span class="etat ${panne() ? "ko" : ""}">${panne() ? "Ne répond plus" : "En ligne"}</span>
+      <div>
+      <div class="grand num"><small>Version</small>${e.ligne}</div>
+      <p>${panne() ? "Depuis 8 h 42, il y a 6 min" : `Répond en 142 ms<br>Depuis ${e.depuis}`}</p></div></section>` +
+    (attend() ? `<section class="ticket" aria-label="Ce qui partira"><div class="ticket-tete"><div><b>${n.length} nouveautés prêtes</b><span class="petit doux">En préproduction, Version 233</span></div>
+      <a class="bouton court teinte" style="text-decoration:none" href="https://preprod.lacommandeduminax.com">Voir ${I.ouvrir}</a></div>
+      <ul>${vues.map(([v, t]) => `<li><span class="n num">${v}</span><span>${t}</span></li>`).join("")}</ul>
+      ${e.tout ? "" : `<button class="tout" data-tout>Voir les ${n.length - 3} autres</button>`}</section>`
+    : `<section class="ticket vide"><img src="img/liste.webp" alt=""><div><b>Rien à lancer</b><br><span class="petit doux">La préproduction a la même version.</span></div></section>`);
+  },
+  usage() {
+    const max = Math.max(...JOURS);
+    return `<section class="chiffres num"><div><b>7</b><span>actifs aujourd'hui</span></div><div><b>12</b><span>actifs cette semaine</span></div><div><b>107</b><span>parties cette semaine</span></div></section>
+    <section class="bloc"><div class="lu" id="lu"></div><div class="jours">${JOURS.map((v, i) => `<button data-jour="${i}" aria-label="${jour(i)} : ${v} personnes"><i style="height:${(v / max) * 100}%"></i></button>`).join("")}</div><div class="bornes"><span>${jour(0)}</span><span>aujourd'hui</span></div></section>
+    <section class="bloc"><h2>Les jeux de la semaine</h2><ul class="rangs">${JEUX.map(([k, t, v]) => `<li><img src="img/jeu-${k}.webp" alt=""><div><b>${t}</b><div class="fil"><i style="width:${(v / JEUX[0][2]) * 100}%"></i></div></div><span class="v num">${v}</span></li>`).join("")}</ul></section>
+    <section class="bloc"><h2>Les plus présents</h2><ul class="rangs">${GENS.map(([k, t, v]) => `<li class="ronde"><img src="img/tete-${k}.webp" alt=""><b>${t}</b><span class="v num">${v}</span></li>`).join("")}</ul></section>`;
+  },
+  serveur() {
+    const j = [["Processeur", 9, "9 %"], ["Mémoire", 46, "1,8 Go sur 4"], ["Disque", 31, "50 Go libres"]];
+    const s = [["Site en ligne", !panne()], ["Préproduction", true], ["Base de données", true], ["Accès web", true]];
+    return `<section class="sante"><img src="img/reglages.webp" alt=""><div><b>${panne() ? "Le site est tombé" : "Tout va bien"}</b><span class="doux petit">${panne() ? "Le serveur, lui, marche normalement" : "Allumé depuis 12 jours"}</span></div></section>
+    <section class="bloc jauges">${j.map(([t, v, x]) => `<div><span><b>${t}</b><span class="doux petit num">${x}</span></span><div class="fil"><i style="width:${v}%"></i></div></div>`).join("")}</section>
+    <section class="bloc"><div class="lu" id="lu-ms"></div><svg class="courbe" id="courbe" role="img" aria-label="Temps de réponse du site sur 24 heures"></svg><div class="bornes"><span>hier, 8 h 50</span><span>maintenant</span></div></section>
+    <section class="bloc"><ul class="services">${s.map(([t, ok]) => `<li><span>${t}</span><span class="etat" ${ok ? "" : 'style="color:var(--alerte)"'}>${ok ? "en marche" : "arrêté"}</span></li>`).join("")}<li><span>Dernière sauvegarde</span><span class="doux petit">cette nuit, 3 h 30</span></li></ul></section>`;
+  },
+  historique() {
+    const v = [[233, "Nouvel An, Recos et jeux rangés", "aujourd'hui"], [225, "Corrections des écrans et des salons", "24 déc., 13 h 27"], [218, "Affiches en 3D, nouveau visage du Nain", "23 déc., midi"]].filter((x) => x[0] <= e.ligne || x[0] === 225);
+    return `<h2 style="font-size:26px;letter-spacing:-.04em;margin:6px 0 8px">Mises en ligne</h2><ul class="passe">${v.map(([n, t, d]) => `<li class="${n === e.ligne ? "ici" : ""}"><div class="l"><b class="num">Version ${n}</b>${n === e.ligne ? '<span class="etat petit">en ligne</span>' : n === e.avant ? `<button class="bouton second court" data-retour="${n}">Remettre</button>` : ""}</div><p>${t}<br>${d}</p></li>`).join("")}</ul>`;
+  },
+};
+function jour(i) { const d = new Date(2026, 11, 29 - (13 - i)); return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); }
+
+function dessiner() {
+  html($("#page"), pages[e.onglet]());
+  html($("#barre"), ONGLETS.map(([k, t, i]) => `<button data-onglet="${k}" ${k === e.onglet ? 'aria-current="page"' : ""}><img src="img/${i}.webp" alt="">${t}</button>`).join(""));
+  const montre = e.onglet === "versions" && (attend() || panne());
+  $("#lancer").hidden = !montre;
+  $("#fondu").className = "fondu" + (montre ? "" : " bas");
+  $("#b-lancer").textContent = panne() ? `Remettre la ${e.avant}` : "Mettre en ligne la 233";
+  if (e.onglet === "usage") lireJour(e.jour);
+  if (e.onglet === "serveur") courbe();
+}
+function lireJour(i) {
+  e.jour = i;
+  html($("#lu"), `<b class="num">${JOURS[i]} personnes</b><span class="doux petit">${i === 13 ? "aujourd'hui" : jour(i)}</span>`);
+  document.querySelectorAll("[data-jour]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.jour === i)));
+}
+const MESURES = Array.from({ length: 72 }, (_, i) => Math.round(138 + 16 * Math.sin(i / 6) + 11 * Math.sin(i * 1.9) + (i === 37 ? 120 : i === 38 ? 60 : 0)));
+function courbe() {
+  const s = $("#courbe"), L = s.clientWidth, H = 120, max = 300;
+  const pts = panne() ? MESURES.slice(0, 70) : MESURES;
+  const X = (i) => 4 + (i / 71) * (L - 8), Y = (v) => H - 4 - (v / max) * (H - 10);
+  const d = pts.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  const poser = (i) => {
+    html(s, `<path d="${d}L${X(pts.length - 1)} ${H}L4 ${H}Z" fill="var(--donnee)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--donnee)" stroke-width="2.500" stroke-linejoin="round"/>
+      <path d="M${X(i)} 0V${H}" stroke="var(--trait)"/><circle cx="${X(i)}" cy="${Y(pts[i])}" r="6" fill="var(--donnee)" stroke="var(--carte)" stroke-width="3"/>`);
+    const m = (71 - i) * 20;
+    html($("#lu-ms"), `<b class="num">${pts[i]} ms</b><span class="doux petit">${m ? "il y a " + (m >= 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") : m + " min") : "temps de réponse"}</span>`);
+  };
+  poser(pts.length - 1);
+  s.onpointerdown = s.onpointermove = (ev) => { const r = s.getBoundingClientRect(); poser(Math.max(0, Math.min(pts.length - 1, Math.round(((ev.clientX - r.left) / r.width) * 71)))); };
+}
+
+/* ----- Feuilles ----- */
+const F = $("#feuille");
+const entete = (t) => `<header><h2>${t}</h2><button class="rond" data-fermer aria-label="Fermer">${I.fermer}</button></header>`;
+function ouvrir(h) { html(F, h); F.scrollTop = 0; if (!F.open) F.showModal(); }
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function demander(cible) {
+  const retour = cible < e.ligne;
+  e.cible = cible;
+  ouvrir(`${entete(retour ? "Revenir en arrière" : "Mettre en ligne")}
+    <div class="passage"><div class="de"><b class="num">${e.ligne}</b><span>en ligne</span></div>${I.fleche}<div class="vers"><b class="num">${cible}</b><span>${retour ? "déjà testée" : "8 nouveautés"}</span></div></div>
+    ${retour ? `<p class="note garde">${I.attention}<span>Le site retrouve l'ancienne version. Ce que tes amis ont écrit entre-temps est gardé.</span></p>`
+      : `<p class="note">${I.attention}<span>Le site peut s'arrêter quelques secondes. Si la nouvelle version ne démarre pas, l'ancienne revient toute seule.</span></p>`}
+    <button class="bouton" id="b-face">${I.visage} Confirmer avec Face ID</button>`);
+  $("#b-face").onclick = partir;
+}
+async function partir() {
+  if (e.occupe) return;
+  e.occupe = true;
+  const v = $("#face"); v.classList.remove("bon"); v.showModal();
+  await attendre(1300); v.classList.add("bon"); await attendre(550); v.close();
+  const ETAPES = ["Face ID vérifié", "Préparation du serveur", "Mise à jour de la base", `Démarrage de la Version ${e.cible}`, "Vérification du site"];
+  const rate = e.cas === "echec";
+  ouvrir(`<header><h2>La ${e.cible} part en ligne</h2></header><ol class="etapes" aria-live="polite">${ETAPES.map((t) => `<li>${t}</li>`).join("")}</ol><p class="note">${I.retirer.replace("M3 3l18 18", "M11 18h2")}<span>Tu peux verrouiller ton iPhone, ça continue sur le serveur.</span></p>`);
+  const li = [...F.querySelectorAll("li")];
+  for (let i = 0; i < li.length; i++) {
+    li[i].className = "cours"; await attendre(i ? 950 : 350);
+    if (rate && i === 3) { li[i].className = "rate"; li[i].textContent = "La nouvelle version ne démarre pas"; await attendre(1300); break; }
+    li[i].className = "fait";
+  }
+  await attendre(400);
+  e.occupe = false;
+  if (rate) return ouvrir(`<div class="fin"><img src="img/sonnette.webp" alt="" style="filter:grayscale(1)"><h2>La ${e.ligne} est toujours en ligne</h2><p>La ${e.cible} n'a pas démarré. Tes amis n'ont rien perdu.</p><div class="pile"><button class="bouton" id="b-copie">Copier pour Claude</button><button class="bouton second" data-fermer>Fermer</button></div></div>`),
+    $("#b-copie").onclick = (ev) => { const b = ev.currentTarget; Promise.resolve(navigator.clipboard?.writeText("Mise en ligne arrêtée au démarrage (exemple de la maquette).")).catch(() => {}); b.textContent = "Copié"; };
+  e.avant = e.ligne; e.ligne = e.cible; e.depuis = "à l'instant"; e.cas = "nouveautes"; e.tout = false;
+  dessiner();
+  $(".enseigne p") && ($(".enseigne p").innerHTML = "Répond en 139 ms<br>Lancée à l'instant");
+  ouvrir(`<div class="fin sonne"><img src="img/sonnette.webp" alt=""><h2>C'est en ligne</h2><p>La Version ${e.ligne} répond sur lacommandeduminax.com.</p><div class="pile"><a class="bouton second" style="text-decoration:none" href="https://lacommandeduminax.com">Ouvrir le site ${I.ouvrir}</a><button class="bouton teinte" data-fermer>Fermer</button></div></div>`);
+}
+function garde() {
+  ouvrir(`${entete("Qui peut lancer")}<ul class="garanties">
+    <li>${I.visage}<div><b>Toi, sur cet iPhone</b><span class="petit doux">Face ID à chaque lancement</span></div></li>
+    <li>${I.colis}<div><b>Seulement une version déjà testée</b><span class="petit doux">Elle doit avoir marché en préproduction</span></div></li>
+    <li>${I.livre}<div><b>Tout est noté</b><span class="petit doux">Chaque lancement reste dans l'historique</span></div></li>
+    <li>${I.retirer}<div><b>iPhone perdu</b><span class="petit doux">Tu le retires depuis ton Mac, il ne peut plus rien</span></div></li></ul>
+    <button class="bouton teinte" style="margin-top:12px" id="b-retirer">Retirer cet iPhone</button>`);
+  $("#b-retirer").onclick = premiere;
+}
+function premiere() {
+  ouvrir(`${entete("Relier ton iPhone")}<ol class="relier">
+    <li><span class="vue"><svg viewBox="0 0 56 56" fill="currentColor"><path fill-rule="evenodd" d="M4 4h18v18H4zm5 5v8h8V9zM34 4h18v18H34zm5 5v8h8V9zM4 34h18v18H4zm5 5v8h8v-8z"/><path d="M27 4h4v8h-4zM27 17h4v9h-9v-4h5zM34 27h9v4h-9zM47 27h5v9h-5zM34 36h7v6h-7zM44 42h8v10h-8zM29 34h-4v9h4zM27 47h12v5H27zM4 27h12v4H4z"/></svg></span><div><b>Scanne le code</b><span class="petit doux">Affiché par la Tour de ton Mac, valable 5 minutes</span></div></li>
+    <li><span class="vue">${I.visage}</span><div><b>Montre ton visage</b><span class="petit doux">Une seule fois pour relier</span></div></li>
+    <li><span class="vue"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22h-6v28h32V22h-6M28 34V6M19 14l9-9 9 9"/></svg></span><div><b>Ajoute-la à l'écran d'accueil</b><span class="petit doux">Partager, puis « Sur l'écran d'accueil »</span></div></li></ol>
+    <button class="bouton" style="margin-top:14px" data-fermer>C'est fait</button>`);
+}
+function choisirCas() {
+  ouvrir(`${entete("Essayer un cas")}<div class="cas">${Object.entries(CAS).map(([k, t]) => `<button data-cas="${k}" aria-pressed="${k === e.cas}">${t}</button>`).join("")}</div>`);
+}
+
+/* ----- Gestes ----- */
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.onglet) { e.onglet = d.onglet; dessiner(); scrollTo(0, 0); }
+  else if ("tout" in d) { e.tout = true; dessiner(); }
+  else if (d.jour) lireJour(+d.jour);
+  else if (d.retour) demander(+d.retour);
+  else if ("fermer" in d) F.close();
+  else if (d.cas) {
+    Object.assign(e, { cas: d.cas, ligne: d.cas === "ajour" ? 233 : 225, avant: 218, depuis: d.cas === "ajour" ? "2 h" : "4 j 18 h", tout: false, onglet: "versions" });
+    dessiner(); scrollTo(0, 0); d.cas === "premiere" ? premiere() : F.close();
+  }
+});
+$("#b-lancer").onclick = () => demander(panne() ? e.avant : 233);
+$("#b-garde").onclick = garde;
+$("#b-cas").onclick = choisirCas;
+$("#b-maj").onclick = async (ev) => { const b = ev.currentTarget; b.setAttribute("aria-busy", "true"); await attendre(900); b.removeAttribute("aria-busy"); $("#maj").textContent = "À jour, à l'instant"; };
+F.addEventListener("cancel", (ev) => { if (e.occupe) ev.preventDefault(); });
+F.addEventListener("click", (ev) => { if (ev.target === F && !e.occupe && ev.clientY < F.getBoundingClientRect().top) F.close(); });
+$("#face").addEventListener("cancel", (ev) => ev.preventDefault());
+const redim = new ResizeObserver(() => { if (e.onglet === "serveur") courbe(); });
+redim.observe(document.body);
+dessiner();
+}
+</script>
+</body>
+</html>

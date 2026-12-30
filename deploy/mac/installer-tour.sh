@@ -5,7 +5,8 @@
 # Installe la « Tour de contrôle » : une app avec les versions en ligne et en préproduction, ce qui partira,
 # les stats d'usage, l'état du serveur, l'historique, et le bouton de mise en ligne.
 # 1. crée la clé ~/.ssh/minax-tableau (sans phrase secrète) : elle ne peut que LIRE l'état du serveur ;
-# 2. prépare le serveur avec ta clé habituelle (utilisateur debian) : deploy/tableau/preparer-tableau.sh ;
+# 2. prépare le serveur avec ta clé habituelle (utilisateur debian) : deploy/tableau/preparer-tableau.sh, puis
+#    deploy/tour/preparer-tour.sh (la Tour sur l'iPhone) ;
 # 3. construit l'app (swiftc, outils en ligne de commande d'Apple) dans ~/Applications, et la met dans le Dock
 #    à la place de l'ancienne app « Mise en production ».
 # La mise en ligne garde la clé ~/.ssh/minax-production et sa phrase secrète, tapée dans l'app à chaque fois.
@@ -42,8 +43,11 @@ if [ -z "$SANS_SERVEUR" ]; then
   mkdir "$travail/envoi"
   cp -R "$DEPOT/deploy/tableau" "$travail/envoi/tableau"
   cp "$CLE.pub" "$travail/envoi/minax-tableau.pub"
-  COPYFILE_DISABLE=1 tar -C "$travail/envoi" -czf - tableau minax-tableau.pub | ssh "$ADMIN@$HOTE" \
-    'set -e; d="$(mktemp -d)"; tar -xzf - -C "$d"; sudo bash "$d/tableau/preparer-tableau.sh" "$d"; rm -rf "$d"'
+  # La Tour de l'iPhone (deploy/tour/) : ses programmes et sa page.
+  cp -R "$DEPOT/deploy/tour" "$travail/envoi/tour"
+  cp "$DEPOT/deploy/serveur/minax-deployer" "$travail/envoi/minax-deployer"
+  COPYFILE_DISABLE=1 tar -C "$travail/envoi" -czf - tableau tour minax-tableau.pub minax-deployer | ssh "$ADMIN@$HOTE" \
+    'set -e; d="$(mktemp -d)"; tar -xzf - --no-same-owner -C "$d"; sudo bash "$d/tableau/preparer-tableau.sh" "$d"; sudo bash "$d/tour/preparer-tour.sh" "$d"; rm -rf "$d"'
 fi
 
 echo "== Construction de l'app"
