@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: prototype à essayer (30/12), avis du PO attendu
 dépend de: rien
 branche: claude/project-thread-e92403
-pr: PRNUM
+pr: 233
 ---
 # Tout droit : un jeu de minage incrémental
 
