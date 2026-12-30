@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tout droit</title>
+<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Roches aux couleurs vives, éclats, dynamite et marmottes ; dans l'esprit d'un clicker de mine en blocs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120c08">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body data-lieu="mine">
+<canvas id="scene" aria-label="La galerie. Reste appuyé sur un bloc pour creuser. Au clavier : flèches et espace."></canvas>
+
+<header id="haut">
+  <div id="sacs" aria-live="off"></div>
+  <div id="route"><svg id="profil" viewBox="0 0 200 44" aria-hidden="true"></svg><b id="metres">0 m</b><div id="lampe" role="meter" aria-label="Lampe"><i></i></div></div>
+  <button id="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+
+<div id="titre"><h1>Tout droit</h1><p>Reste appuyé pour creuser</p></div>
+<div id="annonce" aria-live="polite"></div>
+
+<section id="camp" hidden aria-label="Le bivouac">
+  <div id="bilan"></div>
+  <div id="carte"><canvas id="papier" width="860" height="860"></canvas><svg id="sentiers"></svg><div id="arrets"></div></div>
+  <aside id="fiche"><div id="detail"></div><button id="partir" class="panneau">Repartir</button></aside>
+</section>
+
+<section id="forge" hidden><div class="rayons"></div><img alt=""><h2></h2><p></p></section>
+
+<section id="sortie" hidden>
+  <svg id="vallee" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div id="dehors"><p class="bulle">C'était tout droit.</p><img src="randonneur.webp" alt="Le Randonneur"></div>
+  <div id="fin"><h2>Montagne percée</h2><p id="chiffres"></p><button id="suivante" class="panneau">La suivante</button></div>
+</section>
+
+<dialog id="feuille">
+  <h2>Réglages</h2>
+  <label for="r-bruits">Bruitages<input id="r-bruits" type="range" min="0" max="100"></label>
+  <label for="r-musique">Musique<input id="r-musique" type="range" min="0" max="100"></label>
+  <div class="essai"><button id="loin">Voir plus loin</button><button id="zero">Tout recommencer</button></div>
+  <p>« Voir plus loin » joue à ta place jusqu'à la roche suivante. Pour l'essai seulement.</p>
+  <button id="fermer" class="panneau">Reprendre</button>
+</dialog>
+<p id="panne" hidden>Ce navigateur n'affiche pas la 3D. Essaie avec Safari ou Chrome à jour.</p>
+
+<script src="regles.js"></script>
+<script src="partie.js"></script>
+<script src="robot.js"></script>
+<script src="nuanceurs.js"></script>
+<script src="moteur.js"></script>
+<script src="scene.js"></script>
+<script src="sons.js"></script>
+<script src="icones.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
