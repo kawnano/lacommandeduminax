@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { imageSite } from "@/lib/images";
 import { THEME_DE, quand, type GenreReco, type RecoDTO, type Verbe } from "@/lib/recos";
 import { Icone } from "@/components/ui/Icone";
+import { TexteAvis } from "./Avis";
 import { useRecos } from "./contexte";
-import { cadrer } from "./decor";
+import { DECORS, cadrer } from "./decor";
 import { ImageOeuvre, Objet, Ou, Tete, precisionDe } from "./morceaux";
 import { Dire, Mots, Reactions, useRepartie } from "./Reactions";
 
@@ -15,7 +16,7 @@ const LARGE = "(min-width: 46rem)";
 /** Encore dedans : c'est dit à côté de l'heure. */
 const ENCORE: Record<Verbe, string> = { regarde: "le regarde", ecoute: "l'écoute", lit: "le lit", joue: "y joue" };
 
-/** Une reco dans le fil : qui la conseille, l'œuvre en entier, les réactions juste dessous, puis le titre, la phrase et les mots. */
+/** Une reco dans le fil : qui la conseille, l'œuvre en entier, les réactions juste dessous, puis le titre, son avis et les mots. */
 export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; premiere: boolean }) {
   const { moi, admin, maintenant, nom, ouvrir } = useRecos();
   const lieu = useRef<HTMLSpanElement>(null);
@@ -65,7 +66,7 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
           </button>
         )}
       </header>
-      <button type="button" className="r-visuel" aria-label={`${r.titre}, en grand`} onClick={() => ouvrir({ quoi: "grand", id: r.id })}>
+      <button type="button" className="r-visuel" style={{ "--sol": DECORS[theme].sol } as React.CSSProperties} aria-label={`${r.titre}, en grand`} onClick={() => ouvrir({ quoi: "grand", id: r.id })}>
         <span ref={lieu} className="lieu3d" data-lieu={theme} style={{ "--forme": FORME[r.genre] ?? 0.667 } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element -- décor fixe servi par notre serveur ; jamais chargé au téléphone, où il est caché */}
           <img ref={decor} src={imageSite(`/recos/lieu-${theme}.webp`)} alt="" className="r-decor" loading="lazy" decoding="async" draggable={false} />
@@ -96,7 +97,12 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
           <small>{precisionDe(r)}</small>
           <Ou r={r} />
         </div>
-        {(repartie ?? r.phrase) && <p className={`r-dit bulle-dit${repartie ? " r-reagit" : ""}`}>{repartie ?? r.phrase}</p>}
+        {(repartie || r.phrase || r.plus.length > 0 || r.moins.length > 0) && (
+          <div className="r-dit bulle-dit" data-repartie={repartie ? "" : undefined}>
+            <TexteAvis avis={r} />
+            {repartie && <p className="r-reagit">{repartie}</p>}
+          </div>
+        )}
         <Mots r={r} derniers={2} />
         <div className="echange" data-ferme={parle ? undefined : ""}>
           <Dire r={r} champ={champ} />

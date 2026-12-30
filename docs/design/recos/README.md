@@ -14,6 +14,8 @@ De haut en bas, partout pareil :
 
 Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
 
+L'avis (30/12) : jusqu'à 1 500 caractères, et jusqu'à six « plus » et six « moins » courts, si on veut. Dans le fil, la bulle montre l'essentiel : quatre lignes de texte, ou deux lignes et les deux premiers points de chaque côté. Toucher la bulle ouvre tout sur place, « Réduire » la referme ; un avis court s'affiche en entier, comme avant. Même règle en grand et au tirage au sort. Sur ordinateur, l'œuvre suit la lecture d'un long avis. Pour écrire : on touche « Les plus » ou « Les moins » dans sa bulle, la ligne suivante arrive toute seule, une ligne vide ne compte pas. Ce qu'on écrit est gardé si la feuille se ferme par mégarde. Images : `plus-moins.py`.
+
 Une affiche à la fois, sur téléphone comme sur ordinateur. Dès la tablette, la carte prend toute la largeur : l'œuvre dans son lieu en 3D à gauche (l'écran du cinéma, la télé du salon, la pochette sur le disque), la phrase, le titre, les réactions et les mots à droite. Elle est réglée sur la hauteur de la fenêtre.
 
 Pas de rangée « En ce moment », elle faisait doublon avec les recos. Si la personne est encore dedans, c'est écrit à côté de l'heure (« l'écoute en ce moment »). Toucher sa tête montre tout ce qu'elle regarde, écoute, lit ou joue.
@@ -63,7 +65,7 @@ Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), 
 
 ## Où le trouver
 
-Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Sur le site, l'adresse s'écrit à la main : les adresses proposées de la maquette étaient inventées, leur source reste à choisir. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
+Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », son avis. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Sur le site, l'adresse s'écrit à la main : les adresses proposées de la maquette étaient inventées, leur source reste à choisir. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
 
 ## Écouter, regarder, importer
 

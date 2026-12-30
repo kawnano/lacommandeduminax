@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { envoyerFichier } from "@/components/envoiFichier";
 import { Icone } from "@/components/ui/Icone";
 import { imageSite } from "@/lib/images";
-import { LONGUEUR_NOM, LONGUEUR_OU, LONGUEUR_PHRASE, LONGUEUR_PRECISION, NOM_SERVICE, VERBES, estCarte, lireLien, serviceDe, type ApercuPlaylist, type GenreReco, type RechercheRecosDTO, type TrouvailleReco, type Verbe } from "@/lib/recos";
+import { LONGUEUR_NOM, LONGUEUR_OU, LONGUEUR_PRECISION, NOM_SERVICE, VERBES, estCarte, lireLien, serviceDe, type ApercuPlaylist, type GenreReco, type RechercheRecosDTO, type TrouvailleReco, type Verbe } from "@/lib/recos";
 import type { Id, Resultat } from "@/lib/types";
+import { MonAvis, useAvis } from "./Avis";
 import { useRecos } from "./contexte";
-import { Fleche } from "./Reactions";
-import { HautFeuille, ImageOeuvre, NOM_GENRE, Objet, Tete, Vitrine } from "./morceaux";
+import { HautFeuille, ImageOeuvre, NOM_GENRE, Objet, Vitrine } from "./morceaux";
 
 const QUESTION: Record<Verbe, [string, string]> = {
   regarde: ["Tu regardes quoi ?", "Un film, une série"],
@@ -134,35 +134,10 @@ export function Chercher({ verbe }: { verbe: Verbe | null }) {
   );
 }
 
-/** Ma phrase, dans la bulle de ma figurine, et la flèche pour envoyer. */
-function MaPhrase({ phrase, changer, envoie, erreur, focus = false }: { phrase: string; changer: (t: string) => void; envoie: boolean; erreur: string | null; focus?: boolean }) {
-  const { moi } = useRecos();
-  const champ = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (focus) champ.current?.focus({ preventScroll: true });
-  }, [focus]);
-  return (
-    <>
-      <div className="parole">
-        <Tete de={moi} />
-        <textarea ref={champ} className="r-dit" rows={2} maxLength={LONGUEUR_PHRASE} placeholder="Dis pourquoi…" aria-label="Ta phrase" value={phrase} onChange={(e) => changer(e.target.value)} />
-        <button className="rond envoi" aria-label="Envoyer" disabled={envoie} aria-busy={envoie}>
-          <Fleche />
-        </button>
-      </div>
-      {erreur && (
-        <p className="sous" role="alert">
-          {erreur}
-        </p>
-      )}
-    </>
-  );
-}
-
-/** L'œuvre choisie, puis sa phrase. */
+/** L'œuvre choisie, puis son avis. */
 export function Composer({ trouvaille: t }: { trouvaille: TrouvailleReco }) {
   const { ajouter, ouvrir } = useRecos();
-  const [phrase, setPhrase] = useState("");
+  const { avis, changer, parti } = useAvis(t.cle);
   const [envoie, setEnvoie] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   return (
@@ -170,7 +145,7 @@ export function Composer({ trouvaille: t }: { trouvaille: TrouvailleReco }) {
       onSubmit={async (e) => {
         e.preventDefault();
         setEnvoie(true);
-        setErreur(await ajouter({ genre: "oeuvre", cle: t.cle, phrase }));
+        setErreur(parti(await ajouter({ genre: "oeuvre", cle: t.cle, ...avis })));
         setEnvoie(false);
       }}
     >
@@ -183,7 +158,7 @@ export function Composer({ trouvaille: t }: { trouvaille: TrouvailleReco }) {
           <b>{t.titre}</b>
           {t.precision && <small>{t.precision}</small>}
         </div>
-        <MaPhrase phrase={phrase} changer={setPhrase} envoie={envoie} erreur={erreur} focus />
+        <MonAvis avis={avis} changer={changer} envoie={envoie} erreur={erreur} focus />
       </div>
     </form>
   );
@@ -200,14 +175,14 @@ const RAYONS: [GenreMain, string][] = [
   ["jeu", "/menu/manette.webp"],
 ];
 
-/** Ajouter soi-même, sur un seul écran : une photo, un nom, une adresse ou un lien (reconnu tout seul), et sa phrase. */
+/** Ajouter soi-même, sur un seul écran : une photo, un nom, une adresse ou un lien (reconnu tout seul), et son avis. */
 export function ALaMain({ genre, nom: depart }: { genre: GenreReco; nom: string }) {
   const { ajouter, ouvrir } = useRecos();
   const [rayon, setRayon] = useState<GenreMain>(genre === "playlist" ? "film" : genre);
   const [nom, setNom] = useState(depart);
   const [ou, setOu] = useState("");
   const [precision, setPrecision] = useState("");
-  const [phrase, setPhrase] = useState("");
+  const { avis, changer, parti } = useAvis(`main:${genre}`);
   const [photo, setPhoto] = useState<string | null>(null);
   const [envoie, setEnvoie] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -232,7 +207,7 @@ export function ALaMain({ genre, nom: depart }: { genre: GenreReco; nom: string 
           setErreur(p.message);
           envoi.current = null;
           setPhoto(null);
-        } else setErreur(await ajouter({ genre: rayon, nom, precision: precision || undefined, ou: ou || undefined, photoId: p?.donnees.id, phrase }));
+        } else setErreur(parti(await ajouter({ genre: rayon, nom, precision: precision || undefined, ou: ou || undefined, photoId: p?.donnees.id, ...avis })));
         setEnvoie(false);
       }}
     >
@@ -282,7 +257,7 @@ export function ALaMain({ genre, nom: depart }: { genre: GenreReco; nom: string 
           )}
         </div>
       </div>
-      <MaPhrase phrase={phrase} changer={setPhrase} envoie={envoie} erreur={erreur} />
+      <MonAvis avis={avis} changer={changer} envoie={envoie} erreur={erreur} />
     </form>
   );
 }
@@ -292,7 +267,7 @@ export function Playlist({ lien: depart }: { lien: string }) {
   const { ajouter, ouvrir } = useRecos();
   const [colle, setColle] = useState(depart);
   const [nom, setNom] = useState("");
-  const [phrase, setPhrase] = useState("");
+  const { avis, changer, parti } = useAvis("playlist");
   const [vu, setVu] = useState<{ lien: string; r: Resultat<ApercuPlaylist> } | null>(null);
   const [envoie, setEnvoie] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -320,7 +295,7 @@ export function Playlist({ lien: depart }: { lien: string }) {
         e.preventDefault();
         if (!lien || !service) return setErreur(mauvais);
         setEnvoie(true);
-        setErreur(await ajouter({ genre: "playlist", lien, nom: nom || undefined, phrase }));
+        setErreur(parti(await ajouter({ genre: "playlist", lien, nom: nom || undefined, ...avis })));
         setEnvoie(false);
       }}
     >
@@ -360,7 +335,7 @@ export function Playlist({ lien: depart }: { lien: string }) {
           </>
         )}
       </div>
-      <MaPhrase phrase={phrase} changer={setPhrase} envoie={envoie} erreur={erreur ?? refus} />
+      <MonAvis avis={avis} changer={changer} envoie={envoie} erreur={erreur ?? refus} />
     </form>
   );
 }
