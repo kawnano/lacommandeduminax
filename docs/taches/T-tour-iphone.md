@@ -1,6 +1,6 @@
 ---
 responsable: claude (mise-en-ligne et sécurité)
-statut: construite et testée ; à fusionner après le lancement de la Version 233, puis à installer par le PO
+statut: fini (en service depuis le 30/12)
 dépend de: T-tour-de-controle, docs/decisions/validees/2026-12-29-production-depuis-l-iphone.md
 branche: claude/project-thread-fvwv51
 ---
@@ -28,7 +28,7 @@ Maquette et parcours : `docs/design/tour-iphone/`. Audit : `docs/securite/2026-1
 `deploy/MISE-EN-PRODUCTION.md`, « La Tour sur ton iPhone » : l'adresse chez OVHcloud, la ligne d'installation sur le Mac, relier l'iPhone.
 
 ## Reste
-- À l'installation, vérifier sur le vrai serveur : les connexions lentes à travers Caddy, la page sans réseau, un vrai iPhone.
+- Pas essayés sur le vrai serveur : un retour en arrière depuis l'iPhone, les connexions lentes à travers Caddy, l'isolement réseau de la page.
 - `docs/taches/T-verrou-deployeur.md`.
 
 ## Fini quand
