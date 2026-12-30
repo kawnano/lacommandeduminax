@@ -6,6 +6,7 @@ import type { PartieFinie } from "@/server/activite/service";
 import * as balance from "@/server/salons/moteur";
 import * as file from "@/server/salons/file/moteur";
 import * as nain from "@/server/salons/nain/moteur";
+import { paquetDeTest } from "./questions-de-test";
 
 const notees = vi.hoisted(() => [] as PartieFinie[]);
 vi.mock("@/server/activite/service", async (original) => ({
@@ -105,7 +106,7 @@ describe("historique des parties des salons", () => {
   });
 
   it("Le nain : le duel fini est noté avec le vainqueur ; celui qui part en pleine partie la perd", () => {
-    nain.fournirQuestions(Array.from({ length: 8 }, (_, i) => [`Question ${i}`, "Oui", "Non", "Peut-être", "Jamais"]));
+    nain.fournirQuestions([...paquetDeTest(1, 6), ...paquetDeTest(2, 6), ...paquetDeTest(3, 6)]);
     const code = nain.creerSalon(null);
     const vues = new Map<string, VueNain>();
     nain.rejoindre(code, "a", qui("Le Nain", "compte-a"));

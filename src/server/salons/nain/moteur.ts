@@ -5,7 +5,6 @@ import {
   CHOIX_TEMPS,
   DECOMPTE_MS,
   MAX_JOUEURS_NAIN,
-  NB_QUESTIONS,
   REGLAGES_NAIN_DEFAUT,
   REVELE_MS,
   pointsReponse,
@@ -22,7 +21,9 @@ import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
 import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
-import type { QuestionNain } from "./questions";
+import { choisir } from "../questions/tirage";
+import type { NiveauQuestion, Question as QuestionQuiz } from "../questions/types";
+import { noterVue, vuesDe } from "../questions/vues";
 
 /**
  * Les duels du nain (docs/design/nain-5-questions/README.md), tenus dans la mémoire du serveur comme les salons de La balance :
@@ -51,7 +52,7 @@ type Joueur = Identite & {
   resultats: ResultatQuestion[];
 };
 
-type Tirage = { texte: string; choix: string[]; juste: number };
+type Tirage = { id: string; texte: string; choix: string[]; juste: number };
 
 type Question = {
   index: number;
@@ -214,19 +215,27 @@ function diffuser(s: Salon) {
 
 // --- Les questions -----------------------------------------------------------------------
 
-let questionsFournies: readonly QuestionNain[] = [];
+/** La difficulté monte ; la dernière, qui compte double, est la plus dure. */
+const NIVEAUX: readonly NiveauQuestion[] = [1, 1, 2, 2, 3];
+
+let questionsFournies: readonly QuestionQuiz[] = [];
 /** Les questions (fournies au démarrage par service.ts, remplaçables dans les tests). */
-export function fournirQuestions(q: readonly QuestionNain[]) {
+export function fournirQuestions(q: readonly QuestionQuiz[]) {
   questionsFournies = q;
 }
 
-function tirer(): Tirage[] {
-  return melanger(questionsFournies)
-    .slice(0, NB_QUESTIONS)
-    .map(([texte, bonne, ...faux]) => {
-      const choix = melanger([bonne, ...faux]);
-      return { texte, choix, juste: choix.indexOf(bonne) };
-    });
+/** Les questions du duel : cinq thèmes différents, et de préférence rien que l'un des deux ait déjà vu. */
+function tirer(duel: readonly Joueur[]): Tirage[] {
+  const vues = duel.map(vuesDe);
+  const tirees: QuestionQuiz[] = [];
+  for (const niveau of NIVEAUX) {
+    const q = choisir(questionsFournies, { niveau, vues, posees: new Set(tirees.map((t) => t.id)), themes: tirees.map((t) => t.theme), hasard: (n) => randomInt(n) });
+    if (q) tirees.push(q);
+  }
+  return tirees.map(({ id, texte, bonne, faux }) => {
+    const choix = melanger([bonne, ...faux]);
+    return { id, texte, choix, juste: choix.indexOf(bonne) };
+  });
 }
 
 // --- Le salon ----------------------------------------------------------------------------
@@ -411,7 +420,7 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   exigerPhase(s, "attente", "fin");
   const presents = [...s.joueurs.values()].filter((j) => j.enLigne);
   if (presents.length < 2) throw new ErreurNain("INVALIDE", "Il faut un adversaire.");
-  s.tirage = tirer();
+  s.tirage = tirer(presents);
   s.duel = presents.map((j) => j.id);
   s.debutLe = maintenant;
   s.invite = null;
@@ -436,8 +445,9 @@ function ouvrirQuestion(s: Salon, debutLe: number) {
   setTimeout(
     () => {
       if (etat().salons.get(s.code) !== s || s.phase !== "question" || s.question?.debutLe !== debutLe) return;
-      if (Date.now() < debutLe) ouvrirQuestion(s, debutLe);
-      else diffuser(s);
+      if (Date.now() < debutLe) return ouvrirQuestion(s, debutLe);
+      noterVue([...s.joueurs.values()].filter((j) => s.duel.includes(j.id)), s.tirage[s.question.index].id);
+      diffuser(s);
     },
     Math.max(1, debutLe - Date.now()),
   ).unref?.();

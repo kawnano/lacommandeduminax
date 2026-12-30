@@ -9,6 +9,7 @@ import * as lucarne from "@/server/salons/lucarne/moteur";
 import * as nain from "@/server/salons/nain/moteur";
 import * as poids from "@/server/salons/poids-lourd/moteur";
 import { montrerSurAccueil, partiesPour, visibleSurAccueil } from "@/server/salons/parties";
+import { paquetDeTest } from "./questions-de-test";
 
 const qui = (nom: string, compteId: string | null = null) => ({ nom, figurine: "nain", compteId, admin: false });
 const moi = { compteId: "compte-moi", jeton: "jeton-moi" };
@@ -20,7 +21,7 @@ describe("les parties en cours", () => {
     vi.useFakeTimers();
     balance.fournirClassiques([{ gauche: "Froid", droite: "Chaud" }]);
     file.fournirCartes([{ paquet: "bizarre" as never, question: "Q", bas: "b", haut: "h" }]);
-    nain.fournirQuestions(Array.from({ length: 5 }, (_, i) => [`Q${i}`, "a", "b", "c", "d"]));
+    nain.fournirQuestions([...paquetDeTest(1, 5), ...paquetDeTest(2, 5), ...paquetDeTest(3, 5)]);
   });
   afterEach(() => {
     for (const m of Object.values(JEUX)) m._toutFermer();
