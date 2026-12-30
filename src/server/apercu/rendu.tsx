@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import type { EditionResumeDTO, Phase } from "@/lib/types";
+import { aSonEnseigne } from "@/components/jungles/decors";
 import { policesCartes } from "@/server/cartes/images";
 import { dessiner } from "@/server/dessin";
 
@@ -26,10 +27,9 @@ const C = {
   doux: "#525c61",
   action: "#c62a1b",
   jaune: "#f1d68c",
-  jauneSurface: "#fcf3d8",
   jauneTexte: "#1d1708",
-  jauneDoux: "#594817",
-  jauneTrait: "#8d7430",
+  scene: "#0c1238",
+  ivoire: "#fff6e0",
   nuit: "#1f2528",
   nuitTexte: "#edf0f0",
   nuitDoux: "#a5afb3",
@@ -39,8 +39,8 @@ const POLICE = "Geologica";
 const ROMAINS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
 const images = new Map<string, Promise<string>>();
-/** Une figurine de `src/server/apercu/images/`, en PNG pour le moteur d'image (il ne lit pas le WebP). Préparée une fois. */
-function figurine(nom: "alignement" | "gobelin" | "chat"): Promise<string> {
+/** Une image de `src/server/apercu/images/`, en PNG pour le moteur d'image (il ne lit pas le WebP). Préparée une fois. */
+function figurine(nom: "alignement" | "chat" | "jungles" | "enseigne"): Promise<string> {
   if (!images.has(nom)) {
     const p = readFile(path.join(process.cwd(), "src/server/apercu/images", `${nom}.webp`))
       .then((brut) => sharp(brut).png().toBuffer())
@@ -125,105 +125,65 @@ export async function imageSite(edition: EditionResumeDTO | null): Promise<Respo
   );
 }
 
-/** L'image de The Jungles : l'affiche jaune, le tampon de l'édition, les trois temps, le gobelin. */
+/**
+ * L'image de The Jungles : la même grande soirée que sur le site (théâtre en 3D, neuf figurines, titre en ampoules),
+ * l'année et le tampon de l'édition. Le titre et la coupe sont au milieu : ils restent lisibles quand l'aperçu est recadré en carré.
+ */
 export async function imageJungles(edition: EditionResumeDTO | null): Promise<Response> {
-  const gobelin = await figurine("gobelin");
-  const nom = (edition?.nom ?? "The Jungles").toUpperCase().split(" ");
-  const dernier = nom.pop() ?? "";
+  const nom = edition?.nom ?? "The Jungles";
+  const enseigne = aSonEnseigne(nom) ? await figurine("enseigne") : null;
   const numero = edition ? romain(edition.numero) : "";
-  const phase: Phase = edition?.phase ?? "preparation";
-  const ici = { preparation: -1, propositions: 0, nominations: 0, vote: 1, ceremonie: 2, publiee: 3 }[phase];
   return reponse(
-    `jungles ${JSON.stringify([edition?.nom, edition?.numero, edition?.annee, edition?.phase])}`,
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        position: "relative",
-        backgroundImage: `radial-gradient(circle at 78% 45%, #fff8de 0%, ${C.jaune} 55%)`,
-        color: C.jauneTexte,
-        fontFamily: POLICE,
-      }}
-    >
-      <div style={{ position: "absolute", left: 72, top: 70, display: "flex", flexDirection: "column", fontFamily: TITRE, fontSize: 132, lineHeight: 0.9 }}>
-        {nom.length > 0 && <div>{nom.join(" ")}</div>}
-        <div style={{ display: "flex" }}>{dernier}</div>
-      </div>
-      {numero && (
-        <div
-          style={{
-            position: "absolute",
-            left: 668,
-            top: 138,
-            width: 84,
-            height: 84,
-            borderRadius: 42,
-            background: C.jauneTexte,
-            color: C.jaune,
-            fontFamily: TITRE,
-            fontSize: 38,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            transform: "rotate(-14deg)",
-          }}
-        >
-          {numero}
-        </div>
+    `jungles ${JSON.stringify([nom, edition?.numero, edition?.annee])}`,
+    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: C.scene, color: C.ivoire, fontFamily: TITRE }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
+      <img src={await figurine("jungles")} width={TAILLE.width} height={TAILLE.height} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+      {enseigne ? (
+        // eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page
+        <img src={enseigne} width={760} height={220} alt="" style={{ position: "absolute", left: 220, top: 20 }} />
+      ) : (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center", fontSize: 96, textShadow: "0 8px 12px rgba(4, 6, 30, .7)" }}>{nom.toUpperCase()}</div>
       )}
       {edition && (
         <div
           style={{
             position: "absolute",
-            left: 72,
-            top: 330,
+            left: 744,
+            top: 34,
             display: "flex",
-            background: C.jauneTexte,
-            color: C.jaune,
-            fontFamily: TITRE,
-            fontSize: 64,
-            padding: "2px 34px 6px",
+            background: C.ivoire,
+            color: C.jauneTexte,
+            fontSize: 46,
+            padding: "0 22px 4px",
             borderRadius: 999,
-            transform: "rotate(-3deg)",
+            transform: "rotate(6deg)",
+            boxShadow: "0 6px 14px rgba(0, 0, 0, .5)",
           }}
         >
           {String(edition.annee)}
         </div>
       )}
-      <div style={{ position: "absolute", left: 72, bottom: 70, display: "flex", fontSize: 32, fontWeight: 600 }}>
-        {["Proposer", "Voter", "Cérémonie"].map((t, i) => {
-          const enCours = i === ici;
-          const fait = i < ici;
-          return (
-            <div key={t} style={{ display: "flex", alignItems: "center", marginRight: 34, color: enCours ? C.jauneTexte : C.jauneDoux }}>
-              <div
-                style={{
-                  width: 50,
-                  height: 50,
-                  borderRadius: 25,
-                  marginRight: 12,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 26,
-                  border: `3px solid ${enCours || fait ? C.jauneTexte : C.jauneTrait}`,
-                  background: enCours ? C.jauneTexte : "transparent",
-                  color: enCours ? C.jaune : C.jauneDoux,
-                }}
-              >
-                {String(i + 1)}
-              </div>
-              {t}
-            </div>
-          );
-        })}
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
-      <img src={gobelin} width={460} height={541} alt="" style={{ position: "absolute", right: 30, bottom: -40 }} />
-      <div style={{ position: "absolute", right: 150, top: 44, display: "flex", background: C.jauneSurface, fontSize: 30, fontWeight: 600, padding: "14px 26px", borderRadius: 999 }}>
-        Est-ce que t&apos;as une tour ?
-      </div>
+      {numero && (
+        <div
+          style={{
+            position: "absolute",
+            left: 954,
+            top: 184,
+            width: 84,
+            height: 84,
+            borderRadius: 42,
+            background: C.action,
+            border: "5px solid #ffd98a",
+            fontSize: 36,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transform: "rotate(10deg)",
+          }}
+        >
+          {numero}
+        </div>
+      )}
     </div>,
   );
 }
