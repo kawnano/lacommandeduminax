@@ -1,0 +1,18 @@
+
+# Tour de contrôle iPhone (deploy/tour/). Ajouté par minax-deployer à la suite du Caddyfile de chaque version :
+# un retour à une version plus ancienne ne coupe jamais la Tour.
+tour.{$DOMAINE} {
+	encode zstd gzip
+	request_body {
+		max_size 16KB
+	}
+	header -Server
+	log {
+		output stdout
+		format json
+	}
+	# Caddy attend la demande entière avant de déranger la page : une connexion lente ne lui coûte rien.
+	reverse_proxy 127.0.0.1:3002 {
+		request_buffers 16KB
+	}
+}

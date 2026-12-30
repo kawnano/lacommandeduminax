@@ -1,0 +1,31 @@
+#!/bin/bash
+# Lancé par garde.py, une fois Face ID vérifié : met en production une version, avec minax-deployer (mêmes contrôles et
+# même verrou que depuis le Mac), puis regarde si le site répond. Le code de fin va dans un fichier à part.
+set -uo pipefail
+RACINE="${MINAX_RACINE:-/srv/minax}"
+DEPLOYER="${MINAX_DEPLOYER:-/usr/local/bin/minax-deployer}"
+VERSION="${1:-}"
+DOSSIER="$RACINE/etat/tour"
+finir() { echo "$1" > "$DOSSIER/lancement.fin.nouveau" && mv -f "$DOSSIER/lancement.fin.nouveau" "$DOSSIER/lancement.fin"; exit "$1"; }
+# Pas le /tmp du service : systemd l'efface si le garde redémarre, et le retour automatique en a besoin.
+find "$DOSSIER" -maxdepth 1 -name 'tmp.*' -mmin +1440 -exec rm -rf {} +
+TMPDIR="$(mktemp -d "$DOSSIER/tmp.XXXXXX")" || finir 2
+export TMPDIR
+trap 'rm -rf "$TMPDIR"' EXIT
+[[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "ERREUR : version invalide"; finir 2; }
+
+echo "Versions en service :"
+SSH_ORIGINAL_COMMAND="promouvoir $VERSION" "$DEPLOYER" production
+code=$?
+if [ "$code" = 0 ]; then
+  domaine="$(grep -E '^DOMAINE=' "$RACINE/.env" | cut -d= -f2-)"
+  url="${MINAX_TOUR_SITE:-https://$domaine/api/sante}"
+  for _ in 1 2 3 4 5; do
+    reponse="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$url" || true)"
+    [ "$reponse" = 200 ] && break
+    sleep 2
+  done
+  if [ "$reponse" = 200 ]; then echo "C'est en ligne : le site répond."
+  else echo "Attention : le site répond avec le code $reponse."; code=1; fi
+fi
+finir "$code"

@@ -13,6 +13,8 @@
 #       promouvoir <version> met en production une version déjà passée en préproduction,
 #                            avec sa configuration (compose.yml, Caddyfile)
 #       etat                 affiche les versions en service
+#       iphone-relier        crée le code à usage unique qui relie un iPhone à la Tour de contrôle (deploy/tour/)
+#       iphone-retirer <id>  retire un iPhone relié
 #
 # Une <version> est l'identifiant complet (40 caractères) d'un commit de main.
 # La clé de préproduction ne peut rien faire sur la production, et inversement.
@@ -127,6 +129,11 @@ mettre_en_service() { # env version
   fi
 }
 
+fichiers_ordinaires() { # dossier → 0 si tout y est un vrai fichier ou un vrai dossier
+  # Un lien (symbolique ou non) permettrait de changer la configuration après sa vérification.
+  [ -d "$1" ] && [ ! -L "$1" ] && [ -z "$(find "$1" \( ! -type f ! -type d \) -o \( -type f -links +1 \) | head -n 1)" ]
+}
+
 recevoir_paquet() { # version ← paquet sur l'entrée standard
   local version="$1" tmp manifeste tags attendus id_app id_migr
   tmp="$(mktemp -d "$ETAT/tmp.XXXXXX")"
@@ -142,6 +149,7 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
   tar -xzf "$tmp/paquet.tar.gz" -C "$tmp/p" --no-same-owner --no-same-permissions \
     ./images.tar ./config/compose.yml ./config/Caddyfile ./config/postgres/initialiser.sh \
     || erreur "paquet incomplet"
+  fichiers_ordinaires "$tmp/p" || erreur "paquet refusé (lien ou fichier spécial)"
 
   # Les images ne doivent porter que les deux noms attendus pour cette version :
   # un paquet ne peut pas remplacer une autre image du serveur (Caddy, PostgreSQL, production).
@@ -174,12 +182,17 @@ recevoir_paquet() { # version ← paquet sur l'entrée standard
 
 appliquer_configuration() { # version : installe compose.yml, Caddyfile… de la version (production seulement)
   local version="$1" src="$VERSIONS/$1/config" f
+  fichiers_ordinaires "$src" || erreur "configuration refusée (lien ou fichier spécial)"
   mkdir -p "$ETAT/config-precedente/postgres"
   for f in compose.yml Caddyfile postgres/initialiser.sh; do
     [ -f "$RACINE/$f" ] && cp "$RACINE/$f" "$ETAT/config-precedente/$f"
     # cp écrit dans le fichier existant : les conteneurs qui le montent voient le changement.
     cp "$src/$f" "$RACINE/$f"
   done
+  # La Tour de contrôle de l'iPhone ne dépend pas de la version du site : son adresse est remise à chaque fois.
+  if [ -f "$RACINE/tour.caddy" ] && ! grep -q '^tour\.' "$RACINE/Caddyfile"; then
+    cat "$RACINE/tour.caddy" >> "$RACINE/Caddyfile"
+  fi
   info "configuration du serveur mise à jour"
   compose up -d --no-deps caddy postgres
   compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1 || true
@@ -200,6 +213,17 @@ menage() { # garde les dernières versions de préproduction et celles de la pro
   done
   docker image prune -f > /dev/null 2>&1 || true
 }
+
+# Relier ou retirer un iPhone ne touche à aucune version : pas besoin d'attendre une mise en service en cours.
+case "$ENV_CLE:$ACTION" in
+  production:iphone-relier | production:iphone-retirer)
+    GARDE="${MINAX_TOUR_GARDE:-/usr/local/lib/minax-tour/garde.py}"
+    [ -f "$GARDE" ] || erreur "la Tour de contrôle de l'iPhone n'est pas installée sur le serveur"
+    if [ "$ACTION" = iphone-relier ]; then exec python3 -I "$GARDE" relier; fi
+    [[ "$VERSION" =~ ^[A-Za-z0-9_-]{16,1400}$ ]] || erreur "iPhone inconnu"
+    exec python3 -I "$GARDE" retirer "$VERSION"
+    ;;
+esac
 
 exec 9> "$ETAT/verrou"
 flock -w 600 9 || erreur "une autre mise en service est en cours"

@@ -4,6 +4,7 @@
 // Compilée sur le Mac par deploy/mac/installer-tour.sh (swiftc, sans Xcode).
 
 import Cocoa
+import CoreImage
 import WebKit
 
 let DEPOT = "__DEPOT__" // remplacé à l'installation par le dossier du projet
@@ -92,6 +93,27 @@ final class Pont: NSObject, WKScriptMessageHandler {
             miseEnLigneEnCours = true
             // La phrase secrète ne passe que par l'environnement de cette commande (lu par phrase-env.sh pour ssh).
             lancer(id, ["production", version], ["MINAX_PHRASE": phrase], flux: true)
+        case "iphone-relier", "iphone-retirer":
+            guard let phrase = d["phrase"] as? String, !phrase.isEmpty else {
+                fin(id, 2, "", "Demande refusée.")
+                return
+            }
+            var arguments = [action]
+            if action == "iphone-retirer" {
+                guard let iphone = d["iphone"] as? String,
+                      iphone.range(of: "^[A-Za-z0-9_-]{16,1400}$", options: .regularExpression) != nil else {
+                    fin(id, 2, "", "Demande refusée.")
+                    return
+                }
+                arguments.append(iphone)
+            }
+            lancer(id, arguments, ["MINAX_PHRASE": phrase], flux: false)
+        case "qr":
+            guard let texte = d["texte"] as? String, texte.count < 400, let image = codeQR(texte) else {
+                fin(id, 2, "", "Code illisible.")
+                return
+            }
+            fin(id, 0, image, "")
         case "copier":
             let texte = d["texte"] as? String ?? ""
             NSPasteboard.general.clearContents()
@@ -113,6 +135,16 @@ final class Pont: NSObject, WKScriptMessageHandler {
                     self?.fin(id, Int(code), sortie, erreurs)
                 }
             })
+    }
+
+    /// Le code à scanner avec l'iPhone, dessiné par le Mac (aucun service extérieur), en image « data: ».
+    func codeQR(_ texte: String) -> String? {
+        guard let filtre = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filtre.setValue(Data(texte.utf8), forKey: "inputMessage")
+        filtre.setValue("M", forKey: "inputCorrectionLevel")
+        guard let image = filtre.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
+              let png = NSBitmapImageRep(ciImage: image).representation(using: .png, properties: [:]) else { return nil }
+        return "data:image/png;base64," + png.base64EncodedString()
     }
 
     func fin(_ id: Int, _ code: Int, _ sortie: String, _ erreurs: String) {

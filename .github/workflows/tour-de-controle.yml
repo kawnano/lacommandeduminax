@@ -8,6 +8,8 @@ on:
     paths:
       - deploy/mac/**
       - deploy/tableau/**
+      - deploy/tour/**
+      - deploy/serveur/minax-deployer
       - deploy/production.sh
       - .github/workflows/tour-de-controle.yml
   workflow_dispatch:
@@ -26,7 +28,8 @@ jobs:
           fetch-depth: 0
       - name: Scripts (syntaxe)
         run: |
-          for f in deploy/mac/*.sh deploy/tableau/*.sh deploy/tableau/minax-tableau deploy/tableau/minax-mesurer deploy/production.sh; do
+          for f in deploy/mac/*.sh deploy/tableau/*.sh deploy/tableau/minax-tableau deploy/tableau/minax-mesurer deploy/production.sh \
+            deploy/tour/preparer-tour.sh deploy/tour/minax-tour-lancer deploy/serveur/minax-deployer; do
             bash -n "$f"
           done
       - name: Installer l'app (sans le serveur)
