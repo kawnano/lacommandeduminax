@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import "@/styles/bal-masque.css";
 import { SalonBal } from "@/components/bal-masque/SalonBal";
 import { lireCode } from "@/lib/balance";
+import { partage } from "@/server/apercu/liens";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
 import * as bal from "@/server/salons/bal-masque/service";
@@ -13,8 +14,7 @@ const apercu = { title: "Le bal masqué : qui est l'intrus ?", description: "Un 
 export const metadata: Metadata = {
   title: "Le bal masqué",
   description: apercu.description,
-  openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
-  twitter: { card: "summary_large_image", ...apercu },
+  ...partage(apercu.title, apercu.description, "bal"),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0a231e" };
 

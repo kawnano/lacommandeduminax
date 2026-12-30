@@ -6,8 +6,9 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { statsTierlists } from "@/server/tierlist/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Statistiques des tierlists" };
+export const metadata: Metadata = { title: "Statistiques des tierlists", description: "Classe tout, de S à D.", ...partage("Tierlist", "Classe tout, de S à D.", "tierlist") };
 
 /** Les statistiques des tierlists sur les membres : un record par carte, puis chacun sur l'ardoise. Avec un compte. */
 export default function PageStatistiques() {

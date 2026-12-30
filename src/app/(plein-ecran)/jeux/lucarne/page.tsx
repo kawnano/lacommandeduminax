@@ -7,8 +7,9 @@ import { donnerBillet } from "@/server/billet";
 import { classementLucarne, compteursLucarne } from "@/server/lucarne/lecture";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte } from "@/server/salons/joueur";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "La lucarne", description: "Foot à grosses têtes, un contre un." };
+export const metadata: Metadata = { title: "La lucarne", description: "Foot à grosses têtes, un contre un.", ...partage("La lucarne", "Foot à grosses têtes, un contre un.", "lucarne") };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1030" };
 
 /** La lucarne : plein écran, sans le haut du site, jouable sans compte (le PO, 19/12). */

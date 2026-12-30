@@ -5,8 +5,9 @@ import "@/styles/bal-masque.css";
 import { BalMasque } from "@/components/bal-masque/BalMasque";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte } from "@/server/salons/joueur";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Le bal masqué", description: "Un mot chacun. L'intrus n'a pas le même. À toi de le démasquer." };
+export const metadata: Metadata = { title: "Le bal masqué", description: "Un mot chacun. L'intrus n'a pas le même. À toi de le démasquer.", ...partage("Le bal masqué", "Un mot chacun. L'intrus n'a pas le même. À toi de le démasquer.", "bal") };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0a231e" };
 
 /** Le bal masqué : plein écran, sans le haut du site, jouable sans compte. */

@@ -67,7 +67,7 @@ export function Inviter({ adresse, qr, className, etiquette, children, ...attrib
           {/* L'image n'est demandée qu'à l'ouverture. */}
           {ouverte && (
             // eslint-disable-next-line @next/next/no-img-element -- image faite par notre serveur, déjà à la bonne taille
-            <img className="inviter-apercu" src="/opengraph-image" width={1200} height={630} alt="L'aperçu que verront tes amis" />
+            <img className="inviter-apercu" src="/partage/liens/site.jpg?v=1" width={1200} height={630} alt="L'aperçu que verront tes amis" />
           )}
           <div className="inviter-lien">
             <div className="inviter-champ">

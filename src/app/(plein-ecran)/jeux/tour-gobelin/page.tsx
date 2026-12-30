@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import "@/styles/tour-gobelin.css";
 import { TourGobelin } from "@/components/tour-gobelin/TourGobelin";
 import { ouvrirTour } from "@/server/tour-gobelin/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "La tour du Roi gobelin" };
+export const metadata: Metadata = { title: "La tour du Roi gobelin", description: "Pioche, recrute, règne.", ...partage("La tour du Roi gobelin", "Pioche, recrute, règne.", "tour") };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 /** La tour du Roi gobelin : plein écran, sans le haut du site, jouable sans compte (docs/design/tour-gobelin/). */

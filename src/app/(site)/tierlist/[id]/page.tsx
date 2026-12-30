@@ -6,8 +6,9 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { nomsBande } from "@/server/lecture/bande";
 import { pageTierlist } from "@/server/tierlist/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Tierlist" };
+export const metadata: Metadata = { title: "Tierlist", description: "Classe tout, de S à D.", ...partage("Tierlist", "Classe tout, de S à D.", "tierlist") };
 
 export default function PageTierlist({ params }: PageProps<"/tierlist/[id]">) {
   return (

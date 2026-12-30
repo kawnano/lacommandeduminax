@@ -11,8 +11,9 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { habitDuJour } from "@/components/site/periode";
 import { pageContrat } from "@/server/contrat/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Le contrat" };
+export const metadata: Metadata = { title: "Le contrat", description: "Missions secrètes entre nous.", ...partage("Le contrat", "Missions secrètes entre nous.", "contrat") };
 
 export default function PageContrat() {
   return (

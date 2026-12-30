@@ -2,45 +2,36 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import type { EditionResumeDTO, Phase } from "@/lib/types";
+import type { JeuSalon } from "@/lib/presence";
+import type { EditionResumeDTO } from "@/lib/types";
 import { aSonEnseigne } from "@/components/jungles/decors";
 import { policesCartes } from "@/server/cartes/images";
 import { dessiner } from "@/server/dessin";
 
 /**
  * Les images d'aperçu des liens partagés (Discord, WhatsApp, iMessage…), 1200 × 630, faites par notre serveur.
- * Maquette du 18/12 : `docs/design/partage/README.md`. Rien de privé : ni réponses, ni pseudos, seulement l'étape des Jungles.
- * Les figurines sont des images fixes de `src/server/apercu/images/` (ombre comprise), recadrées depuis le design system.
+ * `docs/design/partage/README.md`. Rien de privé : ni réponses, ni pseudos. Les images qui ne changent pas sont des fichiers (liens.ts).
  */
 export const TAILLE = { width: 1200, height: 630 };
 /** En JPEG : WhatsApp ignore les aperçus trop lourds (environ 600 Ko), le PNG du moteur d'image en fait souvent plus. */
 export const TYPE = "image/jpeg";
 
-/** Gardée dix minutes par les applis : l'étape des Jungles change rarement. */
+/** Gardée dix minutes par les applis : l'image change rarement. */
 const ENTETES = { "Cache-Control": "public, max-age=600, stale-while-revalidate=86400" };
 
 const C = {
-  fond: "#e4e8ea",
-  surface: "#f6f8f8",
-  creux: "#d3dadd",
-  texte: "#16191b",
-  doux: "#525c61",
   action: "#c62a1b",
-  jaune: "#f1d68c",
   jauneTexte: "#1d1708",
   scene: "#0c1238",
   ivoire: "#fff6e0",
-  nuit: "#1f2528",
-  nuitTexte: "#edf0f0",
-  nuitDoux: "#a5afb3",
+  nuit: "#1c2f50",
 };
 const TITRE = "Bungee";
-const POLICE = "Geologica";
 const ROMAINS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
 const images = new Map<string, Promise<string>>();
 /** Une image de `src/server/apercu/images/`, en PNG pour le moteur d'image (il ne lit pas le WebP). Préparée une fois. */
-function figurine(nom: "alignement" | "chat" | "jungles" | "enseigne"): Promise<string> {
+function figurine(nom: "jungles" | "enseigne"): Promise<string> {
   if (!images.has(nom)) {
     const p = readFile(path.join(process.cwd(), "src/server/apercu/images", `${nom}.webp`))
       .then((brut) => sharp(brut).png().toBuffer())
@@ -49,6 +40,11 @@ function figurine(nom: "alignement" | "chat" | "jungles" | "enseigne"): Promise<
     images.set(nom, p);
   }
   return images.get(nom)!;
+}
+
+/** L'image d'un jeu, déjà en JPEG : le moteur d'image la lit telle quelle. */
+async function fondDuJeu(jeu: JeuSalon): Promise<string> {
+  return `data:image/jpeg;base64,${(await readFile(path.join(process.cwd(), "public/partage/liens", `${jeu}.jpg`))).toString("base64")}`;
 }
 
 /** Les dernières images faites, une par contenu (`cle` : tout ce qui change dans l'image) : un lien collé plusieurs fois ne la redessine pas. */
@@ -71,58 +67,6 @@ async function reponse(cle: string, vue: React.ReactElement): Promise<Response> 
 
 function romain(numero: number): string {
   return numero >= 2 ? (ROMAINS[numero] ?? String(numero)) : "";
-}
-
-/** Le petit tampon rouge de l'image du site : ce qui se passe en ce moment aux Jungles. */
-export function tamponEdition(e: EditionResumeDTO | null): string | null {
-  if (!e) return null;
-  const nom = [e.nom, romain(e.numero)].filter(Boolean).join(" ");
-  const etapes: Record<Phase, string> = {
-    preparation: "arrive bientôt",
-    propositions: "c'est ouvert",
-    nominations: "les nommés",
-    vote: "on vote",
-    ceremonie: "la cérémonie",
-    publiee: "les gagnants",
-  };
-  return `${nom} · ${etapes[e.phase]}`;
-}
-
-/** L'image de tout le site : le nom en grand, les neuf figurines sur le comptoir, le tampon de l'étape des Jungles. */
-export async function imageSite(edition: EditionResumeDTO | null): Promise<Response> {
-  const [alignement, tampon] = [await figurine("alignement"), tamponEdition(edition)];
-  return reponse(
-    `site ${tampon ?? ""}`,
-    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: C.fond, color: C.texte, fontFamily: POLICE }}>
-      <div style={{ position: "absolute", left: 64, top: 52, display: "flex", flexDirection: "column", fontFamily: TITRE, fontSize: 84, lineHeight: 0.92 }}>
-        <div>LA COMMANDE</div>
-        <div>DU MINAX</div>
-      </div>
-      <div style={{ position: "absolute", left: 68, top: 238, fontSize: 30, color: C.doux }}>The Jungles, tierlists et jeux entre nous</div>
-      {tampon && (
-        <div
-          style={{
-            position: "absolute",
-            right: 56,
-            top: 60,
-            display: "flex",
-            background: C.action,
-            color: "#ffffff",
-            fontWeight: 600,
-            fontSize: 26,
-            padding: "14px 26px",
-            borderRadius: 999,
-            transform: "rotate(4deg)",
-          }}
-        >
-          {tampon}
-        </div>
-      )}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70, background: C.creux, borderTop: `4px solid ${C.surface}` }} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
-      <img src={alignement} width={1061} height={312} alt="" style={{ position: "absolute", left: 76, bottom: 30 }} />
-    </div>,
-  );
 }
 
 /**
@@ -188,31 +132,28 @@ export async function imageJungles(edition: EditionResumeDTO | null): Promise<Re
   );
 }
 
-/** L'image d'une invitation à une partie : le jeu, « Rejoins ma partie », le code en grand. */
-export async function imagePartie(jeu: "La balance" | "La file", code: string | null): Promise<Response> {
-  const chat = await figurine("chat");
+/** L'image d'une invitation à une partie : celle du jeu (public/partage/liens/), et le code en grand dans la place laissée en bas à gauche. */
+export async function imagePartie(jeu: JeuSalon, code: string | null): Promise<Response> {
+  // Le fond de La balance est clair : cases foncées.
+  const clair = jeu === "balance";
   return reponse(
     `partie ${jeu} ${code ?? ""}`,
-    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: C.nuit, color: C.nuitTexte, fontFamily: POLICE }}>
-      <div style={{ position: "absolute", left: 72, top: 70, fontFamily: TITRE, fontSize: 40, color: C.jaune }}>{jeu.toUpperCase()}</div>
-      <div style={{ position: "absolute", left: 72, top: 130, display: "flex", flexDirection: "column", fontFamily: TITRE, fontSize: 96, lineHeight: 0.95 }}>
-        <div>REJOINS</div>
-        <div>MA PARTIE</div>
-      </div>
+    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: TITRE }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
+      <img src={await fondDuJeu(jeu)} width={TAILLE.width} height={TAILLE.height} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
       {code && (
-        <div style={{ position: "absolute", left: 72, top: 370, display: "flex" }}>
+        <div style={{ position: "absolute", left: 64, bottom: 56, display: "flex" }}>
           {code.split("").map((l, i) => (
             <div
               key={i}
               style={{
-                width: 96,
-                height: 120,
-                marginRight: 14,
+                width: 84,
+                height: 104,
+                marginRight: 12,
                 borderRadius: 16,
-                background: C.surface,
-                color: C.texte,
-                fontFamily: TITRE,
-                fontSize: 72,
+                background: clair ? C.nuit : C.ivoire,
+                color: clair ? C.ivoire : C.jauneTexte,
+                fontSize: 62,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -223,17 +164,6 @@ export async function imagePartie(jeu: "La balance" | "La file", code: string | 
           ))}
         </div>
       )}
-      <div style={{ position: "absolute", left: 76, bottom: 56, fontSize: 28, color: C.nuitDoux }}>Sans compte, en un toucher</div>
-      {jeu === "La balance" && (
-      <svg width={420} height={252} viewBox="0 0 200 120" style={{ position: "absolute", right: 60, top: 80 }}>
-        <path d="M20 105 A80 80 0 0 1 180 105" fill={C.creux} stroke={C.surface} strokeWidth={10} strokeLinecap="round" />
-        <path d="M100 105 L150 38 L162 52 Z" fill={C.jaune} />
-        <line x1={100} y1={105} x2={150} y2={40} stroke={C.texte} strokeWidth={7} strokeLinecap="round" />
-        <circle cx={100} cy={105} r={9} fill={C.texte} />
-      </svg>
-      )}
-      {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
-      <img src={chat} width={340} height={434} alt="" style={{ position: "absolute", right: 280, bottom: -34 }} />
     </div>,
   );
 }

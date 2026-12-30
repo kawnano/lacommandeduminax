@@ -5,8 +5,9 @@ import "@/styles/poids-lourd.css";
 import { PoidsLourd } from "@/components/poids-lourd/PoidsLourd";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte } from "@/server/salons/joueur";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Le poids lourd", description: "Tous sur le ring. Le dernier debout gagne la ceinture." };
+export const metadata: Metadata = { title: "Le poids lourd", description: "Tous sur le ring. Le dernier debout gagne la ceinture.", ...partage("Le poids lourd", "Tous sur le ring. Le dernier debout gagne la ceinture.", "poids") };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#220b2a" };
 
 /** Le poids lourd : plein écran, sans le haut du site, jouable sans compte. */

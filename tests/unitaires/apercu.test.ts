@@ -1,8 +1,10 @@
+import { readdirSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import type { EditionResumeDTO } from "@/lib/types";
 import { codeQr } from "@/components/partage/qr";
-import { imageJungles, imagePartie, imageSite, tamponEdition, TAILLE } from "@/server/apercu/rendu";
+import { imageLien, type Lien } from "@/server/apercu/liens";
+import { imageJungles, imagePartie, TAILLE } from "@/server/apercu/rendu";
 
 const edition: EditionResumeDTO = {
   id: "e",
@@ -15,15 +17,10 @@ const edition: EditionResumeDTO = {
 };
 
 describe("aperçu des liens partagés", () => {
-  it("le tampon dit l'étape des Jungles, sans rien de privé", () => {
-    expect(tamponEdition(edition)).toBe("The Jungles II · c'est ouvert");
-    expect(tamponEdition({ ...edition, phase: "vote" })).toBe("The Jungles II · on vote");
-    expect(tamponEdition({ ...edition, numero: 1, phase: "publiee" })).toBe("The Jungles · les gagnants");
-    expect(tamponEdition(null)).toBeNull();
-  });
-
-  it("les trois images font 1200 × 630, en JPEG léger pour WhatsApp", { timeout: 60_000 }, async () => {
-    for (const r of [await imageSite(edition), await imageSite(null), await imageJungles(edition), await imagePartie("La balance", "KQXB"), await imagePartie("La file", null)]) {
+  it("les images de The Jungles et des invitations font 1200 × 630, en JPEG léger pour WhatsApp", { timeout: 60_000 }, async () => {
+    const parties = (["balance", "file", "nain", "etage", "lucarne", "poids", "bal"] as const).map((j) => () => imagePartie(j, "KQXB"));
+    for (const faire of [() => imageJungles(edition), () => imageJungles(null), () => imagePartie("balance", null), ...parties]) {
+      const r = await faire();
       expect(r.headers.get("Content-Type")).toBe("image/jpeg");
       const octets = Buffer.from(await r.arrayBuffer());
       const m = await sharp(octets).metadata();
@@ -32,13 +29,24 @@ describe("aperçu des liens partagés", () => {
     }
   });
 
-  it("la même image n'est dessinée qu'une fois ; une autre étape en donne une autre", { timeout: 60_000 }, async () => {
+  it("l'image de chaque jeu et de chaque grande page existe, au même format", async () => {
+    const noms: Lien[] = ["site", "jeux", "recos", "bal", "balance", "contrat", "course", "etage", "file", "lucarne", "nain", "neuf", "plus", "poids", "tierlist", "tour"];
+    expect(readdirSync("public/partage/liens").sort()).toEqual(noms.map((n) => `${n}.jpg`).sort());
+    for (const nom of noms) {
+      const octets = readFileSync(`public${imageLien(nom).split("?")[0]}`);
+      const m = await sharp(octets).metadata();
+      expect([m.format, m.width, m.height], nom).toEqual(["jpeg", TAILLE.width, TAILLE.height]);
+      expect(octets.length, nom).toBeLessThan(300_000);
+    }
+  });
+
+  it("la même image n'est dessinée qu'une fois ; un autre code en donne une autre", { timeout: 60_000 }, async () => {
     const lire = async (r: Promise<Response>) => Buffer.from(await (await r).arrayBuffer());
-    const premiere = await lire(imageSite({ ...edition, phase: "vote" }));
+    const premiere = await lire(imagePartie("file", "ABCD"));
     const debut = performance.now();
-    for (let i = 0; i < 20; i++) expect((await lire(imageSite({ ...edition, phase: "vote" }))).equals(premiere)).toBe(true);
+    for (let i = 0; i < 20; i++) expect((await lire(imagePartie("file", "ABCD"))).equals(premiere)).toBe(true);
     expect(performance.now() - debut).toBeLessThan(500);
-    expect((await lire(imageSite({ ...edition, phase: "ceremonie" }))).equals(premiere)).toBe(false);
+    expect((await lire(imagePartie("file", "ABCE"))).equals(premiere)).toBe(false);
   });
 
   it("le code à scanner est un SVG fait sur place", () => {

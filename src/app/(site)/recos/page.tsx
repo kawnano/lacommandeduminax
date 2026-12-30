@@ -4,8 +4,9 @@ import { Recos } from "@/components/recos/Recos";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { filRecos } from "@/server/recos/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Recos" };
+export const metadata: Metadata = { title: "Recos", description: "Films, sons, restos et bons plans, entre nous.", ...partage("Recos", "Films, sons, restos et bons plans, entre nous.", "recos") };
 
 export default function PageRecos({ searchParams }: PageProps<"/recos">) {
   return (

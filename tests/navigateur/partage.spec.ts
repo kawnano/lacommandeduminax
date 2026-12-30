@@ -10,17 +10,22 @@ async function apercu(request: import("@playwright/test").APIRequestContext, che
   return { titre: lire("og:title"), image: lire("og:image"), largeur: lire("og:image:width"), carte: /<meta name="twitter:card" content="summary_large_image"/.test(html) };
 }
 
-test("un lien collé montre une image et un titre, sur le site, The Jungles et une partie", async ({ request }) => {
+test("un lien collé montre une image et un titre, sur chaque page qu'on partage", async ({ request }) => {
   for (const [chemin, titre] of [
     ["/", "La Commande du Minax"],
     ["/jungles", "The Jungles 2026"],
     ["/jouer/KQXB", "Rejoins ma partie de La balance"],
+    ["/jeux", "Les jeux"],
+    ["/jeux/lucarne", "La lucarne"],
+    ["/jouer/file", "La file"],
+    ["/tierlist", "Tierlist"],
+    ["/recos", "Recos"],
   ] as const) {
     const a = await apercu(request, chemin);
     expect(a.titre, chemin).toBe(titre);
     expect(a.largeur, chemin).toBe("1200");
     expect(a.carte, chemin).toBe(true);
-    expect(a.image, chemin).toMatch(/^https?:\/\/[^/]+\/.*opengraph-image/);
+    expect(a.image, chemin).toMatch(/^https?:\/\/[^/]+\/(.*opengraph-image|partage\/liens\/)/);
     // L'image vient de notre serveur, en JPEG.
     const r = await request.get(new URL(a.image!).pathname + new URL(a.image!).search);
     expect(r.status(), chemin).toBe(200);

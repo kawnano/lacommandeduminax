@@ -6,6 +6,7 @@ import "@/styles/lucarne.css";
 import { DuelLucarne } from "@/components/lucarne/DuelLucarne";
 import { lireCode } from "@/lib/balance";
 import { compteursLucarne } from "@/server/lucarne/lecture";
+import { partage } from "@/server/apercu/liens";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
 import * as lucarne from "@/server/salons/lucarne/service";
@@ -14,8 +15,7 @@ const apercu = { title: "La lucarne : je te défie", description: "Foot à gross
 export const metadata: Metadata = {
   title: "La lucarne",
   description: apercu.description,
-  openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
-  twitter: { card: "summary_large_image", ...apercu },
+  ...partage(apercu.title, apercu.description, "lucarne"),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1030" };
 
