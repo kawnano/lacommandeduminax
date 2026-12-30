@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tout droit</title>
+<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Montagnes sans fin à la suite, sans rien perdre, cartes cachées à découvrir dans la roche, éclats, dynamite, marmottes et foreuse, et un tour de la Terre pour repartir plus fort ; dans l'esprit d'un clicker de mine en blocs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120c08">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body data-lieu="mine">
+<canvas id="scene" aria-label="La galerie. Reste appuyé sur un bloc pour creuser. Au clavier : flèches et espace."></canvas>
+
+<header id="haut">
+  <div id="sacs" aria-live="off"></div>
+  <div id="route"><svg id="profil" viewBox="0 0 200 44" aria-hidden="true"></svg><b id="metres">0 m</b><div id="lampe" role="meter" aria-label="Lampe"><i></i></div></div>
+  <button id="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+
+<div id="titre"><h1>Tout droit</h1><p>Reste appuyé pour creuser</p></div>
+<div id="annonce" aria-live="polite"></div>
+
+<section id="camp" hidden aria-label="Le bivouac">
+  <nav id="plan" aria-label="Les cartes" hidden></nav>
+  <div id="carte"><div id="monde"></div><div id="bilan"></div></div>
+  <aside id="fiche"><div id="detail"></div><button id="partir" class="panneau">Repartir</button></aside>
+</section>
+
+<section id="forge" hidden><div class="rayons"></div><div class="objet"></div><h2></h2><p></p><small></small></section>
+
+<section id="sortie" hidden>
+  <svg id="vallee" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div id="dehors"><p class="bulle">C'était tout droit.</p><img src="randonneur.webp" alt="Le Randonneur"></div>
+  <div id="fin"><h2>Montagne percée</h2><p id="chiffres"></p><div id="choix" aria-label="Choisis la montagne suivante"></div></div>
+</section>
+
+<dialog id="tour">
+  <h2>Le tour de la Terre</h2>
+  <div class="deux"><div><b>Tu gardes</b><ul><li>Tes étoiles et le ciel</li><li>Tes cartes trouvées</li><li>Tes edelweiss</li><li>Tes maximums</li></ul></div><div><b>Tu rends</b><ul><li>Les mètres</li><li>La pioche</li><li>Le sentier</li><li>Cailloux et gemmes</li></ul></div></div>
+  <button id="t-oui" class="panneau"></button><button id="t-non">Pas maintenant</button>
+</dialog>
+
+<section id="globe" hidden><div class="etoiles"></div><div class="rond"><div class="terre"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"></svg></div><img src="randonneur.webp" alt="Le Randonneur"></div><h2></h2><p></p><b class="gain"></b></section>
+
+<dialog id="feuille">
+  <h2>Réglages</h2>
+  <label for="r-bruits">Bruitages<input id="r-bruits" type="range" min="0" max="100"></label>
+  <label for="r-musique">Musique<input id="r-musique" type="range" min="0" max="100"></label>
+  <div class="essai"><button id="loin">Voir plus loin</button><button id="zero">Tout recommencer</button></div>
+  <p>« Voir plus loin » joue à ta place jusqu'à la roche suivante. Pour l'essai seulement.</p>
+  <button id="fermer" class="panneau">Reprendre</button>
+</dialog>
+<p id="panne" hidden>Ce navigateur n'affiche pas la 3D. Essaie avec Safari ou Chrome à jour.</p>
+
+<script src="regles.js"></script>
+<script src="partie.js"></script>
+<script src="robot.js"></script>
+<script src="nuanceurs.js"></script>
+<script src="moteur.js"></script>
+<script src="scene.js"></script>
+<script src="sons.js"></script>
+<script src="icones.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
