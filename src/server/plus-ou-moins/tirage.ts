@@ -11,13 +11,13 @@ export type Paquet = { mesures: readonly IdMesure[]; cartes: readonly Carte[] };
 export type Paquets = Record<IdPaquet, Paquet>;
 
 const PAQUETS_DU_SUJET: Record<IdSujet, readonly IdPaquet[]> = {
-  tout: ["mercato", "pays", "monuments", "films", "series", "artistes", "titres"],
+  tout: ["mercato", "pays", "monuments", "films", "series", "artistes", "titres", "albums"],
   mercato: ["mercato"],
   pays: ["pays"],
   monuments: ["monuments"],
   films: ["films"],
   series: ["series"],
-  musique: ["titres", "artistes"],
+  musique: ["titres", "artistes", "albums"],
 };
 
 export type Tirage = {
@@ -30,7 +30,9 @@ export type Tirage = {
   mesure: IdMesure;
   a: Carte;
   b: Carte;
-  /** Les cartes sorties, dans l'ordre. */
+  /** Les dernières questions posées dans ce paquet. */
+  posees: IdMesure[];
+  /** Les cartes sorties, dans l'ordre, celles des parties d'avant comprises. */
   vues: string[];
 };
 
@@ -44,40 +46,60 @@ const CERCLE_DEPART = 60;
 export const cercle = (total: number, bonnes: number) => Math.max(CERCLE_DEPART, Math.ceil(total * Math.min(1, 0.25 + bonnes * 0.05)));
 
 type Contexte = Pick<Tirage, "paquets" | "bonnes" | "vues"> & { paquet: IdPaquet };
-const enJeu = (t: Contexte) => {
+
+const IDS = new WeakMap<Paquet, ReadonlySet<string>>();
+function idsDe(p: Paquet): ReadonlySet<string> {
+  const connus = IDS.get(p) ?? new Set(p.cartes.map((c) => c.id));
+  IDS.set(p, connus);
+  return connus;
+}
+/** Les cartes du paquet sorties depuis peu : la moitié du paquet au plus, pour qu'il en reste toujours à tirer. */
+function sorties(t: Contexte): ReadonlySet<string> {
+  const ids = idsDe(t.paquets[t.paquet]);
+  return new Set([...new Set(t.vues.toReversed())].filter((id) => ids.has(id)).slice(0, Math.floor(ids.size / 2)));
+}
+
+/** Les cartes de la plus connue à la moins connue, jusqu'à en avoir assez qui ne soient pas sorties depuis peu. */
+function enJeu(t: Contexte): readonly Carte[] {
   const { cartes } = t.paquets[t.paquet];
-  return cartes.slice(0, cercle(cartes.length, t.bonnes));
-};
+  const recentes = sorties(t);
+  let reste = cercle(cartes.length, t.bonnes);
+  const fin = cartes.findIndex((c) => !recentes.has(c.id) && --reste === 0);
+  return fin < 0 ? cartes : cartes.slice(0, fin + 1);
+}
 const connues = (t: Contexte, m: IdMesure) => enJeu(t).filter((c) => c.valeurs[m] !== undefined);
 export const ecartDe = (m: IdMesure, a: Carte, b: Carte) => mesure(m).ecart(a.valeurs[m]!, b.valeurs[m]!);
 
-/** Une autre question que la précédente, à laquelle la carte de gauche (s'il y en a une) sait répondre. */
-function autreMesure(t: Contexte, avant: IdMesure | null, a: Carte | null, alea: Alea): IdMesure {
+/** Une autre question que les deux dernières quand c'est possible, à laquelle la carte de gauche (s'il y en a une) sait répondre. */
+function autreMesure(t: Contexte, posees: readonly IdMesure[], a: Carte | null, alea: Alea): IdMesure {
   const possibles = t.paquets[t.paquet].mesures.filter((m) => (!a || a.valeurs[m] !== undefined) && connues(t, m).length >= CARTES_MIN);
-  const neuves = possibles.filter((m) => m !== avant);
-  return hasard(neuves.length ? neuves : possibles, alea);
+  for (const n of [2, 1]) {
+    const neuves = possibles.filter((m) => !posees.slice(-n).includes(m));
+    if (neuves.length) return hasard(neuves, alea);
+  }
+  return hasard(possibles, alea);
 }
 
-/** Une première carte ni tout en haut ni tout en bas : la suite peut partir des deux côtés. */
+/** Une première carte pas sortie depuis peu, ni tout en haut ni tout en bas : la suite peut partir des deux côtés. */
 function premiere(t: Contexte, m: IdMesure, alea: Alea): Carte {
-  const l = connues(t, m).sort((x, y) => x.valeurs[m]! - y.valeurs[m]!);
+  const toutes = connues(t, m);
+  const recentes = sorties(t);
+  const neuves = toutes.filter((c) => !recentes.has(c.id));
+  const l = (neuves.length >= CARTES_MIN / 2 ? neuves : toutes).toSorted((x, y) => x.valeurs[m]! - y.valeurs[m]!);
   const q = Math.floor(l.length / 4);
-  const milieu = l.slice(q, l.length - q);
-  const neuves = milieu.filter((c) => !t.vues.includes(c.id));
-  return hasard(neuves.length ? neuves : milieu, alea);
+  return hasard(l.slice(q, l.length - q), alea);
 }
 
-/** La carte à comparer : à l'écart visé, une fois sur deux au-dessus, et la moins vue possible. */
+/** La carte à comparer : pas sortie depuis peu, à l'écart visé, une fois sur deux au-dessus. */
 function seconde(t: Contexte, m: IdMesure, a: Carte, alea: Alea): Carte | null {
   const but = Math.max(REGLES.ecartMin, REGLES.ecartDebut - REGLES.ecartPas * t.bonnes);
-  const toutes = connues(t, m);
-  const libres = (n: number) => {
-    const recentes = new Set(n > 0 ? t.vues.slice(-n) : []);
-    return toutes.filter((c) => c.id !== a.id && !recentes.has(c.id) && ecartDe(m, a, c) >= REGLES.ecartMin);
-  };
-  let n = Math.min(toutes.length - 3, 60);
-  let l = libres(n);
-  while (l.length < 2 && n > 0) l = libres(--n);
+  const toutes = connues(t, m).filter((c) => c.id !== a.id && ecartDe(m, a, c) >= REGLES.ecartMin);
+  const recentes = sorties(t);
+  const neuves = toutes.filter((c) => !recentes.has(c.id));
+  // Trop peu de neuves : les autres reviennent, sauf celles qu'on vient tout juste de voir.
+  const justeAvant = t.vues.slice(-4);
+  const reprises = toutes.filter((c) => !justeAvant.includes(c.id));
+  let l = [neuves, reprises, toutes].find((x) => x.length >= 2) ?? toutes;
   if (!l.length) return null;
   // Autant de « plus » que de « moins » : sinon une carte extrême donne la réponse.
   const plus = alea() < 0.5;
@@ -85,25 +107,34 @@ function seconde(t: Contexte, m: IdMesure, a: Carte, alea: Alea): Carte | null {
   if (cote.length) l = cote;
   const loin = (c: Carte) => Math.abs(Math.log(ecartDe(m, a, c) / but));
   // Parmi les plus proches de l'écart visé ; un paquet bien rempli laisse plus de choix.
-  return hasard(l.sort((x, y) => loin(x) - loin(y)).slice(0, Math.max(3, Math.round(l.length / 12))), alea);
+  return hasard(l.toSorted((x, y) => loin(x) - loin(y)).slice(0, Math.max(3, Math.round(l.length / 12))), alea);
 }
 
-function nouveauPaquet(t: Omit<Contexte, "paquet">, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): Pick<Tirage, "paquet" | "depuis" | "mesure" | "a" | "b"> {
+/** Un paquet compte selon ce qu'il a à montrer : seize cartes et une question ne sortent pas aussi souvent que des centaines de films. */
+const RICHESSE_MAX = 20;
+const richesse = ({ cartes, mesures }: Paquet) => Math.min(RICHESSE_MAX, Math.sqrt(cartes.length * mesures.length));
+function choisirPaquet(paquets: Paquets, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): IdPaquet {
   const tous = PAQUETS_DU_SUJET[sujet];
-  const autres = tous.filter((p) => p !== avant);
-  const paquet = hasard(autres.length ? autres : tous, alea);
+  const autres = tous.length > 1 ? tous.filter((p) => p !== avant) : tous;
+  let reste = alea() * autres.reduce((n, p) => n + richesse(paquets[p]), 0);
+  return autres.find((p) => (reste -= richesse(paquets[p])) < 0) ?? autres[autres.length - 1];
+}
+
+function nouveauPaquet(t: Omit<Contexte, "paquet">, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): Pick<Tirage, "paquet" | "depuis" | "mesure" | "posees" | "a" | "b"> {
+  const paquet = choisirPaquet(t.paquets, sujet, avant, alea);
   const c = { ...t, paquet };
-  const m = autreMesure(c, null, null, alea);
+  const m = autreMesure(c, [], null, alea);
   const a = premiere(c, m, alea);
   const b = seconde(c, m, a, alea);
   if (!b) throw new Error(`Plus ou moins : pas assez de cartes dans « ${paquet} »`);
-  return { paquet, depuis: 0, mesure: m, a, b };
+  return { paquet, depuis: 0, mesure: m, posees: [m], a, b };
 }
 
-export function commencer(paquets: Paquets, sujet: IdSujet, alea: Alea = Math.random): Tirage {
-  const t = { paquets, bonnes: 0, vues: [] };
+/** `dejaVues` : les cartes des parties d'avant, de la plus ancienne à la plus récente ; elles attendent leur tour. */
+export function commencer(paquets: Paquets, sujet: IdSujet, alea: Alea = Math.random, dejaVues: readonly string[] = []): Tirage {
+  const t = { paquets, bonnes: 0, vues: [...dejaVues] };
   const n = nouveauPaquet(t, sujet, null, alea);
-  return { ...t, sujet, ...n, vues: [n.a.id, n.b.id] };
+  return { ...t, sujet, ...n, vues: [...dejaVues, n.a.id, n.b.id] };
 }
 
 /** Après une bonne réponse : la carte de droite passe à gauche avec une nouvelle question, ou l'on change de paquet. */
@@ -114,9 +145,9 @@ export function avancer(t: Tirage, alea: Alea = Math.random): Tirage {
   // Un paquet qui n'a qu'une question laisse la place plus vite.
   const limite = t.paquets[t.paquet].mesures.length > 1 ? REGLES.parPaquet : 2;
   if (!plusieurs || depuis < limite) {
-    const m = autreMesure(c, t.mesure, t.b, alea);
+    const m = autreMesure(c, t.posees, t.b, alea);
     const b = m && seconde(c, m, t.b, alea);
-    if (b) return { ...c, depuis, mesure: m, a: t.b, b, vues: [...t.vues, b.id] };
+    if (b) return { ...c, depuis, mesure: m, posees: [...t.posees, m].slice(-2), a: t.b, b, vues: [...t.vues, b.id] };
   }
   const n = nouveauPaquet(c, t.sujet, t.paquet, alea);
   return { ...c, ...n, vues: [...t.vues, n.a.id, n.b.id] };

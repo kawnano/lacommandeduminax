@@ -50,7 +50,9 @@ const DRAPEAUX: Record<string, string> = {
   suisse: R(0, 0, L, H, "#da291c") + R(43, 13, 14, 40, "#fff") + R(30, 26, 40, 14, "#fff"),
   islande: croix("#02529c", "#fff", "#dc1e35"),
 };
-const drapeau = (id: string) => svg(`<rect width="160" height="110" fill="#8fc9ee"/>${C(132, 18, 30, "#a9d8f5")}${P("M-5 110Q30 84 78 98T165 92V112H-5Z", "#6fb1dc")}<rect x="24" y="12" width="4.5" height="100" rx="2" fill="#f7fafb"/><circle cx="26.2" cy="11" r="4.4" fill="#f2b92c"/><g transform="translate(29 17)"><clipPath id="d-${id}"><path d="M0 0Q25 -6 50 0T100 0V66Q75 72 50 66T0 66Z"/></clipPath><g clip-path="url(#d-${id})"><g transform="translate(0 -4) scale(1 1.12)">${DRAPEAUX[id]}</g><path d="M22 -8h18v84H22zM72 -8h16v84H72z" fill="#000" opacity=".09"/></g></g>`);
+/** Les autres pays : une image par drapeau (flag-icons, licence MIT), à la même place que les drapeaux dessinés. */
+const image = (code: string) => `<image href="/jeux/plus-ou-moins/drapeaux/${code}.webp" width="${L}" height="${H}" preserveAspectRatio="none"/>`;
+const drapeau = (id: string) => svg(`<rect width="160" height="110" fill="#8fc9ee"/>${C(132, 18, 30, "#a9d8f5")}${P("M-5 110Q30 84 78 98T165 92V112H-5Z", "#6fb1dc")}<rect x="24" y="12" width="4.5" height="100" rx="2" fill="#f7fafb"/><circle cx="26.2" cy="11" r="4.4" fill="#f2b92c"/><g transform="translate(29 17)"><clipPath id="d-${id}"><path d="M0 0Q25 -6 50 0T100 0V66Q75 72 50 66T0 66Z"/></clipPath><g clip-path="url(#d-${id})"><g transform="translate(0 -4) scale(1 1.12)">${DRAPEAUX[id] ?? image(id)}</g><path d="M22 -8h18v84H22zM72 -8h16v84H72z" fill="#000" opacity=".09"/></g></g>`);
 
 /* ---------- Mercato : le maillot du club d'arrivée ---------- */
 const CORPS = "M58 20Q80 34 102 20L128 33L119 56L107 51V98H53V51L41 56L32 33Z";
@@ -64,8 +66,25 @@ const MAILLOTS: Record<string, readonly string[]> = {
   manutd: ["#cf1f2b", "", "#cf1f2b", "#161616"],
   madrid: ["#fbfbf8", "", "#fbfbf8", "#c9a227"],
   mancity: ["#7fc0ea", "", "#7fc0ea", "#fff"],
+  arsenal: ["#d8202a", "", "#f6f4ee"],
+  tottenham: ["#f7f7f4", "", "#f7f7f4", "#16244a"],
+  newcastle: ["#f4f4f1", raies("#17181c", "#f4f4f1", 7), "#17181c"],
+  astonvilla: ["#6d1330", "", "#9cc9ea", "#f3c433"],
+  juventus: ["#f4f4f1", raies("#17181c", "#f4f4f1", 7), "#f4f4f1", "#17181c"],
+  milan: ["#c5202c", raies("#c5202c", "#17181c", 7), "#c5202c"],
+  inter: ["#1a4fa8", raies("#1a4fa8", "#17181c", 7), "#1a4fa8"],
+  naples: ["#3f9fdc", "", "#3f9fdc"],
+  bayern: ["#d3172e", "", "#d3172e"],
+  hilal: ["#1f55b5", "", "#1f55b5"],
+  monaco: ["#e2202c", P("M20 10H132V24L28 104H20Z", "#fbfbf8"), "#e2202c"],
+  galatasaray: ["#f0a51e", R(80, 10, 60, 94, "#a3142a"), "#a3142a"],
+  ittihad: ["#f2c81e", raies("#17181c", "#f2c81e", 7), "#f2c81e", "#17181c"],
 };
-const maillot = (club: string, num: string) => { const [f, motif, m, col] = MAILLOTS[club]; const clair = club === "madrid"; const id = `m-${club}-${num}`; return svg(`<rect width="160" height="110" fill="#3c9d5d"/>${R(0, 0, 32, 110, "#46aa68")}${R(64, 0, 32, 110, "#46aa68")}${R(128, 0, 32, 110, "#46aa68")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, f)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", m)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", col ?? "#fff", 5)}</g>${T("M58 20Q80 36 102 20", col ?? "#fff", 5)}<text x="80" y="80" text-anchor="middle" font-family="Bungee,sans-serif" font-size="30" fill="${clair ? "#26305a" : "#fff"}" stroke="${motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : "none"}" stroke-width="${motif ? 5 : 0}" paint-order="stroke">${num}</text>`); };
+/** Les maillots clairs ont une encre sombre ; les rayés, un contour. */
+const CLAIRS = new Set(["madrid", "tottenham"]);
+/** Le numéro, ou le nom floqué quand on ne montre pas de numéro : il rétrécit pour tenir entre les manches. */
+const flocage = (t: string) => (/^\d+$/.test(t) ? 'y="80" font-size="30"' : `y="66" font-size="${Math.min(15, 72 / t.length).toFixed(1)}"`);
+const maillot = (club: string, num: string) => { const [f, motif, m, col] = MAILLOTS[club]; const clair = CLAIRS.has(club); const id = `m-${club}-${num.replace(/\W/g, "")}`; return svg(`<rect width="160" height="110" fill="#3c9d5d"/>${R(0, 0, 32, 110, "#46aa68")}${R(64, 0, 32, 110, "#46aa68")}${R(128, 0, 32, 110, "#46aa68")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, f)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", m)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", col ?? "#fff", 5)}</g>${T("M58 20Q80 36 102 20", col ?? "#fff", 5)}<text x="80" ${flocage(num)} text-anchor="middle" font-family="Bungee,sans-serif" fill="${clair ? "#26305a" : "#fff"}" stroke="${motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : "none"}" stroke-width="${motif ? (/^\d/.test(num) ? 5 : 3) : 0}" paint-order="stroke">${num}</text>`); };
 
 /* ---------- Monuments : posés sur le même horizon, jamais à la même échelle ---------- */
 const m1 = "#fff3df", m2 = "#ffd9a0", m3 = "#7a2f1d";

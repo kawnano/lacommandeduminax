@@ -1,5 +1,9 @@
 import { expect, type Page } from "@playwright/test";
+import { mesure } from "../../src/lib/plus-ou-moins";
 import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
+
+/** Les sept questions sur les pays : le jeu en tire une au hasard. */
+const QUESTIONS_PAYS = (["habitants", "superficie", "densite", "richesse", "sommet", "esperance", "ageMedian"] as const).map((m) => mesure(m).titre);
 
 /**
  * Plus ou moins (docs/design/plus-ou-moins/README.md) : un jeu solo en plein écran, sans compte ou avec.
@@ -64,7 +68,7 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await page.getByRole("radio", { name: "Pays" }).click();
   await expect(page.getByRole("radio", { name: "Pays" })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Soulever" }).click();
-  await expect(page.locator(".pm-question")).toHaveText("Habitants");
+  await expect(page.locator(".pm-question")).toHaveText(new RegExp(`^(${QUESTIONS_PAYS.join("|")})$`));
   expect(await kilos(page)).toBe(20);
   // À la première partie, de quelle carte on parle ; et la réponse n'est nulle part.
   await expect(page.getByText("Celle-ci ?")).toBeVisible();

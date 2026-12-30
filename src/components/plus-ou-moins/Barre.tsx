@@ -44,7 +44,7 @@ export function Barre({ pose, presse, disques, kilos }: Pick<Vue, "pose" | "pres
             key={p}
             // Arrivée avant que la page ne réponde, une image ne dit plus qu'elle est chargée.
             ref={(el) => {
-              if (el?.complete) prete(p);
+              if (el?.complete && !pretes.includes(p)) prete(p);
             }}
             onLoad={() => prete(p)}
             data-vue={p === montree || undefined}
