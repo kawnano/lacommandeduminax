@@ -11,3 +11,4 @@
 - Tests : `tests/unitaires/apercu.test.ts`, `tests/navigateur/partage.spec.ts`.
 
 - Icône Inviter du haut, membres connectés, juste avant Réglages (`src/components/site/EnTete.tsx`), posée après la PR #54 comme convenu avec le fil des réglages.
+- 30/12 : image de The Jungles refaite avec le théâtre en 3D, demandée par le PO avant son rappel du dernier jour. Suite : le site, les jeux, la Tierlist et les Recos.
