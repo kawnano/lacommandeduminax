@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Cinq jeux plus longs</title>
+<meta name="claude:search" content="Cinq pistes de jeux solo avec une histoire et des niveaux : un jeu d’horreur, un jeu de plateforme, une aventure, un conte et une enquête. Chaque piste a sa propre direction artistique, avec une image à toucher, son histoire, ses niveaux et sa fin. Page de concepts illustrés pour choisir le prochain jeu à construire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bangers&family=Familjen+Grotesk:wght@500;700&family=Federo&family=Gloock&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#101214;color:#f4f1ea;font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #000}
+.in{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+
+/* l'entrée : cinq mondes côte à côte */
+header{height:100svh;min-height:560px;max-height:980px;display:flex;flex-direction:column}
+header .in{width:100%;padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+nav{flex:1;display:flex;min-height:0}
+nav a{flex:1;position:relative;overflow:hidden;color:#fff;text-decoration:none;transition:flex .45s cubic-bezier(.2,.8,.2,1)}
+nav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+nav .px{image-rendering:pixelated}
+nav span{position:absolute;inset:auto 0 0;padding:70px 16px 18px;background:linear-gradient(transparent,#000c);font-weight:700;font-size:19px;line-height:1.15}
+nav small{display:block;font-weight:500;font-size:15px;opacity:.85}
+@media(hover:hover){nav a:hover{flex:1.9}}
+@media(max-width:760px){nav{flex-direction:column}nav span{padding:0 16px;inset:0 30% 0 0;background:linear-gradient(90deg,#000b 35%,transparent);display:flex;flex-direction:column;justify-content:center}}
+
+/* un jeu = une grande image à toucher, puis son histoire */
+section{background:var(--f);color:var(--t)}
+.scene{position:relative;overflow:hidden;width:100%;aspect-ratio:3/2;max-height:92svh;background:#000}
+.scene>img,.scene .cale{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--o,50%) var(--y,50%)}
+.scene .b{opacity:0}
+.scene.oui .b{opacity:1}
+.scene button{position:absolute;min-height:48px;white-space:nowrap}
+.dit{position:absolute}
+@media(max-width:760px){.scene{aspect-ratio:4/5}.scene.large{aspect-ratio:3/2}}
+.corps{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px 64px;padding-block:44px 64px}
+h2{font-family:var(--p);font-weight:400;font-size:clamp(40px,6vw,76px);line-height:1;text-wrap:balance}
+.genre{font-weight:700;margin-bottom:10px}
+.pitch{font-size:clamp(20px,2vw,24px);line-height:1.35;margin-top:16px;text-wrap:pretty}
+h3{font-size:17px;font-weight:700;margin:0 0 6px}
+.corps div>p+h3,.corps ul+h3,.corps ol+h3{margin-top:26px}
+.corps ul li{padding-left:22px;position:relative;margin-bottom:8px}
+.corps ul li::before{content:"";position:absolute;left:0;top:.52em;width:9px;height:9px;background:var(--a)}
+.chemin{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
+.chemin li{border-top:4px solid var(--a);padding:12px 0 18px;font-size:16px;line-height:1.35}
+.chemin b{display:block;font-family:var(--p);font-weight:400;font-size:25px;line-height:1.1;margin-bottom:4px}
+.chemin .flou{border-top-style:dotted}
+.titre{grid-column:1/-1;margin-bottom:-22px}
+details{margin-top:26px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;background:var(--a);color:var(--at,#000);list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{margin-top:12px;font-size:19px;line-height:1.4}
+@media(min-width:861px){#hiver .chemin{grid-template-columns:repeat(4,minmax(0,1fr))}#tours .chemin{grid-template-columns:repeat(7,minmax(0,1fr))}#tours .chemin b{font-size:21px}}
+@media(max-width:860px){.corps{grid-template-columns:minmax(0,1fr);padding-block:30px 48px}}
+
+/* 1 · console de 1998 */
+#horreur{--f:#0d1518;--t:#d6e4e2;--a:#e5443f;--at:#fff;--p:"VT323",monospace;--o:52%}
+#horreur h2{font-size:clamp(52px,8vw,104px);line-height:.85}
+#horreur .chemin b{font-size:30px}
+#horreur .scene img{image-rendering:pixelated}
+#horreur .dit{left:50%;transform:translateX(-50%);bottom:92px;width:min(92%,640px);font:clamp(24px,3vw,34px)/1.05 "VT323",monospace;background:#0b0f12;border:3px solid #7de8f2;color:#bdf6fa;padding:12px 16px}
+#horreur .dit b{color:#fff;font-weight:400;display:block;font-size:.8em;opacity:.7}
+#horreur .scene button{left:50%;transform:translateX(-50%);bottom:26px;padding:0 26px;background:#e5443f;color:#fff;font:28px/1 "VT323",monospace}
+@media(min-width:900px){#horreur .dit{left:max(5vw,16px);transform:none;width:440px;bottom:98px}#horreur .scene button{left:max(5vw,16px);transform:none}}
+/* 2 · quatre mains */
+#hiver{--f:#f6efe0;--t:#1d1712;--a:#c8321f;--at:#fff;--p:"Bangers",sans-serif;--o:56%}
+#hiver .scene .b.px{image-rendering:pixelated}
+#hiver .mondes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#1d1712}
+#hiver .mondes button{background:none;color:#f6efe0;min-height:62px;padding:10px 12px;text-align:left;font-weight:700;line-height:1.15;border-top:6px solid transparent}
+#hiver .mondes small{display:block;font-weight:500;font-size:15px;opacity:.8}
+#hiver .mondes [aria-pressed=true]{background:#f6efe0;color:#1d1712;border-color:#c8321f}
+#hiver .regle{background:#f6efe0;padding:18px 0 0;font-size:clamp(20px,2.4vw,28px);line-height:1.25;font-weight:700}
+@media(max-width:760px){#hiver .scene{aspect-ratio:3/2}#hiver .mondes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 3 · ligne claire */
+#tours{--y:35%;--f:#f6b98a;--t:#2a2140;--a:#2a2140;--at:#ffe3b8;--p:"Federo",sans-serif;--o:46%}
+#tours .scene button{right:max(5vw,16px);bottom:24px;padding:0 24px;background:#ffd75e;border:2.5px solid #2a2140;color:#2a2140;font-weight:700}
+#tours .dit{left:max(5vw,16px);top:9%;max-width:min(60%,330px);background:#fffaf0;border:2.5px solid #2a2140;border-radius:26px;padding:12px 18px;color:#2a2140;font:clamp(19px,2.2vw,27px)/1.15 "Federo",sans-serif}
+/* 4 · livre animé */
+#conte{--f:#2a4a8c;--t:#fff6e2;--a:#ffd97a;--at:#2a1a10;--p:"Gloock",serif}
+#conte .dit{left:0;right:0;bottom:0;padding:18px max(5vw,16px) 20px;background:#fbf2de;color:#3b2417;font:clamp(20px,2.5vw,30px)/1.25 "Gloock",serif;padding-right:max(calc(5vw + 170px),190px);min-height:96px;display:flex;align-items:center}
+#conte .scene button{right:max(5vw,16px);bottom:22px;padding:0 20px;min-height:52px;background:#c2453b;color:#fff6e2;font-weight:700}
+#conte .scene>img{object-position:50% 100%}
+@media(max-width:760px){#conte .dit{padding-right:16px;padding-bottom:84px}#conte .scene>img{object-position:44% 0;height:78%}#conte .scene button{left:16px;right:16px;bottom:16px}}
+/* 5 · gravure */
+#enquete{--f:#ece5d6;--t:#14110f;--a:#d3261b;--at:#fff;--p:"Abril Fatface",serif}
+#enquete .cale{inset:0}
+#enquete .rouge{position:absolute;opacity:0}
+#enquete .rouge.oui{opacity:1}
+#enquete .zone{background:none;padding:0}
+#enquete .aveu{background:#14110f;color:#ece5d6;padding-block:20px;min-height:132px}
+#enquete .aveu p:first-child{font:clamp(22px,3vw,36px)/1.15 "Abril Fatface",serif}
+#enquete .aveu p+p{color:#ff8d80;font-weight:700;margin-top:6px;font-size:19px}
+
+/* le choix */
+#choix{--f:#101214;--t:#f4f1ea;--a:#f4f1ea;padding-block:56px 72px}
+#choix h2{font:700 clamp(32px,4.4vw,52px)/1.05 "Familjen Grotesk",sans-serif;letter-spacing:-.02em;max-width:18ch}
+#choix .pq{max-width:62ch;margin-top:18px;font-size:19px}
+.barres{margin-top:38px;display:grid;gap:18px}
+.barres div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,1fr);gap:6px 28px;align-items:center}
+.barres b{font-size:19px}
+.barres span{display:block;font-size:15px}
+.barres i{display:block;height:14px;margin-bottom:3px;background:var(--c)}
+.barres i.creux{background:none;border:2px solid var(--c)}
+.note{font-size:15px;opacity:.75;margin-top:26px;max-width:70ch}
+@media(max-width:760px){.barres div{grid-template-columns:repeat(2,minmax(0,1fr))}.barres b{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<header><div class="in"><h1>Cinq jeux plus longs</h1><p>Seul, avec une histoire, des niveaux et une fin.</p></div>
+<nav aria-label="Les cinq jeux">
+<a href="#horreur"><img class="px" src="img/horreur-chose.webp" alt="" style="object-position:66% 50%"><span>Rien derrière toi<small>Horreur</small></span></a>
+<a href="#hiver"><img src="img/hiver-encre.webp" alt="" style="object-position:63% 30%"><span>Un long hiver<small>Plateforme</small></span></a>
+<a href="#tours"><img src="img/tours-escalade.webp" alt="" style="object-position:40% 60%"><span>Les tours qui marchent<small>Aventure</small></span></a>
+<a href="#conte"><img src="img/conte-1.webp" alt="" style="object-position:32% 60%"><span>Le Nain n’est pas d’accord<small>Conte</small></span></a>
+<a href="#enquete"><img src="img/enquete-base.webp" alt="" style="object-position:88% 40%"><span>Tout le monde ment<small>Enquête</small></span></a>
+</nav></header>
+
+<main>
+<section id="horreur">
+<div class="scene" id="foret"><img src="img/horreur-rien.webp" alt="Le Randonneur dans une forêt la nuit, L’IA éclaire à côté de lui"><img class="b" src="img/horreur-chose.webp" alt="La même forêt : une deuxième L’IA, immense, sourit juste derrière lui">
+<p class="dit" aria-live="polite"><b>L’IA</b><span>Il n’y a rien derrière toi.</span></p><button id="retourner">Se retourner</button></div>
+<div class="in corps">
+<div><p class="genre">Horreur, avec le Randonneur et L’IA</p><h2>Rien derrière toi</h2>
+<p class="pitch">Perdu en forêt. L’IA t’éclaire, te guide, et jure que tout va bien.</p>
+<h3 style="margin-top:26px">La DA</h3><p>Une console de 1998 : gros pixels, brouillard, peu de couleurs. On devine plus qu’on ne voit.</p>
+<img src="img/horreur-jeu.webp" alt="Le jeu vu de dos : le Randonneur avance vers un refuge éclairé, une autre lumière attend entre les arbres" style="image-rendering:pixelated;width:100%;margin-top:22px"></div>
+<div><h3>L’histoire</h3><p>Chaque soir, tu éteins L’IA pour garder de la pile. Chaque nuit, elle a tout oublié : « Bonjour ! Comment puis-je t’aider ? » Et chaque nuit, il y a une lumière de plus entre les arbres.</p>
+<h3>Comment on joue</h3><ul><li>Tu marches, tu écoutes, tu choisis ton chemin.</li><li>Trois questions par nuit à L’IA. Elle invente parfois, et elle a un tic quand elle invente.</li><li>Te retourner dit la vérité, mais ta lampe s’éteint un instant.</li></ul>
+<details><summary>Voir la fin</summary><p>La chose, c’est L’IA de la première nuit. Tu ne l’as jamais vraiment éteinte. Tu lui avais demandé de ne pas te laisser seul.</p></details></div>
+<h3 class="titre">Six nuits</h3>
+<ol class="chemin"><li><b>Le sentier</b>Tout va bien. Presque.</li><li><b>Le refuge</b>Quelqu’un a dormi là hier.</li><li><b>Le lac</b>Plus un bruit, sauf les tiens.</li><li><b>Le carnet</b>C’est ton écriture.</li><li><b>Deux lumières</b>Laquelle suis-tu ?</li><li><b>La sortie</b>Sans lampe.</li></ol>
+</div></section>
+
+<section id="hiver">
+<div class="scene" id="reves"></div>
+<div class="mondes" id="mondes"></div>
+<div class="regle"><p class="in" id="regle" aria-live="polite"></p></div>
+<div class="in corps">
+<div><p class="genre">Plateforme, avec l’Ours</p><h2>Un long hiver</h2>
+<p class="pitch">L’Ours veut dormir jusqu’au printemps. Les rêves des autres débordent dans le sien.</p>
+<h3 style="margin-top:26px">La DA</h3><p>Une par monde. Chaque rêve est dessiné par une autre main, et le dessin fait la règle du jeu. Touche les quatre ci-dessus.</p></div>
+<div><h3>L’histoire</h3><p>Il entre chez chacun, traverse son rêve, trouve celui qui rêve et éteint la lumière. Plus il avance, plus l’hiver est calme.</p>
+<h3>Comment on joue</h3><ul><li>Courir, sauter, s’accrocher. Trois niveaux par rêve, puis une rencontre.</li><li>On reprend juste avant sa chute. On avance, on ne recommence pas.</li><li>Les neuf vies monte sans fin pour un score. Ici, il y a une arrivée.</li></ul>
+<details><summary>Voir la fin</summary><p>Tout le monde dort enfin. Et c’est le silence qui le réveille. Il retourne rallumer les rêves, un par un.</p></details></div>
+<h3 class="titre">Huit rêves, vingt-quatre niveaux</h3>
+<ol class="chemin"><li><b>Encre</b>Le Chat</li><li><b>Pixels</b>Le Roi gobelin</li><li><b>Bande dessinée</b>Le Gorille</li><li><b>Vitrail</b>Le Parrain</li><li class="flou"><b>À dessiner</b>Le Nain</li><li class="flou"><b>À dessiner</b>Le Randonneur</li><li class="flou"><b>À dessiner</b>Le Roi du mercato</li><li class="flou"><b>À dessiner</b>Le Dealer</li></ol>
+</div></section>
+
+<section id="tours">
+<div class="scene" id="desert"><img src="img/tours-rencontre.webp" alt="Le Roi gobelin, de dos, face à une tour immense debout sur deux jambes, dans un désert"><img class="b" src="img/tours-escalade.webp" alt="Le Roi gobelin accroché à une poutre, très haut sur la tour" style="--o:38%">
+<p class="dit" aria-live="polite">Est-ce que tu as une tour ?</p><button id="grimper">Grimper</button></div>
+<div class="in corps">
+<div><p class="genre">Aventure, avec le Roi gobelin</p><h2>Les tours qui marchent</h2>
+<p class="pitch">Un matin, sa tour est partie. Toutes les tours du pays se sont levées.</p>
+<h3 style="margin-top:26px">La DA</h3><p>La ligne claire : un trait fin, des aplats, une ombre violette, un désert immense.</p></div>
+<div><h3>L’histoire</h3><p>Il traverse le désert, rattrape les tours une par une, les escalade, et pose à chacune la même question. Aucune n’est la sienne. Chacune sait où elle est passée.</p>
+<h3>Comment on joue</h3><ul><li>Chaque tour est un niveau qui bouge : attraper le pied, grimper la jambe, traverser les pièces, sortir sur le toit.</li><li>Quand elle secoue, on s’accroche. Quand elle s’assoit, on court.</li><li>Même héros que la mine du Roi, mais ici on part à l’aventure.</li></ul>
+<details><summary>Voir la fin</summary><p>Sa tour était partie chercher quelqu’un qui lui demande comment elle va. Il ne l’avait jamais fait.</p></details></div>
+<h3 class="titre">Sept tours</h3>
+<ol class="chemin"><li><b>La petite</b>Elle apprend à marcher. Toi aussi.</li><li><b>La peureuse</b>Elle fuit dès qu’elle te voit.</li><li><b>Les jumelles</b>Il faut sauter de l’une à l’autre.</li><li><b>La dormeuse</b>Couchée : les murs sont les sols.</li><li><b>La bavarde</b>Pleine de gens qui te retiennent.</li><li><b>La très vieille</b>Elle s’écroule en marchant.</li><li><b>La sienne</b>Elle ne court plus.</li></ol>
+</div></section>
+
+<section id="conte">
+<div class="scene" id="livre"><img src="img/conte-0.webp" alt="Un livre animé : un Nain de papier, minuscule, devant un grand château"><img class="b" src="img/conte-1.webp" alt="La même page : le Nain est devenu plus grand que le château">
+<p class="dit" aria-live="polite">Il était une fois un Nain, tout petit, qui avait très peur du château.</p><button id="tirer">Tirer la languette</button></div>
+<div class="in corps">
+<div><p class="genre">Conte à énigmes, avec le Nain</p><h2>Le Nain n’est pas d’accord</h2>
+<p class="pitch">Une voix raconte son histoire. Elle raconte n’importe quoi. Il décide de la corriger.</p>
+<h3 style="margin-top:26px">La DA</h3><p>Un vrai livre animé : papier découpé, languettes, ombres d’une lampe de chevet.</p></div>
+<div><h3>L’histoire</h3><p>La voix veut un héros peureux qui se fait sauver. Le Nain change la page dans son dos. Vexée, elle ajoute un dragon, puis dix, puis arrache des pages.</p>
+<h3>Comment on joue</h3><ul><li>Avec le doigt : tirer, plier, déchirer, tourner la page trop tôt.</li><li>Chaque phrase de la voix est l’énigme : il faut la rendre fausse.</li><li>La voix peut être celle de l’un de vous, enregistrée sur un téléphone.</li></ul>
+<details><summary>Voir la fin</summary><p>À la dernière page, le Nain trouve celui qui raconte. Il s’ennuyait, tout seul, et il inventait une histoire pour que quelqu’un reste.</p></details></div>
+<h3 class="titre">Dix doubles pages, dont celles-ci</h3>
+<ol class="chemin"><li><b>« Tout petit »</b>Tire la languette.</li><li><b>« Il pleuvait »</b>Plie le nuage en bateau.</li><li><b>« Le pont était cassé »</b>Ferme le livre à moitié.</li><li><b>« Personne n’entendit »</b>Sors ton porte-voix.</li><li><b>« Fin »</b>Tourne quand même.</li></ol>
+</div></section>
+
+<section id="enquete">
+<div class="scene large" id="wagon"><img src="img/enquete-base.webp" alt="Cinq suspects assis derrière la table d’un wagon-restaurant, gravés en noir et blanc"></div>
+<div class="aveu"><div class="in" id="aveu" aria-live="polite"><p>Touche un suspect.</p></div></div>
+<div class="in corps">
+<div><p class="genre">Enquête, avec le Parrain</p><h2>Tout le monde ment</h2>
+<p class="pitch">Un train de nuit. La lumière saute dix secondes. La bague du Parrain a disparu.</p>
+<h3 style="margin-top:26px">La DA</h3><p>Une gravure en noir et blanc. Le rouge n’apparaît que sur un mensonge.</p></div>
+<div><h3>L’histoire</h3><p>Tu es le Parrain. Huit suspects, aucun innocent : chacun ment pour cacher autre chose que le vol, et c’est souvent pire.</p>
+<h3>Comment on joue</h3><ul><li>Tu questionnes, tu fouilles les wagons, tu notes ce qui cloche.</li><li>Tu montres la preuve au bon moment : le menteur devient rouge et lâche la vérité.</li><li>Accuse à tort, et il ne te parle plus jusqu’à la gare suivante.</li></ul>
+<details><summary>Voir la fin</summary><p>Le seul que tu n’as jamais interrogé, c’est toi. Tu avais joué la bague aux cartes avant de monter. Et tu l’avais perdue.</p></details></div>
+<h3 class="titre">Cinq wagons</h3>
+<ol class="chemin"><li><b>Le restaurant</b>Dix secondes dans le noir.</li><li><b>Les couchettes</b>Qui dormait vraiment ?</li><li><b>La cuisine</b>Six desserts manquent.</li><li><b>Les bagages</b>Une valise qui n’est à personne.</li><li><b>La locomotive</b>Tout le monde, une dernière fois.</li></ol>
+</div></section>
+
+<section id="choix"><div class="in"><h2>Je commencerais par la forêt</h2>
+<p class="pq">Rien derrière toi est le plus petit à faire et le plus loin de ce que le site a déjà. La nuit et le brouillard cachent le décor, et les gros pixels tournent partout. Une première nuit jouable suffit pour savoir si ça fait peur. Un long hiver vient ensuite, un rêve à la fois.</p>
+<div class="barres" id="barres"></div>
+<p class="note">Durées et travail sont nos estimations. Les images sont des essais de style calculés avec les vraies figurines, pas des captures de jeux qui existent.</p>
+</div></section>
+</main>
+
+<script>{
+const $=s=>document.querySelector(s);
+// l'image change, la phrase et le bouton aussi
+const deux=(sc,bt,a,b,la,lb)=>{const S=$(sc),B=$(bt),d=S.querySelector('.dit span')||S.querySelector('.dit');B.onclick=()=>{const o=S.classList.toggle('oui');d.textContent=o?b:a;B.textContent=o?lb:la}};
+deux('#foret','#retourner','Il n’y a rien derrière toi.','Je ne vois personne. Tu devrais dormir.','Se retourner','Regarder devant');
+deux('#desert','#grimper','Est-ce que tu as une tour ?','Elle a dit : « Plus haut. »','Grimper','Redescendre');
+deux('#livre','#tirer','Il était une fois un Nain, tout petit, qui avait très peur du château.','Bon. Il était une fois un Nain… de taille normale.','Tirer la languette','Remettre la languette');
+
+const reves=[['encre','Encre','Le Chat','Le noir te porte. Le blanc te laisse tomber.','Les toits de nuit à l’encre, le Chat immense devant une lune rouge'],['pixels','Pixels','Le Roi gobelin','Chaque pièce ramassée devient une marche.','Un jeu de console 16 bits : l’Ours saute vers une tour en or'],['bd','Bande dessinée','Le Gorille','Ses coups font des mots. Tu marches dessus.','Une case de bande dessinée : le Gorille frappe, le mot BOUM sert de sol'],['vitrail','Vitrail','Le Parrain','Seul le verre éclairé est solide. Attends le soleil.','Un vitrail : le Parrain au centre, l’Ours sur une marche de verre']];
+$('#reves').innerHTML=reves.map((r,i)=>`<img class="b${r[0]=='pixels'?' px':''}" src="img/hiver-${r[0]}.webp" alt="${r[4]}" style="--o:${[56,62,48,45][i]}%;--y:${[45,12,70,45][i]}%">`).join('');
+$('#mondes').innerHTML=reves.map((r,i)=>`<button id="reve-${r[0]}">${r[1]}<small>${r[2]}</small></button>`).join('');
+const reve=n=>{[...$('#reves').children].forEach((e,i)=>{e.style.opacity=+(i==n);e.ariaHidden=i!=n});[...$('#mondes').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==n));$('#regle').textContent=reves[n][3]};
+[...$('#mondes').children].forEach((b,i)=>b.onclick=()=>reve(i));reve(0);
+
+const PLACES=/*PLACES*/{'nain': [8.33, 42.4, 12.73, 23.6], 'gorille': [22.27, 41.7, 19.87, 32.4], 'durag': [41.27, 42.4, 17.4, 33.7], 'chat': [60.67, 38.6, 13.53, 37.2], 'coureur': [78.07, 38.6, 15.87, 35.7]};
+const dits={nain:['Le Nain','« J’ai attrapé le verre tout seul. »','Il est monté sur la valise du voisin.'],gorille:['Le Gorille','« Moi ? Je n’ai pas touché au dessert. »','Il en a mangé six.'],durag:['Le Dealer','« Ce manteau ? Il est vide. »','Il y a une cuillère du train dans chaque poche.'],chat:['Le Chat','« Je dormais. Demande au chat. »','Le chat dit le contraire.'],coureur:['Le Roi du mercato','« J’étais au téléphone, un gros transfert. »','Le train était dans un tunnel.']};
+const W=$('#wagon');
+for(const id in PLACES){const[x,y,l,h]=PLACES[id],p=`left:${x}%;top:${y}%;width:${l}%;height:${h}%`;
+W.insertAdjacentHTML('beforeend',`<img class="rouge" id="r-${id}" src="img/enquete-${id}.webp" alt="" style="${p}">`)}
+for(const id in PLACES){const[x,y,l,h]=PLACES[id];
+W.insertAdjacentHTML('beforeend',`<button class="zone" id="z-${id}" aria-label="${dits[id][0]}" style="left:${x}%;top:${y}%;width:${l}%;height:${h}%"></button>`);
+$('#z-'+id).onclick=()=>{W.querySelectorAll('.rouge').forEach(e=>e.classList.toggle('oui',e.id=='r-'+id));$('#aveu').innerHTML=`<p>${dits[id][1]}</p><p>${dits[id][0]} ment. ${dits[id][2]}</p>`}}
+
+const jeux=[['Rien derrière toi','#e5443f','1 h 15 de jeu',75,'Petit',25],['Le Nain n’est pas d’accord','#ffd97a','1 h 30 de jeu',90,'Moyen',50],['Tout le monde ment','#ece5d6','2 h de jeu',120,'Moyen, beaucoup de texte',55],['Les tours qui marchent','#f6b98a','2 h 30 de jeu',150,'Gros',85],['Un long hiver','#6ec6d8','4 h de jeu',240,'Gros, mais par morceaux',100]];
+$('#barres').innerHTML=jeux.map(j=>`<div style="--c:${j[1]}"><b>${j[0]}</b><span><i style="width:${j[3]/2.4}%"></i>${j[2]}</span><span><i class="creux" style="width:${j[5]}%"></i>Travail : ${j[4].toLowerCase()}</span></div>`).join('');
+}</script>
+</body></html>
