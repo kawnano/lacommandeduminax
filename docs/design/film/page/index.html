@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Commande du Minax, le film</title>
+<meta name="claude:search" content="Scénario et storyboard illustré d'une fausse bande-annonce animée, La Commande du Minax. On lance le film en images avec ses répliques et son minutage, puis on lit chaque scène plan par plan : image 3D, action, réplique, caméra, son. Fond rouge rideau de théâtre, titres épais. Aussi : animatique, découpage technique, bande dessinée du film.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Geologica:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fond:#5c0b11;--sombre:#3a060a;--clair:#fff3e2;--doux:#f1c9b6;--jaune:#ffc93c;--noir:#120507}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--fond);color:var(--clair);font:16px/1.5 Geologica,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5.2vw,52px)}
+h2{font-size:clamp(25px,3.6vw,38px)}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+.b{padding:clamp(28px,4.5vw,60px) max(16px,calc((100vw - 1200px)/2))}
+.haut{background:var(--noir);padding-top:clamp(20px,3vw,36px)}
+.tete{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.tete p{max-width:46ch;color:var(--doux)}
+
+/* Le lecteur */
+#ecran{position:relative;aspect-ratio:2/1;max-height:62vh;margin-inline:auto;overflow:hidden;background:#000;border-radius:10px}
+#ecran img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lancer{position:absolute;inset:0;width:100%;display:grid;place-items:end center;padding-bottom:clamp(10px,2.4vw,26px);background:linear-gradient(#0000 60%,#000a)}
+#lancer span{display:flex;align-items:center;gap:14px;background:var(--jaune);color:#1b0d02;font-weight:700;font-size:clamp(16px,2vw,20px);padding:clamp(9px,1.4vw,14px) clamp(18px,2.4vw,26px);border-radius:99px}
+#lancer svg{width:20px;height:20px}
+#lancer[hidden]{display:none}
+#dit{min-height:4.6em;padding:14px 4px 6px;text-align:center;font-size:clamp(17px,2.2vw,23px);line-height:1.35;text-wrap:balance}
+#dit b{display:block;font-size:14px;font-weight:600;color:var(--jaune)}
+#dit i{font-style:normal;color:var(--doux);font-size:.82em}
+#fil{display:flex;gap:2px;height:44px;align-items:center}
+#fil button{height:44px;padding:0;display:flex;align-items:center}
+#fil button::before{content:"";width:100%;height:8px;border-radius:2px;background:#6d3a35}
+#fil button.vu::before{background:var(--jaune)}
+#fil button.la::before{background:var(--clair);height:16px}
+#fil button.s{margin-left:7px}
+.cmd{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.cmd div{display:flex;gap:8px}
+.cmd button{min-width:48px;height:48px;border-radius:99px;background:#33161a;display:grid;place-items:center;padding:0 14px}
+.cmd button:hover{background:#4a2126}
+.cmd svg{width:20px;height:20px;fill:currentColor}
+#ou{color:var(--doux);font-size:15px;font-variant-numeric:tabular-nums}
+
+/* L'idée et les rôles */
+.idee{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.idee .t{display:grid;gap:14px;font-size:17px}
+.idee .t p{max-width:52ch}
+#roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:0;padding:0;list-style:none}
+#roles li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;line-height:1.3;font-size:15px}
+#roles img{width:64px;height:64px;border-radius:50%;background:#ffc93c;object-fit:cover}
+#roles b{display:block;font-size:16px}
+#roles span{color:var(--doux)}
+
+/* Les scènes */
+.scene{border-top:6px solid var(--noir)}
+.scene:nth-of-type(even){background:var(--sombre)}
+.scene header{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+.scene header p{color:var(--doux)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
+.plans article:first-child:nth-last-child(odd){grid-column:1/-1}
+.plans article{display:flex;flex-direction:column;gap:10px}
+.im{position:relative;display:block;width:100%;padding:0;aspect-ratio:2/1;background:#000;border-radius:8px;overflow:hidden}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+.im em{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(26px,5vw,54px) Bungee,Impact,sans-serif;color:#33191a}
+.im span{position:absolute;left:0;top:0;background:var(--clair);color:#2a0d0a;font:400 17px/1 Bungee,Impact,sans-serif;padding:9px 11px 8px;border-radius:8px 0 8px 0}
+.q{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;color:var(--doux);font-size:14px;font-variant-numeric:tabular-nums}
+.a{font-size:17px;max-width:62ch}
+.r{display:grid;gap:4px;margin:0}
+.r div{display:block;font-size:19px;font-weight:600;line-height:1.35}
+.r dt{display:inline;color:var(--jaune);font-size:15px}
+.r dt{margin-right:8px}
+.r dd{display:inline;margin:0}
+.c{display:grid;gap:3px;font-size:15px;color:var(--doux);margin:0}
+.c div{display:grid;grid-template-columns:72px 1fr}
+.c dt{color:var(--clair)}
+.c dd{margin:0}
+@media(max-width:760px){
+  .idee,.plans{grid-template-columns:minmax(0,1fr)}
+  #ecran{margin-inline:-16px;border-radius:0}
+}
+@media(max-width:440px){#roles{gap:14px 12px}#roles li{grid-template-columns:48px 1fr;gap:9px;font-size:14px;align-items:start}#roles img{width:48px;height:48px}#roles b{font-size:15px}}
+</style>
+</head>
+<body>
+<section class="b haut">
+  <div class="tete">
+    <h1>La Commande du Minax</h1>
+    <p>Une fausse bande-annonce de blockbuster, très sérieuse, pour un simple colis. <span id="total"></span></p>
+  </div>
+  <div id="ecran">
+    <img id="vue" src="i/09.webp" alt="Le titre du film, le Nain encastré entre deux mots">
+    <button id="lancer"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2l14 8-14 8z"/></svg>Voir le film en images</span></button>
+  </div>
+  <div id="dit" aria-live="polite"><i>Images fixes au rythme du film, sans le son. Les répliques s'affichent ici.</i></div>
+  <div id="fil"></div>
+  <div class="cmd">
+    <div>
+      <button id="avant" aria-label="Plan précédent"><svg viewBox="0 0 20 20"><path d="M3 3h3v14H3zM17 3v14L7 10z"/></svg></button>
+      <button id="joue" aria-label="Lecture"><svg viewBox="0 0 20 20"><path id="ico" d="M4 2l14 8-14 8z"/></svg></button>
+      <button id="apres" aria-label="Plan suivant"><svg viewBox="0 0 20 20"><path d="M14 3h3v14h-3zM3 3v14l10-7z"/></svg></button>
+    </div>
+    <span id="ou"></span>
+  </div>
+</section>
+
+<section class="b">
+  <div class="idee">
+    <div class="t">
+      <h2>Un colis au nom du Minax. Personne ne sait qui c'est.</h2>
+      <p>Le Randonneur livre un colis en haut d'une montagne. Dessus, un seul nom : le Minax. Dès qu'on voit ce qui brille dedans, tout le monde jure que c'est lui.</p>
+      <p>Ils se l'arrachent de jeu en jeu, jusqu'à déclencher une guerre. Pendant ce temps, le Randonneur cherche juste une signature.</p>
+      <p>À la toute dernière seconde, le vrai Minax vient chercher sa commande. C'était le Dealer.</p>
+    </div>
+    <ul id="roles"></ul>
+  </div>
+</section>
+
+<div id="scenes"></div>
+
+<script src="film.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const min = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const plans = [];
+  let t = 0;
+  FILM.forEach((s, k) => { s.de = t; for (const p of s.plans) { p.t = t; p.s = k; p.n = plans.length + 1; plans.push(p); t += p.d; } s.a = t; });
+  const total = t;
+  $("total").textContent = `${plans.length} plans, ${Math.floor(total / 60)}\u00a0min\u00a0${Math.round(total % 60)}.`;
+
+  // ---- les rôles et les scènes
+  $("roles").innerHTML = ROLES.map(([i, n, r]) => `<li><img src="i/${i}-256.webp" alt="" width="64" height="64"><div><b>${n}</b><span>${r}</span></div></li>`).join("");
+  $("scenes").innerHTML = FILM.map((s) => `<section class="b scene"><header><h2>${s.titre}</h2><p>${s.ou} · ${min(s.de)}\u00a0à\u00a0${min(s.a)}</p></header><div class="plans">${s.plans.map((p) => `
+    <article>
+      <button class="im" data-n="${p.n - 1}" aria-label="Voir le film à partir du plan ${p.n}">${p.img ? `<img src="i/${p.img}.webp" alt="${p.action}" loading="lazy">` : "<em>BOUM</em>"}<span>${p.n}</span></button>
+      <p class="q"><span>${p.cadre}${p.jeu ? ` · dans ${p.jeu}` : ""}</span><span>${min(p.t)}, ${String(p.d).replace(".", ",")} s</span></p>
+      <p class="a">${p.action}</p>
+      ${p.r.length ? `<dl class="r">${p.r.map(([q, x]) => `<div><dt>${q}</dt><dd>${q === "À l'écran" ? x : `« ${x} »`}</dd></div>`).join("")}</dl>` : ""}
+      <dl class="c">${p.cam ? `<div><dt>Caméra</dt><dd>${p.cam}</dd></div>` : ""}<div><dt>Son</dt><dd>${p.son}</dd></div></dl>
+    </article>`).join("")}</div></section>`).join("");
+  $("fil").innerHTML = plans.map((p, i) => `<button data-n="${i}" style="flex:${p.d} 1 0" class="${i && p.s !== plans[i - 1].s ? "s" : ""}" aria-label="Plan ${p.n}"></button>`).join("");
+
+  // ---- le lecteur : une horloge, une image à la fois, un léger mouvement de caméra
+  const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  const MOUV = { fixe: [[1, 0, 0], [1, 0, 0]], avance: [[1, 0, 0], [1.13, 0, 0]], recule: [[1.15, 0, 0], [1, 0, 0]], gauche: [[1.1, 3, 0], [1.1, -3, 0]], droite: [[1.12, 4, 0], [1.12, -4, 0]], haut: [[1.16, 0, -6], [1.16, 0, 6]], secoue: [[1.08, 0, 0], [1.16, 0, 0]] };
+  const vue = $("vue"), cache = {};
+  let n = -1, pos = 0, joue = false, avant = 0, dite = null;
+
+  const charger = (p) => { if (p?.img && !cache[p.img]) { cache[p.img] = new Image(); cache[p.img].src = `i/${p.img}.webp`; } };
+  function placer(p, k) {
+    const [a, b] = MOUV[calme.matches ? "fixe" : p.m], f = (i) => a[i] + (b[i] - a[i]) * k;
+    let x = f(1), y = f(2);
+    if (p.m === "secoue" && !calme.matches) { x += Math.sin(k * 61) * 0.7; y += Math.cos(k * 47) * 0.9; }
+    vue.style.transform = `scale(${f(0)}) translate(${x}%,${y}%)`;
+  }
+  function dire(p, k) {
+    const i = p.r.length ? Math.min(p.r.length - 1, Math.floor(k * p.r.length)) : -1, cle = p.n + "/" + i;
+    if (cle === dite) return;
+    dite = cle;
+    $("dit").innerHTML = i < 0 ? `<i>${p.son}</i>` : `<b>${p.r[i][0]}</b>${p.r[i][1]}`;
+  }
+  function dessiner() {
+    let i = plans.findIndex((p) => pos < p.t + p.d);
+    if (i < 0) i = plans.length - 1;
+    const p = plans[i], k = Math.min(1, (pos - p.t) / p.d);
+    if (i !== n) {
+      n = i;
+      vue.style.visibility = p.img ? "" : "hidden";
+      if (p.img) { vue.src = `i/${p.img}.webp`; vue.alt = p.action; }
+      charger(plans[i + 1]); charger(plans[i + 2]);
+      [...$("fil").children].forEach((b, j) => (b.classList.toggle("vu", j < i), b.classList.toggle("la", j === i)));
+    }
+    placer(p, k);
+    dire(p, k);
+    $("ou").textContent = `Plan ${p.n} · ${min(pos)} sur ${min(total)}`;
+  }
+  function battre(h) {
+    if (!joue) return;
+    pos += Math.min(0.1, (h - avant) / 1000);
+    avant = h;
+    if (pos >= total) { pos = total - 0.001; dessiner(); return regler(false); }
+    dessiner();
+    requestAnimationFrame(battre);
+  }
+  function regler(oui) {
+    joue = oui;
+    $("ico").setAttribute("d", oui ? "M4 2h4v16H4zM12 2h4v16h-4z" : "M4 2l14 8-14 8z");
+    $("joue").setAttribute("aria-label", oui ? "Pause" : "Lecture");
+    if (oui) { $("lancer").hidden = true; if (pos >= total - 0.01) pos = 0; avant = performance.now(); requestAnimationFrame(battre); }
+  }
+  function aller(i) { $("lancer").hidden = true; pos = plans[Math.max(0, Math.min(plans.length - 1, i))].t; avant = performance.now(); dessiner(); }
+  $("lancer").onclick = () => { pos = 0; regler(true); };
+  $("joue").onclick = () => regler(!joue);
+  $("avant").onclick = () => aller(n - 1);
+  $("apres").onclick = () => aller(n + 1);
+  $("ecran").onclick = (e) => { if (!e.target.closest("#lancer")) regler(!joue); };
+  $("fil").onclick = (e) => { const b = e.target.closest("button"); if (b) aller(+b.dataset.n); };
+  $("scenes").onclick = (e) => { const b = e.target.closest(".im"); if (b) { aller(+b.dataset.n); regler(true); $("ecran").scrollIntoView({ block: "center", behavior: calme.matches ? "auto" : "smooth" }); } };
+  addEventListener("keydown", (e) => { if (e.key === "ArrowRight") aller(n + 1); else if (e.key === "ArrowLeft") aller(n - 1); else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); regler(!joue); } });
+  charger(plans[0]); charger(plans[1]);
+  $("ou").textContent = `${plans.length} plans · ${min(total)}`;
+}
+</script>
+</body>
+</html>
