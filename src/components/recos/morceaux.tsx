@@ -39,7 +39,7 @@ export function ImageOeuvre({ genre, image, className = "", pressee = false }: {
 }
 
 const FORME: Partial<Record<GenreReco, string>> = { musique: "disque", playlist: "disque", livre: "livre", jeu: "boite", resto: "photo", bonplan: "photo" };
-export const formeDe = (g: GenreReco) => FORME[g] ?? "affiche";
+export const formeDe = (g: GenreReco) => FORME[g] ?? "poster";
 
 /** L'œuvre en objet : le livre a ses pages, le disque sort de sa pochette. */
 export function ObjetOeuvre({ genre, image }: { genre: GenreReco; image: string | null }) {
