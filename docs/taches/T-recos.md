@@ -14,6 +14,6 @@ Fait le 24/12 : la page, l'ajout (œuvres, restos, bons plans, playlists), les r
 Fait l'après-midi : réglages Google et adresse de contact en préproduction, premier vrai import réussi (une playlist privée créée chez le PO). Deux défauts trouvés et corrigés : voir le journal du 24/12 à 17 h.
 
 Reste :
-- en production depuis la Version 233 ; le PO doit encore coller la ligne qui recopie les clés (`docs/livraison/2026-12-26-recos-et-jeux.md`), sinon « Importer » n'apparaît pas ;
+- en production depuis la Version 233, clés de l'import posées le 30/12 (`docs/livraison/2026-12-26-recos-et-jeux.md`) ; un premier import sur le vrai site, par le PO ;
 - un essai sur un vrai téléphone ;
 - plus tard : adresses proposées, import dans Spotify et Apple Music.
