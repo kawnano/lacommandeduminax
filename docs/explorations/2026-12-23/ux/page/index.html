@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tous les écrans, avant et après</title>
+<meta name="claude:search" content="Page de design du site La Commande du Minax. On manipule trois propositions : une fin de partie commune à dix jeux, un salon commun où les figurines arrivent, et des écrans habillés pour qui n'a pas de compte. Un curseur compare aussi 25 écrans avant et après correction. Vue téléphone, téléphone couché et ordinateur.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="ecrans.css">
+</head>
+<body>
+<header class="haut">
+  <h1>Tous les écrans</h1>
+  <nav aria-label="Parties de la page" id="onglets">
+    <a href="#fin">Fin de partie</a><a href="#salon">Salon</a><a href="#sans-compte">Sans compte</a><a href="#avant-apres">Avant, après</a>
+  </nav>
+</header>
+
+<main>
+  <section id="vue-avant-apres" aria-labelledby="t1">
+    <div class="intro"><h2 id="t1">Corrigé/h2><p>Glisse sur l'image pour comparer. Mêmes écrans, données fictives.</p></div>
+    <div class="comparer">
+      <div class="scene-comparer"><figure id="duo">
+        <img id="img-avant" alt=""><img id="img-apres" alt="">
+        <span class="etq a">Avant</span><span class="etq b">Après</span><i class="barre" aria-hidden="true"></i>
+        <input id="curseur" type="range" min="0" max="100" value="50" aria-label="Avant ou après">
+      </figure></div>
+      <div class="cote">
+        <p id="legende" aria-live="polite"></p>
+        <div class="fleches"><button class="rond" id="precedent" aria-label="Comparaison précédente"><svg class="ic"><use href="#i-gauche"/></svg></button><span id="compte"></span><button class="rond" id="suivant" aria-label="Comparaison suivante"><svg class="ic"><use href="#i-droite"/></svg></button></div>
+        <div class="choix" id="familles" role="group" aria-label="Famille d'écrans"></div>
+        <div class="vignettes" id="vignettes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vue-maquette" hidden aria-labelledby="t2">
+    <div class="intro"><h2 id="t2"></h2><p id="phrase"></p></div>
+    <div class="atelier">
+      <div class="reglages">
+        <div class="mini-affiches" id="liste" role="group"></div>
+        <div class="choix" id="situations" role="group" aria-label="Situation"></div>
+      </div>
+      <div class="plateau" id="plateau"><div class="boite" id="boite"><div class="ecran" id="ecran"></div></div></div>
+      <div class="notes">
+        <div class="choix" id="appareils" role="group" aria-label="Appareil"></div>
+        <button class="pastille" id="aujourdhui" aria-pressed="false">Voir l'écran d'aujourd'hui</button>
+        <ul id="points"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-copier" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V7a3 3 0 0 1 3-3h7"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="M6 6l12 12M18 6L6 18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<script src="donnees.js"></script>
+<script src="ecrans.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
