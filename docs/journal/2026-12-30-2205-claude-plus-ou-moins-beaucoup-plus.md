@@ -12,6 +12,8 @@
 
 **Fichiers** : `src/lib/plus-ou-moins.ts`, `src/server/plus-ou-moins/`, `src/components/plus-ou-moins/`, `public/jeux/plus-ou-moins/drapeaux/`, migration 0037 (les artistes et les séries sont relus), tests.
 
+**Mesuré** le 30/12, en remplissant une vraie réserve depuis Deezer : 947 artistes, 1 200 albums, 4 411 morceaux, soit 6 558 cartes de musique. Films (2 500 au plus) et séries (1 100 au plus) ne se comptent qu'en préproduction, faute de jeton TMDB ailleurs.
+
 **Pour reprendre**
 - Fusion seulement après le lancement de la Version 241 en production.
 - Après la fusion, la réserve se remplit en fond ; la musique prend une à deux heures, une carte à la fois. Compter : `select paquet, count(*) from carte_plus where nom <> '' group by 1`.
