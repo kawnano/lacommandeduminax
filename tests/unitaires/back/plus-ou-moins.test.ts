@@ -2,9 +2,10 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { mesure, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
-import { anneeSure, artisteLu, filmLu, serieLue, titreLu } from "@/server/plus-ou-moins/catalogues";
+import { albumLu, albumsDe, anneeSure, artisteLu, chercherArtiste, filmLu, serieLue, titreLu, titresDe } from "@/server/plus-ou-moins/catalogues";
 import { fermer, ouvrir, repondre } from "@/server/plus-ou-moins/parties";
 import { lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
+import type { Paquets } from "@/server/plus-ou-moins/tirage";
 import { avancer, cercle, commencer, ecartDe, reponseJuste, tourDTO } from "@/server/plus-ou-moins/tirage";
 import { avecBase } from "./outils-base";
 
@@ -74,6 +75,55 @@ describe("plus ou moins : le tirage", async () => {
     expect(plus / total).toBeLessThan(0.62);
   });
 
+  /** Vingt parties de huit réponses par la même personne : la part des cartes déjà vues dans une partie d'avant. */
+  function revues(jeu: Paquets, sujet: IdSujet, parties = 20) {
+    const de = alea(11);
+    const vues = new Set<string>();
+    let memoire: string[] = [];
+    let encore = 0;
+    let total = 0;
+    for (let g = 0; g < parties; g++) {
+      let t = commencer(jeu, sujet, de, memoire);
+      const partie = new Set<string>();
+      for (let i = 0; i < 8; i++) {
+        for (const c of [t.a, t.b]) partie.add(c.id);
+        t = avancer(t, de);
+      }
+      for (const id of partie) {
+        total++;
+        if (vues.has(id)) encore++;
+        vues.add(id);
+      }
+      memoire = t.vues;
+    }
+    return encore / total;
+  }
+  const grand = (n: number): Paquets => ({ ...paquets, films: { mesures: ["note", "duree", "sortie"], cartes: Array.from({ length: n }, (_, i) => ({ id: `g-${i}`, nom: `Film ${i}`, sous: null, image: null, dessin: null, valeurs: { note: 5 + ((i * 7) % 40) / 10, duree: 80 + ((i * 13) % 110), sortie: 1970 + ((i * 11) % 56) } })) } });
+
+  it("d'une partie à l'autre, montre d'autres cartes tant qu'il en reste", () => {
+    expect(revues(grand(600), "films")).toBe(0);
+  });
+
+  it("n'attend pas la même carte deux parties de suite, même dans un petit sujet", () => {
+    const de = alea(5);
+    const un = commencer(paquets, "monuments", de);
+    const deux = commencer(paquets, "monuments", de, un.vues);
+    expect(un.vues).not.toContain(deux.a.id);
+    expect(un.vues).not.toContain(deux.b.id);
+  });
+
+  it("« Tout » tire les gros sujets plus souvent que les petits", () => {
+    const de = alea(23);
+    const jeu = grand(600);
+    const fois: Record<string, number> = {};
+    for (let i = 0; i < 2000; i++) {
+      const { paquet } = commencer(jeu, "tout", de);
+      fois[paquet] = (fois[paquet] ?? 0) + 1;
+    }
+    expect(fois.films).toBeGreaterThan(3 * fois.monuments);
+    expect(fois.monuments).toBeGreaterThan(0);
+  });
+
   it("ne montre jamais la valeur de la seconde carte", () => {
     const t = commencer(paquets, "films", alea(3));
     const vu = tourDTO(t);
@@ -108,6 +158,41 @@ describe("plus ou moins : lire TMDB et Deezer", () => {
     expect(titreLu({ ...x, title: "Bohemian Rhapsody - Remastered 2011" })?.nom).toBe("Bohemian Rhapsody");
   });
 
+  it("une série finie a une année de fin, pas une série en cours", () => {
+    const x = { id: 1, name: "Lost", number_of_episodes: 121, first_air_date: "2004-09-22", last_air_date: "2010-05-23" };
+    expect(serieLue({ ...x, status: "Ended" })?.valeurs.finSerie).toBe(2010);
+    expect(serieLue({ ...x, status: "Returning Series" })?.valeurs.finSerie).toBeUndefined();
+  });
+
+  it("un album : l'original seulement, un titre propre, une année sûre", () => {
+    const x = { id: 1, title: "Civilisation", record_type: "album", duration: 3459, nb_tracks: 15, fans: 359_979, release_date: "2021-11-19", artist: { name: "Orelsan" }, cover_big: "https://cdn-images.dzcdn.net/a.jpg" };
+    expect(albumLu(x, "FR9W12134567")).toMatchObject({ id: "deezer-album-1", paquet: "albums", nom: "Civilisation", sous: "Orelsan", valeurs: { dureeAlbum: 58, morceaux: 15, fans: 0.36, sortie: 2021 } });
+    expect(albumLu(x)?.valeurs.sortie).toBeUndefined();
+    expect(albumLu({ ...x, title: "Civilisation Édition Ultime" })).toBeNull();
+    expect(albumLu({ ...x, title: "Bad 25th Anniversary" })).toBeNull();
+    expect(albumLu({ ...x, title: "Civilisation (Live)" })).toBeNull();
+    expect(albumLu({ ...x, record_type: "single" })).toBeNull();
+    // Un album ancien n'existe souvent que remasterisé : même album, mais pas son année.
+    const vieux = albumLu({ ...x, title: "Abbey Road (Remastered 2009)" }, "FR9W12134567");
+    expect(vieux?.nom).toBe("Abbey Road");
+    expect(vieux?.valeurs.sortie).toBeUndefined();
+  });
+
+  it("un artiste se cherche par son nom exact ; ses morceaux et albums ne sont pris qu'en une version", async () => {
+    const { viderQuotas } = await import("@/server/catalogue/http");
+    viderQuotas();
+    const donnees: Record<string, unknown[]> = {
+      "/search/artist": [{ id: 1, name: "PNL", nb_fan: 6_000_000 }, { id: 2, name: "Sch", nb_fan: 3_000_000 }],
+      "/artist/2/top": [{ id: 10, title: "Bande organisée", rank: 900_000 }, { id: 11, title: "Bande organisée (Radio Edit)", rank: 800_000 }, { id: 12, title: "Otto", rank: 700_000 }, { id: 13, title: "Inconnu", rank: 1000 }],
+      "/artist/2/albums": [{ id: 20, title: "JVLIVS (Remastered)", fans: 50_000 }, { id: 21, title: "JVLIVS", fans: 400_000 }, { id: 22, title: "Rare", fans: 10 }, { id: 23, title: "Autobahn", fans: 90_000, record_type: "album" }],
+    };
+    vi.stubGlobal("fetch", async (a: string | URL) => new Response(JSON.stringify({ data: donnees[new URL(String(a)).pathname] ?? [] })));
+    expect(await chercherArtiste("SCH")).toMatchObject({ id: "deezer-artiste-2", valeurs: { fans: 3 } });
+    expect(await titresDe("deezer-artiste-2", 5)).toEqual(["deezer-titre-10", "deezer-titre-12"]);
+    expect(await albumsDe("deezer-artiste-2", 5)).toEqual(["deezer-album-21", "deezer-album-23"]);
+    vi.unstubAllGlobals();
+  });
+
   it("l'année d'un morceau n'est posée que si elle est sûre", () => {
     expect(anneeSure({ release_date: "2017-01-06", isrc: "GBAHS1600463" })).toBe(2017);
     // Une réédition : l'année du disque n'est pas celle du morceau.
@@ -132,6 +217,13 @@ describe("plus ou moins : la réserve", () => {
     expect(p.cartes[0].valeurs.sortie).toBeUndefined();
     expect(p.cartes[1].sous).toBe("2019");
     expect(p.cartes[5].sous).toBeNull();
+  });
+
+  it("calcule la rentabilité d'un film, et ne garde qu'un exemplaire d'un même morceau", () => {
+    const films = Array.from({ length: 70 }, (_, i) => ligne(i, { valeurs: { recettes: 1079, budget: 55 } }));
+    expect(paquetReserve("films", films)!.cartes[0].valeurs.rentabilite).toBe(19.6);
+    const titres = Array.from({ length: 70 }, (_, i) => ligne(i, { sous: "Daft Punk", valeurs: { dureeTitre: 200, tempo: 120 } }));
+    expect(paquetReserve("titres", [...titres, ligne(99, { nom: "film 0", sous: "Daft Punk", valeurs: { dureeTitre: 210, tempo: 120 } })])!.cartes).toHaveLength(70);
   });
 });
 

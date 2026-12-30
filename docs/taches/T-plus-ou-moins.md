@@ -1,8 +1,8 @@
 ---
 responsable: claude (dev-front, dev-back, designer)
-statut: en préproduction ; premier retour du PO (23/12) traité, la suite de ses retours attendue
+statut: en préproduction ; second retour du PO (30/12, « ça tourne en rond ») traité, PR à fusionner après la Version 241 ; nouveaux sujets en attente de son choix
 dépend de: rien
-branche: claude/project-thread-ekxm23
+branche: claude/project-thread-9vx7nw
 ---
 # Plus ou moins
 
@@ -17,5 +17,7 @@ Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plu
 - [x] Classement, affiche, fiche « Comment jouer », défis du jour, touches au choix.
 - [x] Tests : règles, tirage, lecture des catalogues, réserve, partie, navigateur.
 - [x] Retour du PO du 23/12 : la question en grand, les cartes agrandies, le Gorille en petit.
-- [ ] Vérifier en préproduction que la réserve se remplit (TMDB et Deezer sont injoignables depuis le cloud).
+- [x] Retour du PO du 30/12 : beaucoup plus de cartes dans les sujets actuels, et plus de répétition d'une partie à l'autre.
+- [ ] Nouveaux sujets, rangement et images : selon la réponse du PO.
+- [ ] Compter les cartes de la réserve en préproduction après la fusion.
 - [ ] La musique, après la planche d'écoute.

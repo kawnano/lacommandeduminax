@@ -7,12 +7,13 @@ import { cataloguesCoupes } from "../catalogue/service";
 import { tmdb } from "../catalogue/sources/tmdb";
 import { db } from "../db";
 import { modeSimulation } from "../mode";
-import { chercherArtiste, LISTES_ARTISTES, lireArtiste, lireTitre, lireTmdb, listeTmdb, titresDe, type Lue } from "./catalogues";
+import { ARTISTES_CONNUS } from "./artistes";
+import { albumsDe, artistesDuMoment, chercherArtiste, lireAlbum, lireArtiste, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
 import { FIXES, type IdPaquet } from "./contenu";
 import type { Carte, Paquet, Paquets } from "./tirage";
 
 /**
- * La réserve de cartes : des centaines de films, séries, artistes et morceaux connus, avec leurs vraies valeurs, dans notre base.
+ * La réserve de cartes : des milliers de films, séries, artistes, morceaux et albums connus, avec leurs vraies valeurs, dans notre base.
  * Elle se remplit toute seule en arrière-plan quand quelqu'un ouvre le jeu, sans faire attendre personne et sans gêner la recherche
  * d'œuvres (la moitié du quota au plus). Une partie ne contacte jamais un catalogue. Tant qu'un paquet n'est pas assez rempli,
  * ses cartes écrites à la main le remplacent.
@@ -24,18 +25,24 @@ const A_RELIRE = 30 * JOUR;
 const A_OUBLIER = 90 * JOUR;
 /** En dessous, un paquet garde ses cartes écrites à la main. */
 const PAQUET_MIN = 60;
-const VUE_MS = 5 * 60_000;
+const VUE_MS = 10 * 60_000;
 
-const PAGES_FILMS = 20;
-const PAGES_SERIES = 12;
-const PAGES_FRANCAISES = 3;
+/** Vingt œuvres par page. */
+const PAGES_FILMS = 100;
+const PAGES_FILMS_FRANCAIS = 25;
+const PAGES_SERIES = 50;
+const PAGES_SERIES_FRANCAISES = 5;
+/** Ce qu'on garde d'un artiste choisi par nous, et d'un de ses voisins. */
+const CHOISI = { titres: 8, albums: 3 };
+const VOISIN = { titres: 3, albums: 1 };
 
 /** Les paquets que la réserve sait remplir, et ce qu'elle y mesure. */
 const MESURES_RESERVE = {
-  films: ["recettes", "duree", "note", "sortie", "budget"],
-  series: ["episodes", "saisons", "note", "debut"],
+  films: ["recettes", "duree", "note", "sortie", "budget", "rentabilite"],
+  series: ["episodes", "saisons", "note", "debut", "finSerie"],
   artistes: ["fans"],
-  titres: ["dureeTitre", "sortie", "tempo"],
+  titres: ["dureeTitre", "sortie", "tempo", "popularite"],
+  albums: ["dureeAlbum", "morceaux", "fans", "sortie"],
 } as const satisfies Partial<Record<IdPaquet, readonly IdMesure[]>>;
 type PaquetReserve = keyof typeof MESURES_RESERVE;
 
@@ -48,6 +55,12 @@ function etat(): Etat {
 
 // ——— Lire ———
 
+/** Ce qui se calcule à partir du reste : combien de fois un film a rapporté son budget. */
+function completer(v: Carte["valeurs"]): Carte["valeurs"] {
+  const r = v.recettes && v.budget ? Math.round((v.recettes / v.budget) * 10) / 10 : 0;
+  return r > 0 ? { ...v, rentabilite: r } : v;
+}
+
 function paquetFixe(id: IdPaquet): Paquet {
   const { mesures, lignes } = FIXES[id];
   return {
@@ -58,7 +71,7 @@ function paquetFixe(id: IdPaquet): Paquet {
       sous,
       image: null,
       dessin,
-      valeurs: Object.fromEntries(mesures.flatMap((m, k) => (v[k] === null ? [] : [[m, v[k]]]))),
+      valeurs: completer(Object.fromEntries(mesures.flatMap((m, k) => (v[k] == null ? [] : [[m, v[k]]])))),
     })),
   };
 }
@@ -71,14 +84,22 @@ export function paquetReserve(id: PaquetReserve, lignes: readonly LigneReserve[]
   const mesures: readonly IdMesure[] = MESURES_RESERVE[id];
   // Une œuvre dont on ne sait qu'une chose reviendrait toujours avec la même question.
   const min = Math.min(2, mesures.length);
-  const gardees = lignes.filter((l) => l.image && mesures.filter((m) => l.valeurs[m] !== undefined).length >= min);
+  const vues = new Set<string>();
+  const gardees = lignes.filter((l) => {
+    if (!l.image || mesures.filter((m) => l.valeurs[m] !== undefined).length < min) return false;
+    // Le même morceau en deux exemplaires (seul, puis sur l'album) : le plus connu suffit.
+    const cle = l.sous && `${l.nom}|${l.sous}`.toLowerCase();
+    if (cle && vues.has(cle)) return false;
+    if (cle) vues.add(cle);
+    return true;
+  });
   if (gardees.length < PAQUET_MIN) return null;
   const fois = new Map<string, number>();
   for (const l of gardees) fois.set(l.nom, (fois.get(l.nom) ?? 0) + 1);
   return {
     mesures,
     cartes: gardees.map(({ id: carte, nom, sous, valeurs }): Carte => {
-      const v: Carte["valeurs"] = { ...valeurs };
+      const v: Carte["valeurs"] = completer({ ...valeurs });
       let precision = sous;
       // Deux œuvres du même nom (« Le Roi lion ») : l'année les distingue, on ne la demande donc plus.
       if (!sous && fois.get(nom)! > 1) {
@@ -98,11 +119,12 @@ async function vue() {
   const paquets = paquetsFixes();
   const images = new Map<string, string>();
   if (!modeSimulation()) {
-    const lignes = await db().select().from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id);
+    const { id, paquet, nom, sous, image, valeurs } = cartePlus;
+    const lignes = await db().select({ id, paquet, nom, sous, image, valeurs }).from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id);
     for (const l of lignes) if (l.image && adresseAcceptee(l.image)) images.set(l.id, l.image);
-    for (const id of Object.keys(MESURES_RESERVE) as PaquetReserve[]) {
-      const p = paquetReserve(id, lignes.filter((l) => l.paquet === id));
-      if (p) paquets[id] = p;
+    for (const cle of Object.keys(MESURES_RESERVE) as PaquetReserve[]) {
+      const p = paquetReserve(cle, lignes.filter((l) => l.paquet === cle));
+      if (p) paquets[cle] = p;
     }
   }
   return (e.vue = { le: Date.now(), paquets, images });
@@ -166,28 +188,40 @@ export async function remplir(): Promise<boolean> {
     for (let page = 1; page <= PAGES_FILMS; page++) {
       await suivre("film", page, false);
       if (page <= PAGES_SERIES) await suivre("serie", page, false);
-      if (page <= PAGES_FRANCAISES) await suivre("film", page, true);
+      if (page <= PAGES_FILMS_FRANCAIS) await suivre("film", page, true);
+      if (page <= PAGES_SERIES_FRANCAISES) await suivre("serie", page, true);
     }
     return fini();
   };
 
   const parDeezer = async () => {
     const { lire, fini } = lecteur("deezer");
-    const suivre = async (ids: readonly string[] | null) => {
+    const detail = async (ids: readonly string[] | null, paquet: IdPaquet, lireUn: (id: string) => Promise<Lue | null>) => {
       for (const id of aLire(ids)) {
-        const r = await lire(async () => ({ lue: await lireArtiste(id) }));
-        if (!r) continue;
-        await garder(id, "artistes", r.lue);
-        if (!r.lue) continue;
-        for (const titre of aLire(await lire(() => titresDe(id)))) {
-          const t = await lire(async () => ({ lue: await lireTitre(titre) }));
-          if (t) await garder(titre, "titres", t.lue);
-        }
+        const r = await lire(async () => ({ lue: await lireUn(id) }));
+        if (r) await garder(id, paquet, r.lue);
       }
     };
-    // Les artistes choisis à la main d'abord : ils sont sûrs d'être connus.
-    for (const [nom] of FIXES.artistes.lignes) await suivre(await lire(() => chercherArtiste(nom)));
-    for (const liste of LISTES_ARTISTES) await suivre(await lire(liste));
+    const suivre = async (artiste: Lue, garde: typeof CHOISI) => {
+      if (!aLire([artiste.id]).length) return;
+      await detail(await lire(() => titresDe(artiste.id, garde.titres)), "titres", lireTitre);
+      await detail(await lire(() => albumsDe(artiste.id, garde.albums)), "albums", lireAlbum);
+      // L'artiste en dernier : interrompu en route, il sera repris au passage suivant.
+      if (fini()) await garder(artiste.id, "artistes", artiste);
+    };
+    // Les artistes choisis à la main d'abord : ils sont sûrs d'être connus. Dans le désordre, pour que tous les genres avancent ensemble.
+    const choisis: Lue[] = [];
+    for (const nom of ARTISTES_CONNUS.toSorted(() => Math.random() - 0.5)) {
+      const a = await lire(() => chercherArtiste(nom));
+      if (!a) continue;
+      choisis.push(a);
+      await suivre(a, CHOISI);
+    }
+    for (const id of (await lire(artistesDuMoment)) ?? []) {
+      const a = recentes.has(id) ? null : await lire(() => lireArtiste(id));
+      if (a) await suivre(a, VOISIN);
+    }
+    for (const { id } of choisis) for (const a of (await lire(() => voisinsDe(id))) ?? []) await suivre(a, VOISIN);
     return fini();
   };
 

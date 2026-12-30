@@ -36,6 +36,30 @@ Avis du PO le 22/12 : « Entre nous » enlevé (« j'aime pas »), Pays et Monum
 
 Une question n'est posée que si les deux cartes ont la valeur. Pour une note, une année, une durée ou une vitesse, la difficulté vient de la différence et non du rapport (`loin`, dans `MESURES`).
 
+### Depuis le 30/12 : beaucoup plus de cartes
+Le PO, 30/12 : « des fois ça tourne en rond », puis « pour les sujets qui existent, encore plus, mais beaucoup plus, surtout tous les films et les musiques » (`docs/decisions/validees/2026-12-30-plus-ou-moins-beaucoup-plus.md`). Le tableau ci-dessus décrit la première version ; aujourd'hui :
+
+| Sujet | Cartes | Ce qu'on compare |
+|---|---|---|
+| Films | jusqu'à 2 500 (TMDB : les 2 000 plus votés, 500 français) | recettes, durée, note, sortie, budget, rentabilité (recettes divisées par budget) |
+| Séries | jusqu'à 1 100 (TMDB : 1 000 et 100 françaises) | épisodes, saisons, note, début, fin quand la série est terminée |
+| Artistes | la liste `artistes.ts`, leurs voisins très suivis, le classement du moment | fans sur Deezer |
+| Morceaux | 8 par artiste choisi, 3 par voisin | durée, année, vitesse, popularité du moment (le rang de Deezer, ramené sur 100) |
+| Albums | 3 par artiste choisi, 1 par voisin | durée, nombre de morceaux, fans, année |
+| Pays | 193 | habitants, superficie, densité, richesse par habitant, sommet, espérance de vie, âge médian |
+| Mercato | 90 transferts | prix, année |
+| Monuments | 16, en attente du choix du PO sur les images | hauteur |
+
+**Pourquoi la musique était pauvre** : les listes d'artistes « par genre » de Deezer renvoient toutes le même classement de 100. Et la recherche par nom prenait l'artiste le plus suivi des résultats, pas celui demandé (SCH donnait PNL).
+
+**Le tirage** : chaque joueur garde en mémoire ses dernières cartes (compte ou appareil, 600 au plus, oubliées au redémarrage du serveur) ; la partie suivante en montre d'autres. Dans « Tout », un sujet sort selon ce qu'il a à montrer (`richesse`, dans `tirage.ts`). Les deux dernières questions ne reviennent pas tout de suite.
+
+**Sources des cartes écrites, relevées le 30/12/2026** (une valeur sur laquelle deux sources ne s'accordent pas n'est pas posée) :
+- Pays (`pays.ts`), sur Wikipédia : [population](https://fr.wikipedia.org/wiki/Liste_des_pays_par_population) (ONU, projection au 1/1/2027), [superficie](https://fr.wikipedia.org/wiki/Liste_des_pays_et_territoires_par_superficie) (écartée si elle diffère de plus de 3 % du jeu de données world-countries : 15 pays, dont la France et les États-Unis), [PIB par habitant](https://fr.wikipedia.org/wiki/Liste_des_pays_par_PIB_nominal_par_habitant) (FMI 2026), [point culminant](https://fr.wikipedia.org/wiki/Liste_des_pays_par_point_culminant), [espérance de vie](https://fr.wikipedia.org/wiki/Liste_des_pays_par_esp%C3%A9rance_de_vie) (2024), [âge médian](https://fr.wikipedia.org/wiki/Liste_des_pays_par_%C3%A2ge_m%C3%A9dian) (2025).
+- Mercato, hors bonus : [Goal](https://www.goal.com/en-gb/news/100-most-expensive-football-transfers-all-time/ikr3oojohla51fh9adq3qkwpu), [FootballTransfers](https://www.footballtransfers.com/us/transfer-news/uk-premier-league/2026/11/what-are-the-most-expensive-transfers-of-all-time-the-50-highest-fees-in-history), [Sky Sport](https://sport.sky.it/calciomercato/calciomercato-acquisti-piu-costosi-di-sempre) et la page Wikipédia de chaque joueur. Les moins chers n'ont que Wikipédia. Écartés, faute d'accord : Mbappé, Dembélé, Coutinho, Hazard, Kane, De Jong, De Ligt, Vlahović, Sterling, entre autres.
+- Albums écrits à la main : Deezer.
+- Drapeaux (`public/jeux/plus-ou-moins/drapeaux/`) : [flag-icons](https://github.com/lipis/flag-icons) 7.10, licence MIT, copiés chez nous.
+
 ### D'où viennent les valeurs de la maquette
 - Films : [The Numbers, 100 premiers](https://the-numbers.com/box-office-records/worldwide/all-movies/cumulative/all-time) et [301 à 400](https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/all-time/301), [Wikipédia](https://en.wikipedia.org/wiki/High_grossing_films) pour Les Dents de la mer, Toy Story et Le Parrain (bas de la fourchette). **De mémoire** : Inception, Interstellar, Forrest Gump, Matrix, Pulp Fiction, Fight Club.
 - Durées, notes, années et budgets des films, et tous les morceaux : **de mémoire**. Les notes sont celles de TMDB à un dixième près environ.

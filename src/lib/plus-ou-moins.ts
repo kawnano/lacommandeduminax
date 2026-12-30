@@ -59,10 +59,18 @@ const noteDuPublic: Mesure = { titre: "Note du public", plus: "Meilleure", moins
 
 export const MESURES = {
   prix: { titre: "Prix du transfert", plus: "Plus cher", moins: "Moins cher", icone: "pieces", ecart: rapport, ecrire: (v) => [arrondi(v), "M€"] },
+  transfert: annee("Année du transfert"),
   habitants: { titre: "Habitants", plus: "Plus peuplé", moins: "Moins peuplé", icone: "gens", ecart: rapport, ecrire: personnes },
+  superficie: { titre: "Superficie", plus: "Plus grand", moins: "Plus petit", icone: "haut", ecart: rapport, ecrire: (v) => (v >= 1_000_000 ? [nombre(v / 1_000_000, 2), "M km²"] : [arrondi(v), "km²"]) },
+  densite: { titre: "Habitants par km²", plus: "Plus serrés", moins: "Moins serrés", icone: "gens", ecart: rapport, ecrire: (v) => [nombre(v, v < 10 ? 1 : 0), "par km²"] },
+  richesse: { titre: "Richesse par habitant", plus: "Plus riche", moins: "Moins riche", icone: "pieces", ecart: rapport, ecrire: (v) => [nombre(v), "$ par an"] },
+  sommet: { titre: "Point le plus haut", plus: "Plus haut", moins: "Moins haut", icone: "haut", ecart: rapport, ecrire: (v) => [nombre(v), "m"] },
+  esperance: { titre: "Espérance de vie", plus: "Plus longue", moins: "Moins longue", icone: "temps", ecart: difference(14), ecrire: (v) => [nombre(v, 1), "ans"] },
+  ageMedian: { titre: "Âge médian", plus: "Plus âgés", moins: "Plus jeunes", icone: "date", ecart: difference(14), ecrire: (v) => [nombre(v, 1), "ans"] },
   hauteur: { titre: "Hauteur", plus: "Plus haut", moins: "Moins haut", icone: "haut", ecart: rapport, ecrire: (v) => [nombre(v), "m"] },
   recettes: { titre: "Recettes au cinéma", plus: "Plus de recettes", moins: "Moins de recettes", icone: "pieces", ecart: rapport, ecrire: (v) => [arrondi(v), "M$"] },
   budget: { titre: "Budget du film", plus: "Plus cher", moins: "Moins cher", icone: "pieces", ecart: rapport, ecrire: (v) => [arrondi(v), "M$"] },
+  rentabilite: { titre: "Rentabilité du film", plus: "Plus rentable", moins: "Moins rentable", icone: "pieces", ecart: rapport, ecrire: (v) => [nombre(v, v < 20 ? 1 : 0), "x la mise"] },
   duree: {
     titre: "Durée du film",
     plus: "Plus long",
@@ -76,6 +84,7 @@ export const MESURES = {
   episodes: { titre: "Nombre d'épisodes", plus: "Plus d'épisodes", moins: "Moins d'épisodes", icone: "pile", ecart: rapport, ecrire: (v) => [nombre(v), Math.round(v) > 1 ? "épisodes" : "épisode"] },
   saisons: { titre: "Nombre de saisons", plus: "Plus de saisons", moins: "Moins de saisons", icone: "pile", ecart: rapport, ecrire: (v) => [nombre(v), Math.round(v) > 1 ? "saisons" : "saison"] },
   debut: annee("Année de début"),
+  finSerie: annee("Année de fin"),
   auditeurs: { titre: "Auditeurs par mois", plus: "Plus écouté", moins: "Moins écouté", icone: "gens", ecart: rapport, ecrire: personnes },
   fans: { titre: "Fans sur Deezer", plus: "Plus de fans", moins: "Moins de fans", icone: "gens", ecart: rapport, ecrire: personnes },
   dureeTitre: {
@@ -86,6 +95,16 @@ export const MESURES = {
     ecart: difference(140),
     ecrire: (v) => [`${Math.floor(Math.round(v) / 60)}:${String(Math.round(v) % 60).padStart(2, "0")}`, "min"],
   },
+  popularite: { titre: "Popularité en ce moment", plus: "Plus populaire", moins: "Moins populaire", icone: "note", ecart: difference(22), ecrire: (v) => [nombre(v), "sur 100"] },
+  dureeAlbum: {
+    titre: "Durée de l'album",
+    plus: "Plus long",
+    moins: "Moins long",
+    icone: "temps",
+    ecart: difference(35),
+    ecrire: (v) => (v < 60 ? [nombre(v), "min"] : [`${Math.floor(Math.round(v) / 60)} h ${String(Math.round(v) % 60).padStart(2, "0")}`, ""]),
+  },
+  morceaux: { titre: "Morceaux sur l'album", plus: "Plus de morceaux", moins: "Moins de morceaux", icone: "pile", ecart: rapport, ecrire: (v) => [nombre(v), Math.round(v) > 1 ? "morceaux" : "morceau"] },
   tempo: { titre: "Vitesse du morceau", plus: "Plus rapide", moins: "Moins rapide", icone: "vite", ecart: difference(45), ecrire: (v) => [nombre(v), "BPM"] },
 } satisfies Record<string, Mesure>;
 export type IdMesure = keyof typeof MESURES;
