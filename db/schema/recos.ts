@@ -26,7 +26,10 @@ export const reco = pgTable(
     genre: genreReco("genre").notNull(),
     titre: text("titre").notNull(),
     precision: text("precision"),
+    /** L'avis, puis ses points forts et ses points faibles, courts. */
     phrase: text("phrase").notNull().default(""),
+    plus: text("plus").array().notNull().default([]),
+    moins: text("moins").array().notNull().default([]),
     oeuvreId: uuid("oeuvre_id").references(() => oeuvre.id, { onDelete: "set null" }),
     photoId: uuid("photo_id").references(() => fichier.id, { onDelete: "set null" }),
     /** Une adresse tapée (resto, boutique). */
@@ -49,7 +52,8 @@ export const reco = pgTable(
     index("reco_fil").on(t.creeLe).where(sql`${t.retireeLe} is null`),
     index("reco_auteur").on(t.auteurId),
     check("reco_titre_longueur", sql`char_length(${t.titre}) between 1 and 140`),
-    check("reco_phrase_longueur", sql`char_length(${t.phrase}) <= 80`),
+    check("reco_phrase_longueur", sql`char_length(${t.phrase}) <= 1500`),
+    check("reco_points_longueur", sql`cardinality(${t.plus}) <= 6 and cardinality(${t.moins}) <= 6 and char_length(array_to_string(${t.plus} || ${t.moins}, '')) <= 1200`),
   ],
 );
 

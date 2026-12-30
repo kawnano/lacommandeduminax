@@ -84,10 +84,23 @@ describe.skipIf(!avecBase)("recos (base réelle)", async () => {
 
   it("nettoie et borne ce qu'on écrit", () => {
     expect(service.schemaReco.safeParse({ genre: "resto", nom: "  ", phrase: "" }).success).toBe(false);
-    expect(service.schemaReco.safeParse({ genre: "bonplan", nom: "Une perceuse", phrase: "a".repeat(81) }).success).toBe(false);
+    expect(service.schemaReco.safeParse({ genre: "bonplan", nom: "Une perceuse", phrase: "a".repeat(1501) }).success).toBe(false);
     expect(service.schemaReco.safeParse({ genre: "bonplan", nom: "Une perceuse", photoId: "../secret", phrase: "" }).success).toBe(false);
     expect(service.schemaReco.parse({ genre: "bonplan", nom: " Une\n perceuse ", phrase: "" })).toMatchObject({ nom: "Une perceuse", phrase: "" });
     expect(service.schemaMot.safeParse("   ").success).toBe(false);
+  });
+
+  it("garde un long avis avec ses lignes, ses plus et ses moins", async () => {
+    const lire = (a: object) => service.schemaReco.safeParse({ genre: "bonplan", nom: "Une perceuse", phrase: "", ...a });
+    const e = service.schemaReco.parse({ genre: "bonplan", nom: "Une perceuse", phrase: " Très  bien.\r\n\n\n\nVraiment. ", plus: [" Sans\n fil ", "", "Légère"], moins: ["  "] });
+    expect(e).toMatchObject({ phrase: "Très bien.\n\nVraiment.", plus: ["Sans fil", "Légère"], moins: [] });
+    expect(await lire1(await service.ajouter(e, ana))).toMatchObject({ phrase: "Très bien.\n\nVraiment.", plus: ["Sans fil", "Légère"], moins: [] });
+    expect(lire({ plus: Array(7).fill("a") }).success).toBe(false);
+    expect(lire({ moins: ["a".repeat(101)] }).success).toBe(false);
+    const plein = service.schemaReco.parse({ genre: "bonplan", nom: "Pleine", phrase: "é".repeat(1500), plus: Array(6).fill("é".repeat(100)), moins: Array(6).fill("é".repeat(100)) });
+    expect((await lire1(await service.ajouter(plein, ana))).moins).toHaveLength(6);
+    // Une page restée ouverte pendant la mise à jour n'envoie que sa phrase.
+    expect(service.schemaReco.parse({ genre: "bonplan", nom: "Ancienne", phrase: "Vas-y." })).toMatchObject({ plus: [], moins: [] });
   });
 
   it("range une adresse et un lien chacun à leur place", async () => {

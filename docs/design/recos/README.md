@@ -3,7 +3,7 @@
 Demande du PO du 23/12/2026 : un fil où l'on se conseille des films, des séries, des livres, de la musique, des vêtements, des restos, et où l'on voit ce que chacun regarde et aime en ce moment. Maquette validée le 24/12 (« ben non construit la comme ça ») et construite sur le site.
 
 ## L'idée
-L'œuvre est la vedette. Celui qui conseille n'est qu'une petite tête à côté de sa phrase. Réagir se fait en un toucher avec trois vrais objets : un cœur (« J'aime »), une tomate (« Nul », elle s'écrase sur l'affiche), un marque-page (« Je note », garde dans sa liste). Le même toucher annule.
+L'œuvre est la vedette. Celui qui conseille n'est qu'une petite tête à côté de son avis. Réagir se fait en un toucher avec trois vrais objets : un cœur (« J'aime »), une tomate (« Nul », elle s'écrase sur l'affiche), un marque-page (« Je note », garde dans sa liste). Le même toucher annule.
 
 Une seule page. Le menu du haut, ce sont les thèmes : Tout, Films, Séries, Musique, Livres, Jeux, Restos, Bons plans, un objet en 3D chacun. Toucher un thème filtre toute la page et lui donne son décor.
 
@@ -12,7 +12,9 @@ De haut en bas, partout pareil :
 2. un bouton rouge toujours visible pour ajouter une reco : un plus en 3D, fixe, au milieu en bas (juste au-dessus du menu au téléphone) ;
 3. les recos, toutes au même format.
 
-Une reco se lit comme sur Instagram : qui la conseille, l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), puis le titre, la phrase dans la bulle jaune et les mots des autres. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
+Une reco se lit comme sur Instagram : l'œuvre entière sur toute la largeur, les réactions juste dessous (cœur, tomate, bulle, et le marque-page au bout), le titre, puis la tête et le nom de qui conseille avec son avis juste à côté, et les mots des autres. Pas de bulle de couleur autour de l'avis : l'affiche est la seule grande couleur. La bulle ouvre la ligne pour écrire. Toucher l'œuvre l'ouvre en grand dans son lieu en 3D.
+
+L'avis (30/12) : jusqu'à 1 500 caractères, et jusqu'à six « plus » et six « moins » courts, si on veut. Dans le fil, on voit l'essentiel : quatre lignes de texte, ou deux lignes et les deux premiers points de chaque côté. Toucher l'avis ouvre tout sur place, « Réduire » la referme ; un avis court s'affiche en entier, comme avant. Même règle en grand et au tirage au sort. Sur ordinateur, l'œuvre suit la lecture d'un long avis. Pour écrire : on touche « Les plus » ou « Les moins », la ligne suivante arrive toute seule, une ligne vide ne compte pas. Ce qu'on écrit est gardé si la feuille se ferme par mégarde. Images : `plus-moins.py`.
 
 Une affiche à la fois, sur téléphone comme sur ordinateur. Dès la tablette, la carte prend toute la largeur : l'œuvre dans son lieu en 3D à gauche (l'écran du cinéma, la télé du salon, la pochette sur le disque), la phrase, le titre, les réactions et les mots à droite. Elle est réglée sur la hauteur de la fenêtre.
 
@@ -63,7 +65,7 @@ Photos de démonstration (Flickr, CC BY 2.0, recadrées) : Elizabeth M (pizza), 
 
 ## Où le trouver
 
-Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », la phrase. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Sur le site, l'adresse s'écrit à la main : les adresses proposées de la maquette étaient inventées, leur source reste à choisir. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
+Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écran : photo, nom, une ligne « Adresse ou lien », son avis. On écrit le nom du resto, l'adresse arrive avec ; rien ne fait sortir de la page. Un lien collé est reconnu tout seul. Sur le site, l'adresse s'écrit à la main : les adresses proposées de la maquette étaient inventées, leur source reste à choisir. Sur une reco déjà là, l'épingle ouvre la carte et le maillon ouvre le site.
 
 ## Écouter, regarder, importer
 
