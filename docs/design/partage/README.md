@@ -4,8 +4,8 @@ Maquette du 18/12 (canvas « Aperçu du lien et bouton Inviter », artifact `9b5
 
 ## L'aperçu d'un lien collé (Discord, WhatsApp, iMessage…)
 - Une image 1200 × 630 en JPEG de moins de 300 Ko, servie par notre serveur, sans service externe. Refaites le 30/12 avec les affiches 3D des jeux : l'ancienne image grise servait pour presque tout.
-  - **un jeu** (sa page) : son affiche 3D à droite, son titre dans sa police à gauche ;
-  - **une invitation à une partie** (`/jouer/<code>`) : l'image du jeu, avec le code en grand (`src/server/apercu/rendu.tsx`) ;
+  - **un jeu** (sa page) : comme son affiche sur le site, l'illustration en grand et le titre en bas, rien d'autre (le PO, 30/12 : « sinon on met rien, comme les affiches classiques ») ;
+  - **une invitation à une partie** (`/jouer/<code>`) : le jeu et sa phrase, avec le code en grand (`src/server/apercu/rendu.tsx`) ;
   - **The Jungles** (`/jungles`) : depuis le 30/12, la grande soirée du site (`../jungles-habillage/README.md`) : théâtre en 3D, neuf figurines, coupe, titre en ampoules, année et tampon « II ». L'affiche jaune et le gobelin du 18/12 ne servent plus (le PO, 30/12 : « l'ancienne image dégueu »). Le titre et la coupe sont au milieu : l'image reste lisible recadrée en carré ;
   - **le site**, **les jeux** : les affiches en éventail sous le titre ; **Recos** : ses objets en 3D devant le rideau du cinéma.
 - Une page de plus à partager : une image dans `atelier/liens.mjs` (`node docs/design/partage/atelier/liens.mjs <nom>`), son nom dans `src/server/apercu/liens.ts`, et `...partage(titre, phrase, "<nom>")` dans les réglages de la page. Une image refaite : augmenter `VERSION` au même endroit et l'adresse dans `Inviter.tsx`.

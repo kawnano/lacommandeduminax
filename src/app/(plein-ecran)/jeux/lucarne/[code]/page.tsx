@@ -15,7 +15,7 @@ const apercu = { title: "La lucarne : je te défie", description: "Foot à gross
 export const metadata: Metadata = {
   title: "La lucarne",
   description: apercu.description,
-  ...partage(apercu.title, apercu.description, "lucarne"),
+  ...partage(apercu.title, apercu.description, null),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1030" };
 

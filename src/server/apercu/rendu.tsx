@@ -42,10 +42,7 @@ function figurine(nom: "jungles" | "enseigne"): Promise<string> {
   return images.get(nom)!;
 }
 
-/** L'image d'un jeu, déjà en JPEG : le moteur d'image la lit telle quelle. */
-async function fondDuJeu(jeu: JeuSalon): Promise<string> {
-  return `data:image/jpeg;base64,${(await readFile(path.join(process.cwd(), "public/partage/liens", `${jeu}.jpg`))).toString("base64")}`;
-}
+const lireJpeg = (chemin: string) => readFile(path.join(process.cwd(), chemin));
 
 /** Les dernières images faites, une par contenu (`cle` : tout ce qui change dans l'image) : un lien collé plusieurs fois ne la redessine pas. */
 const GARDEES = 30;
@@ -132,38 +129,38 @@ export async function imageJungles(edition: EditionResumeDTO | null): Promise<Re
   );
 }
 
-/** L'image d'une invitation à une partie : celle du jeu (public/partage/liens/), et le code en grand dans la place laissée en bas à gauche. */
+/** L'image d'une invitation à une partie : le jeu, et le code en grand dans la place laissée en bas à gauche. Sans code : l'affiche du jeu, sans rien d'autre (le PO, 30/12). */
 export async function imagePartie(jeu: JeuSalon, code: string | null): Promise<Response> {
+  if (!code) return new Response(new Uint8Array(await lireJpeg(`public/partage/liens/${jeu}.jpg`)), { headers: { "Content-Type": TYPE, ...ENTETES } });
+  const fond = `data:image/jpeg;base64,${(await lireJpeg(`src/server/apercu/images/${jeu}-code.jpg`)).toString("base64")}`;
   // Le fond de La balance est clair : cases foncées.
   const clair = jeu === "balance";
   return reponse(
-    `partie ${jeu} ${code ?? ""}`,
+    `partie ${jeu} ${code}`,
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: TITRE }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- moteur d'image, pas une page */}
-      <img src={await fondDuJeu(jeu)} width={TAILLE.width} height={TAILLE.height} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
-      {code && (
-        <div style={{ position: "absolute", left: 64, bottom: 56, display: "flex" }}>
-          {code.split("").map((l, i) => (
-            <div
-              key={i}
-              style={{
-                width: 84,
-                height: 104,
-                marginRight: 12,
-                borderRadius: 16,
-                background: clair ? C.nuit : C.ivoire,
-                color: clair ? C.ivoire : C.jauneTexte,
-                fontSize: 62,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {l}
-            </div>
-          ))}
-        </div>
-      )}
+      <img src={fond} width={TAILLE.width} height={TAILLE.height} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+      <div style={{ position: "absolute", left: 64, bottom: 56, display: "flex" }}>
+        {code.split("").map((l, i) => (
+          <div
+            key={i}
+            style={{
+              width: 84,
+              height: 104,
+              marginRight: 12,
+              borderRadius: 16,
+              background: clair ? C.nuit : C.ivoire,
+              color: clair ? C.ivoire : C.jauneTexte,
+              fontSize: 62,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {l}
+          </div>
+        ))}
+      </div>
     </div>,
   );
 }

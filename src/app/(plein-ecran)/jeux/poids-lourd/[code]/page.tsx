@@ -14,7 +14,7 @@ const apercu = { title: "Le poids lourd : monte sur le ring", description: "Le d
 export const metadata: Metadata = {
   title: "Le poids lourd",
   description: apercu.description,
-  ...partage(apercu.title, apercu.description, "poids"),
+  ...partage(apercu.title, apercu.description, null),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#220b2a" };
 

@@ -14,7 +14,7 @@ const apercu = { title: "Le bal masqué : qui est l'intrus ?", description: "Un 
 export const metadata: Metadata = {
   title: "Le bal masqué",
   description: apercu.description,
-  ...partage(apercu.title, apercu.description, "bal"),
+  ...partage(apercu.title, apercu.description, null),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0a231e" };
 
