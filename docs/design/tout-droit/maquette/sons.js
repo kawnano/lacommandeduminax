@@ -84,14 +84,17 @@
     regler(r) { if (r) Object.assign(this.reglages, r); try { localStorage.setItem("tout-droit:son", JSON.stringify(this.reglages)); } catch { /* sans mémoire */ } if (!this.c) return; const q = this.reglages, t = this.c.currentTime; this.vb.gain.setTargetAtTime(q.bruits ? q.vb * q.vb * 0.5 : 0, t, 0.04); this.vm.gain.setTargetAtTime(q.musique ? q.vm * q.vm * 0.34 : 0, t, 0.25); }
     /** Joue un bruit. force, hauteur, place (-1 à 1), écho. `min` : pas deux fois en moins de tant de secondes. */
     jouer(nom, { f = 1, h = 1, x = 0, e = 1, dans = 0, min = 0.012, musique = false, grave = 0 } = {}) {
-      const c = this.c; if (!c || c.state === "suspended") return; const t = c.currentTime + dans; if (min && t - (this.der[nom] || -9) < min) return; this.der[nom] = t; const l = this.T[nom]; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === l.der) i = (i + 1) % l.length; l.der = i;
+      const c = this.c; if (!c || c.state === "suspended") return; const t = c.currentTime + dans; if (min && t - (this.der[nom] || -9) < min) return; this.der[nom] = t;
+      // Quand tout casse à la fois, chaque bruit s'efface un peu : la fin de partie n'est pas plus forte que le début.
+      if (!musique) { this.foule = (this.foule || 0) * Math.exp(-Math.max(0, t - (this.fouleT || 0)) / 0.18) + f; this.fouleT = Math.max(this.fouleT || 0, t); if (this.foule > 3.5) { f *= Math.pow(3.5 / this.foule, 0.85); e *= Math.pow(3.5 / this.foule, 0.6); if (f < 0.05) return; } }
+      const l = this.T[nom]; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === l.der) i = (i + 1) % l.length; l.der = i;
       const s = c.createBufferSource(); s.buffer = l[i]; s.playbackRate.value = h; const g1 = c.createGain(); g1.gain.value = f; s.connect(g1); let q = g1; if (grave) { const b = c.createBiquadFilter(); b.type = "lowpass"; b.frequency.value = grave; g1.connect(b); q = b; } if (x && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, x)); q.connect(p); q = p; } q.connect(musique ? this.vm : this.vb); if (e) { const r = c.createGain(); r.gain.value = e; q.connect(r); r.connect(musique ? this.echoM : this.echo); } s.start(t);
     }
     /** Traduit ce que raconte la partie. `n` : la largeur du mur, pour placer le son. */
     lire(ev, n) {
       const v = () => 0.96 + Math.random() * 0.08; const x = ev.b ? ((ev.b.x - (n - 1) / 2) / n) * 0.8 : 0;
       if (ev.t === "frappe") { this.jouer("fer", { f: 0.3, h: v(), x, e: 0.6 }); if (ev.crit) this.jouer("cloche", { f: 0.4, h: degre(3 + ev.suite) / (ev.suite > 12 ? 2 : 1), x, e: 1.4 }); }
-      else if (ev.t === "touche") { const u = 1 - Math.max(0, ev.b.pv / ev.b.max); const w = ev.b.genre === "dynamite"; if (ev.par === "pioche") { this.jouer(w ? "bois" : "coup" + ev.b.c, { f: 0.85, h: v() * (1 + u * 0.16), x }); if (ev.b.genre === "minerai") this.jouer("cloche", { f: 0.1, h: 2 * v(), x, e: 1 }); } else if (ev.par === "marmotte") this.jouer("dent", { f: 0.6, h: v(), x }); else this.jouer("coup" + ev.b.c, { f: 0.28, h: v() * 1.1, x, min: 0.03 }); }
+      else if (ev.t === "touche") { const u = 1 - Math.max(0, ev.b.pv / ev.b.max); const w = ev.b.genre === "dynamite" || ev.b.genre === "porte"; if (ev.par === "feu") return; if (ev.par === "pioche") { this.jouer(w ? "bois" : "coup" + ev.b.c, { f: 0.85, h: v() * (1 + u * 0.16), x }); if (ev.b.genre === "minerai") this.jouer("cloche", { f: 0.1, h: 2 * v(), x, e: 1 }); } else if (ev.par === "marmotte") this.jouer("dent", { f: 0.6, h: v(), x }); else this.jouer("coup" + ev.b.c, { f: 0.28, h: v() * 1.1, x, min: 0.03 }); }
       else if (ev.t === "casse") { const loin = ev.par !== "pioche"; this.jouer("casse" + ev.b.c, { f: loin ? 0.6 : 1, h: v() * (loin ? 1.06 : 1), x, e: 1.2, min: loin ? 0.028 : 0.01 }); if (ev.b.genre === "dynamite") this.jouer("bois", { f: 0.8, h: 0.8, x }); }
       else if (ev.t === "gemme") { this.serie(); for (let i = 0; i < Math.min(3, ev.n); i++) this.jouer("cloche", { f: 0.42, h: degre(this.degre + i * 2), x, dans: i * 0.055, min: 0, e: 1.6 }); }
       else if (ev.t === "boum") { this.jouer("boum", { f: 1, h: 0.94 + Math.random() * 0.12, x, e: 1.4, min: 0.05 }); }
@@ -99,6 +102,13 @@
       else if (ev.t === "avance") { for (let i = 0; i < 2; i++) this.jouer("pas", { f: 0.6, h: v(), dans: 0.09 + i * 0.17, min: 0, x: i ? 0.2 : -0.2 }); this.jouer("cloche", { f: 0.16, h: degre(0), dans: 0.02, min: 0, e: 2 }); this.jouer("cloche", { f: 0.16, h: degre(3), dans: 0.11, min: 0, e: 2 }); }
       else if (ev.t === "couche") [0, 2, 3, 5, 7].forEach((d, i) => this.jouer("lame", { f: 0.5, h: degre(d), dans: 0.2 + i * 0.09, min: 0, e: 2 }));
       else if (ev.t === "depart") this.jouer("clic", { f: 0.5 });
+      else if (ev.t === "fleur") [0, 4, 7].forEach((d, i) => this.jouer("lame", { f: 0.5, h: degre(d + 5), x, dans: i * 0.07, min: 0, e: 2 }));
+      else if (ev.t === "porte") { this.jouer("boum", { f: 0.7, h: 0.8, x, e: 2 }); [0, 2, 4, 5, 7, 9, 12].forEach((d, i) => this.jouer("cloche", { f: 0.36, h: degre(d), dans: 0.12 + i * 0.085, min: 0, e: 2.4 })); }
+      else if (ev.t === "resonance") [0, 2, 4].forEach((d, i) => this.jouer("lame", { f: 0.34, h: degre(d + 3), x, dans: i * 0.05, min: i ? 0 : 0.12, e: 2.4 }));
+      else if (ev.t === "echo") this.jouer("fer", { f: 0.22, h: 1.5, x, dans: 0.07, min: 0.05, e: 1.6 });
+      else if (ev.t === "fusee") this.jouer("papier", { f: 0.6, h: 0.6, x, e: 1 });
+      else if (ev.t === "comete") [9, 7, 5, 4, 2, 0].forEach((d, i) => this.jouer("cloche", { f: 0.32, h: degre(d + 5), dans: i * 0.05, min: 0, e: 2 }));
+      else if (ev.t === "feu") this.jouer("papier", { f: 0.16, h: 0.55, x, min: 0.18 });
       else if (ev.t === "fin") { this.jouer("clic", { f: 0.7, h: 0.8 }); this.jouer("casse0", { f: 0.3, h: 0.5, dans: 0.05, min: 0, grave: 400 }); }
     }
     /** Chaque gemme ramassée monte d'une marche ; après un silence, on repart d'en bas. */

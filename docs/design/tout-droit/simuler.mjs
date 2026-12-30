@@ -1,15 +1,17 @@
-/* Le rythme du jeu, joué par un robot : node docs/design/tout-droit/simuler.mjs [parties] */
+/* Le rythme du jeu, joué par un robot : node docs/design/tout-droit/simuler.mjs [parties] [montagnes] */
 import "./maquette/regles.js";
 await import("./maquette/partie.js");
 await import("./maquette/robot.js");
 const { R, Partie, robot } = globalThis;
-function jouer(bavard, adresse) {
-  const e = R.neuf(), p = new Partie(e); let t = 0, n = 0;
-  while (e.m < R.LONGUEUR && n < 400) {
-    const m0 = e.m; robot.sortie(e, p, adresse); n++; const l = robot.achats(e); t += p.lampeMax + 9 + l.length;
-    if (bavard) console.log(`${n}`.padStart(3), `${(t / 60).toFixed(1)} min`.padStart(9), `${m0} -> ${e.m} m`.padEnd(14), `casses ${p.gains.casses}`.padEnd(12), `+${R.nombre(p.gains.cailloux)}`.padEnd(10), p.gains.gemmes.join("/").padEnd(16), l.join(" "));
-  }
-  return { n, t: t / 60 };
+const parties = Number(process.argv[2] || 4), montagnes = Number(process.argv[3] || 8);
+/** Une montagne : combien de sorties, combien de minutes, la plus longue attente sur place, les cartes trouvées. */
+function percer(e, adresse) {
+  const p = new Partie(e), L = R.longueur(e); let t = 0, n = 0, pire = 0, suite = 0, sec = 0; const trouve = [];
+  while (e.m < L && n < 200) { const m0 = e.m, a0 = e.arbres.length; robot.sortie(e, p, adresse); n++; const d = p.lampeMax + p.rendu - Math.max(0, p.reste); sec += d; suite = e.m === m0 ? suite + 1 : 0; pire = Math.max(pire, suite); if (e.arbres.length > a0) trouve.push(e.arbres.at(-1) + " s" + n); const l = e.m < L ? robot.achats(e) : []; t += d + 8 + l.length; }
+  return { n, t: t / 60, pire, trouve, sec: sec / n };
 }
-jouer(true, 0.4);
-const l = Array.from({ length: Number(process.argv[2] || 10) }, () => jouer(false, 0.3)); console.log("sorties", l.map((x) => x.n).join(" "), "· minutes", l.map((x) => Math.round(x.t)).join(" "));
+for (let g = 0; g < parties; g++) {
+  const e = R.neuf(), l = [];
+  for (let k = 0; k < montagnes; k++) { e.sorties = 0; const mont = e.mont, r = percer(e, 0.3); R.percer(e); l.push(`${mont.trait} ${r.n} sorties ${Math.round(r.t)} min (${Math.round(r.sec)} s, attente ${r.pire}, ${e.cueillies} fl.)${r.trouve.length ? " [" + r.trouve.join(", ") + "]" : ""}`); if (r.n >= 200) break; const c = R.proposer(e, Math.random); R.partirVers(e, c[Math.floor(Math.random() * c.length)]); robot.achats(e); }
+  console.log(`partie ${g + 1}\n  ` + l.join("\n  "));
+}

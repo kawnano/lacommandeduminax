@@ -91,9 +91,9 @@ float ggx(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(v+l);float a=r*r;a*=a;f
 void main(){
  vec3 n=normalize(N),v=normalize(oeil-w);float couche=A.x;vec3 base=C.rgb;float rug=.5,lueur=0.,metal=0.;float fendu=0.;vec3 em=vec3(0.);
  if(couche>=0.){
-  vec2 q=u;float k=floor(A.y*7.99);if(couche!=1.&&couche!=6.&&couche!=8.&&couche!=10.){if(mod(k,2.)>.5)q=q.yx;if(k>3.5)q.x=1.-q.x;if(mod(k,4.)>1.5)q.y=1.-q.y;}else if(couche==1.&&k>3.5)q.x=1.-q.x;
+  vec2 q=u;float k=floor(A.y*7.99);if(couche!=1.&&couche!=6.&&couche!=8.&&couche!=9.&&couche!=10.){if(mod(k,2.)>.5)q=q.yx;if(k>3.5)q.x=1.-q.x;if(mod(k,4.)>1.5)q.y=1.-q.y;}else if(couche==1.&&k>3.5)q.x=1.-q.x;
   vec4 a=texture(tA,vec3(q,couche)),b=texture(tB,vec3(q,couche));base*=pow(a.rgb,vec3(2.2));rug=a.a;lueur=b.a;
-  vec3 t=normalize(T-n*dot(n,T)+1e-4),bt=cross(n,t);vec2 d=b.xy*2.-1.;if(couche!=1.&&couche!=6.&&couche!=8.&&couche!=10.){if(mod(k,4.)>1.5)d.y=-d.y;if(k>3.5)d.x=-d.x;if(mod(k,2.)>.5)d=d.yx;}
+  vec3 t=normalize(T-n*dot(n,T)+1e-4),bt=cross(n,t);vec2 d=b.xy*2.-1.;if(couche!=1.&&couche!=6.&&couche!=8.&&couche!=9.&&couche!=10.){if(mod(k,4.)>1.5)d.y=-d.y;if(k>3.5)d.x=-d.x;if(mod(k,2.)>.5)d=d.yx;}
   float cav=mix(.62,1.06,b.z);
   if(A.z>.001){float s=A.z*.98;float f=texture(tF,u).r;float fx=texture(tF,u+vec2(.006,0)).r,fy=texture(tF,u+vec2(0,.006)).r;fendu=smoothstep(s,s-.13,f);float f1=smoothstep(s,s-.13,fx),f2=smoothstep(s,s-.13,fy);d+=vec2(f1-fendu,f2-fendu)*1.7;}
   n=normalize(n+(t*d.x+bt*d.y)*.95);metal=couche==7.?1.:0.;base*=cav;

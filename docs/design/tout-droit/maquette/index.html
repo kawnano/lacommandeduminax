@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tout droit</title>
-<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Roches aux couleurs vives, éclats, dynamite et marmottes ; dans l'esprit d'un clicker de mine en blocs.">
+<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Montagnes sans fin à choisir, cartes cachées à découvrir dans la roche, éclats, dynamite et marmottes ; dans l'esprit d'un clicker de mine en blocs.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#120c08">
 <link rel="stylesheet" href="jeu.css">
@@ -21,17 +21,17 @@
 <div id="annonce" aria-live="polite"></div>
 
 <section id="camp" hidden aria-label="Le bivouac">
-  <div id="bilan"></div>
-  <div id="carte"><canvas id="papier" width="860" height="860"></canvas><svg id="sentiers"></svg><div id="arrets"></div></div>
+  <nav id="plan" aria-label="Les cartes" hidden></nav>
+  <div id="carte"><div id="monde"></div><div id="bilan"></div></div>
   <aside id="fiche"><div id="detail"></div><button id="partir" class="panneau">Repartir</button></aside>
 </section>
 
-<section id="forge" hidden><div class="rayons"></div><img alt=""><h2></h2><p></p></section>
+<section id="forge" hidden><div class="rayons"></div><div class="objet"></div><h2></h2><p></p><small></small></section>
 
 <section id="sortie" hidden>
   <svg id="vallee" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div id="dehors"><p class="bulle">C'était tout droit.</p><img src="randonneur.webp" alt="Le Randonneur"></div>
-  <div id="fin"><h2>Montagne percée</h2><p id="chiffres"></p><button id="suivante" class="panneau">La suivante</button></div>
+  <div id="fin"><h2>Montagne percée</h2><p id="chiffres"></p><div id="choix" aria-label="Choisis la montagne suivante"></div></div>
 </section>
 
 <dialog id="feuille">
