@@ -16,7 +16,7 @@ const LARGE = "(min-width: 46rem)";
 /** Encore dedans : c'est dit à côté de l'heure. */
 const ENCORE: Record<Verbe, string> = { regarde: "le regarde", ecoute: "l'écoute", lit: "le lit", joue: "y joue" };
 
-/** Une reco dans le fil : qui la conseille, l'œuvre en entier, les réactions juste dessous, puis le titre, son avis et les mots. */
+/** Une reco dans le fil : l'œuvre en entier, les réactions juste dessous, le titre, puis qui la conseille avec son avis, et les mots. */
 export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; premiere: boolean }) {
   const { moi, admin, maintenant, nom, ouvrir } = useRecos();
   const lieu = useRef<HTMLSpanElement>(null);
@@ -49,23 +49,6 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
 
   return (
     <article className={`post${neuve ? " neuve" : ""}`} data-reco={r.id} aria-label={r.titre}>
-      <header>
-        <button type="button" className="de-qui" onClick={() => ouvrir({ quoi: "moment", de: r.de })}>
-          <Tete de={r.de} />
-          <span>
-            <b>{nom(r.de)}</b>
-            <small>
-              {quand(r.creeLe, maintenant)}
-              {r.encore && ` · ${ENCORE[r.encore]} en ce moment`}
-            </small>
-          </span>
-        </button>
-        {(r.de === moi || admin) && (
-          <button type="button" className="rond retirer" aria-label={`Retirer ${r.titre}`} onClick={() => ouvrir({ quoi: "retirer", id: r.id })}>
-            <Icone nom="poubelle" />
-          </button>
-        )}
-      </header>
       <button type="button" className="r-visuel" style={{ "--sol": DECORS[theme].sol } as React.CSSProperties} aria-label={`${r.titre}, en grand`} onClick={() => ouvrir({ quoi: "grand", id: r.id })}>
         <span ref={lieu} className="lieu3d" data-lieu={theme} style={{ "--forme": FORME[r.genre] ?? 0.667 } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element -- décor fixe servi par notre serveur ; jamais chargé au téléphone, où il est caché */}
@@ -97,12 +80,31 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
           <small>{precisionDe(r)}</small>
           <Ou r={r} />
         </div>
-        {(repartie || r.phrase || r.plus.length > 0 || r.moins.length > 0) && (
-          <div className="r-dit bulle-dit" data-repartie={repartie ? "" : undefined}>
-            <TexteAvis avis={r} />
-            {repartie && <p className="r-reagit">{repartie}</p>}
-          </div>
-        )}
+        <div className="qui-dit">
+          <header>
+            <button type="button" className="de-qui" onClick={() => ouvrir({ quoi: "moment", de: r.de })}>
+              <Tete de={r.de} />
+              <span>
+                <b>{nom(r.de)}</b>
+                <small>
+                  {quand(r.creeLe, maintenant)}
+                  {r.encore && ` · ${ENCORE[r.encore]} en ce moment`}
+                </small>
+              </span>
+            </button>
+            {(r.de === moi || admin) && (
+              <button type="button" className="rond retirer" aria-label={`Retirer ${r.titre}`} onClick={() => ouvrir({ quoi: "retirer", id: r.id })}>
+                <Icone nom="poubelle" />
+              </button>
+            )}
+          </header>
+          {(repartie || r.phrase || r.plus.length > 0 || r.moins.length > 0) && (
+            <div className="r-dit bulle-dit" data-repartie={repartie ? "" : undefined}>
+              <TexteAvis avis={r} />
+              {repartie && <p className="r-reagit">{repartie}</p>}
+            </div>
+          )}
+        </div>
         <Mots r={r} derniers={2} />
         <div className="echange" data-ferme={parle ? undefined : ""}>
           <Dire r={r} champ={champ} />
