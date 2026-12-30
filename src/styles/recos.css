@@ -187,7 +187,7 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
   /* Les feuilles. */
   .feuille{overscroll-behavior:contain;padding:0;overflow:hidden auto}
   .feuille[open]{animation:recos-monte .32s var(--courbe)}
-  .feuille>.r-corps{padding:1.125rem 1.125rem calc(1.25rem + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  .feuille>.r-corps,.feuille>form>.r-corps{padding:1.125rem 1.125rem calc(1.25rem + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
   .feuille .haut-feuille{display:flex;align-items:center;gap:.625rem;min-height:44px}.feuille .haut-feuille h2{flex:1;font:400 1.375rem/1.05 Bungee,var(--police)}
   .feuille .rond.fermer{background:none;box-shadow:none}.feuille .flotte.fermer{color:#fff;background:radial-gradient(closest-side,rgb(0 0 0/.72),rgb(0 0 0/.5) 55%,transparent)}
   .feuille .saisie{border-radius:0;background:none;box-shadow:none;border-bottom:2px dashed var(--pointille);padding-inline:.125rem}.feuille .saisie:focus-within{box-shadow:none;border-color:var(--texte)}
