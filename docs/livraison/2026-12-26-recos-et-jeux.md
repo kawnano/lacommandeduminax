@@ -1,6 +1,6 @@
 # Dossier de livraison · Recos, les jeux rangés et le Nouvel An (Version 233)
 
-*Agent mise-en-ligne. Préparé le 26/12/2026. Statut : **en ligne**, annoncé par le PO le 30/12, voir la vérification en bas. Reste la ligne des clés (étape 3 du lancement).*
+*Agent mise-en-ligne. Préparé le 26/12/2026. Statut : **en ligne**, annoncé par le PO le 30/12, voir la vérification en bas.*
 
 ## En bref
 La production était à la **Version 225** (`11dffa50`), lancée par le PO le 24/12. La **Version 233** (`1bf52b55`) apporte Recos et la page Jeux rangée, que le PO a validés le 26/12, et le décor du Nouvel An. Les comptes, les scores et les réponses restent.
@@ -71,5 +71,6 @@ Contrôle en lecture seule, sans compte, avec le navigateur du Mac :
 - La production sert la même construction que la préproduction à ce moment-là (même identifiant), donc la Version 233 (`1bf52b55`).
 - `/api/sante` : `{"statut":"ok"}`.
 - 12 pages répondent 200 en moins d'une seconde, dont Recos, Jeux, « Tes données » et les classements. Le champ « Rejoindre » et le décor du Nouvel An sont là.
-- **La ligne des clés n'a pas pris effet** : « Tes données » n'affiche pas l'adresse de contact, donc « Importer » n'apparaît pas encore non plus.
-- Pas vérifié : les pages d'un compte connecté et un vrai téléphone.
+- **La ligne des clés n'a pas pris effet** : « Tes données » n'affiche pas l'adresse de contact, donc « Importer » n'apparaît pas encore non plus. Réglé à 8 h, voir la ligne suivante.
+- **8 h : le PO a collé la ligne.** « Tes données » affiche l'adresse de contact, donc les clés sont arrivées ; elles sont copiées toutes ensemble.
+- Pas vérifié : les pages d'un compte connecté, dont le bouton « Importer », et un vrai téléphone.
