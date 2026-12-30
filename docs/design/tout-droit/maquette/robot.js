@@ -10,9 +10,9 @@
     }
   }
   function achats(e) {
-    const l = []; while (R.peutForger(e)) { R.forger(e); l.push(R.PIOCHES[e.pioche].nom); }
+    const l = []; while (R.peutForger(e)) { R.forger(e); l.push(R.pioche(e.pioche).nom); }
     for (;;) { const k = R.NOEUDS.filter((n) => R.peut(e, n.id)).sort((a, b) => R.prix(e, a.id) - R.prix(e, b.id) || (a.ou ? Math.random() - 0.5 : 0))[0]; if (!k) return l; R.acheter(e, k.id); l.push(k.id); }
   }
   /** Joue jusqu'au mètre voulu, sans jamais percer la montagne. */
-  g.robot = { sortie, achats, jusqua(e, m) { const p = new g.Partie(e), L = R.longueur(e); let n = 0; while (e.m < m && e.m < L && n++ < 200) { sortie(e, p, 0.3); e.sorties++; if (e.m >= L) break; achats(e); } if (e.m >= L) { e.m = L - 2; e.total -= 2; } } };
+  g.robot = { sortie, achats, jusqua(e, m) { const p = new g.Partie(e), L = R.fin(e); let n = 0; while (e.m < m && e.m < L && n++ < 200) { sortie(e, p, 0.3); e.sorties++; if (e.m >= L) break; achats(e); } if (e.m >= L) { e.m = L - 2; e.total -= 2; } } };
 })(typeof window === "undefined" ? globalThis : window);

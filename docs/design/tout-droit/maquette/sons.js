@@ -94,7 +94,7 @@
     lire(ev, n) {
       const v = () => 0.96 + Math.random() * 0.08; const x = ev.b ? ((ev.b.x - (n - 1) / 2) / n) * 0.8 : 0;
       if (ev.t === "frappe") { this.jouer("fer", { f: 0.3, h: v(), x, e: 0.6 }); if (ev.crit) this.jouer("cloche", { f: 0.4, h: degre(3 + ev.suite) / (ev.suite > 12 ? 2 : 1), x, e: 1.4 }); }
-      else if (ev.t === "touche") { const u = 1 - Math.max(0, ev.b.pv / ev.b.max); const w = ev.b.genre === "dynamite" || ev.b.genre === "porte"; if (ev.par === "feu") return; if (ev.par === "pioche") { this.jouer(w ? "bois" : "coup" + ev.b.c, { f: 0.85, h: v() * (1 + u * 0.16), x }); if (ev.b.genre === "minerai") this.jouer("cloche", { f: 0.1, h: 2 * v(), x, e: 1 }); } else if (ev.par === "marmotte") this.jouer("dent", { f: 0.6, h: v(), x }); else this.jouer("coup" + ev.b.c, { f: 0.28, h: v() * 1.1, x, min: 0.03 }); }
+      else if (ev.t === "touche") { const u = 1 - Math.max(0, ev.b.pv / ev.b.max); const w = ev.b.genre === "dynamite" || ev.b.genre === "porte"; if (ev.par === "feu") return; if (ev.par === "pioche") { this.jouer(w ? "bois" : "coup" + ev.b.c, { f: 0.85, h: v() * (1 + u * 0.16), x }); if (ev.b.genre === "minerai") this.jouer("cloche", { f: 0.1, h: 2 * v(), x, e: 1 }); } else if (ev.par === "foreuse") this.jouer("coup" + ev.b.c, { f: 0.16, h: 1.5 * v(), x, min: 0.09, e: 0.4 }); else if (ev.par === "marmotte") this.jouer("dent", { f: 0.6, h: v(), x }); else this.jouer("coup" + ev.b.c, { f: 0.28, h: v() * 1.1, x, min: 0.03 }); }
       else if (ev.t === "casse") { const loin = ev.par !== "pioche"; this.jouer("casse" + ev.b.c, { f: loin ? 0.6 : 1, h: v() * (loin ? 1.06 : 1), x, e: 1.2, min: loin ? 0.028 : 0.01 }); if (ev.b.genre === "dynamite") this.jouer("bois", { f: 0.8, h: 0.8, x }); }
       else if (ev.t === "gemme") { this.serie(); for (let i = 0; i < Math.min(3, ev.n); i++) this.jouer("cloche", { f: 0.42, h: degre(this.degre + i * 2), x, dans: i * 0.055, min: 0, e: 1.6 }); }
       else if (ev.t === "boum") { this.jouer("boum", { f: 1, h: 0.94 + Math.random() * 0.12, x, e: 1.4, min: 0.05 }); }
@@ -106,6 +106,8 @@
       else if (ev.t === "porte") { this.jouer("boum", { f: 0.7, h: 0.8, x, e: 2 }); [0, 2, 4, 5, 7, 9, 12].forEach((d, i) => this.jouer("cloche", { f: 0.36, h: degre(d), dans: 0.12 + i * 0.085, min: 0, e: 2.4 })); }
       else if (ev.t === "resonance") [0, 2, 4].forEach((d, i) => this.jouer("lame", { f: 0.34, h: degre(d + 3), x, dans: i * 0.05, min: i ? 0 : 0.12, e: 2.4 }));
       else if (ev.t === "echo") this.jouer("fer", { f: 0.22, h: 1.5, x, dans: 0.07, min: 0.05, e: 1.6 });
+      else if (ev.t === "fore") this.jouer("dent", { f: 0.2, h: 0.55 * v(), x, min: 0.07, e: 0.4, grave: 1400 });
+      else if (ev.t === "perce") { this.jouer("fer", { f: 0.6, h: 0.6, x, e: 2 }); this.jouer("boum", { f: 0.45, h: 1.5, x, e: 1.2 }); }
       else if (ev.t === "fusee") this.jouer("papier", { f: 0.6, h: 0.6, x, e: 1 });
       else if (ev.t === "comete") [9, 7, 5, 4, 2, 0].forEach((d, i) => this.jouer("cloche", { f: 0.32, h: degre(d + 5), dans: i * 0.05, min: 0, e: 2 }));
       else if (ev.t === "feu") this.jouer("papier", { f: 0.16, h: 0.55, x, min: 0.18 });

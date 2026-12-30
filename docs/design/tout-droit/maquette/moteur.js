@@ -104,6 +104,7 @@
       this.forme("bloc", pave(r, c), 900); this.forme("pave", pave(0.14, [0, 0.05, 0.14, 0.86, 0.95, 1]), 160); this.forme("boule", boule(), 560); this.forme("eclat0", caillou(7, 0.8), 420); this.forme("eclat1", caillou(91, 1.2), 420);
       this.forme("pepite", caillou(23, 0.95), 700); this.forme("cristal", cristal(), 700); this.forme("brillant", brillant(), 700);
       this.forme("tube", tourner([[0.0001, 0], [0.42, 0], [0.5, 0.03], [0.5, 0.97], [0.42, 1], [0.0001, 1]], 14), 120);
+      this.forme("foret", tourner([[0.0001, 0], [0.5, 0], [0.5, 0.1], [0.4, 0.2], [0.44, 0.26], [0.3, 0.42], [0.34, 0.48], [0.2, 0.64], [0.24, 0.7], [0.1, 0.86], [0.0001, 1]], 14), 6);
       this.forme("fer", fer({ long: 0.6, courbe: 0.2, epais: 0.13, large: 0.17, dos: 1 }), 4);
       this.poussieres(700);
     }

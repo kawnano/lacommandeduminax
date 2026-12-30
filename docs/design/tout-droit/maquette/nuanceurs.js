@@ -90,6 +90,7 @@ vec3 reflet(vec3 d){float h=d.y*.5+.5;vec3 c=mix(sol,amb*2.2,h);float b=smoothst
 float ggx(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(v+l);float a=r*r;a*=a;float nh=max(dot(n,h),0.);float d=nh*nh*(a-1.)+1.;float vh=max(dot(v,h),.05);return a/(d*d*4.*vh*vh*(r+.5)*1.2);}
 void main(){
  vec3 n=normalize(N),v=normalize(oeil-w);float couche=A.x;vec3 base=C.rgb;float rug=.5,lueur=0.,metal=0.;float fendu=0.;vec3 em=vec3(0.);
+ vec3 feu=vec3(2.6,.62,.08)*C.rgb+vec3(.3,.45,2.6)*max(0.,C.b-C.r)+vec3(0.,1.5,.1)*max(0.,C.g-C.r); /* la lave prend la teinte de sa roche */
  if(couche>=0.){
   vec2 q=u;float k=floor(A.y*7.99);if(couche!=1.&&couche!=6.&&couche!=8.&&couche!=9.&&couche!=10.){if(mod(k,2.)>.5)q=q.yx;if(k>3.5)q.x=1.-q.x;if(mod(k,4.)>1.5)q.y=1.-q.y;}else if(couche==1.&&k>3.5)q.x=1.-q.x;
   vec4 a=texture(tA,vec3(q,couche)),b=texture(tB,vec3(q,couche));base*=pow(a.rgb,vec3(2.2));rug=a.a;lueur=b.a;
@@ -97,7 +98,7 @@ void main(){
   float cav=mix(.62,1.06,b.z);
   if(A.z>.001){float s=A.z*.98;float f=texture(tF,u).r;float fx=texture(tF,u+vec2(.006,0)).r,fy=texture(tF,u+vec2(0,.006)).r;fendu=smoothstep(s,s-.13,f);float f1=smoothstep(s,s-.13,fx),f2=smoothstep(s,s-.13,fy);d+=vec2(f1-fendu,f2-fendu)*1.7;}
   n=normalize(n+(t*d.x+bt*d.y)*.95);metal=couche==7.?1.:0.;base*=cav;
-  if(couche==5.){em+=vec3(2.6,.62,.08)*lueur*(.65+.35*sin(temps*1.7+w.x*2.+w.y*1.3+w.z));}
+  if(couche==5.){em+=feu*lueur*(.65+.35*sin(temps*1.7+w.x*2.+w.y*1.3+w.z));}
   else if(couche==8.)em+=vec3(2.,.7,.1)*lueur*(.6+.4*sin(temps*9.));
   else em+=base*lueur*1.4;
  }
@@ -121,7 +122,7 @@ void main(){
  c+=reflet(reflect(-v,n))*mix(F0,vec3(1.),pow(1.-ndv,5.)*.4)*(1.-rug)*(1.-rug)*ao*(metal>0.?2.4:1.3);
  if(fendu>0.){c*=1.-.8*fendu;}
  c+=em*(1.-fendu*.5);
- if(couche==5.&&fendu>0.)c+=vec3(2.4,.5,.05)*fendu*A.z*.8;
+ if(couche==5.&&fendu>0.)c+=feu*.92*fendu*A.z*.8;
  if(couche==3.)c+=base*(emVol*1.2+lc*.1);
  float br=pow(1.-ndv,2.5);c+=C.a*(vec3(1.,.93,.8)*(.1+br*.9)*(.4+base));
  c+=A.w*base*2.;

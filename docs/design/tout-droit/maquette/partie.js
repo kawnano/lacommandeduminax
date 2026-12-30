@@ -1,7 +1,7 @@
 /* Tout droit · une sortie : le mur, les coups, les éboulis, la dynamite, les marmottes, la lampe.
    Ne dessine rien : range ce qui se passe dans `evts`, que la page lit pour l'image et le son. */
 (function (g) {
-  const R = g.R, RANGS = 5;
+  const R = g.R, RANGS = 6;
   class Partie {
     constructor(etat, hasard) {
       this.e = etat; this.h = hasard || Math.random; this.evts = []; this.rangs = new Map();
@@ -12,28 +12,28 @@
       const s = (this.s = R.stats(this.e));
       if (this.mur !== s.mur) { this.mur = s.mur; this.rangs.clear(); }
       this.reste = s.lampe; this.rendu = 0; this.coups = 0; this.comete = 0; this.cometeDans = s.comete ? s.lampe * (0.25 + this.h() * 0.3) : -1; this.coulee = s.coulee; this.feux = new Set(); this.allume = false; this.lampeMax = s.lampe; this.partie = false; this.finie = false; this.attente = 0; this.suite = 0; this.elan = 0;
-      this.gains = { cailloux: 0, gemmes: [0, 0, 0, 0, 0, 0], casses: 0, fleurs: 0, m0: this.e.m }; this.file = []; this.faible = null;
+      this.gains = { cailloux: 0, gemmes: [], casses: 0, fleurs: 0, m0: this.e.m }; this.file = []; this.faible = null;
       this.marmottes.length = Math.min(this.marmottes.length, s.marmottes); while (this.marmottes.length < s.marmottes) this.marmottes.push({ i: this.marmottes.length, att: 0.4 + this.marmottes.length * 0.3, cible: null });
       this.garnir();
     }
-    get long() { return R.longueur(this.e); }
-    /** Le rang de la couche (donc son minerai), l'image de sa roche, sa couleur dans cette montagne. */
+    get fin() { return R.fin(this.e); }
+    /** Le palier d'un rang (donc sa gemme), l'image de sa roche, sa couleur. */
     couche(m) { return R.couche(this.e, m); }
-    matiere(m) { return this.e.mont.roches[this.couche(m)]; }
-    teinte(m) { const c = this.couche(m), t = this.e.mont; return R.TEINTES[t.roches[c]][t.teintes[c]]; }
+    matiere(m) { return R.roche(this.couche(m)).matiere; }
+    teinte(m) { return R.roche(this.couche(m)).teinte; }
     garnir() {
       for (const z of [...this.rangs.keys()]) if (z < this.e.m) this.rangs.delete(z);
-      for (let z = this.e.m; z < this.e.m + RANGS; z++) if (!this.rangs.has(z) && z < this.long) this.rangs.set(z, this.rang(z));
+      for (let z = this.e.m; z < this.e.m + RANGS; z++) if (!this.rangs.has(z) && z < this.fin) this.rangs.set(z, this.rang(z));
       this.cacher();
     }
     /** La porte cachée : au milieu du mur, trois rangs devant, dès qu'une carte reste à trouver par ici. Plus tard, elle garde un bouquet. */
     cacher() {
-      const e = this.e; let z = -1, a = R.cachee(e, e.m + 3); if (a) z = Math.max(a.m, e.m + (this.partie ? 3 : 1)); else if ((e.m + 3) % 18 === 9 && e.tour) z = e.m + 3; if (z < 0 || z >= this.long) return;
+      const e = this.e; let z = -1, a = R.cachee(e, e.m + 3); if (a) z = Math.max(R.metre(e, a.q), e.m + (this.partie ? 3 : 1)); else if ((e.m + 3) % 24 === 9 && e.m > 60) z = e.m + 3; if (z < 0 || z >= this.fin) return;
       for (const [, r] of this.rangs) if (r.some((b) => b && b.genre === "porte")) return; const l = this.rangs.get(z); if (!l) return; const n = this.mur, b = l[Math.floor(n / 2) * n + Math.floor(n / 2)]; if (!b || b.pv < b.max) return;
-      const pv = R.pv(z, e.tour, e) * 2.2; Object.assign(b, { genre: "porte", arbre: a ? a.id : null, minerai: -1, gem: 0, gemMax: 0, pv, max: pv });
+      const pv = R.pv(e, z) * 2.2; Object.assign(b, { genre: "porte", arbre: a ? a.id : null, minerai: -1, gem: 0, gemMax: 0, pv, max: pv });
     }
     rang(z) {
-      const s = this.s, n = this.mur, l = [], c = this.couche(z), mat = this.matiere(z), pv = R.pv(z, this.e.tour, this.e); const coeur = z > 2 && this.h() < s.coeur, fleur = this.e.arbres.length > 1 && z % R.FLEUR_TOUS === 2 ? Math.floor(this.h() * n * n) : -1;
+      const s = this.s, n = this.mur, l = [], c = this.couche(z), mat = this.matiere(z), pv = R.pv(this.e, z); const coeur = z > 2 && this.h() < s.coeur, fleur = this.e.arbres.length > 1 && z % R.FLEUR_TOUS === 2 ? Math.floor(this.h() * n * n) : -1;
       for (let i = 0; i < n * n; i++) {
         const h = this.h(); let genre = "roche", minerai = -1, k = 1, gem = 0;
         if (i === fleur) { genre = "fleur"; k = 1.2; }
@@ -43,11 +43,11 @@
         l.push({ x: i % n, y: Math.floor(i / n), z, c: mat, feu: 0, genre, minerai, gem, gemMax: gem, pv: pv * k, max: pv * k, graine: this.h(), coup: 0 });
       }
       // Le tout premier mur montre un filon, à hauteur des yeux.
-      if (z === 1 && !this.e.tour && n === 3) Object.assign(l[4], { genre: "minerai", minerai: 0, gem: s.gemmes, gemMax: s.gemmes, pv: pv * R.PV_MINERAI, max: pv * R.PV_MINERAI });
+      if (z === 1 && !this.e.tour && !this.e.k && n === 3) Object.assign(l[4], { genre: "minerai", minerai: 0, gem: s.gemmes, gemMax: s.gemmes, pv: pv * R.PV_MINERAI, max: pv * R.PV_MINERAI });
       return l;
     }
     /** Le minerai de la couche ; plus souvent, celui qu'il manque à la prochaine pioche s'il vient de plus haut. */
-    veine(c) { const p = R.suivante(this.e); return p && p.prix[0] < c && this.h() < 0.62 ? p.prix[0] : c; }
+    veine(c) { const p = R.suivante(this.e); return p.prix[0] < c && this.h() < 0.62 ? p.prix[0] : c; }
     bloc(x, y, z) { const r = this.rangs.get(z); return r && x >= 0 && y >= 0 && x < this.mur && y < this.mur ? r[y * this.mur + x] : null; }
     /** Le premier bloc debout dans une colonne du mur. */
     devant(x, y, zMin) { for (let z = zMin ?? this.e.m; z < this.e.m + RANGS; z++) { const b = this.bloc(x, y, z); if (b) return b; } return null; }
@@ -72,6 +72,7 @@
         if (this.attente <= 0) this.frapper(vise, eclat);
       } else { this.attente = Math.max(this.attente, 0); this.elan = Math.max(0, this.elan - dt * 2); this.suite = Math.max(0, this.suite - dt * 6); }
       for (const m of this.marmottes) this.marmotter(m, dt);
+      if (this.s.foreuse) this.forer(dt);
     }
     /** Au premier coup : les caisses déjà posées, le mur entamé par les marmottes. */
     allumer() {
@@ -111,14 +112,14 @@
       if (b.pv > 0) this.evts.push({ t: "touche", b, par }); else this.casser(b, par);
     }
     gemme(b, n) {
-      const e = this.e; if (this.s.pur && this.h() < this.s.pur) n *= 2; e.gemmes[b.minerai] += n; this.gains.gemmes[b.minerai] += n; e.vus = Math.max(e.vus, b.minerai + 1);
-      const v = R.valeur(b.z) * this.s.sac * this.s.chant * 2 * n; e.cailloux += v; this.gains.cailloux += v;
+      const e = this.e; if (this.s.pur && this.h() < this.s.pur) n *= 2; e.gemmes[b.minerai] = (e.gemmes[b.minerai] || 0) + n; this.gains.gemmes[b.minerai] = (this.gains.gemmes[b.minerai] || 0) + n; e.vus = Math.max(e.vus, b.minerai + 1);
+      const v = R.valeur(e, b.z) * this.s.sac * this.s.chant * 2 * n; e.cailloux += v; this.gains.cailloux += v;
       if (this.s.secours) this.rendre(this.s.secours * n);
       this.evts.push({ t: "gemme", b, n });
     }
     casser(b, par) {
       const e = this.e, r = this.rangs.get(b.z); if (!r) return; r[b.y * this.mur + b.x] = null;
-      const v = R.valeur(b.z) * this.s.sac * (par === "marmotte" ? this.s.joues : 1) * (b.feu > 0 ? this.s.fonte : 1); e.cailloux += v; this.gains.cailloux += v; this.gains.casses++; e.casses++; if (b.feu > 0) { this.feux.delete(b); if (this.s.contagion) for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1]]) { const w = this.bloc(b.x + dx, b.y + dy, b.z + dz); if (w && !w.feu && this.h() < this.s.contagion) this.bruler(w); } }
+      const v = R.valeur(e, b.z) * this.s.sac * (par === "marmotte" ? this.s.joues : par === "foreuse" ? this.s.benne : 1) * (b.feu > 0 ? this.s.fonte : 1); e.cailloux += v; this.gains.cailloux += v; this.gains.casses++; e.casses++; if (b.feu > 0) { this.feux.delete(b); if (this.s.contagion) for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1]]) { const w = this.bloc(b.x + dx, b.y + dy, b.z + dz); if (w && !w.feu && this.h() < this.s.contagion) this.bruler(w); } }
       this.evts.push({ t: "casse", b, v, par });
       if (b.genre === "fleur") this.cueillir(b, R.fleur(e));
       else if (b.genre === "porte") { if (b.arbre) { R.decouvrir(e, b.arbre); this.evts.push({ t: "porte", b, arbre: b.arbre }); } else this.cueillir(b, R.fleur(e) * 3); }
@@ -139,10 +140,18 @@
       const e = this.e; let r;
       while ((r = this.rangs.get(e.m)) && r.every((b) => !b)) {
         const c = this.couche(e.m); e.m++; e.total++; this.evts.push({ t: "avance", m: e.m });
-        if (e.m >= this.long) { this.finie = true; this.evts.push({ t: "sortie" }); return; }
-        if (this.couche(e.m) !== c) this.evts.push({ t: "couche", c: this.couche(e.m), mat: this.matiere(e.m) });
+        if (e.m >= this.fin) { this.finie = true; this.evts.push({ t: "sortie" }); return; }
+        if (this.couche(e.m) !== c) e.tetu = 0; if (this.couche(e.m) !== c) this.evts.push({ t: "couche", c: this.couche(e.m), mat: this.matiere(e.m) });
         this.garnir();
       }
+    }
+    /** La foreuse reste sur un bloc jusqu'à ce qu'il cède, puis passe au voisin. */
+    forer(dt) {
+      const f = (this.foret ||= { att: 0.4, cible: null, perce: 0 }), s = this.s; f.att -= dt; if (s.perce) f.perce += dt; if (f.att > 0) return;
+      if (!f.cible || f.cible.pv <= 0 || f.cible.z < this.e.m) { const l = (this.rangs.get(this.e.m) || []).filter((b) => b); if (!l.length) { f.att = 0.15; return; } const x = f.cible ? f.cible.x : this.mur - 1, y = f.cible ? f.cible.y : 0; f.cible = l.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; f.att = 0.3 / s.moteur; return; }
+      f.att = 0.16 / s.moteur; const b = f.cible, d = s.force * s.foreuse * 0.45; this.evts.push({ t: "fore", b });
+      const l = s.tete === 9 ? R.pioche(4).zone : s.tete === 5 ? R.pioche(3).zone : [[0, 0, 0]]; const fond = s.perce && f.perce >= s.perce ? 3 : 1; if (fond > 1) { f.perce = 0; this.evts.push({ t: "perce", b }); }
+      for (let z = 0; z < fond; z++) for (const [x, y] of l) { const w = this.bloc(b.x + x, b.y + y, b.z + z); if (w) this.blesser(w, d * (fond > 1 ? 14 : 1), "foreuse"); }
     }
     marmotter(m, dt) {
       m.att -= dt; if (m.att > 0) return;

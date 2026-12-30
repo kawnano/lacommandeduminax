@@ -15,8 +15,6 @@
     { amb: [0.2, 0.12, 0.32], sol: [0.09, 0.04, 0.16], brume: [0.03, 0.01, 0.06], cle: [1, 0.78, 0.62], k: 10 },
     { amb: [0.16, 0.1, 0.1], sol: [0.24, 0.06, 0.015], brume: [0.06, 0.012, 0.004], cle: [1, 0.72, 0.42], k: 12 },
   ];
-  const FORME_GEMME = ["pepite", "pepite", "pepite", "brillant", "cristal", "brillant"];
-  const METAL_GEMME = [0, 0, 0, 0, 0, 0];
   /* Le fer de chaque pioche : sa forme, sa matière, sa couleur. */
   const FERS = [
     { long: 0.42, courbe: 0.1, epais: 0.075, large: 0.12, dos: 0, coul: [0.5, 0.54, 0.6], image: 7, bague: [0.75, 0.1, 0.06], manche: [1, 0.9, 0.75] },
@@ -27,6 +25,9 @@
     { long: 0.76, courbe: 0.3, epais: 0.18, large: 0.28, dos: 1, crans: 1, coul: [0.02, 0.66, 0.09], image: -2, bague: [1, 0.72, 0.2], manche: [0.3, 0.2, 0.18], gemme: 4 },
     { long: 0.82, courbe: 0.34, epais: 0.2, large: 0.32, dos: 1, crans: 1, coul: [0.42, 0.78, 1], image: -2, bague: [1, 0.76, 0.26], manche: [0.16, 0.14, 0.2], gemme: 5 },
   ];
+  /* Au-delà, le fer prend la couleur et la forme de sa gemme ; le manche et la bague changent aussi. */
+  const MANCHES = [[0.22, 0.2, 0.26], [0.55, 0.3, 0.16], [0.9, 0.82, 0.7], [0.14, 0.22, 0.2], [0.3, 0.12, 0.12]], BAGUES = [[1, 0.76, 0.26], [0.8, 0.86, 0.95], [0.75, 0.1, 0.08], [0.1, 0.5, 0.45]];
+  const fers = []; const FER = (i) => (fers[i] ||= FERS[i] || (() => { const m = R.minerai(i - 1), q = i - 7; return { long: 0.72 + (q % 4) * 0.045, courbe: 0.2 + (q % 5) * 0.05, epais: 0.18 + (q % 3) * 0.02, large: 0.27 + (q % 4) * 0.022, dos: 1, crans: q % 2, coul: m.coul, image: m.forme === "pepite" ? 7 : -2, bague: BAGUES[q % 4], manche: MANCHES[q % 5], gemme: Math.max(0, i - 2) }; })());
   const HAUT = 1.36;
 
   class Scene {
@@ -36,7 +37,7 @@
       this.changerPioche(0);
     }
     brancher(partie) { this.pa = partie; this.anim.clear(); this.cam = partie.e.m; this.n = partie.mur; this.changerPioche(partie.e.pioche); this.volumeSale = true; }
-    changerPioche(i) { this.pioche = i; this.mo.forme("fer", g.fer(FERS[i])); }
+    changerPioche(i) { this.pioche = i; this.mo.forme("fer", g.fer(FER(i))); }
     /** La place d'un bloc : x à droite, y en haut, la montagne vers -z. */
     lieu(b) { const n = this.n; return [b.x - (n - 1) / 2, b.y, -b.z]; }
     get centreY() { return (this.n - 1) / 2; }
@@ -95,7 +96,7 @@
         if (this.butin.length < 34) this.gemme([l[0], l[1], l[2] + 0.2], -1 - b.c, [hz() * 1.6, 2 + Math.random(), 1.4]);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const w = this.pa.bloc(b.x + dx, b.y + dy, b.z); if (w) { const a = this.animer(w); if (a.t > 0.15) { a.t = 0.02; a.f = 0.35; a.dx = dx; a.dy = dy; } } }
       } else if (ev.t === "gemme") {
-        const b = ev.b, l = this.lieu(b), c = R.MINERAIS[b.minerai].coul; this.volumeSale = true;
+        const b = ev.b, l = this.lieu(b), c = R.minerai(b.minerai).coul; this.volumeSale = true;
         for (let i = 0; i < Math.min(6, ev.n); i++) { const o = this.placeGemme(b, b.gem + i); this.gemme([l[0] + o.x, l[1] + o.y, l[2] + 0.62], b.minerai, [o.x * 5 + hz(), 2 + Math.random() * 1.2, 1.7]); }
         this.flasher([l[0], l[1], l[2] + 0.8], c, 2.4); for (let i = 0; i < 5; i++) this.poussiere([l[0] + hz() * 0.6, l[1] + hz() * 0.6, l[2] + 0.6], 0.12 + Math.random() * 0.16, c.map((v) => v * 1.8 + 0.3), 1, [hz() * 2, hz() * 2 + 0.6, 0.8], 0.4 + Math.random() * 0.3, 3); this.poussiere([l[0], l[1], l[2] + 0.62], 0.9, c, 0.6, [0, 0, 0], 0.25, 1);
       } else if (ev.t === "boum") {
@@ -104,12 +105,14 @@
         for (let i = 0; i < 14; i++) this.poussiere([l[0], l[1], l[2] + 0.4], 0.12, [3, 1.6, 0.5], 1, [hz() * 12, hz() * 12, 2 + Math.random() * 3], 0.45, 3);
       } else if (ev.t === "eclat") { this.secousse = 0.4; this.flasher([0, this.centreY, -this.pa.e.m + 1.4], [1, 0.9, 0.6], 40); this.anneaux.push({ p: [0, this.centreY, -this.pa.e.m + 1], t: 5, coul: [2.4, 2, 1.2], age: 0, vie: 0.5 }); }
       else if (ev.t === "avance") this.volumeSale = true;
-      else if (ev.t === "fleur") { const l = this.lieu(ev.b); for (let i = 0; i < Math.min(5, ev.n); i++) this.gemme([l[0] + hz() * 0.4, l[1] + hz() * 0.4, l[2] + 0.6], 99, [hz() * 2, 2.2 + Math.random(), 1.6]); this.flasher([l[0], l[1], l[2] + 0.8], [1, 0.97, 0.85], 4); this.anneaux.push({ p: [l[0], l[1], l[2] + 0.6], t: 1.3, coul: [1.5, 1.45, 1.2], age: 0, vie: 0.35 }); for (let i = 0; i < 12; i++) this.poussiere([l[0], l[1], l[2] + 0.6], 0.1 + Math.random() * 0.14, [2, 1.9, 1.6], 1, [hz() * 4, hz() * 4 + 0.6, 1], 0.6, 3); }
+      else if (ev.t === "fleur") { const l = this.lieu(ev.b); for (let i = 0; i < Math.min(5, ev.n); i++) this.gemme([l[0] + hz() * 0.4, l[1] + hz() * 0.4, l[2] + 0.6], 999, [hz() * 2, 2.2 + Math.random(), 1.6]); this.flasher([l[0], l[1], l[2] + 0.8], [1, 0.97, 0.85], 4); this.anneaux.push({ p: [l[0], l[1], l[2] + 0.6], t: 1.3, coul: [1.5, 1.45, 1.2], age: 0, vie: 0.35 }); for (let i = 0; i < 12; i++) this.poussiere([l[0], l[1], l[2] + 0.6], 0.1 + Math.random() * 0.14, [2, 1.9, 1.6], 1, [hz() * 4, hz() * 4 + 0.6, 1], 0.6, 3); }
       else if (ev.t === "porte") { const l = this.lieu(ev.b); this.secousse = 0.3; this.flasher([l[0], l[1], l[2] + 0.6], [1, 0.8, 0.45], 20); this.anneaux.push({ p: [l[0], l[1], l[2] + 0.6], t: 3.4, coul: [2, 1.6, 0.8], age: 0, vie: 0.5 }); for (let i = 0; i < 24; i++) this.poussiere([l[0], l[1], l[2] + 0.4], 0.16 + Math.random() * 0.12, [2.4, 1.8, 0.8], 1, [hz() * 8, hz() * 8, 1 + Math.random() * 2], 0.8, 3); }
-      else if (ev.t === "resonance") { const l = this.lieu(ev.b), c = R.MINERAIS[ev.b.minerai].coul; this.anneaux.push({ p: [l[0], l[1], -this.pa.e.m + 0.75], t: this.n * 1.5, coul: c.map((v) => v * 1.5 + 0.35), age: 0, vie: 0.42 }); }
+      else if (ev.t === "resonance") { const l = this.lieu(ev.b), c = R.minerai(ev.b.minerai).coul; this.anneaux.push({ p: [l[0], l[1], -this.pa.e.m + 0.75], t: this.n * 1.5, coul: c.map((v) => v * 1.5 + 0.35), age: 0, vie: 0.42 }); }
       else if (ev.t === "echo") { const f = this.viseP; this.anneaux.push({ p: [f[0], f[1], f[2] + 0.2], t: 1.2, coul: [0.9, 0.6, 1.6], age: 0, vie: 0.24 }); }
       else if (ev.t === "fusee") { const l = this.lieu(ev.b); for (let i = 0; i < 16; i++) this.poussiere([l[0] + hz() * 0.2, l[1] + hz() * 0.2, l[2] + 1.9 - i * 0.14], 0.3 - i * 0.008, [2.6, 1.2, 0.3], 1, [hz() * 0.5, hz() * 0.5, 0.4], 0.35 + Math.random() * 0.25, 1); this.secousse = Math.max(this.secousse, 0.12); }
       else if (ev.t === "comete") { this.secousse = 0.25; this.flasher([0, this.centreY, -this.pa.e.m + 1.5], [0.7, 0.85, 1], 30); this.anneaux.push({ p: [0, this.centreY, -this.pa.e.m + 0.9], t: this.n * 2, coul: [1.2, 1.6, 2.4], age: 0, vie: 0.6 }); }
+      else if (ev.t === "fore") { const l = this.lieu(ev.b); this.foreA = 0; for (let i = 0; i < 2; i++) this.poussiere([l[0] + hz() * 0.2, l[1] + hz() * 0.2, l[2] + 0.56], 0.06 + Math.random() * 0.05, [2.4, 1.4, 0.5], 1, [hz() * 5, hz() * 5, 1.8], 0.2, 3); }
+      else if (ev.t === "perce") { const l = this.lieu(ev.b); this.secousse = Math.max(this.secousse, 0.2); this.flasher([l[0], l[1], l[2] + 0.7], [1, 0.85, 0.3], 14); for (let i = 0; i < 3; i++) this.anneaux.push({ p: [l[0], l[1], l[2] + 0.6 - i * 0.7], t: 1.8 - i * 0.3, coul: [2, 1.6, 0.5], age: -i * 0.05, vie: 0.35 }); }
       else if (ev.t === "marmotte") { const m = this.marm[ev.m.i]; if (m) m.coup = 0; }
       void n; void sons;
     }
@@ -119,7 +122,7 @@
       this.t += dt; const f = (v) => 1 - Math.exp(-dt * v); if (this.pause > 0) { this.pause -= dt; dt *= 0.12; }
       const m = this.pa.e.m, dc = m - this.cam; const av = this.cam; this.cam += dc * f(7); this.camV = (this.cam - av) / Math.max(dt, 1e-3); this.pas += Math.abs(this.cam - av) * 0.9; this.secousse *= Math.exp(-dt * 9); this.coupA += dt;
       for (let i = 0; i < 2; i++) this.regard[i] += (etat.regard[i] - this.regard[i]) * f(5);
-      const A = AIRS[this.pa.matiere(Math.min(m, this.pa.long - 1))]; for (const k of ["amb", "sol", "brume", "cle"]) for (let i = 0; i < 3; i++) this.air[k][i] += (A[k][i] - this.air[k][i]) * f(1.6); this.air.k += (A.k - this.air.k) * f(1.6);
+      const A = AIRS[this.pa.matiere(Math.min(m, this.pa.fin - 1))]; for (const k of ["amb", "sol", "brume", "cle"]) for (let i = 0; i < 3; i++) this.air[k][i] += (A[k][i] - this.air[k][i]) * f(1.6); this.air.k += (A.k - this.air.k) * f(1.6);
       this.flash[3] *= Math.exp(-dt * 11);
       for (const [b, a] of this.anim) { a.t += dt; a.e *= Math.exp(-dt * 13); if (a.t > 1) this.anim.delete(b); }
       const solY = -0.42, bord = this.n / 2 - 0.1;
@@ -134,7 +137,7 @@
       // Le butin saute, puis file vers son compteur.
       for (const b of this.butin) {
         b.age += dt; b.r += dt * 6; if (b.age < b.att) { b.v[1] -= 9 * dt; for (let i = 0; i < 3; i++) b.p[i] += b.v[i] * dt; b.de = [...b.p]; continue; }
-        b.d += dt * (2.1 + b.d * 3); const u = Math.min(1, b.d), c = this.versEcran(etat.sacs[b.minerai === 99 ? "fleur" : b.minerai < 0 ? 0 : b.minerai + 1] || etat.sacs[0] || [0.1, 0.05], 1.5); const e = u * u; b.p = V.mix(b.de, c, e); b.p[1] += Math.sin(u * PI) * 0.35 * (1 - u); b.u = u; if (u >= 1) { b.mort = 1; this.arrivees.push(b.minerai); }
+        b.d += dt * (2.1 + b.d * 3); const u = Math.min(1, b.d), c = this.versEcran(etat.sacs[b.minerai === 999 ? "fleur" : b.minerai < 0 ? 0 : b.minerai + 1] || etat.sacs[0] || [0.1, 0.05], 1.5); const e = u * u; b.p = V.mix(b.de, c, e); b.p[1] += Math.sin(u * PI) * 0.35 * (1 - u); b.u = u; if (u >= 1) { b.mort = 1; this.arrivees.push(b.minerai); }
       } this.butin = this.butin.filter((b) => !b.mort);
       if (this.volumeSale) { this.volumeSale = false; this.remplirVolume(); }
     }
@@ -142,10 +145,10 @@
     versPage(p, l, h) { const o = this.oeil; const z = V.n(V.m(this.vers, o)), x = V.n(V.x(z, [0, 1, 0])), y = V.x(x, z), t = Math.tan(this.fov / 2), d = V.m(p, o), k = V.d(d, z); return [(V.d(d, x) / (k * t * this.rapport) * 0.5 + 0.5) * l, (0.5 - V.d(d, y) / (k * t) * 0.5) * h]; }
     /** Où la roche est pleine, où les gemmes éclairent : deux fois floutée pour des coins doux. */
     remplirVolume() {
-      const M = this.mo, [X, Y, Z] = M.vD, n = this.n, m = this.pa.e.m, ox = -(n - 1) / 2 - 3, oy = -3, oz = -(m + 6); M.volO = [ox, oy, oz]; const lum = (this.lum ||= new Float32Array(X * Y * Z * 3)), tmp = (this.tmp ||= new Float32Array(X * Y * Z * 3)); lum.fill(0); const d = M.vol;
+      const M = this.mo, [X, Y, Z] = M.vD, n = this.n, m = this.pa.e.m, ox = -(n - 1) / 2 - 3, oy = -3, oz = -(m + 6); M.volO = [ox, oy, oz]; const lum = (this.lum ||= new Float32Array(X * Y * Z * 3)), tmp = (this.tmp ||= new Float32Array(X * Y * Z * 3)); lum.fill(0); const d = M.vol; let o = 0; const feu = (r, k) => { const t = this.pa.teinte(r); lum[o * 3] = k * t[0]; lum[o * 3 + 1] = k * 0.2 * t[1]; lum[o * 3 + 2] = k * Math.max(0, t[2] - t[0]); };
       for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) {
-        const o = (k * Y + j) * X + i, bx = i - 3, by = j - 3, z = -(oz + k); let plein = bx < 0 || by < 0 || bx >= n || by >= n; const b = !plein && z >= m ? this.pa.bloc(bx, by, z) : null; if (z > m + 4 && !plein) plein = true; if (b) plein = true; d[o * 4 + 3] = plein ? 255 : 0;
-        if (b && b.genre === "minerai" && b.gem) { const c = R.MINERAIS[b.minerai].coul, s = 0.5 + 0.5 * (b.gem / b.gemMax); for (let q = 0; q < 3; q++) lum[o * 3 + q] = c[q] * 1.7 * s; } else if (b && b.genre === "porte") { lum[o * 3] = 0.3; lum[o * 3 + 1] = 0.22; lum[o * 3 + 2] = 0.1; } else if (b && b.genre === "fleur") { lum[o * 3] = lum[o * 3 + 1] = 0.4; lum[o * 3 + 2] = 0.3; } else if (b && b.genre === "dynamite") { lum[o * 3] = 0.22; lum[o * 3 + 1] = 0.04; } else if (b && b.c === 5) { lum[o * 3] = 0.42; lum[o * 3 + 1] = 0.09; } else if (plein && this.pa.matiere(borne(z, 0, this.pa.long - 1)) === 5) { lum[o * 3] = 0.3; lum[o * 3 + 1] = 0.055; }
+        o = (k * Y + j) * X + i; const bx = i - 3, by = j - 3, z = -(oz + k); let plein = bx < 0 || by < 0 || bx >= n || by >= n; const b = !plein && z >= m ? this.pa.bloc(bx, by, z) : null; if (z > m + 4 && !plein) plein = true; if (b) plein = true; d[o * 4 + 3] = plein ? 255 : 0;
+        if (b && b.genre === "minerai" && b.gem) { const c = R.minerai(b.minerai).coul, s = 0.5 + 0.5 * (b.gem / b.gemMax); for (let q = 0; q < 3; q++) lum[o * 3 + q] = c[q] * 1.7 * s; } else if (b && b.genre === "porte") { lum[o * 3] = 0.3; lum[o * 3 + 1] = 0.22; lum[o * 3 + 2] = 0.1; } else if (b && b.genre === "fleur") { lum[o * 3] = lum[o * 3 + 1] = 0.4; lum[o * 3 + 2] = 0.3; } else if (b && b.genre === "dynamite") { lum[o * 3] = 0.22; lum[o * 3 + 1] = 0.04; } else if (b && b.c === 5) feu(b.z, 0.42); else if (plein && this.pa.matiere(borne(z, this.pa.e.base, this.pa.fin - 1)) === 5) feu(borne(z, this.pa.e.base, this.pa.fin - 1), 0.3);
       }
       for (let t = 0; t < 3; t++) for (const [pas, len] of [[1, X], [X, Y], [X * Y, Z]]) { tmp.set(lum); const tot = X * Y * Z; for (let o = 0; o < tot; o++) { const c = Math.floor(o / pas) % len; for (let q = 0; q < 3; q++) { const a = c > 0 ? tmp[(o - pas) * 3 + q] : 0, b = c < len - 1 ? tmp[(o + pas) * 3 + q] : 0; lum[o * 3 + q] = tmp[o * 3 + q] * 0.5 + (a + b) * 0.25; } } }
       for (let o = 0; o < X * Y * Z; o++) for (let q = 0; q < 3; q++) d[o * 4 + q] = Math.min(255, Math.sqrt(lum[o * 3 + q]) * 255);
@@ -154,10 +157,10 @@
 
     /* ---------- poser ---------- */
     poserPioche(m, i, lueur = 0) {
-      const M = this.mo, f = FERS[i], g2 = f.gemme, x = (nom, q, im, c, e = 0) => M.poser(nom, P.fois(m, q), im, 0.13, 0, e, c[0], c[1], c[2], lueur);
+      const M = this.mo, f = FER(i), g2 = f.gemme, x = (nom, q, im, c, e = 0) => M.poser(nom, P.fois(m, q), im, 0.13, 0, e, c[0], c[1], c[2], lueur);
       x("tube", P.suite(P.va(0, -0.16, 0), P.ech(0.105, HAUT + 0.3, 0.13)), 6, f.manche); x("tube", P.suite(P.va(0, -0.2, 0), P.ech(0.15, 0.1, 0.175)), -1, f.bague); x("fer", P.va(0, HAUT, 0), f.image, f.coul, f.image === -2 ? 0.05 : 0);
       x("pave", P.suite(P.va(0, HAUT, 0.0), P.ech(f.epais + 0.09, f.large + 0.09, 0.2)), 7, f.bague); x("tube", P.suite(P.va(0, HAUT - 0.24, 0), P.ech(0.15, 0.07, 0.175)), 7, f.bague); if (i === 0) { x("tube", P.suite(P.va(0, 0.62, 0), P.ech(0.125, 0.18, 0.15)), -1, [0.95, 0.75, 0.1]); }
-      if (g2 != null) for (const s of [1, -1]) x("brillant", P.suite(P.va(s * (f.epais / 2 + 0.05), HAUT, 0), P.rz(-s * PI / 2), P.ech(0.17)), -2, R.MINERAIS[g2].coul);
+      if (g2 != null) for (const s of [1, -1]) x("brillant", P.suite(P.va(s * (f.epais / 2 + 0.05), HAUT, 0), P.rz(-s * PI / 2), P.ech(0.17)), -2, R.minerai(g2).coul);
     }
     poserMain(m) {
       const M = this.mo, peau = [0.52, 0.27, 0.155], x = (nom, q, im, c) => M.poser(nom, P.fois(m, q), im, 0.3, 0, 0, c[0], c[1], c[2], 0);
@@ -169,7 +172,7 @@
       if (e) {
         const s = (this.viseP = V.mix(this.viseP, e.p, f(this.arme ? 26 : 200))); this.arme = 1; const A = this.phase; /* 0 : le coup vient de tomber ; 1 : il retombe */
         const rebond = A < 0.4 ? Math.sin((A / 0.4) * PI * 0.5) * 0.62 : A < 0.62 ? 0.62 + (A - 0.4) / 0.22 * 0.3 : 0.92 * (1 - Math.pow((A - 0.62) / 0.38, 2.4)); a = -0.42 + rebond * 1.5;
-        const strike = P.suite(P.ry(-0.34), P.rz(0.55), P.rx(-0.42), P.ech(k)); const bout = P.pt(strike, [0, HAUT - FERS[this.pioche].courbe, -FERS[this.pioche].long * 0.95]); cible = [s[0] - bout[0], s[1] - bout[1], s[2] - bout[2] + rebond * 0.12]; this.main = V.mix(this.main, cible, f(24));
+        const strike = P.suite(P.ry(-0.34), P.rz(0.55), P.rx(-0.42), P.ech(k)); const bout = P.pt(strike, [0, HAUT - FER(this.pioche).courbe, -FER(this.pioche).long * 0.95]); cible = [s[0] - bout[0], s[1] - bout[1], s[2] - bout[2] + rebond * 0.12]; this.main = V.mix(this.main, cible, f(24));
       } else {
         this.arme = 0; const bas = this.versEcran(this.rapport < 0.75 ? [0.72, 0.7] : [0.68, 0.84], this.D * 0.6); cible = [bas[0], bas[1] + Math.sin(t * 1.7) * 0.03, bas[2]]; this.main = V.mix(this.main, cible, f(8)); a = 0.35 + Math.sin(t * 1.7 + 0.6) * 0.03; if (this.angle != null) a = this.angle + (a - this.angle) * f(9);
       }
@@ -186,10 +189,20 @@
         x("boule", P.suite(P.va(0, -0.2, -0.38), P.rx(0.9), P.ech(0.22, 0.22, 0.5)), -1, [0.3, 0.17, 0.09]); x("boule", P.suite(P.va(0, 0.66, 0.02), P.ech(0.56, 0.34, 0.54)), -1, [0.98, 0.72, 0.08]); x("tube", P.suite(P.va(0, 0.63, 0.04), P.ech(0.66, 0.045, 0.66)), -1, [0.98, 0.72, 0.08]); x("boule", P.suite(P.va(0, 0.76, 0.27), P.ech(0.13)), -1, [1.6, 1.4, 1]);
       }); this.marm.length = l.length;
     }
+    /** La foreuse : un coffre jaune sur un mât, son foret qui tourne, son phare. */
+    poserForeuse(dt) {
+      const s = this.pa.s; if (!s.foreuse) { this.fo = null; return; } const M = this.mo, f = (v) => 1 - Math.exp(-dt * v), n = this.n, m = this.pa.e.m; const F = this.pa.foret, b = F && F.cible && F.cible.pv > 0 && F.cible.z >= m ? F.cible : null; const o = (this.fo ||= { p: [n / 2 - 0.6, 0.1, -this.cam + 1.7], a: 0 }); this.foreA = (this.foreA ?? 9) + dt; const mord = this.foreA < 0.4 ? 1 : 0;
+      const l = b ? this.lieu(b) : [n / 2 - 0.7, 0.1, -m + 0.3]; const but = [l[0], l[1], l[2] + (b ? 0.98 : 1.4)]; o.p = V.mix(o.p, but, f(9)); o.a += dt * (mord ? 26 : 6); const k = s.tete === 9 ? 1.5 : s.tete === 5 ? 1.25 : 1; const tr = mord && !this.calme ? Math.sin(this.t * 90) * 0.012 : 0; const [x, y, z] = [o.p[0] + tr, o.p[1], o.p[2]]; const J = [1, 0.62, 0.03], N = [0.045, 0.04, 0.04], G = [0.55, 0.58, 0.62];
+      const pose = (nom, q, im, c, e = 0) => M.poser(nom, P.fois(P.va(x, y, z), q), im, 0.3, 0, e, c[0], c[1], c[2], 0); const T = P.fois(P.va(0, 0, -0.1), P.fois(P.rx(-PI / 2), P.ry(o.a)));
+      pose("foret", P.fois(T, P.ech(0.44 * k, 0.46, 0.44 * k)), 7, G); for (let i = 0; i < 3; i++) { const a = (i * PI * 2) / 3; pose("pave", P.fois(T, P.suite(P.ry(a), P.va(0.15 * k, 0.12 + i * 0.08, 0), P.ech(0.13, 0.05, 0.09))), -1, J); }
+      pose("tube", P.suite(P.rx(-PI / 2), P.va(0, 0.02, 0), P.ech(0.34, 0.12, 0.34)), 7, N); pose("pave", P.suite(P.va(0, 0.02, 0.22), P.ech(0.42, 0.4, 0.42)), -1, J); for (const q of [-0.1, 0.1]) pose("pave", P.suite(P.va(q, 0.02, 0.22), P.rz(0.35), P.ech(0.07, 0.42, 0.43)), -1, N); pose("pave", P.suite(P.va(0, 0.25, 0.26), P.ech(0.24, 0.12, 0.3)), -1, N); pose("boule", P.suite(P.va(0, 0.28, 0.08), P.ech(0.13)), -1, [1.8, 1.6, 1.1], 0.3); pose("tube", P.suite(P.va(0.15, 0.18, 0.36), P.ech(0.07, 0.26, 0.07)), 7, G);
+      const bas = -0.42; M.poser("tube", P.suite(P.va(x, bas, z + 0.24), P.ech(0.12, Math.max(0.05, y - 0.18 - bas), 0.12)), 7, 0.2, 0, 0, ...G, 0); for (const q of [-1, 1]) M.poser("pave", P.suite(P.va(x + q * 0.2, bas + 0.07, z + 0.24), P.ech(0.13, 0.15, 0.55)), -1, 0.2, 0, 0, ...N, 0); M.poser("pave", P.suite(P.va(x, bas + 0.13, z + 0.24), P.ech(0.34, 0.09, 0.34)), -1, 0.2, 0, 0, ...J, 0);
+      if (mord && Math.random() < 0.3) this.poussiere([x + 0.15, y + 0.5, z + 0.36], 0.1 + Math.random() * 0.1, [0.6, 0.6, 0.6], 0.3, [hz() * 0.3, 0.9, 0.3], 0.6);
+    }
     poserGalerie() {
       const M = this.mo, n = this.n, m0 = Math.floor(this.cam - this.D) - 1, m1 = this.pa.e.m + 4; const c = (n - 1) / 2;
       for (let z = m0; z <= m1; z++) {
-        const zz = borne(z, 0, this.pa.long - 1), cz = this.pa.matiere(zz), te = this.pa.teinte(zz); const loin = z > this.pa.e.m;
+        const zz = borne(z, this.pa.e.base, this.pa.fin - 1), cz = this.pa.matiere(zz), te = this.pa.teinte(zz); const loin = z > this.pa.e.m;
         for (let y = -1; y <= n; y++) for (let x = -1; x <= n; x++) {
           if (x >= 0 && y >= 0 && x < n && y < n) continue; if (loin && (x < 0 || x >= n) && (y < 0 || y >= n)) continue; const gr = alea(x * 7.3 + y * 13.1 + z * 3.7), g2 = alea(gr * 91 + 3), dedans = 0.02 + gr * 0.12;
           const px = x - c + (x < 0 ? dedans : x >= n ? -dedans : 0), py = y + (y >= n ? -dedans : y < 0 ? gr * 0.05 : 0); const s = 1.02 + g2 * 0.05; M.poser("bloc", [s, 0, 0, px, 0, s, 0, py, 0, 0, s, -z], cz, g2, 0, 0, 0.94 * te[0], 0.94 * te[1], 0.94 * te[2], 0);
@@ -230,7 +243,7 @@
         const pose = rx || ry ? P.suite(P.va(px, py, pz), P.rx(rx), P.ry(ry), P.ech(s, s, sx * ez)) : [s, 0, 0, px, 0, s, 0, py, 0, 0, sx * ez, pz]; const loin = z - m; const te = im > 7 ? [1, 1, 1] : this.pa.teinte(b.z); M.poser("bloc", pose, im, im === 9 ? 0 : g1, fissure, 0, im === 9 ? 1.1 : ton * te[0], im === 9 ? 1.1 : ton * te[1], im === 9 ? 1.1 : ton * te[2], ecl); void loin;
         if (b.feu > 0) this.poserFeu(b, px, py, pz + 0.5); if (b.genre === "fleur") this.poserFleur(P.suite(P.va(px, py, pz + 0.5), P.rx(Math.sin(t * 1.3 + g1 * 9) * 0.05), P.ry(Math.sin(t * 1.7 + g1 * 5) * 0.06), P.ech(0.86 * e)), ecl);
         if (b.genre === "porte") { const q = b.arbre ? R.ARBRES.find((o) => o.id === b.arbre).css : "#fff3c8", h = [1, 3, 5].map((i) => Math.pow(parseInt(q.slice(i, i + 2), 16) / 255, 2.2)); if (this.porteVue !== (b.arbre || "fleur")) { this.porteVue = b.arbre || "fleur"; this.ecrirePorte(this.porteVue, q); } const k = 0.75 + 0.25 * Math.sin(t * 2.6); M.nuage(px, py, pz + 0.56, 1.5, h[0], h[1], h[2], 0.13 * k, 1); M.nuage(px + Math.sin(t) * 0.3, py + Math.cos(t * 1.3) * 0.3, pz + 0.7, 0.16 * k, 2, 2, 2, 1, 3, t * 0.4); }
-        if (b.genre === "minerai") { const c = R.MINERAIS[b.minerai], nom = FORME_GEMME[b.minerai]; for (let i = 0; i < b.gem; i++) { const o = this.placeGemme(b, i); const q = P.suite(P.va(px + o.x * e, py + o.y * e, pz + 0.47 * ez), P.rz(o.a), P.rx(nom === "cristal" ? 1.15 + o.b * 0.35 : 0.4 + o.b * 1.5), P.ry(o.b * 3), P.ech(o.t * (nom === "cristal" ? 1.05 : nom === "brillant" ? 0.88 : 0.95) * (1 + ecl * 0.12))); M.poser(nom, q, -2, alea(g1 * 9 + i), 0, 0, ...c.coul, ecl * 0.3); } for (let i = 0; i < 5; i++) { const w = g1 * 9 + i * 1.26 + 0.6, d = 0.24 + alea(g1 * 41 + i) * 0.15, q = 0.07 + alea(g1 * 23 + i) * 0.055; M.poser(nom, P.suite(P.va(px + Math.cos(w) * d * e, py + Math.sin(w) * d * e, pz + 0.485 * ez), P.rz(w), P.rx(i), P.ech(q)), -2, alea(i + g1), 0, 0, ...c.coul, 0); } const v = Math.sin(t * 2.1 + g1 * 30); if (v > 0.86) { const o = this.placeGemme(b, Math.floor(alea(Math.floor((t * 2.1 + g1 * 30) / 6.283)) * b.gem)); M.nuage(px + o.x, py + o.y, pz + 0.72, 0.2 * (v - 0.86) * 7, 1.4, 1.4, 1.4, 1, 3, 0.2); } }
+        if (b.genre === "minerai") { const c = R.minerai(b.minerai), nom = R.minerai(b.minerai).forme; for (let i = 0; i < b.gem; i++) { const o = this.placeGemme(b, i); const q = P.suite(P.va(px + o.x * e, py + o.y * e, pz + 0.47 * ez), P.rz(o.a), P.rx(nom === "cristal" ? 1.15 + o.b * 0.35 : 0.4 + o.b * 1.5), P.ry(o.b * 3), P.ech(o.t * (nom === "cristal" ? 1.05 : nom === "brillant" ? 0.88 : 0.95) * (1 + ecl * 0.12))); M.poser(nom, q, -2, alea(g1 * 9 + i), 0, 0, ...c.coul, ecl * 0.3); } for (let i = 0; i < 5; i++) { const w = g1 * 9 + i * 1.26 + 0.6, d = 0.24 + alea(g1 * 41 + i) * 0.15, q = 0.07 + alea(g1 * 23 + i) * 0.055; M.poser(nom, P.suite(P.va(px + Math.cos(w) * d * e, py + Math.sin(w) * d * e, pz + 0.485 * ez), P.rz(w), P.rx(i), P.ech(q)), -2, alea(i + g1), 0, 0, ...c.coul, 0); } const v = Math.sin(t * 2.1 + g1 * 30); if (v > 0.86) { const o = this.placeGemme(b, Math.floor(alea(Math.floor((t * 2.1 + g1 * 30) / 6.283)) * b.gem)); M.nuage(px + o.x, py + o.y, pz + 0.72, 0.2 * (v - 0.86) * 7, 1.4, 1.4, 1.4, 1, 3, 0.2); } }
       }
       const f = this.pa.faible; if (f && f.b && f.b.pv > 0) { const p = this.lieu(f.b), k = 0.17 + Math.sin(t * 11) * 0.025; const x = p[0] + Math.cos(f.a) * f.r, y = p[1] + Math.sin(f.a) * f.r; M.nuage(x, y, p[2] + 0.6, k * 1.7, 2.2, 1.5, 0.5, 1, 3, t * 1.2); M.nuage(x, y, p[2] + 0.6, k * 1.6, 1.6, 0.9, 0.25, 0.75, 1); M.nuage(x, y, p[2] + 0.6, k * (0.7 + 0.25 * Math.sin(t * 9)), 2, 1.5, 0.7, 0.9, 2); }
     }
@@ -239,11 +252,11 @@
 
     dessiner(l, h, dt, etat) {
       const M = this.mo; M.tailler(l, h); M.debut(); const v = this.vue(l, h); this.vise = etat.vise; this.phase = etat.phase;
-      this.poserGalerie(); this.poserMur(); this.poserMarmottes(dt); if (!etat.sansPioche) this.outil(dt);
+      this.poserGalerie(); this.poserMur(); this.poserMarmottes(dt); this.poserForeuse(dt); if (!etat.sansPioche) this.outil(dt);
       for (const e of this.eclats) { const r = e.age > e.vie - 0.25 ? borne((e.vie + (e.pose ? 0.5 : 0) - e.age) / 0.5, 0, 1) : 1; if (r <= 0) continue; M.poser(e.f, P.suite(P.va(...e.p), P.rx(e.r[0]), P.ry(e.r[1]), P.ech(e.t * 1.9 * r)), e.image, e.g, 0, 0, ...e.coul, 0); }
-      for (const b of this.butin) { const s = b.t * (b.u ? 1 - 0.62 * b.u * b.u : 1); if (b.minerai === 99) { this.poserFleur(P.suite(P.va(...b.p), P.ry(b.r * 0.4), P.rx(0.2), P.ech(s * 2.2)), 0.1); M.nuage(...b.p, s * 2, 1, 0.95, 0.7, 0.3, 1); } else if (b.minerai < 0) M.poser("bloc", P.suite(P.va(...b.p), P.ry(b.r), P.rx(0.4), P.ech(s)), -1 - b.minerai, 0.3, 0, 0.1, 1.15, 1.15, 1.15, 0); else { M.poser(FORME_GEMME[b.minerai], P.suite(P.va(...b.p), P.ry(b.r), P.rx(0.5), P.ech(s)), -2, b.r, 0, 0, ...R.MINERAIS[b.minerai].coul, 0); const c = R.MINERAIS[b.minerai].coul; M.nuage(...b.p, s * 1.5, c[0], c[1], c[2], 0.35, 1); } }
+      for (const b of this.butin) { const s = b.t * (b.u ? 1 - 0.62 * b.u * b.u : 1); if (b.minerai === 999) { this.poserFleur(P.suite(P.va(...b.p), P.ry(b.r * 0.4), P.rx(0.2), P.ech(s * 2.2)), 0.1); M.nuage(...b.p, s * 2, 1, 0.95, 0.7, 0.3, 1); } else if (b.minerai < 0) M.poser("bloc", P.suite(P.va(...b.p), P.ry(b.r), P.rx(0.4), P.ech(s)), -1 - b.minerai, 0.3, 0, 0.1, 1.15, 1.15, 1.15, 0); else { M.poser(R.minerai(b.minerai).forme, P.suite(P.va(...b.p), P.ry(b.r), P.rx(0.5), P.ech(s)), -2, b.r, 0, 0, ...R.minerai(b.minerai).coul, 0); const c = R.minerai(b.minerai).coul; M.nuage(...b.p, s * 1.5, c[0], c[1], c[2], 0.35, 1); } }
       for (const p of this.nuages) { const u = p.age / p.vie; if (p.genre === 0) { const al = p.a * (1 - u) * Math.min(1, u * 8); const lu = 0.22 + this.lampe * 0.32; M.nuage(...p.p, p.t * (0.7 + u * 1.1), p.coul[0] * lu, p.coul[1] * lu, p.coul[2] * lu, al, 0, p.rot); } else if (p.genre === 4) M.nuage(...p.p, p.t * (0.55 + 0.9 * Math.sqrt(u)), 1, 1, 1, 1 - u, 4, p.rot); else M.nuage(...p.p, p.t * (p.genre === 3 ? 1 - u : 1), ...p.coul, p.a * (1 - u), p.genre, p.rot); }
-      for (const a of this.anneaux) { const u = a.age / a.vie; M.nuage(...a.p, a.t * (0.25 + 0.75 * Math.sqrt(u)), ...a.coul, 1 - u, 2); }
+      for (const a of this.anneaux) { if (a.age < 0) continue; const u = a.age / a.vie; M.nuage(...a.p, a.t * (0.25 + 0.75 * Math.sqrt(u)), ...a.coul, 1 - u, 2); }
       // Des poussières qui flottent dans la lumière.
       for (let i = 0; i < 26; i++) { const s = alea(i + 1), s2 = alea(i * 3 + 7); const z = ((s * 9 + this.t * 0.05 + this.cam) % this.D); M.nuage((s2 - 0.5) * this.n * 0.95 + Math.sin(this.t * 0.4 + i) * 0.15, ((alea(i * 5) * this.n + this.t * 0.06 * (0.5 + s)) % this.n) - 0.4, -this.cam + 0.6 + this.D - z, 0.016 + s * 0.012, 1, 0.8, 0.5, 0.35 * this.lampe, 1); }
       const ba = this.calme ? 0 : 1, n = this.n; const L = this.lampe * (etat.vacille && !this.calme ? 0.72 + 0.28 * Math.sin(this.t * 31) * Math.sin(this.t * 13.7) : 1); const lx = this.oeil[0] - n * 0.42 + Math.sin(this.t * 1.1) * 0.05 * ba, lz = -this.cam + 0.5 + Math.min(this.D * 0.7, 1.5 + n * 0.45), ly = n - 0.72; const lan = [lx, ly, lz];
@@ -254,12 +267,14 @@
     /** Les petites images des boutons : les pioches et les gemmes, rendues par le même moteur. */
     images() {
       const vue = (o, k = 1) => ({ oeil: [0, 0, 4], vers: [0, 0, 0], fov: 0.52 * k, cleP: [-3, 4, 5], cleD: [0.424, -0.566, -0.707], cleV: [0, 0, 0], cleA: 1, cleC: [3.5, 3.3, 3], frD: [0, 0, -1], frC: [0.7, 0.75, 0.85], flP: [2, -2, 1], flC: [0.8, 0.9, 1.3], amb: [0.34, 0.36, 0.42], sol: [0.2, 0.18, 0.17], brume: [0, 0, 0], temps: 0.6, fond: -20, ...o });
-      const pioches = FERS.map((_, i) => { this.mo.forme("fer", g.fer(FERS[i])); return this.mo.vignette(448, () => this.poserPioche(P.suite(P.rz(-0.72), P.ry(1.22), P.va(0, -0.72, 0), P.ech(1.0)), i), vue({}, 1)); });
-      const gemmes = R.MINERAIS.map((m, i) => this.mo.vignette(96, () => this.mo.poser(FORME_GEMME[i], P.suite(P.rz(0.3), P.rx(0.35), P.ry(0.5), P.ech(i === 4 ? 1.5 : i > 2 ? 1.75 : 2.05)), -2, 0.35, 0, 0, ...m.coul, 0), vue({ temps: 0.2 })));
+      const pioches = new Map(), gemmes = new Map(); const une = (l, i, f) => { if (!l.has(i)) l.set(i, f()); return l.get(i); };
+      const pioche = (i) => une(pioches, i, () => { this.mo.forme("fer", g.fer(FER(i))); const v = this.mo.vignette(448, () => this.poserPioche(P.suite(P.rz(-0.72), P.ry(1.22), P.va(0, -0.72, 0), P.ech(1.0)), i), vue({}, 1)); this.changerPioche(this.pioche); return v; });
+      const gemme = (i) => une(gemmes, i, () => { const m = R.minerai(i); return this.mo.vignette(96, () => this.mo.poser(m.forme, P.suite(P.rz(0.3), P.rx(0.35), P.ry(0.5), P.ech({ cristal: 1.5, brillant: 1.75, boule: 1.8 }[m.forme] || 2.05)), -2, 0.35, 0, 0, ...m.coul, 0), vue({ temps: 0.2 })); });
       const caillou = this.mo.vignette(96, () => this.mo.poser("bloc", P.suite(P.rx(0.5), P.ry(0.7), P.ech(1.18)), 2, 0.3, 0, 0, 1.5, 1.5, 1.5, 0), vue({}));
       const fleur = this.mo.vignette(96, () => this.poserFleur(P.suite(P.rx(-0.35), P.rz(0.2), P.ech(2.5))), vue({}));
-      this.changerPioche(this.pioche); return { pioches, gemmes, caillou, fleur };
+      const e = document.createElement("canvas"); e.width = e.height = 96; const x = e.getContext("2d"); const pointe = (k, dy) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + (i * PI) / 5, r = (i % 2 ? 19 : 41) * k; x.lineTo(48 + Math.cos(a) * r, 51 + dy + Math.sin(a) * r); } x.closePath(); }; x.lineJoin = "round"; const f = x.createLinearGradient(0, 8, 0, 90); f.addColorStop(0, "#fffbe0"); f.addColorStop(0.5, "#ffd84a"); f.addColorStop(1, "#f29a12"); pointe(1, 0); x.strokeStyle = "#8a4c00"; x.lineWidth = 9; x.stroke(); x.fillStyle = f; x.fill(); pointe(0.5, -2); x.fillStyle = "#fffdf0aa"; x.fill();
+      return { pioche, gemme, caillou, fleur, etoile: e.toDataURL() };
     }
   }
-  g.Scene = Scene; g.FERS = FERS; void METAL_GEMME; void lisse;
+  g.Scene = Scene; g.FERS = FERS; void lisse;
 })(window);

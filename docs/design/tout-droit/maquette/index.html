@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tout droit</title>
-<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Montagnes sans fin à choisir, cartes cachées à découvrir dans la roche, éclats, dynamite et marmottes ; dans l'esprit d'un clicker de mine en blocs.">
+<meta name="claude:search" content="Tout droit, prototype jouable d'un jeu de minage incrémental en 3D. On reste appuyé pour creuser une montagne bloc par bloc, on ramasse des cailloux et des gemmes, puis on améliore sa pioche et ses pouvoirs sur une carte de randonnée entre deux sorties. Montagnes sans fin à la suite, sans rien perdre, cartes cachées à découvrir dans la roche, éclats, dynamite, marmottes et foreuse, et un tour de la Terre pour repartir plus fort ; dans l'esprit d'un clicker de mine en blocs.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#120c08">
 <link rel="stylesheet" href="jeu.css">
@@ -33,6 +33,14 @@
   <div id="dehors"><p class="bulle">C'était tout droit.</p><img src="randonneur.webp" alt="Le Randonneur"></div>
   <div id="fin"><h2>Montagne percée</h2><p id="chiffres"></p><div id="choix" aria-label="Choisis la montagne suivante"></div></div>
 </section>
+
+<dialog id="tour">
+  <h2>Le tour de la Terre</h2>
+  <div class="deux"><div><b>Tu gardes</b><ul><li>Tes étoiles et le ciel</li><li>Tes cartes trouvées</li><li>Tes edelweiss</li><li>Tes maximums</li></ul></div><div><b>Tu rends</b><ul><li>Les mètres</li><li>La pioche</li><li>Le sentier</li><li>Cailloux et gemmes</li></ul></div></div>
+  <button id="t-oui" class="panneau"></button><button id="t-non">Pas maintenant</button>
+</dialog>
+
+<section id="globe" hidden><div class="etoiles"></div><div class="rond"><div class="terre"><svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"></svg></div><img src="randonneur.webp" alt="Le Randonneur"></div><h2></h2><p></p><b class="gain"></b></section>
 
 <dialog id="feuille">
   <h2>Réglages</h2>
