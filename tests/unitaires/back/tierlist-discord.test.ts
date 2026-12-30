@@ -44,7 +44,7 @@ describe("tierlist : envoyer sur Discord", () => {
     const f = options!.body as FormData;
     const message = JSON.parse(f.get("payload_json") as string);
     expect(message.allowed_mentions).toEqual({ parse: [] });
-    expect(message.content).toBe(`**Le\\_Test** a fait « Les \\@everyone \\[ici\\]\\(http\\://x\\) »\n[À ton tour](<https://site.test/tierlist/${t.id}>)`);
+    expect(message.content).toBe(`**Le\\_Test** a fait « Les \\@everyone \\[ici\\]\\(http\\://x\\) »\n[Voir sur le site](<https://site.test/tierlist/${t.id}?de=${moi.id}>)`);
     const image = f.get("files[0]") as File;
     expect(image.name).toBe("tierlist.png");
     expect(await sharp(Buffer.from(await image.arrayBuffer())).metadata()).toMatchObject({ format: "png", width: 1080 });

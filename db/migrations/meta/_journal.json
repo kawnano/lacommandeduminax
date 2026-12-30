@@ -253,6 +253,13 @@
       "when": 1798115494554,
       "tag": "0035_jeux_favoris",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798311655438,
+      "tag": "0036_reactions_tierlist",
+      "breakpoints": true
     }
   ]
 }

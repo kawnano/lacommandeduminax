@@ -9,11 +9,15 @@ import {
   LONGUEUR_TITRE,
   MAX_CARTES,
   MIN_CARTES,
+  AMI_INCONNU,
   TEINTES_MOTS,
+  aVoirDAbord,
+  decoder,
   estFigurinePersonne,
   familleDe,
   type CarteDTO,
   type ClassementDTO,
+  type LienTierlist,
   type PageTierlistDTO,
   type PersonneDTO,
   type Places,
@@ -112,7 +116,7 @@ async function cartesDe(ids: Id[]): Promise<LigneCarte[]> {
 }
 
 /** Une personne ; sa figurine : celle qu'elle a choisie (ou faite dans l'atelier), sinon celle de son pseudo (prénom ou rôle, `src/lib/bande.ts`). */
-const personne = (p: { id: string; nom: string; figurine: string | null; identifiant?: string | null }): PersonneDTO => {
+export const personne = (p: { id: string; nom: string; figurine: string | null; identifiant?: string | null }): PersonneDTO => {
   const prenoms = prenomsBande();
   const f = lirePerso(p.figurine) ? p.figurine : (figurineActuelle(prenoms, p.figurine) ?? figurineDuNom(prenoms, p.identifiant));
   return { id: p.id, nom: p.nom, figurine: f };
@@ -319,19 +323,24 @@ export async function lire(id: string, connecte = false): Promise<TierlistDTO & 
   };
 }
 
-/** La page d'une tierlist. Sans compte : la tierlist seule. Avec un compte : son classement et ceux des autres. */
-export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null): Promise<Omit<PageTierlistDTO, "discord">> {
+/** La page d'une tierlist. Sans compte : la tierlist, et le classement du lien reçu s'il en montre un. Avec un compte : son classement et ceux des autres. */
+export async function page(id: string, moi: CompteConnecte | null, figurineMoi: string | null, lien: LienTierlist = {}): Promise<Omit<PageTierlistDTO, "discord" | "echanges" | "admin">> {
   const { auteurId, ...t } = await lire(id, moi !== null);
   const sansAuteur = !auteurId;
-  if (!moi) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [] };
+  // Un code d'une autre longueur date d'avant un changement de cartes : il ne dit plus rien de juste.
+  const placesDuLien = lien.p?.length === t.cartes.length ? decoder(t.cartes, lien.p, t.lignes.length) : {};
+  const duLien = Object.keys(placesDuLien).length ? { personne: AMI_INCONNU, places: placesDuLien, aveugle: false } : null;
+  // Un visiteur ne lit qu'un classement : celui dont on lui a envoyé le lien.
+  const compteVu = lien.de && estUuid(lien.de) ? lien.de : null;
+  if (!moi && !compteVu) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [], dAbord: duLien };
   const lireImportes = db().select().from(classementImporte).where(eq(classementImporte.tierlistId, id)).orderBy(asc(classementImporte.faitLe));
   const lireComptes = db()
     .select({ compteId: classementTierlist.compteId, places: classementTierlist.places, aveugle: classementTierlist.aveugle, nom: compte.nomAffiche, figurine: compte.figurine, identifiant: compte.identifiant })
     .from(classementTierlist)
     .innerJoin(compte, eq(compte.id, classementTierlist.compteId))
-    .where(and(eq(classementTierlist.tierlistId, id), isNull(compte.desactiveLe)))
+    .where(and(eq(classementTierlist.tierlistId, id), isNull(compte.desactiveLe), moi ? undefined : eq(classementTierlist.compteId, compteVu!)))
     .orderBy(asc(classementTierlist.majLe));
-  const [importes, lignes] = await Promise.all([lireImportes, lireComptes]);
+  const [importes, lignes] = await Promise.all([moi ? lireImportes : [], lireComptes]);
   const valides = new Set(t.cartes.map((c) => c.id));
   const lisibles = (places: Places): Places => Object.fromEntries(Object.entries(places).filter(([k, v]) => valides.has(k) && v < t.lignes.length));
   const enDTO = (l: (typeof lignes)[number]): ClassementDTO => ({
@@ -339,7 +348,12 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
     places: lisibles(l.places),
     aveugle: l.aveugle,
   });
+  if (!moi) return { tierlist: t, moi: null, peutRetirer: false, peutModifier: false, sansAuteur, monClassement: null, autres: [], dAbord: lignes.map(enDTO).find((c) => Object.keys(c.places).length) ?? duLien };
   const mien = lignes.find((l) => l.compteId === moi.id);
+  const autres = [
+    ...importes.map((l) => ({ personne: personne({ id: l.id, nom: l.nom, figurine: l.figurine }), places: lisibles(l.places), aveugle: false })),
+    ...lignes.filter((l) => l.compteId !== moi.id).map(enDTO),
+  ];
   return {
     tierlist: t,
     moi: personne({ id: moi.id, nom: moi.nomAffiche, figurine: figurineMoi, identifiant: moi.identifiant }),
@@ -347,10 +361,8 @@ export async function page(id: string, moi: CompteConnecte | null, figurineMoi: 
     peutModifier: moi.adminSite || auteurId === moi.id,
     sansAuteur,
     monClassement: mien ? enDTO(mien) : null,
-    autres: [
-      ...importes.map((l) => ({ personne: personne({ id: l.id, nom: l.nom, figurine: l.figurine }), places: lisibles(l.places), aveugle: false })),
-      ...lignes.filter((l) => l.compteId !== moi.id).map(enDTO),
-    ],
+    autres,
+    dAbord: aVoirDAbord(moi.id, t.auteur?.id ?? null, mien !== undefined, autres, lien, duLien),
   };
 }
 

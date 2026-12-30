@@ -9,17 +9,17 @@ import { pageTierlist } from "@/server/tierlist/lecture";
 
 export const metadata: Metadata = { title: "Tierlist" };
 
-export default function PageTierlist({ params }: PageProps<"/tierlist/[id]">) {
+export default function PageTierlist({ params, searchParams }: PageProps<"/tierlist/[id]">) {
   return (
     <Suspense fallback={<Chargement lignes={6} />}>
-      <Contenu params={params} />
+      <Contenu params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Contenu({ params }: { params: PageProps<"/tierlist/[id]">["params"] }) {
-  const { id } = await params;
-  const r = await pageTierlist(id);
+async function Contenu({ params, searchParams }: Pick<PageProps<"/tierlist/[id]">, "params" | "searchParams">) {
+  const [{ id }, { de, p }] = await Promise.all([params, searchParams]);
+  const r = await pageTierlist(id, { de: typeof de === "string" ? de : undefined, p: typeof p === "string" ? p : undefined });
   if (!r.ok) return <Erreur erreur={r.erreur} message={r.message} />;
   // Une clé par compte et par tierlist : changer de compte repart d'un jeu propre.
   return (

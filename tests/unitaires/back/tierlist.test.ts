@@ -1,7 +1,7 @@
 /** Tierlist : calculs purs (comparaison, codage) et règles sur une vraie base (création, classement, qui voit quoi, retrait). */
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { FIGURINES_BANDE, coder, comparer, decoder, familleDe, listeNoms, pareil, type CarteDTO, type ClassementDTO } from "@/lib/tierlist";
+import { FIGURINES_BANDE, aVoirDAbord, coder, comparer, decoder, familleDe, listeNoms, pareil, type CarteDTO, type ClassementDTO } from "@/lib/tierlist";
 import { avecBase } from "./outils-base";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
@@ -50,6 +50,25 @@ describe("calculs de la tierlist", () => {
       { personne: qui("u2", "ours"), places: { x: 0, y: 2 }, aveugle: false },
     ]);
     expect(c.sansComplexe.map((p) => p.id)).toEqual(["u1"]);
+  });
+
+  it("montre d'abord l'ami du lien, sinon l'auteur, sinon le dernier à l'avoir faite", () => {
+    const c = (id: string, places: ClassementDTO["places"] = { a: 0 }): ClassementDTO => ({ personne: qui(id), places, aveugle: false });
+    const [ours, chat, vide] = [c("ours"), c("chat"), c("vide", {})];
+    const autres = [ours, chat, vide];
+    const lien = c("lien");
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "chat" }, null)).toBe(chat);
+    expect(aVoirDAbord("moi", "ours", true, autres, {}, null)).toBe(ours);
+    expect(aVoirDAbord("moi", null, false, autres, {}, null)).toBe(chat);
+    // Un classement vide ou un compte inconnu dans le lien : on retombe sur l'auteur.
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "vide" }, null)).toBe(ours);
+    expect(aVoirDAbord("moi", "ours", false, autres, { de: "inconnu" }, null)).toBe(ours);
+    expect(aVoirDAbord("moi", "ours", false, autres, { p: "0" }, lien)).toBe(lien);
+    // La sienne : son lien, ou la tierlist qu'on a créée et faite. Pas encore faite : les autres d'abord.
+    expect(aVoirDAbord("moi", "ours", true, autres, { de: "moi" }, null)).toBeNull();
+    expect(aVoirDAbord("moi", "moi", true, autres, {}, null)).toBeNull();
+    expect(aVoirDAbord("moi", "moi", false, autres, {}, null)).toBe(chat);
+    expect(aVoirDAbord("moi", "ours", false, [], {}, null)).toBeNull();
   });
 
   it("range une tierlist dans son rayon", () => {
@@ -147,14 +166,61 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     const visiteur = await service.page(id, null, null);
     expect(visiteur.autres).toEqual([]);
     expect(visiteur.monClassement).toBeNull();
+    expect(visiteur.dAbord).toBeNull();
+    // Par le lien d'un ami, un visiteur lit ce classement-là, et aucun autre.
+    const invite = await service.page(id, null, null, { de: ana.id });
+    expect(invite.dAbord).toMatchObject({ personne: { nom: `ana${s}` }, places: { [parrain.id]: 0, [ours.id]: 4 } });
+    expect(invite.autres).toEqual([]);
+    expect((await service.page(id, null, null, { de: "n'importe quoi" })).dAbord).toBeNull();
+    expect((await service.page(id, null, null, { p: "0-1-" })).dAbord).toMatchObject({ personne: { nom: "Un ami" }, places: { [parrain.id]: 0, [tacos.id]: 1 } });
+    // Écrit pour d'autres cartes : ignoré.
+    expect((await service.page(id, null, null, { p: "0-1" })).dAbord).toBeNull();
 
     const pourBen = await service.page(id, ben, null);
     expect(pourBen.monClassement?.places).toEqual({ [parrain.id]: 0 });
+    expect(pourBen.dAbord?.personne.nom).toBe(`ana${s}`);
     expect(pourBen.autres.map((a) => a.personne.nom)).toEqual([`ana${s}`]);
     expect(pourBen.peutRetirer).toBe(false);
     expect((await service.page(id, ana, null)).peutRetirer).toBe(true);
     expect(t.nbClassements).toBe(0);
     expect((await service.lire(id)).nbClassements).toBe(2);
+  });
+
+  it("réagit au classement d'un ami : une réaction par personne, des mots, jamais à la sienne", async () => {
+    const r = await import("@/server/tierlist/reactions");
+    const { importer, schemaImport } = await import("@/server/tierlist/import");
+    const { id } = await service.creer(entree(`À réagir ${s}`), ana.id);
+    ids.push(id);
+    // Pas encore classée : rien à quoi réagir.
+    await expect(r.reagir(id, ana.id, "aime", ben.id)).rejects.toMatchObject({ code: "INTROUVABLE" });
+    const [carte] = (await service.lire(id)).cartes;
+    await service.classer(id, ana.id, { [carte.id]: 0 }, false);
+    await r.reagir(id, ana.id, "aime", ben.id);
+    await r.reagir(id, ana.id, "nul", ben.id);
+    await expect(r.reagir(id, ana.id, "aime", ana.id)).rejects.toMatchObject({ code: "INTERDIT" });
+    const motBen = await r.ecrire(id, ana.id, r.schemaMot.parse("  Je conteste  "), ben.id);
+    await r.ecrire(id, ana.id, "Tant pis", ana.id);
+    let e = (await r.lireEchanges(id))[ana.id];
+    expect(e.reactions).toMatchObject([{ de: { id: ben.id }, valeur: "nul" }]);
+    expect(e.mots.map((m) => m.texte)).toEqual(["Je conteste", "Tant pis"]);
+    // Le mot d'un autre ne s'efface pas, sauf par l'admin ; le sien, si.
+    await r.effacer(motBen, ana);
+    expect((await r.lireEchanges(id))[ana.id].mots).toHaveLength(2);
+    await r.effacer(motBen, { ...ana, adminSite: true });
+    await r.reagir(id, ana.id, null, ben.id);
+    e = (await r.lireEchanges(id))[ana.id];
+    expect(e).toMatchObject({ reactions: [], mots: [{ texte: "Tant pis" }] });
+
+    // Une ancienne tierlist importée : son classement n'a pas de compte, on y réagit quand même, et ça survit à un nouvel import.
+    const fichier = schemaImport.parse({ tierlists: [{ origine: `reagir-${s}`, reservee: true, titre: `Vieille ${s}`, faitLe: "2024-12-14T03:02:00.000Z", auteur: { nom: "Ours", figurine: "ours" }, lignes: ["S", "A"], cartes: [{ titre: "Un", ligne: 0 }, { titre: "Deux", ligne: 1 }] }] });
+    await importer(fichier);
+    const vieille = (await service.lister(ana.id)).find((x) => x.titre === `Vieille ${s}`)!;
+    ids.push(vieille.id);
+    const importe = async () => (await service.page(vieille.id, ben, null)).autres[0].personne.id;
+    await r.reagir(vieille.id, await importe(), "aime", ben.id);
+    await r.reagir(vieille.id, await importe(), "nul", ben.id);
+    await importer(fichier);
+    expect((await r.lireEchanges(vieille.id))[await importe()].reactions).toMatchObject([{ de: { id: ben.id }, valeur: "nul" }]);
   });
 
   it("se retire par son auteur seulement, puis disparaît", async () => {

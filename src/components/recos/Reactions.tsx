@@ -5,6 +5,7 @@ import { LONGUEUR_MOT, type GenreReco, type Reaction, type RecoDTO } from "@/lib
 import { Icone } from "@/components/ui/Icone";
 import { useRecos } from "./contexte";
 import { Objet, Tete } from "./morceaux";
+import { REPARTIES } from "./reparties";
 import { lancerTomate, milieu, nettoyer, poserObjet } from "./tomate";
 
 const GESTES: [Reaction, string, string][] = [
@@ -12,12 +13,6 @@ const GESTES: [Reaction, string, string][] = [
   ["nul", "Nul", "nul"],
   ["note", "Je note", "signet"],
 ];
-
-/** Ce que répond la figurine de celui qui a conseillé, un instant. */
-const REPARTIES: Record<"aime" | "nul", Record<string, string>> = {
-  aime: { nain: "Je te l'avais dit.", ours: "Je le savais !", gorille: "Voilà.", parrain: "Tu as du goût, petit.", chat: "Enfin quelqu'un.", durag: "De rien.", coureur: "Bonne recrue.", randonneur: "Ravi.", gobelin: "Le roi a toujours raison." },
-  nul: { nain: "Tu n'es plus invité.", ours: "Tu me fais de la peine.", gorille: "Refais une série.", parrain: "On en reparlera.", chat: "Tu n'as rien compris.", durag: "Pas remboursé.", coureur: "Je te vends.", randonneur: "Dommage.", gobelin: "Au cachot." },
-};
 
 /** La répartie du moment, et de quoi la déclencher. */
 export function useRepartie(de: string) {

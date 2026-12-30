@@ -173,6 +173,7 @@ test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ 
   const b = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
   await creerCompte(b, "tlb");
   await b.goto(chemin);
+  await b.getByRole("button", { name: "Faire la mienne" }).click();
   await b.getByRole("button", { name: "Commencer" }).click();
   await classer(b, [0, 1, 2, 4, 4]);
   await b.getByRole("button", { name: "Comparer" }).click();
@@ -183,11 +184,147 @@ test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ 
   await b.getByRole("button", { name: pseudoA }).first().click();
   await expect(b.getByText("Vos plus gros écarts")).toBeVisible();
 
-  // Son classement est gardé : en revenant, on retrouve sa tierlist.
+  // Son classement est gardé : en revenant, on revoit d'abord celui de l'ami, le sien est à une touche.
   await b.goto(chemin);
+  await expect(b.getByRole("heading", { name: pseudoA })).toBeVisible();
+  await b.getByRole("button", { name: "Ta tierlist" }).click();
   await expect(b.getByRole("heading", { name: "Ta tierlist" })).toBeVisible();
   await a.close();
   await b.close();
+});
+
+test("la tierlist d'un ami s'ouvre sur son classement, avec ou sans compte ; la faire vient ensuite", async ({ browser }) => {
+  test.slow();
+  const nouvelle = () => browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  const surLigne = (p: Page, n: number) => p.locator(`.tl-rang[data-n="${n}"] [data-carte]`);
+  const a = await nouvelle();
+  const pseudoA = await creerCompte(a, "vua");
+  const chemin = await creerTierlistDeLaBande(a, "Celui qui paie sa tournée sans qu'on ait besoin de lui rappeler trois fois", ["Nain", "Chat", "Roi du mercato"]);
+  await classer(a, [0, 0, 3, 4]);
+  // L'adresse du navigateur, copiée telle quelle, est celle de son classement ; pour lui, elle rouvre la sienne.
+  await expect(a).toHaveURL(/\?de=[0-9a-f-]{36}$/);
+  const lien = a.url();
+  await a.reload();
+  await expect(a.getByRole("heading", { name: "Ta tierlist" })).toBeVisible();
+
+  // Sans compte, par ce lien : son classement d'abord, rien à déplacer.
+  const v = await nouvelle();
+  await v.goto(lien);
+  await expect(v.getByRole("heading", { name: pseudoA })).toBeVisible();
+  await expect(surLigne(v, 0)).toHaveCount(2);
+  await expect(v.getByRole("button", { name: /^Poser en|, déplacer$/ })).toHaveCount(0);
+  for (const taille of [{ width: 320, height: 568 }, { width: 390, height: 664 }, { width: 844, height: 390 }, { width: 1280, height: 720 }]) {
+    await v.setViewportSize(taille);
+    await expect(v.getByRole("button", { name: "Faire la mienne" })).toBeInViewport({ ratio: 1 });
+    await expect(v.locator('.tl-rang[data-n="4"]')).toBeInViewport({ ratio: 1 });
+    expect(await v.locator(".tl-entete-fini p").evaluate((e) => e.scrollWidth - e.clientWidth), `titre entier à ${taille.width} px`).toBeLessThanOrEqual(0);
+    expect(await v.locator(".tl-plein").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+  }
+  await v.getByRole("button", { name: "Faire la mienne" }).click();
+  await v.getByRole("button", { name: `Revoir ${pseudoA}` }).click();
+  await expect(surLigne(v, 0)).toHaveCount(2);
+  // Commencée puis quittée : en rouvrant le lien, l'ami d'abord, et de quoi reprendre.
+  await v.getByRole("button", { name: "Faire la mienne" }).click();
+  await v.getByRole("button", { name: "Commencer" }).click();
+  await v.locator('[data-ligne="2"]').click();
+  await v.goto(lien);
+  await expect(v.getByRole("heading", { name: pseudoA })).toBeVisible();
+  await v.getByRole("button", { name: "Reprendre, 1 sur 4" }).click();
+  await classer(v, [2, 2, 2]);
+
+  // Avec un compte, sans rien dans l'adresse (depuis la liste) ou avec un vieux « jouer » : l'auteur d'abord.
+  const b = await nouvelle();
+  const pseudoB = await creerCompte(b, "vub");
+  for (const adresse of [chemin, `${chemin}?jouer=1`]) {
+    await b.goto(adresse);
+    await expect(b.getByRole("heading", { name: pseudoA })).toBeVisible();
+    await expect(surLigne(b, 0)).toHaveCount(2);
+  }
+  // Fait sans compte, le lien porte le classement : il s'ouvre dessus, et on passe aux autres d'une touche.
+  await expect(v).toHaveURL(/\?p=2222$/);
+  await b.goto(v.url());
+  await expect(b.getByRole("heading", { name: "Un ami" })).toBeVisible();
+  await expect(surLigne(b, 2)).toHaveCount(4);
+  await b.getByRole("button", { name: pseudoA }).click();
+  await expect(b.getByRole("heading", { name: pseudoA })).toBeVisible();
+  await expect(surLigne(b, 0)).toHaveCount(2);
+  await b.getByRole("button", { name: "Faire la mienne" }).click();
+  await b.getByRole("button", { name: "Commencer" }).click();
+  await classer(b, [4, 4, 4, 4]);
+  await expect(b).toHaveURL(/\?de=/);
+
+  // L'auteur, par le lien de l'autre : le classement de l'autre d'abord, puis la comparaison.
+  await a.goto(b.url());
+  await expect(a.getByRole("heading", { name: pseudoB })).toBeVisible();
+  await expect(surLigne(a, 4)).toHaveCount(4);
+  await a.getByRole("button", { name: "Comparer" }).click();
+  await expect(a.getByText("Vos plus gros écarts")).toBeVisible();
+  // L'accueil de la Tierlist propose de voir, plus de classer.
+  await b.goto("/tierlist/toutes");
+  await expect(b.locator(".tl-du-jour .bouton")).toHaveText(/^(Voir|Classer|Créer une tierlist)$/);
+  for (const p of [a, b, v]) await p.close();
+});
+
+test("réagir à la tierlist d'un ami : un cœur, une tomate, un mot ; il les retrouve sur la sienne", async ({ browser }) => {
+  test.slow();
+  const nouvelle = () => browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  const a = await nouvelle();
+  const pseudoA = await creerCompte(a, "rea");
+  await creerTierlistDeLaBande(a, "Qui chante sous la douche", ["Nain", "Chat", "Ours"]);
+  await classer(a, [0, 1, 2, 3]);
+  await expect(a.getByRole("button", { name: /^Réactions/ })).toHaveCount(0);
+  await expect(a).toHaveURL(/\?de=/);
+  const lien = a.url();
+
+  // Sans compte : on voit, sans réagir.
+  const v = await nouvelle();
+  await v.goto(lien);
+  await expect(v.getByRole("button", { name: "Faire la mienne" })).toBeVisible();
+  await expect(v.getByRole("group", { name: "Réagir" })).toHaveCount(0);
+
+  const b = await nouvelle();
+  const pseudoB = await creerCompte(b, "reb");
+  await b.goto(lien);
+  const aime = b.getByRole("button", { name: /^J'aime/ });
+  const nul = b.getByRole("button", { name: /^Nul/ });
+  for (const taille of [{ width: 320, height: 568 }, { width: 390, height: 664 }, { width: 844, height: 390 }, { width: 1280, height: 720 }]) {
+    await b.setViewportSize(taille);
+    for (const e of [aime, nul, b.getByRole("button", { name: "Faire la mienne" }), b.locator('.tl-rang[data-n="4"]')]) await expect(e).toBeInViewport({ ratio: 1 });
+    expect(await b.locator(".tl-plein").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    const [cote, cadre] = [(await b.locator(".tl-actions").boundingBox())!, (await b.locator(".tl-ardoise").boundingBox())!];
+    expect(cote.y + cote.height <= cadre.y || cote.x + cote.width <= cadre.x, `boutons hors de l'ardoise à ${taille.width} px`).toBe(true);
+  }
+  await b.setViewportSize({ width: 390, height: 664 });
+  await aime.click();
+  await expect(aime).toHaveAttribute("aria-pressed", "true");
+  // Une seule réaction : la tomate remplace le cœur, et s'écrase sur l'ardoise.
+  await nul.click();
+  await expect(b.locator(".tl-ardoise .eclat")).toBeVisible();
+  await expect(aime).toHaveAttribute("aria-pressed", "false");
+  await b.getByRole("button", { name: /^Un mot/ }).click();
+  const feuille = b.getByRole("dialog", { name: pseudoA });
+  await feuille.getByRole("textbox", { name: "Ton mot" }).fill("Le chat chante faux");
+  await feuille.getByRole("button", { name: "Envoyer" }).click();
+  await feuille.getByRole("button", { name: "Je conteste" }).click();
+  await expect(feuille.getByRole("list", { name: "Les mots" }).getByRole("listitem")).toHaveCount(2);
+  // Le même toucher le retire.
+  await expect(feuille.getByRole("button", { name: "Effacer « Je conteste »" })).toBeVisible();
+  await feuille.getByRole("button", { name: "Je conteste", exact: true }).click();
+  await expect(feuille.getByRole("list", { name: "Les mots" }).getByRole("listitem")).toHaveCount(1);
+  await b.keyboard.press("Escape");
+  await expect(feuille).toHaveCount(0);
+  // Rechargée : tout est gardé.
+  await b.reload();
+  await expect(nul).toHaveAttribute("aria-pressed", "true");
+  await expect(b.getByRole("button", { name: "Un mot, 1" })).toBeVisible();
+
+  await a.reload();
+  await a.getByRole("button", { name: "Réactions : Nul, 1 ; Mots, 1" }).click();
+  const recues = a.getByRole("dialog", { name: "Ta tierlist" });
+  await expect(recues.getByRole("list", { name: "Les mots" })).toContainText(`${pseudoB} Le chat chante faux`);
+  await expect(recues.getByRole("list", { name: "Les réactions" })).toContainText(pseudoB);
+  await expect(recues.getByRole("button", { name: /^Effacer/ })).toHaveCount(0);
+  for (const p of [a, b, v]) await p.close();
 });
 
 test("modèle Jungle : les 9 membres d'office, on en retire, on en remet ; puis on change les cartes en classant", async ({ page }) => {

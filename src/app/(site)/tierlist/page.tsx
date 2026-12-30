@@ -20,7 +20,7 @@ export default function PageTierlist() {
   );
 }
 
-/** « Classer » la tierlist des membres quand il y en a une, sinon « Créer une tierlist » ; le reste en petit. */
+/** « Voir » celle des amis sur les membres (« Classer » si personne ne l'a faite, ou sans compte : rien à voir encore), sinon « Créer une tierlist » ; le reste en petit. */
 async function Actions() {
   const { surLesMembres: duJour, connecte } = await accueilTierlist();
   const toutes = (
@@ -47,7 +47,7 @@ async function Actions() {
   return (
     <>
       <Link href={`/tierlist/${duJour.id}`} className="bouton large">
-        Classer
+        {connecte && duJour.nbClassements ? "Voir" : "Classer"}
       </Link>
       <p className="tl-accueil-quoi">
         {duJour.titre} · {personnes(duJour.nbClassements)}

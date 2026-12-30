@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
-import { aUneTete, coder, comparer, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
+import { adresseTierlist, AMI_INCONNU, aUneTete, coder, comparer, type ClassementDTO, type PageTierlistDTO, type PersonneDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
@@ -20,11 +20,14 @@ import { ecrireBrouillon, ecrireLocal, effacerBrouillon, effacerLocal, lireBroui
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
 import { mot, Presentateur, type Parole } from "./Presentateur";
+import { Dire, Reagir, Recues, useRepartie } from "./Reagir";
 import { useSalle } from "./salle/useSalle";
+import { useEchanges } from "./useEchanges";
 import { Visuel } from "./Visuel";
+import { Voir } from "./Voir";
 import "@/styles/tierlist-jeu.css";
 
-type Etape = "depart" | "classer" | "fini" | "bande";
+type Etape = "voir" | "depart" | "classer" | "fini" | "bande";
 /** Une carte posée sur l'ardoise. */
 const vignette = (id: string) => document.querySelector<HTMLElement>(`.tl-rang [data-carte="${id}"]`);
 
@@ -45,13 +48,13 @@ function voler(cible: () => HTMLElement | null, depart?: DOMRect) {
   });
 }
 
-/** Le jeu d'une tierlist : avant de jouer, une carte à la fois, ta tierlist, la comparaison. */
+/** Le jeu d'une tierlist : celle d'un ami s'il l'a faite, avant de jouer, une carte à la fois, ta tierlist, la comparaison. */
 export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [cartes, setCartes] = useState(page.tierlist.cartes);
   const t = useMemo(() => ({ ...page.tierlist, cartes }), [page.tierlist, cartes]);
   const router = useRouter();
   const parametres = useSearchParams();
-  const [etape, setEtape] = useState<Etape>(() => (page.monClassement ? "fini" : parametres.get("jouer") ? "classer" : "depart"));
+  const [etape, setEtape] = useState<Etape>(() => (page.dAbord ? "voir" : page.monClassement ? "fini" : parametres.get("jouer") ? "classer" : "depart"));
   const [aveugle, setAveugle] = useState(page.monClassement?.aveugle ?? false);
   const [places, setPlaces] = useState<Places>(page.monClassement?.places ?? {});
   const [file, setFile] = useState<string[]>(() => t.cartes.map((c) => c.id));
@@ -59,10 +62,16 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   // La carte posée qu'on a reprise pour la changer de ligne.
   const [choisie, setChoisie] = useState<string | null>(null);
   const [vue, setVue] = useState<string>("bande");
+  /** L'ami dont on regarde la tierlist, avant de faire la sienne. */
+  const [vu, setVu] = useState(page.dAbord?.personne.id ?? "");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const [modif, setModif] = useState(false);
   const [cle, setCle] = useState<string | null>(null);
+  const echanges = useEchanges(page);
+  /** La personne dont on lit les mots. */
+  const [mots, setMots] = useState<PersonneDTO | null>(null);
+  const [repartie, repondre] = useRepartie();
   const visuelCarte = useRef<HTMLSpanElement>(null);
   // Ce que dit le Contrôleur.
   const [parole, setParole] = useState<Parole | null>(null);
@@ -98,7 +107,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
       setAveugle(fini.aveugle);
       setFaite(fini);
       setAEnregistrer(page.moi !== null);
-      setEtape("fini");
+      // La tierlist d'un ami passe avant, sauf si la sienne attend d'être enregistrée ou si le lien est le sien.
+      if (page.moi || !page.dAbord || coder(t.cartes, page.dAbord.places) === coder(t.cartes, fini.places)) setEtape("fini");
     }
     // Rechargée en plein jeu : on continue.
     if (commence && etape === "classer") reprendre(commence);
@@ -253,6 +263,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setHisto((h) => h.filter((g) => ids.has(g.id)));
     setModif(false);
     setChoisie(null);
+    if (etape === "voir") return;
     if (etape === "classer") {
       const reste = [...file.filter((id) => ids.has(id)), ...ajoutees];
       setFile(reste);
@@ -288,7 +299,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
 
   // Au clavier : le numéro d'une ligne, ou sa lettre.
   const auClavier = useEffectEvent((e: KeyboardEvent) => {
-    if (modif || e.ctrlKey || e.metaKey || e.altKey || (etape !== "classer" && !choisie) || (e.target as Element).closest?.("input, textarea, dialog")) return;
+    if (modif || mots || e.ctrlKey || e.metaKey || e.altKey || (etape !== "classer" && !choisie) || (e.target as Element).closest?.("input, textarea, dialog")) return;
     const parNumero = Number(e.key) - 1;
     const n = t.lignes[parNumero] !== undefined ? parNumero : t.lignes.findIndex((l) => l.toLowerCase() === e.key.toLowerCase());
     if (n < 0) return;
@@ -306,16 +317,26 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     return comparer(t, mien, page.autres);
   }, [t, page.moi, places, aveugle, page.autres]);
   const code = coder(t.cartes, places);
+  // L'adresse de la page est celle du lien à envoyer : copiée depuis le navigateur, elle s'ouvre aussi sur ce classement.
+  const lien = adresseTierlist(t.id, aEnregistrer ? null : (page.moi?.id ?? null), code);
+  useEffect(() => {
+    if (etape === "fini") history.replaceState(null, "", lien);
+  }, [etape, lien]);
+
+  // Voir : l'ami du lien, et tous ceux qu'un compte peut lire.
+  const dAbord = page.dAbord;
+  const amis = useMemo(() => (dAbord && !page.autres.some((a) => a.personne.id === dAbord.personne.id) ? [dAbord, ...page.autres] : page.autres), [dAbord, page.autres]);
+  const amiVu = etape === "voir" ? (amis.find((a) => a.personne.id === vu) ?? amis[0]) : undefined;
 
   // Comparer : la moyenne, toi, ou un ami.
   const ami = page.autres.find((a) => a.personne.id === vue);
-  const affichees: Places = etape !== "bande" || vue === page.moi?.id ? places : ami ? ami.places : comparaison.moyenne;
+  const affichees: Places = amiVu ? amiVu.places : etape !== "bande" || vue === page.moi?.id ? places : ami ? ami.places : comparaison.moyenne;
   const pastilles = useMemo(
     () => (etape === "bande" && ami ? Object.fromEntries(t.cartes.filter((c) => places[c.id] !== undefined && places[c.id] !== ami.places[c.id]).map((c) => [c.id, places[c.id]])) : undefined),
     [etape, ami, t.cartes, places],
   );
   const enMain = etape === "classer" ? (choisie ?? file[0] ?? null) : null;
-  const troisD = useSalle(salle, { etape, lignes: t.lignes, cartes: t.cartes, places: affichees, enMain, pastilles, amis: page.autres, vue, finies, parole });
+  const troisD = useSalle(salle, { etape, lignes: t.lignes, cartes: t.cartes, places: affichees, enMain, pastilles, amis, vue: etape === "voir" ? vu : vue, reaction: repartie, finies, parole });
   const glisserMain = useGlisser(enMain && !aveugle ? (id, n, depart) => (id === choisie ? changer(id, n, depart) : poser(n)) : undefined);
 
   const carte = t.cartes.find((c) => c.id === enMain);
@@ -338,6 +359,10 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </button>
           ) : etape === "bande" ? (
             <button type="button" className="rond" aria-label="Ta tierlist" onClick={() => setEtape("fini")}>
+              <Icone nom="gauche" />
+            </button>
+          ) : etape === "depart" && dAbord ? (
+            <button type="button" className="rond" aria-label={`Revoir ${dAbord.personne.nom}`} onClick={() => setEtape("voir")}>
               <Icone nom="gauche" />
             </button>
           ) : (
@@ -372,6 +397,62 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           </div>
         </div>
 
+        {amiVu && (
+          <Voir
+            nom={amiVu.personne.nom}
+            titre={t.titre}
+            repartie={repartie?.a === amiVu.personne.id ? repartie.texte : null}
+            reagir={
+              page.moi &&
+              amiVu.personne.id !== AMI_INCONNU.id && (
+                <>
+                  <Reagir key={amiVu.personne.id} ami={amiVu.personne} moi={page.moi} echanges={echanges} repondre={repondre} parler={() => setMots(amiVu.personne)} />
+                  {!mots && echanges.erreur && <MessageErreur texte={echanges.erreur} />}
+                </>
+              )
+            }
+          >
+            {faite ? (
+              <>
+                {page.monClassement && page.autres.length > 0 && (
+                  <button
+                    type="button"
+                    className="bouton"
+                    onClick={() => {
+                      setVue(page.autres.includes(amiVu) ? vu : "bande");
+                      setEtape("bande");
+                    }}
+                  >
+                    Comparer
+                  </button>
+                )}
+                <button type="button" className={page.monClassement ? "bouton second" : "bouton"} onClick={() => setEtape("fini")}>
+                  Ta tierlist
+                </button>
+              </>
+            ) : brouillon ? (
+              <>
+                <button type="button" className="bouton" onClick={() => reprendre(brouillon)}>
+                  {texteReprendre}
+                </button>
+                <button
+                  type="button"
+                  className="bouton second"
+                  onClick={() => {
+                    setRecommence(true);
+                    setEtape("depart");
+                  }}
+                >
+                  Recommencer
+                </button>
+              </>
+            ) : (
+              <button type="button" className="bouton" onClick={() => setEtape("depart")}>
+                Faire la mienne
+              </button>
+            )}
+          </Voir>
+        )}
         {etape === "depart" && (
           <div className="tl-cote">
             <h1 className="tl-titre">{t.titre}</h1>
@@ -410,22 +491,23 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               <p className="doux petit">{t.titre}</p>
             </div>
             <MessageErreur texte={erreur} />
+            {page.moi && <Recues echange={echanges.de(page.moi.id)} ouvrir={() => setMots(page.moi)} />}
             <div className="tl-actions">
               {aEnregistrer ? (
                 <>
                   <button type="button" className="bouton tl-seul" onClick={() => garder(places, aveugle)} aria-busy={enCours}>
                     Enregistrer ma tierlist
                   </button>
-                  <Partage id={t.id} code={code} titre={t.titre} />
+                  <Partage id={t.id} code={code} titre={t.titre} lien={lien} />
                 </>
               ) : !page.moi || seul ? (
-                <Partage id={t.id} code={code} titre={t.titre} principal discord={page.discord} />
+                <Partage id={t.id} code={code} titre={t.titre} lien={lien} principal discord={page.discord} />
               ) : (
                 <>
                   <button type="button" className={page.discord ? "bouton second tl-seul" : "bouton tl-seul"} onClick={() => setEtape("bande")} aria-busy={enCours}>
                     Comparer
                   </button>
-                  <Partage id={t.id} code={code} titre={t.titre} discord={page.discord} />
+                  <Partage id={t.id} code={code} titre={t.titre} lien={lien} discord={page.discord} />
                 </>
               )}
               <button type="button" className="bouton second" onClick={commencer}>
@@ -451,10 +533,10 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
 
         {/* Le haut du cadre : les cartes à venir, ou les amis ; le Contrôleur au bout. */}
         <div className="tl-perchoir">
-          {etape === "bande" ? (
+          {etape === "bande" || etape === "voir" ? (
             <div className="tl-personnes" role="group" aria-label="Voir la tierlist de">
-              {page.autres.map((a) => (
-                <button key={a.personne.id} type="button" className="tl-personne" data-personne={a.personne.id} aria-pressed={vue === a.personne.id} onClick={() => setVue(a.personne.id)}>
+              {(etape === "voir" ? amis : page.autres).map((a) => (
+                <button key={a.personne.id} type="button" className="tl-personne" data-personne={a.personne.id} aria-pressed={(etape === "voir" ? vu : vue) === a.personne.id} onClick={() => (etape === "voir" ? setVu : setVue)(a.personne.id)}>
                   <Tete personne={a.personne} />
                   <span>{a.personne.nom}</span>
                 </button>
@@ -522,8 +604,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             places={affichees}
             pastilles={pastilles}
             surLigne={etape === "classer" ? (choisie ? (n) => changer(choisie, n, visuelCarte.current?.getBoundingClientRect()) : poser) : etape === "fini" && choisie ? (n) => changer(choisie, n, (vignette(choisie) ?? document.querySelector(`.tl-file [data-attend="${choisie}"]`))?.getBoundingClientRect()) : undefined}
-            surCarte={aveugle || etape === "bande" ? undefined : etape === "classer" ? prendre : (id) => setChoisie(choisie === id ? null : id)}
-            surDepot={aveugle || etape === "bande" ? undefined : changer}
+            surCarte={aveugle || etape === "bande" || etape === "voir" ? undefined : etape === "classer" ? prendre : (id) => setChoisie(choisie === id ? null : id)}
+            surDepot={aveugle || etape === "bande" || etape === "voir" ? undefined : changer}
             choisie={choisie}
           />
         )}
@@ -533,6 +615,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           </p>
         ) : null}
       </div>
+      {mots && page.moi && <Dire de={mots} moi={page.moi} admin={page.admin} echanges={echanges} fermer={() => setMots(null)} />}
       {modif && <Modifier id={t.id} cartes={cartes} cle={cle} peutRetirer={page.peutRetirer} fermer={() => setModif(false)} quandModifiee={quandModifiee} quandRetiree={() => router.push("/tierlist/toutes")} />}
     </div>
   );

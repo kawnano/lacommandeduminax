@@ -4,7 +4,7 @@
  * Une tierlist créée sans compte n'a pas d'auteur ; un classement n'est gardé que pour un compte.
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { oeuvre } from "./catalogue";
 import { compte } from "./commun";
 
@@ -94,4 +94,47 @@ export const classementImporte = pgTable(
     faitLe: horodatage("fait_le").notNull(),
   },
   (t) => [uniqueIndex("classement_importe_unique").on(t.tierlistId), check("classement_importe_nom_longueur", sql`char_length(${t.nom}) between 1 and 40`)],
+);
+
+export const valeurReactionTierlist = pgEnum("reaction_tierlist_valeur", ["aime", "nul"]);
+
+/** Une réaction par personne et par classement. `cible_id` : le compte qui l'a fait ; vide : le classement importé de cette tierlist. */
+export const reactionTierlist = pgTable(
+  "reaction_tierlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tierlistId: uuid("tierlist_id")
+      .notNull()
+      .references(() => tierlist.id, { onDelete: "cascade" }),
+    cibleId: uuid("cible_id").references(() => compte.id, { onDelete: "cascade" }),
+    compteId: uuid("compte_id")
+      .notNull()
+      .references(() => compte.id, { onDelete: "cascade" }),
+    valeur: valeurReactionTierlist("valeur").notNull(),
+    creeLe: horodatage("cree_le").notNull().defaultNow(),
+  },
+  (t) => [unique("reaction_tierlist_unique").on(t.tierlistId, t.cibleId, t.compteId).nullsNotDistinct(), index("reaction_tierlist_cible").on(t.cibleId), index("reaction_tierlist_compte").on(t.compteId)],
+);
+
+/** Un mot laissé sur un classement ; `cible_id` comme pour les réactions. */
+export const motTierlist = pgTable(
+  "mot_tierlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tierlistId: uuid("tierlist_id")
+      .notNull()
+      .references(() => tierlist.id, { onDelete: "cascade" }),
+    cibleId: uuid("cible_id").references(() => compte.id, { onDelete: "cascade" }),
+    compteId: uuid("compte_id")
+      .notNull()
+      .references(() => compte.id, { onDelete: "cascade" }),
+    texte: text("texte").notNull(),
+    creeLe: horodatage("cree_le").notNull().defaultNow(),
+  },
+  (t) => [
+    index("mot_tierlist_tierlist").on(t.tierlistId, t.creeLe),
+    index("mot_tierlist_cible").on(t.cibleId),
+    index("mot_tierlist_compte").on(t.compteId),
+    check("mot_tierlist_longueur", sql`char_length(${t.texte}) between 1 and 120`),
+  ],
 );
