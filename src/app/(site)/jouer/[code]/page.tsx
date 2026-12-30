@@ -10,6 +10,7 @@ import { SalonEtage } from "@/components/etage/SalonEtage";
 import { SalonNain } from "@/components/nain/SalonNain";
 import { SalonFerme } from "@/components/jeux/SalonFerme";
 import { Chargement } from "@/components/ui/Chargement";
+import { partage } from "@/server/apercu/liens";
 import { modeSimulation } from "@/server/mode";
 import * as etage from "@/server/salons/etage/service";
 import * as file from "@/server/salons/file/service";
@@ -54,8 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): 
     // Un code qui ne mène nulle part n'annonce aucun jeu dans l'onglet ; l'aperçu du lien, lui, garde son image et son titre.
     title: jeu ?? "Rejoindre une partie",
     description: apercu.description,
-    openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
-    twitter: { card: "summary_large_image", ...apercu },
+    ...partage(apercu.title, apercu.description, null),
   };
 }
 

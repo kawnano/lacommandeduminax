@@ -10,6 +10,7 @@ import { Questionnaire } from "@/components/jungles/Questionnaire";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
+import { partage } from "@/server/apercu/liens";
 import { moi } from "@/server/lecture/comptes";
 import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 
@@ -17,8 +18,7 @@ const APERCU = { title: "The Jungles 2026", description: "Les awards de l'année
 export const metadata: Metadata = {
   title: "The Jungles",
   description: APERCU.description,
-  openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...APERCU },
-  twitter: { card: "summary_large_image", ...APERCU },
+  ...partage(APERCU.title, APERCU.description, null),
 };
 
 /**

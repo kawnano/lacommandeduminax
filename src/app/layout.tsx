@@ -9,20 +9,20 @@ import { SCRIPT_MENU } from "@/components/site/menu";
 import { SCRIPT_PERIODE } from "@/components/site/periode";
 import { HabitsDeSaison } from "@/components/site/HabitsDeSaison";
 import { FermerFeuillesCachees } from "@/components/site/FermerFeuillesCachees";
+import { partage } from "@/server/apercu/liens";
 
 const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre nous.";
 
 /**
- * Titre, description et aperçu des liens partagés (Discord, WhatsApp, iMessage…). L'image vient de `opengraph-image.tsx`
- * (une par page qui en a une à elle). Les adresses des images sont complètes : l'adresse du site est lue au lancement,
+ * Titre, description et aperçu des liens partagés (Discord, WhatsApp, iMessage…). L'image vient de `partage`
+ * (src/server/apercu/liens.ts), une par jeu et par grande page. Les adresses des images sont complètes : l'adresse du site est lue au lancement,
  * sinon celle de la production (la préproduction montre alors les images de la production).
  */
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.ORIGINE_SITE || "https://lacommandeduminax.com"),
   title: { default: "La Commande du Minax", template: "%s · La Commande du Minax" },
   description: DESCRIPTION,
-  openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", title: "La Commande du Minax", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "La Commande du Minax", description: DESCRIPTION },
+  ...partage("La Commande du Minax", DESCRIPTION, "site"),
 };
 
 export const viewport: Viewport = {

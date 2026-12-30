@@ -12,8 +12,9 @@ import { lireMesJeux } from "@/server/jeux-ranges/lecture";
 import { partiesDuMembre } from "@/server/presence/service";
 import { moi } from "@/server/lecture/comptes";
 import { commandeDuJour, commandeVisiteur } from "@/server/progression/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Jeux" };
+export const metadata: Metadata = { title: "Jeux", description: "Seul ou à plusieurs, presque tous sans compte.", ...partage("Les jeux", "Seul ou à plusieurs, presque tous sans compte.", "jeux") };
 
 /**
  * Tous les jeux, une affiche chacun, dans une seule grille (le PO, 19/12 : pas de séparation, la pastille de l'affiche dit seul ou à plusieurs).

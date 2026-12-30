@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { EntreeTierlist } from "@/components/tierlist/Entree";
 import { personnes } from "@/components/tierlist/Planche";
 import { accueilTierlist } from "@/server/tierlist/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Tierlist" };
+export const metadata: Metadata = { title: "Tierlist", description: "Classe tout, de S à D.", ...partage("Tierlist", "Classe tout, de S à D.", "tierlist") };
 
 /** L'accueil de la Tierlist : la démo et le titre tout de suite, les actions quand les tierlists sont lues. */
 export default function PageTierlist() {

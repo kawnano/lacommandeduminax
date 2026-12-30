@@ -34,8 +34,8 @@ export function declarerParties<S extends SalonCommun>(jeu: JeuSalon, places: nu
   });
 }
 
-/** Un salon de n'importe quel jeu porte-t-il ce code ? */
-export const salonExiste = (code: string): boolean => [...etat().sources.values()].some((s) => s.salon(code) !== undefined);
+/** Le jeu dont un salon porte ce code, ou null. */
+export const jeuDuCode = (code: string): JeuSalon | null => [...etat().sources].find(([, s]) => s.salon(code) !== undefined)?.[0] ?? null;
 
 /**
  * Les parties à montrer à celui qui regarde, la plus peuplée d'abord : celles où quelqu'un d'autre est là maintenant, et que l'hôte

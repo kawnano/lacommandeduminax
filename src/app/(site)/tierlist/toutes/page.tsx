@@ -9,8 +9,9 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { listeTierlists } from "@/server/tierlist/lecture";
+import { partage } from "@/server/apercu/liens";
 
-export const metadata: Metadata = { title: "Toutes les tierlists" };
+export const metadata: Metadata = { title: "Toutes les tierlists", description: "Classe tout, de S à D.", ...partage("Tierlist", "Classe tout, de S à D.", "tierlist") };
 
 const ORDRE: (Famille | "Les tiennes")[] = ["Les tiennes", "Les membres", "Musique", "Animes", "Jeux", "Films", "Livres", "En vrac"];
 
