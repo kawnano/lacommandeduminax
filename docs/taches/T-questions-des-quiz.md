@@ -14,7 +14,7 @@ Fini quand : les deux jeux piochent dans une grande réserve variée, et une que
 121 questions dans Dernier étage, 83 chez le nain, dont 49 communes. Le nain tirait au hasard sans rien retenir ; Dernier étage ne retenait que le temps d'un salon.
 
 ## Fait
-- **Une seule réserve** pour les deux jeux : `src/server/salons/questions/`, un fichier par thème (12 thèmes), 770 questions en trois niveaux (260 faciles, 331 moyennes, 179 difficiles).
+- **Une seule réserve** pour les deux jeux : `src/server/salons/questions/`, un fichier par thème (12 thèmes), 768 questions en trois niveaux (259 faciles, 330 moyennes, 179 difficiles).
 - **Tirage** (`tirage.ts`) : d'abord ce que personne dans le salon n'a vu, le thème tiré avant la question, jamais deux fois de suite le même thème. Tout est vu : les plus anciennes d'abord.
 - **Mémoire** (`vues.ts`, `base.ts`) : par compte, en base (table `question_vue`, migration 0037) ; un visiteur sans compte est reconnu par son appareil jusqu'au redémarrage du site.
 - **Le nain** : la difficulté monte (deux faciles, deux moyennes, une difficile qui compte double), cinq thèmes différents.

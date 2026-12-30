@@ -42,5 +42,5 @@ Construit sur les salons de La balance (voir `docs/taches/T-nain-5-questions.md`
 - Défier : l'accueil du jeu (`/jouer/nain`) montre les membres en ligne depuis moins d'une minute ; « Défier X » ouvre un salon avec X invité. X voit un bandeau « X te défie au nain » en haut de n'importe quelle page du site (Jouer ou Plus tard). Le lien du salon marche aussi pour les visiteurs sans compte (pseudo et figurine).
 - Le salon avant le duel : code, Inviter, les deux places, réglages de l'hôte (temps 10, 15 ou 20 s ; dernière question double ou normale), « Lancer la partie ». Revanche depuis la fin.
 - Rien à lire pendant le compte à rebours : l'énoncé et les choix arrivent à l'ouverture de la question, les deux joueurs en même temps.
-- Les questions viennent de la réserve commune aux deux quiz : 770, en 12 thèmes (`src/server/salons/questions/`, 30/12). La difficulté monte de la première à la dernière.
+- Les questions viennent de la réserve commune aux deux quiz : 768, en 12 thèmes (`src/server/salons/questions/`, 30/12). La difficulté monte de la première à la dernière.
 - Musique : la partition « nain » (taverne) du fil son, validée sur la planche d'écoute.

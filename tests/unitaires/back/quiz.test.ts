@@ -87,16 +87,16 @@ describe.skipIf(!avecBase)("ce que chaque membre a vu (base réelle)", async () 
   const { db, fermerBase } = await import("@/server/db");
   const comptes = await import("@/server/auth/comptes");
   const base = await import("@/server/salons/questions/base");
-  const s = randomBytes(3).toString("hex");
-  const cree = await comptes.creerCompte({ identifiant: `quiz${s}`, nomAffiche: `quiz${s}` });
-  if (!cree.ok) throw new Error(cree.message);
-  const id = cree.donnees.compteId;
   afterAll(async () => {
     vi.unstubAllEnvs();
     await fermerBase();
   });
 
   it("garde la dernière date, relit après un redémarrage, et s'efface avec le compte", async () => {
+    const s = randomBytes(3).toString("hex");
+    const cree = await comptes.creerCompte({ identifiant: `quiz${s}`, nomAffiche: `quiz${s}` });
+    if (!cree.ok) throw new Error(cree.message);
+    const id = cree.donnees.compteId;
     const [q1, q2] = QUESTIONS;
     await base.garderVue([id], q1.id, new Date(1000));
     await base.garderVue([id], q1.id, new Date(2000));

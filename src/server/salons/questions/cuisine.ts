@@ -2,8 +2,8 @@ import type { LigneQuestion } from "./types";
 
 /** Cuisine. Niveau, question, bonne réponse, trois mauvaises, puis l'article de fr.wikipedia.org qui la confirme (jamais envoyé aux écrans). */
 export const CUISINE: readonly LigneQuestion[] = [
-  [1, "Quel fruit est la base du guacamole ?", "L'avocat", "Le citron vert", "La tomate", "La mangue"],
-  [1, "De quel pays vient le sushi ?", "Le Japon", "La Chine", "La Corée du Sud", "La Thaïlande"],
+  [1, "Quel fruit est la base du guacamole ?", "L'avocat", "Le citron vert", "La tomate", "La mangue", "Guacamole"],
+  [1, "De quel pays vient le sushi ?", "Le Japon", "La Chine", "La Corée du Sud", "La Thaïlande", "Sushi"],
   [1, "Quelle épice donne sa couleur jaune à la paella ?", "Le safran", "Le curry", "Le cumin", "La cannelle", "Paella"],
   [1, "De quoi est fait le houmous ?", "De pois chiches", "De lentilles", "De fèves", "De haricots blancs", "Houmous"],
   [1, "Quel fromage met-on dans le tiramisu ?", "Du mascarpone", "De la ricotta", "De la mozzarella", "Du parmesan", "Tiramisu"],
