@@ -7,7 +7,8 @@ import type { Resultat } from "@/lib/types";
 import { echec, ok } from "../../resultat";
 import { consommer } from "../../auth/limiteur";
 import { identiteDuCompte, jetonAppareil, jetonAppareilOuNouveau } from "../joueur";
-import { QUESTIONS_NAIN } from "./questions";
+import { QUESTIONS } from "../questions";
+import { chargerVues } from "../questions/base";
 import * as moteur from "./moteur";
 import { membreEnLigne } from "../../presence/memoire";
 
@@ -15,7 +16,7 @@ import { membreEnLigne } from "../../presence/memoire";
  * Ce que font les routes de src/app/api/nain/ : vérifier le geste, trouver qui le fait, appeler le moteur.
  * Même jeton d'appareil et mêmes limites que les salons de La balance.
  */
-moteur.fournirQuestions(QUESTIONS_NAIN);
+moteur.fournirQuestions(QUESTIONS);
 
 const texte = (max: number) =>
   z
@@ -74,6 +75,7 @@ export async function agir(code: string, brut: unknown, adresse: string): Promis
         compte ??
         (geste.pseudo && geste.figurine ? { nom: geste.pseudo, figurine: geste.figurine, compteId: null, admin: false } : null);
       if (!identite) throw new moteur.ErreurNain("INVALIDE", "Choisis un pseudo et une figurine.");
+      await chargerVues(identite.compteId);
       return { moi: moteur.rejoindre(code, await jetonAppareilOuNouveau(), identite) };
     }
     const jeton = await jetonAppareil();

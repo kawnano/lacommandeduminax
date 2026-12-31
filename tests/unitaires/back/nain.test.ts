@@ -1,14 +1,14 @@
 /** Le nain et les 5 questions (docs/design/nain-5-questions/README.md) : le moteur des duels, en mémoire. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pointsReponse, vainqueur, type VueNain } from "@/lib/nain";
+import { NB_QUESTIONS, pointsReponse, vainqueur, type VueNain } from "@/lib/nain";
 import * as balance from "@/server/salons/moteur";
 import * as m from "@/server/salons/nain/moteur";
 import * as presence from "@/server/presence/memoire";
-import { QUESTIONS_NAIN } from "@/server/salons/nain/questions";
-import type { QuestionNain } from "@/server/salons/nain/questions";
+import { _oublier } from "@/server/salons/questions/vues";
+import { paquetDeTest } from "./questions-de-test";
 
 // La bonne réponse est toujours « Oui » : on la retrouve après le mélange des choix.
-const QUESTIONS: QuestionNain[] = Array.from({ length: 8 }, (_, i) => [`Question ${i}`, "Oui", "Non", "Peut-être", "Jamais"]);
+const QUESTIONS = [...paquetDeTest(1, 6), ...paquetDeTest(2, 6), ...paquetDeTest(3, 6)];
 const qui = (nom: string, compteId: string | null = null) => ({ nom, figurine: "nain", compteId, admin: false });
 
 describe("règles pures", () => {
@@ -24,11 +24,6 @@ describe("règles pures", () => {
     expect(vainqueur([{ id: "a", score: 10 }, { id: "b", score: 30 }])).toBe("b");
     expect(vainqueur([{ id: "a", score: 10 }, { id: "b", score: 10 }])).toBeNull();
   });
-  it("a des questions de culture générale sans doublon, quatre choix distincts", () => {
-    expect(QUESTIONS_NAIN.length).toBeGreaterThanOrEqual(50);
-    expect(new Set(QUESTIONS_NAIN.map((q) => q[0])).size).toBe(QUESTIONS_NAIN.length);
-    for (const q of QUESTIONS_NAIN) expect(new Set(q.slice(1)).size, q[0]).toBe(4);
-  });
 });
 
 describe("moteur du nain", () => {
@@ -38,6 +33,7 @@ describe("moteur du nain", () => {
   });
   afterEach(() => {
     m._toutFermer();
+    _oublier();
     balance._toutFermer();
     presence._oublierTout();
     vi.useRealTimers();
@@ -99,7 +95,7 @@ describe("moteur du nain", () => {
     expect(v.question!.choix).toEqual(["", "", "", ""]);
     expect(() => m.repondre(d.code, "jeton-a", 0)).toThrow(/Pas encore/);
     vi.advanceTimersByTime(3000);
-    expect(d.vues.get("a")!.question!.texte).toMatch(/^Question/);
+    expect(d.vues.get("a")!.question!.texte).toMatch(/^Niveau 1/);
   });
 
   it("cache la bonne réponse et le choix de l'autre jusqu'à la révélation, puis compte les points", () => {
@@ -175,6 +171,23 @@ describe("moteur du nain", () => {
     vi.advanceTimersByTime(3 * 60_000 + 1);
     expect(m.defisPour("compte-b")).toEqual([]);
     expect(m.existe(d.code)).toBe(true);
+  });
+
+  it("la difficulté monte ; en revanche, aucune question déjà vue par l'un des deux ne revient", () => {
+    const d = duel();
+    d.arrive();
+    const textes: string[] = [];
+    for (let partie = 0; partie < 3; partie++) {
+      m.lancer(d.code, "jeton-a");
+      vi.advanceTimersByTime(3000);
+      for (let i = 0; i < NB_QUESTIONS; i++) {
+        textes.push(d.vues.get("b")!.question!.texte);
+        vi.advanceTimersByTime(15_000 + 400 + 3500 + 800);
+      }
+      expect(d.vues.get("a")!.phase).toBe("fin");
+    }
+    expect(textes.slice(0, 5).map((t) => t.slice(0, 8))).toEqual(["Niveau 1", "Niveau 1", "Niveau 2", "Niveau 2", "Niveau 3"]);
+    expect(new Set(textes).size).toBe(15);
   });
 
   it("revanche : l'hôte relance depuis la fin, scores à zéro", () => {

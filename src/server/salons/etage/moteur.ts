@@ -33,7 +33,9 @@ import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
 import { declarerParties } from "../parties";
 import type { Identite } from "../moteur";
-import type { QuestionEtage } from "./questions";
+import { choisir } from "../questions/tirage";
+import type { NiveauQuestion, Question as QuestionQuiz, ThemeQuestion } from "../questions/types";
+import { noterVue, vuesDe } from "../questions/vues";
 
 /**
  * Les cabines de Dernier étage (docs/design/quiz-paliers/README.md), tenues dans la mémoire du serveur comme les salons
@@ -61,8 +63,6 @@ type Joueur = Identite & {
   enLigne: boolean;
   justes: number;
 };
-
-type Niveau = 1 | 2 | 3;
 
 type Question = {
   etage: number;
@@ -98,9 +98,9 @@ type Salon = {
   question: Question | null;
   posees: number;
   unanimes: number;
-  /** Les questions de la partie, par niveau (tirées au lancement), et celles déjà posées dans ce salon. */
-  pioche: Record<Niveau, QuestionEtage[]>;
-  dejaPosees: Record<Niveau, Set<string>>;
+  /** Les questions posées dans la partie, et leurs thèmes, dans l'ordre. */
+  dejaPosees: Set<string>;
+  themes: ThemeQuestion[];
   /** Ceux qui ont joué la partie en cours (présents au départ ou qui ont voté), même partis depuis. */
   participants: Map<string, Joueur>;
   jokersUtilises: Joker[];
@@ -257,23 +257,25 @@ function diffuser(s: Salon) {
 
 // --- Les questions -----------------------------------------------------------------------
 
-let questionsFournies: Readonly<Record<Niveau, readonly QuestionEtage[]>> = { 1: [], 2: [], 3: [] };
+/** On ne revient pas sur un thème avant autant de questions. */
+const THEMES_DE_SUITE = 6;
+
+let questionsFournies: readonly QuestionQuiz[] = [];
 /** Les questions (fournies au démarrage par service.ts, remplaçables dans les tests). */
-export function fournirQuestions(q: Readonly<Record<Niveau, readonly QuestionEtage[]>>) {
+export function fournirQuestions(q: readonly QuestionQuiz[]) {
   questionsFournies = q;
 }
 
-/** Le paquet d'une partie : les questions pas encore posées dans ce salon d'abord ; le salon les a toutes vues, il recommence. */
-function piocher(s: Salon) {
-  for (const n of [1, 2, 3] as const) {
-    let neuves = questionsFournies[n].filter((q) => !s.dejaPosees[n].has(q[0]));
-    // Cinq étages, plus l'ascenseur de service : il en faut au moins six neuves.
-    if (neuves.length < 6) {
-      s.dejaPosees[n].clear();
-      neuves = [...questionsFournies[n]];
-    }
-    s.pioche[n] = melanger(neuves);
-  }
+/** La prochaine question : de préférence une que personne ici n'a vue, sur un autre thème que les dernières. */
+function piocher(s: Salon, niveau: NiveauQuestion): QuestionQuiz {
+  const la = presents(s);
+  const vues = (la.length ? la : [...s.joueurs.values()]).map(vuesDe);
+  const demande = { niveau, vues, themes: s.themes.slice(-THEMES_DE_SUITE), hasard: (n: number) => randomInt(n) };
+  // Un niveau épuisé dans une seule partie : impossible avec la vraie réserve (cinq étages et un joker), on repose plutôt que de bloquer.
+  const q = choisir(questionsFournies, { ...demande, posees: s.dejaPosees }) ?? choisir(questionsFournies, { ...demande, posees: new Set() })!;
+  s.dejaPosees.add(q.id);
+  s.themes.push(q.theme);
+  return q;
 }
 
 // --- Le salon ----------------------------------------------------------------------------
@@ -301,8 +303,8 @@ export function creerSalon(maintenant = Date.now()): string {
     question: null,
     posees: 0,
     unanimes: 0,
-    pioche: { 1: [], 2: [], 3: [] },
-    dejaPosees: { 1: new Set(), 2: new Set(), 3: new Set() },
+    dejaPosees: new Set(),
+    themes: [],
     participants: new Map(),
     jokersUtilises: [],
     debutLe: null,
@@ -460,8 +462,9 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   exigerPhase(s, "attente", "fin");
   const la = presents(s);
   if (!la.length) throw new ErreurEtage("INVALIDE", "Personne dans la cabine.");
-  piocher(s);
   Object.assign(s, {
+    dejaPosees: new Set(),
+    themes: [],
     etage: 0,
     surs: [...SECURITE],
     tour: 0,
@@ -490,10 +493,7 @@ function choisirCapitaine(s: Salon) {
 
 function poser(s: Salon, debutLe: number, service = false) {
   const etage = s.etage + 1;
-  const n = niveauEtage(etage);
-  if (!s.pioche[n].length) piocher(s);
-  const [texte, bonne, ...faux] = s.pioche[n].pop()!;
-  s.dejaPosees[n].add(texte);
+  const { id, texte, bonne, faux } = piocher(s, niveauEtage(etage));
   const choix = melanger([bonne, ...faux]);
   const finLe = debutLe + tempsEtage(etage, s.reglages.rythme) * 1000;
   s.question = { etage, texte, choix, juste: choix.indexOf(bonne), debutLe, finLe, service, votes: new Map(), groupe: null, egalite: false, figes: null, revelee: false };
@@ -505,16 +505,17 @@ function poser(s: Salon, debutLe: number, service = false) {
   s.posees += 1;
   s.phase = "question";
   apres(s, finLe - Date.now() + MARGE_MINUTEUR_MS, () => fermerVote(s));
-  ouvrirPortes(s, debutLe);
+  ouvrirPortes(s, debutLe, id);
 }
 
 /** Les portes s'ouvrent : chacun reçoit l'énoncé et les choix. Un minuteur peut sonner une milliseconde trop tôt : on le relance, sinon l'énoncé partirait vide. */
-function ouvrirPortes(s: Salon, debutLe: number) {
+function ouvrirPortes(s: Salon, debutLe: number, id: string) {
   setTimeout(
     () => {
       if (etat().salons.get(s.code) !== s || s.phase !== "question" || s.question?.debutLe !== debutLe) return;
-      if (Date.now() < debutLe) ouvrirPortes(s, debutLe);
-      else diffuser(s);
+      if (Date.now() < debutLe) return ouvrirPortes(s, debutLe, id);
+      noterVue(presents(s), id);
+      diffuser(s);
     },
     Math.max(1, debutLe - Date.now()),
   ).unref?.();

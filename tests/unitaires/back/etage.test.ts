@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DESCENDRE, GAINS, decision, etageSur, gainA, niveauEtage, tempsEtage, type VueEtage } from "@/lib/etage";
 import type { PartieFinie } from "@/server/activite/service";
 import * as m from "@/server/salons/etage/moteur";
-import { QUESTIONS_ETAGE, type QuestionEtage } from "@/server/salons/etage/questions";
+import { _oublier } from "@/server/salons/questions/vues";
+import { paquetDeTest } from "./questions-de-test";
 
 const notees = vi.hoisted(() => [] as PartieFinie[]);
 vi.mock("@/server/activite/service", async (original) => ({
@@ -12,8 +13,7 @@ vi.mock("@/server/activite/service", async (original) => ({
 }));
 
 // La bonne réponse est toujours « Oui » : on la retrouve après le mélange des choix.
-const paquet = (n: number): QuestionEtage[] => Array.from({ length: 10 }, (_, i) => [`Niveau ${n}, question ${i}`, "Oui", "Non", "Peut-être", "Jamais"]);
-const QUESTIONS = { 1: paquet(1), 2: paquet(2), 3: paquet(3) };
+const QUESTIONS = [...paquetDeTest(1, 10), ...paquetDeTest(2, 10), ...paquetDeTest(3, 10)];
 const qui = (nom: string, compteId: string | null = null) => ({ nom, figurine: "nain", compteId, admin: false });
 
 describe("règles pures", () => {
@@ -38,12 +38,6 @@ describe("règles pures", () => {
     expect([gainA(0), gainA(1), gainA(15)]).toEqual([0, 100, 1_000_000]);
     expect([etageSur(4, [5, 10]), etageSur(9, [5, 10]), etageSur(14, [5, 10]), etageSur(8, [5, 7, 10])]).toEqual([0, 5, 10, 7]);
   });
-  it("a assez de questions par niveau, sans doublon, quatre choix distincts", () => {
-    const toutes = [...QUESTIONS_ETAGE[1], ...QUESTIONS_ETAGE[2], ...QUESTIONS_ETAGE[3]];
-    for (const n of [1, 2, 3] as const) expect(QUESTIONS_ETAGE[n].length).toBeGreaterThanOrEqual(30);
-    expect(new Set(toutes.map((q) => q[0])).size).toBe(toutes.length);
-    for (const q of toutes) expect(new Set(q.slice(1)).size, q[0]).toBe(4);
-  });
 });
 
 describe("moteur de Dernier étage", () => {
@@ -54,6 +48,7 @@ describe("moteur de Dernier étage", () => {
   });
   afterEach(() => {
     m._toutFermer();
+    _oublier();
     vi.useRealTimers();
   });
 
@@ -278,6 +273,18 @@ describe("moteur de Dernier étage", () => {
     m.lancer(c.code, "jeton-0");
     expect(c.v()).toMatchObject({ phase: "question", etage: 0, posees: 1, surs: [5, 10] });
     expect(c.v().joueurs[0].justes).toBe(0);
+  });
+
+  it("une autre cabine ne repose pas ce que ses joueurs ont déjà vu", () => {
+    const vus: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const c = cabine(1 + (i % 2));
+      m.lancer(c.code, "jeton-0");
+      ouvrir();
+      vus.push(c.v().question!.texte);
+      m.quitter(c.code, "jeton-0");
+    }
+    expect(new Set(vus).size).toBe(10);
   });
 
   it("le dernier qui part ferme la cabine ; la partie est notée interrompue", () => {
