@@ -152,6 +152,9 @@ async function vue() {
 /** Tous les paquets, vraies œuvres d'abord. */
 export const lirePaquets = async (): Promise<Paquets> => (await vue()).paquets;
 
+/** Les cartes jouables de chaque paquet, et celles qui ont une image. */
+export const compterCartes = async () => Object.fromEntries(Object.entries(await lirePaquets()).map(([id, { cartes }]) => [id, { cartes: cartes.length, images: cartes.filter((c) => c.image).length }]));
+
 /** L'adresse de l'image d'une carte de la réserve, chez le catalogue ; null si la carte n'existe pas. */
 export async function imageDeCarte(id: string): Promise<string | null> {
   return (await vue()).images.get(id) ?? null;

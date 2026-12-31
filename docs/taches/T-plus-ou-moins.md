@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front, dev-back, designer)
-statut: en préproduction ; retours du PO du 30/12 et du 31/12 (plus de cartes, thèmes, toucher la carte, photos) traités dans la PR 240, à fusionner après la Version 241
+statut: en préproduction ; retours du PO du 30/12 et du 31/12 (plus de cartes, thèmes, toucher la carte, photos) traités dans la PR 240, fusionnée le 31/12
 dépend de: rien
 branche: claude/project-thread-9vx7nw
 ---
