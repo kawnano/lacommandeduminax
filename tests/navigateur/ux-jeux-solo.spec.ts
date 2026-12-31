@@ -195,14 +195,15 @@ test("Les neuf vies, fin : on n'annonce pas quelqu'un que le record a déjà pas
   await expect(fin.getByText("Personne n'est plus haut que toi.")).toBeVisible();
 });
 
-test("Plus ou moins : les sujets tiennent à 320 px, et la flèche en pleine partie mène au résultat", async ({ page }) => {
+test("Plus ou moins : les thèmes tiennent à 320 px, et la flèche en pleine partie mène au résultat", async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize(PETIT);
   await page.goto("/jeux/plus-ou-moins");
-  const coupes = await page.locator(".pm-sujets button").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
-  expect(coupes, "un sujet dépasse de son bouton").toEqual([]);
+  const coupes = await page.locator(".pm-themes button, .pm-classique").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+  await expect(page.locator(".pm-themes button")).toHaveCount(8);
+  expect(coupes, "un thème dépasse de son bouton").toEqual([]);
 
-  // Une bonne réponse d'abord (une fois sur deux, « plus » est faux : on recommence) ; puis on part.
+  // Une bonne réponse d'abord (une fois sur deux, la carte de droite est fausse : on recommence) ; puis on part.
   const fin = page.getByRole("region", { name: "Résultat" });
   const kilos = page.locator(".pm-kilos b");
   await page.getByRole("button", { name: "Soulever" }).click();
@@ -217,7 +218,7 @@ test("Plus ou moins : les sujets tiennent à 320 px, et la flèche en pleine par
   await expect(fin).toBeVisible({ timeout: 10_000 });
   await expect(page.locator(".pm-total b")).toHaveText(total);
   await expect(fin.getByText("Temps écoulé")).toHaveCount(0);
-  await page.getByRole("button", { name: "Autre sujet" }).click();
+  await page.getByRole("button", { name: "Autre thème" }).click();
   await expect(page.getByRole("button", { name: "Soulever" })).toBeVisible();
 });
 

@@ -24,6 +24,28 @@ function parties(): Map<string, Partie> {
   return (g[CLE] ??= new Map());
 }
 
+/**
+ * Les cartes que chacun a vues dernièrement (par compte, sinon par appareil) : la partie suivante en montre d'autres.
+ * En mémoire seulement : au redémarrage du serveur, on repart des plus connues.
+ */
+const VUES_MAX = 600;
+const JOUEURS_MAX = 1000;
+const CLE_VUES = Symbol.for("minax.plusOuMoins.vues");
+function vuesParJoueur(): Map<string, string[]> {
+  const g = globalThis as typeof globalThis & { [CLE_VUES]?: Map<string, string[]> };
+  return (g[CLE_VUES] ??= new Map());
+}
+const cleDe = (j: Joueur) => j.compteId ?? j.appareil ?? null;
+function retenir(j: Joueur, vues: readonly string[]) {
+  const cle = cleDe(j);
+  if (!cle) return;
+  const tous = vuesParJoueur();
+  // Retiré puis remis : les joueurs restent rangés du plus ancien au plus récent.
+  tous.delete(cle);
+  if (tous.size >= JOUEURS_MAX) tous.delete(tous.keys().next().value!);
+  tous.set(cle, vues.slice(-VUES_MAX));
+}
+
 export async function ouvrir(sujet: IdSujet, joueur: Joueur): Promise<DebutDTO> {
   const paquets = await lirePaquets();
   const toutes = parties();
@@ -32,7 +54,8 @@ export async function ouvrir(sujet: IdSujet, joueur: Joueur): Promise<DebutDTO> 
   // Pleine : la plus ancienne laisse sa place.
   if (toutes.size >= PARTIES_MAX) toutes.delete(toutes.keys().next().value!);
   const id = randomBytes(18).toString("base64url");
-  const tirage = commencer(paquets, sujet);
+  const tirage = commencer(paquets, sujet, Math.random, vuesParJoueur().get(cleDe(joueur) ?? ""));
+  retenir(joueur, tirage.vues);
   toutes.set(id, { joueur, debut: new Date(), tirage, kilos: REGLES.barreVide, vueLe: maintenant, finie: false, dernier: null });
   return { partie: id, tour: tourDTO(tirage) };
 }
@@ -59,6 +82,7 @@ export function repondre(id: string, n: number, reponse: "plus" | "moins" | null
   if (juste) {
     p.kilos += poidsDuTour(tirage);
     p.tirage = avancer(tirage);
+    retenir(p.joueur, p.tirage.vues);
   }
   p.vueLe = Date.now();
   const verdict: Verdict = { juste, valeur, kilos: p.kilos, suite: juste ? tourDTO(p.tirage) : null, compteId: p.joueur.compteId, finie: juste ? null : fermer(id) };

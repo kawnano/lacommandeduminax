@@ -95,7 +95,7 @@ export const FICHES: Record<IdJeu, Fiche> = {
             <Gros action>?</Gros>
           </Ligne>
         ),
-        texte: "La carte de droite : plus ou moins ?",
+        texte: "Touche la carte qui a le plus",
       },
       { image: <Halteres />, texte: "Plus c'est serré, plus c'est lourd" },
       { image: <Chrono s={10} />, texte: "10 secondes par carte" },

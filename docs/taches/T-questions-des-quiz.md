@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-back)
-statut: construite, PR en brouillon ; retour du PO attendu sur les thèmes
+statut: prête à fusionner le 31/12, après la mise en production de la Version 241
 dépend de: rien
 branche: claude/project-thread-md3vvy
 ---
@@ -16,7 +16,7 @@ Fini quand : les deux jeux piochent dans une grande réserve variée, et une que
 ## Fait
 - **Une seule réserve** pour les deux jeux : `src/server/salons/questions/`, un fichier par thème (12 thèmes), 768 questions en trois niveaux (259 faciles, 330 moyennes, 179 difficiles).
 - **Tirage** (`tirage.ts`) : d'abord ce que personne dans le salon n'a vu, le thème tiré avant la question, jamais deux fois de suite le même thème. Tout est vu : les plus anciennes d'abord.
-- **Mémoire** (`vues.ts`, `base.ts`) : par compte, en base (table `question_vue`, migration 0037) ; un visiteur sans compte est reconnu par son appareil jusqu'au redémarrage du site.
+- **Mémoire** (`vues.ts`, `base.ts`) : par compte, en base (table `question_vue`, migration 0038) ; un visiteur sans compte est reconnu par son appareil jusqu'au redémarrage du site.
 - **Le nain** : la difficulté monte (deux faciles, deux moyennes, une difficile qui compte double), cinq thèmes différents.
 
 ## Ajouter une question

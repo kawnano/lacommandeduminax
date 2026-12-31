@@ -1,7 +1,7 @@
 import type { Dessin } from "@/lib/plus-ou-moins";
 
 /**
- * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, et les films, séries et disques
+ * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, paysages, astres, voitures, enseignes, et les films, séries et disques
  * qui remplacent les vraies affiches tant que la réserve n'est pas remplie. Cadre commun : 160 x 110, le sujet au centre.
  */
 /** Sur une carte plus haute que le dessin, sa première et sa dernière ligne s'étirent : le ciel monte, le sol descend, et rien n'est coupé. */
@@ -50,7 +50,9 @@ const DRAPEAUX: Record<string, string> = {
   suisse: R(0, 0, L, H, "#da291c") + R(43, 13, 14, 40, "#fff") + R(30, 26, 40, 14, "#fff"),
   islande: croix("#02529c", "#fff", "#dc1e35"),
 };
-const drapeau = (id: string) => svg(`<rect width="160" height="110" fill="#8fc9ee"/>${C(132, 18, 30, "#a9d8f5")}${P("M-5 110Q30 84 78 98T165 92V112H-5Z", "#6fb1dc")}<rect x="24" y="12" width="4.5" height="100" rx="2" fill="#f7fafb"/><circle cx="26.2" cy="11" r="4.4" fill="#f2b92c"/><g transform="translate(29 17)"><clipPath id="d-${id}"><path d="M0 0Q25 -6 50 0T100 0V66Q75 72 50 66T0 66Z"/></clipPath><g clip-path="url(#d-${id})"><g transform="translate(0 -4) scale(1 1.12)">${DRAPEAUX[id]}</g><path d="M22 -8h18v84H22zM72 -8h16v84H72z" fill="#000" opacity=".09"/></g></g>`);
+/** Les autres pays : une image par drapeau (flag-icons, licence MIT), à la même place que les drapeaux dessinés. */
+const image = (code: string) => `<image href="/jeux/plus-ou-moins/drapeaux/${code}.webp" width="${L}" height="${H}" preserveAspectRatio="none"/>`;
+const drapeau = (id: string) => svg(`<rect width="160" height="110" fill="#8fc9ee"/>${C(132, 18, 30, "#a9d8f5")}${P("M-5 110Q30 84 78 98T165 92V112H-5Z", "#6fb1dc")}<rect x="24" y="12" width="4.5" height="100" rx="2" fill="#f7fafb"/><circle cx="26.2" cy="11" r="4.4" fill="#f2b92c"/><g transform="translate(29 17)"><clipPath id="d-${id}"><path d="M0 0Q25 -6 50 0T100 0V66Q75 72 50 66T0 66Z"/></clipPath><g clip-path="url(#d-${id})"><g transform="translate(0 -4) scale(1 1.12)">${DRAPEAUX[id] ?? image(id)}</g><path d="M22 -8h18v84H22zM72 -8h16v84H72z" fill="#000" opacity=".09"/></g></g>`);
 
 /* ---------- Mercato : le maillot du club d'arrivée ---------- */
 const CORPS = "M58 20Q80 34 102 20L128 33L119 56L107 51V98H53V51L41 56L32 33Z";
@@ -64,8 +66,122 @@ const MAILLOTS: Record<string, readonly string[]> = {
   manutd: ["#cf1f2b", "", "#cf1f2b", "#161616"],
   madrid: ["#fbfbf8", "", "#fbfbf8", "#c9a227"],
   mancity: ["#7fc0ea", "", "#7fc0ea", "#fff"],
+  arsenal: ["#d8202a", "", "#f6f4ee"],
+  tottenham: ["#f7f7f4", "", "#f7f7f4", "#16244a"],
+  newcastle: ["#f4f4f1", raies("#17181c", "#f4f4f1", 7), "#17181c"],
+  astonvilla: ["#6d1330", "", "#9cc9ea", "#f3c433"],
+  juventus: ["#f4f4f1", raies("#17181c", "#f4f4f1", 7), "#f4f4f1", "#17181c"],
+  milan: ["#c5202c", raies("#c5202c", "#17181c", 7), "#c5202c"],
+  inter: ["#1a4fa8", raies("#1a4fa8", "#17181c", 7), "#1a4fa8"],
+  naples: ["#3f9fdc", "", "#3f9fdc"],
+  bayern: ["#d3172e", "", "#d3172e"],
+  hilal: ["#1f55b5", "", "#1f55b5"],
+  monaco: ["#e2202c", P("M20 10H132V24L28 104H20Z", "#fbfbf8"), "#e2202c"],
+  galatasaray: ["#f0a51e", R(80, 10, 60, 94, "#a3142a"), "#a3142a"],
+  ittihad: ["#f2c81e", raies("#17181c", "#f2c81e", 7), "#f2c81e", "#17181c"],
 };
-const maillot = (club: string, num: string) => { const [f, motif, m, col] = MAILLOTS[club]; const clair = club === "madrid"; const id = `m-${club}-${num}`; return svg(`<rect width="160" height="110" fill="#3c9d5d"/>${R(0, 0, 32, 110, "#46aa68")}${R(64, 0, 32, 110, "#46aa68")}${R(128, 0, 32, 110, "#46aa68")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, f)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", m)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", col ?? "#fff", 5)}</g>${T("M58 20Q80 36 102 20", col ?? "#fff", 5)}<text x="80" y="80" text-anchor="middle" font-family="Bungee,sans-serif" font-size="30" fill="${clair ? "#26305a" : "#fff"}" stroke="${motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : "none"}" stroke-width="${motif ? 5 : 0}" paint-order="stroke">${num}</text>`); };
+/** Les maillots clairs ont une encre sombre ; les rayés, un contour. */
+const CLAIRS = new Set(["madrid", "tottenham"]);
+/** La police du flocage n'a que les accents d'ici : « Szczęsny » perd le sien plutôt que de changer de police en plein mot. */
+const lettres = (t: string) => t.replace(/[^\u0000-\u00ff]/g, (c) => ({ Ł: "L", ł: "l", Đ: "D", đ: "d", İ: "I", ı: "i" })[c] ?? c.normalize("NFD")[0]);
+/** Le numéro, ou le nom floqué quand on ne montre pas de numéro : il rétrécit pour tenir entre les manches. */
+const flocage = (t: string) => (/^\d+$/.test(t) ? 'y="80" font-size="30"' : `y="66" font-size="${Math.min(15, 72 / t.length).toFixed(1)}"`);
+type Tenue = { cle: string; fond: string; motif?: string; manches: string; bord: string; encre: string; contour?: string };
+const habit = ({ cle, fond, motif = "", manches, bord: ourlet, encre, contour }: Tenue, texte: string, terrain: readonly [string, string]) => {
+  const id = `m-${cle}-${texte.replace(/\W/g, "")}`;
+  return svg(`${R(0, 0, 160, 110, terrain[0])}${[0, 64, 128].map((x) => R(x, 0, 32, 110, terrain[1])).join("")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, fond)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", manches)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", ourlet, 5)}</g>${T("M58 20Q80 36 102 20", ourlet, 5)}<text x="80" ${flocage(texte)} text-anchor="middle" font-family="Bungee,sans-serif" fill="${encre}" ${contour ? `stroke="${contour}" stroke-width="${/^\d/.test(texte) ? 5 : 3}" paint-order="stroke"` : ""}>${lettres(texte)}</text>`);
+};
+const maillot = (club: string, num: string) => {
+  const [fond, motif, manches, col] = MAILLOTS[club];
+  return habit({ cle: club, fond, motif, manches, bord: col ?? "#fff", encre: CLAIRS.has(club) ? "#26305a" : "#fff", contour: motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : undefined }, num, ["#3c9d5d", "#46aa68"]);
+};
+
+/* ---------- Footballeurs : le maillot de leur sélection, à leur nom ---------- */
+/** Fond, seconde couleur (col, manches et flocage), et le motif s'il y en a un. */
+const SELECTIONS: Record<string, readonly string[]> = {
+  "Afrique du Sud": ["#ffb81c", "#0a7a4b"],
+  "Albanie": ["#d8202a", "#17181c"],
+  "Algérie": ["#fff", "#0a7a4b"],
+  "Allemagne": ["#fff", "#17181c"],
+  "Angleterre": ["#fff", "#14264d"],
+  "Arabie saoudite": ["#0a7a4b", "#fff"],
+  "Argentine": ["#8cc8ee", "#17181c", "rayes"],
+  "Australie": ["#ffcd00", "#0a5a3c"],
+  "Autriche": ["#d8202a", "#fff"],
+  "Belgique": ["#c8202f", "#f7c600"],
+  "Bosnie-Herzégovine": ["#0a3a93", "#fcd116"],
+  "Brésil": ["#ffd400", "#0a7a3b"],
+  "Bulgarie": ["#fff", "#0a7a4b"],
+  "Cameroun": ["#0a7a4b", "#fcd116"],
+  "Canada": ["#d8202a", "#fff"],
+  "Cap-Vert": ["#0a3a93", "#fff"],
+  "Chili": ["#d52b1e", "#fff"],
+  "Colombie": ["#fcd116", "#0a3893"],
+  "Corée du Sud": ["#d8202a", "#fff"],
+  "Costa Rica": ["#d52b1e", "#fff"],
+  "Croatie": ["#fff", "#d8202a", "damier"],
+  "Côte d'Ivoire": ["#f58220", "#fff"],
+  "Danemark": ["#c8102e", "#fff"],
+  "Espagne": ["#c8102e", "#f7c600"],
+  "Finlande": ["#fff", "#0a3a93"],
+  "France": ["#1f3a93", "#fff"],
+  "Gabon": ["#fcd116", "#0a5ab4"],
+  "Ghana": ["#fff", "#17181c"],
+  "Grèce": ["#fff", "#0a5ab4"],
+  "Géorgie": ["#fff", "#d8202a"],
+  "Hongrie": ["#c8202f", "#0a7a3b"],
+  "Iran": ["#fff", "#d8202a"],
+  "Irlande": ["#0a8a4b", "#fff"],
+  "Irlande du Nord": ["#0a8a4b", "#fff"],
+  "Islande": ["#0a4da2", "#fff"],
+  "Italie": ["#1c6fd1", "#fff"],
+  "Japon": ["#1a2f8f", "#fff"],
+  "Liberia": ["#d8202a", "#fff"],
+  "Macédoine du Nord": ["#d8202a", "#fcd116"],
+  "Mali": ["#fcd116", "#0a7a4b"],
+  "Maroc": ["#c1272d", "#0a7a3b"],
+  "Mexique": ["#0a7a4b", "#fff"],
+  "Monténégro": ["#c8202f", "#d9b26a"],
+  "Nigéria": ["#0a8a4b", "#fff"],
+  "Norvège": ["#c8202f", "#fff"],
+  "Paraguay": ["#fff", "#d8202a", "rayes"],
+  "Pays de Galles": ["#d8202a", "#fff"],
+  "Pays-Bas": ["#f36c21", "#fff"],
+  "Pologne": ["#fff", "#d8202a"],
+  "Portugal": ["#b5121b", "#0a7a3b"],
+  "Pérou": ["#fff", "#d8202a"],
+  "Roumanie": ["#fcd116", "#0a3893"],
+  "Russie": ["#c8202f", "#fff"],
+  "Serbie": ["#c8202f", "#fff"],
+  "Slovaquie": ["#1f5fbf", "#fff"],
+  "Slovénie": ["#fff", "#0a7ab4"],
+  "Suisse": ["#d8202a", "#fff"],
+  "Suède": ["#ffd100", "#0a4da2"],
+  "Sénégal": ["#fff", "#0a7a3b"],
+  "Tchécoslovaquie": ["#d8202a", "#fff"],
+  "Tchéquie": ["#d8202a", "#fff"],
+  "Togo": ["#fcd116", "#0a7a4b"],
+  "Trinité-et-Tobago": ["#d8202a", "#17181c"],
+  "Tunisie": ["#fff", "#d8202a"],
+  "Turquie": ["#d8202a", "#fff"],
+  "URSS": ["#c8202f", "#fff"],
+  "Ukraine": ["#ffd500", "#0a5ab4"],
+  "Uruguay": ["#6cb4e4", "#17181c"],
+  "Yougoslavie": ["#1f4fae", "#fff"],
+  "Écosse": ["#0a2a5b", "#fff"],
+  "Égypte": ["#c8202f", "#fff"],
+  "Équateur": ["#ffd100", "#0a3893"],
+  "États-Unis": ["#fff", "#14264d"],
+};
+/** Sur un fond clair, le nom prend la seconde couleur ; sur un fond sombre, la plus claire des deux. */
+const clarte = (c: string) => { const h = c.length === 4 ? [...c.slice(1)].map((x) => x + x).join("") : c.slice(1); const [r, v, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return (r * 3 + v * 6 + b) / 2550; };
+const damier = (a: string, b: string) => Array.from({ length: 24 }, (_, i) => R(50 + (i % 4) * 15, 14 + Math.floor(i / 4) * 15, 15.3, 15.3, (i + Math.floor(i / 4)) % 2 ? b : a)).join("");
+const selection = (pays: string, nom: string) => {
+  const [fond, autre, motif] = SELECTIONS[pays] ?? ["#1f5fbf", "#fff"];
+  const clair = clarte(fond) > 0.6;
+  const encre = motif ? "#fff" : clair ? (clarte(autre) > 0.6 ? "#17181c" : autre) : clarte(autre) > 0.6 ? autre : "#fff";
+  return habit({ cle: `s${Object.keys(SELECTIONS).indexOf(pays)}`, fond, motif: motif === "rayes" ? raies(fond, pays === "Argentine" ? "#fff" : autre, 7) : motif && damier(fond, autre), manches: fond, bord: autre, encre, contour: motif && "#14264d" }, nom, ["#2f8f7f", "#38998a"]);
+};
 
 /* ---------- Monuments : posés sur le même horizon, jamais à la même échelle ---------- */
 const m1 = "#fff3df", m2 = "#ffd9a0", m3 = "#7a2f1d";
@@ -86,6 +202,8 @@ const MONUMENTS: Record<string, string> = {
   skytree: P("M78.8 0H81.2L82.5 26H86V32H83L84 46H88V54H84.5L93 100H67L75.5 54H72V46H76L77 32H74V26H77.5Z", m1) + T("M71 92L88 78M89 92L72 78M74 72L85 62M86 72L75 62", m2, 1.7),
   cntower: P("M79 0H81L82 30H84L88 100H72L76 30H78Z", m1) + P("M66 34Q80 26 94 34L90 42H70Z", m2) + R(64, 34, 32, 3.4, m3) + R(76, 16, 8, 5, m2, 2),
   atomium: (() => { const p = [[80, 12], [52, 30], [108, 30], [80, 46], [52, 64], [108, 64], [80, 82]]; const l = [[0, 1], [0, 2], [1, 3], [2, 3], [1, 4], [2, 5], [3, 6], [4, 6], [5, 6], [0, 3], [3, 4], [3, 5]]; return l.map(([a, b]) => T(`M${p[a]}L${p[b]}`, m2, 3)).join("") + T("M80 82V100M56 66L46 100M104 66L114 100", m3, 2.4) + p.map(([x, y]) => C(x, y, 9, m1) + C(x - 3, y - 3, 2.6, "#fff")).join(""); })(),
+  roue: T("M80 50L58 100M80 50L102 100", m2, 5) + C(80, 48, 40, "none", `stroke="${m1}" stroke-width="4"`) + Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6, x = 80 + 40 * Math.cos(a), y = 48 + 40 * Math.sin(a); return T(`M80 48L${x.toFixed(1)} ${y.toFixed(1)}`, m1, 1.2) + C(+x.toFixed(1), +y.toFixed(1), 4, m3); }).join("") + C(80, 48, 5, m3),
+  arche: P("M52 100Q54 6 80 6T108 100H99Q98 16 80 16T61 100Z", m1) + P("M80 6Q106 6 108 100H99Q98 16 80 16Z", m2),
 };
 const monument = (id: string) => svg(`<rect width="160" height="110" fill="#f08a4b"/>${C(118, 46, 26, "#ffb469")}${P("M-5 74Q26 62 62 72T165 66V112H-5Z", "#e0703a")}${R(-5, 99, 170, 14, "#a8452a")}${MONUMENTS[id]}`);
 
@@ -167,10 +285,142 @@ const serie = (id: string) => svg(`<rect width="160" height="110" fill="${SERIES
 /* ---------- Musique : un disque, aux couleurs de l'artiste. ---------- */
 const vinyle = (fond: string, rond: string, sigle: string) => svg(`<rect width="160" height="110" fill="${fond}"/>${C(80, 55, 49, "#15161a")}${[43, 37, 31].map((r) => C(80, 55, r, "none", 'stroke="#33363d" stroke-width="1.6"')).join("")}${P("M80 55L112 17A49 49 0 0 1 126 38Z", "#fff", 'opacity=".12"')}${P("M80 55L48 93A49 49 0 0 1 34 72Z", "#fff", 'opacity=".12"')}${C(80, 55, 25, rond)}<text x="80" y="56" text-anchor="middle" dominant-baseline="central" font-family="Bungee" font-size="${sigle.length > 2 ? 14 : 19}" fill="#10282a">${sigle}</text>`);
 
+/* ---------- Gratte-ciel : la même taille pour tous, la hauteur est la question ---------- */
+const ciel = "#33507e", vitre = "#ffd98a";
+const fenetres = (x: number, y: number, l: number, h: number) => Array.from({ length: l * h }, (_, i) => R(x + (i % l) * 7, y + Math.floor(i / l) * 8, 4, 4.6, (i * 7) % 5 ? vitre : "#5a4a63")).join("");
+const TOURS = [
+  R(62, 14, 36, 90, m1) + R(82, 14, 16, 90, m2) + R(77, 2, 3, 14, m1) + fenetres(66, 22, 4, 9),
+  P("M60 104V34L80 8L100 34V104Z", m1) + P("M80 8L100 34V104H80Z", m2) + fenetres(66, 40, 4, 7),
+  R(56, 62, 48, 42, m1) + R(63, 36, 34, 30, m1) + R(70, 14, 20, 26, m1) + P("M80 14H90V36H97V62H104V104H80Z", m2) + R(78.6, 0, 2.8, 16, m1) + fenetres(66, 70, 4, 4) + fenetres(73, 20, 2, 6),
+  P("M62 104Q56 50 74 10H92Q104 56 98 104Z", m1) + P("M84 10H92Q104 56 98 104H84Z", m2) + [28, 42, 56, 70, 84].map((y) => T(`M63 ${y + 6}Q80 ${y - 3} 98 ${y + 6}`, m3, 2)).join(""),
+  R(52, 26, 24, 78, m1) + R(66, 26, 10, 78, m2) + R(84, 10, 24, 94, m1) + R(98, 10, 10, 94, m2) + R(74, 50, 12, 6, m3) + fenetres(56, 34, 2, 8) + fenetres(88, 18, 2, 10),
+];
+const tour = (n: string) => svg(`${R(0, 0, 160, 110, ciel)}${C(126, 24, 11, "#f4e6bd")}${P("M-5 78H12V60H28V84H40V70H52V112H-5ZM165 66H148V82H132V58H116V88H104V112H165Z", "#25406b")}${R(-5, 103, 170, 10, "#1a2f52")}${TOURS[+n]}`);
+
+/* ---------- Animaux, plats, jeux : une silhouette de game-icons.net (CC BY 3.0) sur son décor ---------- */
+const AMBIANCES: Record<string, readonly [string, string]> = {
+  soir: ["#d9683c", C(118, 34, 24, "#f2935a") + P("M-5 84Q40 70 84 82T165 78V112H-5Z", "#a8452a")],
+  savane: ["#d08a2e", C(122, 28, 20, "#eeb75a") + P("M-5 86Q36 74 82 84T165 78V112H-5Z", "#96591f")],
+  mer: ["#2277a8", P("M-5 30Q15 22 35 30T75 30T115 30T165 28V112H-5Z", "#1c6590") + P("M-5 78Q15 70 35 78T75 78T115 78T165 76V112H-5Z", "#154f74")],
+  miel: ["#c98412", C(80, 55, 47, "#dd9d2f")],
+  menthe: ["#23806a", C(80, 55, 47, "#2f977e")],
+  cerise: ["#b32638", C(80, 55, 47, "#c93d4d")],
+  prune: ["#633a86", C(80, 55, 47, "#774b9c")],
+  nuit: ["#28365e", C(80, 55, 47, "#35467a")],
+};
+const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="/jeux/plus-ou-moins/icones/${nom}.svg" x="40" y="15" width="80" height="80"/>`); };
+
+/* ---------- Montagnes, volcans, fleuves, mers, lacs, îles : un paysage tiré au sort par carte, toujours le même pour elle ---------- */
+/** Une suite de nombres entre 0 et 1, toujours la même pour un même paysage. */
+const suite = (n: number) => { let a = n * 7919 + 17; return (de: number, a_: number) => { a = (a * 16807) % 2147483647; return de + (a / 2147483647) * (a_ - de); }; };
+/** Ciel, astre, lointains, terre claire, terre sombre, eau, reflets. */
+const LUMIERES = [
+  ["#8fcdf0", "#fff3c4", "#a9d3e0", "#6fb36a", "#4b8f55", "#2f8fc4", "#8fd3ee"],
+  ["#f4a261", "#ffe3a3", "#e08a5a", "#b4643c", "#8a4530", "#3f7d95", "#ffc98a"],
+  ["#6d5aa8", "#f7d9e8", "#8672bd", "#4c4088", "#372e6b", "#5f7fd6", "#d3dcff"],
+  ["#7fd0c0", "#fdf6dc", "#9fdccd", "#3f9a78", "#2c7560", "#22808a", "#8fe0dc"],
+  ["#263a69", "#f4f0dc", "#34497d", "#1f4a5a", "#163644", "#1c5580", "#6ea6cc"],
+  ["#f2b8b0", "#fff6e0", "#dc9ea6", "#8f7ba6", "#6c5b86", "#5f86b8", "#cfe0f2"],
+] as const;
+type Hasard = ReturnType<typeof suite>;
+/** Une ligne de crêtes, d'un bord à l'autre. */
+const cretes = (h: Hasard, y: number, haut: number, f: string) => { let d = `M-5 112V${y}`; for (let x = 8; x < 165; x += h(12, 24)) d += `L${x.toFixed(1)} ${(y - h(0, haut)).toFixed(1)}`; return P(`${d}L165 ${y}V112Z`, f); };
+const collines = (h: Hasard, y: number, f: string) => P(`M-5 112V${y}Q${h(15, 45).toFixed(0)} ${(y - h(8, 16)).toFixed(0)} ${h(68, 92).toFixed(0)} ${y}T165 ${(y - h(-4, 8)).toFixed(0)}V112Z`, f);
+const sapin = (x: number, y: number, k: number, f: string) => P(`M${x} ${y - 20 * k}L${x + 7 * k} ${y - 6 * k}H${x + 3.5 * k}L${x + 9 * k} ${y + 3 * k}H${x - 9 * k}L${x - 3.5 * k} ${y - 6 * k}H${x - 7 * k}Z`, f);
+const palmier = (x: number, y: number, k: number, f: string) => T(`M${x} ${y}Q${x + 5 * k} ${y - 16 * k} ${x + 2 * k} ${y - 30 * k}`, "#7a4a2a", 3.4 * k) + [[-16, 4], [-13, -7], [14, -8], [17, 3], [2, -13]].map(([a, b]) => T(`M${x + 2 * k} ${y - 30 * k}Q${x + (a * 0.6 + 2) * k} ${y + (b - 38) * k} ${x + (a + 2) * k} ${y + (b - 25) * k}`, f, 3.6 * k)).join("");
+const nuage = (x: number, y: number, k: number, plus = 'opacity=".75"') => `<g ${plus}>${C(x, y, 7 * k, "#fff")}${C(x + 9 * k, y - 3 * k, 9 * k, "#fff")}${C(x + 19 * k, y, 6.5 * k, "#fff")}${R(x - 5 * k, y, 29 * k, 7 * k, "#fff", 3.5 * k)}</g>`;
+const vagues = (h: Hasard, de: number, f: string) => Array.from({ length: 7 }, (_, i) => { const x = h(-4, 130), y = de + 5 + i * ((104 - de) / 7), l = 7 + i * 1.5; return T(`M${x.toFixed(0)} ${y.toFixed(1)}q${l / 2} -3 ${l} 0t${l} 0`, f, 1.6 + i * 0.15); }).join("");
+const PAYSAGES: Record<string, (h: Hasard, l: (typeof LUMIERES)[number]) => string> = {
+  montagne: (h, [, , loin, clair, sombre]) => {
+    const x = h(62, 98), y = h(12, 26), g = x - h(48, 66), d = x + h(48, 66), n = h(18, 30), pente = (c: number, t: number) => x + (c - x) * t;
+    const neige = (a: number) => `${pente(g, a).toFixed(1)} ${(y + 82 * a).toFixed(1)}`, a = n / 82;
+    return cretes(h, 78, 34, loin) + P(`M${x} ${y}L${pente(d, 0.45) + h(2, 8)} ${y + 34}L${d} ${y + 82}H${g}L${pente(g, 0.5) - h(2, 8)} ${y + 38}Z`, "#8b93a7") + P(`M${x} ${y}L${pente(d, 0.45) + 5} ${y + 34}L${d} ${y + 82}H${x + h(4, 14)}L${x - h(2, 8)} ${y + 50}L${x + h(3, 8)} ${y + 28}Z`, "#646c85")
+      + P(`M${x} ${y}L${pente(d, a).toFixed(1)} ${y + n}L${x + 7} ${y + n - 7}L${x + 1} ${y + n + 6}L${x - 7} ${y + n - 6}L${neige(a)}Z`, "#fff") + collines(h, 90, clair) + sapin(h(8, 26), 98, h(0.8, 1.2), sombre) + sapin(h(32, 48), 103, h(0.7, 1), sombre) + sapin(h(118, 134), 101, h(0.8, 1.1), sombre) + sapin(h(138, 152), 106, h(0.8, 1.2), sombre);
+  },
+  volcan: (h, [, , loin, clair]) => {
+    const x = h(66, 94), y = h(32, 44), r = h(9, 14), g = x - h(56, 72), d = x + h(56, 72);
+    return cretes(h, 86, 18, loin) + [[0, 0, 9], [h(4, 9), -12, 12], [h(-6, 4), -27, 14], [h(6, 14), -38, 12]].map(([a, b, k]) => C(x + a, y - 6 + b, k, "#efe6df", 'opacity=".82"')).join("")
+      + P(`M${x - r} ${y}Q${x - r - 14} ${y + 42} ${g} 104H${d}Q${x + r + 14} ${y + 42} ${x + r} ${y}Z`, "#6b4a4a") + P(`M${x + 2} ${y}H${x + r}Q${x + r + 14} ${y + 42} ${d} 104H${x + 12}Q${x + 16} ${y + 34} ${x + 2} ${y}Z`, "#4d3338")
+      + `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="3.6" fill="#ffb03a"/>` + T(`M${x - 3} ${y + 1}Q${x - 9} ${y + 16} ${x - 4} ${y + 26}T${x - h(8, 14)} ${y + 48}`, "#ff6a2b", 4.5) + T(`M${x + 4} ${y + 1}Q${x + 6} ${y + 12} ${x + h(9, 14)} ${y + 24}`, "#ff8f3a", 3) + collines(h, 98, clair);
+  },
+  fleuve: (h, [, , loin, clair, sombre, eau, reflet]) => {
+    const x = h(66, 94), s = h(0, 1) < 0.5 ? 1 : -1, b = x + s * h(14, 28);
+    return cretes(h, 50, 26, loin) + collines(h, 54, clair) + P(`M${x - 2} 49H${x + 2}Q${x + 34 * s} 58 ${x + 10 * s} 68T${b + 32} 112H${b - 32}Q${x - 24 * s - 12} 84 ${x + 4 * s - 5} 70T${x - 2} 49Z`, eau)
+      + T(`M${x + 6 * s} 64q5 -2 9 0M${b - 6} 88q6 -3 12 0M${b - 16} 100q8 -3 16 0`, reflet, 2) + [[h(6, 30), 76, 0.8], [h(8, 22), 96, 1.2], [h(130, 150), 74, 0.8], [h(140, 152), 95, 1.2]].map(([a, c, k]) => sapin(a, c, k, sombre)).join("");
+  },
+  mer: (h, [, , , , sombre, eau, reflet]) => {
+    const x = h(40, 116), quoi = Math.floor(h(0, 4)), y = h(48, 58);
+    const objet = [
+      () => P(`M${x - 17} ${y + 9}H${x + 17}L${x + 11} ${y + 18}H${x - 11}Z`, "#8a4530") + P(`M${x + 1} ${y - 26}V${y + 6}H${x + 16}Z`, "#fff") + P(`M${x - 2} ${y - 20}V${y + 6}H${x - 13}Z`, "#ffd9c4"),
+      () => P(`M${x - 22} ${y + 14}L${x - 12} ${y - 14}L${x - 3} ${y - 4}L${x + 6} ${y - 22}L${x + 22} ${y + 14}Z`, "#f4fbff") + P(`M${x + 6} ${y - 22}L${x + 22} ${y + 14}H${x + 4}Z`, "#bfe0ee"),
+      () => P(`M${x} ${y + 16}Q${x - 4} ${y} ${x - 20} ${y - 8}Q${x - 6} ${y - 14} ${x} ${y - 3}Q${x + 6} ${y - 14} ${x + 20} ${y - 8}Q${x + 4} ${y} ${x + 5} ${y + 16}Z`, "#28405c") + T(`M${x - 12} ${y + 17}q6 -4 12 0t14 0`, "#fff", 2.6),
+      () => P(`M${x - 26} ${y + 15}Q${x - 10} ${y - 2} ${x + 8} ${y + 2}T${x + 28} ${y + 15}Z`, sombre) + P(`M${x - 6} ${y + 2}L${x - 4} ${y - 26}H${x + 4}L${x + 6} ${y + 2}Z`, "#fff") + R(x - 5, y - 16, 10, 6, "#d0402f") + R(x - 4, y - 33, 8, 7, "#ffd166", 1.5),
+    ][quoi]();
+    return R(-5, y, 170, 112 - y, eau) + objet + vagues(h, y + 14, reflet);
+  },
+  lac: (h, [, , loin, clair, sombre, eau, reflet]) => cretes(h, 56, 40, loin) + collines(h, 60, clair) + `<ellipse cx="${h(72, 88).toFixed(0)}" cy="84" rx="${h(60, 74).toFixed(0)}" ry="${h(17, 22).toFixed(0)}" fill="${eau}"/>` + T(`M${h(40, 60).toFixed(0)} 80h20M${h(80, 96).toFixed(0)} 88h22M${h(56, 76).toFixed(0)} 96h16`, reflet, 2.2) + [h(6, 16), h(20, 30), h(126, 136), h(142, 152)].map((x, i) => sapin(x, i % 3 ? 70 : 78, i % 3 ? 0.9 : 1.25, sombre)).join(""),
+  ile: (h, [, , , clair, sombre, eau, reflet]) => {
+    const x = h(70, 90), l = h(42, 58), quoi = Math.floor(h(0, 3));
+    return R(-5, 58, 170, 54, eau) + `<ellipse cx="${x}" cy="80" rx="${l + 8}" ry="9" fill="${reflet}" opacity=".6"/><ellipse cx="${x}" cy="78" rx="${l}" ry="8" fill="#f3dba0"/>`
+      + P(`M${x - l + 9} 77Q${x - l / 2} ${h(50, 62)} ${x - 4} ${h(42, 56)}T${x + l - 9} 77Z`, clair) + (quoi === 0 ? palmier(x - 16, 70, 1.05, sombre) + palmier(x + 18, 73, 0.85, sombre) : quoi === 1 ? P(`M${x - 24} 72L${x - 6} ${h(20, 30)}L${x + 4} 40L${x + 12} ${h(30, 36)}L${x + 28} 72Z`, sombre) + palmier(x + l - 20, 77, 0.6, sombre) : R(x - 6, 44, 10, 14, "#fff") + P(`M${x - 9} 45L${x - 1} 36L${x + 7} 45Z`, "#d0402f") + R(x + 8, 49, 12, 13, "#fff") + P(`M${x + 5} 50L${x + 14} 42L${x + 23} 50Z`, "#d0402f") + palmier(x - 24, 72, 0.8, sombre))
+      + vagues(h, 86, reflet);
+  },
+};
+const paysage = (lieu: string, n: string) => {
+  const h = suite(+n), l = LUMIERES[+n % LUMIERES.length];
+  const [x, y] = [h(18, 142), h(16, 28)];
+  return svg(`${R(0, 0, 160, 110, l[0])}${C(x, y, h(9, 14), l[1])}${lieu === "volcan" ? "" : nuage(h(0, 110), h(18, 34), h(0.6, 0.95))}${PAYSAGES[lieu](h, l)}`);
+};
+
+/* ---------- Astres : le même diamètre pour tous ---------- */
+const POINTS = [[14, 18], [34, 84], [22, 52], [138, 20], [150, 62], [126, 94], [60, 8], [104, 6], [52, 100]];
+const RELIEFS: Record<string, string> = {
+  bandes: [34, 48, 60, 74].map((y, i) => R(40, y, 80, i % 2 ? 5 : 8, i % 2 ? "#fff" : "#000", 0).replace("/>", ` opacity="${i % 2 ? 0.2 : 0.12}"/>`)).join(""),
+  crateres: [[66, 40, 8], [92, 52, 6], [74, 70, 5], [96, 74, 8], [58, 60, 4], [86, 32, 4]].map(([x, y, r]) => C(x, y, r, "#000", 'opacity=".14"')).join(""),
+};
+const astre = (couleur: string, genre: string) => {
+  const id = `a${couleur.slice(1)}${genre}`;
+  const anneau = (d: string) => `<path d="${d}" fill="none" stroke="#f4e3b8" stroke-width="7" transform="rotate(-16 80 55)"/>`;
+  return svg(`${R(0, 0, 160, 110, "#121830")}${POINTS.map(([x, y], i) => C(x, y, i % 3 ? 1 : 1.7, "#fff")).join("")}${genre === "halo" ? C(80, 55, 52, couleur, 'opacity=".22"') + C(80, 55, 44, couleur, 'opacity=".4"') : ""}<clipPath id="${id}"><circle cx="80" cy="55" r="35"/></clipPath><g clip-path="url(#${id})">${R(40, 15, 80, 80, couleur)}${RELIEFS[genre === "anneau" ? "bandes" : genre] ?? ""}${genre === "halo" ? "" : P("M80 10H125V100H80Q112 84 112 55T80 10Z", "#000", 'opacity=".28"')}</g>${genre === "anneau" ? anneau("M46 48Q14 55 24 62Q46 74 80 74T136 62Q146 55 114 48") : ""}`);
+};
+
+/* ---------- Voitures : quatre carrosseries, pour ne rien dire de la puissance exacte ---------- */
+const CARROSSERIES: Record<string, readonly [caisse: string, vitres: string, roues: readonly [number, number, number]]> = {
+  petite: ["M36 84Q32 84 32 76V66Q34 58 44 55L56 34Q58 30 66 30H92Q98 30 102 36L114 55Q126 57 128 66V78Q128 84 122 84Z", "M52 54L63 37H77V54ZM82 54V37H92Q95 37 97 40L106 54Z", [54, 107, 11]],
+  berline: ["M18 84Q14 84 14 76V68Q16 60 30 58L50 56L66 40Q69 37 74 37H100Q106 37 111 41L126 56L140 59Q148 62 148 70V78Q148 84 142 84Z", "M58 56L71 43H84V56ZM89 56V43H100Q104 43 107 46L117 56Z", [44, 118, 12]],
+  sport: ["M12 84Q8 82 10 74Q14 66 34 63L58 58L78 44Q82 42 90 42H100Q112 44 126 56L148 60Q152 62 152 72Q152 84 146 84Z", "M68 58L83 48H98Q108 50 116 57L112 59Z", [40, 124, 13]],
+  suv: ["M20 82Q16 82 16 74V60Q18 52 30 50L48 47L60 28Q62 25 68 25H126Q132 25 134 30L142 48Q146 52 146 60V76Q146 82 140 82Z", "M55 47L66 31H84V47ZM89 47V31H108V47ZM113 47V31H126L133 47Z", [46, 118, 14]],
+};
+const voiture = (type: string, couleur: string) => {
+  const [caisse, vitres, [g, d, r]] = CARROSSERIES[type];
+  const roue = (x: number) => C(x, 84, r, "#17181c") + C(x, 84, r * 0.55, "#cfd6de") + C(x, 84, r * 0.2, "#17181c");
+  return svg(`${R(0, 0, 160, 110, "#9fd2e6")}${C(30, 24, 13, "#fff3c4")}${P("M-5 74Q30 56 70 66T165 60V112H-5Z", "#6fb59a")}${R(-5, 82, 170, 30, "#4a4f5c")}${[4, 48, 92, 136].map((x) => R(x, 101, 22, 3, "#f4f0e6")).join("")}<g transform="translate(22.4 24) scale(.72)"><ellipse cx="82" cy="97" rx="70" ry="4" fill="#33374a"/>${P(caisse, couleur)}${P(vitres, "#22304a")}<path d="${caisse}" fill="none" stroke="#1b2233" stroke-opacity=".25" stroke-width="2"/>${roue(g)}${roue(d)}</g>`);
+};
+
+/* ---------- Marques : une enseigne à leur nom et à leurs couleurs, jamais leur logo ---------- */
+const echappe = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/** Un nom long passe sur deux lignes, coupé à l'espace le plus proche du milieu. */
+const enDeux = (nom: string) => {
+  const milieu = [...nom.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - nom.length / 2) - Math.abs(b - nom.length / 2))[0];
+  return nom.length > 9 && milieu ? [nom.slice(0, milieu), nom.slice(milieu + 1)] : [nom];
+};
+const enseigne = (nom: string, fond: string, encre: string) => {
+  const lignes = enDeux(nom);
+  const taille = Math.min(22, 108 / Math.max(...lignes.map((l) => l.length)));
+  return svg(`${R(0, 0, 160, 110, "#e8d9bf")}${[0, 40, 80, 120].map((x) => R(x, 0, 20, 110, "#e0cfb1")).join("")}${T("M50 -60V22M110 -60V22", "#5b4a3a", 3)}${R(30, 24, 106, 70, "#000", 9).replace("/>", ' opacity=".16"/>')}${R(27, 20, 106, 70, fond, 9)}<rect x="31" y="24" width="98" height="62" rx="6" fill="none" stroke="${encre}" stroke-width="1.6" opacity=".55"/>${lignes.map((l, i) => `<text x="80" y="${(55 + taille * 0.36 + (i - (lignes.length - 1) / 2) * taille * 1.12).toFixed(1)}" font-size="${taille.toFixed(1)}" text-anchor="middle" font-family="Bungee,sans-serif" fill="${encre}">${echappe(l)}</text>`).join("")}`);
+};
+
 const GENRES: Record<Dessin[0], (...reglages: string[]) => string> = {
   maillot: (club, num) => maillot(club, num),
+  selection: (pays, nom) => selection(pays, nom),
   drapeau,
   monument,
+  tour,
+  icone: (nom, ambiance) => icone(nom, ambiance),
+  paysage: (lieu, n) => paysage(lieu, n),
+  astre: (couleur, genre) => astre(couleur, genre),
+  voiture: (type, couleur) => voiture(type, couleur),
+  enseigne: (nom, fond, encre) => enseigne(nom, fond, encre),
   film,
   serie,
   vinyle: (fond, rond, sigle) => vinyle(fond, rond, sigle),

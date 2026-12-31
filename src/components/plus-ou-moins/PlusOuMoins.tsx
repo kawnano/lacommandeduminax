@@ -11,11 +11,11 @@ import { actionAppuyee, ecrireTouche, useTouches } from "@/components/jeux/touch
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
-import { mesure, REGLES, SUJETS, type CarteDTO, type ClassementPlus, type IdSujet, type LignePlus, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
+import { mesure, REGLES, THEMES, type CarteDTO, type ClassementPlus, type IdSujet, type LignePlus, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
 import { teteFigurine } from "@/lib/tierlist";
 import { Barre } from "./Barre";
 import { dessiner } from "./dessins";
-import { creerMeneur, MONTEE_MS, motDe, type Choix, type Fin, type Meneur, type Vue } from "./meneur";
+import { creerMeneur, MONTEE_MS, type Choix, type Fin, type Meneur } from "./meneur";
 import { Trait } from "./Trait";
 
 const tete = (f: string | null) => (!f ? portraitFigurine(FIGURINE_BASE, 128) : lirePerso(f) ? portraitFigurine(f, 128) : teteFigurine(f));
@@ -28,8 +28,8 @@ function rangs(c: ClassementPlus, monRecord: number): LignePlus[] {
   return [...c.lignes.slice(0, devant), { rang: devant + 1, nom: "Toi", figurine: null, kilos: monRecord, toi: true }, ...c.lignes.slice(devant).map((l) => ({ ...l, rang: l.kilos === monRecord ? devant + 1 : l.rang + 1 }))];
 }
 
-export function PlusOuMoins({ classementInitial, demos }: { classementInitial: ClassementPlus; demos: Record<IdSujet, TourDemo[]> }) {
-  const [meneur] = useState<Meneur>(() => creerMeneur(demos, (classementInitial.lignes.find((l) => l.toi) ?? classementInitial.moi)?.kilos ?? 0));
+export function PlusOuMoins({ classementInitial, demo }: { classementInitial: ClassementPlus; demo: TourDemo[] }) {
+  const [meneur] = useState<Meneur>(() => creerMeneur(demo, (classementInitial.lignes.find((l) => l.toi) ?? classementInitial.moi)?.kilos ?? 0));
   const vue = useSyncExternalStore(meneur.abonner, meneur.vue, meneur.vue);
   const { phase, tour, fin } = vue;
   const classement = fin?.classement ?? classementInitial;
@@ -38,15 +38,27 @@ export function PlusOuMoins({ classementInitial, demos }: { classementInitial: C
   const auClavier = useEffectEvent((e: KeyboardEvent) => {
     if (vue.phase !== "jeu" || e.repeat) return;
     const action = actionAppuyee("plus", e);
-    if (action !== "plus" && action !== "moins") return;
+    if (action !== "gauche" && action !== "droite") return;
     e.preventDefault();
-    void meneur.repondre(action);
+    void meneur.repondre(action === "droite" ? "plus" : "moins");
   });
   useEffect(() => {
     const f = (e: KeyboardEvent) => auClavier(e);
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
   }, []);
+
+  /** Ce que la carte sait de la réponse : à droite, c'est « plus » que la carte de gauche ; à gauche, « moins ». */
+  const reponse = (c: Choix) => {
+    const gagne = vue.verdict && tour && (vue.verdict.valeur > tour.valeur ? "plus" : "moins") === c;
+    return {
+      choix: c,
+      pris: vue.choix === c,
+      verdict: vue.juge && vue.verdict ? (gagne ? true : vue.choix === c ? false : undefined) : undefined,
+      toucher: phase === "jeu" ? () => void meneur.repondre(c) : undefined,
+      ouvert: vue.ouvert,
+    };
+  };
 
   return (
     <div className="pm-app" data-phase={phase} data-secoue={vue.pose === "lache" || undefined}>
@@ -77,7 +89,7 @@ export function PlusOuMoins({ classementInitial, demos }: { classementInitial: C
                     className="bouton"
                     onClick={() => {
                       fermer();
-                      void meneur.lancer();
+                      void meneur.lancer("tout");
                     }}
                   >
                     Soulever
@@ -121,37 +133,39 @@ export function PlusOuMoins({ classementInitial, demos }: { classementInitial: C
       {phase !== "fin" && tour && (
         <>
           {phase === "jeu" && (
-            <p className="pm-question" key={tour.mesure} role="status">
-              <Trait nom={mesure(tour.mesure).icone} />
-              {mesure(tour.mesure).titre}
+            <p className="pm-question" key={tour.mesure} role="status" style={{ "--l": mesure(tour.mesure).question.length } as React.CSSProperties}>
+              {mesure(tour.mesure).question}
             </p>
           )}
           <div className="pm-cartes" aria-hidden={phase === "accueil" || undefined}>
-            <CarteAffichee key={`a-${vue.paire}`} carte={tour.a} entree={vue.glisse ? "g" : null}>
+            <CarteAffichee key={`a-${vue.paire}`} carte={tour.a} entree={vue.glisse ? "g" : null} {...reponse("moins")}>
               <Valeur tour={tour} v={tour.valeur} />
             </CarteAffichee>
-            <CarteAffichee key={`b-${vue.paire}`} carte={tour.b} entree="d" poids={tour.poids} indice={phase === "jeu" && vue.indice} verdict={vue.juge ? vue.verdict?.juste : undefined}>
+            <CarteAffichee key={`b-${vue.paire}`} carte={tour.b} entree="d" poids={tour.poids} {...reponse("plus")}>
               {vue.verdict ? <Compteur tour={tour} vers={vue.verdict.valeur} /> : "?"}
             </CarteAffichee>
             {phase === "jeu" && <Chrono meneur={meneur} presse={vue.presse} />}
-            {phase === "accueil" && vue.choix && !vue.juge && (
-              <p className="pm-legende">
-                <Trait nom={vue.choix} />
-                {motDe(tour, vue.choix)}
-              </p>
-            )}
+            {phase === "accueil" && <p className="pm-legende">{mesure(tour.mesure).question}</p>}
           </div>
         </>
       )}
 
-      {phase === "jeu" && tour && <Reponses vue={vue} tour={tour} repondre={(c) => void meneur.repondre(c)} />}
+      {phase === "jeu" && tour && (
+        <p className="pm-consigne" role={vue.message ? "alert" : undefined} data-message={vue.message ? "" : undefined}>
+          {vue.message ?? "Touche la bonne carte"}
+        </p>
+      )}
 
       {phase === "accueil" && (
         <div className="pm-depart">
-          <Sujets choisi={vue.sujet} choisir={meneur.choisirSujet} />
-          <button type="button" className="bouton" aria-busy={vue.attente || undefined} onClick={() => void meneur.lancer()}>
-            Soulever
+          <button type="button" className="bouton pm-classique" aria-label="Soulever, tous les thèmes" aria-busy={(vue.attente && vue.sujet === "tout") || undefined} onClick={() => void meneur.lancer("tout")}>
+            <Trait nom="tout" />
+            <span>
+              Soulever
+              <small>Tous les thèmes mélangés</small>
+            </span>
           </button>
+          <Themes lance={vue.attente ? vue.sujet : null} lancer={(s) => void meneur.lancer(s)} />
           {vue.message && (
             <p className="pm-message" role="alert">
               {vue.message}
@@ -169,15 +183,31 @@ export function PlusOuMoins({ classementInitial, demos }: { classementInitial: C
 
 /* ---------- Les cartes ---------- */
 
-function CarteAffichee({ carte, entree, poids, indice, verdict, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; indice?: boolean; verdict?: boolean; children: React.ReactNode }) {
+/** Au-delà, un nom s'écrit plus petit, sur trois lignes : « Call of Duty » sans sa suite ne dit pas lequel. */
+const NOM_LONG = 22;
+/** Un mot trop long pour la carte rétrécit au lieu de se couper (« Carcharodontosaure »). */
+const MOT_LONG = 13;
+const plusLongMot = (nom: string) => Math.max(...nom.split(/[ -]/).map((m) => m.length));
+
+/** Une bête ou une voiture se montre de la tête à la queue : photo entière, posée sur elle-même en flou. */
+const ENTIERE = /^(animaux|dinosaures|chiens|voitures)-/;
+
+type Reponse = { choix: Choix; pris: boolean; /** Une fois jugée : la bonne carte, ou celle touchée à tort. */ verdict?: boolean; toucher?: () => void; ouvert: boolean };
+
+function CarteAffichee({ carte, entree, poids, choix, pris, verdict, toucher, ouvert, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; children: React.ReactNode } & Reponse) {
   const [cassee, setCassee] = useState(false);
   return (
-    <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict}>
-      {carte.dessin ? (
+    <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict} data-pris={pris || undefined}>
+      {carte.image && !cassee ? (
+        <div className="pm-art" data-entiere={ENTIERE.test(carte.id) || undefined}>
+          {ENTIERE.test(carte.id) && <img src={carte.image} alt="" draggable={false} />}
+          <img src={carte.image} alt="" draggable={false} onError={() => setCassee(true)} />
+        </div>
+      ) : carte.dessin ? (
         <div className="pm-art" dangerouslySetInnerHTML={{ __html: dessiner(carte.dessin) }} />
       ) : (
-        <div className="pm-art" data-vide={cassee || !carte.image || undefined}>
-          {carte.image && !cassee ? <img src={carte.image} alt="" draggable={false} onError={() => setCassee(true)} /> : <b aria-hidden="true">{carte.nom.slice(0, 1)}</b>}
+        <div className="pm-art" data-vide>
+          <b aria-hidden="true">{carte.nom.slice(0, 1)}</b>
         </div>
       )}
       {poids && (
@@ -186,11 +216,14 @@ function CarteAffichee({ carte, entree, poids, indice, verdict, children }: { ca
         </span>
       )}
       <div className="pm-bas">
-        {indice && <p className="pm-legende pm-celle-ci">Celle-ci ?</p>}
-        <p className="pm-nom">{carte.nom}</p>
+        <p className="pm-nom" data-long={carte.nom.length > NOM_LONG || plusLongMot(carte.nom) >= MOT_LONG || undefined} style={{ "--mot": plusLongMot(carte.nom) } as React.CSSProperties}>
+          {carte.nom}
+        </p>
         {carte.sous && <p className="pm-sous">{carte.sous}</p>}
         <p className="pm-val">{children}</p>
       </div>
+      {/* Toute la carte se touche. */}
+      {toucher && <button type="button" className="pm-toucher" data-choix={choix} aria-label={carte.nom} aria-pressed={pris} aria-disabled={!ouvert || undefined} data-son="aucun" onClick={toucher} />}
     </article>
   );
 }
@@ -242,73 +275,50 @@ function Chrono({ meneur, presse }: { meneur: Meneur; presse: boolean }) {
   );
 }
 
-/* ---------- Répondre ---------- */
-
-function Reponses({ vue, tour, repondre }: { vue: Vue; tour: TourDTO; repondre: (c: Choix) => void }) {
-  const repondu = !vue.ouvert;
-  return (
-    <div className="pm-choix" data-ferme={repondu || undefined}>
-      {vue.message && (
-        <p className="pm-message" role="alert">
-          {vue.message}
-        </p>
-      )}
-      {(["plus", "moins"] as const).map((c) => (
-        <button key={c} type="button" data-choix={c} data-pris={vue.choix === c || undefined} aria-disabled={repondu || undefined} data-son="aucun" onClick={() => repondre(c)}>
-          <Trait nom={c} />
-          <span>{motDe(tour, c)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Commandes() {
   const t = useTouches("plus");
   return (
     <Gestes
       clavierSeulement
       commandes={[
-        { action: "Plus", doigt: "toucher", touches: t.plus.map(ecrireTouche) },
-        { action: "Moins", doigt: "toucher", touches: t.moins.map(ecrireTouche) },
+        { action: "Carte de gauche", doigt: "toucher", touches: t.gauche.map(ecrireTouche) },
+        { action: "Carte de droite", doigt: "toucher", touches: t.droite.map(ecrireTouche) },
       ]}
     />
   );
 }
 
-/** Les catalogues d'où viennent les chiffres ; la phrase de TMDB est imposée par ses conditions. */
+/** D'où viennent les chiffres et les images ; la phrase de TMDB et l'auteur des icônes sont imposés par leurs conditions. */
 function Sources() {
   return (
     <p className="pm-sources">
-      Films et séries : TMDB. Musique : Deezer. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      Films, acteurs, séries et animés : TMDB. Musique : Deezer. Jaquettes : Steam. Aliments : USDA. Le reste : Wikipédia et Wikidata. Photos : <Link href="/jeux/plus-ou-moins/photos">Wikimedia Commons</Link>. Icônes :{" "}
+      <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">CC BY 3.0</a>. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
     </p>
   );
 }
 
 /* ---------- Accueil et fin ---------- */
 
-function Sujets({ choisi, choisir }: { choisi: IdSujet; choisir: (s: IdSujet) => void }) {
+/** Un seul thème : on le touche, la partie part. */
+function Themes({ lance, lancer }: { lance: IdSujet | null; lancer: (s: IdSujet) => void }) {
   return (
-    <div
-      className="pm-sujets"
-      role="radiogroup"
-      aria-label="Sujet"
-      onKeyDown={(e) => {
-        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        if (!d) return;
-        e.preventDefault();
-        const i = (SUJETS.findIndex((s) => s.id === choisi) + d + SUJETS.length) % SUJETS.length;
-        choisir(SUJETS[i].id);
-        (e.currentTarget.children[i] as HTMLElement).focus();
-      }}
-    >
-      {SUJETS.map((s) => (
-        <button key={s.id} type="button" role="radio" aria-checked={s.id === choisi} tabIndex={s.id === choisi ? 0 : -1} onClick={() => choisir(s.id)}>
-          <Trait nom={s.id} />
-          {s.nom}
-        </button>
-      ))}
-    </div>
+    <section className="pm-themes" aria-labelledby="pm-themes">
+      <h2 id="pm-themes">Ou un seul thème</h2>
+      <ul>
+        {THEMES.map((t) => (
+          <li key={t.id}>
+            <button type="button" data-theme-jeu={t.id} aria-busy={lance === t.id || undefined} onClick={() => lancer(t.id)}>
+              <Trait nom={t.id} />
+              <span>
+                {t.nom}
+                <small>{t.dedans}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -380,7 +390,7 @@ function Resultat({ fin, lignes, connecte, attente, message, rejouer, changer }:
       )}
       <div className="pm-deux">
         <button type="button" className="bouton second" onClick={changer}>
-          Autre sujet
+          Autre thème
         </button>
         <button ref={premier} type="button" className="bouton" aria-busy={attente || undefined} onClick={rejouer}>
           Rejouer

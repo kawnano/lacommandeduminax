@@ -2,9 +2,9 @@
    Un mur turquoise, un sol en caoutchouc noir ; le rouge reste pour l'action, comme partout sur le site. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 
-.pm-page{--pm-mur:#7fd0c4;--pm-mur-clair:#a3e0d6;--pm-mur-fonce:#5fb8ab;--pm-encre:#10282a;--pm-sol:#1b2c2e;--pm-sol-clair:#2b4144;--pm-craie:#eef6f4;--pm-craie-doux:#a9c0be;--pm-juste:#1f7d4b;--pm-faux:#9a4a00;--pm-juste-texte:#1f7d4b;--pm-faux-texte:#9a4a00;
+.pm-page{--pm-mur:#7fd0c4;--pm-mur-clair:#a3e0d6;--pm-mur-fonce:#5fb8ab;--pm-encre:#10282a;--pm-sol:#1b2c2e;--pm-sol-clair:#2b4144;--pm-craie:#eef6f4;--pm-craie-doux:#a9c0be;--pm-tranche:#a9c2be;--pm-juste:#1f7d4b;--pm-faux:#9a4a00;--pm-juste-texte:#1f7d4b;--pm-faux-texte:#9a4a00;
   --titre:Bungee,var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-[data-theme=sombre] .pm-page{--pm-mur:#1d4f4d;--pm-mur-clair:#28635f;--pm-mur-fonce:#163f3e;--pm-encre:#e6f4f1;--pm-sol:#0d1718;--pm-sol-clair:#1d2c2e;--pm-juste:#2f9a62;--pm-faux:#c4660f;--pm-juste-texte:#7ddba5;--pm-faux-texte:#f2a44f}
+[data-theme=sombre] .pm-page{--pm-mur:#1d4f4d;--pm-mur-clair:#28635f;--pm-mur-fonce:#163f3e;--pm-encre:#e6f4f1;--pm-tranche:#4d6664;--pm-sol:#0d1718;--pm-sol-clair:#1d2c2e;--pm-juste:#2f9a62;--pm-faux:#c4660f;--pm-juste-texte:#7ddba5;--pm-faux-texte:#f2a44f}
 /* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
 html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
 
@@ -68,8 +68,7 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 @keyframes pm-monte{0%{opacity:0;transform:translateY(24px) scale(.6)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 
 /* La question : la première chose qu'on lit, toujours à la même place, juste au-dessus des cartes. Elle rebondit quand elle change. */
-.pm-question{display:flex;align-items:center;justify-content:center;gap:.4em;padding:.72em .4em .64em;border-radius:18px;background:#f5d77e;color:#221a0a;box-shadow:0 0 0 4px var(--pm-sol);font:400 clamp(1.125rem,6vw,2rem)/1 var(--titre);white-space:nowrap;z-index:3;animation:pm-question .5s var(--courbe)}
-.pm-question .pm-trait{width:1.2em;height:1.2em;margin-top:-.12em;stroke-width:2.6}
+.pm-question{display:grid;place-items:center;min-height:3.25rem;padding:.2em .45em .08em;border-radius:18px;background:#f5d77e;color:#221a0a;box-shadow:0 0 0 4px var(--pm-sol);font:400 min(6vw,2rem,88vw/(var(--l)*.69 + 1))/1.05 var(--titre);text-align:center;white-space:nowrap;z-index:3;animation:pm-question .5s var(--courbe)}
 @keyframes pm-question{0%{transform:scale(.5);opacity:0}45%{transform:scale(1.14);opacity:1}70%{transform:scale(.97)}}
 
 /* Les cartes */
@@ -81,6 +80,8 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pm-art>svg{inset:auto;left:50%;top:50%;translate:-50% -50%;width:auto;height:max(68.75cqw,min(100cqh,96cqw));aspect-ratio:160/110;max-width:none;overflow:visible}
 /* Une affiche est haute : on garde le haut, là où sont les visages. */
 .pm-art>img{object-fit:cover;object-position:50% 22%}
+.pm-art[data-entiere]>img{object-fit:contain;object-position:50% 50%}
+.pm-art[data-entiere]>img:first-child:not(:last-child){object-fit:cover;filter:blur(12px) brightness(.85);scale:1.2}
 .pm-art[data-vide]{display:grid;place-items:center;font:400 3rem/1 var(--titre);background:var(--pm-mur-fonce);color:var(--pm-craie)}
 .pm-art[data-vide] b{font-weight:400}
 .pm-bas{position:relative;padding:8px 10px 10px;display:grid;gap:1px;text-align:center}
@@ -94,8 +95,13 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pm-carte[data-entree=g]{animation:pm-entre-g .34s var(--courbe)}
 @keyframes pm-entre-d{from{transform:translateX(70%) rotate(5deg);opacity:0}}
 @keyframes pm-entre-g{from{transform:translateX(calc(100% + 12px))}}
-.pm-carte[data-juste=true]{box-shadow:0 0 0 5px var(--pm-juste)}.pm-carte[data-juste=true] .pm-val{color:var(--pm-juste-texte)}
-.pm-carte[data-juste=false]{box-shadow:0 0 0 5px var(--pm-faux)}.pm-carte[data-juste=false] .pm-val{color:var(--pm-faux-texte)}
+/* En jeu, une carte est un gros bouton : une tranche dessous, qui s'enfonce sous le doigt. Touchée, elle est cernée d'or ; puis la bonne passe au vert. */
+.pm-toucher{position:absolute;inset:0;z-index:2;width:100%;border-radius:20px;background:none;cursor:pointer}
+.pm-toucher[aria-disabled]{cursor:default}.pm-toucher:focus-visible{outline-offset:-5px}
+.pm-app[data-phase=jeu] .pm-carte{margin-bottom:6px;box-shadow:0 6px 0 var(--pm-tranche);transition:translate .08s,box-shadow .08s}
+.pm-app .pm-carte:is([data-pris]:not([data-juste]),:has(.pm-toucher:not([aria-disabled]):active)){translate:0 4px;box-shadow:0 0 0 5px #f5d77e}
+.pm-app .pm-carte[data-juste=true]{box-shadow:0 0 0 5px var(--pm-juste)}.pm-carte[data-juste=true] .pm-val{color:var(--pm-juste-texte)}
+.pm-app .pm-carte[data-juste=false]{box-shadow:0 0 0 5px var(--pm-faux)}.pm-carte[data-juste=false] .pm-val{color:var(--pm-faux-texte)}
 .pm-chrono{position:absolute;left:50%;top:36%;translate:-50% -50%;width:56px;height:56px;border-radius:50%;background:var(--pm-sol);display:grid;place-items:center;z-index:3}
 .pm-chrono svg{position:absolute;inset:3px;rotate:-90deg}
 .pm-chrono circle{fill:none;stroke-width:5}.pm-piste{stroke:var(--pm-sol-clair)}.pm-reste{stroke:currentColor;stroke-linecap:round;stroke-dasharray:100}
@@ -104,15 +110,9 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 /* Réglages ouverts en pleine partie : le temps s'arrête, les cartes se cachent. */
 body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 
-/* Répondre */
-.pm-choix{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;z-index:2}
-.pm-choix button{min-height:68px;padding:0 6px;border-radius:var(--r-relief);background:var(--pm-craie);color:#10282a;font:var(--fort) 1.0625rem/1.1 var(--police);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 2px #fff,inset 0 -5px #a9c2be,0 12px 24px -12px rgb(0 0 0/.7);transition:transform .08s,box-shadow .08s,opacity .2s}
-[data-theme=sombre] .pm-page{--pm-craie:#dcebe8}
-.pm-choix .pm-trait{stroke-width:3.2;width:26px;height:26px}
-.pm-choix button:active,.pm-choix button[data-pris]{transform:translateY(4px);box-shadow:inset 0 2px #fff,inset 0 -1px #a9c2be}
-.pm-choix[data-ferme] button{cursor:default}.pm-choix[data-ferme] button:not([data-pris]){opacity:.35}
-.pm-choix .pm-message{position:absolute;left:50%;bottom:calc(100% + 18px);translate:-50% 0;z-index:5}
-.pm-choix .pm-message{padding:9px 16px;border-radius:999px;background:var(--surface);color:var(--texte);font-weight:var(--fort);white-space:nowrap;box-shadow:0 8px 20px -8px rgb(0 0 0/.5)}
+/* Dessous : quoi faire, ou ce qui coince. */
+.pm-consigne{min-height:1.35em;text-align:center;font-weight:var(--fort);color:var(--pm-craie-doux);z-index:2}
+.pm-consigne[data-message]{color:#ffb347}
 /* En jeu, les cartes prennent la place ; le Gorille regarde, en petit. */
 .pm-app[data-phase=jeu] .pm-scene{flex:0 1 21dvh;min-height:84px;margin-top:44px}
 .pm-app[data-phase=jeu] .pm-cartes{flex:1 1 0;height:auto}
@@ -132,16 +132,19 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-app[data-phase=accueil] .pm-val{font-size:1.125rem}
 .pm-app[data-phase=accueil] .pm-val small{font-size:.8125rem}
 .pm-app[data-phase=accueil] :is(.pm-sous,.pm-poids){display:none}
-.pm-legende{position:absolute;z-index:4;left:75%;top:0;translate:-50% -62%;display:flex;align-items:center;gap:5px;padding:7px 14px 7px 9px;border-radius:999px;background:var(--pm-craie);color:#10282a;font-weight:var(--fort);white-space:nowrap;box-shadow:0 0 0 4px var(--pm-sol);animation:pm-pop .28s var(--courbe)}
-.pm-legende .pm-trait{stroke-width:3.2;width:20px;height:20px}
-/* La première fois : de quelle carte on parle. Au bas de l'image, pour ne cacher ni la question ni le poids. */
-.pm-celle-ci{left:50%;top:auto;bottom:calc(100% + 8px);translate:-50% 0;padding:7px 14px}
-.pm-sujets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.pm-sujets button:first-child{grid-column:span 2}
-.pm-sujets button{min-height:54px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);box-shadow:inset 0 2px rgb(255 255 255/.08),inset 0 -3px rgb(0 0 0/.3);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-.pm-sujets .pm-trait{width:19px;height:19px}
-/* Choisi = or, comme partout. Le sol est sombre de jour comme de nuit : le même or dans les deux. */
-.pm-sujets button[aria-checked=true]{background:#f5d77e;color:#221a0a;box-shadow:inset 0 2px #fff4c6,inset 0 -3px rgb(199 152 56/.6)}
+.pm-legende{position:absolute;z-index:4;left:50%;top:0;translate:-50% -62%;padding:6px 14px;border-radius:999px;background:#f5d77e;color:#221a0a;font-weight:var(--fort);white-space:nowrap;box-shadow:0 0 0 4px var(--pm-sol)}
+/* Le grand bouton : la partie classique. Dessous, un thème : le toucher lance la partie. */
+.pm-classique{display:flex;gap:.7em;min-height:64px;text-align:left;line-height:1.1}
+.pm-classique .pm-trait{width:28px;height:28px;stroke-width:2.4}
+.pm-classique small{display:block;margin-top:3px;font-size:.8125rem;font-weight:600}
+.pm-themes h2{margin:0 0 8px;font-size:.875rem;font-weight:var(--fort);text-align:center;color:var(--pm-craie-doux)}
+.pm-themes ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pm-themes button{width:100%;min-height:58px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);box-shadow:inset 0 2px rgb(255 255 255/.08),inset 0 -3px rgb(0 0 0/.3);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:transform .08s}
+.pm-themes button:active,.pm-themes button[aria-busy]{transform:translateY(2px);box-shadow:inset 0 2px #fff4c6,inset 0 -1px rgb(199 152 56/.6);background:#f5d77e;color:#221a0a}
+.pm-themes .pm-trait{width:22px;height:22px;color:var(--teinte)}.pm-themes button:active .pm-trait{color:inherit}
+.pm-themes small{display:none}
+[data-theme-jeu=football]{--teinte:#7fdc9a}[data-theme-jeu=cinema]{--teinte:#ff9d85}[data-theme-jeu=series]{--teinte:#c3a8ff}[data-theme-jeu=musique]{--teinte:#ff9fcb}
+[data-theme-jeu=geographie]{--teinte:#8fc9ee}[data-theme-jeu=jeux]{--teinte:#ffc46b}[data-theme-jeu=nature]{--teinte:#b5de6b}[data-theme-jeu=quotidien]{--teinte:#f5d77e}
 
 /* Fin */
 .pm-fin{display:grid;gap:14px;z-index:3}
@@ -165,25 +168,25 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-feuille .pm-sources{font-size:var(--t-mini);text-align:center}
 
 /* Petits téléphones */
-@media (max-width:26rem){.pm-sujets button{font-size:.78125rem;letter-spacing:-.015em}}
-@media (max-width:374px){.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-sujets button{font-size:.75rem;letter-spacing:-.02em}.pm-sujets{gap:8px 4px}.pm-sujets button{padding:0;letter-spacing:-.03em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
-@media (max-height:620px) and (max-width:899px){.pm-titre p{display:none}.pm-app{gap:9px}.pm-choix button{min-height:58px}.pm-fin{gap:10px}.pm-rangs li{padding-block:3px}.pm-total b{font-size:2.7rem}}
+@media (max-width:26rem){.pm-themes button{font-size:.78125rem;letter-spacing:-.015em}}
+.pm-app[data-phase] .pm-nom[data-long]{font-size:min(clamp(.875rem,1.6vw + .55rem,1.3125rem),calc((46vw - 28px)/var(--mot)/.56));-webkit-line-clamp:3}
+@media (max-width:374px){.pm-question{white-space:normal;text-wrap:balance;font-size:1.0625rem}.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-themes ul{gap:8px 4px}.pm-themes button{padding:0;font-size:.75rem;letter-spacing:-.03em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
+@media (max-height:620px) and (max-width:899px){.pm-titre p{display:none}.pm-app{gap:9px}.pm-fin{gap:10px}.pm-rangs li{padding-block:3px}.pm-total b{font-size:2.7rem}}
 
 /* Téléphone couché : la question en haut, une carte de chaque côté, les réponses au milieu */
 @media (orientation:landscape) and (max-height:539px){
   .pm-app[data-phase=jeu]{display:grid;gap:8px 16px;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(190px,.8fr) minmax(0,1fr);padding-block:10px}
-  .pm-app[data-phase=jeu] .pm-question{grid-area:1/1/2/4;justify-self:center;padding:.5em .8em .42em .65em;font-size:1.375rem}
+  .pm-app[data-phase=jeu] .pm-question{grid-area:1/1/2/4;justify-self:center;min-height:0;padding:.5em .8em .42em;font-size:1.375rem}
   .pm-app[data-phase=jeu] .pm-kilos{top:50px}.pm-app[data-phase=jeu] .pm-kilos b{font-size:1.75rem}
-  .pm-app[data-phase=jeu] .pm-scene{grid-area:2/2/3/3;margin-top:42px;min-height:0}
+  .pm-app[data-phase=jeu] .pm-scene{grid-area:2/2/3/3;margin:42px 0 72px;min-height:0}
   .pm-app[data-phase=jeu] :is(.pm-bulle,.pm-abattre){display:none}
   .pm-app[data-phase=jeu] .pm-cartes{display:contents}
   .pm-app[data-phase=jeu] .pm-carte{grid-area:2/1/4/2;z-index:2}.pm-app[data-phase=jeu] .pm-carte+.pm-carte{grid-area:2/3/4/4}
-  .pm-app[data-phase=jeu] .pm-choix{grid-area:3/2/4/3;grid-template-columns:minmax(0,1fr);gap:8px}
-  .pm-app[data-phase=jeu] .pm-choix button{min-height:52px}
-  .pm-app[data-phase=jeu] .pm-chrono{top:auto;bottom:92px}
+  .pm-app[data-phase=jeu] .pm-consigne{grid-area:3/2/4/3;font-size:.9375rem}
+  .pm-app[data-phase=jeu] .pm-chrono{top:auto;bottom:36px}
   .pm-app:is([data-phase=accueil],[data-phase=fin]){display:grid;gap:10px 24px;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.2fr)}
   .pm-app:is([data-phase=accueil],[data-phase=fin]) .pm-scene{grid-area:1/1/3/2;margin-top:40px}
-  .pm-app[data-phase=accueil] .pm-titre{grid-area:1/2;align-self:center;padding:0;color:var(--pm-craie)}.pm-app[data-phase=accueil] .pm-cartes{display:none}
+  .pm-app[data-phase=accueil] .pm-titre{grid-area:1/2;align-self:center;padding:0;color:var(--pm-craie)}.pm-app[data-phase=accueil] .pm-titre h1{justify-content:flex-start;font-size:1.75rem}.pm-titre i{background:var(--pm-craie);color:var(--pm-sol)}.pm-app[data-phase=accueil] .pm-cartes{display:none}
   .pm-app[data-phase=accueil] .pm-depart{grid-area:2/2}
   .pm-fin{grid-area:1/2/3/3;align-self:center;gap:8px}.pm-rangs li{padding-block:2px}
   .pm-app:not([data-phase=jeu])::before{content:"";grid-area:1/2/3/3;margin:-12px -100vw -16px -12px;background:var(--pm-sol);z-index:2}
@@ -196,15 +199,15 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
   .pm-kilos{font-size:1.5rem}.pm-kilos b{font-size:3.6rem}
   .pm-scene{min-height:0}
   .pm-app[data-phase=jeu]{row-gap:16px;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(220px,.8fr) minmax(0,1fr)}
-  .pm-question{grid-area:1/1/2/4;justify-self:center;padding:.5em .8em .42em .65em;font-size:2.375rem;border-radius:22px}
+  .pm-question{grid-area:1/1/2/4;justify-self:center;min-height:0;padding:.5em .8em .42em;font-size:2.375rem;border-radius:22px}
   .pm-app[data-phase=jeu] .pm-kilos{top:92px}
   .pm-app[data-phase=jeu] .pm-scene{grid-area:2/2/3/3;margin-top:150px}
   .pm-app[data-phase=jeu] .pm-cartes{display:contents}
   .pm-app[data-phase=jeu] .pm-carte{grid-area:2/1/3/2;align-self:end;height:100%;max-height:44rem;z-index:2}
   .pm-app[data-phase=jeu] .pm-carte+.pm-carte{grid-area:2/3/3/4}
   .pm-app[data-phase=jeu] .pm-nom{font-size:1.5rem}.pm-app[data-phase=jeu] .pm-val{font-size:2.75rem}
-  .pm-choix{grid-area:3/1/4/4;justify-self:center;grid-template-columns:250px 84px 250px;gap:20px;align-items:center}
-  .pm-choix button{min-height:76px;font-size:1.25rem}.pm-choix button:hover{background:#fff}[data-choix=moins]{grid-column:3}
+  .pm-app[data-phase=jeu] .pm-carte:has(.pm-toucher:not([aria-disabled]):hover:not(:active)){translate:0 -6px;box-shadow:0 12px 0 var(--pm-tranche)}
+  .pm-consigne{grid-area:3/1/4/4;align-self:center;padding-left:28rem;font-size:1.125rem}.pm-consigne:not([data-message]){visibility:hidden}
   .pm-chrono{grid-area:3/1/4/4;position:relative;left:auto;top:auto;translate:none;place-self:center;width:84px;height:84px;z-index:3}
   .pm-chrono b{font-size:1.75rem}
   .pm-nom{font-size:1.25rem}.pm-sous{font-size:.9375rem}.pm-app .pm-val{font-size:2.2rem}.pm-val small{font-size:1.25rem}.pm-bas{padding:12px 14px 16px}.pm-poids{font-size:1.125rem;padding:7px 12px 5px}
@@ -219,7 +222,10 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
   .pm-app[data-phase=accueil]::before{content:"";grid-area:1/1/-1/2;margin:-20px calc(var(--bord)*-1/2) -28px calc(var(--bord)*-1);background:var(--pm-sol);z-index:2}
   .pm-app[data-phase=accueil] .pm-titre{grid-area:2/1;padding:0;text-align:left;color:var(--pm-craie)}
   .pm-titre h1{justify-content:flex-start;font-size:2.7rem}.pm-titre i{background:var(--pm-craie);color:var(--pm-sol)}.pm-titre p{font-size:1.1875rem;margin-top:12px}
-  .pm-depart{grid-area:3/1;gap:20px}.pm-sujets button{min-height:62px;font-size:.9375rem}
+  .pm-depart{grid-area:3/1;gap:24px}.pm-classique{min-height:76px;font-size:1.375rem}.pm-classique small{font-size:.9375rem}
+  .pm-themes h2{text-align:left;font-size:1rem;margin-bottom:10px}.pm-themes ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pm-themes button{flex-direction:row;justify-content:flex-start;gap:11px;min-height:60px;padding:0 12px;font-size:1.0625rem;text-align:left}.pm-themes button:hover{background:color-mix(in srgb,var(--pm-sol-clair),#fff 8%)}
+  .pm-themes .pm-trait{width:26px;height:26px}.pm-themes small{display:block;margin-top:3px;font-size:.8125rem;font-weight:500;color:var(--pm-craie-doux);overflow:hidden;text-overflow:ellipsis}
   .pm-app[data-phase=accueil] .pm-scene{grid-area:1/2/4/3;margin-top:40px}
   .pm-app[data-phase=accueil] .pm-cartes{grid-area:4/2;height:124px;width:min(100%,560px);justify-self:center;align-self:end}
   .pm-app[data-phase=accueil] .pm-nom{font-size:1.0625rem}.pm-app[data-phase=accueil] .pm-val{font-size:1.5rem}
@@ -245,6 +251,5 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
   .pm-app[data-phase=jeu] .pm-carte{max-height:56rem}
   .pm-app[data-phase=jeu] .pm-nom{font-size:1.875rem}.pm-app[data-phase=jeu] .pm-val{font-size:3.5rem}
   .pm-question{font-size:3rem}
-  .pm-choix{grid-template-columns:17rem 6rem 17rem}.pm-choix button{min-height:5.5rem;font-size:1.5rem}
   .pm-app[data-phase=fin]{grid-template-columns:minmax(0,1fr) minmax(0,34rem)}
 }

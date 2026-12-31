@@ -1,11 +1,18 @@
 /** Plus ou moins : les règles et le tirage, la lecture des catalogues, la réserve et la partie sur une vraie base. */
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { mesure, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
-import { anneeSure, artisteLu, filmLu, serieLue, titreLu } from "@/server/plus-ou-moins/catalogues";
+import { mesure, MESURES, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
+import { dessiner } from "@/components/plus-ou-moins/dessins";
+import { adresseAcceptee } from "@/server/catalogue/adresses";
+import { acteurLu, albumLu, albumsDe, anneeSure, artisteLu, chercherArtiste, filmLu, jaquette, serieLue, titreLu, titresDe } from "@/server/plus-ou-moins/catalogues";
+import { FIXES, idFixe, type IdPaquet, type Ligne } from "@/server/plus-ou-moins/contenu";
+import { PHOTOS } from "@/server/plus-ou-moins/donnees/photos";
 import { fermer, ouvrir, repondre } from "@/server/plus-ou-moins/parties";
+import { adressePhoto, creditsPhotos, pageLicence } from "@/server/plus-ou-moins/photos";
 import { lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
-import { avancer, cercle, commencer, ecartDe, reponseJuste, tourDTO } from "@/server/plus-ou-moins/tirage";
+import type { Paquets } from "@/server/plus-ou-moins/tirage";
+import { avancer, cercle, commencer, ecartDe, jouables, reponseJuste, tourDTO } from "@/server/plus-ou-moins/tirage";
 import { avecBase } from "./outils-base";
 
 const cookie = vi.hoisted(() => ({ valeur: undefined as string | undefined }));
@@ -39,6 +46,13 @@ describe("plus ou moins : les règles", () => {
     expect(ecrit("recettes", 1452)).toBe("1 452 M$");
   });
 
+  it("pose une vraie question, sur une ligne au téléphone", () => {
+    for (const [id, m] of Object.entries(MESURES)) {
+      expect(m.question, id).toMatch(/\u00a0\?$/);
+      expect(m.question.length, id).toBeLessThanOrEqual(30);
+    }
+  });
+
   it("commence par les plus connues, puis élargit", () => {
     expect(cercle(39, 0)).toBeGreaterThanOrEqual(39);
     expect(cercle(400, 0)).toBe(100);
@@ -64,8 +78,8 @@ describe("plus ou moins : le tirage", async () => {
         plus += reponseJuste(t) === "plus" ? 1 : 0;
         total++;
         const suivant = avancer(t, de);
-        // Dans un même paquet, la question change dès qu'il y en a plusieurs.
-        if (suivant.paquet === t.paquet && suivant.depuis > 0 && paquets[t.paquet].mesures.length > 2) expect(suivant.mesure).not.toBe(t.mesure);
+        // La question change à chaque carte ; un paquet seul à jouer n'a parfois qu'elle à poser.
+        if (jouables(paquets, sujet).length > 1 && suivant.paquet === t.paquet && suivant.depuis > 0 && paquets[t.paquet].mesures.length > 1) expect(suivant.mesure).not.toBe(t.mesure);
         t = suivant;
       }
     }
@@ -74,15 +88,115 @@ describe("plus ou moins : le tirage", async () => {
     expect(plus / total).toBeLessThan(0.62);
   });
 
+  /** Vingt parties de huit réponses par la même personne : la part des cartes déjà vues dans une partie d'avant. */
+  function revues(jeu: Paquets, sujet: IdSujet, parties = 20) {
+    const de = alea(11);
+    const vues = new Set<string>();
+    let memoire: string[] = [];
+    let encore = 0;
+    let total = 0;
+    for (let g = 0; g < parties; g++) {
+      let t = commencer(jeu, sujet, de, memoire);
+      const partie = new Set<string>();
+      for (let i = 0; i < 8; i++) {
+        for (const c of [t.a, t.b]) partie.add(c.id);
+        t = avancer(t, de);
+      }
+      for (const id of partie) {
+        total++;
+        if (vues.has(id)) encore++;
+        vues.add(id);
+      }
+      memoire = t.vues;
+    }
+    return encore / total;
+  }
+  const grand = (n: number): Paquets => ({ ...paquets, films: { mesures: ["note", "duree", "sortie"], cartes: Array.from({ length: n }, (_, i) => ({ id: `g-${i}`, nom: `Film ${i}`, sous: null, image: null, dessin: null, valeurs: { note: 5 + ((i * 7) % 40) / 10, duree: 80 + ((i * 13) % 110), sortie: 1970 + ((i * 11) % 56) } })) } });
+
+  it("d'une partie à l'autre, montre d'autres cartes tant qu'il en reste", () => {
+    expect(revues(grand(600), "cinema")).toBe(0);
+  });
+
+  it("n'attend pas la même carte deux parties de suite, même dans un petit sujet", () => {
+    const de = alea(5);
+    const un = commencer(paquets, "nature", de);
+    const deux = commencer(paquets, "nature", de, un.vues);
+    expect(un.vues).not.toContain(deux.a.id);
+    expect(un.vues).not.toContain(deux.b.id);
+  });
+
+  it("« Tout » passe par tous les paquets, les gros plus souvent que les petits", () => {
+    const de = alea(23);
+    const jeu = grand(600);
+    const fois: Record<string, number> = {};
+    for (let i = 0; i < 2000; i++) {
+      const { paquet } = commencer(jeu, "tout", de);
+      fois[paquet] = (fois[paquet] ?? 0) + 1;
+    }
+    expect(Object.keys(fois).sort()).toEqual([...jouables(jeu, "tout")].sort());
+    expect(fois.films).toBeGreaterThan(1.2 * fois.espace);
+  });
+
   it("ne montre jamais la valeur de la seconde carte", () => {
-    const t = commencer(paquets, "films", alea(3));
+    const t = commencer(paquets, "cinema", alea(3));
     const vu = tourDTO(t);
     expect(vu.valeur).toBe(t.a.valeurs[t.mesure]);
     expect(Object.keys(vu.b).sort()).toEqual(["dessin", "id", "image", "nom", "sous"]);
   });
 });
 
-describe("plus ou moins : lire TMDB et Deezer", () => {
+describe("plus ou moins : les cartes écrites à la main", async () => {
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("DONNEES", "simulation");
+  const paquets = Object.entries(await lirePaquets());
+  vi.unstubAllEnvs();
+  const cartes = paquets.flatMap(([paquet, p]) => p.cartes.map((c) => ({ paquet, ...c })));
+
+  it("chacune a son adresse et au moins une valeur, toutes positives sauf la latitude", () => {
+    const fois = new Map<string, number>();
+    for (const c of cartes) fois.set(c.id, (fois.get(c.id) ?? 0) + 1);
+    expect([...fois].filter(([, n]) => n > 1)).toEqual([]);
+    const fausses = cartes.filter((c) => !Object.keys(c.valeurs).length || Object.entries(c.valeurs).some(([m, v]) => !Number.isFinite(v) || (v < 0 && m !== "latitude" && m !== "altitude")));
+    expect(fausses.map((c) => c.id)).toEqual([]);
+  });
+
+  it("chacune a son dessin, et les images qu'il appelle existent", () => {
+    const fichiers = new Set<string>();
+    for (const c of cartes) {
+      const d = dessiner(c.dessin!);
+      expect(d, c.id).not.toMatch(/undefined|NaN/);
+      for (const [, f] of d.matchAll(/href="([^"]+)"/g)) fichiers.add(f);
+    }
+    expect([...fichiers].filter((f) => !existsSync(`public${f}`))).toEqual([]);
+  });
+});
+
+describe("plus ou moins : lire TMDB, Deezer et Steam", () => {
+  it("un animé japonais ne compte pas parmi les séries", () => {
+    const x = { id: 31910, name: "Naruto Shippuden", number_of_episodes: 500, original_language: "ja", genres: [{ id: 16 }], first_air_date: "2007-02-15" };
+    expect(serieLue(x)).toBeNull();
+    expect(serieLue(x, "anime")).toMatchObject({ id: "tmdb-anime-31910", paquet: "animes", valeurs: { episodes: 500, debut: 2007 } });
+    expect(serieLue({ ...x, original_language: "fr" }, "anime")).toBeNull();
+  });
+
+  it("un acteur : ses vrais rôles seulement, et rien s'il n'en a pas assez", () => {
+    const role = (id: number, an: number, plus = {}) => ({ id, character: "Cobb", release_date: `${an}-05-01`, vote_average: 7, vote_count: 900, ...plus });
+    const cast = [role(1, 1998), role(2, 2001), role(3, 2010, { vote_average: 8 }), role(4, 2013), role(5, 2015), role(5, 2015), role(6, 1990, { character: "Self" }), role(7, 1991, { vote_count: 2 })];
+    const x = { id: 6193, name: "Leonardo DiCaprio", birthday: "1974-11-11", profile_path: "/l.jpg", movie_credits: { cast } };
+    expect(acteurLu(x)).toMatchObject({ id: "tmdb-acteur-6193", paquet: "acteurs", valeurs: { naissance: 1974, premierFilm: 1998, filmsTournes: 5, noteFilms: 7.2 } });
+    expect(acteurLu({ ...x, movie_credits: { cast: cast.slice(0, 3) } })).toBeNull();
+  });
+
+  it("la jaquette d'un jeu : seulement si le titre est le même", async () => {
+    const { viderQuotas } = await import("@/server/catalogue/http");
+    viderQuotas();
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ items: [{ type: "app", id: 620, name: "Portal 2" }, { type: "app", id: 400, name: "Portal™" }] })));
+    expect(await jaquette("Portal")).toMatch(/\/400\//);
+    expect(await jaquette("Portal 3")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+
   it("un film : millions, note arrondie, et rien quand la valeur est vide", () => {
     const f = filmLu({ id: 27205, title: "Inception", poster_path: "/abc.jpg", revenue: 839_030_630, budget: 160_000_000, runtime: 148, vote_average: 8.369, vote_count: 37000, release_date: "2010-07-15", status: "Released" });
     expect(f).toMatchObject({ id: "tmdb-film-27205", paquet: "films", image: "https://image.tmdb.org/t/p/w500/abc.jpg", valeurs: { recettes: 839, budget: 160, duree: 148, note: 8.4, sortie: 2010 }, notoriete: 37000 });
@@ -106,6 +220,41 @@ describe("plus ou moins : lire TMDB et Deezer", () => {
     expect(titreLu({ ...x, bpm: 0 })?.valeurs.tempo).toBeUndefined();
     expect(titreLu({ ...x, title: "Titanium (Live)", title_version: "(Live)" })).toBeNull();
     expect(titreLu({ ...x, title: "Bohemian Rhapsody - Remastered 2011" })?.nom).toBe("Bohemian Rhapsody");
+  });
+
+  it("une série finie a une année de fin, pas une série en cours", () => {
+    const x = { id: 1, name: "Lost", number_of_episodes: 121, first_air_date: "2004-09-22", last_air_date: "2010-05-23" };
+    expect(serieLue({ ...x, status: "Ended" })?.valeurs.finSerie).toBe(2010);
+    expect(serieLue({ ...x, status: "Returning Series" })?.valeurs.finSerie).toBeUndefined();
+  });
+
+  it("un album : l'original seulement, un titre propre, une année sûre", () => {
+    const x = { id: 1, title: "Civilisation", record_type: "album", duration: 3459, nb_tracks: 15, fans: 359_979, release_date: "2021-11-19", artist: { name: "Orelsan" }, cover_big: "https://cdn-images.dzcdn.net/a.jpg" };
+    expect(albumLu(x, "FR9W12134567")).toMatchObject({ id: "deezer-album-1", paquet: "albums", nom: "Civilisation", sous: "Orelsan", valeurs: { dureeAlbum: 58, morceaux: 15, fans: 0.36, sortie: 2021 } });
+    expect(albumLu(x)?.valeurs.sortie).toBeUndefined();
+    expect(albumLu({ ...x, title: "Civilisation Édition Ultime" })).toBeNull();
+    expect(albumLu({ ...x, title: "Bad 25th Anniversary" })).toBeNull();
+    expect(albumLu({ ...x, title: "Civilisation (Live)" })).toBeNull();
+    expect(albumLu({ ...x, record_type: "single" })).toBeNull();
+    // Un album ancien n'existe souvent que remasterisé : même album, mais pas son année.
+    const vieux = albumLu({ ...x, title: "Abbey Road (Remastered 2009)" }, "FR9W12134567");
+    expect(vieux?.nom).toBe("Abbey Road");
+    expect(vieux?.valeurs.sortie).toBeUndefined();
+  });
+
+  it("un artiste se cherche par son nom exact ; ses morceaux et albums ne sont pris qu'en une version", async () => {
+    const { viderQuotas } = await import("@/server/catalogue/http");
+    viderQuotas();
+    const donnees: Record<string, unknown[]> = {
+      "/search/artist": [{ id: 1, name: "PNL", nb_fan: 6_000_000 }, { id: 2, name: "Sch", nb_fan: 3_000_000 }],
+      "/artist/2/top": [{ id: 10, title: "Bande organisée", rank: 900_000 }, { id: 11, title: "Bande organisée (Radio Edit)", rank: 800_000 }, { id: 12, title: "Otto", rank: 700_000 }, { id: 13, title: "Inconnu", rank: 1000 }],
+      "/artist/2/albums": [{ id: 20, title: "JVLIVS (Remastered)", fans: 50_000 }, { id: 21, title: "JVLIVS", fans: 400_000 }, { id: 22, title: "Rare", fans: 10 }, { id: 23, title: "Autobahn", fans: 90_000, record_type: "album" }],
+    };
+    vi.stubGlobal("fetch", async (a: string | URL) => new Response(JSON.stringify({ data: donnees[new URL(String(a)).pathname] ?? [] })));
+    expect(await chercherArtiste("SCH")).toMatchObject({ id: "deezer-artiste-2", valeurs: { fans: 3 } });
+    expect(await titresDe("deezer-artiste-2", 5)).toEqual(["deezer-titre-10", "deezer-titre-12"]);
+    expect(await albumsDe("deezer-artiste-2", 5)).toEqual(["deezer-album-21", "deezer-album-23"]);
+    vi.unstubAllGlobals();
   });
 
   it("l'année d'un morceau n'est posée que si elle est sûre", () => {
@@ -132,6 +281,13 @@ describe("plus ou moins : la réserve", () => {
     expect(p.cartes[0].valeurs.sortie).toBeUndefined();
     expect(p.cartes[1].sous).toBe("2019");
     expect(p.cartes[5].sous).toBeNull();
+  });
+
+  it("calcule la rentabilité d'un film, et ne garde qu'un exemplaire d'un même morceau", () => {
+    const films = Array.from({ length: 70 }, (_, i) => ligne(i, { valeurs: { recettes: 1079, budget: 55 } }));
+    expect(paquetReserve("films", films)!.cartes[0].valeurs.rentabilite).toBe(19.6);
+    const titres = Array.from({ length: 70 }, (_, i) => ligne(i, { sous: "Daft Punk", valeurs: { dureeTitre: 200, tempo: 120 } }));
+    expect(paquetReserve("titres", [...titres, ligne(99, { nom: "film 0", sous: "Daft Punk", valeurs: { dureeTitre: 210, tempo: 120 } })])!.cartes).toHaveLength(70);
   });
 });
 
@@ -194,8 +350,8 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
   });
 
   it("garde la meilleure barre de chacun et classe, ex æquo au même rang", async () => {
-    expect(await service.enregistrer(ana.id, { kilos: 90_100, bonnes: 5, sujet: "pays" })).toBe(true);
-    expect(await service.enregistrer(ana.id, { kilos: 90_050, bonnes: 9, sujet: "films" })).toBe(false);
+    expect(await service.enregistrer(ana.id, { kilos: 90_100, bonnes: 5, sujet: "geographie" })).toBe(true);
+    expect(await service.enregistrer(ana.id, { kilos: 90_050, bonnes: 9, sujet: "cinema" })).toBe(false);
     expect(await service.enregistrer(ben.id, { kilos: 90_100, bonnes: 4, sujet: "tout" })).toBe(true);
     const c = await service.classement(ben.id);
     const nous = c.lignes.filter((l) => l.nom.endsWith(s));
@@ -206,14 +362,14 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
 
   it("une partie avec un compte entre dans l'historique ; une entrée abîmée est refusée", async () => {
     cookie.valeur = ana.jeton;
-    const d = await actions.commencerPlus("monuments");
+    const d = await actions.commencerPlus("geographie");
     if (!d.ok) throw new Error(d.message);
     const r = await actions.repondrePlus({ partie: d.donnees.partie, n: 0, reponse: null });
     if (!r.ok) throw new Error(r.message);
     expect(r.donnees).toMatchObject({ juste: false, suite: null, fin: { record: false, classement: { connecte: true } } });
     await vi.waitFor(async () => {
       const [p] = await db().select().from(schema.partieJoueur).innerJoin(schema.partie, eq(schema.partie.id, schema.partieJoueur.partieId)).where(eq(schema.partieJoueur.compteId, ana.id));
-      expect(p.partie).toMatchObject({ jeu: "plus", reglages: { sujet: "monuments" }, resultat: { kilos: 20, bonnes: 0 } });
+      expect(p.partie).toMatchObject({ jeu: "plus", reglages: { sujet: "geographie" }, resultat: { kilos: 20, bonnes: 0 } });
       await db().delete(schema.partie).where(eq(schema.partie.id, p.partie.id));
     });
     expect((await actions.commencerPlus("inconnu" as IdSujet)).ok).toBe(false);
@@ -222,7 +378,7 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
 
   it("remplit la réserve depuis les catalogues, une seule lecture par œuvre, et sert ces cartes", async () => {
     vi.stubEnv("TMDB_JETON", "jeton-de-test");
-    reserve.PAUSE.tmdb = reserve.PAUSE.deezer = 0;
+    reserve.PAUSE.tmdb = reserve.PAUSE.deezer = reserve.PAUSE.steam = 0;
     const N = 990_000_000;
     const appels: string[] = [];
     vi.stubGlobal("fetch", async (adresse: string | URL) => {
@@ -250,5 +406,30 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
     appels.length = 0;
     await reserve.remplir();
     expect(appels.filter((a) => /\/(movie|tv)\/990/.test(a))).toEqual([]);
+  });
+});
+
+describe("plus ou moins : les photos libres", () => {
+  it("chaque photo va à une carte, a son auteur et une licence qui permet de s'en servir", () => {
+    const cartes = new Set(Object.entries(FIXES).flatMap(([id, p]) => (p.lignes as readonly Ligne[]).map(([nom, sous]) => idFixe(id as IdPaquet, nom, sous))));
+    const lignes = PHOTOS.trim().split("\n").map((l) => l.split("\t"));
+    expect(new Set(lignes.map(([id]) => id)).size).toBe(lignes.length);
+    for (const [id, fichier, auteur, licence] of lignes) {
+      expect(cartes, id).toContain(id);
+      expect(fichier, id).toMatch(/\.(jpe?g|png|webp)$/i);
+      expect(auteur, id).toBeTruthy();
+      expect(licence, id).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|domaine public|Attribution|KOGL Type 1|Licence Art Libre$|usage libre$)/);
+    }
+    // Chacune est créditée sur la page des photos.
+    expect(creditsPhotos().reduce((n, l) => n + l.photos.length, 0)).toBe(lignes.length);
+  });
+
+  it("l'adresse d'une photo est celle de Wikimedia, et rien que la sienne", () => {
+    const u = adressePhoto("villes-paris-france");
+    expect(u).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/960px-[^/]+$/);
+    expect(adresseAcceptee(u)).not.toBeNull();
+    expect(adressePhoto("villes-nulle-part")).toBeNull();
+    expect(pageLicence("CC BY-SA 3.0 de")).toBe("https://creativecommons.org/licenses/by-sa/3.0/de/deed.fr");
+    expect(pageLicence("domaine public")).toBeNull();
   });
 });

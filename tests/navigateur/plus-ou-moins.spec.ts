@@ -1,5 +1,9 @@
 import { expect, type Page } from "@playwright/test";
+import { mesure } from "../../src/lib/plus-ou-moins";
 import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
+
+/** Les questions du football, joueurs et transferts mêlés : le jeu en tire une au hasard. */
+const QUESTIONS_FOOT = (["taille", "naissance", "selections", "buts", "prix", "transfert"] as const).map((m) => mesure(m).question);
 
 /**
  * Plus ou moins (docs/design/plus-ou-moins/README.md) : un jeu solo en plein écran, sans compte ou avec.
@@ -20,7 +24,8 @@ async function questionEtCartesDAbord(page: Page) {
     const [q, carte, gorille] = [boite(".pm-question"), boite(".pm-carte"), boite(".pm-porteur")];
     return { taille: parseFloat(getComputedStyle(document.querySelector(".pm-question")!).fontSize), ecart: carte.top - q.bottom, carte: carte.width * carte.height, gorille: gorille.width * gorille.height };
   });
-  expect(m.taille, "la question est écrite trop petit").toBeGreaterThanOrEqual(20);
+  // Une vraie question tient sur une ligne au téléphone (disposition choisie par le PO le 31/12).
+  expect(m.taille, "la question est écrite trop petit").toBeGreaterThanOrEqual(15);
   expect(Math.abs(m.ecart), "la question n'est pas juste au-dessus des cartes").toBeLessThanOrEqual(24);
   expect(m.carte, "le Gorille prend plus de place qu'une carte").toBeGreaterThan(m.gorille * 2);
 }
@@ -28,13 +33,14 @@ const chrono = (page: Page) => page.getByRole("timer", { name: "Temps restant" }
 const kilos = async (page: Page) => Number(await page.locator(".pm-kilos b").innerText());
 const fin = (page: Page) => page.getByRole("region", { name: "Résultat" });
 
-/** Joue jusqu'à la première erreur, en répondant toujours « plus » ; rend les kilos affichés à la fin. */
+/** Joue jusqu'à la première erreur, en touchant toujours la carte de droite ; rend les kilos affichés à la fin. */
 async function jouerJusquALaFin(page: Page, pendant?: () => Promise<void>): Promise<string> {
   await expect(async () => {
     if (await fin(page).isVisible()) return;
     const plus = page.locator("[data-choix=plus]");
-    if ((await plus.getAttribute("aria-disabled")) === null) {
-      await plus.click();
+    // La carte peut disparaître entre-temps, remplacée par le résultat : on ne l'attend pas.
+    if ((await plus.getAttribute("aria-disabled", { timeout: 1000 })) === null) {
+      await plus.click({ timeout: 1000 });
       await pendant?.();
     }
     await expect(fin(page)).toBeVisible({ timeout: 300 });
@@ -61,13 +67,13 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(aide.getByText("This product uses the TMDB API but is not endorsed or certified by TMDB.")).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
 
-  await page.getByRole("radio", { name: "Pays" }).click();
-  await expect(page.getByRole("radio", { name: "Pays" })).toHaveAttribute("aria-checked", "true");
-  await page.getByRole("button", { name: "Soulever" }).click();
-  await expect(page.locator(".pm-question")).toHaveText("Habitants");
+  // Un thème se touche, et sa partie part.
+  await page.getByRole("button", { name: "Football" }).click();
+  await expect(chrono(page)).toBeVisible();
+  expect(QUESTIONS_FOOT).toContain((await page.locator(".pm-question").innerText()).trim());
   expect(await kilos(page)).toBe(20);
-  // À la première partie, de quelle carte on parle ; et la réponse n'est nulle part.
-  await expect(page.getByText("Celle-ci ?")).toBeVisible();
+  // Les cartes sont les seuls boutons de la réponse ; et la réponse n'est nulle part.
+  await expect(page.locator(".pm-toucher")).toHaveCount(2);
   await expect(page.locator(".pm-carte").nth(1).locator(".pm-val")).toHaveText("?");
   await sansDefiler(page, "partie");
   await questionEtCartesDAbord(page);
@@ -82,11 +88,10 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(page.locator(".pm-carte .pm-nom").first()).toBeVisible();
 
   let total = await jouerJusquALaFin(page);
-  // Une fois sur deux, « plus » est faux dès la première carte : on recommence jusqu'à charger la barre.
+  // Une fois sur deux, la carte de droite est fausse dès la première carte : on recommence jusqu'à charger la barre.
   for (let i = 0; i < 12 && total === "20"; i++) {
     await page.getByRole("button", { name: "Rejouer" }).click();
     await expect(fin(page)).toBeHidden();
-    await expect(page.getByText("Celle-ci ?")).toBeHidden();
     total = await jouerJusquALaFin(page);
   }
   expect(Number(total)).toBeGreaterThan(20);
@@ -95,10 +100,9 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(fin(page).getByRole("link", { name: "Connecte-toi" })).toBeVisible();
   await expect(fin(page).locator("[data-toi]")).toContainText(`${total} kg`);
 
-  // Le sujet et le record restent sur l'appareil.
-  await page.getByRole("button", { name: "Autre sujet" }).click();
-  await page.reload();
-  await expect(page.getByRole("radio", { name: "Pays" })).toHaveAttribute("aria-checked", "true");
+  // On revient aux thèmes, et le record reste sur l'appareil.
+  await page.getByRole("button", { name: "Autre thème" }).click();
+  await expect(page.getByRole("button", { name: "Cinéma" })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("plus-ou-moins")!).record)).toBe(Number(total));
 });
 
@@ -130,8 +134,10 @@ test("au clavier : les flèches répondent", async ({ page, isMobile }) => {
   await page.goto("/jeux/plus-ou-moins");
   await page.getByRole("button", { name: "Soulever" }).click();
   await expect(chrono(page)).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[data-choix=moins]")).toHaveAttribute("data-pris", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("[data-choix=moins]")).toHaveAttribute("aria-pressed", "true");
+  // La bonne carte passe au vert, qu'on l'ait touchée ou non.
+  await expect(page.locator(".pm-carte[data-juste=true]")).toHaveCount(1);
 });
 
 test("réseau coupé : la carte attend, on peut répondre à nouveau", async ({ page }) => {
