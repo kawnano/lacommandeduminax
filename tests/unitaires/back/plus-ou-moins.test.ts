@@ -169,6 +169,14 @@ describe("plus ou moins : les cartes écrites à la main", async () => {
     }
     expect([...fichiers].filter((f) => !existsSync(`public${f}`))).toEqual([]);
   });
+
+  it("les images qu'un dessin appelle portent l'empreinte du site : le téléphone les garde", () => {
+    vi.stubEnv("IMAGES_VERSION", "abc");
+    const adresses = cartes.flatMap((c) => [...dessiner(c.dessin!).matchAll(/href="([^"]+)"/g)].map(([, f]) => f));
+    vi.stubEnv("IMAGES_VERSION", undefined);
+    expect(adresses.length).toBeGreaterThan(0);
+    expect(adresses.filter((f) => !f.endsWith("?v=abc"))).toEqual([]);
+  });
 });
 
 describe("plus ou moins : lire TMDB, Deezer et Steam", () => {

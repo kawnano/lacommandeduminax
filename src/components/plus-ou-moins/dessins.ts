@@ -1,3 +1,4 @@
+import { imageSite } from "@/lib/images";
 import type { Dessin } from "@/lib/plus-ou-moins";
 
 /**
@@ -51,7 +52,7 @@ const DRAPEAUX: Record<string, string> = {
   islande: croix("#02529c", "#fff", "#dc1e35"),
 };
 /** Les autres pays : une image par drapeau (flag-icons, licence MIT), à la même place que les drapeaux dessinés. */
-const image = (code: string) => `<image href="/jeux/plus-ou-moins/drapeaux/${code}.webp" width="${L}" height="${H}" preserveAspectRatio="none"/>`;
+const image = (code: string) => `<image href="${imageSite(`/jeux/plus-ou-moins/drapeaux/${code}.webp`)}" width="${L}" height="${H}" preserveAspectRatio="none"/>`;
 const drapeau = (id: string) => svg(`<rect width="160" height="110" fill="#8fc9ee"/>${C(132, 18, 30, "#a9d8f5")}${P("M-5 110Q30 84 78 98T165 92V112H-5Z", "#6fb1dc")}<rect x="24" y="12" width="4.5" height="100" rx="2" fill="#f7fafb"/><circle cx="26.2" cy="11" r="4.4" fill="#f2b92c"/><g transform="translate(29 17)"><clipPath id="d-${id}"><path d="M0 0Q25 -6 50 0T100 0V66Q75 72 50 66T0 66Z"/></clipPath><g clip-path="url(#d-${id})"><g transform="translate(0 -4) scale(1 1.12)">${DRAPEAUX[id] ?? image(id)}</g><path d="M22 -8h18v84H22zM72 -8h16v84H72z" fill="#000" opacity=".09"/></g></g>`);
 
 /* ---------- Mercato : le maillot du club d'arrivée ---------- */
@@ -308,7 +309,7 @@ const AMBIANCES: Record<string, readonly [string, string]> = {
   prune: ["#633a86", C(80, 55, 47, "#774b9c")],
   nuit: ["#28365e", C(80, 55, 47, "#35467a")],
 };
-const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="/jeux/plus-ou-moins/icones/${nom}.svg" x="40" y="15" width="80" height="80"/>`); };
+const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="${imageSite(`/jeux/plus-ou-moins/icones/${nom}.svg`)}" x="40" y="15" width="80" height="80"/>`); };
 
 /* ---------- Montagnes, volcans, fleuves, mers, lacs, îles : un paysage tiré au sort par carte, toujours le même pour elle ---------- */
 /** Une suite de nombres entre 0 et 1, toujours la même pour un même paysage. */
