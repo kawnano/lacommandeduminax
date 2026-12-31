@@ -1,13 +1,12 @@
 import "server-only";
 import type { IdMesure } from "@/lib/plus-ou-moins";
 import { adresse, lireJson, texte } from "../catalogue/http";
-import { decoderEntites } from "../catalogue/sources/youtube";
 import { steam } from "../catalogue/sources/steam";
 import type { IdPaquet } from "./contenu";
 
 /**
- * Ce que TMDB (films, séries, animés, acteurs), Deezer (artistes, morceaux, albums), YouTube (chaînes) et Steam (jaquettes) savent,
- * lu pour la réserve de cartes. Un appel par œuvre, cinquante chaînes à la fois. Une valeur vide ou douteuse n'est pas gardée : la question ne sera pas posée.
+ * Ce que TMDB (films, séries, animés, acteurs), Deezer (artistes, morceaux, albums) et Steam (jaquettes) savent,
+ * lu pour la réserve de cartes. Un appel par œuvre. Une valeur vide ou douteuse n'est pas gardée : la question ne sera pas posée.
  */
 
 export type Lue = {
@@ -166,38 +165,6 @@ export function acteurLu(x: PersonneTmdb): Lue | null {
 
 export async function lireActeur(id: string): Promise<Lue | null> {
   return acteurLu(await lireJson<PersonneTmdb>("tmdb", `${TMDB}/person/${id.split("-")[2]}?language=fr-FR&append_to_response=movie_credits`, { headers: entetes() }));
-}
-
-// ——— YouTube ———
-
-type ChaineYoutube = {
-  id?: string;
-  snippet?: { title?: string; publishedAt?: string; thumbnails?: { high?: { url?: string }; medium?: { url?: string } } };
-  statistics?: { subscriberCount?: string; hiddenSubscriberCount?: boolean; viewCount?: string; videoCount?: string };
-};
-/** En millions, avec trois chiffres sous le million. */
-const enMillions = (n: number | undefined) => n && (n >= 1_000_000 ? Math.round(n / 100_000) / 10 : Math.round(n / 1000) / 1000);
-const compte = (v: unknown) => (typeof v === "string" && /^\d+$/.test(v) ? positif(Number(v)) : undefined);
-
-export function chaineLue(x: ChaineYoutube): Lue | null {
-  const nom = lisible(decoderEntites(x.snippet?.title ?? ""));
-  const abonnes = x.statistics?.hiddenSubscriberCount ? undefined : compte(x.statistics?.subscriberCount);
-  if (!x.id || !nom || !abonnes) return null;
-  return {
-    id: `youtube-chaine-${x.id}`,
-    paquet: "youtubeurs",
-    nom,
-    sous: null,
-    image: adresse(x.snippet?.thumbnails?.high?.url ?? x.snippet?.thumbnails?.medium?.url),
-    valeurs: connues({ abonnes: enMillions(abonnes), vuesYoutube: enMillions(compte(x.statistics?.viewCount)), videos: compte(x.statistics?.videoCount), chaine: anneeDe(x.snippet?.publishedAt) }),
-    notoriete: abonnes,
-  };
-}
-
-/** Cinquante chaînes au plus par appel : une seule unité du quota de YouTube. */
-export async function lireChaines(ids: readonly string[]): Promise<Lue[]> {
-  const r = await lireJson<{ items?: ChaineYoutube[] }>("youtube", `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&maxResults=50&id=${ids.join(",")}`, { headers: { "X-Goog-Api-Key": process.env.YOUTUBE_CLE ?? "" } });
-  return (r.items ?? []).flatMap((x) => chaineLue(x) ?? []);
 }
 
 // ——— Steam ———

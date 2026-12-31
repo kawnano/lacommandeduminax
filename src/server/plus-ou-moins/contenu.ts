@@ -1,11 +1,17 @@
 import "server-only";
 import type { Dessin, IdMesure } from "@/lib/plus-ou-moins";
 import { ANIMAUX } from "./donnees/animaux";
+import { CHIENS } from "./donnees/chiens";
+import { DINOSAURES } from "./donnees/dinosaures";
+import { EAUX } from "./donnees/eaux";
 import { ESPACE } from "./donnees/espace";
+import { FLEUVES } from "./donnees/fleuves";
+import { ILES } from "./donnees/iles";
 import { JEUX } from "./donnees/jeux";
 import { JOUEURS } from "./donnees/joueurs";
 import { MARQUES } from "./donnees/marques";
 import { MONUMENTS } from "./donnees/monuments";
+import { SOMMETS } from "./donnees/sommets";
 import { TABLE } from "./donnees/table";
 import { VILLES } from "./donnees/villes";
 import { VOITURES } from "./donnees/voitures";
@@ -125,15 +131,20 @@ export const FIXES = {
   villes: { mesures: ["habitants", "distance", "latitude", "altitude"], lignes: VILLES },
   monuments: { mesures: ["hauteur", "etages", "ouverture"], lignes: MONUMENTS },
   animaux: { mesures: ["vitesse", "poids", "longevite", "gestation"], lignes: ANIMAUX },
+  dinosaures: { mesures: ["longueurCorps", "poids", "epoque"], lignes: DINOSAURES },
+  chiens: { mesures: ["garrot", "poids"], lignes: CHIENS },
+  sommets: { mesures: ["altitude", "ascension"], lignes: SOMMETS },
+  fleuves: { mesures: ["longueur", "debit"], lignes: FLEUVES },
+  eaux: { mesures: ["superficie", "profondeur"], lignes: EAUX },
+  iles: { mesures: ["superficie", "habitants", "sommet"], lignes: ILES },
   espace: { mesures: ["diametre", "decouverte", "tour", "gravite"], lignes: ESPACE },
   voitures: { mesures: ["puissance", "vitesseMax", "lancement"], lignes: VOITURES },
   marques: { mesures: ["creation"], lignes: MARQUES },
   table: { mesures: ["calories", "sucre", "proteines", "gras"], lignes: TABLE },
-  jeux: { mesures: ["exemplaires", "sortie"], lignes: JEUX },
+  jeux: { mesures: ["exemplaires", "sortie", "presse"], lignes: JEUX },
   // Remplis par la réserve seulement : tant qu'elle ne les a pas, on ne tire pas dedans.
   acteurs: { mesures: ["naissance", "premierFilm", "filmsTournes", "noteFilms"], lignes: [] },
   animes: { mesures: ["episodes", "saisons", "note", "debut", "finSerie"], lignes: [] },
-  youtubeurs: { mesures: ["abonnes", "vuesYoutube", "videos", "chaine"], lignes: [] },
   films: {
     mesures: ["recettes", "duree", "note", "sortie", "budget", "rentabilite"],
     lignes: [

@@ -1,7 +1,6 @@
-import { dejaVu, marquerVu } from "@/components/jeux/aide";
 import { jouerEffet } from "@/components/son/effets";
 import { reglages } from "@/components/son/reglages";
-import { MESURES, REGLES, type ClassementPlus, type IdSujet, type Poids, type ReponseDTO, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
+import { REGLES, type ClassementPlus, type IdSujet, type Poids, type ReponseDTO, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
 import type { Resultat } from "@/lib/types";
 import { arreterPlus, commencerPlus, repondrePlus } from "@/server/plus-ou-moins/actions";
 
@@ -12,7 +11,6 @@ import { arreterPlus, commencerPlus, repondrePlus } from "@/server/plus-ou-moins
 
 /* ---------- Gardé sur l'appareil : le record de qui joue sans compte ---------- */
 const MEMOIRE = "plus-ou-moins";
-const INDICE = "plus:repondre";
 function lireRecord(): number {
   try {
     const { record } = JSON.parse(localStorage.getItem(MEMOIRE) ?? "{}") as { record?: unknown };
@@ -29,6 +27,7 @@ function garderRecord(record: number) {
   }
 }
 
+/** La carte touchée : à droite, elle vaut « plus » que celle de gauche ; à gauche, « moins ». */
 export type Choix = "plus" | "moins";
 export type Fin = {
   /** La comparaison perdue. */
@@ -64,8 +63,6 @@ export type Vue = {
   message: string | null;
   /** Une partie se prépare. */
   attente: boolean;
-  /** À la toute première partie sur l'appareil : quoi faire, jusqu'à la première réponse. */
-  indice: boolean;
   fin: Fin | null;
 };
 
@@ -101,7 +98,6 @@ const VIDE: Omit<Vue, "sujet" | "record"> = {
   bulle: null,
   message: null,
   attente: false,
-  indice: false,
   fin: null,
 };
 
@@ -180,7 +176,7 @@ export function creerMeneur(tours: readonly TourDemo[], monRecord = 0) {
     acte++;
     rendu = false;
     partie = r.donnees.partie;
-    changer({ ...VIDE, phase: "jeu", paire: vue.paire, tour: null, bulle: dire("debut"), indice: !dejaVu(INDICE) });
+    changer({ ...VIDE, phase: "jeu", paire: vue.paire, tour: null, bulle: dire("debut") });
     montrer(r.donnees.tour);
   }
 
@@ -197,8 +193,7 @@ export function creerMeneur(tours: readonly TourDemo[], monRecord = 0) {
     const { tour } = vue;
     if (vue.phase !== "jeu" || !vue.ouvert || !tour) return;
     const a = acte;
-    if (vue.indice) marquerVu(INDICE);
-    changer({ ouvert: false, choix, message: null, presse: false, indice: false });
+    changer({ ouvert: false, choix, message: null, presse: false });
     const r = await demander(tour.n, choix);
     if (a !== acte) return;
     if (!r?.ok) {
@@ -298,6 +293,3 @@ export function creerMeneur(tours: readonly TourDemo[], monRecord = 0) {
     },
   };
 }
-
-/** « Plus vieux », « Plus long »… : le mot du bouton pour cette question. */
-export const motDe = (tour: TourDTO, choix: Choix) => MESURES[tour.mesure][choix];

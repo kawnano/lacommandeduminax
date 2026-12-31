@@ -1,7 +1,7 @@
 import type { Dessin } from "@/lib/plus-ou-moins";
 
 /**
- * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, astres, voitures, enseignes, et les films, séries et disques
+ * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, paysages, astres, voitures, enseignes, et les films, séries et disques
  * qui remplacent les vraies affiches tant que la réserve n'est pas remplie. Cadre commun : 160 x 110, le sujet au centre.
  */
 /** Sur une carte plus haute que le dessin, sa première et sa dernière ligne s'étirent : le ciel monte, le sol descend, et rien n'est coupé. */
@@ -310,6 +310,68 @@ const AMBIANCES: Record<string, readonly [string, string]> = {
 };
 const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="/jeux/plus-ou-moins/icones/${nom}.svg" x="40" y="15" width="80" height="80"/>`); };
 
+/* ---------- Montagnes, volcans, fleuves, mers, lacs, îles : un paysage tiré au sort par carte, toujours le même pour elle ---------- */
+/** Une suite de nombres entre 0 et 1, toujours la même pour un même paysage. */
+const suite = (n: number) => { let a = n * 7919 + 17; return (de: number, a_: number) => { a = (a * 16807) % 2147483647; return de + (a / 2147483647) * (a_ - de); }; };
+/** Ciel, astre, lointains, terre claire, terre sombre, eau, reflets. */
+const LUMIERES = [
+  ["#8fcdf0", "#fff3c4", "#a9d3e0", "#6fb36a", "#4b8f55", "#2f8fc4", "#8fd3ee"],
+  ["#f4a261", "#ffe3a3", "#e08a5a", "#b4643c", "#8a4530", "#3f7d95", "#ffc98a"],
+  ["#6d5aa8", "#f7d9e8", "#8672bd", "#4c4088", "#372e6b", "#5f7fd6", "#d3dcff"],
+  ["#7fd0c0", "#fdf6dc", "#9fdccd", "#3f9a78", "#2c7560", "#22808a", "#8fe0dc"],
+  ["#263a69", "#f4f0dc", "#34497d", "#1f4a5a", "#163644", "#1c5580", "#6ea6cc"],
+  ["#f2b8b0", "#fff6e0", "#dc9ea6", "#8f7ba6", "#6c5b86", "#5f86b8", "#cfe0f2"],
+] as const;
+type Hasard = ReturnType<typeof suite>;
+/** Une ligne de crêtes, d'un bord à l'autre. */
+const cretes = (h: Hasard, y: number, haut: number, f: string) => { let d = `M-5 112V${y}`; for (let x = 8; x < 165; x += h(12, 24)) d += `L${x.toFixed(1)} ${(y - h(0, haut)).toFixed(1)}`; return P(`${d}L165 ${y}V112Z`, f); };
+const collines = (h: Hasard, y: number, f: string) => P(`M-5 112V${y}Q${h(15, 45).toFixed(0)} ${(y - h(8, 16)).toFixed(0)} ${h(68, 92).toFixed(0)} ${y}T165 ${(y - h(-4, 8)).toFixed(0)}V112Z`, f);
+const sapin = (x: number, y: number, k: number, f: string) => P(`M${x} ${y - 20 * k}L${x + 7 * k} ${y - 6 * k}H${x + 3.5 * k}L${x + 9 * k} ${y + 3 * k}H${x - 9 * k}L${x - 3.5 * k} ${y - 6 * k}H${x - 7 * k}Z`, f);
+const palmier = (x: number, y: number, k: number, f: string) => T(`M${x} ${y}Q${x + 5 * k} ${y - 16 * k} ${x + 2 * k} ${y - 30 * k}`, "#7a4a2a", 3.4 * k) + [[-16, 4], [-13, -7], [14, -8], [17, 3], [2, -13]].map(([a, b]) => T(`M${x + 2 * k} ${y - 30 * k}Q${x + (a * 0.6 + 2) * k} ${y + (b - 38) * k} ${x + (a + 2) * k} ${y + (b - 25) * k}`, f, 3.6 * k)).join("");
+const nuage = (x: number, y: number, k: number, plus = 'opacity=".75"') => `<g ${plus}>${C(x, y, 7 * k, "#fff")}${C(x + 9 * k, y - 3 * k, 9 * k, "#fff")}${C(x + 19 * k, y, 6.5 * k, "#fff")}${R(x - 5 * k, y, 29 * k, 7 * k, "#fff", 3.5 * k)}</g>`;
+const vagues = (h: Hasard, de: number, f: string) => Array.from({ length: 7 }, (_, i) => { const x = h(-4, 130), y = de + 5 + i * ((104 - de) / 7), l = 7 + i * 1.5; return T(`M${x.toFixed(0)} ${y.toFixed(1)}q${l / 2} -3 ${l} 0t${l} 0`, f, 1.6 + i * 0.15); }).join("");
+const PAYSAGES: Record<string, (h: Hasard, l: (typeof LUMIERES)[number]) => string> = {
+  montagne: (h, [, , loin, clair, sombre]) => {
+    const x = h(62, 98), y = h(12, 26), g = x - h(48, 66), d = x + h(48, 66), n = h(18, 30), pente = (c: number, t: number) => x + (c - x) * t;
+    const neige = (a: number) => `${pente(g, a).toFixed(1)} ${(y + 82 * a).toFixed(1)}`, a = n / 82;
+    return cretes(h, 78, 34, loin) + P(`M${x} ${y}L${pente(d, 0.45) + h(2, 8)} ${y + 34}L${d} ${y + 82}H${g}L${pente(g, 0.5) - h(2, 8)} ${y + 38}Z`, "#8b93a7") + P(`M${x} ${y}L${pente(d, 0.45) + 5} ${y + 34}L${d} ${y + 82}H${x + h(4, 14)}L${x - h(2, 8)} ${y + 50}L${x + h(3, 8)} ${y + 28}Z`, "#646c85")
+      + P(`M${x} ${y}L${pente(d, a).toFixed(1)} ${y + n}L${x + 7} ${y + n - 7}L${x + 1} ${y + n + 6}L${x - 7} ${y + n - 6}L${neige(a)}Z`, "#fff") + collines(h, 90, clair) + sapin(h(8, 26), 98, h(0.8, 1.2), sombre) + sapin(h(32, 48), 103, h(0.7, 1), sombre) + sapin(h(118, 134), 101, h(0.8, 1.1), sombre) + sapin(h(138, 152), 106, h(0.8, 1.2), sombre);
+  },
+  volcan: (h, [, , loin, clair]) => {
+    const x = h(66, 94), y = h(32, 44), r = h(9, 14), g = x - h(56, 72), d = x + h(56, 72);
+    return cretes(h, 86, 18, loin) + [[0, 0, 9], [h(4, 9), -12, 12], [h(-6, 4), -27, 14], [h(6, 14), -38, 12]].map(([a, b, k]) => C(x + a, y - 6 + b, k, "#efe6df", 'opacity=".82"')).join("")
+      + P(`M${x - r} ${y}Q${x - r - 14} ${y + 42} ${g} 104H${d}Q${x + r + 14} ${y + 42} ${x + r} ${y}Z`, "#6b4a4a") + P(`M${x + 2} ${y}H${x + r}Q${x + r + 14} ${y + 42} ${d} 104H${x + 12}Q${x + 16} ${y + 34} ${x + 2} ${y}Z`, "#4d3338")
+      + `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="3.6" fill="#ffb03a"/>` + T(`M${x - 3} ${y + 1}Q${x - 9} ${y + 16} ${x - 4} ${y + 26}T${x - h(8, 14)} ${y + 48}`, "#ff6a2b", 4.5) + T(`M${x + 4} ${y + 1}Q${x + 6} ${y + 12} ${x + h(9, 14)} ${y + 24}`, "#ff8f3a", 3) + collines(h, 98, clair);
+  },
+  fleuve: (h, [, , loin, clair, sombre, eau, reflet]) => {
+    const x = h(66, 94), s = h(0, 1) < 0.5 ? 1 : -1, b = x + s * h(14, 28);
+    return cretes(h, 50, 26, loin) + collines(h, 54, clair) + P(`M${x - 2} 49H${x + 2}Q${x + 34 * s} 58 ${x + 10 * s} 68T${b + 32} 112H${b - 32}Q${x - 24 * s - 12} 84 ${x + 4 * s - 5} 70T${x - 2} 49Z`, eau)
+      + T(`M${x + 6 * s} 64q5 -2 9 0M${b - 6} 88q6 -3 12 0M${b - 16} 100q8 -3 16 0`, reflet, 2) + [[h(6, 30), 76, 0.8], [h(8, 22), 96, 1.2], [h(130, 150), 74, 0.8], [h(140, 152), 95, 1.2]].map(([a, c, k]) => sapin(a, c, k, sombre)).join("");
+  },
+  mer: (h, [, , , , sombre, eau, reflet]) => {
+    const x = h(40, 116), quoi = Math.floor(h(0, 4)), y = h(48, 58);
+    const objet = [
+      () => P(`M${x - 17} ${y + 9}H${x + 17}L${x + 11} ${y + 18}H${x - 11}Z`, "#8a4530") + P(`M${x + 1} ${y - 26}V${y + 6}H${x + 16}Z`, "#fff") + P(`M${x - 2} ${y - 20}V${y + 6}H${x - 13}Z`, "#ffd9c4"),
+      () => P(`M${x - 22} ${y + 14}L${x - 12} ${y - 14}L${x - 3} ${y - 4}L${x + 6} ${y - 22}L${x + 22} ${y + 14}Z`, "#f4fbff") + P(`M${x + 6} ${y - 22}L${x + 22} ${y + 14}H${x + 4}Z`, "#bfe0ee"),
+      () => P(`M${x} ${y + 16}Q${x - 4} ${y} ${x - 20} ${y - 8}Q${x - 6} ${y - 14} ${x} ${y - 3}Q${x + 6} ${y - 14} ${x + 20} ${y - 8}Q${x + 4} ${y} ${x + 5} ${y + 16}Z`, "#28405c") + T(`M${x - 12} ${y + 17}q6 -4 12 0t14 0`, "#fff", 2.6),
+      () => P(`M${x - 26} ${y + 15}Q${x - 10} ${y - 2} ${x + 8} ${y + 2}T${x + 28} ${y + 15}Z`, sombre) + P(`M${x - 6} ${y + 2}L${x - 4} ${y - 26}H${x + 4}L${x + 6} ${y + 2}Z`, "#fff") + R(x - 5, y - 16, 10, 6, "#d0402f") + R(x - 4, y - 33, 8, 7, "#ffd166", 1.5),
+    ][quoi]();
+    return R(-5, y, 170, 112 - y, eau) + objet + vagues(h, y + 14, reflet);
+  },
+  lac: (h, [, , loin, clair, sombre, eau, reflet]) => cretes(h, 56, 40, loin) + collines(h, 60, clair) + `<ellipse cx="${h(72, 88).toFixed(0)}" cy="84" rx="${h(60, 74).toFixed(0)}" ry="${h(17, 22).toFixed(0)}" fill="${eau}"/>` + T(`M${h(40, 60).toFixed(0)} 80h20M${h(80, 96).toFixed(0)} 88h22M${h(56, 76).toFixed(0)} 96h16`, reflet, 2.2) + [h(6, 16), h(20, 30), h(126, 136), h(142, 152)].map((x, i) => sapin(x, i % 3 ? 70 : 78, i % 3 ? 0.9 : 1.25, sombre)).join(""),
+  ile: (h, [, , , clair, sombre, eau, reflet]) => {
+    const x = h(70, 90), l = h(42, 58), quoi = Math.floor(h(0, 3));
+    return R(-5, 58, 170, 54, eau) + `<ellipse cx="${x}" cy="80" rx="${l + 8}" ry="9" fill="${reflet}" opacity=".6"/><ellipse cx="${x}" cy="78" rx="${l}" ry="8" fill="#f3dba0"/>`
+      + P(`M${x - l + 9} 77Q${x - l / 2} ${h(50, 62)} ${x - 4} ${h(42, 56)}T${x + l - 9} 77Z`, clair) + (quoi === 0 ? palmier(x - 16, 70, 1.05, sombre) + palmier(x + 18, 73, 0.85, sombre) : quoi === 1 ? P(`M${x - 24} 72L${x - 6} ${h(20, 30)}L${x + 4} 40L${x + 12} ${h(30, 36)}L${x + 28} 72Z`, sombre) + palmier(x + l - 20, 77, 0.6, sombre) : R(x - 6, 44, 10, 14, "#fff") + P(`M${x - 9} 45L${x - 1} 36L${x + 7} 45Z`, "#d0402f") + R(x + 8, 49, 12, 13, "#fff") + P(`M${x + 5} 50L${x + 14} 42L${x + 23} 50Z`, "#d0402f") + palmier(x - 24, 72, 0.8, sombre))
+      + vagues(h, 86, reflet);
+  },
+};
+const paysage = (lieu: string, n: string) => {
+  const h = suite(+n), l = LUMIERES[+n % LUMIERES.length];
+  const [x, y] = [h(18, 142), h(16, 28)];
+  return svg(`${R(0, 0, 160, 110, l[0])}${C(x, y, h(9, 14), l[1])}${lieu === "volcan" ? "" : nuage(h(0, 110), h(18, 34), h(0.6, 0.95))}${PAYSAGES[lieu](h, l)}`);
+};
+
 /* ---------- Astres : le même diamètre pour tous ---------- */
 const POINTS = [[14, 18], [34, 84], [22, 52], [138, 20], [150, 62], [126, 94], [60, 8], [104, 6], [52, 100]];
 const RELIEFS: Record<string, string> = {
@@ -355,6 +417,7 @@ const GENRES: Record<Dessin[0], (...reglages: string[]) => string> = {
   monument,
   tour,
   icone: (nom, ambiance) => icone(nom, ambiance),
+  paysage: (lieu, n) => paysage(lieu, n),
   astre: (couleur, genre) => astre(couleur, genre),
   voiture: (type, couleur) => voiture(type, couleur),
   enseigne: (nom, fond, encre) => enseigne(nom, fond, encre),

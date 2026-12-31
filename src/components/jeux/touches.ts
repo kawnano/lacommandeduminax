@@ -45,8 +45,8 @@ export const ACTIONS: Record<JeuClavier, ActionClavier[]> = {
     { id: "pause", libelle: "Pause", touches: ["P"] },
   ],
   plus: [
-    { id: "plus", libelle: "Plus", touches: ["ArrowUp", "Z"] },
-    { id: "moins", libelle: "Moins", touches: ["ArrowDown", "S"] },
+    { id: "gauche", libelle: "Carte de gauche", touches: ["ArrowLeft", "Q"] },
+    { id: "droite", libelle: "Carte de droite", touches: ["ArrowRight", "D"] },
   ],
   neuf: [
     { id: "g", libelle: "Gauche", touches: ["ArrowLeft", "Q"] },
@@ -61,7 +61,7 @@ const AUSSI: Record<JeuClavier, Record<string, string>> = {
   course: { A: "gauche", Z: "haut", W: "haut" },
   lucarne: { A: "g", W: "saut", Shift: "pouvoir" },
   quiz: {},
-  plus: { W: "plus" },
+  plus: { A: "gauche" },
   poids: { A: "gauche", W: "haut", Shift: "saisir" },
   neuf: { A: "g", Z: "saut", W: "saut" },
 };
