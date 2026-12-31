@@ -20,7 +20,7 @@ Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plu
 - [x] Retour du PO du 30/12 : beaucoup plus de cartes dans les sujets actuels, et plus de répétition d'une partie à l'autre.
 - [x] Partie classique ou un thème, huit thèmes, nouveaux paquets (30/12 au soir).
 - [x] Retours du 31/12 : Jeux vidéo sans YouTube (572 jeux), Nature à 1 463 cartes, toucher la bonne carte.
-- [x] Photos libres de Wikimedia Commons sur 3 753 cartes, avec la page des auteurs.
+- [x] Photos libres de Wikimedia Commons sur 3 751 cartes, avec la page des auteurs.
 - [x] Acteurs, animés, jaquettes et photos vérifiés en préproduction ; réserve comptée le 31/12 : 2 456 films, 1 615 acteurs, 915 séries, 390 animés, 4 640 morceaux, 1 255 albums, 953 artistes, 268 jaquettes (17 256 cartes en tout).
 - [x] Photos des joueurs, de la nature, des voitures et des aliments regardées (3 200), 42 changées, têtes coupées corrigées.
 - [ ] La musique, après la planche d'écoute.
