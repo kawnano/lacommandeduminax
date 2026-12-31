@@ -16,6 +16,7 @@ Fait l'après-midi : réglages Google et adresse de contact en préproduction, p
 Fait le 30/12 : un avis plus long, avec « les plus » et « les moins » (`docs/decisions/validees/2026-12-30-recos-avis-plus-longs.md`).
 
 Fait le 31/12 : la bande-annonce des films, séries, animés et jeux, lue sur le site (PR 243, `docs/decisions/validees/2026-12-31-recos-bandes-annonces.md`).
+Et « Jouer · Steam » sur les jeux (`docs/decisions/validees/2026-12-31-recos-steam.md`).
 
 Reste :
 - en production depuis la Version 233, clés de l'import posées le 30/12 (`docs/livraison/2026-12-26-recos-et-jeux.md`) ; un premier import sur le vrai site, par le PO ;

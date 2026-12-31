@@ -112,6 +112,11 @@ export async function fil(maintenant = Date.now()): Promise<EntreeFil[]> {
     .map(({ id, theme, vieux }) => ({ id, theme, vieux }));
 }
 
+function numeroSteam(cle: string | undefined): string | null {
+  const c = cle ? lireCle(cle) : null;
+  return c?.source.nom === "steam" ? c.id : null;
+}
+
 /** Les recos demandées, dans l'ordre demandé ; celles qui ont disparu sont sautées. */
 export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
   const demandes = [...new Set(ids.filter(estUuid))];
@@ -160,6 +165,7 @@ export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
       importable: r.auteurId !== moiId && importActif() && idPlaylistYoutube(r.lien) !== null,
       importee: copiees.has(id) ? `https://music.youtube.com/playlist?list=${copiees.get(id)}` : null,
       imdb: l.o?.imdb ?? null,
+      steam: numeroSteam(l.o?.cle),
       annonce: l.o?.annonce ? { video: l.o.annonce, ici: l.o.annonceIci } : null,
       reactions: (reacs.get(id) ?? []).map((x) => ({ de: x.compteId, valeur: x.valeur })),
       mots: (paroles.get(id) ?? []).map((x): MotReco => ({ id: x.id, de: x.compteId, texte: x.texte })),

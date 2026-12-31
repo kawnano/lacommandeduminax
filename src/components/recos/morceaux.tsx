@@ -2,7 +2,7 @@
 
 import { portraitNet } from "@/lib/figurines";
 import { imageSite } from "@/lib/images";
-import { lienCarte, lienEcouter, lienRegarder, nomSite, estCarte, NOM_SERVICE, SERVICES, THEME_DE, type GenreReco, type RecoDTO, type Service, type Stremio } from "@/lib/recos";
+import { lienCarte, lienEcouter, lienRegarder, lienSteam, nomSite, estCarte, NOM_SERVICE, SERVICES, THEME_DE, type GenreReco, type RecoDTO, type Service, type Stremio } from "@/lib/recos";
 import type { Id } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
 import { BoutonAnnonce } from "./Annonce";
@@ -12,7 +12,7 @@ import { choisirStremio, siRienNeSOuvre } from "./stremio";
 /** Un objet en 3D de Recos. */
 export function Objet({ nom, className }: { nom: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur
-  return <img src={imageSite(`/recos/${nom}.webp`)} alt="" className={className} decoding="async" draggable={false} />;
+  return <img src={imageSite(nom === "manette" ? "/menu/manette.webp" : `/recos/${nom}.webp`)} alt="" className={className} decoding="async" draggable={false} />;
 }
 
 export function Tete({ de, className = "tete" }: { de: Id; className?: string }) {
@@ -158,6 +158,7 @@ export function Ou({ r, retour }: { r: RecoDTO; retour?: Ouverte }) {
           </span>
         </button>
       )),
+    r.steam && <Dehors key="steam" href={lienSteam(r.steam)} objet="manette" titre="Jouer" sous="Steam" />,
     r.annonce && <BoutonAnnonce key="annonce" r={r} retour={retour} />,
     r.genre === "musique" &&
       (service ? (
