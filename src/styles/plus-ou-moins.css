@@ -81,7 +81,8 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 /* Une affiche est haute : on garde le haut, là où sont les visages. */
 .pm-art>img{object-fit:cover;object-position:50% 22%}
 .pm-art[data-entiere]>img{object-fit:contain;object-position:50% 50%}
-.pm-art[data-entiere]>img:first-child:not(:last-child){object-fit:cover;filter:blur(12px) brightness(.85);scale:1.2}
+.pm-art[data-attente]{position:absolute;inset:0}
+.pm-art[data-entiere]>.pm-flou{object-fit:cover;filter:blur(12px) brightness(.85);scale:1.2}
 .pm-art[data-vide]{display:grid;place-items:center;font:400 3rem/1 var(--titre);background:var(--pm-mur-fonce);color:var(--pm-craie)}
 .pm-art[data-vide] b{font-weight:400}
 .pm-bas{position:relative;padding:8px 10px 10px;display:grid;gap:1px;text-align:center}

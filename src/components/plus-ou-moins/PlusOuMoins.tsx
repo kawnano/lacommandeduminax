@@ -196,12 +196,15 @@ type Reponse = { choix: Choix; pris: boolean; /** Une fois jugée : la bonne car
 
 function CarteAffichee({ carte, entree, poids, choix, pris, verdict, toucher, ouvert, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; children: React.ReactNode } & Reponse) {
   const [cassee, setCassee] = useState(false);
+  const [arrivee, setArrivee] = useState(false);
   return (
     <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict} data-pris={pris || undefined}>
       {carte.image && !cassee ? (
         <div className="pm-art" data-entiere={ENTIERE.test(carte.id) || undefined}>
-          {ENTIERE.test(carte.id) && <img src={carte.image} alt="" draggable={false} />}
-          <img src={carte.image} alt="" draggable={false} onError={() => setCassee(true)} />
+          {/* Le dessin tient la place le temps que la photo arrive. */}
+          {carte.dessin && !arrivee && <div className="pm-art" data-attente dangerouslySetInnerHTML={{ __html: dessiner(carte.dessin) }} />}
+          {ENTIERE.test(carte.id) && arrivee && <img className="pm-flou" src={carte.image} alt="" draggable={false} />}
+          <img src={carte.image} alt="" draggable={false} ref={(i) => void (i?.complete && i.naturalWidth && setArrivee(true))} onLoad={() => setArrivee(true)} onError={() => setCassee(true)} />
         </div>
       ) : carte.dessin ? (
         <div className="pm-art" dangerouslySetInnerHTML={{ __html: dessiner(carte.dessin) }} />

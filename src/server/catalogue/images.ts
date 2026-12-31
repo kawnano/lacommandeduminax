@@ -72,6 +72,21 @@ const versionCache = (u: URL) => `${u.origin}${u.pathname}${u.hostname.includes(
 
 const cheminCache = (u: URL) => path.join(dossierFichiers(), "catalogue", `${createHash("sha256").update(versionCache(u)).digest("hex")}.webp`);
 
+/** Wikimedia refuse les demandes trop rapprochées : une photo par seconde, et au-delà de quelques secondes d'attente la carte garde son dessin. */
+export const RYTHME_WIKIMEDIA = { ecart: 1000, attente: 5000 };
+let prochaineWikimedia = 0;
+async function telechargerWikimedia(u: URL) {
+  for (let essai = 0; essai < 2; essai++) {
+    const quand = Math.max(Date.now(), prochaineWikimedia);
+    if (quand - Date.now() > RYTHME_WIKIMEDIA.attente) return null;
+    prochaineWikimedia = quand + RYTHME_WIKIMEDIA.ecart;
+    await new Promise<void>((r) => setTimeout(r, quand - Date.now()));
+    const image = await telecharger(u).catch(() => null);
+    if (image) return image;
+  }
+  return null;
+}
+
 /** Une photo remplit une carte haute, même prise en largeur : environ 640 pixels sur son petit côté, 1 000 au plus sur le grand, et les bords d'un panorama coupés. */
 async function cadrePhoto(photo: Sharp) {
   const { autoOrient } = await photo.metadata();
@@ -101,7 +116,7 @@ export async function imageAServir(brute: string | null, peutChercher: () => boo
   if (!peutChercher()) return null;
   let image: { octets: Uint8Array; mime: string } | null = null;
   for (const v of await variantes(u)) {
-    image = await telecharger(v).catch(() => null);
+    image = v.hostname === "upload.wikimedia.org" ? await telechargerWikimedia(v) : await telecharger(v).catch(() => null);
     if (image) break;
   }
   if (!image) return null;
