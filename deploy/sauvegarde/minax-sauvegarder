@@ -3,7 +3,7 @@
 #
 # Pour la préproduction et la production :
 #   - la base de données (pg_dump, format compressé de PostgreSQL) ;
-#   - les fichiers envoyés (photos, vidéos).
+#   - les fichiers envoyés (photos, vidéos), sans fichiers/catalogue : des affiches et des photos que le site reprend tout seul.
 # Gardées 14 jours dans /srv/minax/sauvegardes/AAAA-MM-JJ/.
 # Jamais sauvegardés : les secrets (mots de passe, CLE_REPONSES), qui restent dans /srv/minax/secrets/.
 #
@@ -32,7 +32,7 @@ for env in preprod production; do
   compose exec -T postgres pg_dump -U postgres -Fc --no-password "minax_$env" > "$CIBLE.partiel/base-$env.dump"
   echo "-- fichiers $env"
   if [ -d "$RACINE/donnees/$env/fichiers" ]; then
-    tar -czf "$CIBLE.partiel/fichiers-$env.tar.gz" -C "$RACINE/donnees/$env" fichiers
+    tar -czf "$CIBLE.partiel/fichiers-$env.tar.gz" --exclude=fichiers/catalogue -C "$RACINE/donnees/$env" fichiers
   fi
 done
 (cd "$CIBLE.partiel" && sha256sum ./* > SHA256SUMS)

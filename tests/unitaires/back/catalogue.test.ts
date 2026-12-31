@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { viderQuotas, reserver } from "@/server/catalogue/http";
 import { adresseAcceptee, imageCatalogue } from "@/server/catalogue/adresses";
-import { imageAServir } from "@/server/catalogue/images";
+import { imageAServir, RYTHME_WIKIMEDIA } from "@/server/catalogue/images";
 import * as catalogue from "@/server/catalogue/service";
 import { ficheAnime, fichePerso } from "@/server/catalogue/sources/anilist";
 import { ficheDeezer } from "@/server/catalogue/sources/deezer";
@@ -275,6 +275,21 @@ describe("images relayées par notre serveur", () => {
   const png = () => sharp({ create: { width: 800, height: 1200, channels: 3, background: "#c00" } }).png().toBuffer();
   const image = async () => new Response(new Uint8Array(await png()), { headers: { "Content-Type": "image/png" } });
   const fichiersCache = () => (existsSync(path.join(dossier, "catalogue")) ? readdirSync(path.join(dossier, "catalogue")) : []);
+
+  it("Wikimedia : une photo à la fois, un second essai si elle est refusée, et on n'attend pas trop", async () => {
+    Object.assign(RYTHME_WIKIMEDIA, { ecart: 60, attente: 100 });
+    const octets = new Uint8Array(await png());
+    const heures: number[] = [];
+    simulerFetch(() => (heures.push(Date.now()) === 1 ? new Response(null, { status: 429 }) : new Response(octets, { headers: { "Content-Type": "image/png" } })));
+    const u = (n: number) => `https://upload.wikimedia.org/wikipedia/commons/a/ab/Photo_${n}.png`;
+    expect(await imageAServir(u(0))).toMatchObject({ mime: "image/webp", garder: true });
+    expect(heures[1] - heures[0]).toBeGreaterThanOrEqual(55);
+    const file = await Promise.all([1, 2, 3, 4, 5].map((n) => imageAServir(u(n))));
+    expect(file.filter(Boolean).length).toBeLessThan(5);
+    for (let i = 1; i < heures.length; i++) expect(heures[i] - heures[i - 1]).toBeGreaterThanOrEqual(45);
+    expect((await sharp(file.find(Boolean)!.octets).metadata()).width).toBe(640);
+    rmSync(path.join(dossier, "catalogue"), { recursive: true });
+  });
 
   it("n'accepte que les serveurs d'images connus, en https", () => {
     expect(adresseAcceptee("https://s4.anilist.co/file/a.jpg")).not.toBeNull();

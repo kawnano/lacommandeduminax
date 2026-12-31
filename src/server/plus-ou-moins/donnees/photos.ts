@@ -1397,7 +1397,7 @@ villes-perpignan-france	Perpignan.jpg	Jean Tosti	domaine public	p
 villes-besancon-france	Besançon, la vieille ville vue depuis les Glacis.jpg	Wikipedro	CC BY-SA 4.0
 villes-orleans-france	Orléans, l'automne est là !.jpg	Anthony Bourgouin	CC BY-SA 4.0
 villes-saint-denis-seine-saint-denis	SAINT-DENIS - Canal St Denis, Pont Tournant & Basilique.JPG	Claude Shoshany	CC BY 2.5
-villes-rouen-france	Rouen mosaique.png	Foulques1996	CC BY-SA 4.0	p
+villes-rouen-france	Façade de la Cathédrale de Rouen.JPG	Philippe Roudaut	CC BY-SA 4.0
 villes-mulhouse-france	Mulhouse, Alsace, Rue du Sauvage (32701038458).jpg	Jorge Franganillo from Barcelona, Spain	CC BY 2.0
 villes-caen-france	Clochers de Caen.JPG	Roi.dagobert	CC BY-SA 3.0
 villes-nancy-france	Nancy, Place Stanislas, E.Héré, 1752-60.jpg	Parsifall	CC BY-SA 3.0
@@ -1405,7 +1405,7 @@ villes-montreuil-seine-saint-denis	Hôtel ville Montreuil Seine St Denis 15.jpg	
 villes-roubaix-france	Hôtel de ville (3).JPG	Mairie de roubaix	CC BY-SA 3.0
 villes-tourcoing-france	Tourcoing hotel ville 3-4.JPG	Velvet	CC BY-SA 3.0
 villes-avignon-france	Avignon, Palais des Papes depuis Tour Philippe le Bel by JM Rosier.jpg	Jean-Marc Rosier from rosier.pro	CC BY-SA 3.0
-villes-dunkerque-france	Dunkerquepaysage2.png	Pichasso	CC BY-SA 3.0
+villes-dunkerque-france	Dunkerque Belfried 01.jpg	Zairon	CC BY-SA 4.0
 villes-poitiers-france	Poitiers hill.jpg	Vermario at English Wikipedia	domaine public	p
 villes-versailles-france	Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 073.jpg	ToucanWings	CC BY-SA 3.0
 villes-creteil-france	Vue aérienne du lac de Créteil.jpg	Suaudeau	CC BY-SA 4.0
@@ -1451,7 +1451,7 @@ villes-edimbourg-royaume-uni	Edinburgh cityscapes - aerial - 2025-04-19 20.jpg	�
 villes-glasgow-royaume-uni	Glasgow - aerial - 2025-04-17 12.jpg	瑞丽江的河水	CC BY-SA 4.0
 villes-leeds-royaume-uni	Leeds Town Hall (11th March 2022).jpg	Mtaylor848	CC BY-SA 4.0
 villes-dublin-irlande	Dublin - aerial - 2025-07-07 01.jpg	瑞丽江的河水	CC BY-SA 4.0
-villes-belfast-royaume-uni	Wikibelfast1.jpg	Conor2k10	domaine public	p
+villes-belfast-royaume-uni	Belfast City Hall 2.jpg	Macnolete	CC BY 2.0
 villes-cardiff-royaume-uni	Cardiff Castle keep 2010.jpg	Gill Rickson profile	CC BY 2.0	p
 villes-bruxelles-belgique	Brussels ( Ank Kumar, Infosys Limited ) 10.jpg	Ank kumar	CC BY-SA 4.0
 villes-anvers-belgique	Amberes; vistas MAS 2.jpg	LBM1948	CC BY-SA 4.0
@@ -1491,7 +1491,7 @@ villes-ljubljana-slovenie	2021-07-28 Ljubljana-0881.jpg	Sieglinde Hankele	CC BY-
 villes-zagreb-croatie	Zagreb (29255640143).jpg	Nick Savchenko from Kiev, Ukraine	CC BY-SA 2.0
 villes-split-croatie	Ferry Port of Split, Croatia (48693924822).jpg	dronepicr	CC BY 2.0
 villes-dubrovnik-croatie	The walls of the fortress and View of the old city. panorama.jpg	Zysko serhii	CC BY-SA 4.0
-villes-belgrade-serbie	Fortress Belgrade.jpg	auteur inconnu	domaine public
+villes-belgrade-serbie	Kalemegdan - King's gate, Feb 2011.jpg	Михајло Анђелковић	CC BY-SA 3.0
 villes-sarajevo-bosnie-herzegovine	Sarajevo City Panorama.JPG	Julian Nyča	CC BY-SA 4.0
 villes-tirana-albanie	Tirana from South.jpg	Albinfo	CC BY-SA 3.0
 villes-skopje-macedoine-du-nord	Stone Bridge Skopje 4.jpg	kallerna	CC BY-SA 4.0
@@ -1601,7 +1601,6 @@ villes-kampala-ouganda	View from 7th floor on Crane Chambers at Kampala road - p
 villes-kigali-rwanda	Kigali2018Cropped.jpg	Adrien K	CC BY 2.0
 villes-khartoum-soudan	Elmek Nimir Bridge.jpg	Arwa51o	CC BY-SA 4.0
 villes-mogadiscio-somalie	Pictures from an armed convoy trip in Mogadishu.jpg	CT Snow	CC BY 2.0	p
-villes-djibouti-djibouti	Djibouti City.jpg	Skilla1st	CC BY-SA 3.0	p
 villes-le-cap-afrique-du-sud	Ciudad del Cabo desde Cabeza de León, Sudáfrica, 2018-07-22, DD 34.jpg	Diego Delso	CC BY-SA 4.0
 villes-johannesbourg-afrique-du-sud	Johannesburg CBD.jpg	Evan Bench	CC BY 2.0
 villes-durban-afrique-du-sud	Durban - panoramio - ---=XEON=---.jpg	---=XEON=---	CC BY 3.0
@@ -1654,7 +1653,7 @@ villes-pekin-chine	Skyline of Beijing CBD with B-5906 approaching (2021101617195
 villes-shanghai-chine	上海·上海市·（俯拍）.jpg	Legolas1024	CC BY-SA 4.0
 villes-canton-chine	Canton Tower 20220626 (cropped).jpg	Tim Wu	CC BY-SA 4.0
 villes-shenzhen-chine	The west panorama of Shenzhen2021.jpg	Charlie fong	CC BY-SA 4.0
-villes-chongqing-chine	Chongqing, China ESA23338300.jpeg	Contains modified Copernicus Sentinel data 2018	Attribution
+villes-chongqing-chine	Chongqing Nightscape.jpg	Jay Huang	CC BY 2.0
 villes-chengdu-chine	雪山下的成都市天际线 Chengdu skyline with snow capped mountains.jpg	FISU	CC BY 3.0
 villes-wuhan-chine	武汉黄鹤楼俯瞰.jpg	螺钉	CC BY-SA 4.0
 villes-xi-an-chine	西安钟楼2020 (1).jpg	ScareCriterion12	CC BY-SA 4.0
@@ -1753,7 +1752,6 @@ villes-cali-colombie	Panorámica nocturna de Cali 2023.jpg	Futbolero	CC BY-SA 4.
 villes-carthagene-des-indes-colombie	View of Cartagena from Convento de Santa Cruz de la Popa 01.jpg	Bernard Gagnon	CC BY-SA 4.0
 villes-caracas-venezuela	Caracas desde el ávila.jpg	Olga Berrios	CC BY 2.0
 villes-quito-equateur	FACHADA ASAMBLEA NACIONAL. QUITO, 20 DE FEBRERO 2020. 01.jpg	Asamblea Nacional del Ecuador	CC BY-SA 2.0
-villes-guayaquil-equateur	Gye13.jpg	Yyntl	CC BY-SA 4.0
 villes-lima-perou	Plaza Mayor de Lima-1.jpg	JulioKuLu	CC BY-SA 4.0
 villes-cuzco-perou	Cusco, Sacsayhuamán - panoramio.jpg	gertrudis2010	CC BY-SA 3.0
 villes-la-paz-bolivie	La Paz-center.jpg	auteur inconnu	CC BY-SA 3.0
