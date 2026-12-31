@@ -1,3 +1,4 @@
+import { imageSite } from "@/lib/images";
 import type { Dessin } from "@/lib/plus-ou-moins";
 
 /**
@@ -308,7 +309,7 @@ const AMBIANCES: Record<string, readonly [string, string]> = {
   prune: ["#633a86", C(80, 55, 47, "#774b9c")],
   nuit: ["#28365e", C(80, 55, 47, "#35467a")],
 };
-const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="/jeux/plus-ou-moins/icones/${nom}.svg" x="40" y="15" width="80" height="80"/>`); };
+const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="${imageSite(`/jeux/plus-ou-moins/icones/${nom}.svg`)}" x="40" y="15" width="80" height="80"/>`); };
 
 /* ---------- Montagnes, volcans, fleuves, mers, lacs, îles : un paysage tiré au sort par carte, toujours le même pour elle ---------- */
 /** Une suite de nombres entre 0 et 1, toujours la même pour un même paysage. */
