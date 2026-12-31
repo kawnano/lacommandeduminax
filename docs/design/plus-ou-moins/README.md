@@ -73,8 +73,8 @@ Le PO, 30/12 au soir : de meilleures catégories, plus de sujets, et « la mani�
 | Séries | séries (1 100 au plus), animés (400 au plus) | épisodes, saisons, note, début, fin |
 | Musique | morceaux, artistes, albums | voir plus haut |
 | Géographie | 193 pays, 416 villes, 141 monuments | voir plus haut ; habitants, distance de Paris, nord ou sud, altitude ; hauteur, étages, ouverture |
-| Jeux vidéo | 572 jeux | exemplaires vendus, sortie |
-| Nature | 1 463 cartes : 345 animaux, 93 dinosaures et bêtes disparues, 133 chiens, 231 sommets, 189 fleuves, 169 mers et lacs, 262 îles, 41 astres | vitesse, poids, taille, longévité, gestation ; hauteur ; longueur, débit ; superficie, profondeur ; diamètre, découverte, orbite, gravité |
+| Jeux vidéo | 572 jeux | exemplaires vendus, sortie, note de la presse |
+| Nature | 1 463 cartes : 345 animaux, 93 dinosaures et bêtes disparues, 133 chiens, 231 sommets, 189 fleuves, 169 mers et lacs, 262 îles, 41 astres | vitesse, poids, longévité, gestation ; longueur, époque ; garrot ; altitude, première ascension ; longueur, débit ; superficie, profondeur ; habitants, sommet ; diamètre, découverte, orbite, gravité |
 | Quotidien | 263 voitures, 303 marques, 198 aliments | puissance, vitesse, lancement ; création ; calories, sucre, protéines, gras pour 100 g |
 
 **Les cartes écrites** sont dans `src/server/plus-ou-moins/donnees/`, une par ligne, de la plus connue à la moins connue. Relevées par script le 31/12/2026 : Wikipédia confrontée à Wikidata (une valeur sur laquelle elles ne s'accordent pas est absente), base de l'USDA (SR 28, domaine public) pour les aliments. Les fichiers de travail et le script sont dans le dossier partagé du projet, `plus-ou-moins/`.
