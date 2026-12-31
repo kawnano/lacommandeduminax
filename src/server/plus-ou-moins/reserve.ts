@@ -9,7 +9,8 @@ import { db } from "../db";
 import { modeSimulation } from "../mode";
 import { ARTISTES_CONNUS } from "./artistes";
 import { acteursDuFilm, albumsDe, artistesDuMoment, chercherArtiste, jaquette, lireActeur, lireAlbum, lireArtiste, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
-import { FIXES, type IdPaquet, type Ligne } from "./contenu";
+import { FIXES, idFixe, type IdPaquet, type Ligne } from "./contenu";
+import { adressePhoto } from "./photos";
 import type { Carte, Paquet, Paquets } from "./tirage";
 
 /**
@@ -67,10 +68,6 @@ function completer(v: Carte["valeurs"]): Carte["valeurs"] {
   const r = v.recettes && v.budget ? Math.round((v.recettes / v.budget) * 10) / 10 : 0;
   return r > 0 ? { ...v, rentabilite: r } : v;
 }
-
-/** L'adresse d'une carte écrite à la main : tirée de son nom, elle ne bouge pas quand on en ajoute d'autres. */
-const idFixe = (paquet: IdPaquet, nom: string, sous: string | null) =>
-  `${paquet}-${`${nom} ${sous ?? ""}`.replace(/œ/g, "oe").replace(/\+/g, " plus").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
 function paquetFixe(id: IdPaquet): Paquet {
   const { mesures, lignes } = FIXES[id];
@@ -140,6 +137,15 @@ async function vue() {
     // Les jeux vidéo gardent nos valeurs ; la réserve ne leur apporte que leur jaquette.
     paquets.jeux = { ...paquets.jeux, cartes: paquets.jeux.cartes.map((c) => (images.has(c.id) ? { ...c, image: `/api/plus-ou-moins/image/${c.id}` } : c)) };
   }
+  // Les autres cartes écrites à la main : leur photo libre, si elles en ont une ; le dessin reste dessous si elle n'arrive pas.
+  if (!cataloguesCoupes())
+    for (const p of Object.values(paquets))
+      p.cartes = p.cartes.map((c) => {
+        const photo = c.image ? null : adressePhoto(c.id);
+        if (!photo) return c;
+        images.set(c.id, photo);
+        return { ...c, image: `/api/plus-ou-moins/image/${c.id}` };
+      });
   return (e.vue = { le: Date.now(), paquets, images });
 }
 

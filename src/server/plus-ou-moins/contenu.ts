@@ -332,3 +332,7 @@ export const FIXES = {
   },
 } satisfies Record<string, { mesures: readonly IdMesure[]; lignes: readonly Ligne[] }>;
 export type IdPaquet = keyof typeof FIXES;
+
+/** L'adresse d'une carte écrite à la main : tirée de son nom, elle ne bouge pas quand on en ajoute d'autres. */
+export const idFixe = (paquet: IdPaquet, nom: string, sous: string | null) =>
+  `${paquet}-${`${nom} ${sous ?? ""}`.replace(/œ/g, "oe").replace(/\+/g, " plus").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;

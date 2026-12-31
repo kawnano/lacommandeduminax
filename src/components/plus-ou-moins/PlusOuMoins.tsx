@@ -189,6 +189,9 @@ const NOM_LONG = 22;
 const MOT_LONG = 13;
 const plusLongMot = (nom: string) => Math.max(...nom.split(/[ -]/).map((m) => m.length));
 
+/** Une bête ou une voiture se montre de la tête à la queue : photo entière, posée sur elle-même en flou. */
+const ENTIERE = /^(animaux|dinosaures|chiens|voitures)-/;
+
 type Reponse = { choix: Choix; pris: boolean; /** Une fois jugée : la bonne carte, ou celle touchée à tort. */ verdict?: boolean; toucher?: () => void; ouvert: boolean };
 
 function CarteAffichee({ carte, entree, poids, choix, pris, verdict, toucher, ouvert, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; children: React.ReactNode } & Reponse) {
@@ -196,7 +199,8 @@ function CarteAffichee({ carte, entree, poids, choix, pris, verdict, toucher, ou
   return (
     <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict} data-pris={pris || undefined}>
       {carte.image && !cassee ? (
-        <div className="pm-art">
+        <div className="pm-art" data-entiere={ENTIERE.test(carte.id) || undefined}>
+          {ENTIERE.test(carte.id) && <img src={carte.image} alt="" draggable={false} />}
           <img src={carte.image} alt="" draggable={false} onError={() => setCassee(true)} />
         </div>
       ) : carte.dessin ? (
@@ -288,7 +292,7 @@ function Commandes() {
 function Sources() {
   return (
     <p className="pm-sources">
-      Films, acteurs, séries et animés : TMDB. Musique : Deezer. Jaquettes : Steam. Aliments : USDA. Le reste : Wikipédia et Wikidata. Icônes :{" "}
+      Films, acteurs, séries et animés : TMDB. Musique : Deezer. Jaquettes : Steam. Aliments : USDA. Le reste : Wikipédia et Wikidata. Photos : <Link href="/jeux/plus-ou-moins/photos">Wikimedia Commons</Link>. Icônes :{" "}
       <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">CC BY 3.0</a>. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
     </p>
   );

@@ -8,11 +8,11 @@
 
 ## Ce qui est décidé
 1. La partie classique mélange tout ; un seul bouton rouge la lance.
-2. Un thème se choisit en le touchant : Football, Cinéma, Séries, Musique, Géographie, Geek, Nature, Quotidien.
+2. Un thème se choisit en le touchant : Football, Cinéma, Séries, Musique, Géographie, Jeux vidéo, Nature, Quotidien (« Geek » jusqu'au 31/12).
 3. Le plus de cartes et de questions possible dans chacun, avec des valeurs vérifiées.
 
 ## Choisi par l'équipe, à lui montrer
-La composition des thèmes qu'il n'a pas nommés (Geek, Nature, Quotidien) et les animés rangés avec les séries.
+La composition des thèmes qu'il n'a pas nommés (Nature, Quotidien) et les animés rangés avec les séries.
 
-## Ce qui attend sa réponse
-Les photos libres de Wikimedia Commons, lues par notre serveur : un service de plus, donc son accord. En attendant, des dessins.
+## La suite, le 31/12
+Ses réponses (Jeux vidéo, Nature, disposition, photos libres) : `2026-12-31-plus-ou-moins-toucher-la-carte-et-photos.md`.

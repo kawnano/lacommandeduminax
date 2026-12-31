@@ -24,6 +24,8 @@ const HOTES: Record<string, "relayer" | "garder"> = {
   "covers.openlibrary.org": "garder",
   "archive.org": "garder",
   "image.tmdb.org": "garder",
+  // Les photos libres de Plus ou moins (src/server/plus-ou-moins/photos.ts) ; crédits sur /jeux/plus-ou-moins/photos.
+  "upload.wikimedia.org": "garder",
 };
 
 /** Hôte d'images connu ? (Les couvertures Open Library redirigent vers les serveurs d'archive.org.) */
