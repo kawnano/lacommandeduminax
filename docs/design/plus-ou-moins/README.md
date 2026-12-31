@@ -5,7 +5,7 @@ Demande du PO le 22/12/2026 : « propose moi une maquette du jeu plus ou moins �
 En local : ouvrir `maquette/index.html` avec un petit serveur (`npx serve docs/design/plus-ou-moins/maquette`).
 
 ## Le jeu
-Jeu solo, le monde du Gorille : il tient une barre au-dessus de la tête. Une question (« Note du public »), deux cartes, la valeur de la première est connue. La seconde vaut-elle plus ou moins ?
+Jeu solo, le monde du Gorille : il tient une barre au-dessus de la tête. Une question (« Note du public »), deux cartes, la valeur de la première est connue. La seconde vaut-elle plus ou moins ? Depuis le 31/12, on ne répond plus par « plus » ou « moins » : on touche la carte qui répond à la question.
 
 - Bonne réponse : des disques s'ajoutent, la seconde carte devient la première, et **la question change**.
 - Plus les deux valeurs sont proches, plus le disque est lourd : +10, +20, +30 ou +40 kg.
@@ -16,9 +16,11 @@ Jeu solo, le monde du Gorille : il tient une barre au-dessus de la tête. Une qu
 Sur le site, les valeurs sont dans `REGLES`, en haut de `src/lib/plus-ou-moins.ts`.
 
 ## Les écrans
-Modèle commun des jeux (`docs/design/accueil-jeux/README.md`) : l'accueil joue tout seul, un bouton rouge « Soulever », l'aide sous « ? ». Rien ne défile. Clavier : flèches haut et bas. Le temps s'arrête et les cartes se cachent quand une feuille est ouverte.
+Modèle commun des jeux (`docs/design/accueil-jeux/README.md`) : l'accueil joue tout seul, un bouton rouge « Soulever », l'aide sous « ? ». Rien ne défile. Clavier : flèches gauche et droite, une par carte. Le temps s'arrête et les cartes se cachent quand une feuille est ouverte.
 
-**En jeu, depuis le 23/12** (`docs/decisions/validees/2026-12-23-plus-ou-moins-question-et-cartes.md`, la maquette montre encore l'ancienne place) : la question en plaque dorée juste au-dessus des cartes, puis les deux cartes, qui prennent la place, puis les réponses. Le Gorille est petit : en haut au téléphone, entre les deux cartes sur ordinateur et téléphone couché. Un dessin sur une carte haute garde son sujet entier, son ciel et son sol s'étirent.
+**En jeu, depuis le 23/12** (`docs/decisions/validees/2026-12-23-plus-ou-moins-question-et-cartes.md`, la maquette montre encore l'ancienne place) : la question en plaque dorée juste au-dessus des cartes, puis les deux cartes, qui prennent la place. Le Gorille est petit : en haut au téléphone, entre les deux cartes sur ordinateur et téléphone couché. Un dessin sur une carte haute garde son sujet entier, son ciel et son sol s'étirent.
+
+**Répondre, depuis le 31/12** (`docs/decisions/validees/2026-12-31-plus-ou-moins-toucher-la-carte-et-photos.md`) : la question est entière et parle comme on parle (« Où coule le plus d'eau ? », 30 signes au plus, dans `MESURES`). Chaque carte est un bouton : à gauche la valeur connue, à droite celle à deviner. Après la réponse, la bonne carte passe au vert ; si on a touché l'autre, elle passe à l'orange.
 
 ## Le contenu
 Avis du PO le 22/12 : « Entre nous » enlevé (« j'aime pas »), Pays et Monuments gardés (« c'est déjà cool »), les bases de films, séries et musique du site doivent rendre le jeu presque infini. Puis : « ça doit être plus varié, on peut faire des comparaisons sur toutes les métriques possibles, note du public, recette, longueur » ; « sur le reste j'aime beaucoup ».
@@ -71,15 +73,17 @@ Le PO, 30/12 au soir : de meilleures catégories, plus de sujets, et « la mani�
 | Séries | séries (1 100 au plus), animés (400 au plus) | épisodes, saisons, note, début, fin |
 | Musique | morceaux, artistes, albums | voir plus haut |
 | Géographie | 193 pays, 416 villes, 141 monuments | voir plus haut ; habitants, distance de Paris, nord ou sud, altitude ; hauteur, étages, ouverture |
-| Geek | 291 jeux vidéo, 178 chaînes YouTube (réserve) | exemplaires vendus, sortie ; abonnés, vues, vidéos, année de création |
-| Nature | 149 animaux, 41 astres | vitesse, poids, longévité, gestation ; diamètre, découverte, orbite, gravité |
+| Jeux vidéo | 572 jeux | exemplaires vendus, sortie |
+| Nature | 1 463 cartes : 345 animaux, 93 dinosaures et bêtes disparues, 133 chiens, 231 sommets, 189 fleuves, 169 mers et lacs, 262 îles, 41 astres | vitesse, poids, taille, longévité, gestation ; hauteur ; longueur, débit ; superficie, profondeur ; diamètre, découverte, orbite, gravité |
 | Quotidien | 263 voitures, 303 marques, 198 aliments | puissance, vitesse, lancement ; création ; calories, sucre, protéines, gras pour 100 g |
 
 **Les cartes écrites** sont dans `src/server/plus-ou-moins/donnees/`, une par ligne, de la plus connue à la moins connue. Relevées par script le 31/12/2026 : Wikipédia confrontée à Wikidata (une valeur sur laquelle elles ne s'accordent pas est absente), base de l'USDA (SR 28, domaine public) pour les aliments. Les fichiers de travail et le script sont dans le dossier partagé du projet, `plus-ou-moins/`.
 
-**La réserve lit en plus** : chez TMDB, les cinq premiers rôles des 400 films les plus vus et des 200 films français les plus vus, et les animés japonais ; chez YouTube, les chaînes de `donnees/chaines.ts` (quatre appels par semaine, rien n'est gardé plus de 29 jours, ses conditions en demandent 30 au plus) ; chez Steam, la jaquette des jeux dont le titre est exactement le même. Un paquet de moins de huit cartes n'est pas joué.
+**La réserve lit en plus** : chez TMDB, les cinq premiers rôles des 400 films les plus vus et des 200 films français les plus vus, et les animés japonais ; chez Steam, la jaquette des jeux dont le titre est exactement le même. Un paquet de moins de huit cartes n'est pas joué.
 
-**Les dessins** (`dessins.ts`) : maillot de la sélection au nom du joueur, cinq gratte-ciel, astres, quatre carrosseries, enseignes au nom de la marque (jamais un logo). Un dessin ne donne pas la réponse : même taille pour tous. Animaux, aliments et jeux : icônes de [game-icons.net](https://game-icons.net), CC BY 3.0, copiées chez nous et citées sous « Comment jouer ». Une carte qui a une vraie image la montre ; si l'image manque, son dessin la remplace.
+**Les dessins** (`dessins.ts`) : maillot de la sélection au nom du joueur, cinq gratte-ciel, astres, paysages (sommets, fleuves, mers, îles), quatre carrosseries, enseignes au nom de la marque (jamais un logo). Un dessin ne donne pas la réponse : même taille pour tous. Animaux, aliments et jeux : icônes de [game-icons.net](https://game-icons.net), CC BY 3.0, copiées chez nous et citées sous « Comment jouer ». Une carte qui a une vraie image la montre ; si l'image manque, son dessin la remplace.
+
+**Les photos** (depuis le 31/12) : 3 762 cartes en ont une, de Wikimedia Commons, sous licence libre seulement (domaine public, CC0, CC BY, CC BY-SA, licence Art Libre…). La liste est dans `donnees/photos.ts` : carte, fichier, auteur, licence. Notre serveur prend chaque photo à la première demande, la réduit (640 px, webp) et la garde ; le navigateur ne va jamais chez Wikimedia. Tant qu'elle n'est pas là, ou si les catalogues sont coupés, le dessin est montré. Animaux, dinosaures, chiens et voitures se montrent en entier, posés sur leur photo floutée ; les autres remplissent la carte. Écartés : montages de villes, cartes, drapeaux, photos à côté du sujet ; une centaine a été remplacée ou écartée. Les auteurs sont cités sur `/jeux/plus-ou-moins/photos`, liée sous « Comment jouer ». Marques, pays et jeux gardent enseignes, drapeaux et jaquettes.
 
 **Une question n'est plus posée deux fois de suite** dans le même paquet : quand la carte ne sait répondre qu'à celle-là, on change de paquet.
 
@@ -92,7 +96,7 @@ Le PO, 30/12 au soir : de meilleures catégories, plus de sujets, et « la mani�
 - Pays : [Worldometer, 2026](https://www.worldometers.info/fr/population-mondiale/population-par-pays/). Monuments : **de mémoire**, sauf la Sagrada Família ; à vérifier avant construction.
 - Le classement de fin est inventé.
 
-Tous les dessins sont faits par nous (`maquette/dessins.js`) : aucun logo, aucune affiche ni photo reprise.
+Tous les dessins sont faits par nous (`maquette/dessins.js`) : aucun logo, aucune affiche ni photo reprise dans la maquette.
 
 ## Sur le site
 - **La réserve** (`src/server/plus-ou-moins/reserve.ts`, table `carte_plus`) : notre serveur lit les films et séries les plus votés chez TMDB, les artistes et morceaux connus chez Deezer, en fond, deux fois par jour au plus et avec la moitié du quota. Une partie n'attend jamais un service extérieur. Une carte est relue au bout de 30 jours et oubliée à 90.

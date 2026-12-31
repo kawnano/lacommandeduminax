@@ -4,8 +4,12 @@ import { existsSync } from "node:fs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { mesure, MESURES, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
 import { dessiner } from "@/components/plus-ou-moins/dessins";
+import { adresseAcceptee } from "@/server/catalogue/adresses";
 import { acteurLu, albumLu, albumsDe, anneeSure, artisteLu, chercherArtiste, filmLu, jaquette, serieLue, titreLu, titresDe } from "@/server/plus-ou-moins/catalogues";
+import { FIXES, idFixe, type IdPaquet, type Ligne } from "@/server/plus-ou-moins/contenu";
+import { PHOTOS } from "@/server/plus-ou-moins/donnees/photos";
 import { fermer, ouvrir, repondre } from "@/server/plus-ou-moins/parties";
+import { adressePhoto, creditsPhotos, pageLicence } from "@/server/plus-ou-moins/photos";
 import { lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
 import type { Paquets } from "@/server/plus-ou-moins/tirage";
 import { avancer, cercle, commencer, ecartDe, jouables, reponseJuste, tourDTO } from "@/server/plus-ou-moins/tirage";
@@ -402,5 +406,30 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
     appels.length = 0;
     await reserve.remplir();
     expect(appels.filter((a) => /\/(movie|tv)\/990/.test(a))).toEqual([]);
+  });
+});
+
+describe("plus ou moins : les photos libres", () => {
+  it("chaque photo va à une carte, a son auteur et une licence qui permet de s'en servir", () => {
+    const cartes = new Set(Object.entries(FIXES).flatMap(([id, p]) => (p.lignes as readonly Ligne[]).map(([nom, sous]) => idFixe(id as IdPaquet, nom, sous))));
+    const lignes = PHOTOS.trim().split("\n").map((l) => l.split("\t"));
+    expect(new Set(lignes.map(([id]) => id)).size).toBe(lignes.length);
+    for (const [id, fichier, auteur, licence] of lignes) {
+      expect(cartes, id).toContain(id);
+      expect(fichier, id).toMatch(/\.(jpe?g|png|webp)$/i);
+      expect(auteur, id).toBeTruthy();
+      expect(licence, id).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|domaine public|Attribution|KOGL Type 1|Licence Art Libre$|usage libre$)/);
+    }
+    // Chacune est créditée sur la page des photos.
+    expect(creditsPhotos().reduce((n, l) => n + l.photos.length, 0)).toBe(lignes.length);
+  });
+
+  it("l'adresse d'une photo est celle de Wikimedia, et rien que la sienne", () => {
+    const u = adressePhoto("villes-paris-france");
+    expect(u).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/960px-[^/]+$/);
+    expect(adresseAcceptee(u)).not.toBeNull();
+    expect(adressePhoto("villes-nulle-part")).toBeNull();
+    expect(pageLicence("CC BY-SA 3.0 de")).toBe("https://creativecommons.org/licenses/by-sa/3.0/de/deed.fr");
+    expect(pageLicence("domaine public")).toBeNull();
   });
 });

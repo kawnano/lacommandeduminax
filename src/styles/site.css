@@ -183,7 +183,12 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .bouton.self-start{justify-self:start}.bouton.self-center{justify-self:center}
 
 /* « Tes données » : une page à lire, sur une seule colonne. */
-.tes-donnees{display:grid;gap:var(--e3);width:100%;max-width:40rem;margin-inline:auto;padding-bottom:var(--e6);line-height:1.5}
+.tes-donnees{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3);width:100%;max-width:40rem;margin-inline:auto;padding-bottom:var(--e6);line-height:1.5}
 .tes-donnees h2{margin-top:var(--e3);font-size:1.125rem;font-weight:var(--fort)}
 .tes-donnees ul{display:grid;gap:var(--e2);padding-left:1.25rem;list-style:disc}
+.tes-donnees .classements-tete a,.tes-donnees .credits-listes a{text-decoration:none}
+.tes-donnees li,.tes-donnees p{min-width:0;overflow-wrap:anywhere}
+.credits-listes{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.credits-listes a{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:0 1em;border-radius:var(--r-bouton);background:var(--creux);font-weight:var(--fort)}
+.credits-listes [aria-current]{background:var(--texte);color:var(--surface)}
 .tes-donnees a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}

@@ -80,6 +80,8 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 .pm-art>svg{inset:auto;left:50%;top:50%;translate:-50% -50%;width:auto;height:max(68.75cqw,min(100cqh,96cqw));aspect-ratio:160/110;max-width:none;overflow:visible}
 /* Une affiche est haute : on garde le haut, là où sont les visages. */
 .pm-art>img{object-fit:cover;object-position:50% 22%}
+.pm-art[data-entiere]>img{object-fit:contain;object-position:50% 50%}
+.pm-art[data-entiere]>img:first-child:not(:last-child){object-fit:cover;filter:blur(12px) brightness(.85);scale:1.2}
 .pm-art[data-vide]{display:grid;place-items:center;font:400 3rem/1 var(--titre);background:var(--pm-mur-fonce);color:var(--pm-craie)}
 .pm-art[data-vide] b{font-weight:400}
 .pm-bas{position:relative;padding:8px 10px 10px;display:grid;gap:1px;text-align:center}

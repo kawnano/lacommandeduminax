@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { placeLibre, placeMinimale } from "../fichiers/limites";
 import { dossierFichiers } from "../fichiers/stockage";
 import { adresseAcceptee, genreHote } from "./adresses";
@@ -72,6 +72,14 @@ const versionCache = (u: URL) => `${u.origin}${u.pathname}${u.hostname.includes(
 
 const cheminCache = (u: URL) => path.join(dossierFichiers(), "catalogue", `${createHash("sha256").update(versionCache(u)).digest("hex")}.webp`);
 
+/** Une photo remplit une carte haute, même prise en largeur : environ 640 pixels sur son petit côté, 1 000 au plus sur le grand, et les bords d'un panorama coupés. */
+async function cadrePhoto(photo: Sharp) {
+  const { autoOrient } = await photo.metadata();
+  const rapport = Math.min(2.4, Math.max(0.66, autoOrient.width / autoOrient.height));
+  const width = Math.min(1000, 640 * Math.max(1, rapport));
+  return { width: Math.round(width), height: Math.round(width / rapport), fit: "cover" as const, withoutEnlargement: true };
+}
+
 /**
  * L'image à renvoyer au navigateur, ou null (adresse refusée, image introuvable ou illisible).
  * `peutChercher` : demandé seulement si l'image n'est pas déjà chez nous.
@@ -99,11 +107,8 @@ export async function imageAServir(brute: string | null, peutChercher: () => boo
   if (!image) return null;
   let webp: Buffer;
   try {
-    webp = await sharp(image.octets, { limitInputPixels: 40_000_000, animated: false })
-      .rotate()
-      .resize({ width: 500, height: 750, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toBuffer();
+    const lue = sharp(image.octets, { limitInputPixels: 40_000_000, animated: false }).rotate();
+    webp = await (u.hostname === "upload.wikimedia.org" ? lue.resize(await cadrePhoto(lue)).webp({ quality: 74 }) : lue.resize({ width: 500, height: 750, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 })).toBuffer();
   } catch {
     return null;
   }

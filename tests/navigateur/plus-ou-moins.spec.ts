@@ -38,8 +38,9 @@ async function jouerJusquALaFin(page: Page, pendant?: () => Promise<void>): Prom
   await expect(async () => {
     if (await fin(page).isVisible()) return;
     const plus = page.locator("[data-choix=plus]");
-    if ((await plus.getAttribute("aria-disabled")) === null) {
-      await plus.click();
+    // La carte peut disparaître entre-temps, remplacée par le résultat : on ne l'attend pas.
+    if ((await plus.getAttribute("aria-disabled", { timeout: 1000 })) === null) {
+      await plus.click({ timeout: 1000 });
       await pendant?.();
     }
     await expect(fin(page)).toBeVisible({ timeout: 300 });
