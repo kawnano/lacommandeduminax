@@ -1,19 +1,22 @@
 import "server-only";
-import { desc, gt, lt } from "drizzle-orm";
+import { and, desc, eq, gt, lt } from "drizzle-orm";
 import type { IdMesure } from "@/lib/plus-ou-moins";
 import { cartePlus } from "../../../db/schema";
 import { adresseAcceptee } from "../catalogue/adresses";
 import { cataloguesCoupes } from "../catalogue/service";
 import { tmdb } from "../catalogue/sources/tmdb";
+import { youtube } from "../catalogue/sources/youtube";
 import { db } from "../db";
 import { modeSimulation } from "../mode";
 import { ARTISTES_CONNUS } from "./artistes";
-import { albumsDe, artistesDuMoment, chercherArtiste, lireAlbum, lireArtiste, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
-import { FIXES, type IdPaquet } from "./contenu";
+import { acteursDuFilm, albumsDe, artistesDuMoment, chercherArtiste, jaquette, lireActeur, lireAlbum, lireArtiste, lireChaines, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
+import { FIXES, type IdPaquet, type Ligne } from "./contenu";
+import { CHAINES } from "./donnees/chaines";
 import type { Carte, Paquet, Paquets } from "./tirage";
 
 /**
- * La réserve de cartes : des milliers de films, séries, artistes, morceaux et albums connus, avec leurs vraies valeurs, dans notre base.
+ * La réserve de cartes : des milliers de films, acteurs, séries, animés, artistes, morceaux, albums et chaînes connus, avec leurs vraies valeurs,
+ * dans notre base ; et les jaquettes des jeux vidéo que Steam connaît.
  * Elle se remplit toute seule en arrière-plan quand quelqu'un ouvre le jeu, sans faire attendre personne et sans gêner la recherche
  * d'œuvres (la moitié du quota au plus). Une partie ne contacte jamais un catalogue. Tant qu'un paquet n'est pas assez rempli,
  * ses cartes écrites à la main le remplacent.
@@ -23,6 +26,9 @@ const JOUR = 86_400_000;
 /** Une carte est relue tous les mois (notes, épisodes, fans) ; jamais relue depuis trois mois, elle est oubliée. */
 const A_RELIRE = 30 * JOUR;
 const A_OUBLIER = 90 * JOUR;
+/** YouTube demande de ne rien garder plus de trente jours sans le relire. */
+const YOUTUBE_A_RELIRE = 7 * JOUR;
+const YOUTUBE_A_OUBLIER = 29 * JOUR;
 /** En dessous, un paquet garde ses cartes écrites à la main. */
 const PAQUET_MIN = 60;
 const VUE_MS = 10 * 60_000;
@@ -32,6 +38,10 @@ const PAGES_FILMS = 100;
 const PAGES_FILMS_FRANCAIS = 25;
 const PAGES_SERIES = 50;
 const PAGES_SERIES_FRANCAISES = 5;
+const PAGES_ANIMES = 20;
+/** Les acteurs des films de ces premières pages : les plus vus, et les plus vus en France. */
+const PAGES_ACTEURS = 20;
+const PAGES_ACTEURS_FRANCAIS = 10;
 /** Ce qu'on garde d'un artiste choisi par nous, et d'un de ses voisins. */
 const CHOISI = { titres: 8, albums: 3 };
 const VOISIN = { titres: 3, albums: 1 };
@@ -40,6 +50,9 @@ const VOISIN = { titres: 3, albums: 1 };
 const MESURES_RESERVE = {
   films: ["recettes", "duree", "note", "sortie", "budget", "rentabilite"],
   series: ["episodes", "saisons", "note", "debut", "finSerie"],
+  animes: ["episodes", "saisons", "note", "debut", "finSerie"],
+  acteurs: ["naissance", "premierFilm", "filmsTournes", "noteFilms"],
+  youtubeurs: ["abonnes", "vuesYoutube", "videos", "chaine"],
   artistes: ["fans"],
   titres: ["dureeTitre", "sortie", "tempo", "popularite"],
   albums: ["dureeAlbum", "morceaux", "fans", "sortie"],
@@ -61,12 +74,16 @@ function completer(v: Carte["valeurs"]): Carte["valeurs"] {
   return r > 0 ? { ...v, rentabilite: r } : v;
 }
 
+/** L'adresse d'une carte écrite à la main : tirée de son nom, elle ne bouge pas quand on en ajoute d'autres. */
+const idFixe = (paquet: IdPaquet, nom: string, sous: string | null) =>
+  `${paquet}-${`${nom} ${sous ?? ""}`.replace(/œ/g, "oe").replace(/\+/g, " plus").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
 function paquetFixe(id: IdPaquet): Paquet {
   const { mesures, lignes } = FIXES[id];
   return {
     mesures,
-    cartes: lignes.map(([nom, sous, v, dessin], i) => ({
-      id: `${id}-${i}`,
+    cartes: (lignes as readonly Ligne[]).map(([nom, sous, v, dessin]) => ({
+      id: idFixe(id, nom, sous),
       nom,
       sous,
       image: null,
@@ -119,13 +136,16 @@ async function vue() {
   const paquets = paquetsFixes();
   const images = new Map<string, string>();
   if (!modeSimulation()) {
-    const { id, paquet, nom, sous, image, valeurs } = cartePlus;
-    const lignes = await db().select({ id, paquet, nom, sous, image, valeurs }).from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id);
+    const { id, paquet, nom, sous, image, valeurs, majLe } = cartePlus;
+    const perimee = Date.now() - YOUTUBE_A_OUBLIER;
+    const lignes = (await db().select({ id, paquet, nom, sous, image, valeurs, majLe }).from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id)).filter((l) => l.paquet !== "youtubeurs" || l.majLe.getTime() > perimee);
     for (const l of lignes) if (l.image && adresseAcceptee(l.image)) images.set(l.id, l.image);
     for (const cle of Object.keys(MESURES_RESERVE) as PaquetReserve[]) {
       const p = paquetReserve(cle, lignes.filter((l) => l.paquet === cle));
       if (p) paquets[cle] = p;
     }
+    // Les jeux vidéo gardent nos valeurs ; la réserve ne leur apporte que leur jaquette.
+    paquets.jeux = { ...paquets.jeux, cartes: paquets.jeux.cartes.map((c) => (images.has(c.id) ? { ...c, image: `/api/plus-ou-moins/image/${c.id}` } : c)) };
   }
   return (e.vue = { le: Date.now(), paquets, images });
 }
@@ -142,7 +162,7 @@ export async function imageDeCarte(id: string): Promise<string | null> {
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Moins de la moitié des quotas (src/server/catalogue/http.ts) : la recherche d'œuvres garde sa place. */
-export const PAUSE = { tmdb: 800, deezer: 300 };
+export const PAUSE = { tmdb: 800, deezer: 300, steam: 2500 };
 const ECHECS_MAX = 6;
 
 /** Enchaîne les lectures d'un catalogue, une à la fois ; s'arrête s'il ne répond plus. */
@@ -177,17 +197,32 @@ export async function remplir(): Promise<boolean> {
   const parTmdb = async () => {
     if (!tmdb.actif()) return true;
     const { lire, fini } = lecteur("tmdb");
-    const suivre = async (type: "film" | "serie", page: number, francais: boolean) => {
+    const suivre = async (type: "film" | "serie" | "anime", page: number, francais = false) => {
       for (const id of aLire(await lire(() => listeTmdb(type, page, francais)))) {
         // Deux niveaux : une œuvre introuvable (null) est notée ; un catalogue muet ne l'est pas.
         const r = await lire(async () => ({ lue: await lireTmdb(type, id) }));
-        if (r) await garder(id, type === "film" ? "films" : "series", r.lue);
+        if (r) await garder(id, ({ film: "films", serie: "series", anime: "animes" } as const)[type], r.lue);
       }
     };
-    // Films et séries avancent ensemble : les deux sujets sont jouables au bout de quelques minutes.
+    const acteursDe = async (page: number, francais = false) => {
+      for (const film of (await lire(() => listeTmdb("film", page, francais))) ?? []) {
+        // Le générique d'un film ne change plus : on note qu'il est lu, une fois tous ses acteurs gardés.
+        const generique = film.replace("film", "generique");
+        if (!aLire([generique]).length) continue;
+        for (const id of aLire(await lire(() => acteursDuFilm(film)))) {
+          const r = await lire(async () => ({ lue: await lireActeur(id) }));
+          if (r) await garder(id, "acteurs", r.lue);
+        }
+        if (fini()) await garder(generique, "acteurs", null);
+      }
+    };
+    // Tout avance ensemble : chaque sujet est jouable au bout de quelques minutes.
     for (let page = 1; page <= PAGES_FILMS; page++) {
-      await suivre("film", page, false);
-      if (page <= PAGES_SERIES) await suivre("serie", page, false);
+      await suivre("film", page);
+      if (page <= PAGES_SERIES) await suivre("serie", page);
+      if (page <= PAGES_ANIMES) await suivre("anime", page);
+      if (page <= PAGES_ACTEURS) await acteursDe(page);
+      if (page <= PAGES_ACTEURS_FRANCAIS) await acteursDe(page, true);
       if (page <= PAGES_FILMS_FRANCAIS) await suivre("film", page, true);
       if (page <= PAGES_SERIES_FRANCAISES) await suivre("serie", page, true);
     }
@@ -225,8 +260,32 @@ export async function remplir(): Promise<boolean> {
     return fini();
   };
 
-  const finis = await Promise.all([parTmdb(), parDeezer()]);
+  /** Une poignée d'appels pour toutes les chaînes : la recherche YouTube du site garde son quota. */
+  const parYoutube = async () => {
+    if (!youtube.actif()) return true;
+    const fraiches = await db().select({ id: cartePlus.id }).from(cartePlus).where(and(eq(cartePlus.paquet, "youtubeurs"), gt(cartePlus.majLe, new Date(Date.now() - YOUTUBE_A_RELIRE)))).limit(1);
+    if (fraiches.length) return true;
+    try {
+      for (let i = 0; i < CHAINES.length; i += 50) for (const c of await lireChaines(CHAINES.slice(i, i + 50).map(([id]) => id))) await garder(c.id, "youtubeurs", c);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const parSteam = async () => {
+    const { lire, fini } = lecteur("steam");
+    for (const { id, nom } of paquetFixe("jeux").cartes) {
+      if (!aLire([id]).length) continue;
+      const r = await lire(async () => ({ image: await jaquette(nom) }));
+      if (r) await garder(id, "jeux", { id, paquet: "jeux", nom, sous: null, image: r.image, valeurs: {}, notoriete: 0 });
+    }
+    return fini();
+  };
+
+  const finis = await Promise.all([parTmdb(), parDeezer(), parYoutube(), parSteam()]);
   await db().delete(cartePlus).where(lt(cartePlus.majLe, new Date(Date.now() - A_OUBLIER)));
+  await db().delete(cartePlus).where(and(eq(cartePlus.paquet, "youtubeurs"), lt(cartePlus.majLe, new Date(Date.now() - YOUTUBE_A_OUBLIER))));
   return finis.every(Boolean);
 }
 

@@ -4,7 +4,7 @@ import { preload } from "react-dom";
 import "@/styles/plus-ou-moins.css";
 import { imageGorille } from "@/components/plus-ou-moins/gorille";
 import { PlusOuMoins } from "@/components/plus-ou-moins/PlusOuMoins";
-import { classementPlus, demosPlus } from "@/server/plus-ou-moins/lecture";
+import { classementPlus, demoPlus } from "@/server/plus-ou-moins/lecture";
 import { partage } from "@/server/apercu/liens";
 
 export const metadata: Metadata = { title: "Plus ou moins", description: "Compare, charge la barre.", ...partage("Plus ou moins", "Compare, charge la barre.", "plus") };
@@ -25,6 +25,6 @@ export default function PagePlusOuMoins() {
 }
 
 async function Jeu() {
-  const [r, demos] = await Promise.all([classementPlus(), demosPlus()]);
-  return <PlusOuMoins classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} demos={demos} />;
+  const [r, demo] = await Promise.all([classementPlus(), demoPlus()]);
+  return <PlusOuMoins classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} demo={demo} />;
 }

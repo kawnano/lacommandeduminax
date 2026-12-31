@@ -37,7 +37,7 @@ Avis du PO le 22/12 : « Entre nous » enlevé (« j'aime pas »), Pays et Monum
 Une question n'est posée que si les deux cartes ont la valeur. Pour une note, une année, une durée ou une vitesse, la difficulté vient de la différence et non du rapport (`loin`, dans `MESURES`).
 
 ### Depuis le 30/12 : beaucoup plus de cartes
-Le PO, 30/12 : « des fois ça tourne en rond », puis « pour les sujets qui existent, encore plus, mais beaucoup plus, surtout tous les films et les musiques » (`docs/decisions/validees/2026-12-30-plus-ou-moins-beaucoup-plus.md`). Le tableau ci-dessus décrit la première version ; aujourd'hui :
+Le PO, 30/12 : « des fois ça tourne en rond », puis « pour les sujets qui existent, encore plus, mais beaucoup plus, surtout tous les films et les musiques » (`docs/decisions/validees/2026-12-30-plus-ou-moins-beaucoup-plus.md`). Le tableau ci-dessus décrit la première version ; puis, le 30/12 :
 
 | Sujet | Cartes | Ce qu'on compare |
 |---|---|---|
@@ -48,7 +48,6 @@ Le PO, 30/12 : « des fois ça tourne en rond », puis « pour les sujets qui ex
 | Albums | 3 par artiste choisi, 1 par voisin | durée, nombre de morceaux, fans, année |
 | Pays | 193 | habitants, superficie, densité, richesse par habitant, sommet, espérance de vie, âge médian |
 | Mercato | 90 transferts | prix, année |
-| Monuments | 16, en attente du choix du PO sur les images | hauteur |
 
 **Pourquoi la musique était pauvre** : les listes d'artistes « par genre » de Deezer renvoient toutes le même classement de 100. Et la recherche par nom prenait l'artiste le plus suivi des résultats, pas celui demandé (SCH donnait PNL).
 
@@ -59,6 +58,30 @@ Le PO, 30/12 : « des fois ça tourne en rond », puis « pour les sujets qui ex
 - Mercato, hors bonus : [Goal](https://www.goal.com/en-gb/news/100-most-expensive-football-transfers-all-time/ikr3oojohla51fh9adq3qkwpu), [FootballTransfers](https://www.footballtransfers.com/us/transfer-news/uk-premier-league/2026/11/what-are-the-most-expensive-transfers-of-all-time-the-50-highest-fees-in-history), [Sky Sport](https://sport.sky.it/calciomercato/calciomercato-acquisti-piu-costosi-di-sempre) et la page Wikipédia de chaque joueur. Les moins chers n'ont que Wikipédia. Écartés, faute d'accord : Mbappé, Dembélé, Coutinho, Hazard, Kane, De Jong, De Ligt, Vlahović, Sterling, entre autres.
 - Albums écrits à la main : Deezer.
 - Drapeaux (`public/jeux/plus-ou-moins/drapeaux/`) : [flag-icons](https://github.com/lipis/flag-icons) 7.10, licence MIT, copiés chez nous.
+
+### Depuis le 31/12 : une partie classique, ou un thème
+Le PO, 30/12 au soir : de meilleures catégories, plus de sujets, et « la manière classique c'est tous les sujets, puis un thème si tu veux » (`docs/decisions/validees/2026-12-31-plus-ou-moins-classique-et-themes.md`).
+
+**L'écran d'entrée** : « Soulever » lance la partie classique, tous les thèmes mélangés. Dessous, huit thèmes : on en touche un, sa partie part. Rien n'est coché d'avance.
+
+| Thème | Paquets | Ce qu'on compare |
+|---|---|---|
+| Football | 1 393 footballeurs et footballeuses, 90 transferts | taille, naissance, sélections, buts en sélection ; prix, année |
+| Cinéma | films (2 500 au plus), acteurs (réserve) | voir plus haut ; naissance, premier film, nombre de films, note moyenne de ses films |
+| Séries | séries (1 100 au plus), animés (400 au plus) | épisodes, saisons, note, début, fin |
+| Musique | morceaux, artistes, albums | voir plus haut |
+| Géographie | 193 pays, 416 villes, 141 monuments | voir plus haut ; habitants, distance de Paris, nord ou sud, altitude ; hauteur, étages, ouverture |
+| Geek | 291 jeux vidéo, 178 chaînes YouTube (réserve) | exemplaires vendus, sortie ; abonnés, vues, vidéos, année de création |
+| Nature | 149 animaux, 41 astres | vitesse, poids, longévité, gestation ; diamètre, découverte, orbite, gravité |
+| Quotidien | 263 voitures, 303 marques, 198 aliments | puissance, vitesse, lancement ; création ; calories, sucre, protéines, gras pour 100 g |
+
+**Les cartes écrites** sont dans `src/server/plus-ou-moins/donnees/`, une par ligne, de la plus connue à la moins connue. Relevées par script le 31/12/2026 : Wikipédia confrontée à Wikidata (une valeur sur laquelle elles ne s'accordent pas est absente), base de l'USDA (SR 28, domaine public) pour les aliments. Les fichiers de travail et le script sont dans le dossier partagé du projet, `plus-ou-moins/`.
+
+**La réserve lit en plus** : chez TMDB, les cinq premiers rôles des 400 films les plus vus et des 200 films français les plus vus, et les animés japonais ; chez YouTube, les chaînes de `donnees/chaines.ts` (quatre appels par semaine, rien n'est gardé plus de 29 jours, ses conditions en demandent 30 au plus) ; chez Steam, la jaquette des jeux dont le titre est exactement le même. Un paquet de moins de huit cartes n'est pas joué.
+
+**Les dessins** (`dessins.ts`) : maillot de la sélection au nom du joueur, cinq gratte-ciel, astres, quatre carrosseries, enseignes au nom de la marque (jamais un logo). Un dessin ne donne pas la réponse : même taille pour tous. Animaux, aliments et jeux : icônes de [game-icons.net](https://game-icons.net), CC BY 3.0, copiées chez nous et citées sous « Comment jouer ». Une carte qui a une vraie image la montre ; si l'image manque, son dessin la remplace.
+
+**Une question n'est plus posée deux fois de suite** dans le même paquet : quand la carte ne sait répondre qu'à celle-là, on change de paquet.
 
 ### D'où viennent les valeurs de la maquette
 - Films : [The Numbers, 100 premiers](https://the-numbers.com/box-office-records/worldwide/all-movies/cumulative/all-time) et [301 à 400](https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/all-time/301), [Wikipédia](https://en.wikipedia.org/wiki/High_grossing_films) pour Les Dents de la mer, Toy Story et Le Parrain (bas de la fourchette). **De mémoire** : Inception, Interstellar, Forrest Gump, Matrix, Pulp Fiction, Fight Club.

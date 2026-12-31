@@ -68,7 +68,7 @@ html:has(.pm-page:not([style*="display: none"]):not([style*="display: none"] *))
 @keyframes pm-monte{0%{opacity:0;transform:translateY(24px) scale(.6)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 
 /* La question : la première chose qu'on lit, toujours à la même place, juste au-dessus des cartes. Elle rebondit quand elle change. */
-.pm-question{display:flex;align-items:center;justify-content:center;gap:.4em;padding:.72em .4em .64em;border-radius:18px;background:#f5d77e;color:#221a0a;box-shadow:0 0 0 4px var(--pm-sol);font:400 clamp(1.125rem,6vw,2rem)/1 var(--titre);white-space:nowrap;z-index:3;animation:pm-question .5s var(--courbe)}
+.pm-question{display:flex;align-items:center;justify-content:center;gap:.4em;padding:.72em .4em .64em;border-radius:18px;background:#f5d77e;color:#221a0a;box-shadow:0 0 0 4px var(--pm-sol);font:400 min(6vw,2rem,88vw/(var(--l)*.69 + 1.6))/1 var(--titre);white-space:nowrap;z-index:3;animation:pm-question .5s var(--courbe)}
 .pm-question .pm-trait{width:1.2em;height:1.2em;margin-top:-.12em;stroke-width:2.6}
 @keyframes pm-question{0%{transform:scale(.5);opacity:0}45%{transform:scale(1.14);opacity:1}70%{transform:scale(.97)}}
 
@@ -136,12 +136,18 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-legende .pm-trait{stroke-width:3.2;width:20px;height:20px}
 /* La première fois : de quelle carte on parle. Au bas de l'image, pour ne cacher ni la question ni le poids. */
 .pm-celle-ci{left:50%;top:auto;bottom:calc(100% + 8px);translate:-50% 0;padding:7px 14px}
-.pm-sujets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.pm-sujets button:first-child{grid-column:span 2}
-.pm-sujets button{min-height:54px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);box-shadow:inset 0 2px rgb(255 255 255/.08),inset 0 -3px rgb(0 0 0/.3);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-.pm-sujets .pm-trait{width:19px;height:19px}
-/* Choisi = or, comme partout. Le sol est sombre de jour comme de nuit : le même or dans les deux. */
-.pm-sujets button[aria-checked=true]{background:#f5d77e;color:#221a0a;box-shadow:inset 0 2px #fff4c6,inset 0 -3px rgb(199 152 56/.6)}
+/* Le grand bouton : la partie classique. Dessous, un thème : le toucher lance la partie. */
+.pm-classique{display:flex;gap:.7em;min-height:64px;text-align:left;line-height:1.1}
+.pm-classique .pm-trait{width:28px;height:28px;stroke-width:2.4}
+.pm-classique small{display:block;margin-top:3px;font-size:.8125rem;font-weight:600}
+.pm-themes h2{margin:0 0 8px;font-size:.875rem;font-weight:var(--fort);text-align:center;color:var(--pm-craie-doux)}
+.pm-themes ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pm-themes button{width:100%;min-height:58px;padding:0 2px;border-radius:14px;background:var(--pm-sol-clair);box-shadow:inset 0 2px rgb(255 255 255/.08),inset 0 -3px rgb(0 0 0/.3);font-weight:var(--fort);font-size:.8125rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:transform .08s}
+.pm-themes button:active,.pm-themes button[aria-busy]{transform:translateY(2px);box-shadow:inset 0 2px #fff4c6,inset 0 -1px rgb(199 152 56/.6);background:#f5d77e;color:#221a0a}
+.pm-themes .pm-trait{width:22px;height:22px;color:var(--teinte)}.pm-themes button:active .pm-trait{color:inherit}
+.pm-themes small{display:none}
+[data-theme-jeu=football]{--teinte:#7fdc9a}[data-theme-jeu=cinema]{--teinte:#ff9d85}[data-theme-jeu=series]{--teinte:#c3a8ff}[data-theme-jeu=musique]{--teinte:#ff9fcb}
+[data-theme-jeu=geographie]{--teinte:#8fc9ee}[data-theme-jeu=geek]{--teinte:#ffc46b}[data-theme-jeu=nature]{--teinte:#b5de6b}[data-theme-jeu=quotidien]{--teinte:#f5d77e}
 
 /* Fin */
 .pm-fin{display:grid;gap:14px;z-index:3}
@@ -165,8 +171,9 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
 .pm-feuille .pm-sources{font-size:var(--t-mini);text-align:center}
 
 /* Petits téléphones */
-@media (max-width:26rem){.pm-sujets button{font-size:.78125rem;letter-spacing:-.015em}}
-@media (max-width:374px){.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-sujets button{font-size:.75rem;letter-spacing:-.02em}.pm-sujets{gap:8px 4px}.pm-sujets button{padding:0;letter-spacing:-.03em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
+@media (max-width:26rem){.pm-themes button{font-size:.78125rem;letter-spacing:-.015em}}
+.pm-app[data-phase] .pm-nom[data-long]{font-size:clamp(.875rem,1.6vw + .55rem,1.3125rem);-webkit-line-clamp:3}
+@media (max-width:374px){.pm-app[data-phase=jeu] .pm-nom{font-size:1rem}.pm-app[data-phase=jeu] .pm-val{font-size:1.3125rem}.pm-themes ul{gap:8px 4px}.pm-themes button{padding:0;font-size:.75rem;letter-spacing:-.03em}.pm-app .pm-val{font-size:1.3rem}.pm-val small{font-size:.8125rem}.pm-deux .bouton{padding-inline:8px}}
 @media (max-height:620px) and (max-width:899px){.pm-titre p{display:none}.pm-app{gap:9px}.pm-choix button{min-height:58px}.pm-fin{gap:10px}.pm-rangs li{padding-block:3px}.pm-total b{font-size:2.7rem}}
 
 /* Téléphone couché : la question en haut, une carte de chaque côté, les réponses au milieu */
@@ -183,7 +190,7 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
   .pm-app[data-phase=jeu] .pm-chrono{top:auto;bottom:92px}
   .pm-app:is([data-phase=accueil],[data-phase=fin]){display:grid;gap:10px 24px;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.2fr)}
   .pm-app:is([data-phase=accueil],[data-phase=fin]) .pm-scene{grid-area:1/1/3/2;margin-top:40px}
-  .pm-app[data-phase=accueil] .pm-titre{grid-area:1/2;align-self:center;padding:0;color:var(--pm-craie)}.pm-app[data-phase=accueil] .pm-cartes{display:none}
+  .pm-app[data-phase=accueil] .pm-titre{grid-area:1/2;align-self:center;padding:0;color:var(--pm-craie)}.pm-app[data-phase=accueil] .pm-titre h1{justify-content:flex-start;font-size:1.75rem}.pm-titre i{background:var(--pm-craie);color:var(--pm-sol)}.pm-app[data-phase=accueil] .pm-cartes{display:none}
   .pm-app[data-phase=accueil] .pm-depart{grid-area:2/2}
   .pm-fin{grid-area:1/2/3/3;align-self:center;gap:8px}.pm-rangs li{padding-block:2px}
   .pm-app:not([data-phase=jeu])::before{content:"";grid-area:1/2/3/3;margin:-12px -100vw -16px -12px;background:var(--pm-sol);z-index:2}
@@ -219,7 +226,10 @@ body:has(dialog[open]) .pm-app[data-phase=jeu] .pm-carte>*{visibility:hidden}
   .pm-app[data-phase=accueil]::before{content:"";grid-area:1/1/-1/2;margin:-20px calc(var(--bord)*-1/2) -28px calc(var(--bord)*-1);background:var(--pm-sol);z-index:2}
   .pm-app[data-phase=accueil] .pm-titre{grid-area:2/1;padding:0;text-align:left;color:var(--pm-craie)}
   .pm-titre h1{justify-content:flex-start;font-size:2.7rem}.pm-titre i{background:var(--pm-craie);color:var(--pm-sol)}.pm-titre p{font-size:1.1875rem;margin-top:12px}
-  .pm-depart{grid-area:3/1;gap:20px}.pm-sujets button{min-height:62px;font-size:.9375rem}
+  .pm-depart{grid-area:3/1;gap:24px}.pm-classique{min-height:76px;font-size:1.375rem}.pm-classique small{font-size:.9375rem}
+  .pm-themes h2{text-align:left;font-size:1rem;margin-bottom:10px}.pm-themes ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pm-themes button{flex-direction:row;justify-content:flex-start;gap:11px;min-height:60px;padding:0 12px;font-size:1.0625rem;text-align:left}.pm-themes button:hover{background:color-mix(in srgb,var(--pm-sol-clair),#fff 8%)}
+  .pm-themes .pm-trait{width:26px;height:26px}.pm-themes small{display:block;margin-top:3px;font-size:.8125rem;font-weight:500;color:var(--pm-craie-doux);overflow:hidden;text-overflow:ellipsis}
   .pm-app[data-phase=accueil] .pm-scene{grid-area:1/2/4/3;margin-top:40px}
   .pm-app[data-phase=accueil] .pm-cartes{grid-area:4/2;height:124px;width:min(100%,560px);justify-self:center;align-self:end}
   .pm-app[data-phase=accueil] .pm-nom{font-size:1.0625rem}.pm-app[data-phase=accueil] .pm-val{font-size:1.5rem}

@@ -1,11 +1,13 @@
 import "server-only";
 import type { IdMesure } from "@/lib/plus-ou-moins";
 import { adresse, lireJson, texte } from "../catalogue/http";
+import { decoderEntites } from "../catalogue/sources/youtube";
+import { steam } from "../catalogue/sources/steam";
 import type { IdPaquet } from "./contenu";
 
 /**
- * Ce que TMDB (films, séries) et Deezer (artistes, morceaux, albums) savent d'une œuvre, lu pour la réserve de cartes.
- * Un appel par œuvre. Une valeur vide ou douteuse n'est pas gardée : la question ne sera pas posée.
+ * Ce que TMDB (films, séries, animés, acteurs), Deezer (artistes, morceaux, albums), YouTube (chaînes) et Steam (jaquettes) savent,
+ * lu pour la réserve de cartes. Un appel par œuvre, cinquante chaînes à la fois. Une valeur vide ou douteuse n'est pas gardée : la question ne sera pas posée.
  */
 
 export type Lue = {
@@ -60,6 +62,8 @@ type DetailTmdb = {
   number_of_episodes?: number;
   number_of_seasons?: number;
   last_air_date?: string | null;
+  original_language?: string;
+  genres?: { id?: number }[];
 };
 
 export function filmLu(x: DetailTmdb): Lue | null {
@@ -79,12 +83,16 @@ export function filmLu(x: DetailTmdb): Lue | null {
 /** Une série encore en cours n'a pas d'année de fin. */
 const SERIE_FINIE = new Set(["Ended", "Canceled"]);
 
-export function serieLue(x: DetailTmdb): Lue | null {
+const ANIMATION = 16;
+const estAnime = (x: DetailTmdb) => x.original_language === "ja" && Boolean(x.genres?.some((g) => g.id === ANIMATION));
+
+/** Un animé japonais a son paquet à lui : parmi les séries, il reviendrait deux fois. */
+export function serieLue(x: DetailTmdb, type: "serie" | "anime" = "serie"): Lue | null {
   const nom = lisible(x.name);
-  if (typeof x.id !== "number" || !nom) return null;
+  if (typeof x.id !== "number" || !nom || estAnime(x) !== (type === "anime")) return null;
   return {
-    id: `tmdb-serie-${x.id}`,
-    paquet: "series",
+    id: `tmdb-${type}-${x.id}`,
+    paquet: type === "anime" ? "animes" : "series",
     nom,
     sous: null,
     image: affiche(x.poster_path),
@@ -97,19 +105,109 @@ export function serieLue(x: DetailTmdb): Lue | null {
 const VOTES_MIN = 300;
 const VOTES_MIN_FRANCAIS = 100;
 
+type TypeTmdb = "film" | "serie" | "anime";
 /** Une page de la liste des œuvres les plus notées ; `francais` : seulement celles tournées en français. */
-export async function listeTmdb(type: "film" | "serie", page: number, francais = false): Promise<string[]> {
-  const q = new URLSearchParams({ sort_by: "vote_count.desc", language: "fr-FR", include_adult: "false", page: String(page), "vote_count.gte": String(francais || type === "serie" ? VOTES_MIN_FRANCAIS : VOTES_MIN) });
+export async function listeTmdb(type: TypeTmdb, page: number, francais = false): Promise<string[]> {
+  const q = new URLSearchParams({ sort_by: "vote_count.desc", language: "fr-FR", include_adult: "false", page: String(page), "vote_count.gte": String(francais || type !== "film" ? VOTES_MIN_FRANCAIS : VOTES_MIN) });
   if (francais) q.set("with_original_language", "fr");
   // Pas les journaux télévisés ni les plateaux de discussion : des milliers d'épisodes que personne ne compte.
   if (type === "serie") q.set("without_genres", "10763,10767");
+  if (type === "anime") {
+    q.set("with_original_language", "ja");
+    q.set("with_genres", String(ANIMATION));
+  }
   const r = await lireJson<{ results?: { id?: number }[] }>("tmdb", `${TMDB}/discover/${type === "film" ? "movie" : "tv"}?${q}`, { headers: entetes() });
   return (r.results ?? []).flatMap((x) => (typeof x.id === "number" ? `tmdb-${type}-${x.id}` : []));
 }
 
-export async function lireTmdb(type: "film" | "serie", id: string): Promise<Lue | null> {
+export async function lireTmdb(type: TypeTmdb, id: string): Promise<Lue | null> {
   const x = await lireJson<DetailTmdb>("tmdb", `${TMDB}/${type === "film" ? "movie" : "tv"}/${id.split("-")[2]}?language=fr-FR`, { headers: entetes() });
-  return type === "film" ? filmLu(x) : serieLue(x);
+  return type === "film" ? filmLu(x) : serieLue(x, type);
+}
+
+/** Les premiers noms au générique d'un film : ceux dont on se souvient. */
+const TETES_D_AFFICHE = 5;
+export async function acteursDuFilm(film: string): Promise<string[]> {
+  const r = await lireJson<{ cast?: { id?: number; order?: number }[] }>("tmdb", `${TMDB}/movie/${film.split("-")[2]}/credits?language=fr-FR`, { headers: entetes() });
+  return (r.cast ?? []).filter((x) => typeof x.id === "number" && (x.order ?? 99) < TETES_D_AFFICHE).map((x) => `tmdb-acteur-${x.id}`);
+}
+
+type RoleTmdb = { id?: number; character?: string; release_date?: string; vote_average?: number; vote_count?: number };
+type PersonneTmdb = { id?: number; name?: string; birthday?: string | null; profile_path?: string | null; movie_credits?: { cast?: RoleTmdb[] } };
+/** Un film que presque personne n'a noté n'est souvent ni sorti, ni un vrai rôle. */
+const VOTES_MIN_ROLE = 10;
+const VOTES_MIN_NOTE = 200;
+const FILMS_MIN = 5;
+/** Un film où la personne se joue elle-même : documentaire, bonus, captation. */
+const SOI_MEME = /\b(self|himself|herself|lui-même|elle-même|archive footage|uncredited)\b/i;
+
+export function acteurLu(x: PersonneTmdb): Lue | null {
+  const nom = lisible(x.name);
+  const vus = new Set<number>();
+  const roles = (x.movie_credits?.cast ?? []).filter((r) => r.id && !vus.has(r.id) && vus.add(r.id) && anneeDe(r.release_date) && (r.vote_count ?? 0) >= VOTES_MIN_ROLE && !SOI_MEME.test(r.character ?? ""));
+  if (typeof x.id !== "number" || !nom || roles.length < FILMS_MIN) return null;
+  const notes = roles.filter((r) => (r.vote_count ?? 0) >= VOTES_MIN_NOTE).map((r) => r.vote_average ?? 0);
+  return {
+    id: `tmdb-acteur-${x.id}`,
+    paquet: "acteurs",
+    nom,
+    sous: null,
+    image: affiche(x.profile_path),
+    valeurs: connues({
+      naissance: anneeDe(x.birthday),
+      premierFilm: Math.min(...roles.map((r) => anneeDe(r.release_date)!)),
+      filmsTournes: roles.length,
+      noteFilms: notes.length >= FILMS_MIN ? noteSur10(notes.reduce((n, v) => n + v, 0) / notes.length) : undefined,
+    }),
+    // Les votes de ses dix films les plus vus : ce qui fait qu'on connaît son visage.
+    notoriete: roles.map((r) => r.vote_count ?? 0).sort((a, b) => b - a).slice(0, 10).reduce((n, v) => n + v, 0),
+  };
+}
+
+export async function lireActeur(id: string): Promise<Lue | null> {
+  return acteurLu(await lireJson<PersonneTmdb>("tmdb", `${TMDB}/person/${id.split("-")[2]}?language=fr-FR&append_to_response=movie_credits`, { headers: entetes() }));
+}
+
+// ——— YouTube ———
+
+type ChaineYoutube = {
+  id?: string;
+  snippet?: { title?: string; publishedAt?: string; thumbnails?: { high?: { url?: string }; medium?: { url?: string } } };
+  statistics?: { subscriberCount?: string; hiddenSubscriberCount?: boolean; viewCount?: string; videoCount?: string };
+};
+/** En millions, avec trois chiffres sous le million. */
+const enMillions = (n: number | undefined) => n && (n >= 1_000_000 ? Math.round(n / 100_000) / 10 : Math.round(n / 1000) / 1000);
+const compte = (v: unknown) => (typeof v === "string" && /^\d+$/.test(v) ? positif(Number(v)) : undefined);
+
+export function chaineLue(x: ChaineYoutube): Lue | null {
+  const nom = lisible(decoderEntites(x.snippet?.title ?? ""));
+  const abonnes = x.statistics?.hiddenSubscriberCount ? undefined : compte(x.statistics?.subscriberCount);
+  if (!x.id || !nom || !abonnes) return null;
+  return {
+    id: `youtube-chaine-${x.id}`,
+    paquet: "youtubeurs",
+    nom,
+    sous: null,
+    image: adresse(x.snippet?.thumbnails?.high?.url ?? x.snippet?.thumbnails?.medium?.url),
+    valeurs: connues({ abonnes: enMillions(abonnes), vuesYoutube: enMillions(compte(x.statistics?.viewCount)), videos: compte(x.statistics?.videoCount), chaine: anneeDe(x.snippet?.publishedAt) }),
+    notoriete: abonnes,
+  };
+}
+
+/** Cinquante chaînes au plus par appel : une seule unité du quota de YouTube. */
+export async function lireChaines(ids: readonly string[]): Promise<Lue[]> {
+  const r = await lireJson<{ items?: ChaineYoutube[] }>("youtube", `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&maxResults=50&id=${ids.join(",")}`, { headers: { "X-Goog-Api-Key": process.env.YOUTUBE_CLE ?? "" } });
+  return (r.items ?? []).flatMap((x) => chaineLue(x) ?? []);
+}
+
+// ——— Steam ———
+
+/** Le même jeu, à la ponctuation, aux accents et à la date entre parenthèses près. */
+const titreNu = (t: string) => t.replace(/\(.*?\)|[™®©]/g, "").normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase();
+/** La jaquette d'un jeu, seulement si Steam connaît exactement ce nom ; null sinon (jeux Nintendo, vieux jeux). */
+export async function jaquette(nom: string): Promise<string | null> {
+  const lus = await steam.chercher("jeu", nom.replace(/\(.*?\)/g, "").trim(), 5);
+  return lus.find((f) => titreNu(f.titre) === titreNu(nom))?.image ?? null;
 }
 
 // ——— Deezer ———

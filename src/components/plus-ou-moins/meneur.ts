@@ -1,7 +1,7 @@
 import { dejaVu, marquerVu } from "@/components/jeux/aide";
 import { jouerEffet } from "@/components/son/effets";
 import { reglages } from "@/components/son/reglages";
-import { MESURES, REGLES, SUJETS, type ClassementPlus, type IdSujet, type Poids, type ReponseDTO, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
+import { MESURES, REGLES, type ClassementPlus, type IdSujet, type Poids, type ReponseDTO, type TourDemo, type TourDTO } from "@/lib/plus-ou-moins";
 import type { Resultat } from "@/lib/types";
 import { arreterPlus, commencerPlus, repondrePlus } from "@/server/plus-ou-moins/actions";
 
@@ -10,21 +10,20 @@ import { arreterPlus, commencerPlus, repondrePlus } from "@/server/plus-ou-moins
  * à chaque changement ; le chrono, lui, s'écrit à chaque image par `surTemps`.
  */
 
-/* ---------- Gardé sur l'appareil : le sujet choisi, et le record de qui joue sans compte ---------- */
+/* ---------- Gardé sur l'appareil : le record de qui joue sans compte ---------- */
 const MEMOIRE = "plus-ou-moins";
 const INDICE = "plus:repondre";
-type Memo = { sujet: IdSujet; record: number };
-function lireMemo(): Memo {
+function lireRecord(): number {
   try {
-    const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "{}") as Partial<Memo>;
-    return { sujet: SUJETS.find((s) => s.id === m.sujet)?.id ?? "tout", record: typeof m.record === "number" ? m.record : 0 };
+    const { record } = JSON.parse(localStorage.getItem(MEMOIRE) ?? "{}") as { record?: unknown };
+    return typeof record === "number" ? record : 0;
   } catch {
-    return { sujet: "tout", record: 0 };
+    return 0;
   }
 }
-function garderMemo(suite: Partial<Memo>) {
+function garderRecord(record: number) {
   try {
-    localStorage.setItem(MEMOIRE, JSON.stringify({ ...lireMemo(), ...suite }));
+    localStorage.setItem(MEMOIRE, JSON.stringify({ record }));
   } catch {
     /* navigation privée : tant pis */
   }
@@ -109,10 +108,10 @@ const VIDE: Omit<Vue, "sujet" | "record"> = {
 export type Meneur = ReturnType<typeof creerMeneur>;
 
 /** `monRecord` : celui de mon compte, au classement ; 0 sans compte ou sans partie. */
-export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
+export function creerMeneur(tours: readonly TourDemo[], monRecord = 0) {
   // Mon record avant la partie : « Record » se mérite, la première barre n'en bat aucun.
   let aBattre = monRecord;
-  let vue: Vue = { ...VIDE, sujet: "tout", record: 0, tour: demos.tout[0] };
+  let vue: Vue = { ...VIDE, sujet: "tout", record: 0, tour: tours[0] };
   let partie: string | null = null;
   let reste: number = REGLES.temps;
   /** Annule les suites prévues quand on change d'écran. */
@@ -148,7 +147,6 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
     acte++;
     partie = null;
     rendu = false;
-    const tours = demos[vue.sujet];
     changer({ ...VIDE, paire: vue.paire, tour: null });
     if (calme) return changer({ tour: tours[0], paire: vue.paire + 1, disques: [10, 20, 20, 30], kilos: 180 });
     const jouer = (i: number) => {
@@ -173,10 +171,11 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
 
   // ——— La partie ———
 
-  async function lancer() {
+  /** Sans sujet : on rejoue le même. */
+  async function lancer(sujet: IdSujet = vue.sujet) {
     if (vue.attente) return;
-    changer({ attente: true, message: null });
-    const r = await commencerPlus(vue.sujet).catch(() => null);
+    changer({ sujet, attente: true, message: null });
+    const r = await commencerPlus(sujet).catch(() => null);
     if (!r?.ok) return changer({ attente: false, message: r?.message ?? "Pas de réseau. Réessaie." });
     acte++;
     rendu = false;
@@ -230,7 +229,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
         // Sans compte, le record reste sur l'appareil.
         const sansCompte = !fin?.classement.connecte;
         const record = sansCompte ? tour.n > 0 && kilos > vue.record : fin.record === true;
-        if (sansCompte && record) garderMemo({ record: kilos });
+        if (sansCompte && record) garderRecord(kilos);
         const avant = sansCompte ? vue.record : aBattre;
         if (record) aBattre = kilos;
         changer({ phase: "fin", bulle: record && avant > 0 && kilos > 200 ? dire("record") : null, record: sansCompte && record ? kilos : vue.record, fin: { tour, valeur, tard: !choix && !rendu, kilos, record: record && avant > 0, classement: fin?.classement ?? null } });
@@ -273,7 +272,7 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
     demarrer() {
       calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
       image = requestAnimationFrame(battre);
-      vue = { ...vue, ...lireMemo() };
+      vue = { ...vue, record: lireRecord() };
       demo();
       return () => {
         acte++;
@@ -281,11 +280,6 @@ export function creerMeneur(demos: Record<IdSujet, TourDemo[]>, monRecord = 0) {
         if (partie) void arreterPlus(partie).catch(() => {});
         partie = null;
       };
-    },
-    choisirSujet(s: IdSujet) {
-      garderMemo({ sujet: s });
-      changer({ sujet: s });
-      demo();
     },
     lancer,
     repondre,

@@ -2,8 +2,8 @@ import { expect, type Page } from "@playwright/test";
 import { mesure } from "../../src/lib/plus-ou-moins";
 import { creerCompte, nouvelAppareil, ouvrirJeuAccueil, sansDefilementHorizontal, test } from "./aide";
 
-/** Les sept questions sur les pays : le jeu en tire une au hasard. */
-const QUESTIONS_PAYS = (["habitants", "superficie", "densite", "richesse", "sommet", "esperance", "ageMedian"] as const).map((m) => mesure(m).titre);
+/** Les questions du football, joueurs et transferts mêlés : le jeu en tire une au hasard. */
+const QUESTIONS_FOOT = (["taille", "naissance", "selections", "buts", "prix", "transfert"] as const).map((m) => mesure(m).titre);
 
 /**
  * Plus ou moins (docs/design/plus-ou-moins/README.md) : un jeu solo en plein écran, sans compte ou avec.
@@ -65,10 +65,10 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(aide.getByText("This product uses the TMDB API but is not endorsed or certified by TMDB.")).toBeVisible();
   await aide.getByRole("button", { name: "Fermer" }).click();
 
-  await page.getByRole("radio", { name: "Pays" }).click();
-  await expect(page.getByRole("radio", { name: "Pays" })).toHaveAttribute("aria-checked", "true");
-  await page.getByRole("button", { name: "Soulever" }).click();
-  await expect(page.locator(".pm-question")).toHaveText(new RegExp(`^(${QUESTIONS_PAYS.join("|")})$`));
+  // Un thème se touche, et sa partie part.
+  await page.getByRole("button", { name: "Football" }).click();
+  await expect(chrono(page)).toBeVisible();
+  expect(QUESTIONS_FOOT).toContain((await page.locator(".pm-question").innerText()).trim());
   expect(await kilos(page)).toBe(20);
   // À la première partie, de quelle carte on parle ; et la réponse n'est nulle part.
   await expect(page.getByText("Celle-ci ?")).toBeVisible();
@@ -99,10 +99,9 @@ test("sans compte : la carte mène au jeu, on répond, la barre se charge, le re
   await expect(fin(page).getByRole("link", { name: "Connecte-toi" })).toBeVisible();
   await expect(fin(page).locator("[data-toi]")).toContainText(`${total} kg`);
 
-  // Le sujet et le record restent sur l'appareil.
-  await page.getByRole("button", { name: "Autre sujet" }).click();
-  await page.reload();
-  await expect(page.getByRole("radio", { name: "Pays" })).toHaveAttribute("aria-checked", "true");
+  // On revient aux thèmes, et le record reste sur l'appareil.
+  await page.getByRole("button", { name: "Autre thème" }).click();
+  await expect(page.getByRole("button", { name: "Cinéma" })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("plus-ou-moins")!).record)).toBe(Number(total));
 });
 
