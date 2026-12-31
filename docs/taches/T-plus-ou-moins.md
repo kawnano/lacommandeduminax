@@ -23,4 +23,5 @@ Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plu
 - [x] Photos libres de Wikimedia Commons sur 3 751 cartes, avec la page des auteurs.
 - [x] Acteurs, animés, jaquettes et photos vérifiés en préproduction ; réserve comptée le 31/12 : 2 456 films, 1 615 acteurs, 915 séries, 390 animés, 4 640 morceaux, 1 255 albums, 953 artistes, 268 jaquettes (17 256 cartes en tout).
 - [x] Photos des joueurs, de la nature, des voitures et des aliments regardées (3 200), 42 changées, têtes coupées corrigées.
+- [x] Écran d'entrée sans mise en page sur l'iPhone du PO (31/12) : le site redemande seul une feuille de style absente ou vide, sur toutes les pages.
 - [ ] La musique, après la planche d'écoute.

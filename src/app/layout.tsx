@@ -6,6 +6,7 @@ import { TempsPasse } from "@/components/site/TempsPasse";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 import { SCRIPT_MENU } from "@/components/site/menu";
+import { SCRIPT_MISE_EN_PAGE } from "@/components/site/mise-en-page";
 import { SCRIPT_PERIODE } from "@/components/site/periode";
 import { HabitsDeSaison } from "@/components/site/HabitsDeSaison";
 import { FermerFeuillesCachees } from "@/components/site/FermerFeuillesCachees";
@@ -35,6 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased" suppressHydrationWarning>
       <head>
+        {/* Une feuille de style qui manque ou arrive vide est redemandée toute seule (src/components/site/mise-en-page.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MISE_EN_PAGE }} />
         {/* Clair, sombre ou automatique, posé avant le premier affichage (src/components/site/apparence.ts). */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APPARENCE }} />
         {/* Noël, Nouvel An… : la période du jour à Paris, posée avant le premier affichage (src/components/site/periode.ts). */}
