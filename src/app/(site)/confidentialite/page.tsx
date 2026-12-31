@@ -19,6 +19,8 @@ export default function PageConfidentialite() {
       </ul>
       <p>Tout est sur notre serveur, au Royaume-Uni, chez OVHcloud.</p>
 
+      <h2>Si tu lances une bande-annonce</h2>
+      <p>Elle se lit avec le lecteur de YouTube, qui ne se charge qu&apos;à ce moment-là. YouTube voit alors ton adresse internet, comme sur son site.</p>
       <h2>Si tu connectes YouTube Music</h2>
       <p>
         L&apos;import de playlists utilise les services API de YouTube. En t&apos;en servant, tu acceptes les <a href="https://www.youtube.com/t/terms">conditions d&apos;utilisation de YouTube</a>, et les <a href="https://policies.google.com/privacy">règles de confidentialité de Google</a> s&apos;appliquent.

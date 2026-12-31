@@ -60,7 +60,7 @@ export function EnGrand({ r, deListe }: { r: RecoDTO; deListe: boolean }) {
       </button>
       <div ref={bande} className="r-bande">
         <Parole r={r} repartie={repartie} />
-        <Ou r={r} />
+        <Ou r={r} retour={{ quoi: "grand", id: r.id, deListe }} />
         <Reactions r={r} cible={oeuvre} repondre={repondre} />
         <div className="dire">
           <Mots r={r} derniers={1} />

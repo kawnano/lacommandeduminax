@@ -5,7 +5,8 @@ import { imageSite } from "@/lib/images";
 import { lienCarte, lienEcouter, lienRegarder, nomSite, estCarte, NOM_SERVICE, SERVICES, THEME_DE, type GenreReco, type RecoDTO, type Service, type Stremio } from "@/lib/recos";
 import type { Id } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
-import { useRecos } from "./contexte";
+import { BoutonAnnonce } from "./Annonce";
+import { useRecos, type Ouverte } from "./contexte";
 import { choisirStremio, siRienNeSOuvre } from "./stremio";
 
 /** Un objet en 3D de Recos. */
@@ -134,7 +135,7 @@ export function ChoixStremio({ r }: { r?: RecoDTO }) {
 }
 
 /** Regarder, écouter, copier la playlist, y aller : ce qu'on peut faire de cette reco, tout de suite. */
-export function Ou({ r }: { r: RecoDTO }) {
+export function Ou({ r, retour }: { r: RecoDTO; retour?: Ouverte }) {
   const { service, stremio, ouvrir } = useRecos();
   const theme = THEME_DE[r.genre];
   const video = theme === "cinema" || theme === "salon";
@@ -157,6 +158,7 @@ export function Ou({ r }: { r: RecoDTO }) {
           </span>
         </button>
       )),
+    r.annonce && <BoutonAnnonce key="annonce" r={r} retour={retour} />,
     r.genre === "musique" &&
       (service ? (
         <Dehors key="ecouter" href={lienEcouter(r, service)} objet="lecture" titre="Écouter" sous={NOM_SERVICE[service]} />

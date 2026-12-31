@@ -33,6 +33,10 @@ export const oeuvre = pgTable(
     chercheLe: timestamp("cherche_le", { withTimezone: true, mode: "date" }),
     /** Film ou série conseillé dans Recos : son numéro IMDb (« tt1375666 »), pour ouvrir sa fiche dans Stremio. */
     imdb: text("imdb"),
+    /** Bande-annonce montrée dans Recos : l'identifiant de la vidéo YouTube, et si YouTube permet de la lire sur notre site. */
+    annonce: text("annonce"),
+    annonceIci: boolean("annonce_ici").notNull().default(true),
+    annonceChercheeLe: timestamp("annonce_cherchee_le", { withTimezone: true, mode: "date" }),
     creeLe: timestamp("cree_le", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("oeuvre_cle_unique").on(t.cle), index("oeuvre_type").on(t.type)],

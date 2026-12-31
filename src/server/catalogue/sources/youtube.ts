@@ -112,6 +112,8 @@ async function chaines(ids: string[]): Promise<Fiche[]> {
   return (r.items ?? []).flatMap((x) => ficheYoutube(x) ?? []);
 }
 
+const COUT_RECHERCHE = 100;
+
 /** Une recherche partagée par les vidéos et les chaînes (une seule requête à 100 unités pour les deux). */
 const enVol = new Map<string, Promise<Fiche[]>>();
 function rechercher(recherche: string): Promise<Fiche[]> {
@@ -130,6 +132,7 @@ function rechercher(recherche: string): Promise<Fiche[]> {
         "youtube",
         `${API}/search?part=snippet&type=video,channel&maxResults=12&regionCode=FR&relevanceLanguage=fr&q=${encodeURIComponent(recherche)}`,
         avecCle(),
+        COUT_RECHERCHE,
       );
       return (r.items ?? []).flatMap((x) => ficheYoutube(x) ?? []);
     })().finally(() => setTimeout(() => enVol.delete(recherche), 1000).unref?.());
@@ -173,4 +176,54 @@ export async function relireYoutube(cles: string[]): Promise<Map<string, Fiche |
   const resultat = new Map<string, Fiche | null>(cles.map((c) => [c, null]));
   for (const f of lues) resultat.set(f.cle, f);
   return resultat;
+}
+
+type Etat = { id?: string; status?: { embeddable?: boolean; privacyStatus?: string }; contentDetails?: { contentRating?: { ytRating?: string }; regionRestriction?: { allowed?: string[]; blocked?: string[] } } };
+
+/** Une vidéo que l'on peut voir en France : lisible sur notre site, ou seulement chez YouTube (lecture ailleurs interdite, ou réservée aux adultes). */
+export function etatVideo(x: Etat): "ici" | "youtube" | null {
+  const region = x.contentDetails?.regionRestriction;
+  if (x.status?.privacyStatus === "private" || region?.blocked?.includes("FR") || (region?.allowed && !region.allowed.includes("FR"))) return null;
+  return x.status?.embeddable === false || x.contentDetails?.contentRating?.ytRating === "ytAgeRestricted" ? "youtube" : "ici";
+}
+
+/** Parmi ces vidéos, dans l'ordre : la première lisible sur notre site, sinon la première encore visible chez YouTube. */
+export async function choisirVideo(ids: string[]): Promise<{ video: string; ici: boolean } | null> {
+  const demandes = [...new Set(ids.filter((id) => ID_VIDEO.test(id)))].slice(0, 50);
+  if (!demandes.length) return null;
+  if (!youtube.actif()) return { video: demandes[0], ici: true };
+  const r = await lireJson<{ items?: Etat[] }>("youtube", `${API}/videos?part=status,contentDetails&id=${demandes.join(",")}`, avecCle());
+  const etats = new Map((r.items ?? []).map((x) => [x.id, etatVideo(x)]));
+  const ici = demandes.find((id) => etats.get(id) === "ici");
+  const ailleurs = demandes.find((id) => etats.get(id) === "youtube");
+  return ici ? { video: ici, ici: true } : ailleurs ? { video: ailleurs, ici: false } : null;
+}
+
+const simple = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const ANNONCE = /\b(trailer|bande annonce|teaser)\b/;
+const PAS_ANNONCE = /\b(reaction|reacts?|reagit|review|critique|analyse|analysis|breakdown|explained|parod\w+|fan ?made|concept|soundtrack|ost|lego)\b/;
+
+/** Garde les vraies bandes-annonces de ce titre, les officielles d'abord. */
+export function trierAnnonces(titre: string, trouvees: { id: string; titre: string }[]): string[] {
+  const t = ` ${simple(titre)} `;
+  return trouvees
+    .map((v) => ({ id: v.id, nom: ` ${simple(v.titre)} ` }))
+    .filter((v) => v.nom.includes(t) && ANNONCE.test(v.nom) && (!PAS_ANNONCE.test(v.nom) || PAS_ANNONCE.test(t)))
+    .sort((a, b) => Number(/ offici/.test(b.nom)) - Number(/ offici/.test(a.nom)))
+    .map((v) => v.id);
+}
+
+/** Cherche les bandes-annonces d'un titre que nos catalogues ne donnent pas (les jeux). Coûte une recherche : une fois par œuvre. */
+export async function chercherAnnonces(titre: string, genre: "jeu" | "film" | "serie" | "anime", annee: string | null = null): Promise<string[]> {
+  // Un titre de deux ou trois lettres ramènerait n'importe quoi.
+  if (!youtube.actif() || simple(titre).length < 4) return [];
+  const mots = { jeu: "official game trailer", film: "bande-annonce officielle film", serie: "bande-annonce officielle série", anime: "official anime trailer" }[genre];
+  const r = await lireJson<{ items?: Element[] }>("youtube", `${API}/search?part=snippet&type=video&maxResults=15&regionCode=FR&q=${encodeURIComponent([titre, annee, mots].filter(Boolean).join(" "))}`, avecCle(), COUT_RECHERCHE);
+  return trierAnnonces(
+    titre,
+    (r.items ?? []).flatMap((x) => {
+      const id = typeof x.id === "object" ? x.id.videoId : null;
+      return id && x.snippet?.title ? [{ id, titre: decoderEntites(x.snippet.title) }] : [];
+    }),
+  );
 }

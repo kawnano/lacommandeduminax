@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { imageSite } from "@/lib/images";
 import { THEME_DE, quand, type GenreReco, type RecoDTO, type Verbe } from "@/lib/recos";
 import { Icone } from "@/components/ui/Icone";
+import { useAnnonce } from "./Annonce";
 import { TexteAvis } from "./Avis";
 import { useRecos } from "./contexte";
 import { DECORS, cadrer } from "./decor";
@@ -27,6 +28,7 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
   const [repartie, repondre] = useRepartie(r.de);
   const theme = THEME_DE[r.genre];
   const nbMots = r.mots.length;
+  const lancer = useAnnonce(r);
 
   useEffect(() => {
     const boite = lieu.current;
@@ -49,12 +51,14 @@ export function Affiche({ r, neuve, premiere }: { r: RecoDTO; neuve: boolean; pr
 
   return (
     <article className={`post${neuve ? " neuve" : ""}`} data-reco={r.id} aria-label={r.titre}>
-      <button type="button" className="r-visuel" style={{ "--sol": DECORS[theme].sol } as React.CSSProperties} aria-label={`${r.titre}, en grand`} onClick={() => ouvrir({ quoi: "grand", id: r.id })}>
+      <button type="button" className="r-visuel" style={{ "--sol": DECORS[theme].sol } as React.CSSProperties} aria-label={`${r.titre}, en grand`} onClick={(e) => ((e.target as Element).closest(".r-clap") ? lancer() : ouvrir({ quoi: "grand", id: r.id }))}>
         <span ref={lieu} className="lieu3d" data-lieu={theme} style={{ "--forme": FORME[r.genre] ?? 0.667 } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element -- décor fixe servi par notre serveur ; jamais chargé au téléphone, où il est caché */}
           <img ref={decor} src={imageSite(`/recos/lieu-${theme}.webp`)} alt="" className="r-decor" loading="lazy" decoding="async" draggable={false} />
           <span ref={oeuvre} className="r-oeuvre">
             <ImageOeuvre genre={r.genre} image={r.image} pressee={premiere} />
+            {/* Le même geste que « Bande-annonce » sous le titre, à portée de doigt : le bouton nommé reste celui-là. */}
+            {r.annonce && <Objet nom="clap" className="r-clap" />}
           </span>
         </span>
       </button>
