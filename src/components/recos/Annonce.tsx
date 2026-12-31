@@ -20,6 +20,20 @@ export function useAnnonce(r: RecoDTO, retour?: Ouverte) {
   };
 }
 
+/** La petite télé : un morceau de l'affiche passe dans son écran. La même lance la bande-annonce partout. */
+export function Tele({ r, className = "" }: { r: RecoDTO; className?: string }) {
+  const { src } = imageDe(r.genre, r.image);
+  return (
+    <span className={`tele ${className}`.trim()}>
+      <i>
+        {/* eslint-disable-next-line @next/next/no-img-element -- la même affiche, déjà chargée */}
+        <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+      </i>
+      <Objet nom="ecran" />
+    </span>
+  );
+}
+
 /** Le bouton posé à côté de « Regarder ». */
 export function BoutonAnnonce({ r, retour }: { r: RecoDTO; retour?: Ouverte }) {
   const lancer = useAnnonce(r, retour);
@@ -27,13 +41,13 @@ export function BoutonAnnonce({ r, retour }: { r: RecoDTO; retour?: Ouverte }) {
   if (r.annonce.ici)
     return (
       <button type="button" onClick={lancer}>
-        <Objet nom="clap" />
+        <Tele r={r} />
         <span>Bande-annonce</span>
       </button>
     );
   return (
     <a href={surYoutube(r.annonce.video)} target="_blank" rel="noopener noreferrer">
-      <Objet nom="clap" />
+      <Tele r={r} />
       <span>
         Bande-annonce
         <small>YouTube</small>
@@ -77,7 +91,7 @@ export function Annonce({ r, video, retour }: { r: RecoDTO; video: string; retou
       </button>
       {refusee ? (
         <a className="ecran refusee" href={surYoutube(video)} target="_blank" rel="noopener noreferrer">
-          <Objet nom="clap" />
+          <Tele r={r} />
           Voir sur YouTube
         </a>
       ) : (

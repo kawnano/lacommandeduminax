@@ -1,6 +1,7 @@
 /* Recos (docs/design/recos/README.md) : une affiche à la fois, le menu des thèmes, et les feuilles pour ajouter, voir et garder.
    Chargé seulement par la page. Tout est rangé sous `.recos`, sauf les murs de chaque thème, posés sur la page entière. */
 main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-inline:0;padding-top:0}
+@keyframes recos-ecran{0%{translate:-14% -16%}50%{translate:12% 2%}to{translate:-6% 20%}}
 @keyframes recos-pop{0%{scale:.6;opacity:0}}
 @keyframes recos-bond{0%{scale:.6}45%{scale:1.35}}
 @keyframes recos-lance{0%{transform:translateY(90%) scale(.3) rotate(-50deg);opacity:0}22%{transform:scale(1.22) rotate(9deg);opacity:1}32%,74%{transform:none;opacity:1}100%{transform:scale(1.25);opacity:0}}
@@ -146,9 +147,15 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
   .qui-dit{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;min-height:40px;padding:.375rem 0 .125rem 52px}
   .de-qui{min-width:0;text-align:left}.post header .tete{position:absolute;left:0;top:.375rem;width:40px;height:40px;object-fit:contain}
   .de-qui span{min-width:0;line-height:1.2}.post header b{margin-right:.375rem;font-weight:var(--fort)}.post header small{color:var(--texte-doux);font-size:var(--t-petit)}
-  .r-visuel{position:relative;display:block;width:100%;overflow:hidden;border-radius:24px 24px 0 0;background:var(--creux)}.r-visuel:focus-visible{outline-offset:-5px}
+  .r-visuel{position:relative;z-index:1;display:block;width:100%;clip-path:inset(0 0 -2.5rem round 24px 24px 0 0);background:var(--creux)}.r-visuel:focus-visible{outline-offset:-5px}
   .lieu3d{display:block}.lieu3d .r-decor{display:none}.r-visuel .r-oeuvre{position:relative;display:block;aspect-ratio:var(--forme)}.r-visuel .r-oeuvre>img:first-child{display:block;width:100%;height:100%;object-fit:cover;transition:scale .6s var(--courbe)}.r-visuel .dessin{padding:14%;object-fit:contain!important;background:#d9efe4}@media(hover:hover){.r-visuel:hover .r-oeuvre>img:first-child{scale:1.03}}
-  .r-clap{position:absolute;z-index:2;top:.625rem;right:.625rem;width:60px;height:auto;padding:2px;rotate:7deg;filter:drop-shadow(0 5px 6px rgb(0 0 0/.55));transition:rotate .25s cubic-bezier(.3,1.7,.5,1),scale .25s cubic-bezier(.3,1.7,.5,1)}@media(hover:hover){.r-clap:hover{rotate:-5deg;scale:1.14}}
+  /* La petite télé : l'écran est un trou dans l'image (ecran.py), un morceau de l'affiche bouge derrière. */
+  .tele{position:relative;display:block;flex:none;aspect-ratio:354/367;transition:rotate .25s cubic-bezier(.3,1.7,.5,1),scale .25s cubic-bezier(.3,1.7,.5,1)}
+  .tele.tele>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;rotate:none!important;translate:none!important;filter:none}
+  .tele>i{position:absolute;inset:43% 35% 23.5% 20.4%;overflow:hidden;background:#1d2230}.tele>i::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgb(255 255 255/.3),transparent 34%);box-shadow:inset 0 0 8px rgb(0 0 0/.55)}
+  .tele.tele>i>img{width:100%;height:100%;object-fit:cover;object-position:50% 36%;rotate:none!important;scale:1.7;filter:brightness(.82)}
+  .r-tele{position:absolute;z-index:2;right:.625rem;bottom:-.75rem;width:min(114px,34%);filter:drop-shadow(0 7px 8px rgb(0 0 0/.5))}.r-tele.r-tele>i>img{animation:recos-ecran 9s ease-in-out infinite alternate}
+  @media(hover:hover){.r-tele:hover{rotate:-4deg;scale:1.1}}@media(prefers-reduced-motion:reduce){.r-tele.r-tele>i>img{animation:none}}
   /* Réagir : les objets posés juste sous l'affiche, le marque-page au bout. */
   .gestes{display:flex;align-items:center;gap:.375rem;padding:.375rem .625rem 0}.gestes .reac{display:contents}
   .gestes .jeton{min-width:52px;min-height:52px;place-content:center}.gestes .jouet3d{width:38px;height:38px;filter:drop-shadow(0 4px 3px rgb(0 0 0/.22))}.gestes .r-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -200,7 +207,7 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
   .r-salle{position:relative;isolation:isolate;display:grid;place-content:center;justify-items:center;gap:1.25rem;height:100%;color:#fff}
   .salle-fond{position:absolute;z-index:-1;inset:-4rem;width:calc(100% + 8rem);height:calc(100% + 8rem);max-width:none;object-fit:cover;filter:blur(46px) brightness(.38) saturate(1.2)}
   .r-salle .ecran{width:min(100vw - 1rem,(100dvh - 11rem)*16/9,80rem);aspect-ratio:16/9;border:0;border-radius:14px;background:#000;box-shadow:0 18px 40px -8px rgb(0 0 0/.7)}
-  .r-salle .refusee{display:grid;place-content:center;justify-items:center;gap:.75rem;color:#fff;font-weight:var(--fort);text-decoration:none}.refusee img{width:84px}
+  .r-salle .refusee{display:grid;place-content:center;justify-items:center;gap:.75rem;color:#fff;font-weight:var(--fort);text-decoration:none}.refusee .tele{width:104px}
   .r-salle h2{margin:0;padding-inline:1rem;font-family:Bungee,var(--police);font-weight:400;font-size:clamp(1.25rem,1rem + 1.4vw,2rem);line-height:1.05;text-align:center;text-wrap:balance}
   .r-salle .r-ferme{position:absolute;z-index:3;right:.875rem;top:calc(.875rem + env(safe-area-inset-top));color:#fff;background:rgb(0 0 0/.5);box-shadow:none}
   @media (max-height:30rem){.r-salle h2{display:none}.r-salle .ecran{width:min(100vw - 9rem,(100dvh - 1rem)*16/9)}}
@@ -252,6 +259,7 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
   .ou>*{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;min-width:0;font-weight:var(--fort);line-height:1.15;color:inherit;text-align:left;text-decoration:none;overflow-wrap:anywhere}
   .ou small{display:block;margin:0;color:inherit;opacity:.72;font-weight:400;font-size:var(--t-mini);line-height:1.2}
   .lieu .ou{margin-top:0}.ou img{width:34px;height:36px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22));transition:rotate .25s cubic-bezier(.3,1.7,.5,1),translate .25s cubic-bezier(.3,1.7,.5,1)}
+  .ou .tele{width:38px;margin-top:-6px;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22))}@media(hover:hover){.ou>:hover .tele{rotate:-8deg;scale:1.08}}
   .ou img[src*=cassette]{width:42px}.ou :disabled{opacity:1;cursor:default}.ou .encours img{animation:recos-secoue-k7 .32s ease-in-out infinite alternate}
   @media(prefers-reduced-motion:reduce){.ou .encours img{animation:none}}
   @media(hover:hover){.ou>:not(:disabled):hover img{rotate:-10deg;translate:0 -3px}}
@@ -277,7 +285,7 @@ main.contenu:has(>.recos:not([style*="display: none"])){max-width:none;padding-i
     /* Une affiche à la fois, sur toute la largeur : l'œuvre dans son lieu à gauche, ce qu'on en dit à droite. */
     .fil{max-width:100rem;gap:1.75rem}
     .post{display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);grid-template-rows:repeat(4,auto) 1fr auto;min-height:clamp(27rem,calc(100svh - 15.5rem),50rem);border-radius:28px;padding-bottom:1.25rem}
-    .post .r-visuel{grid-column:1;grid-row:1/-1;height:auto;margin-bottom:-1.25rem;border-radius:28px 0 0 28px}.post>:not(.r-visuel),.corps-post>*,.qui-dit>*{grid-column:2;margin-inline:1.5rem}.corps-post,.qui-dit{display:contents}
+    .post .r-visuel{grid-column:1;grid-row:1/-1;height:auto;margin-bottom:-1.25rem;overflow:hidden;clip-path:none;border-radius:28px 0 0 28px}.post>:not(.r-visuel),.corps-post>*,.qui-dit>*{grid-column:2;margin-inline:1.5rem}.corps-post,.qui-dit{display:contents}
     .lieu3d{position:absolute;inset:0;overflow:hidden;transition:scale .6s var(--courbe)}.lieu3d .r-decor{display:block;position:absolute;max-width:none;object-fit:fill}.r-visuel .lieu3d .r-oeuvre{position:absolute;aspect-ratio:auto}
     .lieu3d:not([data-pret])>*{visibility:hidden}
     /* Un long avis ouvert : l'œuvre garde sa taille et suit la lecture, le sol du lieu continue dessous. */
