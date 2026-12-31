@@ -795,7 +795,6 @@ joueurs-karim-el-ahmadi-maroc	KElAhmadi1.jpg	Rene van der Waal.	CC BY-SA 3.0	p
 joueurs-bamba-dieng-senegal	Bamba Dieng France v Senegal 16 June 2026-233 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-zakaria-aboukhlal-maroc	Aboukhlal asse tfc 2425.png	Paté kroute	CC0	p
 joueurs-odilon-kossounou-cote-d-ivoire	Odilon Kossounou Cote D'Ivoire v Ecuador 14 June 2026-57.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-tanguy-ndombele-france	Tanguy Ndombele 2024.png	MHSC TV - Montpellier Hérault Sport Club	CC BY 3.0	p
 joueurs-etienne-capoue-france	Etienne Capoue.jpg	Franziska	CC BY 2.0
 joueurs-manu-kone-france	Manu Kone France v Senegal 16 June 2026-406 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-maxence-lacroix-france	Maxence Lacroix France v Norway 26 June 26-031 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -1226,7 +1225,6 @@ joueurs-emilio-butragueno-espagne	25th Laureus World Sports Awards - Red Carpet 
 joueurs-sandro-mazzola-italie	Sandro Mazzola (Inter Milan 1971-1972).jpg	auteur inconnu, retouche : Ђидо	domaine public	p
 joueurs-enzo-francescoli-uruguay	Enzo Francescoli 2011.jpg	Christophe95	CC BY-SA 3.0	p
 joueurs-lauren-etame-mayer-cameroun	1 Laureano Bisan Etamé-Mayer.jpg	Chensiyuan	CC BY-SA 4.0
-joueurs-stephane-guivarc-h-france	Guivarc'h EAG.jpg	Lucilipher	CC0	p
 joueurs-henri-michel-france	Henri Michel (1976).png	Panini	domaine public	p
 joueurs-andoni-zubizarreta-espagne	Andoni Zubizarreta.jpg	Pepito	CC BY-SA 3.0	p
 joueurs-andreas-kopke-allemagne	20180602 FIFA Friendly Match Austria vs. Germany Andreas Köpke 850 0604.jpg	Granada	CC BY-SA 4.0
