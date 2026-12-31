@@ -173,7 +173,7 @@ describe("plus ou moins : les cartes écrites à la main", async () => {
   it("les images qu'un dessin appelle portent l'empreinte du site : le téléphone les garde", () => {
     vi.stubEnv("IMAGES_VERSION", "abc");
     const adresses = cartes.flatMap((c) => [...dessiner(c.dessin!).matchAll(/href="([^"]+)"/g)].map(([, f]) => f));
-    vi.unstubAllEnvs();
+    vi.stubEnv("IMAGES_VERSION", undefined);
     expect(adresses.length).toBeGreaterThan(0);
     expect(adresses.filter((f) => !f.endsWith("?v=abc"))).toEqual([]);
   });
