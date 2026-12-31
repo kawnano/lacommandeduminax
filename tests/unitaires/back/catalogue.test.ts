@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { viderQuotas, reserver } from "@/server/catalogue/http";
 import { adresseAcceptee, imageCatalogue } from "@/server/catalogue/adresses";
-import { imageAServir, RYTHME_WIKIMEDIA } from "@/server/catalogue/images";
+import { imageAServir, HAUT, RYTHME_WIKIMEDIA } from "@/server/catalogue/images";
 import * as catalogue from "@/server/catalogue/service";
 import { ficheAnime, fichePerso } from "@/server/catalogue/sources/anilist";
 import { ficheDeezer } from "@/server/catalogue/sources/deezer";
@@ -288,6 +288,21 @@ describe("images relayées par notre serveur", () => {
     expect(file.filter(Boolean).length).toBeLessThan(5);
     for (let i = 1; i < heures.length; i++) expect(heures[i] - heures[i - 1]).toBeGreaterThanOrEqual(45);
     expect((await sharp(file.find(Boolean)!.octets).metadata()).width).toBe(640);
+    rmSync(path.join(dossier, "catalogue"), { recursive: true });
+  });
+
+  it("Wikimedia : d'une photo très haute, on garde le haut quand son adresse le demande", async () => {
+    Object.assign(RYTHME_WIKIMEDIA, { ecart: 1, attente: 1000 });
+    const tete = await sharp({ create: { width: 800, height: 300, channels: 3, background: "#f00" } }).png().toBuffer();
+    const debout = await sharp({ create: { width: 800, height: 2400, channels: 3, background: "#00f" } }).composite([{ input: tete, left: 0, top: 0 }]).png().toBuffer();
+    simulerFetch(() => new Response(new Uint8Array(debout), { headers: { "Content-Type": "image/png" } }));
+    const u = "https://upload.wikimedia.org/wikipedia/commons/a/ab/Debout.png";
+    const rougeEnHaut = async (adresse: string) => {
+      const { data } = await sharp((await imageAServir(adresse))!.octets).extract({ left: 100, top: 5, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+      return data[0] > 200;
+    };
+    expect(await rougeEnHaut(u)).toBe(false);
+    expect(await rougeEnHaut(u + HAUT)).toBe(true);
     rmSync(path.join(dossier, "catalogue"), { recursive: true });
   });
 
