@@ -83,6 +83,8 @@ export type RecoDTO = Avis & {
   importable: boolean;
   importee: string | null;
   imdb: string | null;
+  /** Sa bande-annonce chez YouTube ; `ici` : YouTube permet de la lire sur notre site. */
+  annonce: { video: string; ici: boolean } | null;
   /** Une réaction par personne, la plus récente d'abord. */
   reactions: { de: Id; valeur: Reaction }[];
   mots: MotReco[];

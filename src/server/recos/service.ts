@@ -41,6 +41,7 @@ import { db } from "../db";
 import { avecFigurine, colonnesFigurine } from "../figurine";
 import { fichierDe } from "../fichiers/service";
 import type { CompteConnecte } from "../session";
+import { completerAnnonces, noterAnnonce } from "./annonces";
 import { importActif, lectureActive, lirePlaylist } from "./youtube";
 
 /**
@@ -117,7 +118,7 @@ export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
   if (!demandes.length) return [];
   const [lignes, reactions, mots, moments, importees] = await Promise.all([
     db()
-      .select({ r: reco, oeuvreImage: oeuvre.image, imdb: oeuvre.imdb })
+      .select({ r: reco, oeuvreImage: oeuvre.image, o: oeuvre })
       .from(reco)
       .leftJoin(oeuvre, eq(oeuvre.id, reco.oeuvreId))
       .where(and(inArray(reco.id, demandes), isNull(reco.retireeLe))),
@@ -131,6 +132,7 @@ export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
     db().select().from(importPlaylist).where(and(inArray(importPlaylist.recoId, demandes), eq(importPlaylist.compteId, moiId))),
   ]);
   await relirePlaylists(lignes.map((l) => l.r));
+  completerAnnonces(lignes.flatMap((l) => l.o ?? []));
   const parId = new Map(lignes.map((l) => [l.r.id, l]));
   const reacs = Map.groupBy(reactions, (x) => x.recoId);
   const paroles = Map.groupBy(mots, (x) => x.recoId);
@@ -157,7 +159,8 @@ export async function lire(ids: readonly Id[], moiId: Id): Promise<RecoDTO[]> {
       service: r.service,
       importable: r.auteurId !== moiId && importActif() && idPlaylistYoutube(r.lien) !== null,
       importee: copiees.has(id) ? `https://music.youtube.com/playlist?list=${copiees.get(id)}` : null,
-      imdb: l.imdb,
+      imdb: l.o?.imdb ?? null,
+      annonce: l.o?.annonce ? { video: l.o.annonce, ici: l.o.annonceIci } : null,
       reactions: (reacs.get(id) ?? []).map((x) => ({ de: x.compteId, valeur: x.valeur })),
       mots: (paroles.get(id) ?? []).map((x): MotReco => ({ id: x.id, de: x.compteId, texte: x.texte })),
     };
@@ -225,12 +228,16 @@ async function noterImdb(o: typeof oeuvre.$inferSelect): Promise<void> {
   if (imdb) await db().update(oeuvre).set({ imdb }).where(eq(oeuvre.id, o.id));
 }
 
+/** Au-delà, la reco part sans attendre : la bande-annonce arrive à la lecture suivante. */
+const ATTENTE_ANNONCE = 2500;
+const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 export async function ajouter(entree: z.infer<typeof schemaReco>, moiId: Id): Promise<Id> {
   const commun = { auteurId: moiId, phrase: entree.phrase, plus: entree.plus, moins: entree.moins };
   let valeurs: typeof reco.$inferInsert;
   if (entree.genre === "oeuvre") {
     const o = await oeuvreDe(entree.cle);
-    await noterImdb(o);
+    await Promise.all([noterImdb(o), Promise.race([noterAnnonce(o), attendre(ATTENTE_ANNONCE)])]);
     valeurs = { ...commun, genre: o.genre, titre: o.titre.slice(0, 140), precision: precisionDe(o), oeuvreId: o.id };
   } else if (entree.genre === "playlist") {
     const lien = lireLien(entree.lien);

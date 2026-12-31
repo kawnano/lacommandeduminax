@@ -87,3 +87,10 @@ export const anilist: Source = {
     return null;
   },
 };
+
+/** La bande-annonce d'un animé, si AniList en connaît une chez YouTube. */
+export async function annoncesAnilist(id: string): Promise<string[]> {
+  const d = await requete<{ Media?: { trailer?: { id?: string; site?: string } | null } }>("query ($id: Int) { Media(id: $id, type: ANIME) { trailer { id site } } }", { id: Number(id) });
+  const t = d.Media?.trailer;
+  return t?.site === "youtube" && t.id ? [t.id.trim()] : [];
+}

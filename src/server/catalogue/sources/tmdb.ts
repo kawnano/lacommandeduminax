@@ -61,3 +61,21 @@ export async function numeroImdb(type: "film" | "serie", id: string): Promise<st
   const r = await lireJson<{ imdb_id?: string | null }>("tmdb", `${API}/${type === "film" ? "movie" : "tv"}/${id}/external_ids`, { headers: entetes() });
   return typeof r.imdb_id === "string" && /^tt\d{5,10}$/.test(r.imdb_id) ? r.imdb_id : null;
 }
+
+type VideoTmdb = { key?: string; site?: string; type?: string; official?: boolean; iso_639_1?: string };
+
+/** Les bandes-annonces d'abord, puis les teasers ; en français, puis dans une autre langue ; les officielles avant les autres. */
+export function trierVideosTmdb(videos: VideoTmdb[]): string[] {
+  const rang = (v: VideoTmdb) => (v.type === "Trailer" ? 0 : 4) + (v.iso_639_1 === "fr" ? 0 : 2) + (v.official ? 0 : 1);
+  return videos
+    .filter((v) => v.site === "YouTube" && v.key && (v.type === "Trailer" || v.type === "Teaser"))
+    .sort((a, b) => rang(a) - rang(b))
+    .map((v) => v.key as string);
+}
+
+/** Les bandes-annonces d'un film ou d'une série (identifiants YouTube), la meilleure d'abord. */
+export async function annoncesTmdb(type: "film" | "serie", id: string): Promise<string[]> {
+  if (!tmdb.actif() || !tmdb.formeId.test(id)) return [];
+  const r = await lireJson<{ results?: VideoTmdb[] }>("tmdb", `${API}/${type === "film" ? "movie" : "tv"}/${id}/videos?language=fr-FR&include_video_language=fr,en,null`, { headers: entetes() });
+  return trierVideosTmdb(r.results ?? []);
+}
