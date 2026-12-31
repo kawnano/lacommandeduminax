@@ -1,15 +1,24 @@
 import "server-only";
 import type { Dessin, IdMesure } from "@/lib/plus-ou-moins";
+import { ANIMAUX } from "./donnees/animaux";
+import { ESPACE } from "./donnees/espace";
+import { JEUX } from "./donnees/jeux";
+import { JOUEURS } from "./donnees/joueurs";
+import { MARQUES } from "./donnees/marques";
+import { MONUMENTS } from "./donnees/monuments";
+import { TABLE } from "./donnees/table";
+import { VILLES } from "./donnees/villes";
+import { VOITURES } from "./donnees/voitures";
 import { PAYS } from "./pays";
 
 /**
  * Les cartes écrites à la main (sources dans docs/design/plus-ou-moins/README.md).
- * Mercato, pays et monuments : toujours elles. Films, séries et musique : seulement tant que la réserve de vraies œuvres
+ * Les listes longues sont dans donnees/. Films, séries et musique : seulement tant que la réserve de vraies œuvres
  * (reserve.ts) n'est pas remplie, ou quand les catalogues sont coupés (développement, tests).
  */
 
 /** Une carte : son nom, sa précision, ses valeurs dans l'ordre des mesures du paquet (null : on ne sait pas, la question n'est pas posée), son dessin. */
-type Ligne = readonly [nom: string, sous: string | null, valeurs: readonly (number | null)[], dessin: Dessin];
+export type Ligne = readonly [nom: string, sous: string | null, valeurs: readonly (number | null)[], dessin: Dessin];
 
 export const FIXES = {
   // Hors bonus, au plus connu d'abord. Relevés le 30/12/2026 ; un montant sur lequel les sources diffèrent de plus de 5 % est écarté.
@@ -112,27 +121,19 @@ export const FIXES = {
     mesures: ["habitants", "superficie", "densite", "richesse", "sommet", "esperance", "ageMedian"],
     lignes: PAYS.map(([nom, drapeau, valeurs]): Ligne => [nom, null, valeurs, ["drapeau", drapeau]]),
   },
-  monuments: {
-    mesures: ["hauteur"],
-    lignes: [
-      ["Burj Khalifa", null, [828], ["monument", "burj"]],
-      ["Tokyo Skytree", null, [634], ["monument", "skytree"]],
-      ["Tour CN", null, [553], ["monument", "cntower"]],
-      ["Empire State", null, [443], ["monument", "empire"]],
-      ["Tour Eiffel", null, [330], ["monument", "eiffel"]],
-      ["Tour Montparnasse", null, [210], ["monument", "montparnasse"]],
-      ["Mosquée Hassan II", null, [200], ["monument", "hassan"]],
-      ["Sagrada Família", null, [172], ["monument", "sagrada"]],
-      ["Khéops", null, [139], ["monument", "kheops"]],
-      ["Atomium", null, [102], ["monument", "atomium"]],
-      ["Big Ben", null, [96], ["monument", "bigben"]],
-      ["Statue de la Liberté", null, [93], ["monument", "liberte"]],
-      ["Taj Mahal", null, [73], ["monument", "taj"]],
-      ["Tour de Pise", null, [56], ["monument", "pise"]],
-      ["Arc de Triomphe", null, [50], ["monument", "arc"]],
-      ["Christ de Rio", null, [38], ["monument", "christ"]],
-    ],
-  },
+  joueurs: { mesures: ["taille", "naissance", "selections", "buts"], lignes: JOUEURS },
+  villes: { mesures: ["habitants", "distance", "latitude", "altitude"], lignes: VILLES },
+  monuments: { mesures: ["hauteur", "etages", "ouverture"], lignes: MONUMENTS },
+  animaux: { mesures: ["vitesse", "poids", "longevite", "gestation"], lignes: ANIMAUX },
+  espace: { mesures: ["diametre", "decouverte", "tour", "gravite"], lignes: ESPACE },
+  voitures: { mesures: ["puissance", "vitesseMax", "lancement"], lignes: VOITURES },
+  marques: { mesures: ["creation"], lignes: MARQUES },
+  table: { mesures: ["calories", "sucre", "proteines", "gras"], lignes: TABLE },
+  jeux: { mesures: ["exemplaires", "sortie"], lignes: JEUX },
+  // Remplis par la réserve seulement : tant qu'elle ne les a pas, on ne tire pas dedans.
+  acteurs: { mesures: ["naissance", "premierFilm", "filmsTournes", "noteFilms"], lignes: [] },
+  animes: { mesures: ["episodes", "saisons", "note", "debut", "finSerie"], lignes: [] },
+  youtubeurs: { mesures: ["abonnes", "vuesYoutube", "videos", "chaine"], lignes: [] },
   films: {
     mesures: ["recettes", "duree", "note", "sortie", "budget", "rentabilite"],
     lignes: [

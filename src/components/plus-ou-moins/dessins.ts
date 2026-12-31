@@ -1,7 +1,7 @@
 import type { Dessin } from "@/lib/plus-ou-moins";
 
 /**
- * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, et les films, séries et disques
+ * Les images des cartes qui n'en ont pas d'autre, dessinées ici : maillots, drapeaux, monuments, astres, voitures, enseignes, et les films, séries et disques
  * qui remplacent les vraies affiches tant que la réserve n'est pas remplie. Cadre commun : 160 x 110, le sujet au centre.
  */
 /** Sur une carte plus haute que le dessin, sa première et sa dernière ligne s'étirent : le ciel monte, le sol descend, et rien n'est coupé. */
@@ -82,9 +82,106 @@ const MAILLOTS: Record<string, readonly string[]> = {
 };
 /** Les maillots clairs ont une encre sombre ; les rayés, un contour. */
 const CLAIRS = new Set(["madrid", "tottenham"]);
+/** La police du flocage n'a que les accents d'ici : « Szczęsny » perd le sien plutôt que de changer de police en plein mot. */
+const lettres = (t: string) => t.replace(/[^\u0000-\u00ff]/g, (c) => ({ Ł: "L", ł: "l", Đ: "D", đ: "d", İ: "I", ı: "i" })[c] ?? c.normalize("NFD")[0]);
 /** Le numéro, ou le nom floqué quand on ne montre pas de numéro : il rétrécit pour tenir entre les manches. */
 const flocage = (t: string) => (/^\d+$/.test(t) ? 'y="80" font-size="30"' : `y="66" font-size="${Math.min(15, 72 / t.length).toFixed(1)}"`);
-const maillot = (club: string, num: string) => { const [f, motif, m, col] = MAILLOTS[club]; const clair = CLAIRS.has(club); const id = `m-${club}-${num.replace(/\W/g, "")}`; return svg(`<rect width="160" height="110" fill="#3c9d5d"/>${R(0, 0, 32, 110, "#46aa68")}${R(64, 0, 32, 110, "#46aa68")}${R(128, 0, 32, 110, "#46aa68")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, f)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", m)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", col ?? "#fff", 5)}</g>${T("M58 20Q80 36 102 20", col ?? "#fff", 5)}<text x="80" ${flocage(num)} text-anchor="middle" font-family="Bungee,sans-serif" fill="${clair ? "#26305a" : "#fff"}" stroke="${motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : "none"}" stroke-width="${motif ? (/^\d/.test(num) ? 5 : 3) : 0}" paint-order="stroke">${num}</text>`); };
+type Tenue = { cle: string; fond: string; motif?: string; manches: string; bord: string; encre: string; contour?: string };
+const habit = ({ cle, fond, motif = "", manches, bord: ourlet, encre, contour }: Tenue, texte: string, terrain: readonly [string, string]) => {
+  const id = `m-${cle}-${texte.replace(/\W/g, "")}`;
+  return svg(`${R(0, 0, 160, 110, terrain[0])}${[0, 64, 128].map((x) => R(x, 0, 32, 110, terrain[1])).join("")}<circle cx="80" cy="55" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>${T("M80 -4V114", "rgb(255 255 255/.5)", 2.5)}<path d="${CORPS}" fill="#0d3a20" opacity=".28" transform="translate(4 5)"/><clipPath id="${id}"><path d="${CORPS}"/></clipPath><g clip-path="url(#${id})">${R(28, 10, 104, 94, fond)}${motif}${P("M28 10H53V60H28zM107 10H132V60H107z", manches)}${P("M107 51V98H98Q104 74 98 30L128 33L119 56Z", "#000", 'opacity=".12"')}${T("M30 34L41 58M130 34L119 58", ourlet, 5)}</g>${T("M58 20Q80 36 102 20", ourlet, 5)}<text x="80" ${flocage(texte)} text-anchor="middle" font-family="Bungee,sans-serif" fill="${encre}" ${contour ? `stroke="${contour}" stroke-width="${/^\d/.test(texte) ? 5 : 3}" paint-order="stroke"` : ""}>${lettres(texte)}</text>`);
+};
+const maillot = (club: string, num: string) => {
+  const [fond, motif, manches, col] = MAILLOTS[club];
+  return habit({ cle: club, fond, motif, manches, bord: col ?? "#fff", encre: CLAIRS.has(club) ? "#26305a" : "#fff", contour: motif ? (club === "atletico" ? "#1c2f7a" : "#14264d") : undefined }, num, ["#3c9d5d", "#46aa68"]);
+};
+
+/* ---------- Footballeurs : le maillot de leur sélection, à leur nom ---------- */
+/** Fond, seconde couleur (col, manches et flocage), et le motif s'il y en a un. */
+const SELECTIONS: Record<string, readonly string[]> = {
+  "Afrique du Sud": ["#ffb81c", "#0a7a4b"],
+  "Albanie": ["#d8202a", "#17181c"],
+  "Algérie": ["#fff", "#0a7a4b"],
+  "Allemagne": ["#fff", "#17181c"],
+  "Angleterre": ["#fff", "#14264d"],
+  "Arabie saoudite": ["#0a7a4b", "#fff"],
+  "Argentine": ["#8cc8ee", "#17181c", "rayes"],
+  "Australie": ["#ffcd00", "#0a5a3c"],
+  "Autriche": ["#d8202a", "#fff"],
+  "Belgique": ["#c8202f", "#f7c600"],
+  "Bosnie-Herzégovine": ["#0a3a93", "#fcd116"],
+  "Brésil": ["#ffd400", "#0a7a3b"],
+  "Bulgarie": ["#fff", "#0a7a4b"],
+  "Cameroun": ["#0a7a4b", "#fcd116"],
+  "Canada": ["#d8202a", "#fff"],
+  "Cap-Vert": ["#0a3a93", "#fff"],
+  "Chili": ["#d52b1e", "#fff"],
+  "Colombie": ["#fcd116", "#0a3893"],
+  "Corée du Sud": ["#d8202a", "#fff"],
+  "Costa Rica": ["#d52b1e", "#fff"],
+  "Croatie": ["#fff", "#d8202a", "damier"],
+  "Côte d'Ivoire": ["#f58220", "#fff"],
+  "Danemark": ["#c8102e", "#fff"],
+  "Espagne": ["#c8102e", "#f7c600"],
+  "Finlande": ["#fff", "#0a3a93"],
+  "France": ["#1f3a93", "#fff"],
+  "Gabon": ["#fcd116", "#0a5ab4"],
+  "Ghana": ["#fff", "#17181c"],
+  "Grèce": ["#fff", "#0a5ab4"],
+  "Géorgie": ["#fff", "#d8202a"],
+  "Hongrie": ["#c8202f", "#0a7a3b"],
+  "Iran": ["#fff", "#d8202a"],
+  "Irlande": ["#0a8a4b", "#fff"],
+  "Irlande du Nord": ["#0a8a4b", "#fff"],
+  "Islande": ["#0a4da2", "#fff"],
+  "Italie": ["#1c6fd1", "#fff"],
+  "Japon": ["#1a2f8f", "#fff"],
+  "Liberia": ["#d8202a", "#fff"],
+  "Macédoine du Nord": ["#d8202a", "#fcd116"],
+  "Mali": ["#fcd116", "#0a7a4b"],
+  "Maroc": ["#c1272d", "#0a7a3b"],
+  "Mexique": ["#0a7a4b", "#fff"],
+  "Monténégro": ["#c8202f", "#d9b26a"],
+  "Nigéria": ["#0a8a4b", "#fff"],
+  "Norvège": ["#c8202f", "#fff"],
+  "Paraguay": ["#fff", "#d8202a", "rayes"],
+  "Pays de Galles": ["#d8202a", "#fff"],
+  "Pays-Bas": ["#f36c21", "#fff"],
+  "Pologne": ["#fff", "#d8202a"],
+  "Portugal": ["#b5121b", "#0a7a3b"],
+  "Pérou": ["#fff", "#d8202a"],
+  "Roumanie": ["#fcd116", "#0a3893"],
+  "Russie": ["#c8202f", "#fff"],
+  "Serbie": ["#c8202f", "#fff"],
+  "Slovaquie": ["#1f5fbf", "#fff"],
+  "Slovénie": ["#fff", "#0a7ab4"],
+  "Suisse": ["#d8202a", "#fff"],
+  "Suède": ["#ffd100", "#0a4da2"],
+  "Sénégal": ["#fff", "#0a7a3b"],
+  "Tchécoslovaquie": ["#d8202a", "#fff"],
+  "Tchéquie": ["#d8202a", "#fff"],
+  "Togo": ["#fcd116", "#0a7a4b"],
+  "Trinité-et-Tobago": ["#d8202a", "#17181c"],
+  "Tunisie": ["#fff", "#d8202a"],
+  "Turquie": ["#d8202a", "#fff"],
+  "URSS": ["#c8202f", "#fff"],
+  "Ukraine": ["#ffd500", "#0a5ab4"],
+  "Uruguay": ["#6cb4e4", "#17181c"],
+  "Yougoslavie": ["#1f4fae", "#fff"],
+  "Écosse": ["#0a2a5b", "#fff"],
+  "Égypte": ["#c8202f", "#fff"],
+  "Équateur": ["#ffd100", "#0a3893"],
+  "États-Unis": ["#fff", "#14264d"],
+};
+/** Sur un fond clair, le nom prend la seconde couleur ; sur un fond sombre, la plus claire des deux. */
+const clarte = (c: string) => { const h = c.length === 4 ? [...c.slice(1)].map((x) => x + x).join("") : c.slice(1); const [r, v, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return (r * 3 + v * 6 + b) / 2550; };
+const damier = (a: string, b: string) => Array.from({ length: 24 }, (_, i) => R(50 + (i % 4) * 15, 14 + Math.floor(i / 4) * 15, 15.3, 15.3, (i + Math.floor(i / 4)) % 2 ? b : a)).join("");
+const selection = (pays: string, nom: string) => {
+  const [fond, autre, motif] = SELECTIONS[pays] ?? ["#1f5fbf", "#fff"];
+  const clair = clarte(fond) > 0.6;
+  const encre = motif ? "#fff" : clair ? (clarte(autre) > 0.6 ? "#17181c" : autre) : clarte(autre) > 0.6 ? autre : "#fff";
+  return habit({ cle: `s${Object.keys(SELECTIONS).indexOf(pays)}`, fond, motif: motif === "rayes" ? raies(fond, pays === "Argentine" ? "#fff" : autre, 7) : motif && damier(fond, autre), manches: fond, bord: autre, encre, contour: motif && "#14264d" }, nom, ["#2f8f7f", "#38998a"]);
+};
 
 /* ---------- Monuments : posés sur le même horizon, jamais à la même échelle ---------- */
 const m1 = "#fff3df", m2 = "#ffd9a0", m3 = "#7a2f1d";
@@ -105,6 +202,8 @@ const MONUMENTS: Record<string, string> = {
   skytree: P("M78.8 0H81.2L82.5 26H86V32H83L84 46H88V54H84.5L93 100H67L75.5 54H72V46H76L77 32H74V26H77.5Z", m1) + T("M71 92L88 78M89 92L72 78M74 72L85 62M86 72L75 62", m2, 1.7),
   cntower: P("M79 0H81L82 30H84L88 100H72L76 30H78Z", m1) + P("M66 34Q80 26 94 34L90 42H70Z", m2) + R(64, 34, 32, 3.4, m3) + R(76, 16, 8, 5, m2, 2),
   atomium: (() => { const p = [[80, 12], [52, 30], [108, 30], [80, 46], [52, 64], [108, 64], [80, 82]]; const l = [[0, 1], [0, 2], [1, 3], [2, 3], [1, 4], [2, 5], [3, 6], [4, 6], [5, 6], [0, 3], [3, 4], [3, 5]]; return l.map(([a, b]) => T(`M${p[a]}L${p[b]}`, m2, 3)).join("") + T("M80 82V100M56 66L46 100M104 66L114 100", m3, 2.4) + p.map(([x, y]) => C(x, y, 9, m1) + C(x - 3, y - 3, 2.6, "#fff")).join(""); })(),
+  roue: T("M80 50L58 100M80 50L102 100", m2, 5) + C(80, 48, 40, "none", `stroke="${m1}" stroke-width="4"`) + Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6, x = 80 + 40 * Math.cos(a), y = 48 + 40 * Math.sin(a); return T(`M80 48L${x.toFixed(1)} ${y.toFixed(1)}`, m1, 1.2) + C(+x.toFixed(1), +y.toFixed(1), 4, m3); }).join("") + C(80, 48, 5, m3),
+  arche: P("M52 100Q54 6 80 6T108 100H99Q98 16 80 16T61 100Z", m1) + P("M80 6Q106 6 108 100H99Q98 16 80 16Z", m2),
 };
 const monument = (id: string) => svg(`<rect width="160" height="110" fill="#f08a4b"/>${C(118, 46, 26, "#ffb469")}${P("M-5 74Q26 62 62 72T165 66V112H-5Z", "#e0703a")}${R(-5, 99, 170, 14, "#a8452a")}${MONUMENTS[id]}`);
 
@@ -186,10 +285,79 @@ const serie = (id: string) => svg(`<rect width="160" height="110" fill="${SERIES
 /* ---------- Musique : un disque, aux couleurs de l'artiste. ---------- */
 const vinyle = (fond: string, rond: string, sigle: string) => svg(`<rect width="160" height="110" fill="${fond}"/>${C(80, 55, 49, "#15161a")}${[43, 37, 31].map((r) => C(80, 55, r, "none", 'stroke="#33363d" stroke-width="1.6"')).join("")}${P("M80 55L112 17A49 49 0 0 1 126 38Z", "#fff", 'opacity=".12"')}${P("M80 55L48 93A49 49 0 0 1 34 72Z", "#fff", 'opacity=".12"')}${C(80, 55, 25, rond)}<text x="80" y="56" text-anchor="middle" dominant-baseline="central" font-family="Bungee" font-size="${sigle.length > 2 ? 14 : 19}" fill="#10282a">${sigle}</text>`);
 
+/* ---------- Gratte-ciel : la même taille pour tous, la hauteur est la question ---------- */
+const ciel = "#33507e", vitre = "#ffd98a";
+const fenetres = (x: number, y: number, l: number, h: number) => Array.from({ length: l * h }, (_, i) => R(x + (i % l) * 7, y + Math.floor(i / l) * 8, 4, 4.6, (i * 7) % 5 ? vitre : "#5a4a63")).join("");
+const TOURS = [
+  R(62, 14, 36, 90, m1) + R(82, 14, 16, 90, m2) + R(77, 2, 3, 14, m1) + fenetres(66, 22, 4, 9),
+  P("M60 104V34L80 8L100 34V104Z", m1) + P("M80 8L100 34V104H80Z", m2) + fenetres(66, 40, 4, 7),
+  R(56, 62, 48, 42, m1) + R(63, 36, 34, 30, m1) + R(70, 14, 20, 26, m1) + P("M80 14H90V36H97V62H104V104H80Z", m2) + R(78.6, 0, 2.8, 16, m1) + fenetres(66, 70, 4, 4) + fenetres(73, 20, 2, 6),
+  P("M62 104Q56 50 74 10H92Q104 56 98 104Z", m1) + P("M84 10H92Q104 56 98 104H84Z", m2) + [28, 42, 56, 70, 84].map((y) => T(`M63 ${y + 6}Q80 ${y - 3} 98 ${y + 6}`, m3, 2)).join(""),
+  R(52, 26, 24, 78, m1) + R(66, 26, 10, 78, m2) + R(84, 10, 24, 94, m1) + R(98, 10, 10, 94, m2) + R(74, 50, 12, 6, m3) + fenetres(56, 34, 2, 8) + fenetres(88, 18, 2, 10),
+];
+const tour = (n: string) => svg(`${R(0, 0, 160, 110, ciel)}${C(126, 24, 11, "#f4e6bd")}${P("M-5 78H12V60H28V84H40V70H52V112H-5ZM165 66H148V82H132V58H116V88H104V112H165Z", "#25406b")}${R(-5, 103, 170, 10, "#1a2f52")}${TOURS[+n]}`);
+
+/* ---------- Animaux, plats, jeux : une silhouette de game-icons.net (CC BY 3.0) sur son décor ---------- */
+const AMBIANCES: Record<string, readonly [string, string]> = {
+  soir: ["#d9683c", C(118, 34, 24, "#f2935a") + P("M-5 84Q40 70 84 82T165 78V112H-5Z", "#a8452a")],
+  savane: ["#d08a2e", C(122, 28, 20, "#eeb75a") + P("M-5 86Q36 74 82 84T165 78V112H-5Z", "#96591f")],
+  mer: ["#2277a8", P("M-5 30Q15 22 35 30T75 30T115 30T165 28V112H-5Z", "#1c6590") + P("M-5 78Q15 70 35 78T75 78T115 78T165 76V112H-5Z", "#154f74")],
+  miel: ["#c98412", C(80, 55, 47, "#dd9d2f")],
+  menthe: ["#23806a", C(80, 55, 47, "#2f977e")],
+  cerise: ["#b32638", C(80, 55, 47, "#c93d4d")],
+  prune: ["#633a86", C(80, 55, 47, "#774b9c")],
+  nuit: ["#28365e", C(80, 55, 47, "#35467a")],
+};
+const icone = (nom: string, ambiance: string) => { const [fond, decor] = AMBIANCES[ambiance]; return svg(`${R(0, 0, 160, 110, fond)}${decor}<image href="/jeux/plus-ou-moins/icones/${nom}.svg" x="40" y="15" width="80" height="80"/>`); };
+
+/* ---------- Astres : le même diamètre pour tous ---------- */
+const POINTS = [[14, 18], [34, 84], [22, 52], [138, 20], [150, 62], [126, 94], [60, 8], [104, 6], [52, 100]];
+const RELIEFS: Record<string, string> = {
+  bandes: [34, 48, 60, 74].map((y, i) => R(40, y, 80, i % 2 ? 5 : 8, i % 2 ? "#fff" : "#000", 0).replace("/>", ` opacity="${i % 2 ? 0.2 : 0.12}"/>`)).join(""),
+  crateres: [[66, 40, 8], [92, 52, 6], [74, 70, 5], [96, 74, 8], [58, 60, 4], [86, 32, 4]].map(([x, y, r]) => C(x, y, r, "#000", 'opacity=".14"')).join(""),
+};
+const astre = (couleur: string, genre: string) => {
+  const id = `a${couleur.slice(1)}${genre}`;
+  const anneau = (d: string) => `<path d="${d}" fill="none" stroke="#f4e3b8" stroke-width="7" transform="rotate(-16 80 55)"/>`;
+  return svg(`${R(0, 0, 160, 110, "#121830")}${POINTS.map(([x, y], i) => C(x, y, i % 3 ? 1 : 1.7, "#fff")).join("")}${genre === "halo" ? C(80, 55, 52, couleur, 'opacity=".22"') + C(80, 55, 44, couleur, 'opacity=".4"') : ""}<clipPath id="${id}"><circle cx="80" cy="55" r="35"/></clipPath><g clip-path="url(#${id})">${R(40, 15, 80, 80, couleur)}${RELIEFS[genre === "anneau" ? "bandes" : genre] ?? ""}${genre === "halo" ? "" : P("M80 10H125V100H80Q112 84 112 55T80 10Z", "#000", 'opacity=".28"')}</g>${genre === "anneau" ? anneau("M46 48Q14 55 24 62Q46 74 80 74T136 62Q146 55 114 48") : ""}`);
+};
+
+/* ---------- Voitures : quatre carrosseries, pour ne rien dire de la puissance exacte ---------- */
+const CARROSSERIES: Record<string, readonly [caisse: string, vitres: string, roues: readonly [number, number, number]]> = {
+  petite: ["M36 84Q32 84 32 76V66Q34 58 44 55L56 34Q58 30 66 30H92Q98 30 102 36L114 55Q126 57 128 66V78Q128 84 122 84Z", "M52 54L63 37H77V54ZM82 54V37H92Q95 37 97 40L106 54Z", [54, 107, 11]],
+  berline: ["M18 84Q14 84 14 76V68Q16 60 30 58L50 56L66 40Q69 37 74 37H100Q106 37 111 41L126 56L140 59Q148 62 148 70V78Q148 84 142 84Z", "M58 56L71 43H84V56ZM89 56V43H100Q104 43 107 46L117 56Z", [44, 118, 12]],
+  sport: ["M12 84Q8 82 10 74Q14 66 34 63L58 58L78 44Q82 42 90 42H100Q112 44 126 56L148 60Q152 62 152 72Q152 84 146 84Z", "M68 58L83 48H98Q108 50 116 57L112 59Z", [40, 124, 13]],
+  suv: ["M20 82Q16 82 16 74V60Q18 52 30 50L48 47L60 28Q62 25 68 25H126Q132 25 134 30L142 48Q146 52 146 60V76Q146 82 140 82Z", "M55 47L66 31H84V47ZM89 47V31H108V47ZM113 47V31H126L133 47Z", [46, 118, 14]],
+};
+const voiture = (type: string, couleur: string) => {
+  const [caisse, vitres, [g, d, r]] = CARROSSERIES[type];
+  const roue = (x: number) => C(x, 84, r, "#17181c") + C(x, 84, r * 0.55, "#cfd6de") + C(x, 84, r * 0.2, "#17181c");
+  return svg(`${R(0, 0, 160, 110, "#9fd2e6")}${C(30, 24, 13, "#fff3c4")}${P("M-5 74Q30 56 70 66T165 60V112H-5Z", "#6fb59a")}${R(-5, 82, 170, 30, "#4a4f5c")}${[4, 48, 92, 136].map((x) => R(x, 101, 22, 3, "#f4f0e6")).join("")}<g transform="translate(22.4 24) scale(.72)"><ellipse cx="82" cy="97" rx="70" ry="4" fill="#33374a"/>${P(caisse, couleur)}${P(vitres, "#22304a")}<path d="${caisse}" fill="none" stroke="#1b2233" stroke-opacity=".25" stroke-width="2"/>${roue(g)}${roue(d)}</g>`);
+};
+
+/* ---------- Marques : une enseigne à leur nom et à leurs couleurs, jamais leur logo ---------- */
+const echappe = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/** Un nom long passe sur deux lignes, coupé à l'espace le plus proche du milieu. */
+const enDeux = (nom: string) => {
+  const milieu = [...nom.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - nom.length / 2) - Math.abs(b - nom.length / 2))[0];
+  return nom.length > 9 && milieu ? [nom.slice(0, milieu), nom.slice(milieu + 1)] : [nom];
+};
+const enseigne = (nom: string, fond: string, encre: string) => {
+  const lignes = enDeux(nom);
+  const taille = Math.min(22, 108 / Math.max(...lignes.map((l) => l.length)));
+  return svg(`${R(0, 0, 160, 110, "#e8d9bf")}${[0, 40, 80, 120].map((x) => R(x, 0, 20, 110, "#e0cfb1")).join("")}${T("M50 -60V22M110 -60V22", "#5b4a3a", 3)}${R(30, 24, 106, 70, "#000", 9).replace("/>", ' opacity=".16"/>')}${R(27, 20, 106, 70, fond, 9)}<rect x="31" y="24" width="98" height="62" rx="6" fill="none" stroke="${encre}" stroke-width="1.6" opacity=".55"/>${lignes.map((l, i) => `<text x="80" y="${(55 + taille * 0.36 + (i - (lignes.length - 1) / 2) * taille * 1.12).toFixed(1)}" font-size="${taille.toFixed(1)}" text-anchor="middle" font-family="Bungee,sans-serif" fill="${encre}">${echappe(l)}</text>`).join("")}`);
+};
+
 const GENRES: Record<Dessin[0], (...reglages: string[]) => string> = {
   maillot: (club, num) => maillot(club, num),
+  selection: (pays, nom) => selection(pays, nom),
   drapeau,
   monument,
+  tour,
+  icone: (nom, ambiance) => icone(nom, ambiance),
+  astre: (couleur, genre) => astre(couleur, genre),
+  voiture: (type, couleur) => voiture(type, couleur),
+  enseigne: (nom, fond, encre) => enseigne(nom, fond, encre),
   film,
   serie,
   vinyle: (fond, rond, sigle) => vinyle(fond, rond, sigle),

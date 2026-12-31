@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front, dev-back, designer)
-statut: en préproduction ; second retour du PO (30/12, « ça tourne en rond ») traité, PR à fusionner après la Version 241 ; nouveaux sujets en attente de son choix
+statut: en préproduction ; retours du PO du 30/12 (plus de cartes, partie classique et thèmes) traités dans la PR 240, à fusionner après la Version 241
 dépend de: rien
 branche: claude/project-thread-9vx7nw
 ---
@@ -18,6 +18,7 @@ Jeu solo de comparaison, avec le Gorille. Règles et maquette : `docs/design/plu
 - [x] Tests : règles, tirage, lecture des catalogues, réserve, partie, navigateur.
 - [x] Retour du PO du 23/12 : la question en grand, les cartes agrandies, le Gorille en petit.
 - [x] Retour du PO du 30/12 : beaucoup plus de cartes dans les sujets actuels, et plus de répétition d'une partie à l'autre.
-- [ ] Nouveaux sujets, rangement et images : selon la réponse du PO.
-- [ ] Compter les cartes de la réserve en préproduction après la fusion.
+- [x] Partie classique ou un thème, huit thèmes, nouveaux paquets (30/12 au soir).
+- [ ] Photos libres de Wikimedia Commons : selon la réponse du PO ; des dessins en attendant.
+- [ ] Vérifier acteurs, animés et chaînes YouTube, et compter les cartes de la réserve en préproduction après la fusion.
 - [ ] La musique, après la planche d'écoute.

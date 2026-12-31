@@ -10,15 +10,17 @@ export type Carte = CarteDTO & { valeurs: Partial<Record<IdMesure, number>> };
 export type Paquet = { mesures: readonly IdMesure[]; cartes: readonly Carte[] };
 export type Paquets = Record<IdPaquet, Paquet>;
 
-const PAQUETS_DU_SUJET: Record<IdSujet, readonly IdPaquet[]> = {
-  tout: ["mercato", "pays", "monuments", "films", "series", "artistes", "titres", "albums"],
-  mercato: ["mercato"],
-  pays: ["pays"],
-  monuments: ["monuments"],
-  films: ["films"],
-  series: ["series"],
+const THEMES = {
+  football: ["joueurs", "mercato"],
+  cinema: ["films", "acteurs"],
+  series: ["series", "animes"],
   musique: ["titres", "artistes", "albums"],
-};
+  geographie: ["pays", "villes", "monuments"],
+  geek: ["jeux", "youtubeurs"],
+  nature: ["animaux", "espace"],
+  quotidien: ["voitures", "marques", "table"],
+} as const satisfies Record<Exclude<IdSujet, "tout">, readonly IdPaquet[]>;
+const TOUS: readonly IdPaquet[] = Object.values(THEMES).flat();
 
 export type Tirage = {
   paquets: Paquets;
@@ -110,11 +112,14 @@ function seconde(t: Contexte, m: IdMesure, a: Carte, alea: Alea): Carte | null {
   return hasard(l.toSorted((x, y) => loin(x) - loin(y)).slice(0, Math.max(3, Math.round(l.length / 12))), alea);
 }
 
+/** Les paquets d'un sujet, sans ceux que la réserve n'a pas encore remplis. */
+export const jouables = (paquets: Paquets, sujet: IdSujet): readonly IdPaquet[] => (sujet === "tout" ? TOUS : THEMES[sujet]).filter((p) => paquets[p].cartes.length >= CARTES_MIN);
+
 /** Un paquet compte selon ce qu'il a à montrer : seize cartes et une question ne sortent pas aussi souvent que des centaines de films. */
 const RICHESSE_MAX = 20;
 const richesse = ({ cartes, mesures }: Paquet) => Math.min(RICHESSE_MAX, Math.sqrt(cartes.length * mesures.length));
 function choisirPaquet(paquets: Paquets, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): IdPaquet {
-  const tous = PAQUETS_DU_SUJET[sujet];
+  const tous = jouables(paquets, sujet);
   const autres = tous.length > 1 ? tous.filter((p) => p !== avant) : tous;
   let reste = alea() * autres.reduce((n, p) => n + richesse(paquets[p]), 0);
   return autres.find((p) => (reste -= richesse(paquets[p])) < 0) ?? autres[autres.length - 1];
@@ -141,12 +146,14 @@ export function commencer(paquets: Paquets, sujet: IdSujet, alea: Alea = Math.ra
 export function avancer(t: Tirage, alea: Alea = Math.random): Tirage {
   const c = { ...t, bonnes: t.bonnes + 1 };
   const depuis = t.depuis + 1;
-  const plusieurs = PAQUETS_DU_SUJET[t.sujet].length > 1;
+  const plusieurs = jouables(t.paquets, t.sujet).length > 1;
   // Un paquet qui n'a qu'une question laisse la place plus vite.
-  const limite = t.paquets[t.paquet].mesures.length > 1 ? REGLES.parPaquet : 2;
-  if (!plusieurs || depuis < limite) {
+  const seule = t.paquets[t.paquet].mesures.length === 1;
+  if (!plusieurs || depuis < (seule ? 2 : REGLES.parPaquet)) {
     const m = autreMesure(c, t.posees, t.b, alea);
-    const b = m && seconde(c, m, t.b, alea);
+    // La carte ne sait répondre qu'à la question qu'on vient de poser : on change de paquet plutôt que de la reposer.
+    const redite = plusieurs && !seule && m === t.mesure;
+    const b = m && !redite && seconde(c, m, t.b, alea);
     if (b) return { ...c, depuis, mesure: m, posees: [...t.posees, m].slice(-2), a: t.b, b, vues: [...t.vues, b.id] };
   }
   const n = nouveauPaquet(c, t.sujet, t.paquet, alea);
