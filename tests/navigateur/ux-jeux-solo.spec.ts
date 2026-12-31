@@ -203,7 +203,7 @@ test("Plus ou moins : les thèmes tiennent à 320 px, et la flèche en pleine pa
   await expect(page.locator(".pm-themes button")).toHaveCount(8);
   expect(coupes, "un thème dépasse de son bouton").toEqual([]);
 
-  // Une bonne réponse d'abord (une fois sur deux, « plus » est faux : on recommence) ; puis on part.
+  // Une bonne réponse d'abord (une fois sur deux, la carte de droite est fausse : on recommence) ; puis on part.
   const fin = page.getByRole("region", { name: "Résultat" });
   const kilos = page.locator(".pm-kilos b");
   await page.getByRole("button", { name: "Soulever" }).click();

@@ -2,10 +2,9 @@
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { mesure, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
+import { mesure, MESURES, poidsDe, REGLES, SUJETS, type IdSujet } from "@/lib/plus-ou-moins";
 import { dessiner } from "@/components/plus-ou-moins/dessins";
-import { acteurLu, albumLu, albumsDe, anneeSure, artisteLu, chaineLue, chercherArtiste, filmLu, jaquette, serieLue, titreLu, titresDe } from "@/server/plus-ou-moins/catalogues";
-import { CHAINES } from "@/server/plus-ou-moins/donnees/chaines";
+import { acteurLu, albumLu, albumsDe, anneeSure, artisteLu, chercherArtiste, filmLu, jaquette, serieLue, titreLu, titresDe } from "@/server/plus-ou-moins/catalogues";
 import { fermer, ouvrir, repondre } from "@/server/plus-ou-moins/parties";
 import { lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
 import type { Paquets } from "@/server/plus-ou-moins/tirage";
@@ -41,6 +40,13 @@ describe("plus ou moins : les règles", () => {
     expect(ecrit("fans", 1.4)).toBe("1,4 million");
     expect(ecrit("saisons", 1)).toBe("1 saison");
     expect(ecrit("recettes", 1452)).toBe("1 452 M$");
+  });
+
+  it("pose une vraie question, sur une ligne au téléphone", () => {
+    for (const [id, m] of Object.entries(MESURES)) {
+      expect(m.question, id).toMatch(/\u00a0\?$/);
+      expect(m.question.length, id).toBeLessThanOrEqual(30);
+    }
   });
 
   it("commence par les plus connues, puis élargit", () => {
@@ -159,15 +165,9 @@ describe("plus ou moins : les cartes écrites à la main", async () => {
     }
     expect([...fichiers].filter((f) => !existsSync(`public${f}`))).toEqual([]);
   });
-
-  it("les chaînes YouTube ont un vrai identifiant, une seule fois chacune", () => {
-    const ids = CHAINES.map(([id]) => id);
-    expect(ids.filter((id) => !/^UC[\w-]{22}$/.test(id))).toEqual([]);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
 });
 
-describe("plus ou moins : lire TMDB, Deezer, YouTube et Steam", () => {
+describe("plus ou moins : lire TMDB, Deezer et Steam", () => {
   it("un animé japonais ne compte pas parmi les séries", () => {
     const x = { id: 31910, name: "Naruto Shippuden", number_of_episodes: 500, original_language: "ja", genres: [{ id: 16 }], first_air_date: "2007-02-15" };
     expect(serieLue(x)).toBeNull();
@@ -181,12 +181,6 @@ describe("plus ou moins : lire TMDB, Deezer, YouTube et Steam", () => {
     const x = { id: 6193, name: "Leonardo DiCaprio", birthday: "1974-11-11", profile_path: "/l.jpg", movie_credits: { cast } };
     expect(acteurLu(x)).toMatchObject({ id: "tmdb-acteur-6193", paquet: "acteurs", valeurs: { naissance: 1974, premierFilm: 1998, filmsTournes: 5, noteFilms: 7.2 } });
     expect(acteurLu({ ...x, movie_credits: { cast: cast.slice(0, 3) } })).toBeNull();
-  });
-
-  it("une chaîne : en millions, et rien si elle cache ses abonnés", () => {
-    const x = { id: "UCWeg2Pkate69NFdBeuRFTAw", snippet: { title: "SQUEEZIE", publishedAt: "2011-01-14T17:07:22Z", thumbnails: { high: { url: "https://yt3.ggpht.com/x" } } }, statistics: { subscriberCount: "19600000", viewCount: "11800000000", videoCount: "1650" } };
-    expect(chaineLue(x)).toMatchObject({ paquet: "youtubeurs", nom: "SQUEEZIE", valeurs: { abonnes: 19.6, vuesYoutube: 11800, videos: 1650, chaine: 2011 } });
-    expect(chaineLue({ ...x, statistics: { ...x.statistics, hiddenSubscriberCount: true } })).toBeNull();
   });
 
   it("la jaquette d'un jeu : seulement si le titre est le même", async () => {

@@ -15,7 +15,7 @@ import { mesure, REGLES, THEMES, type CarteDTO, type ClassementPlus, type IdSuje
 import { teteFigurine } from "@/lib/tierlist";
 import { Barre } from "./Barre";
 import { dessiner } from "./dessins";
-import { creerMeneur, MONTEE_MS, motDe, type Choix, type Fin, type Meneur, type Vue } from "./meneur";
+import { creerMeneur, MONTEE_MS, type Choix, type Fin, type Meneur } from "./meneur";
 import { Trait } from "./Trait";
 
 const tete = (f: string | null) => (!f ? portraitFigurine(FIGURINE_BASE, 128) : lirePerso(f) ? portraitFigurine(f, 128) : teteFigurine(f));
@@ -38,15 +38,27 @@ export function PlusOuMoins({ classementInitial, demo }: { classementInitial: Cl
   const auClavier = useEffectEvent((e: KeyboardEvent) => {
     if (vue.phase !== "jeu" || e.repeat) return;
     const action = actionAppuyee("plus", e);
-    if (action !== "plus" && action !== "moins") return;
+    if (action !== "gauche" && action !== "droite") return;
     e.preventDefault();
-    void meneur.repondre(action);
+    void meneur.repondre(action === "droite" ? "plus" : "moins");
   });
   useEffect(() => {
     const f = (e: KeyboardEvent) => auClavier(e);
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
   }, []);
+
+  /** Ce que la carte sait de la réponse : à droite, c'est « plus » que la carte de gauche ; à gauche, « moins ». */
+  const reponse = (c: Choix) => {
+    const gagne = vue.verdict && tour && (vue.verdict.valeur > tour.valeur ? "plus" : "moins") === c;
+    return {
+      choix: c,
+      pris: vue.choix === c,
+      verdict: vue.juge && vue.verdict ? (gagne ? true : vue.choix === c ? false : undefined) : undefined,
+      toucher: phase === "jeu" ? () => void meneur.repondre(c) : undefined,
+      ouvert: vue.ouvert,
+    };
+  };
 
   return (
     <div className="pm-app" data-phase={phase} data-secoue={vue.pose === "lache" || undefined}>
@@ -121,30 +133,28 @@ export function PlusOuMoins({ classementInitial, demo }: { classementInitial: Cl
       {phase !== "fin" && tour && (
         <>
           {phase === "jeu" && (
-            <p className="pm-question" key={tour.mesure} role="status" style={{ "--l": mesure(tour.mesure).titre.length } as React.CSSProperties}>
-              <Trait nom={mesure(tour.mesure).icone} />
-              {mesure(tour.mesure).titre}
+            <p className="pm-question" key={tour.mesure} role="status" style={{ "--l": mesure(tour.mesure).question.length } as React.CSSProperties}>
+              {mesure(tour.mesure).question}
             </p>
           )}
           <div className="pm-cartes" aria-hidden={phase === "accueil" || undefined}>
-            <CarteAffichee key={`a-${vue.paire}`} carte={tour.a} entree={vue.glisse ? "g" : null}>
+            <CarteAffichee key={`a-${vue.paire}`} carte={tour.a} entree={vue.glisse ? "g" : null} {...reponse("moins")}>
               <Valeur tour={tour} v={tour.valeur} />
             </CarteAffichee>
-            <CarteAffichee key={`b-${vue.paire}`} carte={tour.b} entree="d" poids={tour.poids} indice={phase === "jeu" && vue.indice} verdict={vue.juge ? vue.verdict?.juste : undefined}>
+            <CarteAffichee key={`b-${vue.paire}`} carte={tour.b} entree="d" poids={tour.poids} {...reponse("plus")}>
               {vue.verdict ? <Compteur tour={tour} vers={vue.verdict.valeur} /> : "?"}
             </CarteAffichee>
             {phase === "jeu" && <Chrono meneur={meneur} presse={vue.presse} />}
-            {phase === "accueil" && vue.choix && !vue.juge && (
-              <p className="pm-legende">
-                <Trait nom={vue.choix} />
-                {motDe(tour, vue.choix)}
-              </p>
-            )}
+            {phase === "accueil" && <p className="pm-legende">{mesure(tour.mesure).question}</p>}
           </div>
         </>
       )}
 
-      {phase === "jeu" && tour && <Reponses vue={vue} tour={tour} repondre={(c) => void meneur.repondre(c)} />}
+      {phase === "jeu" && tour && (
+        <p className="pm-consigne" role={vue.message ? "alert" : undefined} data-message={vue.message ? "" : undefined}>
+          {vue.message ?? "Touche la bonne carte"}
+        </p>
+      )}
 
       {phase === "accueil" && (
         <div className="pm-depart">
@@ -175,11 +185,16 @@ export function PlusOuMoins({ classementInitial, demo }: { classementInitial: Cl
 
 /** Au-delà, un nom s'écrit plus petit, sur trois lignes : « Call of Duty » sans sa suite ne dit pas lequel. */
 const NOM_LONG = 22;
+/** Un mot trop long pour la carte rétrécit au lieu de se couper (« Carcharodontosaure »). */
+const MOT_LONG = 13;
+const plusLongMot = (nom: string) => Math.max(...nom.split(/[ -]/).map((m) => m.length));
 
-function CarteAffichee({ carte, entree, poids, indice, verdict, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; indice?: boolean; verdict?: boolean; children: React.ReactNode }) {
+type Reponse = { choix: Choix; pris: boolean; /** Une fois jugée : la bonne carte, ou celle touchée à tort. */ verdict?: boolean; toucher?: () => void; ouvert: boolean };
+
+function CarteAffichee({ carte, entree, poids, choix, pris, verdict, toucher, ouvert, children }: { carte: CarteDTO; entree: "g" | "d" | null; poids?: number; children: React.ReactNode } & Reponse) {
   const [cassee, setCassee] = useState(false);
   return (
-    <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict}>
+    <article className="pm-carte" data-entree={entree ?? undefined} data-juste={verdict} data-pris={pris || undefined}>
       {carte.image && !cassee ? (
         <div className="pm-art">
           <img src={carte.image} alt="" draggable={false} onError={() => setCassee(true)} />
@@ -197,13 +212,14 @@ function CarteAffichee({ carte, entree, poids, indice, verdict, children }: { ca
         </span>
       )}
       <div className="pm-bas">
-        {indice && <p className="pm-legende pm-celle-ci">Celle-ci ?</p>}
-        <p className="pm-nom" data-long={carte.nom.length > NOM_LONG || undefined}>
+        <p className="pm-nom" data-long={carte.nom.length > NOM_LONG || plusLongMot(carte.nom) >= MOT_LONG || undefined} style={{ "--mot": plusLongMot(carte.nom) } as React.CSSProperties}>
           {carte.nom}
         </p>
         {carte.sous && <p className="pm-sous">{carte.sous}</p>}
         <p className="pm-val">{children}</p>
       </div>
+      {/* Toute la carte se touche. */}
+      {toucher && <button type="button" className="pm-toucher" data-choix={choix} aria-label={carte.nom} aria-pressed={pris} aria-disabled={!ouvert || undefined} data-son="aucun" onClick={toucher} />}
     </article>
   );
 }
@@ -255,45 +271,24 @@ function Chrono({ meneur, presse }: { meneur: Meneur; presse: boolean }) {
   );
 }
 
-/* ---------- Répondre ---------- */
-
-function Reponses({ vue, tour, repondre }: { vue: Vue; tour: TourDTO; repondre: (c: Choix) => void }) {
-  const repondu = !vue.ouvert;
-  return (
-    <div className="pm-choix" data-ferme={repondu || undefined}>
-      {vue.message && (
-        <p className="pm-message" role="alert">
-          {vue.message}
-        </p>
-      )}
-      {(["plus", "moins"] as const).map((c) => (
-        <button key={c} type="button" data-choix={c} data-pris={vue.choix === c || undefined} aria-disabled={repondu || undefined} data-son="aucun" onClick={() => repondre(c)}>
-          <Trait nom={c} />
-          <span>{motDe(tour, c)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Commandes() {
   const t = useTouches("plus");
   return (
     <Gestes
       clavierSeulement
       commandes={[
-        { action: "Plus", doigt: "toucher", touches: t.plus.map(ecrireTouche) },
-        { action: "Moins", doigt: "toucher", touches: t.moins.map(ecrireTouche) },
+        { action: "Carte de gauche", doigt: "toucher", touches: t.gauche.map(ecrireTouche) },
+        { action: "Carte de droite", doigt: "toucher", touches: t.droite.map(ecrireTouche) },
       ]}
     />
   );
 }
 
-/** D'où viennent les chiffres et les images ; la phrase de TMDB, le lien de YouTube et l'auteur des icônes sont imposés par leurs conditions. */
+/** D'où viennent les chiffres et les images ; la phrase de TMDB et l'auteur des icônes sont imposés par leurs conditions. */
 function Sources() {
   return (
     <p className="pm-sources">
-      Films, acteurs, séries et animés : TMDB. Musique : Deezer. Chaînes : <a href="https://www.youtube.com/t/terms">YouTube</a>. Jaquettes : Steam. Aliments : USDA. Le reste : Wikipédia et Wikidata. Icônes :{" "}
+      Films, acteurs, séries et animés : TMDB. Musique : Deezer. Jaquettes : Steam. Aliments : USDA. Le reste : Wikipédia et Wikidata. Icônes :{" "}
       <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">CC BY 3.0</a>. <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
     </p>
   );

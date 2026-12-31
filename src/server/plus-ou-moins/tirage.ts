@@ -16,10 +16,11 @@ const THEMES = {
   series: ["series", "animes"],
   musique: ["titres", "artistes", "albums"],
   geographie: ["pays", "villes", "monuments"],
-  geek: ["jeux", "youtubeurs"],
-  nature: ["animaux", "espace"],
+  jeux: ["jeux"],
+  nature: ["animaux", "dinosaures", "chiens", "sommets", "fleuves", "eaux", "iles", "espace"],
   quotidien: ["voitures", "marques", "table"],
 } as const satisfies Record<Exclude<IdSujet, "tout">, readonly IdPaquet[]>;
+const themeDe = (p: IdPaquet) => Object.entries(THEMES).find(([, l]) => (l as readonly IdPaquet[]).includes(p))![0];
 const TOUS: readonly IdPaquet[] = Object.values(THEMES).flat();
 
 export type Tirage = {
@@ -121,8 +122,11 @@ const richesse = ({ cartes, mesures }: Paquet) => Math.min(RICHESSE_MAX, Math.sq
 function choisirPaquet(paquets: Paquets, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): IdPaquet {
   const tous = jouables(paquets, sujet);
   const autres = tous.length > 1 ? tous.filter((p) => p !== avant) : tous;
-  let reste = alea() * autres.reduce((n, p) => n + richesse(paquets[p]), 0);
-  return autres.find((p) => (reste -= richesse(paquets[p])) < 0) ?? autres[autres.length - 1];
+  // En classique, chaque thème a la même chance : la nature et ses huit paquets ne prennent pas toute la place.
+  const theme = (p: IdPaquet) => tous.filter((q) => themeDe(q) === themeDe(p)).reduce((n, q) => n + richesse(paquets[q]), 0);
+  const poids = (p: IdPaquet) => richesse(paquets[p]) / (sujet === "tout" ? theme(p) : 1);
+  let reste = alea() * autres.reduce((n, p) => n + poids(p), 0);
+  return autres.find((p) => (reste -= poids(p)) < 0) ?? autres[autres.length - 1];
 }
 
 function nouveauPaquet(t: Omit<Contexte, "paquet">, sujet: IdSujet, avant: IdPaquet | null, alea: Alea): Pick<Tirage, "paquet" | "depuis" | "mesure" | "posees" | "a" | "b"> {

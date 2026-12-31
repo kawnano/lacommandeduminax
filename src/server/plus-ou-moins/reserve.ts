@@ -1,21 +1,19 @@
 import "server-only";
-import { and, desc, eq, gt, lt } from "drizzle-orm";
+import { desc, gt, lt } from "drizzle-orm";
 import type { IdMesure } from "@/lib/plus-ou-moins";
 import { cartePlus } from "../../../db/schema";
 import { adresseAcceptee } from "../catalogue/adresses";
 import { cataloguesCoupes } from "../catalogue/service";
 import { tmdb } from "../catalogue/sources/tmdb";
-import { youtube } from "../catalogue/sources/youtube";
 import { db } from "../db";
 import { modeSimulation } from "../mode";
 import { ARTISTES_CONNUS } from "./artistes";
-import { acteursDuFilm, albumsDe, artistesDuMoment, chercherArtiste, jaquette, lireActeur, lireAlbum, lireArtiste, lireChaines, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
+import { acteursDuFilm, albumsDe, artistesDuMoment, chercherArtiste, jaquette, lireActeur, lireAlbum, lireArtiste, lireTitre, lireTmdb, listeTmdb, titresDe, voisinsDe, type Lue } from "./catalogues";
 import { FIXES, type IdPaquet, type Ligne } from "./contenu";
-import { CHAINES } from "./donnees/chaines";
 import type { Carte, Paquet, Paquets } from "./tirage";
 
 /**
- * La réserve de cartes : des milliers de films, acteurs, séries, animés, artistes, morceaux, albums et chaînes connus, avec leurs vraies valeurs,
+ * La réserve de cartes : des milliers de films, acteurs, séries, animés, artistes, morceaux et albums connus, avec leurs vraies valeurs,
  * dans notre base ; et les jaquettes des jeux vidéo que Steam connaît.
  * Elle se remplit toute seule en arrière-plan quand quelqu'un ouvre le jeu, sans faire attendre personne et sans gêner la recherche
  * d'œuvres (la moitié du quota au plus). Une partie ne contacte jamais un catalogue. Tant qu'un paquet n'est pas assez rempli,
@@ -26,9 +24,6 @@ const JOUR = 86_400_000;
 /** Une carte est relue tous les mois (notes, épisodes, fans) ; jamais relue depuis trois mois, elle est oubliée. */
 const A_RELIRE = 30 * JOUR;
 const A_OUBLIER = 90 * JOUR;
-/** YouTube demande de ne rien garder plus de trente jours sans le relire. */
-const YOUTUBE_A_RELIRE = 7 * JOUR;
-const YOUTUBE_A_OUBLIER = 29 * JOUR;
 /** En dessous, un paquet garde ses cartes écrites à la main. */
 const PAQUET_MIN = 60;
 const VUE_MS = 10 * 60_000;
@@ -52,7 +47,6 @@ const MESURES_RESERVE = {
   series: ["episodes", "saisons", "note", "debut", "finSerie"],
   animes: ["episodes", "saisons", "note", "debut", "finSerie"],
   acteurs: ["naissance", "premierFilm", "filmsTournes", "noteFilms"],
-  youtubeurs: ["abonnes", "vuesYoutube", "videos", "chaine"],
   artistes: ["fans"],
   titres: ["dureeTitre", "sortie", "tempo", "popularite"],
   albums: ["dureeAlbum", "morceaux", "fans", "sortie"],
@@ -136,9 +130,8 @@ async function vue() {
   const paquets = paquetsFixes();
   const images = new Map<string, string>();
   if (!modeSimulation()) {
-    const { id, paquet, nom, sous, image, valeurs, majLe } = cartePlus;
-    const perimee = Date.now() - YOUTUBE_A_OUBLIER;
-    const lignes = (await db().select({ id, paquet, nom, sous, image, valeurs, majLe }).from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id)).filter((l) => l.paquet !== "youtubeurs" || l.majLe.getTime() > perimee);
+    const { id, paquet, nom, sous, image, valeurs } = cartePlus;
+    const lignes = await db().select({ id, paquet, nom, sous, image, valeurs }).from(cartePlus).orderBy(desc(cartePlus.notoriete), cartePlus.id);
     for (const l of lignes) if (l.image && adresseAcceptee(l.image)) images.set(l.id, l.image);
     for (const cle of Object.keys(MESURES_RESERVE) as PaquetReserve[]) {
       const p = paquetReserve(cle, lignes.filter((l) => l.paquet === cle));
@@ -260,19 +253,6 @@ export async function remplir(): Promise<boolean> {
     return fini();
   };
 
-  /** Une poignée d'appels pour toutes les chaînes : la recherche YouTube du site garde son quota. */
-  const parYoutube = async () => {
-    if (!youtube.actif()) return true;
-    const fraiches = await db().select({ id: cartePlus.id }).from(cartePlus).where(and(eq(cartePlus.paquet, "youtubeurs"), gt(cartePlus.majLe, new Date(Date.now() - YOUTUBE_A_RELIRE)))).limit(1);
-    if (fraiches.length) return true;
-    try {
-      for (let i = 0; i < CHAINES.length; i += 50) for (const c of await lireChaines(CHAINES.slice(i, i + 50).map(([id]) => id))) await garder(c.id, "youtubeurs", c);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
   const parSteam = async () => {
     const { lire, fini } = lecteur("steam");
     for (const { id, nom } of paquetFixe("jeux").cartes) {
@@ -283,9 +263,8 @@ export async function remplir(): Promise<boolean> {
     return fini();
   };
 
-  const finis = await Promise.all([parTmdb(), parDeezer(), parYoutube(), parSteam()]);
+  const finis = await Promise.all([parTmdb(), parDeezer(), parSteam()]);
   await db().delete(cartePlus).where(lt(cartePlus.majLe, new Date(Date.now() - A_OUBLIER)));
-  await db().delete(cartePlus).where(and(eq(cartePlus.paquet, "youtubeurs"), lt(cartePlus.majLe, new Date(Date.now() - YOUTUBE_A_OUBLIER))));
   return finis.every(Boolean);
 }
 
