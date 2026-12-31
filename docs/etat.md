@@ -16,7 +16,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 ## Dans `main`
 | Quoi | Où |
 |---|---|
-| Recos : se conseiller films, sons, playlists, restos et bons plans ; Regarder, Écouter, import YouTube Music (#219, #223, #224), validé le 26/12 ; avis plus longs avec les plus et les moins depuis le 30/12, en préproduction | `src/app/(site)/recos/`, `src/components/recos/`, `src/server/recos/`, `docs/taches/T-recos.md` |
+| Recos : se conseiller films, sons, playlists, restos et bons plans ; Regarder, Écouter, import YouTube Music (#219, #223, #224), validé le 26/12 ; avis plus longs avec les plus et les moins depuis le 30/12 ; bandes-annonces lues sur le site le 31/12 (#243) | `src/app/(site)/recos/`, `src/components/recos/`, `src/server/recos/`, `docs/taches/T-recos.md` |
 | Jeux rangés : familles, favoris et derniers joués, sur une seule grille (#222) | `src/components/jeux/Rangements.tsx`, `src/server/jeux-ranges/`, `docs/design/jeux-ranges/` |
 | Le bouton inutile : un appui, une surprise au hasard parmi douze (#123) | `src/components/bouton-inutile/`, `docs/design/bouton-inutile/` |
 | Socle Next.js 16.5 (T0) | `package.json`, `src/`, `tests/` |

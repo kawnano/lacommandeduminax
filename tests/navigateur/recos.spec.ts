@@ -1,7 +1,10 @@
 import { expect, type Page } from "@playwright/test";
+import postgres from "postgres";
 import { creerCompte, nouvelAppareil, test } from "./aide";
 
 /** Recos (docs/design/recos/README.md). Les catalogues sont coupés pendant les tests : on ajoute à la main. */
+
+const sql = postgres(process.env.DATABASE_URL!, { max: 1, idle_timeout: 2, onnotice: () => {} });
 
 async function ajouterResto(page: Page, nom: string, phrase: string) {
   await page.goto("/recos");
@@ -141,4 +144,40 @@ test("un long avis montre l'essentiel dans le fil, et tout d'un toucher", async 
   expect((await reco.locator(".avis").boundingBox())!.height).toBeGreaterThan(ferme * 1.5);
   await reco.getByRole("button", { name: "Réduire" }).click();
   await expect(reco.getByText("Le prix")).toHaveCount(0);
+});
+
+test("la bande-annonce se lit sur le site, et s'ouvre chez YouTube quand il l'exige", async ({ page }) => {
+  const id = Date.now().toString(36);
+  const [film, jeu] = [`Film ${id}`, `Jeu ${id}`];
+  const lecteur: string[] = [];
+  await page.route("https://www.youtube-nocookie.com/**", (r) => {
+    lecteur.push(r.request().url());
+    return r.fulfill({ contentType: "text/html", body: "<p>Lecteur</p>" });
+  });
+  await creerCompte(page, "cinephile");
+  await ajouterResto(page, `Chez ${id}`, "Vas-y.");
+  // Les catalogues sont coupés pendant les tests : les deux œuvres sont posées en base, bande-annonce trouvée.
+  const [{ auteur_id: auteur }] = await sql`select auteur_id from reco where titre = ${`Chez ${id}`}`;
+  for (const [type, titre, ici] of [["jeu", jeu, false], ["film", film, true]] as const) {
+    const [o] = await sql`insert into oeuvre (cle, type, titre, source, annonce, annonce_ici) values (${`essai:${type}:${id}`}, ${type}, ${titre}, 'essai', 'aaaaaaaaaaa', ${ici}) returning id`;
+    await sql`insert into reco (auteur_id, genre, titre, oeuvre_id) values (${auteur}, ${type}, ${titre}, ${o.id})`;
+  }
+  await page.reload();
+
+  const reco = page.getByRole("article", { name: film });
+  await expect(reco.getByRole("button", { name: "Bande-annonce" })).toBeVisible();
+  expect(lecteur).toEqual([]);
+  await reco.locator(".r-clap").click();
+  const salle = page.getByRole("dialog");
+  await expect(salle.getByTitle(`Bande-annonce : ${film}`)).toBeVisible();
+  expect(lecteur[0]).toContain("/embed/aaaaaaaaaaa?autoplay=1");
+
+  // Le lecteur refuse finalement : on propose YouTube, puis on revient au fil.
+  await salle.frameLocator("iframe").locator("p").evaluate(() => parent.postMessage(JSON.stringify({ event: "onError", info: 150 }), "*"));
+  await expect(salle.getByRole("link", { name: "Voir sur YouTube" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=aaaaaaaaaaa");
+  await salle.getByRole("button", { name: "Fermer" }).click();
+  await expect(salle).toBeHidden();
+
+  await expect(page.getByRole("article", { name: jeu }).getByRole("link", { name: /Bande-annonce/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=aaaaaaaaaaa");
+  await expect(page.getByRole("article", { name: `Chez ${id}` }).getByText("Bande-annonce")).toHaveCount(0);
 });

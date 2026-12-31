@@ -10,6 +10,7 @@ import { Affiche } from "./Affiche";
 import { ALaMain, Chercher, Composer, Playlist } from "./Ajouter";
 import { ContexteRecos, type EtatRecos, type Ouverte } from "./contexte";
 import { EnGrand } from "./EnGrand";
+import { Annonce } from "./Annonce";
 import { Applis, ConnecterYoutube, EnCeMoment, MaListe, OuEcouter, OuRegarder, Retirer, Tirage } from "./Feuilles";
 import { Dialogue, Objet } from "./morceaux";
 import { useStremio } from "./stremio";
@@ -328,7 +329,7 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
         </button>
         <dialog
           ref={feuille}
-          className={`feuille r-feuille${ouverte && ["liste", "chercher", "main", "playlist"].includes(ouverte.quoi) ? " r-pleine" : ""}${ouverte?.quoi === "grand" ? " grand" : ""}`}
+          className={`feuille r-feuille${ouverte && ["liste", "chercher", "main", "playlist"].includes(ouverte.quoi) ? " r-pleine" : ""}${ouverte?.quoi === "grand" ? " grand" : ""}${ouverte?.quoi === "annonce" ? " salle" : ""}`}
           aria-label="Recos"
           onClose={() => ouvrir(null)}
           onClick={(e) => e.target === e.currentTarget && ouvrir(null)}
@@ -343,6 +344,7 @@ export function Recos({ initial, importer: aImporter, refus }: { initial: FilRec
           {ouverte?.quoi === "composer" && <Composer trouvaille={ouverte.trouvaille} />}
           {ouverte?.quoi === "ecouter" && surReco && <OuEcouter r={surReco} />}
           {ouverte?.quoi === "regarder" && surReco && <OuRegarder r={surReco} />}
+          {ouverte?.quoi === "annonce" && surReco?.annonce && <Annonce r={surReco} video={surReco.annonce.video} retour={ouverte.retour} />}
           {ouverte?.quoi === "applis" && <Applis />}
           {ouverte?.quoi === "connecter" && surReco && <ConnecterYoutube r={surReco} />}
           {ouverte?.quoi === "retirer" && surReco && <Retirer r={surReco} />}

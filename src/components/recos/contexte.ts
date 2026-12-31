@@ -16,6 +16,8 @@ export type Ouverte =
   | { quoi: "composer"; trouvaille: TrouvailleReco }
   | { quoi: "ecouter"; id: Id }
   | { quoi: "regarder"; id: Id }
+  /** `retour` : ce qui était ouvert avant, et qui revient en fermant. */
+  | { quoi: "annonce"; id: Id; retour?: Ouverte }
   | { quoi: "applis" }
   | { quoi: "connecter"; id: Id }
   | { quoi: "retirer"; id: Id };
