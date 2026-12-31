@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { HAUT } from "@/server/catalogue/images";
 import { FIXES, idFixe, type IdPaquet, type Ligne } from "./contenu";
 import { PHOTOS } from "./donnees/photos";
 
@@ -7,14 +8,14 @@ import { PHOTOS } from "./donnees/photos";
  * Les photos libres des cartes écrites à la main (le PO, 31/12) : elles viennent de Wikimedia Commons, notre serveur les récupère
  * une fois et les garde. Chaque photo est créditée sur /jeux/plus-ou-moins/photos, comme le demandent leurs licences.
  */
-export type Photo = { fichier: string; auteur: string; licence: string; /** Moins de 960 pixels de large : l'original, pas une réduction. */ petite: boolean };
+export type Photo = { fichier: string; auteur: string; licence: string; /** Moins de 960 pixels de large : l'original, pas une réduction. */ petite: boolean; /** Bien plus haute que large : on garde le haut. */ haute: boolean };
 
 const photos = new Map<string, Photo>(
   PHOTOS.trim()
     .split("\n")
     .map((l) => {
-      const [id, fichier, auteur, licence, petite] = l.split("\t");
-      return [id, { fichier, auteur, licence, petite: petite === "p" }];
+      const [id, fichier, auteur, licence, format = ""] = l.split("\t");
+      return [id, { fichier, auteur, licence, petite: format.includes("p"), haute: format.includes("h") }];
     }),
 );
 
@@ -51,7 +52,7 @@ export function adressePhoto(id: string): string | null {
   const nom = p.fichier.replaceAll(" ", "_");
   const h = createHash("md5").update(nom).digest("hex");
   const chemin = `${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(nom)}`;
-  return `https://upload.wikimedia.org/wikipedia/commons/${p.petite ? chemin : `thumb/${chemin}/960px-${encodeURIComponent(nom)}`}`;
+  return `https://upload.wikimedia.org/wikipedia/commons/${p.petite ? chemin : `thumb/${chemin}/960px-${encodeURIComponent(nom)}`}${p.haute ? HAUT : ""}`;
 }
 
 export const pagePhoto = (fichier: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(fichier.replaceAll(" ", "_"))}`;

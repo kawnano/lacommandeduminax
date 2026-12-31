@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { desc, gt, lt } from "drizzle-orm";
 import type { IdMesure } from "@/lib/plus-ou-moins";
 import { cartePlus } from "../../../db/schema";
@@ -144,7 +145,8 @@ async function vue() {
         const photo = c.image ? null : adressePhoto(c.id);
         if (!photo) return c;
         images.set(c.id, photo);
-        return { ...c, image: `/api/plus-ou-moins/image/${c.id}` };
+        // Le téléphone garde une photo un mois : l'empreinte change son adresse quand on en choisit une autre.
+        return { ...c, image: `/api/plus-ou-moins/image/${c.id}?v=${createHash("md5").update(photo).digest("hex").slice(0, 6)}` };
       });
   return (e.vue = { le: Date.now(), paquets, images });
 }

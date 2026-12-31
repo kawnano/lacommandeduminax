@@ -1,5 +1,5 @@
 /**
- * Les photos libres des cartes, une par ligne : carte, fichier sur Wikimedia Commons, auteur, licence, « p » si l'original fait 960 pixels de large ou moins.
+ * Les photos libres des cartes, une par ligne : carte, fichier sur Wikimedia Commons, auteur, licence, « p » si l'original fait 960 pixels de large ou moins, « h » s'il est très haut (on garde alors le haut).
  * Relevées le 31/12/2026 (image principale de Wikidata), licences libres seulement.
  */
 export const PHOTOS = `
@@ -11,7 +11,7 @@ joueurs-neymar-bresil	Neymar Junior Brazil V Morocco 13 June 2026-40.jpg	Bryan B
 joueurs-karim-benzema-france	Karim Benzema during an interview in 2021 (2) (cropped).jpg	Real Madrid YouTube channel	CC BY 3.0	p
 joueurs-pele-bresil	Pele con brasil (cropped).jpg	auteur inconnu	domaine public	p
 joueurs-antoine-griezmann-france	Antoine Griezmann (51100409504) (cropped).jpg	Biser Todorov (Biso) from Sofia, Bulgaria	CC BY-SA 2.0
-joueurs-diego-maradona-argentine	Argentina celebrando copa (cropped).jpg	auteur inconnu	domaine public	p
+joueurs-diego-maradona-argentine	Argentina celebrando copa (cropped).jpg	auteur inconnu	domaine public	ph
 joueurs-sadio-mane-senegal	Sadio Mane France v Senegal 16 June 2026-450.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-paul-pogba-france	Paul Pogba Cannes 2025.jpg	Gil Zetbase	CC BY-SA 4.0
 joueurs-franck-ribery-france	Franck Ribery 2019 (cropped).jpg	Sven Mandel	CC BY-SA 4.0
@@ -23,7 +23,7 @@ joueurs-luis-suarez-uruguay	Luis Suárez NE Revolution Inter Miami 7.9.25-053 (c
 joueurs-thierry-henry-france	Thierry Henry (51649035951) (cropped).jpg	Web Summit	CC BY 2.0
 joueurs-david-beckham-angleterre	David Beckham 2009.jpg	The Democratic Alliance	CC BY-SA 2.0	p
 joueurs-luka-modric-croatie	Luka Modric Croatia v Portugal 2 July 2026-055.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-riyad-mahrez-algerie	Mahrez 2021.jpg	Jeanpierrekepseu	CC BY-SA 4.0	p
+joueurs-riyad-mahrez-algerie	Mahrez 2021.jpg	Jeanpierrekepseu	CC BY-SA 4.0	ph
 joueurs-didier-drogba-cote-d-ivoire	Didier Drogba (2019) (cropped).jpg	Y.Leclercq©	CC BY-SA 4.0
 joueurs-francesco-totti-italie	Francesco Totti Vicario (crop).jpg	Photojournalist Roberto Vicario, retouche : Clarus The Dogcow	CC BY-SA 3.0	p
 joueurs-ronaldinho-bresil	Ronaldinho in 2019.jpg	Marcos Corrêa/PR	CC BY 2.0	p
@@ -40,7 +40,7 @@ joueurs-mesut-ozil-allemagne	Mesut Özil at Baku before 2019 UEFA Europe League 
 joueurs-lamine-yamal-espagne	Lamine Yamal Argentina v Spain 19 July 2026-214 (new cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-robin-van-persie-pays-bas	Loco-Fener (10).jpg	Елена Рыбакова	CC BY-SA 3.0	p
 joueurs-iker-casillas-espagne	Iker Casillas 2.jpg	Зайцев Антон	CC BY-SA 3.0	p
-joueurs-wayne-rooney-angleterre	Wayne Rooney (50121495731) (cropped).jpg	All-Pro Reels from District of Columbia, USA	CC BY-SA 2.0	p
+joueurs-wayne-rooney-angleterre	Wayne Rooney (50121495731) (cropped).jpg	All-Pro Reels from District of Columbia, USA	CC BY-SA 2.0	ph
 joueurs-erling-haaland-norvege	Erling Haaland France v Norway 26 June 26-008.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-kaka-bresil	Ricardo Izecson dos Santos Leite (Kaká) 01.jpg	José Cruz/ABr (cropped by tales.ebner)	CC BY 3.0 br	p
 joueurs-ronaldo-bresil	051119SMcC0014.jpg	Web Summit	CC BY 2.0
@@ -59,7 +59,7 @@ joueurs-steven-gerrard-angleterre	Steven Gerrard 2018.jpg	Эдгар Бреща�
 joueurs-samir-nasri-france	Samir Nasri Euro 2012.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-sergio-ramos-espagne	Sergio Ramos Interview 2021 (cropped).jpg	Real Madrid	CC BY 3.0	p
 joueurs-franz-beckenbauer-allemagne	Franz Beckenbauer (1975).jpg	Panini Group	domaine public	p
-joueurs-didier-deschamps-france	Didier Deschamps France v Senegal 16 June 2026-519 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-didier-deschamps-france	Didier Deschamps France v Senegal 16 June 2026-519 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-fernando-torres-espagne	Fernando Torres 2017.jpg	cristina cifuentes	CC BY 2.0	p
 joueurs-romelu-lukaku-belgique	Romelu Lukaku Belgium v USA 6 July 2026-038.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-frank-lampard-angleterre	Frank Lampard 2019.jpg	Fars Media Corporation	CC BY 4.0	p
@@ -85,12 +85,12 @@ joueurs-lukas-podolski-allemagne	Lukas Podolski 2019.jpg	Sven Mandel	CC BY-SA 4.
 joueurs-philipp-lahm-allemagne	Philipp Lahm auf der Berlinale 2024, Ausschnitt.jpg	Elena Ternovaja	CC BY-SA 3.0
 joueurs-mario-balotelli-italie	Mario Balotelli (15440231808) (cropped) (cropped).jpg	Kamran Hussain	CC BY-SA 2.0	p
 joueurs-eduardo-camavinga-france	Ofrenda de la Liga y la Champions-13-L.Millán (52109790215) (cropped).jpg	Fotografías Archimadrid.es	CC BY 2.0
-joueurs-dimitri-payet-france	Payet April 2016.jpeg	Egghead06	CC BY-SA 4.0	p
-joueurs-nicolas-anelka-france	Nicolas Anelka 4720.jpg	Amarhgil	Attribution	p
+joueurs-dimitri-payet-france	Payet April 2016.jpeg	Egghead06	CC BY-SA 4.0	ph
+joueurs-nicolas-anelka-france	Nicolas Anelka 4720.jpg	Amarhgil	Attribution	ph
 joueurs-blaise-matuidi-france	Matuidi PSG.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-adil-rami-france	Adil Rami 20120611.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-hakim-ziyech-maroc	Hakim Ziyech 2021.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
-joueurs-anthony-martial-france	Anthony Martial 27 September 2017 cropped.jpg	Дмитрий Голубович	CC BY-SA 3.0	p
+joueurs-anthony-martial-france	Anthony Martial 27 September 2017 cropped.jpg	Дмитрий Голубович	CC BY-SA 3.0	ph
 joueurs-dani-alves-bresil	07 07 2019 Final da Copa América 2019 (48226649586) (cropped).jpg	Palácio do Planalto from Brasilia, Brasil	CC BY 2.0	p
 joueurs-david-trezeguet-france	David Trezeguet became Save the Dream Ambassador, 2017 (cropped).jpg	Save the Dream from Doha, Qatar	CC BY 2.0
 joueurs-florent-malouda-france	Malouda2012.JPG	Football.ua	CC BY-SA 3.0	p
@@ -98,7 +98,7 @@ joueurs-adrien-rabiot-france	Adrien Rabiot France v Senegal 16 June 2026-253.jpg
 joueurs-kingsley-coman-france	Kingsley Coman (2019) (cropped).jpg	Sven Mandel	CC BY-SA 4.0	p
 joueurs-son-heung-min-coree-du-sud	Son Heung-min NYCFC v LAFC 17 October 2026-057.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-jude-bellingham-angleterre	Jude Bellingham England v Ghana 23 June 2026-061 (second cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-eric-abidal-france	Éric Abidal - 001.jpg	Mutari 16:30, 5 March 2008 (UTC)	domaine public	p
+joueurs-eric-abidal-france	Éric Abidal - 001.jpg	Mutari 16:30, 5 March 2008 (UTC)	domaine public	ph
 joueurs-george-weah-liberia	George Weah in 2019 (cropped) mod-2.jpg	U.S. Embassy in Monrovia, Liberia, retouche : Boros.i	domaine public
 joueurs-david-de-gea-espagne	David de Gea 2017.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-sergio-busquets-espagne	Sergio Busquets 2018 (cropped).jpg	Анна Нэсси	CC BY-SA 3.0	p
@@ -136,10 +136,10 @@ joueurs-pep-guardiola-espagne	Josep Guardiola 2023-10-04 Fußball, Männer, UEFA
 joueurs-roberto-baggio-italie	روبرتو باجو (cropped).jpg	AbolfaZl0990	CC BY-SA 4.0	p
 joueurs-diego-forlan-uruguay	U10 Diego Forlán 7524.jpg	Ailura	CC BY-SA 3.0 at
 joueurs-carlo-ancelotti-italie	Carlo Ancelotti Brazil V Morocco 13 June 2026-47.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-carlos-tevez-argentine	Carlos Tevez with Argentina November 2014 (cropped).jpg	Egghead06	CC BY-SA 4.0
+joueurs-carlos-tevez-argentine	Carlos Tevez with Argentina November 2014 (cropped).jpg	Egghead06	CC BY-SA 4.0	h
 joueurs-petr-cech-tchequie	Petr Čech Chelsea 2013.jpg	Warrenfish	CC BY-SA 3.0
-joueurs-alexis-sanchez-chili	Alexis Sanchez Arsenal Vs Burnley (24736448805) (cropped) (cropped).jpg	joshjdss	CC BY 2.0
-joueurs-juan-mata-espagne	Zarya-MU (10).jpg	Football.ua	CC BY-SA 3.0	p
+joueurs-alexis-sanchez-chili	Alexis Sanchez Arsenal Vs Burnley (24736448805) (cropped) (cropped).jpg	joshjdss	CC BY 2.0	h
+joueurs-juan-mata-espagne	Zarya-MU (10).jpg	Football.ua	CC BY-SA 3.0	ph
 joueurs-nani-portugal	New Zealand-Portugal Nani.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-virgil-van-dijk-pays-bas	20160604 AUT NED 8876 (cropped).jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
 joueurs-pepe-portugal	Russia-Portugal CC2017 (11 (cropped).jpg	Дмитрий Садовников	CC BY-SA 3.0	p
@@ -163,9 +163,9 @@ joueurs-pierre-emerick-aubameyang-gabon	1 Pierre-Emerick Aubameyang (cropped).jp
 joueurs-fabien-barthez-france	Fabien Barthez at OM.jpg	auteur inconnu	CC BY-SA 3.0	p
 joueurs-just-fontaine-france	Just Fontaine en 1958.jpg	Panini	domaine public	p
 joueurs-djibril-cisse-france	Djibril Cissé 1.jpg	Zack	CC BY 3.0
-joueurs-medhi-benatia-maroc	Medhi Benatia.jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-medhi-benatia-maroc	Medhi Benatia.jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-presnel-kimpembe-france	Presnel Kimpembe 2022.jpg	PIXSELL	CC BY 3.0	p
-joueurs-franck-kessie-cote-d-ivoire	Franck Kessie Cote D'Ivoire v Ecuador 14 June 2026-15 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-franck-kessie-cote-d-ivoire	Franck Kessie Cote D'Ivoire v Ecuador 14 June 2026-15 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-jeremy-toulalan-france	Toulalan3.jpg	Jarl93	CC BY-SA 3.0	p
 joueurs-gael-clichy-france	Gael Clichy, Premier League parade 11-12 (cropped).jpg	Stuart Grout from Manchester, UK	CC BY 2.0
 joueurs-alexandre-lacazette-france	Alexandre Lacazette at Baku before 2019 UEFA Europe League Final.jpg	Fars Media Corporation	CC BY 4.0	p
@@ -186,12 +186,12 @@ joueurs-theo-hernandez-france	Theo Hernandez France v Sweden 6.30.26-245.jpg	Bry
 joueurs-william-saliba-france	William Saliba France v Paraguay 4 July 2026-183.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-jeremy-menez-france	Jérémy Ménez.jpg	Ronan Caroff	CC BY-SA 2.0
 joueurs-kurt-zouma-france	Kurt Zouma West Ham (cropped).jpg	Egghead06	CC BY-SA 4.0
-joueurs-bradley-barcola-france	Bradley Barcola France v Spain 7.24.26-112 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-bradley-barcola-france	Bradley Barcola France v Spain 7.24.26-112 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-yoann-gourcuff-france	Stade rennais vs USM Alger, July 16th 2016 - Yoann Gourcuff 1.jpg	S. Plaine	CC BY-SA 4.0
 joueurs-rayan-cherki-france	Rayan Cherki France v Norway 26 June 26-114.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-ashley-cole-angleterre	ACole.JPG	Football.ua	CC BY-SA 3.0	p
 joueurs-pepe-reina-espagne	Pepe Reina 2017.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
-joueurs-arturo-vidal-chili	Chile VS. Australia (13) 2017-6-25 Arturo Vidal.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
+joueurs-arturo-vidal-chili	Chile VS. Australia (13) 2017-6-25 Arturo Vidal.jpg	Дмитрий Садовников	CC BY-SA 3.0	ph
 joueurs-david-luiz-bresil	David Luiz at Baku before 2019 UEFA Europe League Final.jpg	Fars Media Corporation	CC BY 4.0	p
 joueurs-diego-costa-espagne	Iran and Spain match at the FIFA World Cup 23.jpg	Fars Media Corporation	CC BY 4.0	p
 joueurs-ivan-perisic-croatie	Ivan Perisic Croatia v Portugal 2 July 2026-033.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -226,7 +226,7 @@ joueurs-javier-hernandez-mexique	Javier Hernández Paley Center Fox Sports Socce
 joueurs-klaas-jan-huntelaar-pays-bas	Klaas-Jan Huntelaar 2011.jpg	xtranews.de	CC BY 2.0
 joueurs-memphis-depay-pays-bas	Memphis Depay 2019.jpg	Retouche : Joe Sins	CC BY-SA 4.0	p
 joueurs-thiago-silva-bresil	20180610 FIFA Friendly Match Austria vs. Brazil Thiago Silva 850 1582.jpg	Granada	CC BY-SA 4.0
-joueurs-vincent-kompany-belgique	Vincent Kompany Bayern Munich.jpg	ManuluxWiki	CC BY-SA 4.0	p
+joueurs-vincent-kompany-belgique	Vincent Kompany Bayern Munich.jpg	ManuluxWiki	CC BY-SA 4.0	ph
 joueurs-christian-eriksen-danemark	20140904 - Christian Eriksen (cropped).jpg	Chris 0023 from Lyngby, Denmark	CC BY-SA 2.0	p
 joueurs-dani-carvajal-espagne	UEFA EURO qualifiers Sweden vs Spain 20191015 Dani Carvajal 10 (cropped).jpg	Rolandhino1	CC BY-SA 4.0	p
 joueurs-wojciech-szczesny-pologne	Wojciech Szczęsny.png	La Gazzetta dello Sport	CC BY 3.0	p
@@ -251,7 +251,7 @@ joueurs-marc-andre-ter-stegen-allemagne	Marc-Andre Ter Stegen ACCI FCBARCELONA T
 joueurs-federico-valverde-uruguay	Federico Valverde 2021 (cropped).jpg	Real Madrid	CC BY 3.0	p
 joueurs-david-alaba-autriche	20180610 FIFA Friendly Match Austria vs. Brazil David Alaba 850 1632.jpg	Granada	CC BY-SA 4.0
 joueurs-roger-milla-cameroun	Milla2008cropped.jpg	Jmex60	CC BY-SA 3.0
-joueurs-mamadou-sakho-france	Mamadou Sakho 2014.jpg	joncandy	CC BY-SA 2.0
+joueurs-mamadou-sakho-france	Mamadou Sakho 2014.jpg	joncandy	CC BY-SA 2.0	h
 joueurs-sofiane-feghouli-algerie	Algérie - Arménie - 20140531 - Sofiane Feghouli.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-wilfried-bony-cote-d-ivoire	Wilfried Bony cropped.JPG	Ailura	CC BY-SA 3.0 at	p
 joueurs-alphonse-areola-france	2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–011 (cropped).jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
@@ -260,10 +260,10 @@ joueurs-sofyan-amrabat-maroc	Sofyan Amrabat Brazil V Morocco 13 June 2026-63.jpg
 joueurs-noussair-mazraoui-maroc	Noussair Mazraoui France v Morocco 9 July 2026-125 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-randal-kolo-muani-france	Randal Kolo Muani 2020.jpg	Supporterhéninois	CC0
 joueurs-lassana-diarra-france	Lassana Diarra 2014.jpg	Светлана Бекетова	CC BY-SA 3.0	p
-joueurs-hernan-crespo-argentine	Hernán Crespo.png	Omgosh30	CC0	p
+joueurs-hernan-crespo-argentine	Hernán Crespo.png	Omgosh30	CC0	ph
 joueurs-julian-draxler-allemagne	2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–106 (cropped).jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
 joueurs-shkodran-mustafi-allemagne	1 Shkodran Mustafi 2018 (cropped).jpg	Chensiyuan	CC BY-SA 4.0
-joueurs-isco-espagne	Liver-RM (5) (cropped 2).jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-isco-espagne	Liver-RM (5) (cropped 2).jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-ilkay-gundogan-allemagne	20180602 FIFA Friendly Match Austria vs. Germany İlkay Gündoğan 850 0728 (cropped).jpg	Granada	CC BY-SA 4.0
 joueurs-kai-havertz-allemagne	Kai Havertz Ecuador v Germany 25 June 2026-118.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-arda-guler-turquie	Arda Güler 2025 (cropped).jpg	LawEnthusiast	CC BY-SA 4.0	p
@@ -278,7 +278,7 @@ joueurs-dirk-kuyt-pays-bas	Dirk Kuyt Fenerbahçe 20260805 (1) (cropped).JPG	Zafe
 joueurs-emmanuel-adebayor-togo	Adebayor.jpg	Jan S0L0	CC BY-SA 4.0
 joueurs-rafael-van-der-vaart-pays-bas	Rafael van der Vaart Holland crop.jpg	Tsutomu Takasu	CC BY 2.0	p
 joueurs-cesar-azpilicueta-espagne	César Azpilicueta, Al Hilal SFC vs Chelsea F.C., 9 February 2022.jpg	Fars Media Corporation	CC BY 4.0	p
-joueurs-luke-shaw-angleterre	Luke Shaw, Manchester United v Newcastle United, 11 September 2021 (44) (cropped).jpg	Ardfern	CC BY-SA 4.0	p
+joueurs-luke-shaw-angleterre	Luke Shaw, Manchester United v Newcastle United, 11 September 2021 (44) (cropped).jpg	Ardfern	CC BY-SA 4.0	ph
 joueurs-antonio-rudiger-allemagne	Antonio Rudiger Ecuador v Germany 25 June 2026-055 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-jordan-pickford-angleterre	Jordan Pickford England v Ghana 23 June 2026-049.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-declan-rice-angleterre	Declan Rice England v Ghana 23 June 2026-150 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -292,7 +292,7 @@ joueurs-jean-pierre-papin-france	PapinJP1997 (cropped).jpg	Leo Medvedev/Лев �
 joueurs-ruud-van-nistelrooy-pays-bas	Ruud van Nistelrooy 2017.jpg	Ardfern	CC BY-SA 4.0
 joueurs-zico-bresil	Zico 2012.jpg	Doha Stadium Plus	CC BY 2.0
 joueurs-garrincha-bresil	Manoel Francisco dos Santos-Garrincha.jpg	El Gráfico, n° 2233	domaine public	p
-joueurs-alberto-gilardino-italie	Alberto Gilardino.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-alberto-gilardino-italie	Alberto Gilardino.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-michael-essien-ghana	Chelsea Legends 1 Inter Forever 4 (28453496098) (cropped).jpg	@cfcunofficial (Chelsea Debs) London from London, UK	CC BY-SA 2.0	p
 joueurs-theo-walcott-angleterre	Theo walcott.jpg	Armanamirahmadi	CC BY-SA 4.0	p
 joueurs-danny-welbeck-angleterre	Danny Welbeck 2018-06-13 1.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
@@ -305,14 +305,14 @@ joueurs-jamie-vardy-angleterre	Jamie Vardy 2018.jpg	Кирилл Венедик�
 joueurs-radamel-falcao-colombie	Radamel Falcao García en Millonarios.jpg	Futbolero	CC BY-SA 4.0
 joueurs-ricardo-quaresma-portugal	Ricardo Quaresma.jpg	Анна Нэсси	CC BY-SA 3.0
 joueurs-thiago-alcantara-espagne	UEFA EURO qualifiers Sweden vs Spain 20191015 Thiago Alcantara 13 (cropped).jpg	Rolandhino1	CC BY-SA 4.0
-joueurs-julian-alvarez-argentine	Julian Alvarez Argentina v Spain 19 July 2026-052 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-julian-alvarez-argentine	Julian Alvarez Argentina v Spain 19 July 2026-052 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-jesus-navas-espagne	Jesús Navas.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
-joueurs-cole-palmer-angleterre	Cole Palmer 2025 FIFA Club World Cup Final.jpg	The White House	domaine public	p
+joueurs-cole-palmer-angleterre	Cole Palmer 2025 FIFA Club World Cup Final.jpg	The White House	domaine public	ph
 joueurs-megan-rapinoe-etats-unis-equipe-feminine	Megan Rapinoe Stat Sports 2.jpg	Daniel Nickson	CC BY 3.0	p
 joueurs-martin-degaard-norvege	Martin Odegaard Morocco v Norway 7 June 2026-56 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-romario-bresil	Senadores da 57ª Legislatura (52689451805).jpg	Agência Senado from Brasilia, Brazil	CC BY 2.0
-joueurs-benoit-assou-ekotto-cameroun	Assou-ekotto tottenham-arsenal.jpg	Ronnie Macdonald	CC BY-SA 2.0	p
-joueurs-loic-remy-france	Chelsea 2 West Brom 0 The Blues go marching on (15672771328).jpg	CFCUnofficial (Chelsea Debs)	CC BY-SA 2.0
+joueurs-benoit-assou-ekotto-cameroun	Assou-ekotto tottenham-arsenal.jpg	Ronnie Macdonald	CC BY-SA 2.0	ph
+joueurs-loic-remy-france	Chelsea 2 West Brom 0 The Blues go marching on (15672771328).jpg	CFCUnofficial (Chelsea Debs)	CC BY-SA 2.0	h
 joueurs-florian-thauvin-france	FRA-ARG (6).jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-amad-diallo-cote-d-ivoire	Amad Diallo Cote D'Ivoire v Ecuador 14 June 2026-256 (cropped 2).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-nicolas-pepe-cote-d-ivoire	Nicolas Pepe Cote D'Ivoire v Ecuador 14 June 2026-30.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -327,19 +327,19 @@ joueurs-igor-akinfeiev-russie	Igor Akinfeev Russia.jpg	Анна Нэсси	CC BY
 joueurs-joe-hart-angleterre	Joe Hart 69775.jpg	Голубович Дмитрий	CC BY-SA 3.0	p
 joueurs-leighton-baines-angleterre	Baines Leighton 126176 (cropped).jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-phil-jones-angleterre	Phil Jones - July 2015 (cropped).jpg	Matt Janzer from Missoula, USA	CC BY-SA 2.0	p
-joueurs-santi-cazorla-espagne	Santi Cazorla, 2012-08-18.jpg	Ronnie Macdonald	CC BY 2.0
+joueurs-santi-cazorla-espagne	Santi Cazorla, 2012-08-18.jpg	Ronnie Macdonald	CC BY 2.0	h
 joueurs-kasper-schmeichel-danemark	Kasper Schmeichel Celtic-20240722 (cropped).jpg	Hameltion	CC BY-SA 4.0
 joueurs-trent-alexander-arnold-angleterre	Trent Alexander-Arnold 2018 (cropped).jpg	Антон Зайцев	CC BY-SA 3.0	p
-joueurs-jamal-musiala-allemagne	Jamal Musiala Ecuador v Germany 25 June 2026-174 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-jamal-musiala-allemagne	Jamal Musiala Ecuador v Germany 25 June 2026-174 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-phil-foden-angleterre	2023-10-04 Fußball, Männer, UEFA Champions League, RB Leipzig - Manchester City FC 1DX 2613, Phil Foden.jpg	Steffen Prößdorf	CC BY-SA 4.0
 joueurs-alan-shearer-angleterre	Alan Shearer 2008.jpg	Originally carltonreid ; retouched by DFS454	CC BY-SA 2.0	p
 joueurs-jurgen-klinsmann-allemagne	Austria vs. USA 2013-11-19 (066) - Jürgen Klinsmann (cropped).jpg	Steindy	CC BY-SA 3.0	p
 joueurs-gary-lineker-angleterre	Gary Lineker (cropped).jpg	Liton Ali	CC BY 2.0	p
-joueurs-emmanuel-petit-france	Emmanuel Petit.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-emmanuel-petit-france	Emmanuel Petit.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-morgan-schneiderlin-france	Cskamu 50.jpg	Дмитрий Голубович	CC BY-SA 3.0	p
 joueurs-ismaila-sarr-senegal	Ismaila Sarr France v Senegal 16 June 2026-425 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-m-baye-niang-senegal	M'Baye Niang.jpg	Екатерина Лаут	CC BY-SA 3.0	p
-joueurs-romain-saiss-maroc	RomainSaiss.jpg	Nawfel Ajari	CC BY-SA 4.0
+joueurs-m-baye-niang-senegal	M'Baye Niang.jpg	Екатерина Лаут	CC BY-SA 3.0	ph
+joueurs-romain-saiss-maroc	RomainSaiss.jpg	Nawfel Ajari	CC BY-SA 4.0	h
 joueurs-matteo-guendouzi-france	Arsenal players training before 2019 UEFA Europa League final 08 (cropped).jpg	Fars Media Corporation	CC BY 4.0	p
 joueurs-edouard-mendy-senegal	Edouard Mendy France v Senegal 16 June 2026-375 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-sebastien-squillaci-france	Sebastien Squillaci Arsenal vs Birmingham 2010-11.jpg	Ronnie Macdonald	CC BY 2.0
@@ -373,7 +373,7 @@ joueurs-patrick-mboma-cameroun	Ancien du PSG Patrick Mboma.jpg	Lesaaa	CC BY-SA 3
 joueurs-aleksandr-kerjakov-russie	Kerzhakov 2017.jpg	Дмитрий Голубович	CC BY-SA 3.0	p
 joueurs-tomas-rosicky-tchequie	Tomas Rosicky 2007.jpg	Ronnie Macdonald	CC BY 2.0
 joueurs-ciro-immobile-italie	20150616 - Portugal - Italie - Genève - Ciro Immobile 1.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
-joueurs-granit-xhaka-suisse	Granit Xhaka (cropped).jpg	@cfcunofficial (Chelsea Debs) London from London, UK	CC BY-SA 2.0
+joueurs-granit-xhaka-suisse	Granit Xhaka (cropped).jpg	@cfcunofficial (Chelsea Debs) London from London, UK	CC BY-SA 2.0	h
 joueurs-jan-vertonghen-belgique	Jan Vertonghen Belgium.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-john-stones-angleterre	John Stones England v Ghana 23 June 2026-038.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-denis-cheryshev-russie	Denis Cheryshev 2014.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
@@ -385,11 +385,11 @@ joueurs-dimitar-berbatov-bulgarie	Mitko Berbatov.jpg	Biso	CC BY-SA 3.0
 joueurs-marta-bresil-equipe-feminine	NC Courage vs Orlando Pride (Jun 2024) 073 (cropped).jpg	Hameltion	CC BY-SA 4.0	p
 joueurs-dennis-bergkamp-pays-bas	Dennis Bergkamp 2014 (cropped).jpg	Kieran Clarke	CC BY 2.0	p
 joueurs-rio-ferdinand-angleterre	Web Summit 2015 - Dublin, Ireland - 22183056474 (cropped).jpg	Web Summit	CC BY 2.0
-joueurs-emmanuel-eboue-cote-d-ivoire	Emmanuel Eboue 2012 (cropped).jpg	Ultraslansi	CC0	p
+joueurs-emmanuel-eboue-cote-d-ivoire	Emmanuel Eboue 2012 (cropped).jpg	Ultraslansi	CC0	ph
 joueurs-steven-nzonzi-france	Steven Nzonzi 2018.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-wahbi-khazri-tunisie	Wahbi Khazri.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
-joueurs-youssef-en-nesyri-maroc	Ennesyri.jpg	Nawfel Ajari	CC BY-SA 4.0
-joueurs-frank-anguissa-cameroun	André-Frank Zambo Anguissa.jpg	Дмитрий Садовник	CC BY-SA 3.0	p
+joueurs-youssef-en-nesyri-maroc	Ennesyri.jpg	Nawfel Ajari	CC BY-SA 4.0	h
+joueurs-frank-anguissa-cameroun	André-Frank Zambo Anguissa.jpg	Дмитрий Садовник	CC BY-SA 3.0	ph
 joueurs-nicolas-jackson-senegal	Nicolas Jackson France v Senegal 16 June 2026-369 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-ismael-saibari-maroc	Ismael Saibari Brazil V Morocco 13 June 2026-152.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-yan-diomande-cote-d-ivoire	Yan Diomande Cote D'Ivoire v Ecuador 14 June 2026-17 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -407,7 +407,7 @@ joueurs-kevin-prince-boateng-ghana	Prince Boateng.jpg	Byse91	domaine public	p
 joueurs-kepa-arrizabalaga-espagne	Kepa Arrizabalaga 2021 (cropped).jpg	Vyacheslav Evdokimov	CC BY-SA 3.0
 joueurs-ansu-fati-espagne	Матч «Динамо» - «Барселона» 0-1. 2 листопада 2021 року — 1289339 (cropped).jpg	ТОВ "Динамоманія"	CC BY-SA 4.0	p
 joueurs-alexander-isak-suede	Alexander Isak - Sweden - Greece21 (cropped).jpg	Mikael Hervestad	CC BY-SA 4.0
-joueurs-ibrahim-afellay-pays-bas	Ibrahim Afellay Oranje (cropped).jpg	Jimmy Baikovicius	CC BY-SA 2.0	p
+joueurs-ibrahim-afellay-pays-bas	Ibrahim Afellay Oranje (cropped).jpg	Jimmy Baikovicius	CC BY-SA 2.0	ph
 joueurs-fernando-llorente-espagne	Fernando Llorente contra el Hércules en el estadio José Rico Pérez (american shot).jpg	Tatono, retouche : Danyele	domaine public	p
 joueurs-pedro-espagne	Barça - Napoli - 20140806 - Pedro Rodriguez (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
 joueurs-jadon-sancho-angleterre	Manchester United v Liverpool, 22 August 2022 (33) (cropped).jpg	Ardfern	CC BY-SA 4.0
@@ -416,22 +416,22 @@ joueurs-carlos-kameni-cameroun	Idriss Carlos Kameni 2009.jpg	mustapha_ennaimi	CC
 joueurs-el-hadji-diouf-senegal	Diouf cropped.jpg	Botham1983	domaine public
 joueurs-eliaquim-mangala-france	Eliaquim Mangala FC Porto 2013.jpg	Ludovic Péron	CC BY-SA 3.0	p
 joueurs-warren-zaire-emery-france	Warren Zaire-Emery France v Senegal 16 June 2026-279.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-marouane-chamakh-maroc	Chamakh Emirates Cup cropped.jpg	Ronnie Macdonald	CC BY 2.0
-joueurs-mario-kempes-argentine	Mario Kempes Argentina v Spain 19 July 2026-036 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-andrea-barzagli-italie	Andrea Barzagli BGR-ITA 2012.jpg	Biser Todorov, Mess (retouche)	CC BY 3.0	p
+joueurs-marouane-chamakh-maroc	Chamakh Emirates Cup cropped.jpg	Ronnie Macdonald	CC BY 2.0	h
+joueurs-mario-kempes-argentine	Mario Kempes Argentina v Spain 19 July 2026-036 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
+joueurs-andrea-barzagli-italie	Andrea Barzagli BGR-ITA 2012.jpg	Biser Todorov, Mess (retouche)	CC BY 3.0	ph
 joueurs-benedikt-howedes-allemagne	Benedikt Höwedes, Germany national football team (04).jpg	Steindy 20:28, 27 June 2011 (UTC)	CC BY-SA 3.0
 joueurs-claudio-marchisio-italie	Claudio Marchisio, 2019 (cropped).jpg	Vyacheslav Yevdokimov	CC BY-SA 3.0	p
 joueurs-daniel-sturridge-angleterre	LFC Parade 2019 01 Daniel Sturridge.jpg	Eric The Fish from UK	CC BY 2.0	p
 joueurs-enner-valencia-equateur	Enner Valencia Cote D'Ivoire v Ecuador 14 June 2026-95.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-joao-moutinho-portugal	João Moutinho 2018 (cropped).jpg	Анна Нэсси	CC BY-SA 3.0	p
+joueurs-joao-moutinho-portugal	João Moutinho 2018 (cropped).jpg	Анна Нэсси	CC BY-SA 3.0	ph
 joueurs-marcos-rojo-argentine	Marcos Rojo 2018.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-rui-patricio-portugal	Rui Patrício 2018.jpg	Анна Нэсси	CC BY-SA 3.0	p
-joueurs-thiago-motta-italie	Thiago Motta, PSG.JPG	Liondartois	CC BY-SA 3.0
+joueurs-thiago-motta-italie	Thiago Motta, PSG.JPG	Liondartois	CC BY-SA 3.0	h
 joueurs-carlos-vela-mexique	Mex-Kor (21) (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	p
 joueurs-gabriel-jesus-bresil	20180610 FIFA Friendly Match Austria vs. Brazil Gabriel Jesus 850 1688.jpg	Granada	CC BY-SA 4.0
 joueurs-frenkie-de-jong-pays-bas	Матч «Динамо» - «Барселона» 0-1. 2 ноября 2021 года. II — 1289671 (cropped).jpg	ТОВ "Динамоманія"	CC BY-SA 4.0	p
 joueurs-joao-cancelo-portugal	João Cancelo USMNT v Portugal Mar 31 2026-30 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-nico-williams-espagne	Nico Williams Argentina v Spain 19 July 2026-196 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-nico-williams-espagne	Nico Williams Argentina v Spain 19 July 2026-196 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-richarlison-bresil	Richarlison é homenageado na ALES (10.July.2019) 08 (cropped).jpg	Assembleia Legislativa do Espírito Santo	CC BY 2.0	p
 joueurs-hakan-calhanoglu-turquie	AUT vs. TUR 2016-03-29 (342).jpg	Steindy 10:15, 11 April 2016 (UTC)	CC BY-SA 3.0
 joueurs-marc-cucurella-espagne	Marc Cucurella Argentina v Spain 19 July 2026-064 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
@@ -443,8 +443,8 @@ joueurs-frank-rijkaard-pays-bas	Ajax selectie seizoen 1981 1982 nr. 140a E. Opho
 joueurs-kevin-keegan-angleterre	Kevin keegan panini card (cropped).jpg	auteur inconnu	domaine public	p
 joueurs-george-best-irlande-du-nord	George Best (1976).jpg	Hans Peters for Anefo	CC0
 joueurs-salvatore-schillaci-italie	Salvatore Schillac croppedi.jpg	Користувач:Thevolodymyr на основі оригінального зображення авторства Fcbello з commons	CC BY-SA 3.0	p
-joueurs-didier-zokora-cote-d-ivoire	Zokora Trabzonspor.JPG	Ultraslansi	CC BY-SA 3.0
-joueurs-cheik-tiote-cote-d-ivoire	Cheick Ismael Tiote 8920.JPG	Ailura	CC BY-SA 3.0 at	p
+joueurs-didier-zokora-cote-d-ivoire	Zokora Trabzonspor.JPG	Ultraslansi	CC BY-SA 3.0	h
+joueurs-cheik-tiote-cote-d-ivoire	Cheick Ismael Tiote 8920.JPG	Ailura	CC BY-SA 3.0 at	ph
 joueurs-islam-slimani-algerie	Algérie - Arménie - 20140531 - Islam Slimani.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-nicolas-nkoulou-cameroun	N'Koulou Nicolas à la commanderie.JPG	VINSPROD10	CC BY-SA 3.0	p
 joueurs-cheikhou-kouyate-senegal	Cheikhou Kouyaté West Ham.jpg	Egghead06	CC BY-SA 4.0
@@ -453,26 +453,26 @@ joueurs-karl-toko-ekambi-cameroun	Karl Brillant Toko Ekambi.jpg	Franco237	CC BY-
 joueurs-nayef-aguerd-maroc	Nayef Aguerd vs Niger, 5 Sept 2025.jpg	Laloumance	CC BY 4.0	p
 joueurs-bafetimbi-gomis-france	Gomis asse ol 2425.png	Paté kroute	CC0	p
 joueurs-jeremy-mathieu-france	Jérémy Mathieu 2008-10-04.jpg	Lucio fr – Luc-Éric Manneville	CC BY 3.0	p
-joueurs-luca-zidane-algerie	Real Madrid C.F. the Winner Of The Champions League in 2018 (1) (Luca).jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-luca-zidane-algerie	Real Madrid C.F. the Winner Of The Champions League in 2018 (Luca Zidane).jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-david-ospina-colombie	David Ospina, Colombia NT presidential send-off, Jun 2026.jpg	Fotografía oficial de la Presidencia de Colombia	domaine public
 joueurs-lorenzo-insigne-italie	Lorenzo Insigne 2021.jpg	Quirinale.it	Attribution	p
 joueurs-marco-verratti-italie	2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–505 (cropped).jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
-joueurs-martin-demichelis-argentine	Demichelis Man City 1.jpg	CFCUnofficial (Chelsea Debs)	CC BY-SA 2.0	p
+joueurs-martin-demichelis-argentine	Demichelis Man City 1.jpg	CFCUnofficial (Chelsea Debs)	CC BY-SA 2.0	ph
 joueurs-raul-meireles-portugal	Shaktar - Fenerbahçe 05 August 2015 CL Q3 5.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-alexis-mac-allister-argentine	Alexis Mac Allister Argentina v Spain 19 July 2026-162 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-jack-grealish-angleterre	ManCity20240722-017 (cropped).jpg	Hameltion	CC BY-SA 4.0
 joueurs-rafael-leao-portugal	Rafael Leao Croatia v Portugal 2 July 2026-187 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-viktor-gyokeres-suede	Viktor Gyokeres France v Sweden 6.30.26-123 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-viktor-gyokeres-suede	Viktor Gyokeres France v Sweden 6.30.26-123 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-gareth-barry-angleterre	Gareth Barry 2015 BAT.jpg	Tommy Low from Singapore, Singapore	CC BY 2.0
 joueurs-roman-pavlioutchenko-russie	Roman Pavlyuchenko 2017.jpg	Дмитрий Голубович	CC BY-SA 3.0	p
 joueurs-stephan-el-shaarawy-italie	20150616 - Portugal - Italie - Genève - Stephan El Shaarawy (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
 joueurs-federico-chiesa-italie	Federico Chiesa vs Zenit 2021-10-20 (cropped2).jpg	Kirill Venediktov	CC BY-SA 3.0	p
-joueurs-mikel-oyarzabal-espagne	Mikel Oyarzabal France v Spain 7.24.26-161 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-mikel-oyarzabal-espagne	Mikel Oyarzabal France v Spain 7.24.26-161 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-jan-oblak-slovenie	Jan Oblak 2019.jpg	Анна Нэсси	CC BY-SA 3.0	p
 joueurs-maicon-bresil	Maicon Douglas Sisenando - Inter Mailand (2).jpg	Steindy 23:39, 28 November 2009 (UTC)	CC BY-SA 3.0
 joueurs-christian-karembeu-france	Christian Karembeu in 2017.jpg	Biser Todorov	CC BY 4.0
 joueurs-dunga-bresil	Dunga061115.jpg	Reto Stauffer, www.hopp-schwiiz.ch	CC BY-SA 2.0 de
-joueurs-hristo-stoitchkov-bulgarie	Hristo stoichkov-2010.jpg	Biso	CC BY 3.0	p
+joueurs-hristo-stoitchkov-bulgarie	Hristo stoichkov-2010.jpg	Biso	CC BY 3.0	ph
 joueurs-ronald-koeman-pays-bas	Ronald Koeman (2014) (cropped).jpg	Richard Mulder	CC BY-SA 3.0	p
 joueurs-dino-zoff-italie	Dino Zoff - 1972 - Juventus FC (cropped).jpg	auteur inconnu, retouche : Heiko Gerber	domaine public
 joueurs-landon-donovan-etats-unis	WikiLando (cropped).jpg	Regular Daddy	CC BY 3.0
@@ -484,19 +484,19 @@ joueurs-alex-oxlade-chamberlain-angleterre	Alex Oxlade-Chamberlain (cropped).jpg
 joueurs-fernando-gago-argentine	Ricardo Quaresma (L), Fernando Gago (R) – Portugal vs. Argentina, 9th February 2011 (1) (cropped).jpg	Fanny Schertzer	CC BY 3.0	p
 joueurs-fernando-muslera-uruguay	Fernando Muslera in 2021.jpg	Анна Нэсси	CC BY-SA 3.0	p
 joueurs-paulinho-bresil	20180610 FIFA Friendly Match Austria vs. Brazil Paulinho 850 1696.jpg	Granada	CC BY-SA 4.0
-joueurs-simon-mignolet-belgique	Simon Mignolet 2018.jpg	Эдгар Брещанов	CC BY-SA 3.0	p
-joueurs-vedran-corluka-croatie	Ćorluka 2012.jpg	Рыбакова Елена	CC BY-SA 3.0	p
+joueurs-simon-mignolet-belgique	Simon Mignolet 2018.jpg	Эдгар Брещанов	CC BY-SA 3.0	ph
+joueurs-vedran-corluka-croatie	Ćorluka 2012.jpg	Рыбакова Елена	CC BY-SA 3.0	ph
 joueurs-eric-dier-angleterre	2020-03-10 Fußball, Männer, UEFA Champions League Achtelfinale, RB Leipzig - Tottenham Hotspur 1DX 3691 by Stepro.jpg	Steffen Prößdorf	CC BY-SA 4.0
 joueurs-jesse-lingard-angleterre	240609 FC 서울 팬사인회 (Jesse Lingard).jpg	Explicit	CC BY-SA 4.0
 joueurs-leon-goretzka-allemagne	Leon Goretzka Ecuador v Germany 25 June 2026-159.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-marco-asensio-espagne	Marco Asensio 2018.jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-marco-asensio-espagne	Marco Asensio 2018.jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-nacho-monreal-espagne	1 nacho monreal 2015.jpg	Chensiyuan	CC BY-SA 4.0
 joueurs-christian-pulisic-etats-unis	Christian Pulisic USMNT v Belgium Mar 28 2026-73 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-matthijs-de-ligt-pays-bas	Matthijs de Ligt 2018.jpg	Football.ua	CC BY-SA 3.0	p
+joueurs-matthijs-de-ligt-pays-bas	Matthijs de Ligt 2018.jpg	Football.ua	CC BY-SA 3.0	ph
 joueurs-serge-gnabry-allemagne	2019-06-11 Fußball, Männer, Länderspiel, Deutschland-Estland StP 2075 LR10 by Stepro.jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-florian-wirtz-allemagne	Florian Wirtz Ecuador v Germany 25 June 2026-181 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-florian-wirtz-allemagne	Florian Wirtz Ecuador v Germany 25 June 2026-181 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-john-o-shea-irlande	Manchester - Old Trafford - Manchester United vs Crawley Town.jpg	Andrea Sartorati	CC BY 2.0	p
-joueurs-renato-sanches-portugal	2019-03-09 Fußball, Männer, 1. Bundesliga, FC Bayern München - VfL Wolfsburg StP 2722 by Stepro (cropped).jpg	Steffen Prößdorf, retouche : FMSky	CC BY-SA 4.0
+joueurs-renato-sanches-portugal	2019-03-09 Fußball, Männer, 1. Bundesliga, FC Bayern München - VfL Wolfsburg StP 2722 by Stepro (cropped).jpg	Steffen Prößdorf, retouche : FMSky	CC BY-SA 4.0	h
 joueurs-mikel-merino-espagne	Mikel Merino France v Spain 7.24.26-241 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-adriano-bresil	Adriano "Imperador" (3511839448) (cropped).jpg	Alex Carvalho from Rio de Janeiro, Brasil	CC BY-SA 2.0	p
 joueurs-victor-osimhen-nigeria	Victor-osimhen-nigeria-2024-3-4.jpg	Fédération Guinéenne Football	domaine public	p
@@ -505,7 +505,7 @@ joueurs-keita-balde-senegal	Keita Baldé 2022.jpg	Антон Зайцев	CC BY-
 joueurs-mame-biram-diouf-senegal	Mame Biram Diouf.jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-azzedine-ounahi-maroc	Azzedine Ounahi Brazil V Morocco 13 June 2026-159 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-achille-emana-cameroun	Achille Emana cropped.jpg	mustapha_ennaimi, retouche : Ytoyoda	CC BY 2.0
-joueurs-hugo-ekitike-france	Hugo Ekitike (PSG 2023).jpg	Liondartois	CC BY-SA 4.0
+joueurs-hugo-ekitike-france	Hugo Ekitike (PSG 2023).jpg	Liondartois	CC BY-SA 4.0	h
 joueurs-bebeto-bresil	Bebeto brazil (cropped).jpg	Sergio Savarese from Sao Paulo City / Ipiranga, Brasil	CC BY-SA 2.0	p
 joueurs-clarence-seedorf-pays-bas	Clarence Seedorf 2021.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-gheorghe-hagi-roumanie	Lansarea candidaturii Gabrielei Szabo pentru Camera Deputatilor, Voluntari - 04.05 (48) (14270956179) (cropped).jpg	Partidul Social Democrat from Romania	CC BY 2.0	p
@@ -518,8 +518,8 @@ joueurs-peter-crouch-angleterre	Chelsea 3 Stoke 0 (13677350585) - Peter Crouch (
 joueurs-antonio-cassano-italie	Antonio Cassano Euro 2012 vs England.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-georginio-wijnaldum-pays-bas	20160604 AUT NED 8839.jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
 joueurs-iouri-jirkov-russie	Yuri Zhirkov Anzhi 2011.jpg	Майоров Владимир	CC BY-SA 3.0	p
-joueurs-jasper-cillessen-pays-bas	Save the Dream at the Match of Champions (31791512761) (cropped).jpg	Save the Dream from Doha, Qatar	CC BY 2.0	p
-joueurs-javi-martinez-espagne	Javi Martinez Training 2017-03 FC Bayern Muenchen-1 (cropped).jpg	Rufus46	CC BY-SA 3.0	p
+joueurs-jasper-cillessen-pays-bas	Save the Dream at the Match of Champions (31791512761) (cropped).jpg	Save the Dream from Doha, Qatar	CC BY 2.0	ph
+joueurs-javi-martinez-espagne	Javi Martinez Training 2017-03 FC Bayern Muenchen-1 (cropped).jpg	Rufus46	CC BY-SA 3.0	ph
 joueurs-yann-sommer-suisse	Yann Sommer (cropped).jpg	Steindy 14:48, 25 November 2015 (UTC)	CC BY-SA 3.0
 joueurs-andreas-christensen-danemark	Andreas Christensen 2019.jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-mason-mount-angleterre	Mountbrightonoct3 2019 (cropped).jpg	Brian Minkoff London-Pixels	CC BY-SA 4.0
@@ -529,23 +529,23 @@ joueurs-nuri-sahin-turquie	Nuri Şahin at Antalyaspor vs Trabzonspor 20211211 (6
 joueurs-cafu-bresil	Cafu - 26.02.2026 - Cerimônia de apresentação das taças da Copa do Mundo de 2026.jpg	Lula Oficial	CC BY-SA 4.0	p
 joueurs-davor-suker-croatie	Football against poverty 2014 - Davor Šuker (cropped).jpg	Ludovic Péron	CC BY-SA 3.0	p
 joueurs-filippo-inzaghi-italie	Filippo Inzaghi 2011.jpg	Delfort	CC BY-SA 3.0	p
-joueurs-fredrik-ljungberg-suede	Fredrik Ljungberg 2006.jpg	Ricardo Alvarez	CC BY 2.0	p
-joueurs-ricardo-carvalho-portugal	Carvalho in 2010-11 Real Madrid.jpg	Jan S0L0	CC BY-SA 2.0	p
+joueurs-fredrik-ljungberg-suede	Fredrik Ljungberg 2006.jpg	Ricardo Alvarez	CC BY 2.0	ph
+joueurs-ricardo-carvalho-portugal	Carvalho in 2010-11 Real Madrid.jpg	Jan S0L0	CC BY-SA 2.0	ph
 joueurs-tim-cahill-australie	Tim Cahill, New York Red Bulls vs CD FAS 2014.jpg	billtnj	CC BY-SA 2.0	p
 joueurs-alou-diarra-france	AlouDiarra.JPG	Football.ua	CC BY-SA 3.0	p
 joueurs-serge-aurier-cote-d-ivoire	2020-03-10 Fußball, Männer, UEFA Champions League Achtelfinale, RB Leipzig - Tottenham Hotspur 1DX 3707 by Stepro (cropped).jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-stephane-mbia-cameroun	Stéphane Mbia 5404.jpg	Amarhgil	Attribution	p
-joueurs-moussa-wague-senegal	Moussa Wagué.jpg	Екатерина Лаут	CC BY-SA 3.0	p
+joueurs-stephane-mbia-cameroun	Stéphane Mbia 5404.jpg	Amarhgil	Attribution	ph
+joueurs-moussa-wague-senegal	Moussa Wagué.jpg	Екатерина Лаут	CC BY-SA 3.0	ph
 joueurs-bryan-mbeumo-cameroun	Bryan Mbeumo 00-02-31.18.png	AFC Bournemouth	CC BY 3.0	p
-joueurs-pape-gueye-senegal	Pape Gueye France v Senegal 16 June 2026-359 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
+joueurs-pape-gueye-senegal	Pape Gueye France v Senegal 16 June 2026-359 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	h
 joueurs-jean-philippe-mateta-france	Jean-Philippe Mateta France v Senegal 16 June 2026-408 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-sidney-govou-france	KL 2018 (16).jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-sidney-govou-france	KL 2018 (16).jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-joe-cole-angleterre	Joe Cole 2011.jpg	Владимир Майоров/Vladimir Mayorov/Władimir Majorow	CC BY-SA 3.0	p
 joueurs-owen-hargreaves-angleterre	O Hargreaves.jpg	Gordon Flood from Trim, Ireland	CC BY 2.0	p
-joueurs-john-heitinga-pays-bas	Heitinga 08.08.jpg	Александр Мысякин	CC BY-SA 3.0	p
-joueurs-jose-antonio-reyes-espagne	Sevillia-Zenit (2).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	p
+joueurs-john-heitinga-pays-bas	Heitinga 08.08.jpg	Александр Мысякин	CC BY-SA 3.0	ph
+joueurs-jose-antonio-reyes-espagne	Sevillia-Zenit (2).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	ph
 joueurs-mark-milligan-australie	20180601 FIFA Friendly Match Czech Republic vs. Australia Mark Milligan 850 0206.jpg	Granada	CC BY-SA 4.0
-joueurs-andre-ayew-ghana	20150331 Mali vs Ghana 170.jpg	Pierre-Yves Beaudouin / Wikimedia Commons	CC BY-SA 4.0
+joueurs-andre-ayew-ghana	20150331 Mali vs Ghana 170.jpg	Pierre-Yves Beaudouin / Wikimedia Commons	CC BY-SA 4.0	h
 joueurs-dries-mertens-belgique	Mertens 2018 (cropped).jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-juan-cuadrado-colombie	Juan Cuadrado 2019 (cropped).jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-marcelo-brozovic-croatie	Marcelo Brozović 2021 (cropped).jpg	Антон Зайцев	CC BY-SA 3.0	p
@@ -553,7 +553,7 @@ joueurs-matthias-ginter-allemagne	Matthias Ginter 2019.jpg	Steffen Prößdorf	CC
 joueurs-miralem-pjanic-bosnie-herzegovine	20150331 2025 AUT BIH 2130 Miralem Pjanić.jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
 joueurs-phil-jagielka-angleterre	Phil Jagielka 2015-07-18 1.jpg	Chensiyuan	CC BY-SA 4.0
 joueurs-ross-barkley-angleterre	Ross Barkley in 2019.jpg	flickr.com/photos/cfcunofficial	CC BY-SA 2.0
-joueurs-sokratis-papastathopoulos-grece	1 Sokratis Papastathopoulos (cropped).jpg	Chensiyuan	CC BY-SA 4.0
+joueurs-sokratis-papastathopoulos-grece	1 Sokratis Papastathopoulos (cropped).jpg	Chensiyuan	CC BY-SA 4.0	h
 joueurs-douglas-costa-bresil	20180610 FIFA Friendly Match Austria vs. Brazil Douglas Costa (BRA) 850 1486 (cropped).jpg	Granada	CC BY-SA 4.0
 joueurs-filipe-luis-bresil	Filipe Luís.jpg	Biso	CC BY-SA 4.0
 joueurs-youri-tielemans-belgique	Youri Tielemans USMNT v Belgium Mar 28 2026-20 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
@@ -561,15 +561,15 @@ joueurs-ever-banega-argentine	05-05-2016 - Sevilla FC - FC Shakhtar Donetsk - 3-
 joueurs-alphonso-davies-canada	Alphonso Davies Canada v Qatar 18 June 2026-007 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-dusan-vlahovic-serbie	Dušan Vlahović 20261002 (1) (cropped).JPG	Zafer	CC BY-SA 4.0
 joueurs-marquinhos-bresil	Marquinhos Brazil V Morocco 13 June 2026-153 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-unai-simon-espagne	Unai Simon Argentina v Spain 19 July 2026-078 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-unai-simon-espagne	Unai Simon Argentina v Spain 19 July 2026-078 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-eder-militao-bresil	Eder Militao 2021.jpg	Real Madrid	CC BY 3.0	p
 joueurs-john-arne-riise-norvege	John Arne Riise2.JPG	Jarvin	CC BY-SA 3.0
-joueurs-fabio-quagliarella-italie	Zenit-Torino (7).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	p
+joueurs-fabio-quagliarella-italie	Zenit-Torino (7).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	ph
 joueurs-marko-arnautovic-autriche	20180610 FIFA Friendly Match Austria vs. Brazil Marko Arnautović 850 1633.jpg	Granada	CC BY-SA 4.0
 joueurs-fabian-ruiz-espagne	Fabian Ruiz Argentina v Spain 19 July 2026-315 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-anthony-gordon-angleterre	Anthony Gordon England v Ghana 23 June 2026-017 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-pau-cubarsi-espagne	Pau Cubarsi Argentina v Spain 19 July 2026-181 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-luis-enrique-espagne	Luis Enrique 2014.jpg	Lluís from Sabadell (Barcelona), España	CC BY 2.0	p
+joueurs-pau-cubarsi-espagne	Pau Cubarsi Argentina v Spain 19 July 2026-181 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
+joueurs-luis-enrique-espagne	Luis Enrique 2014.jpg	Lluís from Sabadell (Barcelona), España	CC BY 2.0	ph
 joueurs-peter-schmeichel-danemark	Peter Schmeichel 2012-01-25 001.jpg	Carlsberg	CC BY 3.0
 joueurs-julio-cesar-bresil	Júlio César FC Internazionale.jpg	Майоров Владимир	CC BY-SA 3.0	p
 joueurs-oleg-blokhine-urss	Oleg Blokhin2013.jpg	Football.ua	CC BY-SA 3.0	p
@@ -588,7 +588,7 @@ joueurs-ignazio-abate-italie	Abate has balls, August 2012.jpg	goatling	CC BY-SA 
 joueurs-mattia-de-sciglio-italie	20150616 - Portugal - Italie - Genève - Mattia De Sciglio 1.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
 joueurs-nigel-de-jong-pays-bas	Nigel de Jong 2011 (2).jpg	ING Nederland	CC BY-SA 2.0
 joueurs-pablo-zabaleta-argentine	Hertha BSC vs. West Ham United 20190731 (127).jpg	-- Steindy 16:00, 29 August 2019 (UTC)	CC BY-SA 4.0
-joueurs-stefan-de-vrij-pays-bas	FC Salzburg gegen Inter Mailand (Testspiel 2023-08-09) 67 - Stefan de Vrij (cropped).jpg	Werner100359	CC BY-SA 4.0	p
+joueurs-stefan-de-vrij-pays-bas	FC Salzburg gegen Inter Mailand (Testspiel 2023-08-09) 67 - Stefan de Vrij (cropped).jpg	Werner100359	CC BY-SA 4.0	ph
 joueurs-yeoryos-samaras-grece	Georgios Samaras (cropped2).jpg	Abdo El Hadary	CC BY-SA 3.0	p
 joueurs-andrej-kramaric-croatie	Andrej Kramaric Croatia v Portugal 2 July 2026-014.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-artiom-dziouba-russie	Артём Дзюба.jpg	V. Yevdokimov	CC BY-SA 3.0	p
@@ -597,19 +597,19 @@ joueurs-iago-aspas-espagne	XXIII Memorial Quinocho (RC Celta vs Mainz 05) - 10.j
 joueurs-kieran-trippier-angleterre	Kieran Trippier 2018-07-14 1.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-nemanja-matic-serbie	Nemanja Matić 2018 (cropped).jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-thomas-meunier-belgique	Thomas Meunier USMNT v Belgium Mar 28 2026-16 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-yannick-carrasco-belgique	Yannick Ferreira Carrasco (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	p
+joueurs-yannick-carrasco-belgique	Yannick Ferreira Carrasco (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	ph
 joueurs-aymeric-laporte-espagne	Aymeric Laporte France v Spain 7.24.26-033 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-gabriel-martinelli-bresil	Gabriel Martinelli Brazil V Morocco 13 June 2026-144.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-jonathan-tah-allemagne	Jonathan Tah Ecuador v Germany 25 June 2026-116.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-scott-mctominay-ecosse	Scott McTominay Scotland v Bolivia 6 June 2026-41.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-bernd-leno-allemagne	20180602 FIFA Friendly Match Austria vs. Germany Bernd Leno 850 0646.jpg	Granada	CC BY-SA 4.0
 joueurs-jonny-evans-irlande-du-nord	Jonny Evans, CZE-NIR 2019-10-14 (4).jpg	Tadeáš Bednarz	CC BY-SA 4.0
-joueurs-martin-skrtel-slovaquie	Martin Škrtel 2019.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
+joueurs-martin-skrtel-slovaquie	Martin Škrtel 2019.jpg	Кирилл Венедиктов	CC BY-SA 3.0	ph
 joueurs-dominik-szoboszlai-hongrie	Dominik Szoboszlai 04012026 (1).jpg	Timmy96	CC0
-joueurs-samir-handanovic-slovenie	Samir Handanović Slovenia.jpg	Football.ua	CC BY-SA 3.0	p
+joueurs-samir-handanovic-slovenie	Samir Handanović Slovenia.jpg	Football.ua	CC BY-SA 3.0	ph
 joueurs-vozinha-cap-vert	Vozinha Fifa World Cup 2026 Saudia Arabia vs Cabo Verde (cropped).jpg	Petsbikes	CC BY 4.0	p
-joueurs-nabil-bentaleb-algerie	Nabil Bentaleb.jpg	Елена Рыбакова	CC BY-SA 3.0	p
-joueurs-rio-mavuba-france	Mavuba CSKA-LOSC.png	Vladimir Mayorov, retouche : Twilight-Brawl	CC BY-SA 3.0	p
+joueurs-nabil-bentaleb-algerie	Nabil Bentaleb.jpg	Елена Рыбакова	CC BY-SA 3.0	ph
+joueurs-rio-mavuba-france	Mavuba CSKA-LOSC.png	Vladimir Mayorov, retouche : Twilight-Brawl	CC BY-SA 3.0	ph
 joueurs-nordin-amrabat-maroc	Nordin Amrabat (cropped).jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-axel-disasi-france	AxelDisasi.jpg	Ksiamon	CC BY-SA 4.0
 joueurs-jordan-veretout-france	Veretout asse ol 2425.png	Paté kroute	CC0	p
@@ -633,19 +633,19 @@ joueurs-helder-postiga-portugal	Helder Postiga (2007).jpg	Danny Lechanteur	CC BY
 joueurs-danijel-subasic-croatie	Danijel Subašić 2018 2.jpg	Анна Нэсси	CC BY-SA 3.0	p
 joueurs-ezequiel-lavezzi-argentine	Ezequiel Lavezzi.jpg	Ludovic Péron	CC BY-SA 3.0
 joueurs-hernanes-bresil	Hernanes (2010).JPG	Galeria de Léo Pinheiro - Picasa	CC BY-SA 3.0	p
-joueurs-lucas-biglia-argentine	Lucas Biglia.jpg	Екатерина Лаут	CC BY-SA 3.0	p
+joueurs-lucas-biglia-argentine	Lucas Biglia.jpg	Екатерина Лаут	CC BY-SA 3.0	ph
 joueurs-martin-caceres-uruguay	Martín Cáceres against Chile.jpg	jikatu	CC BY-SA 2.0	p
 joueurs-matteo-darmian-italie	20150616 - Portugal - Italie - Genève - Matteo Darmian 1.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
-joueurs-salvatore-sirigu-italie	20150616 - Portugal - Italie - Genève - Salvatore Sirigu 1 (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
+joueurs-salvatore-sirigu-italie	20150616 - Portugal - Italie - Genève - Salvatore Sirigu 1 (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	ph
 joueurs-aleksandar-kolarov-serbie	Aleksandar Kolarov 2018.jpg	Екатерина Лаут	CC BY-SA 3.0	p
-joueurs-denis-zakaria-suisse	Zakaria asse asm 2425.png	Paté kroute	CC0	p
+joueurs-denis-zakaria-suisse	Zakaria asse asm 2425.png	Paté kroute	CC0	ph
 joueurs-ederson-bresil	Ederson (cropped).png	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-jonas-hector-allemagne	20180602 FIFA Friendly Match Austria vs. Germany Jonas Hector 850 0692.jpg	Granada	CC BY-SA 4.0
 joueurs-kevin-trapp-allemagne	2022128173648 2022-05-08 Fussball Eintracht Frankfurt vs Borussia Mönchengladbach - Sven - 1D X MK II - 0670 - AK8I7405 (Kevin Trapp ropped).jpg	Sven Mandel	CC BY-SA 4.0	p
 joueurs-manuel-akanji-suisse	2023-10-04 Fußball, Männer, UEFA Champions League, RB Leipzig - Manchester City FC 1DX 2792 (Manuel Akanji).jpg	Steffen Prößdorf	CC BY-SA 4.0
 joueurs-ruben-dias-portugal	Ruben Dias Croatia v Portugal 2 July 2026-228 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-darwin-nunez-uruguay	Darwin Núñez (cropped).jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-david-raya-espagne	David Raya Argentina v Spain 19 July 2026-003 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-david-raya-espagne	David Raya Argentina v Spain 19 July 2026-003 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-leandro-paredes-argentine	Leandro Paredes Argentina v Egypt 7 July 2026-048.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-lisandro-martinez-argentine	Lisandro Martinez Argentina v Egypt 7 July 2026-343 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-marcos-llorente-espagne	Marcos Llorente France v Spain 7.24.26-020.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -663,12 +663,12 @@ joueurs-moussa-sow-senegal	Moussa Sow.jpg	Екатерина Лаут	CC BY-SA 3
 joueurs-munir-el-kajoui-maroc	Munir El Kajoui Morocco v Norway 7 June 2026-10 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-issa-diop-maroc	Issa Diop France v Morocco 9 July 2026-078.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-soufiane-rahimi-maroc	Soufiane Rahimi France v Morocco 9 July 2026-205.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-mahamadou-diarra-mali	Mahamadou Diarra.JPG	Florian K	CC BY-SA 3.0
+joueurs-mahamadou-diarra-mali	Mahamadou Diarra.JPG	Florian K	CC BY-SA 3.0	h
 joueurs-layvin-kurzawa-france	2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–168.jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
 joueurs-armand-traore-senegal	Armand Traore 2016.jpg	Nottingham Forest F.C.	CC0
-joueurs-papiss-cisse-senegal	Papiss Cisse.jpg	Jon Candy	CC BY-SA 2.0	p
+joueurs-papiss-cisse-senegal	Papiss Cisse.jpg	Jon Candy	CC BY-SA 2.0	ph
 joueurs-alessandro-nesta-italie	Alessandro Nesta as Miami FC Manager.jpg	Joerudi	CC BY-SA 4.0	p
-joueurs-carlos-valderrama-colombie	Pibe Valderrama 2022.jpg	Maritza Ariza Periodista	CC BY 3.0	p
+joueurs-carlos-valderrama-colombie	Pibe Valderrama 2022.jpg	Maritza Ariza Periodista	CC BY 3.0	ph
 joueurs-rafael-marquez-mexique	Mex-Kor (51).jpg	Светлана Бекетова	CC BY-SA 3.0
 joueurs-franco-baresi-italie	Franco baresi panini card 1979.jpg	auteur inconnu	domaine public	p
 joueurs-karl-heinz-rummenigge-allemagne	2015-02-06 Rummenigge 0400.JPG	Michael Lucan	CC BY-SA 3.0 de
@@ -677,19 +677,19 @@ joueurs-rivelino-bresil	Rivelino brasil figurita.jpg	auteur inconnu	domaine publ
 joueurs-philippe-senderos-suisse	Senderos061115-02.jpg	Reto Stauffer, www.hopp-schwiiz.ch	CC BY-SA 2.0 de	p
 joueurs-rodrigo-palacio-argentine	Palacio in the final of the World Cup 2014 -2014-07-13 (40).jpg	Danilo Borges/ copa2014.gov.br	CC BY 3.0	p
 joueurs-tomasz-kuszczak-pologne	Tomasz Kuszczak 2016.jpg	Birmingham City F.C.	CC0
-joueurs-andy-carroll-angleterre	AndyCarrollSeptember2015.JPG	Egghead06	CC BY-SA 4.0
+joueurs-andy-carroll-angleterre	AndyCarrollSeptember2015.JPG	Egghead06	CC BY-SA 4.0	h
 joueurs-domagoj-vida-croatie	Vida 2018 2.jpg	Анна Нэсси	CC BY-SA 3.0	p
 joueurs-fabian-schar-suisse	Fabian Schär.jpg	Светлана Бекетова	CC BY-SA 3.0	p
 joueurs-jordan-ayew-ghana	Jordan Ayew England v Ghana 23 June 2026-005.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-jose-maria-gimenez-uruguay	José María Giménez (cropped).jpg	Анна Нэсси	CC BY-SA 3.0	p
-joueurs-nacer-chadli-belgique	Nacer Chadli 2018 (cropped).jpg	Эдгар Брещанов	CC BY-SA 3.0	p
+joueurs-nacer-chadli-belgique	Nacer Chadli 2018 (cropped).jpg	Эдгар Брещанов	CC BY-SA 3.0	ph
 joueurs-raul-jimenez-mexique	Raúl Jiménez.jpg	Tirado.fj	CC BY-SA 3.0	p
 joueurs-sead-kolasinac-bosnie-herzegovine	1 Sead Kolašinac 2018 (cropped2).jpg	Chensiyuan	CC BY-SA 4.0
-joueurs-tom-cleverley-angleterre	Tom Cleverley 2015.jpg	Tommy Low from Singapore, Singapore	CC BY 2.0	p
-joueurs-sime-vrsaljko-croatie	Šime Vrsaljko 2018.jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-tom-cleverley-angleterre	Tom Cleverley 2015.jpg	Tommy Low from Singapore, Singapore	CC BY 2.0	ph
+joueurs-sime-vrsaljko-croatie	Šime Vrsaljko 2018.jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-alfre-finnbogason-islande	Alfreð Finnbogason 2018 (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	p
 joueurs-arkadiusz-milik-pologne	Arkadiusz Milik 2016 (cropped).jpg	Football.ua	CC BY-SA 3.0	p
-joueurs-danny-rose-angleterre	Danny Rose 2018-06-28 1.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
+joueurs-danny-rose-angleterre	Danny Rose 2018-06-28 1.jpg	Кирилл Венедиктов	CC BY-SA 3.0	ph
 joueurs-luka-jovic-serbie	FWC 2018 - Group E - SRB v BRA - Photo 113 (cropped).jpg	Oleg Bkhambri (Voltmetro)	CC BY-SA 3.0
 joueurs-michy-batshuayi-belgique	Michy Batshuayi (2021-22 Süper Lig) - Resim1.png	beIN SPORTS Türkiye	CC BY 3.0
 joueurs-rodrigo-bentancur-uruguay	20171114 AUT URU 4518 - Rodrigo Bentancur (cropped) 2.jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
@@ -700,24 +700,24 @@ joueurs-mario-pasalic-croatie	Mario Pasalic Croatia v Portugal 2 July 2026-023.j
 joueurs-niclas-fullkrug-allemagne	NiclasFüllkrug (cropped).jpg	Silesia711	CC BY-SA 4.0	p
 joueurs-ryan-gravenberch-pays-bas	2022-07-30 Fußball, Männer, DFL-Supercup, RB Leipzig - FC Bayern München 1DX 3342 by Stepro (cropped).jpg	crop by Sepguilherme	CC BY-SA 4.0	p
 joueurs-avraam-papadopoulos-grece	Papadopoulosavraam.JPG	Knop92	CC BY-SA 3.0	p
-joueurs-alessandro-florenzi-italie	Florenzi, Roma-Udinese 17 marzo 2014.jpg	Wolf at Italian Wikipedia	CC BY-SA 4.0
+joueurs-alessandro-florenzi-italie	Florenzi, Roma-Udinese 17 marzo 2014.jpg	Wolf at Italian Wikipedia	CC BY-SA 4.0	h
 joueurs-marc-bartra-espagne	Barça - Napoli - 20140806 - Marc Bartra 2.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
-joueurs-ben-chilwell-angleterre	Ben Chilwell 2020.jpg	Дмитрий Пукалик	CC BY-SA 3.0	p
+joueurs-ben-chilwell-angleterre	Ben Chilwell 2020.jpg	Дмитрий Пукалик	CC BY-SA 3.0	ph
 joueurs-manuel-locatelli-italie	MANUEL LOCATELLI - ZENIT vs JUVENTUS.jpg	Kirill Venediktov	CC BY-SA 3.0	p
 joueurs-nicolo-barella-italie	Nicolò Barella in 2021.jpg	Biser Todorov	CC BY 4.0
 joueurs-nelson-semedo-portugal	Nelson Semedo Croatia v Portugal 2 July 2026-227.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-kobbie-mainoo-angleterre	Kobbie Mainoo England v Panama 27 June 26-052.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-anthony-reveillere-france	Anthony Réveillère Euro 2012 vs Spain cropped.jpg	Станислав Ведмидь, retouche : Simo82	CC BY-SA 3.0	p
+joueurs-anthony-reveillere-france	Anthony Réveillère Euro 2012 vs Spain cropped.jpg	Станислав Ведмидь, retouche : Simo82	CC BY-SA 3.0	ph
 joueurs-jean-tigana-france	Jean Tigana cropped.jpg	Nick, retouche : Carnby	CC BY 2.0	p
 joueurs-dragan-stojkovic-yougoslavie	Драган Стојковић Пикси 2021.png	Južne vesti	CC BY 3.0	p
 joueurs-giovanni-van-bronckhorst-pays-bas	Giovanni van Brocnkhorst 20240803.jpg	Beşiktaş JK	CC BY 2.0
 joueurs-mark-van-bommel-pays-bas	2010 Mark van Bommel.jpg (cropped).jpg	TBWABusted	CC BY 2.0	p
 joueurs-jupp-heynckes-allemagne	Jupp Heynckes (cropped).jpg	Александр Осипов	CC BY-SA 3.0	p
-joueurs-rais-m-bolhi-algerie	Raïs M'Bolhi.JPG	Biso	CC BY 3.0
+joueurs-rais-m-bolhi-algerie	Raïs M'Bolhi.JPG	Biso	CC BY 3.0	h
 joueurs-yacine-brahimi-algerie	Algérie - Arménie - 20140531 - Yacine Brahimi.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
-joueurs-sofiane-boufal-maroc	XXIII Memorial Quinocho (RC Celta vs Mainz 05) - 23 (cropped).jpg	Harpagornis	CC BY-SA 4.0
+joueurs-sofiane-boufal-maroc	XXIII Memorial Quinocho (RC Celta vs Mainz 05) - 23 (cropped).jpg	Harpagornis	CC BY-SA 4.0	h
 joueurs-ayyoub-bouaddi-maroc	Ayyoub Bouaddi Morocco v Norway 7 June 2026-71.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-christophe-jallet-france	Christophe Jallet - France v Armenia.jpg	Xavier NALTCHAYAN from France	CC BY-SA 2.0	p
+joueurs-christophe-jallet-france	Christophe Jallet - France v Armenia.jpg	Xavier NALTCHAYAN from France	CC BY-SA 2.0	ph
 joueurs-houssem-aouar-algerie	Houssem Aouar 2017.jpg	Laura Jonin	CC BY 2.0
 joueurs-amine-gouiri-algerie	RC Lens - OGC Nice (10-04-2022) 25 Amine Gouiri.jpg	Supporterhéninois	CC0
 joueurs-eugenie-le-sommer-france-equipe-feminine	Eugénie Le Sommer Coupe 2018 cropped.jpg	DOMINIQUE MALLEN	CC BY-SA 2.0	p
@@ -725,28 +725,28 @@ joueurs-ramy-bensebaini-algerie	Stade rennais vs USM Alger, July 16th 2016 - 25.
 joueurs-khalid-boulahrouz-pays-bas	Khalid Boulahrouz.jpg	postproduktie.nl	CC BY 2.5	p
 joueurs-marcell-jansen-allemagne	Jansen.JPG	Gk4ewa	CC BY-SA 3.0	p
 joueurs-eduardo-da-silva-croatie	Eduardo da Silva2.jpg	Руденко Денис	CC BY-SA 3.0	p
-joueurs-gary-medel-chili	Gary Medel CHI2011.jpg	Jimmy Baikovicius	CC BY-SA 2.0	p
+joueurs-gary-medel-chili	Gary Medel CHI2011.jpg	Jimmy Baikovicius	CC BY-SA 2.0	ph
 joueurs-luiz-gustavo-bresil	Luis Gustavo Dias.jpg	Tânia Rêgo/ABr	CC BY 3.0 br	p
-joueurs-ivan-strinic-croatie	Ivan Strinić 2018.jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-ivan-strinic-croatie	Ivan Strinić 2018.jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-lucas-torreira-uruguay	Lucas Torreira Galatasaray 20261123 (1) (cropped).JPG	Zafer	CC BY-SA 4.0
 joueurs-niklas-sule-allemagne	20180602 FIFA Friendly Match Austria vs. Germany Niklas Süle 850 0725.jpg	Granada	CC BY-SA 4.0
 joueurs-thorgan-hazard-belgique	Januzaj and Hazard (cropped) 2 (cropped).jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
-joueurs-victor-lindelof-suede	Victor Lindelof France v Sweden 6.30.26-236 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-eric-garcia-espagne	Eric Garcia Argentina v Spain 19 July 2026-313 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-victor-lindelof-suede	Victor Lindelof France v Sweden 6.30.26-236 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
+joueurs-eric-garcia-espagne	Eric Garcia Argentina v Spain 19 July 2026-313 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-pablo-sarabia-espagne	2019-07-17 SG Dynamo Dresden vs. Paris Saint-Germain by Sandro Halank–017 (cropped).jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
 joueurs-ronald-araujo-uruguay	FC Red Bull Salzburg gegen CF Barcelona (Testspiel 4. August 2021) 45 (cropped).jpg	Werner100359	CC0
 joueurs-matheus-cunha-bresil	Matheus Cunha Brazil V Morocco 13 June 2026-178 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-angelos-charisteas-grece	Charisteas 2008.jpg	Stelios Tsaousidis, / Soilets at German Wikipedia	domaine public
 joueurs-juanfran-espagne	Juanfran 2012.jpg	Iberia Airlines	CC BY 2.0	p
 joueurs-oleksandr-zintchenko-ukraine	2021-12-07 Fußball, Männer, UEFA Champions League, RB Leipzig - Manchester City FC 1DX 2777 by Stepro.jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-radja-nainggolan-belgique	Radja Nainggolan in 2014 (cropped) (cropped).jpg	Wolf	CC BY 2.0	p
+joueurs-radja-nainggolan-belgique	Radja Nainggolan in 2014 (cropped) (cropped).jpg	Wolf	CC BY 2.0	ph
 joueurs-ollie-watkins-angleterre	Ollie Watkins England v Ghana 23 June 2026-035.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-geremi-njitap-cameroun	Geremi Njitap Hull City v. Newcastle United 1 (cropped).png	Mattythewhite	CC BY-SA 3.0	p
 joueurs-alain-giresse-france	Morocco vs Gabon, Alain Giresse, March 28 2009.jpg	mustapha_ennaimi	CC BY 2.0
 joueurs-henrik-larsson-suede	Henrik Larsson 2 (cropped).jpg	Ricardo Alvarez	CC BY 2.0	p
 joueurs-rui-costa-portugal	Rui Costa 2019.png	Sport Lisboa e Benfica	CC BY 3.0	p
 joueurs-marco-materazzi-italie	Marco Materazzi 2020.jpg	Анна Нэсси	CC BY-SA 3.0	p
-joueurs-rudi-voller-allemagne	Rudi Völler Bühne (cropped).jpg	9EkieraM1	CC BY-SA 3.0
+joueurs-rudi-voller-allemagne	Rudi Völler Bühne (cropped).jpg	9EkieraM1	CC BY-SA 3.0	h
 joueurs-luis-aragones-espagne	Luis Aragones 2011.jpg	Doha Stadium Plus Qatar	CC BY 2.0
 joueurs-tim-howard-etats-unis	Tim Howard 2023.jpg	UKinUSA	CC BY-SA 2.0
 joueurs-vicente-del-bosque-espagne	Vicente del Bosque - Teamchef Spain (02) (cropped).jpg	Steindy 08:39, 5 June 2010 (UTC)	CC BY-SA 3.0
@@ -756,12 +756,12 @@ joueurs-steven-pienaar-afrique-du-sud	Steven Pienaar, Everton.jpg	Nick	CC BY 2.0
 joueurs-wayne-bridge-angleterre	WayneBridge.jpg	Рыбакова Елена	CC BY-SA 3.0	p
 joueurs-andres-guardado-mexique	Andrés Guardado1 (cropped).jpg	Victor Araiza	CC BY 2.0
 joueurs-joshua-kennedy-australie	Joshua Kennedy.jpg	Camw	CC BY-SA 3.0	p
-joueurs-niko-kranjcar-croatie	Niko Kranjčar.jpg	[1]	CC BY 2.0	p
+joueurs-niko-kranjcar-croatie	Niko Kranjčar.jpg	[1]	CC BY 2.0	ph
 joueurs-alberto-aquilani-italie	Sterling, Spearing, Eccleston, Aquilani, Enrique, Shelvey (cropped).jpg	md.faisalzaman from Worcester, MA	CC BY 2.0	p
 joueurs-ante-rebic-croatie	Ante Rebic playing for Beşiktaş - 2 (cropped).jpg	Beşiktaş JK	CC BY 2.0
 joueurs-antonio-candreva-italie	20150616 - Portugal - Italie - Genève - Antonio Candreva.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
 joueurs-eren-derdiyok-suisse	AUT vs. SUI 2015-11-17 (213).jpg	Steindy 15:02, 25 November 2015 (UTC)	CC BY-SA 3.0
-joueurs-ramires-bresil	Ramires santos do nascimento.jpg	Fabio Rodrigues Pozzebom/ABr	CC BY 2.5 br	p
+joueurs-ramires-bresil	Ramires santos do nascimento.jpg	Fabio Rodrigues Pozzebom/ABr	CC BY 2.5 br	ph
 joueurs-vedad-ibisevic-bosnie-herzegovine	Vedad Ibišević, Hertha BSC vs. West Ham United 20190731 (077).jpg	-- Steindy 15:48, 29 August 2019 (UTC)	CC BY-SA 4.0
 joueurs-victor-moses-nigeria	Victor Moses in 2022.jpg	Дмитрий Пукалик	CC BY-SA 3.0	p
 joueurs-alex-iwobi-nigeria	Alex Iwobi 2019.jpg	Антон Зайцев	CC BY-SA 3.0	p
@@ -774,11 +774,11 @@ joueurs-cristian-romero-argentine	Cristian Romero Argentina v Egypt 7 July 2026-
 joueurs-diogo-dalot-portugal	Diogo Dalot USMNT v Portugal Mar 31 2026-12.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-josko-gvardiol-croatie	Josko Gvardiol Croatia v Portugal 2 July 2026-262.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-jeremy-doku-belgique	Jérémy Doku USMNT v Belgium Mar 28 2026-27 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-leandro-trossard-belgique	Leandro Trossard 2022.jpg	jamesboyes	CC BY 2.0
-joueurs-thomas-partey-ghana	Thomas Partey 5 England v Ghana at 2026 Fifa World Cup by YantsImages 02 (cropped).jpg	YantsImages	CC BY-SA 4.0
+joueurs-leandro-trossard-belgique	Leandro Trossard 2022.jpg	jamesboyes	CC BY 2.0	h
+joueurs-thomas-partey-ghana	Thomas Partey 5 England v Ghana at 2026 Fifa World Cup by YantsImages 02 (cropped).jpg	YantsImages	CC BY-SA 4.0	h
 joueurs-wout-weghorst-pays-bas	Wout Weghorst 2016.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-patrik-schick-tchequie	Patrik Schick 20180601 AUSCZE 3910 (cropped).jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
-joueurs-daniel-guiza-espagne	Danig.jpg	Mikialbert	CC BY-SA 4.0	p
+joueurs-daniel-guiza-espagne	Danig.jpg	Mikialbert	CC BY-SA 4.0	ph
 joueurs-andriy-yarmolenko-ukraine	Hertha BSC vs. West Ham United 20190731 (210).jpg	-- Steindy 22:38, 13 October 2019 (UTC)	CC BY-SA 4.0
 joueurs-lars-bender-allemagne	Lars-Bender-2018-08-19.jpg	Fuguito	CC BY-SA 3.0	p
 joueurs-marcel-schmelzer-allemagne	Marcel Schmelzer, Germany national football team (04).jpg	Steindy 10:39, 27 June 2011 (UTC)	CC BY-SA 3.0
@@ -813,7 +813,7 @@ joueurs-artur-boruc-pologne	Artur Boruc 2021 (cropped).jpg	Анна Нэсси	C
 joueurs-diego-benaglio-suisse	Diego Benaglio (2021).jpg	Vincenzo.togni	CC BY-SA 4.0	p
 joueurs-jaroslav-plasil-tchequie	Jaroslav Plašil.jpg	Fcgb260	domaine public
 joueurs-nicolas-burdisso-argentine	Marcos Rojo (L), Nicolás Burdisso (M), Angel di Maria (R) – Portugal vs. Argentina, 9th February 2011 (cropped).jpg	Fanny Schertzer	CC BY 3.0
-joueurs-stewart-downing-angleterre	Stewart Downing 2016.jpg	Egghead06	CC BY-SA 4.0	p
+joueurs-stewart-downing-angleterre	Stewart Downing 2016.jpg	Egghead06	CC BY-SA 4.0	ph
 joueurs-thomas-hitzlsperger-allemagne	Thomas Hitzlsperger 2014-01-03 001.jpg	Dictum Media	CC BY 3.0
 joueurs-valon-behrami-suisse	Valon Behrami 2018.jpg	Светлана Бекетова	CC BY-SA 3.0	p
 joueurs-asmir-begovic-bosnie-herzegovine	20150331 2026 AUT BIH 2176.jpg	Ailura, CC BY-SA 3.0 AT	CC BY-SA 3.0 at	p
@@ -821,29 +821,29 @@ joueurs-diego-lugano-uruguay	U02 Diego Lugano 7557.jpg	Ailura	CC BY-SA 3.0 at	p
 joueurs-hugo-almeida-portugal	Hugo Almeida - SV Werder Bremen (1).jpg	Steindy 12:09, 21 July 2009 (UTC)	CC BY-SA 3.0
 joueurs-mauricio-isla-chili	Mauricio Isla Copiapó v Colo-Colo 20241110 10.jpg	Carlos Figueroa Rojas	CC BY-SA 4.0
 joueurs-mile-jedinak-australie	Mile Jedinak Antalyaspor.JPG	AntalyasporFC	CC BY-SA 3.0	p
-joueurs-vasilis-torosidis-grece	Torosidis.jpg	John Dobson	CC BY-SA 2.0	p
+joueurs-vasilis-torosidis-grece	Torosidis.jpg	John Dobson	CC BY-SA 2.0	ph
 joueurs-aleksandr-golovin-russie	Aleksandr Golovin.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
-joueurs-fabian-delph-angleterre	Fabian Delph 2018-06-28 3.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
-joueurs-kamil-glik-pologne	Kamil Glik 2018.jpg	Светлана Бекетова	CC BY-SA 3.0	p
-joueurs-kelechi-iheanacho-nigeria	Kelechi Iheanacho 2021.jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-fabian-delph-angleterre	Fabian Delph 2018-06-28 3.jpg	Кирилл Венедиктов	CC BY-SA 3.0	ph
+joueurs-kamil-glik-pologne	Kamil Glik 2018.jpg	Светлана Бекетова	CC BY-SA 3.0	ph
+joueurs-kelechi-iheanacho-nigeria	Kelechi Iheanacho 2021.jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-luis-muriel-colombie	FWC 2018 - Round of 16 - COL v ENG - Luis Muriel.jpg	Voltmetro	CC BY-SA 4.0
 joueurs-michael-krohn-dehli-danemark	Krohn-Dehli.JPG	Football.ua	CC BY-SA 3.0	p
 joueurs-nicolas-tagliafico-argentine	Nicolas Tagliafico Argentina v Spain 19 July 2026-165.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-renato-augusto-bresil	Renato Augusto - Rio 2016.jpg	Fernando Frazão/Agência Brasil	CC BY 3.0 br
-joueurs-sardar-azmoun-iran	2018 FIFA World Cup Asian Qualifiers - Sardar Azmoun and Iman Farzin.jpg	MHosseinafshar	CC BY-SA 4.0	p
-joueurs-sebastian-larsson-suede	Seb Larsson.jpg	Ronnie Macdonald from Chelmsford, United Kingdom	CC BY 2.0
+joueurs-sardar-azmoun-iran	Sardar Azmoun - IRN vs USA - FIFA WC 2022.jpg	Tasnim News Agency	CC BY 4.0	p
+joueurs-sebastian-larsson-suede	Seb Larsson.jpg	Ronnie Macdonald from Chelmsford, United Kingdom	CC BY 2.0	h
 joueurs-alex-sandro-bresil	Alex Sandro Brazil V Morocco 13 June 2026-68.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-bruno-guimaraes-bresil	Bruno Guimaraes Brazil V Morocco 13 June 2026-78 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-lucas-paqueta-bresil	Brazil World Cup Roster Brazil V Morocco 13 June 2026-72 (Lucas Paquetá).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	p
-joueurs-mitchell-duke-australie	Mitchell Duke.jpg	Camw	CC BY-SA 3.0	p
+joueurs-mitchell-duke-australie	Mitchell Duke.jpg	Camw	CC BY-SA 3.0	ph
 joueurs-nahuel-molina-argentine	Nahuel Molina Argentina v Spain 19 July 2026-023.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-nathan-ake-pays-bas	Nathan Aké Fenerbahçe 20260717 (11) (cropped).jpg	Zafer	CC BY 4.0
+joueurs-nathan-ake-pays-bas	Nathan Aké Fenerbahçe 20260717 (11) (cropped).jpg	Zafer	CC BY 4.0	h
 joueurs-sergino-dest-etats-unis	Sergino Dest Australia v USA 19 June 2026-50.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-xavi-simons-pays-bas	2023-10-04 Fußball, Männer, UEFA Champions League, RB Leipzig - Manchester City FC 1DX 2672 (Xavi Simons).jpg	Steffen Prößdorf, retouche : SonoGrazy	CC BY-SA 4.0
+joueurs-xavi-simons-pays-bas	2023-10-04 Fußball, Männer, UEFA Champions League, RB Leipzig - Manchester City FC 1DX 2672 (Xavi Simons).jpg	Steffen Prößdorf, retouche : SonoGrazy	CC BY-SA 4.0	h
 joueurs-deniz-undav-allemagne	Deniz Undav Ecuador v Germany 25 June 2026-203.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-endrick-bresil	Team Brazil at 2026 FIFA World Cup by YantsImages (Endrick).jpg	YantsImages	CC BY-SA 4.0	p
-joueurs-cristian-chivu-roumanie	Cristian Chivu 2011.jpg	Майоров Владимир	CC BY-SA 3.0	p
-joueurs-volkan-demirel-turquie	Volkan demirel.jpg	Mark Freeman from Hornchurch, UK	CC BY 2.0	p
+joueurs-cristian-chivu-roumanie	Cristian Chivu 2011.jpg	Майоров Владимир	CC BY-SA 3.0	ph
+joueurs-volkan-demirel-turquie	Volkan demirel.jpg	Mark Freeman from Hornchurch, UK	CC BY 2.0	ph
 joueurs-christian-benteke-belgique	Christian Benteke NYCFC vs DC United on Aug 30 2025-027 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-seamus-coleman-irlande	Nair Tiknizyan, Seamus Coleman, Festy Ebosele YantsImages - Asatur Yesayants 668 (cropped).jpg	YantsImages	CC BY-SA 4.0
 joueurs-andrea-belotti-italie	Andrea Belotti 2021.jpg	Quirinale.it	Attribution	p
@@ -859,14 +859,14 @@ joueurs-mia-hamm-etats-unis-equipe-feminine	Mia Hamm 2010 cropped.jpg	Rob Poetsc
 joueurs-careca-bresil	Antonio de Oliveira Filho (Careca) 01.jpg	Valter Campanato/ABr	CC BY 3.0 br	p
 joueurs-arouna-kone-cote-d-ivoire	Arouna Kone 8963.JPG	Ailura	CC BY-SA 3.0 at
 joueurs-gael-givet-france	GaelGivet (cropped).JPG	RoverTheBendInSussex	CC BY-SA 3.0
-joueurs-pierre-webo-cameroun	PierreWebo.jpg	AntalyasporFC	CC BY-SA 3.0	p
+joueurs-pierre-webo-cameroun	PierreWebo.jpg	AntalyasporFC	CC BY-SA 3.0	ph
 joueurs-sol-bamba-cote-d-ivoire	Sol Bamba 8915.JPG	Ailura	CC BY-SA 3.0 at	p
 joueurs-ellyes-skhiri-tunisie	2021-08-08 FC Carl Zeiss Jena gegen 1. FC Köln (DFB-Pokal) by Sandro Halank–182.jpg	Sandro Halank, Wikimedia Commons, CC BY-SA 4.0	CC BY-SA 4.0
 joueurs-ferjani-sassi-tunisie	Ferjani Sassi 2.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
 joueurs-nabil-dirar-maroc	Nebil Dirar 7 Ağustos 2017 (kesilmiş).jpg	Sakhalinio	CC BY 3.0
 joueurs-youssouf-sabaly-senegal	Youssouf Sabaly 2018.jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-ez-abde-maroc	Abdessamad Ezzalzouli Morocco v Norway 7 June 2026-38.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-krepin-diatta-senegal	Krepin Diatta France v Senegal 16 June 2026-490 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	p
+joueurs-krepin-diatta-senegal	Krepin Diatta France v Senegal 16 June 2026-490 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0	ph
 joueurs-pape-matar-sarr-senegal	Pape Matar Sarr France v Senegal 16 June 2026-227.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-seko-fofana-cote-d-ivoire	Seko Fofana Cote D'Ivoire v Ecuador 14 June 2026-48.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-simon-adingra-cote-d-ivoire	Simon Adingra Cote D'Ivoire v Ecuador 14 June 2026-60.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -874,15 +874,15 @@ joueurs-leo-dubois-france	FBBP01 - FCN - 20151028 - Coupe de la Ligue - Léo Dub
 joueurs-guillaume-hoarau-france	Guillaume Hoarau 20110724.jpg	PSGMAG.NET	CC BY 2.0
 joueurs-pierre-kalulu-france	PierreKalulu2022.jpg	Werner100359	CC BY-SA 4.0	p
 joueurs-shinji-kagawa-japon	Shinji Kagawa 2018 (cropped).jpg	Кагава Синдзи	CC BY-SA 3.0	p
-joueurs-christophe-dugarry-france	Christophe Dugarry 2007.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-christophe-dugarry-france	Christophe Dugarry 2007.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-sebastian-kehl-allemagne	Sebastian Kehl 2016 (cropped).jpg	Sven Mandel	CC BY-SA 4.0
-joueurs-gabriel-milito-argentine	Gabriel Milito.jpg	Ludovic Péron	CC BY-SA 3.0
+joueurs-gabriel-milito-argentine	Gabriel Milito.jpg	Ludovic Péron	CC BY-SA 3.0	h
 joueurs-kevin-kuranyi-allemagne	Kevin Kuranyi 2016.jpg	Екатерина Лаут	CC BY-SA 3.0
-joueurs-mirko-vucinic-montenegro	Mirko Vucinic 2012 MNE.jpg	Football.ua	CC BY-SA 3.0	p
-joueurs-carlos-bacca-colombie	Carlos Bacca, 2012-07-17.jpg	Mooi is de wereld	CC BY-SA 3.0
+joueurs-mirko-vucinic-montenegro	Mirko Vucinic 2012 MNE.jpg	Football.ua	CC BY-SA 3.0	ph
+joueurs-carlos-bacca-colombie	Carlos Bacca, 2012-07-17.jpg	Mooi is de wereld	CC BY-SA 3.0	h
 joueurs-christoph-kramer-allemagne	Christoph Kramer - 2022236201413 2022-08-24 Champions for Charity - Sven - 1D X MK II - 4835 - B70I6845 (cropped).jpg	Sven Mandel	CC BY-SA 4.0
 joueurs-dimitris-salpingidis-grece	Dimitris Salpingidis.jpg	Steindy 00:01, 18 November 2010 (UTC)	CC BY-SA 3.0	p
-joueurs-eduardo-vargas-chili	Spain - Chile - 10-09-2013 - Geneva - E. Vargas.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
+joueurs-eduardo-vargas-chili	Spain - Chile - 10-09-2013 - Geneva - E. Vargas.jpg	Clément Bucco-Lechat	CC BY-SA 3.0	ph
 joueurs-mousa-dembele-belgique	Moussa Dembélé Belgium (cropped).jpg	Steindy 13:19, 28 March 2011 (UTC)	CC BY-SA 3.0	p
 joueurs-peter-odemwingie-nigeria	1 peter odemwingie stoke 2015 (cropped).jpg	Chensiyuan	CC BY-SA 4.0
 joueurs-theofanis-gekas-grece	Gekas.jpg	Andreas Nowak	domaine public
@@ -895,38 +895,38 @@ joueurs-mario-fernandes-russie	Mário Fernandes 2022.jpg	Антон Зайцев
 joueurs-ukasz-piszczek-pologne	Łukasz Piszczek 2014 (cropped).jpg	Thomas Rodenbücher	CC BY 2.0
 joueurs-alejandro-balde-espagne	Esapana-inglaterra-74 (48899354493).jpg	Pedro Semitiel from Cehegín, España	CC BY 2.0	p
 joueurs-exequiel-palacios-argentine	Exequiel Palacios Argentina v Spain 19 July 2026-022.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-geronimo-rulli-argentine	Geronimo Rulli Argentina v Spain 19 July 2026-267 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
+joueurs-geronimo-rulli-argentine	Geronimo Rulli Argentina v Spain 19 July 2026-267 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0	h
 joueurs-folarin-balogun-etats-unis	Folarin Balogun Australia v USA 19 June 2026-64.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-justin-kluivert-pays-bas	Justin Kluivert 2023.jpg	AFC Bournemouth	CC BY 3.0	p
 joueurs-marco-borriello-italie	Marco Borriello (cropped).jpg	Roberto Vicario	CC BY-SA 3.0	p
 joueurs-roman-chirokov-russie	Roman Shirokov 2012.jpg	Рыбакова Елена	CC BY-SA 3.0	p
 joueurs-darron-gibson-irlande	Darron Gibson 2012 Sopot.jpg	Tomasz Przechlewski	CC BY 2.0
-joueurs-eduardo-portugal	Eduardo dos Reis Carvalho, Portugal - Argentina, 9th February 2011.jpg	Fanny Schertzer	CC BY-SA 3.0
+joueurs-eduardo-portugal	Eduardo dos Reis Carvalho, Portugal - Argentina, 9th February 2011.jpg	Fanny Schertzer	CC BY-SA 3.0	h
 joueurs-gregory-van-der-wiel-pays-bas	Gregory van der Wiel 20120609.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-aritz-aduriz-espagne	Aduriz València CF.jpg	Carlos_RM	CC BY 2.0	p
 joueurs-lorik-cana-albanie	FBBP01 - FCN - 20151028 - Coupe de la Ligue - Lorik Cana.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-marcel-sabitzer-autriche	Marcel Sabitzer 2020 (cropped).jpg	Steffen Prößdorf	CC BY-SA 4.0
 joueurs-robin-gosens-allemagne	Robin Gosens 01 (cropped).jpg	Ago76	CC BY-SA 4.0
 joueurs-benjamin-sesko-slovenie	FC RB Salzburg gegen SK Austria Klagenfurt (2023-05-28) 38 (cropped).jpg	Werner100359	CC BY-SA 4.0
-joueurs-fermin-lopez-espagne	Fermín López.jpg	Biso	CC BY 4.0
+joueurs-fermin-lopez-espagne	Fermín López.jpg	Biso	CC BY 4.0	h
 joueurs-marc-guehi-angleterre	Marc Guehi England v Panama 27 June 26-182.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-martin-zubimendi-espagne	Martin Zubimendi Argentina v Spain 19 July 2026-012.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-aitana-bonmati-espagne-equipe-feminine	25th Laureus World Sports Awards - Red Carpet - Aitana Bonmatí - 240422 193345-2 (cropped).jpg	Barcex	CC BY-SA 4.0	p
-joueurs-daniel-passarella-argentine	Daniel passarella en 1985.jpg	auteur inconnu	domaine public	p
+joueurs-daniel-passarella-argentine	Daniel passarella en 1985.jpg	auteur inconnu	domaine public	ph
 joueurs-juan-sebastian-veron-argentine	Sebastián Verón.png	Agencia de Noticias ANDES	CC BY-SA 2.0
 joueurs-paul-gascoigne-angleterre	Paul Gascoigne 2021.png	Anything Goes With James English	CC BY 3.0
 joueurs-dida-bresil	Dida-wikipedia (cropped 2).png	NullReason	CC BY-SA 3.0	p
 joueurs-walter-samuel-argentine	Walter Samuel - Inter Mailand (1).jpg	Steindy 17:05, 29 November 2009 (UTC)	CC BY-SA 3.0
 joueurs-paulo-ferreira-portugal	Paulo Ferreira 2017.jpg	@cfcunofficial (Chelsea Debs) London	CC BY-SA 2.0
-joueurs-fabio-capello-italie	Fabio Capello 2012.jpg	Садовников Дмитрий	CC BY-SA 3.0	p
+joueurs-fabio-capello-italie	Fabio Capello 2012.jpg	Садовников Дмитрий	CC BY-SA 3.0	ph
 joueurs-yorgos-karagounis-grece	Georgios Karagounis 2010.jpg	Steindy 00:01, 18 November 2010 (UTC)	CC BY-SA 3.0	p
 joueurs-joan-capdevila-espagne	Joan Capdevila 2010.jpg	Christophe95	CC BY-SA 3.0	p
 joueurs-omar-sivori-argentine	Omar sivori argentina.jpg	auteur inconnu	domaine public	p
 joueurs-shinji-okazaki-japon	Shinji okazaki.jpg	jeollo von vfb-exklusiv.de	CC BY-SA 3.0
 joueurs-charles-itandje-cameroun	Itandje'13.JPG	Ultraslansi	CC BY-SA 3.0
-joueurs-djamel-mesbah-algerie	Djamel Mesbah and Kévin Constant with Milan.jpg	goatling	CC BY-SA 2.0	p
+joueurs-djamel-mesbah-algerie	Djamel Mesbah and Kévin Constant with Milan.jpg	goatling	CC BY-SA 2.0	ph
 joueurs-hillal-soudani-algerie	Algérie - Arménie - 20140531 - Hilal Soudani.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
-joueurs-amine-harit-maroc	Harit.jpg	Nawfel Ajari	CC BY-SA 4.0
+joueurs-amine-harit-maroc	Harit.jpg	Nawfel Ajari	CC BY-SA 4.0	h
 joueurs-ayoub-el-kaabi-maroc	Ayoub El Kaabi France v Morocco 9 July 2026-131.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-diafra-sakho-senegal	Diafra Sakho at The Boleyn Ground, 2015.jpg	Egghead06	CC BY-SA 4.0
 joueurs-abdelhamid-sabiri-maroc	Sabiri.jpg	Mohammed Ayman Nechchad	CC BY-SA 4.0
@@ -935,9 +935,9 @@ joueurs-chadi-riad-maroc	Chadi Riad France v Morocco 9 July 2026-079.jpg	Bryan B
 joueurs-evan-ndicka-cote-d-ivoire	Evan Ndicka Cote D'Ivoire v Ecuador 14 June 2026-59.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-adlene-guedioura-algerie	Adlène Guedioura, 2012-09-09.jpg	Mustapha Ennaimi	CC BY 2.0	p
 joueurs-maghnes-akliouche-france	Maghnes Akliouche France v Senegal 16 June 2026-512.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-habib-diarra-senegal	Habib Diarra France v Senegal 16 June 2026-477.jpg	Bryan Berlin	CC0	p
+joueurs-habib-diarra-senegal	Habib Diarra France v Senegal 16 June 2026-477.jpg	Bryan Berlin	CC0	ph
 joueurs-christoph-metzelder-allemagne	2016-02-01 1054 Christoph Metzelder (cropped).JPG	9EkieraM1	CC BY-SA 3.0
-joueurs-joaquin-espagne	Joaquín Sánchez 2022.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
+joueurs-joaquin-espagne	Joaquín Sánchez 2022.jpg	Кирилл Венедиктов	CC BY-SA 3.0	ph
 joueurs-joseph-yobo-nigeria	JosephYobo'13 (cropped).JPG	Ultraslansi	CC BY-SA 3.0
 joueurs-marco-amelia-italie	Marco Amelia 2008.jpg	Christophe95	CC BY-SA 3.0	p
 joueurs-nikola-zigic-serbie	Zigic vs Antwerp (cropped).jpg	Will bcfc at English Wikipedia	CC BY-SA 3.0	p
@@ -949,18 +949,18 @@ joueurs-oribe-peralta-mexique	Oribe Peralta Selección Mexicana.jpg	ProtoplasmaK
 joueurs-ron-robert-zieler-allemagne	Ron-Robert Zieler 2011 Germany.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-andreas-granqvist-suede	Krasnodar-CSKA (4).jpg	Владислав Федченко	CC BY-SA 3.0	p
 joueurs-dominik-livakovic-croatie	Dominik Livakovic Croatia v Portugal 2 July 2026-063.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
-joueurs-dusan-tadic-serbie	Dušan Tadić (cropped).jpg	Екатерина Лаут	CC BY-SA 3.0	p
+joueurs-dusan-tadic-serbie	Dušan Tadić (cropped).jpg	Екатерина Лаут	CC BY-SA 3.0	ph
 joueurs-emil-forsberg-suede	Emil Forsberg Red Bull Atlanta 5.31.25-153 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-giovani-lo-celso-argentine	Giovani Lo Celso Argentina v Egypt 7 July 2026-038.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-hirving-lozano-mexique	Spartak - Napoli (16).jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-marcus-berg-suede	Hammarby-Göteborg 2022-07-11 Marcus Berg.jpg	Rolandhino1	CC BY-SA 4.0
-joueurs-mohamed-elneny-egypte	Mohamed Elneny in World Cup 2018.jpg	Анна Нэсси	CC BY-SA 3.0	p
+joueurs-mohamed-elneny-egypte	Mohamed Elneny in World Cup 2018.jpg	Анна Нэсси	CC BY-SA 3.0	ph
 joueurs-sergej-milinkovic-savic-serbie	Ser-Swi (40).jpg	Эдгар Брещанов	CC BY-SA 3.0	p
 joueurs-willy-caballero-argentine	Wilfredo Caballero.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-yussuf-poulsen-danemark	Yussuf Poulsen (cropped).JPG	Christian Bier	CC BY-SA 4.0
 joueurs-angel-correa-argentine	Ángel Correa.jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-carlos-soler-espagne	Carlos Soler 2020.png	Valencia CF	CC BY 3.0
-joueurs-karim-adeyemi-allemagne	FC RB Salzburg gegen SK Sturm Graz (2022-03-13) 56 (cropped).jpg	Werner100359	CC BY-SA 4.0
+joueurs-karim-adeyemi-allemagne	FC RB Salzburg gegen SK Sturm Graz (2022-03-13) 56 (cropped).jpg	Werner100359	CC BY-SA 4.0	h
 joueurs-moises-caicedo-equateur	Moises Caicedo Ecuador v Germany 25 June 2026-051 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-nikola-vlasic-croatie	Nikola Vlasic Croatia v Portugal 2 July 2026-189.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-aiden-mcgeady-irlande	Aiden McGeady 3260.jpg	Amarhgil	CC BY-SA 3.0	p
@@ -974,11 +974,11 @@ joueurs-gareth-southgate-angleterre	Southgate 2023.jpg	Number 10	CC BY 2.0	p
 joueurs-daniel-van-buyten-belgique	Daniel Van Buyten.jpg	Alexander Hüsing	CC BY 2.0	p
 joueurs-emile-heskey-angleterre	Emile Heskey as a player of England national football team.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-gianluca-zambrotta-italie	Gianluca Zambrotta 2019.jpg	Кирилл Венедиктов	CC BY-SA 3.0
-joueurs-rustu-recber-turquie	Rustu Recber 2010.jpg	Esteban869	CC BY-SA 3.0	p
+joueurs-rustu-recber-turquie	Rustu Recber 2010.jpg	Esteban869	CC BY-SA 3.0	ph
 joueurs-luca-toni-italie	FC Zenit Saint Petersburg vs. Juventus, 20 October 2021 33 (Luca Toni).jpg	Kirill Venediktov	CC BY-SA 3.0	p
 joueurs-mark-schwarzer-australie	Mark Schwarzer.jpg	Kevin Airs	CC BY-SA 3.0	p
 joueurs-robert-enke-allemagne	Robert Enke 3.JPG	Original by Ina96	CC BY-SA 3.0	p
-joueurs-denis-law-ecosse	Denis Law.jpg	Danny Molyneux	CC BY 2.0	p
+joueurs-denis-law-ecosse	Denis Law.jpg	Danny Molyneux	CC BY 2.0	ph
 joueurs-zbigniew-boniek-pologne	Boniek Zbigniew.jpg	Sławek	CC BY-SA 2.0	p
 joueurs-johan-neeskens-pays-bas	Johan Neeskens 1974.jpg	Mieremet, Rob / Anefo	CC BY-SA 3.0 nl
 joueurs-gregory-coupet-france	Grégory Coupet.jpg	psgmag.net	CC BY 2.0
@@ -989,16 +989,16 @@ joueurs-makoto-hasebe-japon	2022128173751 2022-05-08 Fussball Eintracht Frankfur
 joueurs-takumi-minamino-japon	Minamino asse asm 2425.png	Paté kroute	CC0	p
 joueurs-yuto-nagatomo-japon	Yuto Nagatomo in 2018.jpg	Ирина Рыбакова	CC BY-SA 3.0	p
 joueurs-takashi-inui-japon	Takashi Inui IAA September 2013.JPG	Felix König	CC BY 3.0
-joueurs-wataru-endo-japon	Wataru Endo Japan.jpg	Endoyatto	domaine public
+joueurs-wataru-endo-japon	Wataru Endo Japan.jpg	Endoyatto	domaine public	h
 joueurs-christian-vieri-italie	Christian Vieri, 2025 (cropped).jpg	Nehme1499	CC BY-SA 4.0	p
 joueurs-dejan-stankovic-serbie	Dejan Stanković in 2025.jpg	Вячеслав Евдокимов	CC BY-SA 3.0	p
 joueurs-roberto-ayala-argentine	018 Summer Youth Olympics (30382602628) (cropped).jpg	Juan Kulichevsky from Argentina	CC BY-SA 2.0	p
 joueurs-sol-campbell-angleterre	Sol Campbell2014.jpg	Stefan Schäfer, Lich	CC BY-SA 4.0
-joueurs-teddy-sheringham-angleterre	Teddy Sheringham 2012.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-teddy-sheringham-angleterre	Teddy Sheringham 2012.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-alpay-ozalan-turquie	Alpay.jpg	F. Höhn	CC BY-SA 3.0	p
 joueurs-gilberto-silva-bresil	2021 - Press conferences SM7 0168 (51649502936) (cropped).jpg	Web Summit	CC BY 2.0
 joueurs-javier-aguirre-onaindia-mexique	Javier Aguirre in Moscow.jpg	Елена Рыбакова	CC BY-SA 3.0	p
-joueurs-wes-brown-angleterre	Brown Manchester - Old Trafford - Manchester United vs Crawley Town.jpg	Andrea Sartorati	CC BY 2.0	p
+joueurs-wes-brown-angleterre	Brown Manchester - Old Trafford - Manchester United vs Crawley Town.jpg	Andrea Sartorati	CC BY 2.0	ph
 joueurs-arne-friedrich-allemagne	Arne Friedrich 2019 (cropped).jpg	Sven Mandel	CC BY-SA 4.0
 joueurs-carlos-marchena-espagne	Carlos Marchena.jpg	Steindy 13:11, 13 July 2010 (UTC)	CC BY-SA 3.0	p
 joueurs-gianluca-vialli-italie	Gianluca Vialli.jpg	RISE	CC BY 2.0
@@ -1010,40 +1010,40 @@ joueurs-andreas-isaksson-suede	Hammarby-Djurgården-25.jpg	Rolandhino1	CC BY-SA 
 joueurs-christian-poulsen-danemark	Schalke Poulsen02.jpg	auteur inconnu	CC BY-SA 3.0	p
 joueurs-andriy-pyatov-ukraine	Andriy Pyatov 20120611 (1).jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-blerim-dzemaili-suisse	Blerim Dzemaili 2018.jpg	Светлана Бекетова	CC BY-SA 3.0	p
-joueurs-fabricio-coloccini-argentine	Coloccini 2015.jpg	Ardfern	CC BY-SA 3.0
-joueurs-ivan-klasnic-croatie	Ivan Klasnic 5dec2006.jpg	Darz Mol	CC BY-SA 3.0	p
+joueurs-fabricio-coloccini-argentine	Coloccini 2015.jpg	Ardfern	CC BY-SA 3.0	h
+joueurs-ivan-klasnic-croatie	Ivan Klasnic 5dec2006.jpg	Darz Mol	CC BY-SA 3.0	ph
 joueurs-johan-djourou-suisse	AUT vs. SUI 2015-11-17 (242) (cropped).jpg	Steindy 17:33, 25 November 2015 (UTC)	CC BY-SA 3.0
 joueurs-kim-kallstrom-suede	Kim Källström 2012.jpg	Голубович Дмитрий	CC BY-SA 3.0	p
 joueurs-vladimir-stojkovic-serbie	Vladimir Stojković FWC 2018 - Group E - SRB v BRA - Photo 061 (cropped).jpg	Oleg Bkhambri (Voltmetro)	CC BY-SA 3.0
 joueurs-luisao-bresil	Luisao061115.jpg	Reto Stauffer, www.hopp-schwiiz.ch	CC BY-SA 2.0 de	p
 joueurs-adnan-januzaj-belgique	Adnan Januzaj (cropped).JPG	Delval Loïc	CC BY-SA 3.0	p
-joueurs-alireza-jahanbakhsh-iran	Alireza Jahanbakhsh at IRNPOR match 2018 FIFA World Cup 02.jpg	Екатерина Лаут	CC BY-SA 3.0	p
+joueurs-alireza-jahanbakhsh-iran	Alireza Jahanbakhsh at IRNPOR match 2018 FIFA World Cup 02.jpg	Екатерина Лаут	CC BY-SA 3.0	ph
 joueurs-cristhian-stuani-uruguay	U11 Christian Stuani 7529.jpg	Ailura	CC BY-SA 3.0 at	p
 joueurs-cristian-rodriguez-uruguay	Cristian Rodriguez wears PUMA evoSPEED Tricks 4.jpg	Puma	CC BY 3.0	p
-joueurs-enzo-perez-argentine	Argentina team in St. Petersburg (cropped) Perez.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
+joueurs-enzo-perez-argentine	Argentina team in St. Petersburg (cropped) Perez.jpg	Кирилл Венедиктов	CC BY-SA 3.0	ph
 joueurs-erik-durm-allemagne	2022128173607 2022-05-08 Fussball Eintracht Frankfurt vs Borussia Mönchengladbach - Sven - 1D X MK II - 0635 - AK8I7370 (Erik Durm cropped).jpg	Sven Mandel	CC BY-SA 4.0	p
 joueurs-hugo-campagnaro-argentine	Hugo Campagnaro - SSC Neapel (3).jpg	Steindy 23:44, 25 July 2009 (UTC)	CC BY-SA 3.0
 joueurs-jozy-altidore-etats-unis	Jozy Altidore RedBullNY.jpg	Diego Valenzuela	CC BY 2.0
 joueurs-juan-fernando-quintero-colombie	Juan Quintero (cropped).jpg	RamosFils2Chèvre	CC BY-SA 4.0	p
 joueurs-kevin-mirallas-belgique	Kevin Mirallas.jpg	Майоров Владимир	CC BY-SA 3.0	p
-joueurs-maxi-pereira-uruguay	Maximiliano Pereira.jpg	Шорох Сергей	CC BY-SA 3.0	p
+joueurs-maxi-pereira-uruguay	Maximiliano Pereira.jpg	Шорох Сергей	CC BY-SA 3.0	ph
 joueurs-miguel-veloso-portugal	Miguel Veloso 20120609.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-ruben-amorim-portugal	RubenAmorim3.png	Agência Lusa	CC BY 3.0	p
-joueurs-sebastian-coates-uruguay	Sebastian Coates - Olympics 2012.jpg	Anthony Booker	CC BY 2.0
+joueurs-sebastian-coates-uruguay	Sebastian Coates - Olympics 2012.jpg	Anthony Booker	CC BY 2.0	h
 joueurs-birkir-bjarnason-islande	Birkir Bjarnason 2018.jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-grzegorz-krychowiak-pologne	Krychowiak in 2020.jpg	Антон Зайцев	CC BY-SA 3.0	p
-joueurs-hannes-halldorsson-islande	Hannes Þór Halldórsson 2018 (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	p
-joueurs-kasper-dolberg-danemark	Kasper Dolberg 2016.jpg	Femke Kruize	CC BY-SA 2.0
-joueurs-marko-pjaca-croatie	ISL-HRV (20).jpg	Светлана Бекетова	CC BY-SA 3.0	p
+joueurs-hannes-halldorsson-islande	Hannes Þór Halldórsson 2018 (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	ph
+joueurs-kasper-dolberg-danemark	Kasper Dolberg 2016.jpg	Femke Kruize	CC BY-SA 2.0	h
+joueurs-marko-pjaca-croatie	ISL-HRV (20).jpg	Светлана Бекетова	CC BY-SA 3.0	ph
 joueurs-martin-braithwaite-danemark	Martin Braithwaite Web Summit 2021.jpg	Web Summit	CC BY 2.0
 joueurs-mehdi-taremi-iran	Iran - Japan, AFC Asian Cup 2019 42 (cropped).jpg	MojNews	CC BY 4.0	p
 joueurs-ola-toivonen-suede	SWE-SWI (17).jpg	Кирилл Венедиктов	CC BY-SA 3.0
 joueurs-remo-freuler-suisse	RemoFreuler.jpg	Ago76	CC BY-SA 4.0	p
-joueurs-salem-al-dawsari-arabie-saoudite	Salem Al-Dawsari.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
+joueurs-salem-al-dawsari-arabie-saoudite	Salem Al-Dawsari.jpg	Дмитрий Садовников	CC BY-SA 3.0	ph
 joueurs-aaron-ramsdale-angleterre	Aaron Ramsdale 2019 (cropped).png	AFC Bournemouth	CC BY 3.0
 joueurs-davy-klaassen-pays-bas	GAE - Ajax - 52788472780 (Davy Klaassen).jpg	Carlo Bruil Fotografie	CC BY 2.0	p
 joueurs-goncalo-ramos-portugal	Gonçalo Ramos USMNT v Portugal Mar 31 2026-32 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-kalvin-phillips-angleterre	Kalvin Phillips 2022-11-21 1.jpg	Tasnim News Agency	CC BY 4.0	p
+joueurs-kalvin-phillips-angleterre	Kalvin Phillips 2022-11-21 1.jpg	Tasnim News Agency	CC BY 4.0	ph
 joueurs-timothy-weah-etats-unis	Tim Weah Australia v USA 19 June 2026-75 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-aleksandr-anioukov-russie	Anyukov 2021.jpg	Vyacheslav Yevdokimov	CC BY-SA 3.0	p
 joueurs-diniar-bilialetdinov-russie	Билялетдинов Динияр.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
@@ -1051,56 +1051,56 @@ joueurs-jose-bosingwa-portugal	José Bosingwa'13 (cropped).JPG	Ultraslansi	CC BY
 joueurs-beto-portugal	Mex-por-109 (1cropped).jpg	Дмитрий Садовников	CC BY-SA 3.0	p
 joueurs-federico-balzaretti-italie	Federico Balzaretti Udinese Wikipedia.jpg	Mech867	CC BY 4.0
 joueurs-tim-wiese-allemagne	Tim Wiese, Germany national football team (05).jpg	Steindy 14:05, 27 June 2011 (UTC)	CC BY-SA 3.0
-joueurs-juraj-kucka-slovaquie	Ukrain-Slovakia (5).jpg	Football.ua	CC BY-SA 3.0	p
+joueurs-juraj-kucka-slovaquie	Ukrain-Slovakia (5).jpg	Football.ua	CC BY-SA 3.0	ph
 joueurs-simone-zaza-italie	Simone Zaza.jpg	Atramea	CC BY-SA 3.0	p
 joueurs-domenico-berardi-italie	Domenico Berardi, Palazzo Chigi, 2021.jpg	Palazzo Chigi	CC BY 3.0	p
 joueurs-andriy-lunin-ukraine	Андрей Лунин. 12 октября 2018 года — 915374 (cropped).jpg	ТОВ "Динамоманія"	CC BY-SA 4.0	p
 joueurs-francisco-conceicao-portugal	Francisco Conceição USMNT v Portugal Mar 31 2026-62 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-mykhailo-mudryk-ukraine	Михаил Мудрик. 26 мая 2021 года — 1233123 (cropped).jpg	ТОВ "Динамоманія"	CC BY-SA 4.0	p
 joueurs-robin-le-normand-espagne	Le Normand (cropped).jpg	Giovanni Batista Rodriguez from San Sebastian-Donostia, España	CC BY-SA 2.0	p
-joueurs-alejandro-garnacho-argentine	Alejandro Garnacho 7 August 2022 (cropped).jpg	Ardfern	CC BY-SA 4.0	p
-joueurs-aruna-dindane-cote-d-ivoire	Aruna Dindane.jpg	Liondartois	CC BY-SA 3.0	p
+joueurs-alejandro-garnacho-argentine	Alejandro Garnacho 7 August 2022 (cropped).jpg	Ardfern	CC BY-SA 4.0	ph
+joueurs-aruna-dindane-cote-d-ivoire	Aruna Dindane.jpg	Liondartois	CC BY-SA 3.0	ph
 joueurs-kader-keita-cote-d-ivoire	Abdul Kader Keita 2011 (1).jpg	Doha Stadium Plus Qatar	CC BY 2.0
-joueurs-hannibal-mejbri-tunisie	Hannibal Mejbri 26042025 (1).jpg	Timmy96	CC0
+joueurs-hannibal-mejbri-tunisie	Hannibal Mejbri 26042025 (1).jpg	Timmy96	CC0	h
 joueurs-alban-lafont-cote-d-ivoire	Alban Lafont Cote D'Ivoire v Ecuador 14 June 2026-76.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-jean-michael-seri-cote-d-ivoire	Jean-Michael Seri Cote D'Ivoire v Ecuador 14 June 2026-62.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-rani-khedira-tunisie	2022-04-20 Fußball, Männer, DFB-Pokal, RB Leipzig - 1. FC Union Berlin 1DX 8299 by Stepro.jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-adel-taarabt-maroc	Taarabt Benfica-Zenit UCL201920 8.jpg	Anton Zaitsev	CC BY-SA 3.0	p
+joueurs-adel-taarabt-maroc	Taarabt Benfica-Zenit UCL201920 8.jpg	Anton Zaitsev	CC BY-SA 3.0	ph
 joueurs-rayan-ait-nouri-algerie	Rayan Aït-Nouri playing for Algeria in 2024 (cropped).jpg	Anneprudence	CC BY 4.0	p
 joueurs-aliou-cisse-senegal	Aliou Cissé 2018.jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-bernard-lacombe-france	Bernard Lacombe en 1977 (Olympique lyonnais).jpg	Panini	domaine public	p
-joueurs-ali-daei-iran	علی دایی.jpg	Enthekhabat-e Azad	CC0	p
+joueurs-ali-daei-iran	علی دایی.jpg	Enthekhabat-e Azad	CC0	ph
 joueurs-andy-cole-angleterre	Aeroflot Manchester United Trophy Tour in Tokyo (13047502155).jpg	Norio NAKAYAMA from saitama, japan	CC BY-SA 2.0
 joueurs-cesar-sampaio-bresil	Cesar-Sampaio-Palmeiras-2018.jpg	Governo do Estado de São Paulo	CC BY 2.0	p
-joueurs-david-seaman-angleterre	David Seaman.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-david-seaman-angleterre	David Seaman.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-giuseppe-bergomi-italie	Giuseppe Bergomi.jpg	Christophe95	CC BY-SA 3.0	p
 joueurs-lucio-bresil	Lucio 2019 (cropped).jpg	Palácio do Planalto from Brasilia, Brasil	CC BY 2.0
 joueurs-pablo-aimar-argentine	Pablo Aimar Argentina v Egypt 7 July 2026-080.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-paulo-wanchope-costa-rica	Paulo Wanchope 2007 2.jpg	yoppy	CC BY 2.0	p
 joueurs-florian-albert-hongrie	Flórián Albert cropped.jpg	Nationaal Archief, fonds Anefo	CC BY-SA 3.0 nl
-joueurs-matthias-sammer-allemagne	Bundesarchiv Bild 183-1990-0602-009, 1. FC Dynamo Dresden - PSV Schwerin 2-1.jpg	Bundesarchiv, Bild 183-1990-0602-009 / Settnik, Bernd / CC-BY-SA 3.0	CC BY-SA 3.0 de	p
+joueurs-matthias-sammer-allemagne	Bundesarchiv Bild 183-1990-0602-009, 1. FC Dynamo Dresden - PSV Schwerin 2-1.jpg	Bundesarchiv, Bild 183-1990-0602-009 / Settnik, Bernd / CC-BY-SA 3.0	CC BY-SA 3.0 de	ph
 joueurs-giacinto-facchetti-italie	1966–67 Inter Milan - Giacinto Facchetti.jpg	auteur inconnu	domaine public	p
 joueurs-paulo-roberto-falcao-bresil	Paulo Roberto Falcão, Roma 1983-84.jpg	auteur inconnu	domaine public	p
 joueurs-sepp-maier-allemagne	Sepp Maier, 1978.jpg	Nationaal Archief, fonds Anefo	CC BY-SA 3.0 nl	p
 joueurs-yasuhito-endo-japon	Yasuhito Endō against Bahrain June 22 2008.png	Neier	CC BY-SA 3.0	p
-joueurs-yuya-osako-japon	Yuya Osako 20140804.jpg	schemen	CC BY-SA 2.0
+joueurs-yuya-osako-japon	Yuya Osako 20140804.jpg	schemen	CC BY-SA 2.0	h
 joueurs-bernard-lama-france	Bernard Lama.jpg	schuey from London, London	CC BY 2.0	p
 joueurs-rigobert-song-cameroun	Rigobert Song 2008.jpg	Jake Brown	CC BY 2.0
 joueurs-boubacar-barry-copa-cote-d-ivoire	Boubacar Barry 2012.jpg	Ailura	CC BY-SA 3.0 at
-joueurs-vikash-dhorasoo-france	Vikash Dhorasoo (cropped).jpg	Manuel Menal	CC BY-SA 4.0
+joueurs-vikash-dhorasoo-france	Vikash Dhorasoo (cropped).jpg	Manuel Menal	CC BY-SA 4.0	h
 joueurs-eric-djemba-djemba-cameroun	Eric Djemba-Djemba - 53690895590.jpg	Chin Yu Chu	CC BY-SA 2.0
 joueurs-aurelien-chedjou-cameroun	Aurélien Chedjou (LOSC).png	Liondartois	CC BY-SA 3.0	p
 joueurs-landry-n-guemo-cameroun	Nguemo.jpg	Alasdair Middleton from Rothesay, Scotland (www.a-middletonphotography.com)	CC BY 2.0
 joueurs-madjid-bougherra-algerie	Madjid Bougherra interview, 2021 (cropped).png	Sans Gants	CC BY 3.0	p
 joueurs-bilal-el-khannouss-maroc	Bilal El Khannouss France v Morocco 9 July 2026-006.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-boulaye-dia-senegal	Boulaye Dia Reims.jpg	Bigmatbasket	CC BY-SA 4.0
+joueurs-boulaye-dia-senegal	Boulaye Dia Reims.jpg	Bigmatbasket	CC BY-SA 4.0	h
 joueurs-nampalys-mendy-senegal	Nampalys Mendy ASSE RCL 2324.jpg	Paté kroute	CC0
-joueurs-youssef-msakni-tunisie	Youssef Msakni 2015b.jpg	Doha Stadium Plus Qatar Photo by Mohan	CC BY 2.0
+joueurs-youssef-msakni-tunisie	Youssef Msakni 2015b.jpg	Doha Stadium Plus Qatar Photo by Mohan	CC BY 2.0	h
 joueurs-yann-m-vila-france	Yann M'Vila 2017.jpg	Светлана Бекетова	CC BY-SA 3.0	p
-joueurs-younes-kaboul-france	Younes Kaboul cropped Brighton v Spurs Amex Opening 30711.jpg	James Boyes	CC BY 2.0	p
+joueurs-younes-kaboul-france	Younes Kaboul cropped Brighton v Spurs Amex Opening 30711.jpg	James Boyes	CC BY 2.0	ph
 joueurs-amadou-haidara-mali	FC Admira Wacker Mödling vs. FC Red Bull Salzburg 2018-04-15 (035).jpg	Steindy 21:08, 28 August 2018 (UTC)	CC BY-SA 4.0
 joueurs-benoit-tremoulinas-france	Benoît Trémoulinas.jpg	Fcgb260	domaine public
-joueurs-mounir-el-hamdaoui-maroc	Paul Kesanny and Mounir El Hamdaoui, March 28 2009.jpg	mustapha_ennaimi	CC BY 2.0
+joueurs-mounir-el-hamdaoui-maroc	Mounir El Hamdaoui 2009.jpg	mustapha_ennaimi	CC BY 2.0	p
 joueurs-aymen-abdennour-tunisie	Aymen Abdennour in 2018.jpg	Mokhtar Hmima	CC BY-SA 4.0
 joueurs-moussa-niakhate-senegal	Moussa Niakhate France v Senegal 16 June 2026-343.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-berti-vogts-allemagne	Berti Vogts 1 (cropped).JPG	Eminn	CC BY-SA 3.0
@@ -1115,17 +1115,17 @@ joueurs-vincenzo-iaquinta-italie	Vincenzo Iaquinta 2010.jpg	Christophe95	CC BY-S
 joueurs-serguei-ignachevitch-russie	Sergei Ignashevich 2021.jpg	VanyI21	CC BY-SA 4.0	p
 joueurs-vahid-halilhodzic-yougoslavie	Algérie - Arménie - 20140531 - Vahid Halilodzic 1 (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-adrian-mutu-roumanie	Adrian Mutu 2.jpg	Roberto Vicario	CC BY-SA 3.0	p
-joueurs-massimo-ambrosini-italie	Massimo Ambrosini in 2008.jpg	Io	domaine public	p
+joueurs-massimo-ambrosini-italie	Massimo Ambrosini in 2008.jpg	Io	domaine public	ph
 joueurs-konstantine-zyrianov-russie	Konstantin Zyryanov 2022.jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-sami-hyypia-finlande	Sami Hyypia 2012.jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-nilton-santos-bresil	Nilton Santos - 2004.jpg	Rose Brasil	CC BY 3.0 br	p
-joueurs-francisco-gento-espagne	Gento with Leo Horn , Di Stefano (cropped).jpg	Wim van Rossem for Anefo	CC0
+joueurs-francisco-gento-espagne	Gento with Leo Horn , Di Stefano (cropped).jpg	Wim van Rossem for Anefo	CC0	h
 joueurs-gunnar-nordahl-suede	Gunnar Nordahl - AC Milan.jpg	auteur inconnu	domaine public	p
 joueurs-maya-yoshida-japon	Maya Yoshida along with Japan National Football Team at the Kantei.jpg	首相官邸ホームページ	CC BY 4.0	p
 joueurs-christine-sinclair-canada-equipe-feminine	Christine Sinclair 2016 (3x4 cropped).jpg	Robin Glover	CC BY 4.0	p
 joueurs-jay-jay-okocha-nigeria	Match legends 2017 CC (5).jpg	Кирилл Венедиктов	CC BY-SA 3.0
 joueurs-jose-luis-chilavert-paraguay	Chilavert sanlorenzo.jpg	auteur inconnu	domaine public	p
-joueurs-jurgen-kohler-allemagne	Jürgen Kohler 2005.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-jurgen-kohler-allemagne	Jürgen Kohler 2005.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-nwankwo-kanu-nigeria	1 nwankwo kanu 2017 (edited).jpg	Chensiyuan	CC BY-SA 4.0
 joueurs-oliver-bierhoff-allemagne	Oliver Bierhoff, Germany national football team (03).jpg	Steindy 10:07, 27 June 2011 (UTC)	CC BY-SA 3.0
 joueurs-christian-panucci-italie	Christian Panucci 2012.jpg	Садовников Дмитрий	CC BY-SA 3.0	p
@@ -1134,19 +1134,19 @@ joueurs-torsten-frings-allemagne	Torsten Frings – Tag der Legenden 2016 04.jpg
 joueurs-dwight-yorke-trinite-et-tobago	Dwight Yorke in Chennai.jpg	Deepti Soni	CC BY-SA 2.0	p
 joueurs-fabio-grosso-italie	Fabio Grosso - Frosinone Calcio - DSC 2731 AF (cropped).jpg	Antonio Fraioli	CC BY-SA 4.0
 joueurs-harry-kewell-australie	HarryKewell.jpg	Kevin Airs	CC BY-SA 3.0	p
-joueurs-jan-koller-tchequie	Jan Koller 2022.jpg	David Sedlecký	CC BY-SA 4.0
+joueurs-jan-koller-tchequie	Jan Koller 2022.jpg	David Sedlecký	CC BY-SA 4.0	h
 joueurs-graham-arnold-australie	4822290 AE7I6542 (cropped).jpg	Mehr News Agency	CC BY 4.0	p
 joueurs-hugo-sanchez-mexique	Hugo Sánchez 1988 (cropped).jpg	Rob Bogaerts for Anefo	CC BY-SA 3.0 nl	p
 joueurs-walid-regragui-maroc	Walid Regragui.jpg	mustapha ennaimi	CC BY 2.0
 joueurs-marius-tresor-france	Marius Trésor en 1974.jpg	Panini	domaine public	p
-joueurs-manuel-amoros-france	Manuel amoros france 1986.jpg	auteur inconnu	domaine public	p
+joueurs-manuel-amoros-france	Manuel amoros france 1986.jpg	auteur inconnu	domaine public	ph
 joueurs-atsuto-uchida-japon	Atsuto Uchida 2011-08-03-2.jpg	DerHans04	CC BY-SA 3.0
 joueurs-eiji-kawashima-japon	Eiji Kawashima press conference.jpg	norio nakayama	CC BY-SA 2.0
 joueurs-hidetoshi-nakata-japon	Hidetoshi Nakata in Okinawa (cropped).jpg	norio nakayama	CC BY-SA 2.0
-joueurs-guy-demel-cote-d-ivoire	Guy Demel West Ham July 2014.jpg	Egghead06	CC BY-SA 4.0	p
+joueurs-guy-demel-cote-d-ivoire	Guy Demel West Ham July 2014.jpg	Egghead06	CC BY-SA 4.0	ph
 joueurs-faouzi-ghoulam-algerie	Faouzi Ghoulam (03-08-2011).jpg	KevFB	CC BY-SA 3.0
 joueurs-max-alain-gradel-cote-d-ivoire	Max Gradel 9292.JPG	Ailura	CC BY-SA 3.0 at
-joueurs-medhi-lacen-algerie	Mehdi Lehcen.jpg	wojo	CC BY 2.0	p
+joueurs-medhi-lacen-algerie	Mehdi Lehcen.jpg	wojo	CC BY 2.0	ph
 joueurs-saphir-taider-algerie	Algérie - Arménie - 20140531 - Saphir Taider.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-dylan-bronn-tunisie	Dylan Bronn.jpg	Дмитрий Садовников	CC BY-SA 3.0	p
 joueurs-mbark-boussoufa-maroc	Iran-Morocco by soccer.ru 31 (cropped).jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
@@ -1158,15 +1158,15 @@ joueurs-wilfried-singo-cote-d-ivoire	Wilfried Singo Cote D'Ivoire v Ecuador 14 J
 joueurs-marvin-martin-france	Marvin Martin (LOSC).JPG	Liondartois	CC BY-SA 3.0
 joueurs-jonathan-clauss-france	Clauss asse ogcn 2425.png	Paté kroute	CC0	p
 joueurs-amandine-henry-france-equipe-feminine	2019-05-17 Fußball, Frauen, UEFA Women's Champions League, Olympique Lyonnais - FC Barcelona StP 0709 LR10 by Stepro (cropped).jpg	Steffen Prößdorf	CC BY-SA 4.0
-joueurs-amine-adli-maroc	Amine Adli 09052026 (3).jpg	Timmy96	CC0
-joueurs-carlos-baleba-cameroun	Carlos Baleba 2026.jpg	Timmy96	CC0	p
+joueurs-amine-adli-maroc	Amine Adli 09052026 (3).jpg	Timmy96	CC0	h
+joueurs-carlos-baleba-cameroun	Carlos Baleba 2026.jpg	Timmy96	CC0	ph
 joueurs-ada-hegerberg-norvege-equipe-feminine	Ada Hegerberg 2017 cropped.jpg	DOMINIQUE MALLEN	CC BY-SA 2.0	p
 joueurs-alessandro-costacurta-italie	Billy Costacurta AC Milan Glorie 2011.jpg	F1fans	CC BY-SA 3.0	p
 joueurs-cuauhtemoc-blanco-mexique	Cuauhtémoc Blanco MORELOS (cropped).jpg	Sebastian Gom	CC0	p
-joueurs-demetrio-albertini-italie	Demetrio Albertini.JPG	Mbx	CC BY-SA 3.0
+joueurs-demetrio-albertini-italie	Demetrio Albertini.JPG	Mbx	CC BY-SA 3.0	h
 joueurs-ivan-zamorano-chili	Iván Zamorano.jpg	tu Foto con el Presidente, retouche : Rec79	CC BY 2.0	p
 joueurs-sinisa-mihajlovic-yougoslavie	Siniša Mihajlović.JPG	Roberto Vicario	CC BY-SA 3.0	p
-joueurs-claudio-caniggia-argentine	Caniggia sonriente 1988.jpg	Héctor Maffuche (credited)	domaine public	p
+joueurs-claudio-caniggia-argentine	Caniggia sonriente 1988.jpg	Héctor Maffuche (credited)	domaine public	ph
 joueurs-jerzy-dudek-pologne	Jerzy Dudek (2) (rotated).jpg	Ja Fryta from Strzegom	CC BY-SA 2.0	p
 joueurs-piotr-swierczewski-pologne	Piotr Świerczewski (2018).jpg	Fryta 73 from Strzegom (Wikimedia Commons account: Fryta73)	CC BY-SA 2.0	p
 joueurs-shay-given-irlande	Shay Given 2021.png	Anything Goes With James English	CC BY 3.0	p
@@ -1179,7 +1179,7 @@ joueurs-ivan-hasek-tchecoslovaquie	IvanHasek.jpg	Altrensa	CC BY-SA 2.5	p
 joueurs-rinus-michels-pays-bas	Rinus Michels (1984).jpg	Rob Bogaerts for Anefo	CC0
 joueurs-rabah-madjer-algerie	FC Porto (in verband met wedstrijd om Super Cup tegen Ajax) speler Madjer (l) e, Bestanddeelnr 934-1340 (cropped).jpg	Bart Molendijk / Anefo	CC0
 joueurs-thomas-nkono-cameroun	TNkono.JPG	Elemaki	CC BY 3.0
-joueurs-abdelmoumene-djabou-algerie	Abdelmoumene Djabou 2014 (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	p
+joueurs-abdelmoumene-djabou-algerie	Abdelmoumene Djabou 2014 (cropped).jpg	Clément Bucco-Lechat	CC BY-SA 3.0	ph
 joueurs-allan-nyom-cameroun	Allan Nyom.jpg	Trick1s	CC0	p
 joueurs-benjamin-moukandjo-cameroun	Moukandjoreims.JPG	Stidpmi	CC BY-SA 4.0
 joueurs-didier-ya-konan-cote-d-ivoire	YaKonan96.JPG	Ina96	CC BY-SA 3.0	p
@@ -1196,8 +1196,8 @@ joueurs-ghislain-konan-cote-d-ivoire	Ghislain Konan Cote D'Ivoire v Ecuador 14 J
 joueurs-neil-el-aynaoui-maroc	Neil El Aynaoui Neil El Aynaoui Morocco v Norway 7 June 2026-13 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-ousmane-diomande-cote-d-ivoire	Ousmane Diomandé Cote D'Ivoire v Ecuador 14 June 2026-58.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-karim-ziani-algerie	Karim Ziani 3.jpg	Arnaud 25	domaine public	p
-joueurs-youssef-el-arabi-maroc	Youssef-el-arabi.jpg	Benoit-caen	CC BY-SA 3.0	p
-joueurs-anthar-yahia-algerie	Antar Yahia.jpg	Aedeacon	CC BY 2.0	p
+joueurs-youssef-el-arabi-maroc	Youssef-el-arabi.jpg	Benoit-caen	CC BY-SA 3.0	ph
+joueurs-anthar-yahia-algerie	Antar Yahia in an interview.png	youtube.com/watch?v=-w9opJP_hp8&t=183s	CC BY 3.0	p
 joueurs-el-hadji-malick-diouf-senegal	El Hadji Malick Diouf France v Senegal 16 June 2026-384 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-willy-boly-cote-d-ivoire	Willy Boly, Nottingham Forest, 2025 (cropped).jpg	Sebalston	CC0
 joueurs-andreas-moller-allemagne	2018-09-17 Eintracht Frankfurt Golf Open Andreas Möller-8877.jpg	Olaf Kosinsky	CC BY-SA 3.0 de
@@ -1212,21 +1212,21 @@ joueurs-edilson-bresil	Edilson Capetinha in BBB 26.png	Multishow	CC BY 4.0	p
 joueurs-gaizka-mendieta-espagne	2018 Gaizka Mendieta.jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-jon-dahl-tomasson-danemark	Dahl Thomasson 2021 (cropped).jpg	Vyacheslav Evdokimov	CC BY-SA 3.0	p
 joueurs-olof-mellberg-suede	Olof Mellberg 2006.jpg	Ricardo Alvarez	CC BY 2.0	p
-joueurs-pauleta-portugal	Pauleta2011.JPG	Dmitry Parshin	CC BY-SA 1.0	p
+joueurs-pauleta-portugal	Pauleta2011.JPG	Dmitry Parshin	CC BY-SA 1.0	ph
 joueurs-vincenzo-montella-italie	Vincenzo montella cropped (1).JPG	Roberto Vicario	CC BY-SA 3.0	p
 joueurs-alexander-frei-suisse	Alex Frei.jpg	Helmut S. Otto	domaine public	p
-joueurs-karel-poborsky-tchequie	Karel Poborský (2012).jpg	David Sedlecký	CC BY-SA 3.0
+joueurs-karel-poborsky-tchequie	Karel Poborský (2012).jpg	David Sedlecký	CC BY-SA 3.0	h
 joueurs-massimo-oddo-italie	Oddo Perugia (cropped).jpg	Mech867	CC BY-SA 4.0	p
 joueurs-oleksandr-chovkovskyi-ukraine	Oleksandr Shovkovskiy March 2015.jpg	Александр Осипов	CC BY-SA 2.0	p
-joueurs-simao-portugal	Simão Sabrosa (cropped).jpg	Антон Зайцев	CC BY-SA 3.0	p
+joueurs-simao-portugal	Simão Sabrosa (cropped).jpg	Антон Зайцев	CC BY-SA 3.0	ph
 joueurs-roberto-donadoni-italie	Roberto Donadoni - SSC Neapel (2) (cropped).jpg	Steindy 13:14, 26 July 2009 (UTC)	CC BY-SA 3.0
 joueurs-allan-simonsen-danemark	Allan Simonsen 20121027.JPG	Lars Schmidt	CC BY-SA 3.0	p
-joueurs-josef-masopust-tchecoslovaquie	Josef Masopust (2011).jpg	David Sedlecký	CC BY-SA 3.0	p
+joueurs-josef-masopust-tchecoslovaquie	Josef Masopust (2011).jpg	David Sedlecký	CC BY-SA 3.0	ph
 joueurs-emilio-butragueno-espagne	25th Laureus World Sports Awards - Red Carpet - Emilio Butragueño - 240422 191751-2 (cropped).jpg	Barcex	CC BY-SA 4.0
 joueurs-sandro-mazzola-italie	Sandro Mazzola (Inter Milan 1971-1972).jpg	auteur inconnu, retouche : Ђидо	domaine public	p
 joueurs-enzo-francescoli-uruguay	Enzo Francescoli 2011.jpg	Christophe95	CC BY-SA 3.0	p
 joueurs-lauren-etame-mayer-cameroun	1 Laureano Bisan Etamé-Mayer.jpg	Chensiyuan	CC BY-SA 4.0
-joueurs-stephane-guivarc-h-france	S. Guivarc'h EAG.jpg	Lucilipher	CC0	p
+joueurs-stephane-guivarc-h-france	Guivarc'h EAG.jpg	Lucilipher	CC0	p
 joueurs-henri-michel-france	Henri Michel (1976).png	Panini	domaine public	p
 joueurs-andoni-zubizarreta-espagne	Andoni Zubizarreta.jpg	Pepito	CC BY-SA 3.0	p
 joueurs-andreas-kopke-allemagne	20180602 FIFA Friendly Match Austria vs. Germany Andreas Köpke 850 0604.jpg	Granada	CC BY-SA 4.0
@@ -1236,7 +1236,7 @@ joueurs-jaap-stam-pays-bas	Jaap Stam met fan cropped.jpg	Flovries	CC BY-SA 3.0	p
 joueurs-michel-salgado-espagne	Míchel Salgado 2018.jpg	Екатерина Лаут	CC BY-SA 3.0	p
 joueurs-robert-prosinecki-croatie	Robert Prosinečki 2024 (1) (cropped).jpg	Fudbalski Savez Crne Gore - pictures for public use under CC 3.0 license	CC BY 3.0	p
 joueurs-roberto-di-matteo-italie	Roberto Di Matteo S04 2015 (cropped).jpg	Daniel Kraski	CC BY 2.0
-joueurs-slaven-bilic-croatie	Slaven Bilić.jpg	Рыбакова Елена	CC BY-SA 3.0	p
+joueurs-slaven-bilic-croatie	Slaven Bilić.jpg	Рыбакова Елена	CC BY-SA 3.0	ph
 joueurs-edmilson-bresil	Edmílson - 001.jpg	Mutari	domaine public	p
 joueurs-nuno-gomes-portugal	Web Summit 2016 - SportsTrade - Nov 8 - Day 1 ws (67 of 79) (30860213285) (cropped).jpg	Web Summit	CC BY 2.0	p
 joueurs-stipe-pletikosa-croatie	Rostov-Loco (4).jpg	Светлана Бекетова	CC BY-SA 3.0	p
@@ -1244,7 +1244,7 @@ joueurs-vitor-baia-portugal	Vítor Baía.JPG	Christophe95	CC BY-SA 3.0
 joueurs-yuriy-nykyforov-russie	Yuriy Nikiforov 2019.jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-alvaro-recoba-uruguay	Alvaro Recoba.jpg	David Luu	CC BY-SA 2.0
 joueurs-marek-jankulovski-tchequie	Marek Jankulovski Jablonec-Ostrava.jpg	Tadeáš Bednarz	CC BY-SA 4.0
-joueurs-mark-viduka-australie	Mark Viduka 2005 WCQ.jpg	David Luu from Sydney, Australia	CC BY-SA 2.0	p
+joueurs-mark-viduka-australie	Mark Viduka 2005 WCQ.jpg	David Luu from Sydney, Australia	CC BY-SA 2.0	ph
 joueurs-simone-perrotta-italie	Simone Perrotta 2007.jpg	Gaúcho	domaine public
 joueurs-morgan-de-sanctis-italie	Morgan De Sanctis 2012 (cropped).jpg	Piotr Drabik	CC BY 2.0	p
 joueurs-bernd-schuster-allemagne	Bernd Schuster 2013 (cropped).jpg	mustapha ennaimi from casablanca, maroc	CC BY 2.0	p
@@ -1260,23 +1260,23 @@ joueurs-aziz-bouhaddouz-maroc	Bouhaddouz, Aziz StP 16-17 (5).jpg	Northside	CC BY
 joueurs-badou-ndiaye-senegal	Badou Ndiaye, 2018.jpg	Антон Зайцев	CC BY-SA 3.0	p
 joueurs-faycal-fajr-maroc	Spain vs Morocco (26) (cropped).jpg	Westpress Kaliningrad archive, image # / / CC-BY-SA 4.0	CC BY-SA 4.0	p
 joueurs-hamza-mendyl-maroc	Hamza Mendyl.jpg	Елена Рыбакова	CC BY-SA 3.0	p
-joueurs-badr-benoun-maroc	Badr Benoun 2019.jpg	Oussama 499	CC BY-SA 4.0
+joueurs-badr-benoun-maroc	Badr Benoun 2019.jpg	Oussama 499	CC BY-SA 4.0	h
 joueurs-pape-abou-cisse-senegal	Lens - AC Ajaccio (11-08-2015) 4.JPG	Supporterhéninois	CC0	p
 joueurs-selim-amallah-maroc	2018-02-22 Entrainement excel-39 Selim Amallah.jpg	V4nco	CC BY-SA 4.0
 joueurs-gessime-yassine-maroc	Gessime Yassine France v Morocco 9 July 2026-081.jpg	Bryan Berlin	CC BY-SA 4.0
-joueurs-benoit-pedretti-france	Benoitpedretti.jpg	mikeguib	CC BY-SA 3.0	p
+joueurs-benoit-pedretti-france	Benoitpedretti.jpg	mikeguib	CC BY-SA 3.0	ph
 joueurs-louisa-necib-france-equipe-feminine	Louisa Nécib 2015.jpg	alainalele	CC BY 2.0
 joueurs-nadir-belhadj-algerie	Nadir Belhadj 2011.jpg	Doha Stadium Plus Qatar	CC BY 2.0
 joueurs-fares-chaibi-algerie	World Cup Qualification Africa Guinea v Algeria 14 (Farès Chaïbi).jpg	feguifoot	domaine public	p
 joueurs-karim-matmour-algerie	Karim Matmour 2012.jpg	xtranews.de	CC BY 2.0
-joueurs-modeste-mbami-cameroun	Modeste M'bami.jpg	Якушкин Иван	CC BY-SA 3.0	p
+joueurs-modeste-mbami-cameroun	Modeste M'bami.jpg	Якушкин Иван	CC BY-SA 3.0	ph
 joueurs-ariel-ortega-argentine	Ariel Ortega (cropped).jpg	Gobierno de la Ciudad de Buenos Aires from Ciudad Autónoma de Buenos Aires, Argentina	CC BY 2.0	p
 joueurs-benedict-mccarthy-afrique-du-sud	BenniMcCarthy.jpg	East Ham Bull	CC BY 2.0
 joueurs-brian-laudrup-danemark	Brian-Laudrup-Darren-Laver-Lars-Hogh (cropped).jpg	Jonbear83	CC BY-SA 3.0	p
-joueurs-dejan-savicevic-yougoslavie	Dejan Savićević.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-dejan-savicevic-yougoslavie	Dejan Savićević.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-francisco-arce-paraguay	Chiqui Arce.jpg	Julian Morinigo	CC BY-SA 3.0	p
-joueurs-hong-myung-bo-coree-du-sud	Hong Myung-Bo.jpg	Republic of Korea	CC BY-SA 2.0
-joueurs-marcelo-salas-chili	Marcelo Salas.jpg	Alechuncho	CC BY-SA 3.0	p
+joueurs-hong-myung-bo-coree-du-sud	Hong Myung-Bo.jpg	Republic of Korea	CC BY-SA 2.0	h
+joueurs-marcelo-salas-chili	Marcelo Salas.jpg	Alechuncho	CC BY-SA 3.0	ph
 joueurs-phil-neville-angleterre	Phil Neville Bohemians V Everton (43 of 51).jpg	The Bohs	CC BY 2.0	p
 joueurs-savo-milosevic-yougoslavie	Savo Milosevic (cropped).jpg	Medija centar Beograd	CC BY-SA 3.0
 joueurs-zvonimir-boban-croatie	Zvonimir Boban in 2018.jpg	Kremlin.ru	CC BY 4.0	p
@@ -1286,24 +1286,23 @@ joueurs-rogerio-ceni-bresil	Rogério Ceni.jpg	Ricardo Stuckert/PR (cropped by Pa
 joueurs-juan-bresil	Juan Silveira dos Santos Brazil V Morocco 13 June 2026-52.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-marcos-senna-espagne	Senna1.jpg	Delatorre	CC BY 3.0	p
 joueurs-mateja-kezman-yougoslavie	MatejaKezman.jpg	psgmag.net	CC BY 2.0
-joueurs-mario-yepes-colombie	Yepes at skbo.jpg	Scoelho86	CC BY-SA 4.0	p
-joueurs-bogdan-lobont-roumanie	Lobont in national team (11.08.2010).JPG	Umut Işık	CC BY-SA 3.0	p
-joueurs-duncan-edwards-angleterre	DuncanEdwards1.jpg	ChrisTheDude	CC BY-SA 3.0
-joueurs-abedi-pele-ghana	Abedi Pele 2007.jpg	Christophe95	CC BY-SA 3.0	p
+joueurs-mario-yepes-colombie	Yepes at skbo.jpg	Scoelho86	CC BY-SA 4.0	ph
+joueurs-bogdan-lobont-roumanie	Lobont in national team (11.08.2010).JPG	Umut Işık	CC BY-SA 3.0	ph
+joueurs-abedi-pele-ghana	Abedi Pele 2007.jpg	Christophe95	CC BY-SA 3.0	ph
 joueurs-oleg-salenko-russie	O.Salenko.JPG	Oleg Dubyna (doa.in.ua)	CC BY-SA 3.0	p
 joueurs-noureddine-naybet-maroc	نور الدين النيبت (cropped).jpg	Aldar.ma الدار	CC BY-SA 4.0	p
 joueurs-sabri-lamouchi-france	Sabri Lamouchi - Portrait 2022.jpg	Sebleouf	CC BY-SA 4.0
-joueurs-emerse-fae-cote-d-ivoire	Emerse Faé.jpg	SonoGrazy	CC BY-SA 4.0
-joueurs-constant-djakpa-cote-d-ivoire	Djakpa96.JPG	Ina96	CC BY-SA 3.0	p
+joueurs-emerse-fae-cote-d-ivoire	Emerse Faé.jpg	SonoGrazy	CC BY-SA 4.0	h
+joueurs-constant-djakpa-cote-d-ivoire	Djakpa96.JPG	Ina96	CC BY-SA 3.0	ph
 joueurs-henri-bedimo-cameroun	Henry BEDIMO.JPG	34 super héros	CC BY-SA 3.0
 joueurs-fakhreddine-ben-youssef-tunisie	Fakhreddine Ben Youssef (cropped).jpg	Bahbouhe	CC BY-SA 4.0	p
-joueurs-lamine-gassama-senegal	FC Lorient - May 24th 2013 training - Lamine Gassama (cropped).JPG	XIIIfromTOKYO	CC BY-SA 3.0
-joueurs-mehdi-carcela-maroc	Mehdi Carcela-González 2012.jpg	Садовников Дмитрий	CC BY-SA 3.0	p
+joueurs-lamine-gassama-senegal	FC Lorient - May 24th 2013 training - Lamine Gassama (cropped).JPG	XIIIfromTOKYO	CC BY-SA 3.0	h
+joueurs-mehdi-carcela-maroc	Mehdi Carcela-González 2012.jpg	Садовников Дмитрий	CC BY-SA 3.0	ph
 joueurs-yohan-benalouane-tunisie	Yohan Benalouane.jpg	Ago76	CC BY-SA 3.0
 joueurs-christian-bassogog-cameroun	Cameroon-Australia (3).jpg	Кирилл Венедиктов	CC BY-SA 3.0	p
 joueurs-famara-diedhiou-senegal	Famara Diédhiou 2019.jpg	DAKARACTU TV HD	CC BY 3.0	p
-joueurs-georges-kevin-nkoudou-cameroun	Georges-Kévin Nkoudou (cropped).jpg	Anneprudence	CC0	p
-joueurs-jawad-el-yamiq-maroc	Jawad El Yamiq.png	Aldar.ma	CC BY-SA 4.0	p
+joueurs-georges-kevin-nkoudou-cameroun	Georges-Kévin Nkoudou (cropped).jpg	Anneprudence	CC0	ph
+joueurs-jawad-el-yamiq-maroc	Jawad El Yamiq.png	Aldar.ma	CC BY-SA 4.0	ph
 joueurs-anass-salah-eddine-maroc	Anass Salah-Eddine France v Morocco 9 July 2026-002.jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-elye-wahi-cote-d-ivoire	Elye Wahi Cote D'Ivoire v Ecuador 14 June 2026-51.jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
 joueurs-guela-doue-cote-d-ivoire	Guela Doue Cote D'Ivoire v Ecuador 14 June 2026-22 (cropped).jpg	Bryan Berlin / WikiPortraits	CC BY-SA 4.0
@@ -1318,13 +1317,13 @@ joueurs-dominique-rocheteau-france	Dominique Rocheteau.jpg	Nationaal Archief, fo
 joueurs-kazuyoshi-miura-japon	Kazu Miura at Matsuda tribute match 20120122 (cropped).jpg	norio nakayama	CC BY-SA 2.0	p
 joueurs-pape-thiaw-senegal	Pape Thiaw.png	Irish Football Fan TV	CC BY 3.0	p
 joueurs-karim-haggui-tunisie	Karim-Haggui-2015-07.jpg	Fuguito	CC BY-SA 3.0
-joueurs-fabrice-olinga-cameroun	Malaga trenning (4).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	p
+joueurs-fabrice-olinga-cameroun	Malaga trenning (4).jpg	Вячеслав Евдокимов	CC BY-SA 3.0	ph
 joueurs-liassine-cadamuro-algerie	Cadamuro.png	Txuriurdin	CC BY-SA 3.0	p
 joueurs-mehdi-mostefa-algerie	Algérie - Arménie - 20140531 - Mehdi Mostefa.jpg	Clément Bucco-Lechat	CC BY-SA 3.0
 joueurs-serey-die-cote-d-ivoire	Geoffroy Serey Die - Lausanne vs Sion 02 may 2012.jpg	Ludovic Péron	CC BY-SA 3.0
 joueurs-sylvain-gbohouo-cote-d-ivoire	Sylvain Gbohouo (cropped).png	Ben Sutherland from Crystal Palace, London, UK	CC BY 2.0	p
 joueurs-ali-maaloul-tunisie	Ali Maâloul.jpg	Fars Media Corporation	CC BY 4.0	p
-joueurs-manuel-da-costa-maroc	Manuel da Costa.jpg	Рыбакова Елена	CC BY-SA 3.0	p
+joueurs-manuel-da-costa-maroc	Manuel da Costa.jpg	Рыбакова Елена	CC BY-SA 3.0	ph
 joueurs-youssef-ait-bennasser-maroc	يوسف آيت بناصر.jpg	Le360Live	CC BY 3.0	p
 joueurs-collins-fai-cameroun	Fai Collins.jpg	Franco237	CC BY-SA 4.0
 joueurs-ilias-chair-maroc	Iliaschairqpr2018v020 (cropped).jpeg	Jrppezza	CC BY-SA 4.0
@@ -1333,10 +1332,10 @@ joueurs-sarah-bouhaddi-france-equipe-feminine	2014-08-22 Culture Club (OL TV) (8
 joueurs-hameur-bouazza-algerie	Hameur Bouazza.jpg	DWC LR	CC BY-SA 3.0	p
 joueurs-rod-fanni-france	Rod Fanni3.jpg	Buffoleo, retouche : Malost	CC BY-SA 3.0
 joueurs-eliesse-ben-seghir-maroc	Eliesse Ben Seghir vs Niger (cropped) (cropped).jpg	Laloumance	CC BY 4.0	p
-joueurs-baghdad-bounedjah-algerie	BaghdadBounedjah2018.jpg	Tasnim News Agency	CC BY 4.0	p
+joueurs-baghdad-bounedjah-algerie	BaghdadBounedjah2018.jpg	Tasnim News Agency	CC BY 4.0	ph
 joueurs-djamel-abdoun-algerie	Olimpicos tren 2012 (1).jpg	Football.ua	CC BY-SA 3.0	p
 joueurs-mohammed-amoura-algerie	Mohammed Amoura training against Mozambique.png	SAMFOOTX	CC BY 4.0	p
-joueurs-siaka-tiene-cote-d-ivoire	Tiéné vafc.jpg	Liondartois	CC BY-SA 3.0	p
+joueurs-siaka-tiene-cote-d-ivoire	Tiéné vafc.jpg	Liondartois	CC BY-SA 3.0	ph
 joueurs-hajime-moriyasu-japon	Fumio Kishida with Japan National Football Team after Qatar World Cup (8) (cropped).jpg	首相官邸ホームページ	CC BY 4.0	p
 joueurs-hatem-trabelsi-tunisie	Hatem Trabelsi.jpg	postproduktie.nl	CC BY 2.5	p
 joueurs-johan-micoud-france	Jmicoud (cropped).jpg	Gabriel Gianello	domaine public	p
@@ -1347,20 +1346,20 @@ joueurs-bernard-genghini-france	Bernard Genghini en 1979 (FC Sochaux).jpg	Panini
 joueurs-birgit-prinz-allemagne-equipe-feminine	Birgit Prinz 20180519 (cropped).jpg	El Loko	CC BY 4.0	p
 joueurs-michelle-akers-etats-unis-equipe-feminine	Michelle Akers USWNT v Colombia Mar 7 2026-54 (cropped).jpg	Bryan Berlin	CC BY-SA 4.0
 joueurs-radhi-jaidi-tunisie	Radhi Jaidi 2019.jpg	Amirbouka	CC BY-SA 4.0
-joueurs-salif-diao-senegal	Sali Diao Arsenal v Stoke City FC.jpg	Ronnie Macdonald	CC BY 2.0	p
+joueurs-salif-diao-senegal	Sali Diao Arsenal v Stoke City FC.jpg	Ronnie Macdonald	CC BY 2.0	ph
 joueurs-olivier-dacourt-france	Olivier Dacourt.jpg	Matteuccifab	usage libre	p
 joueurs-julien-escude-france	Julien Escudé.jpg	AhmetDurasufoto	CC BY-SA 3.0	p
 joueurs-lakhdar-belloumi-algerie	Lakhdar Belloumi (2017).jpg	Faycal.09	CC BY-SA 4.0	p
 joueurs-didier-six-france	Didier Six (1974, US Valenciennes).jpg	Panini	domaine public	p
-joueurs-maxime-bossis-france	1978 FIFA World Cup - Italy v France - Maxime Bossis.jpg	Organizing committee of Argentina 1978 World Cup - Argentine Football Association and FIFA, retouche : Danyele	domaine public	p
+joueurs-maxime-bossis-france	1978 FIFA World Cup - Italy v France - Maxime Bossis.jpg	Organizing committee of Argentina 1978 World Cup - Argentine Football Association and FIFA, retouche : Danyele	domaine public	ph
 joueurs-bernard-diomede-france	Bernard Diomede.jpg	Academie-diomede	CC BY-SA 3.0
 joueurs-ulrich-rame-france	Ulrich Rame.jpg	TaraO	CC BY 2.5
 joueurs-jerome-rothen-france	Rothen.jpg	Steeve foot	CC BY-SA 3.0	p
 joueurs-ahmed-faras-maroc	Ahmed Faras México 70.png	Panini	domaine public	p
 joueurs-roger-piantoni-france	Roger Piantoni 1970.jpg	André Cros	CC BY-SA 4.0	p
-joueurs-pierre-wome-cameroun	Pierre Womé (cropped).jpg	Florian K ->WCW, Florian K -> Wikipedia	CC0	p
+joueurs-pierre-wome-cameroun	Pierre Womé (cropped).jpg	Florian K ->WCW, Florian K -> Wikipedia	CC0	ph
 joueurs-mamadou-niang-senegal	Mamadou Niang 2011 (1).jpg	Doha Stadium Plus Qatar	CC BY 2.0	p
-joueurs-souleymane-diawara-senegal	Souleymane Diawara 5337.jpg	Amarhgil	Attribution	p
+joueurs-souleymane-diawara-senegal	Souleymane Diawara 5337.jpg	Amarhgil	Attribution	ph
 joueurs-yazid-mansouri-algerie	Yazidmansouri.jpg	Emilie Legentil	domaine public	p
 joueurs-jean-vincent-france	Jean Vincent en 1978, entraîneur du FC Nantes.jpg	Panini	domaine public	p
 joueurs-maryan-wisniewski-france	Maryan Wisnieski (1970, FC Grenoble).jpg	Panini	domaine public	p
@@ -1388,7 +1387,7 @@ villes-aix-en-provence-france	Town hall of Aix-en-Provence with the flags of the
 villes-clermont-ferrand-france	Grande roue - Clermont-Ferrand.jpg	bebatut	CC BY-SA 2.0
 villes-le-mans-france	Vue Cathédrale Jardins Pierre de Ronsard.JPG	Le Mans	CC BY 3.0
 villes-tours-france	Morning in September in Tours 18.jpg	Szilas	CC BY 4.0
-villes-amiens-france	0 Amiens - Cathédrale Notre-Dame (1).JPG	Jean-Pol GRANDMONT	CC BY 3.0
+villes-amiens-france	0 Amiens - Cathédrale Notre-Dame (1).JPG	Jean-Pol GRANDMONT	CC BY 3.0	h
 villes-annecy-france	Annecy-palais2.jpg	Yves LC	CC BY-SA 3.0
 villes-limoges-france	Centre-ville et champ de Juillet.JPG	Babsy	CC BY-SA 3.0
 villes-metz-france	Metz centre ville.jpg	Philippe Gisselbrecht/ Ville de Metz	CC BY-SA 4.0
@@ -1774,10 +1773,10 @@ villes-manaus-bresil	Teatro Amazonas (48867193371).jpg	Secretaria Especial da Cu
 villes-belo-horizonte-bresil	Belo Horizonte, Brasil horizon view.jpg	copagov	CC BY-SA 2.0
 villes-curitiba-bresil	Curitiba Eixos e densidade 78 (24160257688).jpg	mariordo59 from Santo Domingo, Dominican Republic	CC BY-SA 2.0
 villes-porto-alegre-bresil	Aerial view of the point of Porto Alegre extending into Guaíba Lake.jpg	TimBray	CC BY-SA 3.0	p
-monuments-tour-eiffel-paris	Tour Eiffel Wikimedia Commons.jpg	Benh LIEU SONG	domaine public
+monuments-tour-eiffel-paris	Tour Eiffel Wikimedia Commons.jpg	Benh LIEU SONG	domaine public	h
 monuments-arc-de-triomphe-paris	Arc de Triomphe - Août 2026.jpg	ZeusUpsistos	CC BY-SA 4.0
 monuments-tour-montparnasse-paris	Remote view of the Tour Montparnasse & Eiffel Tower in 2005.jpg	Thbz	CC BY-SA 3.0
-monuments-colonne-vendome-paris	Vendome Column A.jpg	Benh LIEU SONG	CC BY-SA 3.0
+monuments-colonne-vendome-paris	Vendome Column A.jpg	Benh LIEU SONG	CC BY-SA 3.0	h
 monuments-colonne-de-la-bastille-paris	Colonne de Juillet 972.jpg	Vassil	domaine public
 monuments-obelisque-de-la-concorde-paris	Obélisque de Louxor - Août 2026.jpg	ZeusUpsistos	CC BY-SA 4.0
 monuments-pantheon-paris	Panthéon, Paris 25 March 2012.jpg	Camille Gévaudan	CC BY-SA 3.0
@@ -1792,23 +1791,23 @@ monuments-notre-dame-de-la-garde-marseille	Notre Dame de la Garde.jpg	Benh LIEU 
 monuments-cathedrale-de-strasbourg-strasbourg	Strasbourg Cathedral Exterior - Diliff.jpg	Diliff	CC BY-SA 3.0
 monuments-cathedrale-de-rouen-rouen	Cathédrale de Rouen.jpg	auteur inconnu	CC BY-SA 3.0
 monuments-cathedrale-de-reims-reims	Reims Cathedral 016 8341.jpg	Ludvig14	CC BY-SA 4.0
-monuments-cathedrale-de-chartres-chartres	Westfassade Chartres.jpg	BT	domaine public
+monuments-cathedrale-de-chartres-chartres	Westfassade Chartres.jpg	BT	domaine public	h
 monuments-viaduc-de-millau-aveyron	00 0237 Millau - Département Aveyron.jpg	W. Bulach	CC BY-SA 4.0
 monuments-pont-du-gard-gard	Pont du Gard BLS.jpg	Benh LIEU SONG (Flickr)	CC BY-SA 3.0
 monuments-phare-de-cordouan-gironde	Phare de Cordouan 32.jpg	Rémih	CC BY-SA 4.0
-monuments-tour-de-pise-pise	Campanile Dôme - Pise (IT52) - 2022-08-31 - 20.jpg	Chabe01	CC BY-SA 4.0
+monuments-tour-de-pise-pise	Campanile Dôme - Pise (IT52) - 2022-08-31 - 20.jpg	Chabe01	CC BY-SA 4.0	h
 monuments-colisee-rome	Colosseo 2020.jpg	FeaturedPics	CC BY-SA 4.0
 monuments-pantheon-rome	Pantheon (Rome) - Right side and front.jpg	NikonZ7II	CC BY-SA 4.0
 monuments-basilique-saint-pierre-vatican	Basilica di San Pietro in Vaticano September 2015-1a.jpg	Alvesgaspar	CC BY-SA 4.0
 monuments-duomo-de-florence-florence	Florence Duomo from Michelangelo hill.jpg	Petar Milošević	CC BY-SA 4.0
 monuments-duomo-de-milan-milan	20110724 Milan Cathedral 5260.jpg	Jakub Hałun	CC BY-SA 4.0
-monuments-campanile-de-saint-marc-venise	Campanile of St. Mark's Basilica - remote view.jpg	Orlando Paride	CC BY-SA 4.0
+monuments-campanile-de-saint-marc-venise	Campanile of St. Mark's Basilica - remote view.jpg	Orlando Paride	CC BY-SA 4.0	h
 monuments-mole-antonelliana-turin	Mole Antonelliana in Turin.jpg	Wikibusters	CC BY-SA 4.0
 monuments-sagrada-familia-barcelone	SF maig 2026.jpg	Canaan	CC BY-SA 4.0
 monuments-giralda-seville	Giralda de Sevilla (3).jpg	Alberto-g-rovi	CC BY 4.0
 monuments-tour-de-belem-lisbonne	Belem Tower - April 2019 (2).jpg	Rehman Abubakr	CC BY-SA 4.0
-monuments-big-ben-londres	Elizabeth Tower and the north front of the Palace of Westminster, London.jpg	Christian David	CC BY-SA 4.0
-monuments-the-shard-londres	The Shard from the Sky Garden 2015.jpg	Colin / Wikimedia Commons	CC BY-SA 4.0
+monuments-big-ben-londres	Elizabeth Tower and the north front of the Palace of Westminster, London.jpg	Christian David	CC BY-SA 4.0	h
+monuments-the-shard-londres	The Shard from the Sky Garden 2015.jpg	Colin / Wikimedia Commons	CC BY-SA 4.0	h
 monuments-london-eye-londres	London Eye seen from the north bank of the Thames, London.jpg	Christian David	CC BY-SA 4.0
 monuments-tower-bridge-londres	London - London Tower Bridge - 140806 171049.jpg	Barcex	CC BY-SA 3.0
 monuments-le-cornichon-londres	30 St Mary Axe from Leadenhall Street.jpg	Aurelien Guichard from London, United Kingdom	CC BY-SA 2.0
@@ -1816,14 +1815,14 @@ monuments-cathedrale-saint-paul-londres	St Pauls aerial (cropped).jpg	Mark Fosh	
 monuments-one-canada-square-londres	1 Canada Square From Cabot Square.jpg	Judas6000 at English Wikipedia	CC BY-SA 3.0
 monuments-atomium-bruxelles	Laeken Atomium 06.jpg	Zairon	CC BY-SA 4.0
 monuments-manneken-pis-bruxelles	Bruxelles Manneken Pis.jpg	Myrabella / Wikimedia Commons	CC BY-SA 3.0
-monuments-cathedrale-de-cologne-cologne	Kölner Dom von Osten.jpg	Thomas Wolf, www.foto-tw.de	CC BY-SA 3.0 de
+monuments-cathedrale-de-cologne-cologne	Kölner Dom von Osten.jpg	Thomas Wolf, www.foto-tw.de	CC BY-SA 3.0 de	h
 monuments-cathedrale-d-ulm-ulm	Landappbw 526530 1820 Ulmer Münster Luftaufnahme Ulmer Münster (cropped).jpg	Armin Appel	CC0
 monuments-porte-de-brandebourg-berlin	Brandenburger Tor morgens.jpg	Thomas Wolf, www.foto-tw.de	CC BY-SA 3.0
 monuments-tour-de-television-berlin	Tv-turm - panoramio.jpg	L-BBE	CC BY 3.0
 monuments-commerzbank-tower-francfort	Commerzbank-Hochhaus 2010-09-06 01.jpg	Commerzbank AG	CC BY-SA 3.0 de
 monuments-cathedrale-saint-etienne-vienne	Wien - Stephansdom (1).JPG	C.Stadler/Bwag	CC BY-SA 4.0
 monuments-donauturm-vienne	Donauturm 20120714.JPG	BambooBeast	CC BY-SA 3.0
-monuments-tour-ostankino-moscou	Останкинская башня вечером.jpg	Klodklodklod77	CC BY-SA 4.0
+monuments-tour-ostankino-moscou	Останкинская башня вечером.jpg	Klodklodklod77	CC BY-SA 4.0	h
 monuments-saint-basile-moscou	00 0568 Saint Basil's Cathedral - Moscow.jpg	W. Bulach	CC BY-SA 4.0
 monuments-lakhta-center-saint-petersbourg	Lakhta Center (img4).jpg	Alex 'Florstein' Fedorov	CC BY-SA 4.0
 monuments-parthenon-athenes	The Parthenon in Athens.jpg	Steve Swayne	CC BY 2.0
@@ -1834,34 +1833,34 @@ monuments-mosquee-bleue-istanbul	Exterior of Sultan Ahmed I Mosque in Istanbul, 
 monuments-tour-de-galata-istanbul	Istanbul asv2020-02 img48 Galata Tower.jpg	A.Savin	Licence Art Libre
 monuments-statue-de-la-liberte-new-york	Statue of Liberty and a sightseeing boat, Liberty Island, New York.jpg	Christian David	CC BY-SA 4.0
 monuments-empire-state-building-new-york	Empire State Building (aerial view).jpg	Sam Valadi	domaine public	p
-monuments-chrysler-building-new-york	Chrysler Building by David Shankbone Retouched.jpg	Overand, retouche : Overand	domaine public
-monuments-one-world-trade-center-new-york	One World Trade Center, New York (33224081040).jpg	Pedro Szekely from Los Angeles, USA	CC BY-SA 2.0
-monuments-flatiron-building-new-york	Edificio Fuller (Flatiron) en 2010 desde el Empire State crop boxin.jpg	Imelenchon (original work)	domaine public
-monuments-432-park-avenue-new-york	432 Park Avenue, NY (cropped).jpg	Epistola8	CC BY-SA 4.0
-monuments-central-park-tower-new-york	CentralParkTowerSep20.jpg	GrissJr	CC BY-SA 4.0	p
+monuments-chrysler-building-new-york	Chrysler Building by David Shankbone Retouched.jpg	Overand, retouche : Overand	domaine public	h
+monuments-one-world-trade-center-new-york	One World Trade Center, New York (33224081040).jpg	Pedro Szekely from Los Angeles, USA	CC BY-SA 2.0	h
+monuments-flatiron-building-new-york	Edificio Fuller (Flatiron) en 2010 desde el Empire State crop boxin.jpg	Imelenchon (original work)	domaine public	h
+monuments-432-park-avenue-new-york	432 Park Avenue, NY (cropped).jpg	Epistola8	CC BY-SA 4.0	h
+monuments-central-park-tower-new-york	CentralParkTowerSep20.jpg	GrissJr	CC BY-SA 4.0	ph
 monuments-pont-de-brooklyn-new-york	Brooklyn Bridge and the Lower Manhattan skyline from Pebble Beach, New York.jpg	Christian David	CC BY-SA 4.0
-monuments-trump-tower-new-york	Trump-Tower-3.jpg	auteur inconnu	CC BY-SA 2.5
-monuments-willis-tower-chicago	Chicago Sears Tower.jpg	Daniel Schwen	CC BY-SA 4.0
+monuments-trump-tower-new-york	Trump-Tower-3.jpg	auteur inconnu	CC BY-SA 2.5	h
+monuments-willis-tower-chicago	Chicago Sears Tower.jpg	Daniel Schwen	CC BY-SA 4.0	h
 monuments-john-hancock-center-chicago	Hancock from Navy Pier.jpg	JeremyA	CC BY-SA 2.5
 monuments-space-needle-seattle	Seattle, October 6, 2023 - 60.jpg	Another Believer	CC BY-SA 4.0
 monuments-golden-gate-san-francisco	GoldenGateBridge-001.jpg	Rich Niewiroski Jr.	CC BY 2.5
-monuments-transamerica-pyramid-san-francisco	SF Transamerica full CA.jpg	Daniel Schwen	CC BY-SA 2.5
+monuments-transamerica-pyramid-san-francisco	SF Transamerica full CA.jpg	Daniel Schwen	CC BY-SA 2.5	h
 monuments-salesforce-tower-san-francisco	Salesforce Tower 2020.jpg	Saggittarius A	CC BY-SA 4.0
 monuments-washington-monument-washington	Washington 250424 Washington Monument 01.jpg	Oren Rozen	CC BY-SA 4.0
 monuments-gateway-arch-saint-louis	St Louis Gateway Arch.jpg	Bev Sykes from Davis, CA, USA	CC BY 2.0
 monuments-stratosphere-las-vegas	Stratosphere Las Vegas - November 2003.jpg	Timjarrett at the English Wikipedia	CC BY-SA 3.0	p
-monuments-u-s-bank-tower-los-angeles	Citibank Center, US Bank Tower and The Gas Company Tower (cropped).jpg	Selvingarcia	CC BY-SA 3.0	p
+monuments-u-s-bank-tower-los-angeles	Citibank Center, US Bank Tower and The Gas Company Tower (cropped).jpg	Selvingarcia	CC BY-SA 3.0	ph
 monuments-panneau-hollywood-los-angeles	Hollywood Sign (Zuschnitt).jpg	Thomas Wolf, www.foto-tw.de	CC BY-SA 3.0
 monuments-bank-of-america-plaza-atlanta	Bankofamerica-atlanta.jpg	Connor.carey at English Wikipedia	CC BY-SA 3.0
 monuments-barrage-hoover-nevada	Hoover Dam and Black Canyon seen from the Mike O'Callaghan–Pat Tillman Memorial Bridge, panorama, Arizona–Nevada.jpg	Christian David	CC BY-SA 4.0
-monuments-tour-cn-toronto	CN Tower from Puente de Luz, Toronto, Ontario, 2025-08-25 01.jpg	Chris Woodrich	CC BY-SA 4.0
-monuments-tour-de-calgary-calgary	Calgary tower 6.JPG	Qyd (talk · contribs)	CC BY 2.5
+monuments-tour-cn-toronto	CN Tower from Puente de Luz, Toronto, Ontario, 2025-08-25 01.jpg	Chris Woodrich	CC BY-SA 4.0	h
+monuments-tour-de-calgary-calgary	Calgary tower 6.JPG	Qyd (talk · contribs)	CC BY 2.5	h
 monuments-chateau-frontenac-quebec	Château Frontenac01.jpg	Bernard Gagnon	CC BY-SA 3.0
 monuments-pyramide-du-soleil-teotihuacan	2020-02-11 Teotihuacan la Avenida de los Muertos y la Pirámide del Sol.jpg	Burkhard Mücke	CC BY-SA 4.0
 monuments-torre-latinoamericana-mexico	Mexico df - Torre Latinoamerica.jpg	Thomas Ledl	CC BY-SA 4.0
 monuments-obelisque-buenos-aires	ObeliscoBA2015.jpg	Sebastianalmaraz	CC BY-SA 4.0
 monuments-gran-torre-santiago	CostaneraCenterTorre2016.jpg	Bjørn Christian Tørrissen	CC BY-SA 4.0
-monuments-torre-mayor-mexico	Torre Mayor, México D.F., México, 2014-10-13, DD 11.JPG	Diego Delso	CC BY-SA 3.0
+monuments-torre-mayor-mexico	Torre Mayor, México D.F., México, 2014-10-13, DD 11.JPG	Diego Delso	CC BY-SA 3.0	h
 monuments-pyramide-de-kheops-gizeh	Great Pyramid of Giza - Pyramid of Khufu.jpg	Douwe C. van der Zee	CC BY-SA 4.0
 monuments-pyramide-de-khephren-gizeh	Egypt.Giza.Sphinx.02.jpg	Most likely Hamish2k, the first uploader	CC BY-SA 3.0
 monuments-pyramide-de-mykerinos-gizeh	Menkaure's pyramid.jpg	kallerna	CC BY-SA 3.0
@@ -1886,27 +1885,27 @@ monuments-taj-mahal-agra	Taj Mahal, Agra, India edit3.jpg	Yann Forget / Wikimedi
 monuments-qutb-minar-delhi	Qutub Minar in Delhi 03-2016.jpg	A.Savin	Licence Art Libre
 monuments-statue-de-l-unite-inde	Statue of Unity.jpg	Snehrashmi	CC BY-SA 4.0
 monuments-tours-petronas-kuala-lumpur	Kuala Lumpur - panoramio (18).jpg	AwOiSoAk KaOsIoWa	CC BY-SA 3.0
-monuments-merdeka-118-kuala-lumpur	Merdeka Tower 20241022 - full 2.jpg	Ahmad Ali Karim	CC0
+monuments-merdeka-118-kuala-lumpur	Merdeka Tower 20241022 - full 2.jpg	Ahmad Ali Karim	CC0	h
 monuments-marina-bay-sands-singapour	Marina Bay Sands Hotel 3 (31345110894).jpg	Tony Hisgett from Birmingham, UK	CC BY 2.0
 monuments-merlion-singapour	Singapore Merlion BCT.jpg	Bjørn Christian Tørrissen	CC BY-SA 3.0
 monuments-baiyoke-tower-ii-bangkok	The Baiyoke Tower II closeup in Bangkok, Thaliand.jpg	Paolobon140	CC0	p
-monuments-landmark-81-ho-chi-minh-ville	Landmark 81 in 2021.jpg	Joefrance1995	CC BY-SA 4.0
-monuments-taipei-101-taipei	Taipei 101 from Xiangshan 20250731.jpg	Sinsyuan	CC BY-SA 4.0
-monuments-shanghai-tower-shanghai	Shanghai Tower in 2015 (2).jpg	pxfuel.com/en/free-photo-ovozr	CC BY-SA 4.0	p
+monuments-landmark-81-ho-chi-minh-ville	Landmark 81 in 2021.jpg	Joefrance1995	CC BY-SA 4.0	h
+monuments-taipei-101-taipei	Taipei 101 from Xiangshan 20250731.jpg	Sinsyuan	CC BY-SA 4.0	h
+monuments-shanghai-tower-shanghai	Shanghai Tower in 2015 (2).jpg	pxfuel.com/en/free-photo-ovozr	CC BY-SA 4.0	ph
 monuments-world-financial-center-shanghai	上海国际金融中心.jpg	GG001213	CC0
 monuments-canton-tower-canton	广州塔Scenery in Guangzhou, China - panoramio (9).jpg	jiang-wen-jie	CC BY-SA 3.0	p
 monuments-icc-hong-kong	International Commerce Centre 200911.jpg	Baycrest	CC BY-SA 2.5
-monuments-banque-de-chine-hong-kong	HK Bank of China Tower View.jpg	WiNG	CC BY 3.0	p
+monuments-banque-de-chine-hong-kong	HK Bank of China Tower View.jpg	WiNG	CC BY 3.0	ph
 monuments-bouddha-de-leshan-chine	Leshan Giant Buddha (1).jpg	xiquinhosilva	CC BY 2.0
 monuments-bouddha-de-la-source-chine	Spring Temple Buddha 1.jpg	Nyx Ning	CC BY-SA 3.0
 monuments-lotte-world-tower-seoul	Lotte World morning view 8.jpg	kallerna	CC BY-SA 4.0
-monuments-tokyo-skytree-tokyo	Tokyo Skytree 2023.jpg	Akonnchiroll	CC0
+monuments-tokyo-skytree-tokyo	Tokyo Skytree 2023.jpg	Akonnchiroll	CC0	h
 monuments-tour-de-tokyo-tokyo	Tokyo Tower 2023.jpg	Akonnchiroll	CC BY-SA 4.0
 monuments-bouddha-d-ushiku-japon	Pic kunojyou.jpg	山田吉彦	domaine public	p
 monuments-opera-de-sydney-sydney	Sydney Opera House Sails.jpg	Roybb95	CC BY-SA 3.0
 monuments-harbour-bridge-sydney	SydneyHarbourBridge1 gobeirne.jpg	Greg O'Beirne	CC BY 2.5
 monuments-sydney-tower-sydney	SydneyAMPTower gobeirne.jpg	Greg O'Beirne	CC BY 2.5
-monuments-eureka-tower-melbourne	Eureka Tower 0944a.jpg	Melburnian	CC BY-SA 3.0	p
+monuments-eureka-tower-melbourne	Eureka Tower 0944a.jpg	Melburnian	CC BY-SA 3.0	ph
 monuments-sky-tower-auckland	Auckland Sky Tower closeup.jpg	Orderinchaos	CC BY-SA 4.0	p
 animaux-guepard	TheCheethcat.jpg	James Temple	CC BY 2.0	p
 animaux-lion	PZ lion pride.jpg	GinaFranchi	CC BY-SA 4.0
@@ -1937,7 +1936,7 @@ animaux-hippopotame	Portrait Hippopotamus in the water.jpg	Muhammad Mahdi Karim	
 animaux-cheval	Biandintz eta zaldiak - modified2.jpg	Mikel Ortega from Errenteria, Basque Country, Spain, with a retouche by Richard Bartz .	CC BY-SA 2.0
 animaux-ane	Donkey in Clovelly, North Devon, England.jpg	Adrian Pingstone	domaine public	p
 animaux-vache	Cow female black white.jpg	Keith Weller/USDA	domaine public
-animaux-mouton	Flock of sheep.jpg	Keith Weller	domaine public
+animaux-mouton	Flock of sheep.jpg	Keith Weller	domaine public	h
 animaux-chevre	Billy goat.jpg	Fir0002	CC BY-SA 3.0
 animaux-cochon	Sow with piglet.jpg	Scott Bauer, USDA	domaine public
 animaux-sanglier	Wildschwein, Nähe Pulverstampftor.jpg	Valentin Panzirsch	CC BY-SA 3.0 at
@@ -1999,14 +1998,14 @@ animaux-dugong	Dugong Marsa Alam.jpg	Julien Willem	CC BY-SA 3.0
 animaux-autruche	North African Ostrich - Masai Ostrich (Struthio camelus massaicus) - Flickr - Lip Kee.jpg	Lip Kee from Singapore, Republic of Singapore	CC BY-SA 2.0	p
 animaux-emeu	Emu 1 - Tidbinbilla.jpg	JJ Harrison (jjharrison.com.au)	CC BY-SA 4.0
 animaux-casoar	Southern Cassowary 7071.jpg	Summerdrought	CC BY-SA 4.0
-animaux-manchot-empereur	Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg	Ian Duffy from UK	CC BY 2.0	p
+animaux-manchot-empereur	Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg	Ian Duffy from UK	CC BY 2.0	ph
 animaux-faucon-pelerin	Faucon pelerin 7 mai.jpg	Georges Lignier	CC BY-SA 3.0
 animaux-aigle-royal	Maakotka (Aquila chrysaetos) by Jarkko Järvinen.jpg	Jarkko Järvinen	CC BY-SA 2.0
 animaux-aigle-a-tete-blanche	Bald Eagle (Haliaeetus leucocephalus) Kachemak Bay, Alaska.jpg	Andy Morffew from Itchen Abbas, Hampshire, UK	CC BY 2.0
 animaux-condor-des-andes	204 - Canyon de Colca - Condor des Andes - Juin 2010.JPG	Martin St-Amant (S23678)	CC BY-SA 3.0
 animaux-vautour-fauve	Gyps fulvus -Basque Country-8.jpg	Markel Olano, goierritarra1	CC BY-SA 2.0
 animaux-chouette-des-neiges	Bubo scandiacus male Muskegon.jpg	Bill Bouton from San Luis Obispo, CA, USA	CC BY-SA 2.0
-animaux-hibou-grand-duc	Hubro (Bubo bubo).JPG	Marton Berntsen	CC BY-SA 4.0
+animaux-hibou-grand-duc	Bubo bubo winter 1.jpg	Kamil. Corrections: Piotr_J	CC BY-SA 3.0
 animaux-chouette-effraie	Tyto alba tylluan wen detail.jpg	Alun Williams333	CC BY-SA 4.0
 animaux-corneille-noire	Carrion crow 2022 04 05 05 02.jpg	Alexis Lours	CC BY 4.0
 animaux-grand-corbeau	Corvus corax ad berlin 090516.jpg	Accipiter (R. Altenkamp, Berlin)	CC BY-SA 3.0
@@ -2037,11 +2036,11 @@ animaux-requin-du-groenland	Somniosus microcephalus okeanos.jpg	NOAA Okeanos Exp
 animaux-raie-manta	Manta birostris-Thailand4.jpg	jon hanson from london, UK	CC BY-SA 2.0	p
 animaux-saumon	Atlantischer Lachs.jpg	Hartley, William W.	domaine public
 animaux-silure	Silurus glanis 02.jpg	Dieter Florian	CC BY-SA 3.0 de
-animaux-calmar-geant	Archie2.jpg	Natural History Museum, London	CC BY 2.5	p
+animaux-calmar-geant	Architeuthissanctipauli.JPG	Citron	CC BY-SA 3.0
 animaux-homard	KreeftbijDenOsse.jpg	Bart Braun	domaine public
 animaux-requin-baleine	Whale shark Georgia aquarium.jpg	Zac Wolf (original), en:Stefan (cropping)	CC BY-SA 2.5
 animaux-thon-rouge	Bluefin-big.jpg	auteur inconnu	domaine public
-animaux-espadon	Xiphias gladius 23056964.jpg	vtzanatos	CC BY-SA 4.0	p
+animaux-espadon	Swordfish-0046.jpg	MathKnight	CC BY-SA 4.0
 animaux-libellule	Orthetrum cancellatum.jpg	Tim Bekaert	domaine public
 animaux-cafard-americain	American-cockroach.jpg	Gary Alpert	CC BY 2.5
 animaux-moustique	Mosquito on human skin.jpg	James Gathany, USCDCP	CC0
@@ -2078,8 +2077,8 @@ animaux-ours-a-collier	Ursus thibetanus 3 (Wroclaw zoo).JPG	Guérin Nicolas (mes
 animaux-grizzli	GrizzlyBearJeanBeaufort.jpg	Jean Beaufort	CC0
 animaux-kinkajou	Potos flavus (8973438737).jpg	Dick Culbert from Gibsons, B.C., Canada	CC BY 2.0	p
 animaux-loutre-geante	Giantotter.jpg	auteur inconnu	CC BY-SA 2.5
-animaux-hermine	L’Hermine & Le Rosselet - Ermine & Stoat - Galica - Histoire naturelle, générale et particuliére, t. 7, Paris, Imprimerie Royale, 1758.jpg	Jacques de Sève	domaine public
-animaux-fouine	Steinmarder (cropped).jpg	Zefram, retouche : Mariomassone	CC BY 2.0 de	p
+animaux-hermine	Mustela erminea upright.jpg	Steve Hillebrand, USFWS	domaine public	p
+animaux-fouine	Steinmarder (cropped).jpg	Zefram, retouche : Mariomassone	CC BY 2.0 de	ph
 animaux-zibeline	Sobol bur.jpg	Е.Медведева	usage libre	p
 animaux-vison-d-europe	Europäischer Nerz.jpg	photo taken by: Nicolai Meyer	Attribution	p
 animaux-otarie-de-californie	Kalifornischer Seelöwe (Zalophus californianus), Territorialverhalten.jpg	marneejill	CC BY-SA 2.0
@@ -2143,7 +2142,7 @@ animaux-baleine-grise	Gray whale.jpg	auteur inconnu	domaine public
 animaux-rorqual-boreal	Balaenoptera borealis 3.jpg	NOAA, Right Wale Aerial Survey	domaine public	p
 animaux-harpie-feroce	Harpia-harpyja-001.jpg	Mdf	CC BY-SA 3.0
 animaux-milan-royal	Milvus milvus Jura.jpg	Noel Reynolds	CC BY 2.0
-animaux-autour-des-palombes	Northern Goshawk ad M2.jpg	Norbert Kenntner, Berlin	CC BY-SA 3.0	p
+animaux-autour-des-palombes	Northern Goshawk ad M2.jpg	Norbert Kenntner, Berlin	CC BY-SA 3.0	ph
 animaux-faucon-crecerelle	Common kestrel falco tinnunculus.jpg	Andreas Trepte, www.photo-natur.de	CC BY-SA 2.5
 animaux-faucon-gerfaut	Falco rusticolus white cropped.jpg	Ólafur Larsen, retouche : Bogbumper	CC BY-SA 2.0	p
 animaux-vautour-moine	Cinereous vulture - Al- Al-Liyah reserve 3.jpg	Ghasem bavi	CC BY-SA 4.0
@@ -2178,7 +2177,7 @@ animaux-dindon-sauvage	Wild Turkey, Creekside Park, 8 May 2014 (14145843695).jpg
 animaux-kiwi	Apteryx mantelli -Rotorua, North Island, New Zealand-8a.jpg	The.Rohit	CC BY 2.0
 animaux-ara-hyacinthe	104 Hyacinth macaw with Pink Ipê tree in background in Encontro das Águas State Park Photo by Giles Laurent.jpg	Giles Laurent, gileslaurent.com	CC BY-SA 4.0
 animaux-perroquet-gris	Psittacus erithacus -flying-8a.jpg	Robert01	CC BY-SA 3.0 de
-animaux-cacatoes-a-huppe-jaune	Cacatua galerita Tas 2.jpg	JJ Harrison (jjharrison.com.au)	CC BY-SA 3.0	p
+animaux-cacatoes-a-huppe-jaune	Cacatua galerita Tas 2.jpg	JJ Harrison (jjharrison.com.au)	CC BY-SA 3.0	ph
 animaux-colibri-d-elena	Bee hummingbird (Mellisuga helenae) adult male in flight.jpg	Charles J. Sharp	CC BY-SA 4.0
 animaux-outarde-barbue	Otis tarda, Hortobagy, Hungary 1.jpg	Francesco Veronesi from Italy	CC BY-SA 2.0
 animaux-caiman-noir	Jacaré Açú.jpg	Jovem Rural	CC BY 2.0	p
@@ -2239,13 +2238,12 @@ dinosaures-rhamphorhynchus	Rhamphorhynchus DB.jpg	ДиБгд at Russian Wikipedi
 dinosaures-dunkleosteus	Dunkleosteus terrelli (fossil fish) (Cleveland Shale Member, Ohio Shale, Upper Devonian; Rocky River Valley, Cleveland, Ohio, USA) 16 (33289195654).jpg	James St. John	CC BY 2.0
 dinosaures-rhinoceros-laineux	Coelodonta antiquitatis .jpg	Didier Descouens	CC BY-SA 4.0
 dinosaures-ours-des-cavernes	Ursus spelaeus Sergiodlarosa.jpg	Sergiodlarosa	CC BY-SA 3.0	p
-dinosaures-arthropleura	Arthropleura armata.jpg	Ghedoghedo	CC BY-SA 3.0
 dinosaures-gigantopitheque	Gigantopithecus blacki mandible 010112.jpg	Wilson44691	CC BY-SA 3.0
 dinosaures-deinocheirus	Deinocheirus Restoration.png	PaleoNeolitic	CC BY 4.0
 dinosaures-yutyrannus	Laika ac Dino Kingdom 2012 (7882288828).jpg	Laika ac from USA	CC BY-SA 2.0
 dinosaures-rugops	Rugops (cropped).png	Liam Elward	CC BY-SA 4.0
 dinosaures-irritator	Irritator Life Reconstruction.jpg	Fred Wierum	CC BY 3.0
-dinosaures-dreadnoughtus	Dreadnoughtus scale.png	Matthew Martyniuk	CC BY-SA 4.0
+dinosaures-dreadnoughtus	Dreadnoughtus NT small.jpg	Nobu Tamura spinops.blogspot.com	CC BY-SA 4.0	p
 chiens-berger-allemand	Pastor aleman a.jpg	Erick Drumss Hernández	CC BY-SA 4.0
 chiens-golden-retriever	Golden Retriever Dukedestiny01 drvd.jpg	"Janneke Vreugdenhil", retouche : Anka Friedrich	domaine public	p
 chiens-husky-de-siberie	Siberian Husky - Mika.jpg	ShonMichaeli	CC BY-SA 4.0	p
@@ -2262,7 +2260,7 @@ chiens-dalmatien	Dalmatien.jpg	Desaix83, d'après le travail de Le dalmatien	CC 
 chiens-loulou-de-pomeranie	Померанский шпиц (Pomeranian) 01.jpg	Novoklimov	CC0
 chiens-shih-tzu	Shih Tzu portrait show dog.jpg	danny O.	CC BY 2.0	p
 chiens-cane-corso	FINLEY DE LA MIRAGE DE TORRELLAS 01.jpg	Marta García, juan Manuel Morato	CC BY-SA 2.1 es	p
-chiens-terre-neuve	201210071658d.jpg	Hartmann Linge	CC BY-SA 4.0
+chiens-terre-neuve	Newfoundland Dog.jpg	Ballyt	domaine public	p
 chiens-bouvier-bernois	Bouviers Bernois Ganjo.jpg	Ganjo fr.wikipedia.org/wiki/Utilisateur:Ganjo	CC BY-SA 3.0	p
 chiens-boxer	Boxer female brown.jpg	Flickr user boxercab	CC BY 2.0	p
 chiens-malamute-de-l-alaska	Alaskan Malamute.jpg	SCMW	CC BY 3.0	p
@@ -2614,7 +2612,7 @@ fleuves-allier-riviere	Langeac Vil1a.jpg	Jean-Pol GRANDMONT	CC BY 3.0
 fleuves-cher-riviere	Azay-sur-Cher - le Cher.jpg	Ludovic Péron	CC BY-SA 3.0
 fleuves-vienne-riviere	Confluent Vienne-Loire.jpg	Touriste	domaine public
 fleuves-tamise-fleuve	River thames oxford.jpg	Zxb	CC BY-SA 2.0 at
-fleuves-dniepr-fleuve	Dniepras.png	Knutux at the Lithuanian language Wikipedia	CC BY-SA 3.0	p
+fleuves-dniepr-fleuve	Dniepr river in Kyiv.jpg	Dmitry A. Mottl	CC BY-SA 3.0
 fleuves-elbe-fleuve	Labe udoli.jpg	che	CC BY-SA 2.5
 fleuves-lot-riviere	Cahors Pont Valentré.jpg	auteur inconnu	CC BY-SA 3.0
 fleuves-mekong-fleuve	Chiang Saen, Mekong River, Thailand.jpg	Vyacheslav Argenberg	CC BY 4.0
@@ -2661,7 +2659,7 @@ fleuves-verdon-riviere	Verdon Gorge 1.jpg	kallerna	CC BY-SA 4.0
 fleuves-kama-riviere	Usolie city and Kama River, Perm Krai.jpg	Niklitov	CC BY-SA 4.0
 fleuves-rio-negro-riviere	RioNegro.jpg	Ymichel	CC BY-SA 3.0
 fleuves-krishna-fleuve	Soutěska řeky Kršny u Šríšajlamu.jpg	Zeman	CC BY-SA 3.0
-fleuves-mackenzie-fleuve	Mackenzie River drainage basin.PNG	Geo Swan at English Wikipedia	domaine public	p
+fleuves-mackenzie-fleuve	Mackenzie River Freeze-up.jpg	Martin Male	CC BY 2.0
 fleuves-okavango-fleuve	Okavangolodge.jpg	Teo Gómez	domaine public
 fleuves-paraguay-riviere	Rio Paraguay.jpg	auteur inconnu	CC BY 1.0
 fleuves-inn-riviere	Inn Passau Wernstein.jpg	Aconcagua 17:55, 1 June 2009 (UTC)	CC BY-SA 3.0
@@ -2669,7 +2667,7 @@ fleuves-volta-fleuve	VoltaRiverWithAdombeBridge183-1-.jpg	Siyajkak	CC BY-SA 3.0	
 fleuves-escaut-fleuve	Tournai JPG05.jpg	auteur inconnu	CC BY 2.5
 fleuves-guadalquivir-fleuve	Cordoba PuenteRomano mezquita.jpg	auteur inconnu	CC BY-SA 3.0	p
 fleuves-adige-fleuve	Adige Verona 2010.JPG	Adbar	CC BY-SA 3.0
-fleuves-salouen-fleuve	怒江福贡段 - 航拍 - 2024-06-01 05.jpg	瑞丽江的河水	CC BY-SA 4.0
+fleuves-salouen-fleuve	怒江福贡段 - 航拍 - 2024-06-01 05.jpg	瑞丽江的河水	CC BY-SA 4.0	h
 fleuves-chao-phraya-fleuve	Bangkok river.jpg	auteur inconnu	CC BY-SA 3.0
 fleuves-oubangui-riviere	Ubangi 21.43546E 4.35078N.jpg	auteur inconnu	domaine public
 fleuves-dvina-septentrionale-fleuve	Arkhangelsk bridge.jpg	Sk	domaine public
@@ -2802,10 +2800,9 @@ eaux-mer-tyrrhenienne	Mezzogiorno d'Italia.jpg	auteur inconnu	domaine public
 eaux-lac-ontario	ISS-36 Lake Ontario (horizontal).jpg	NASA	domaine public
 eaux-mer-d-okhotsk	Freezing the waters of the Sea of Okhotsk. Magadan.jpg	JukoFF	CC BY 4.0
 eaux-mer-jaune	Mar Amarillo - BM WMS 2004.jpg	Serg!o	domaine public
-eaux-lac-michigan	Lake Michigan in true color.jpg	Earth Science and Remote Sensing Unit, NASA Johnson Space Center, ISS Expedition 60	domaine public
+eaux-lac-michigan	Lake Michigan in true color.jpg	Earth Science and Remote Sensing Unit, NASA Johnson Space Center, ISS Expedition 60	domaine public	h
 eaux-mer-de-norvege	Vågakaillen nattlys.JPG	Finn Rindahl	CC BY-SA 3.0
 eaux-lac-malawi	Cape McLear, Malawi (2498445835).jpg	Joachim Huber	CC BY-SA 2.0
-eaux-mer-de-java	Java sea.jpg	auteur inconnu	domaine public	p
 eaux-golfe-de-gascogne	Praia de Bares 4IX2015.jpg	Iago Casabiell González	CC BY-SA 4.0
 eaux-lac-erie	A1.23188.1851.LakeErie.143.250m.jpg	NOAA	domaine public
 eaux-mer-de-kara	GydaTajmyrJamal.JPG	auteur inconnu	domaine public	p
@@ -2823,7 +2820,7 @@ eaux-lac-balkhach	STS039-085-00E Lake Balkhash, Kazakhstan April 1991.jpg	NASA	d
 eaux-lac-albert	Lac Albert 2.jpg	Ndalilo koli	CC BY-SA 4.0
 eaux-lac-van	Lakevanlandsat.jpeg	auteur inconnu	domaine public
 eaux-golfe-de-californie	Baja peninsula (mexico) 250m.jpg	auteur inconnu	domaine public
-eaux-mer-des-sargasses	1891 SargassoSee Krummel Petermanns lores.jpg	Otto Krümmel (1854-1912), Christian Peip (1843), Bruno Hassenstein, Carl Schmidt (actif 1886-1902), Justus Perthes (Firm : Gotha, Germany)	domaine public
+eaux-mer-des-sargasses	Lines of sargassum Sargasso Sea.jpg	auteur inconnu	domaine public	p
 eaux-lac-onega	2 июля 2011. Отдых на Янигубе. - panoramio (2).jpg	groshev1971	CC BY 3.0
 eaux-lac-turkana	LakeTurkanaSouthIsland.jpg	Doron	CC BY-SA 3.0
 eaux-lac-kivu	Rwanda Scenic View.jpg	Omirambe	CC BY-SA 4.0
@@ -2838,7 +2835,7 @@ eaux-saimaa	Luonteri Neitvuori.jpg	Adrián Pérez from Helsinki, Finland	CC BY-S
 eaux-grand-lac-des-esclaves	UtsingiPoint-GreatSlaveLake.JPG	Paul Gierszewski	domaine public
 eaux-lac-winnipeg	Lake winnipeg in july.jpg	Vince pahkala	CC BY-SA 3.0
 eaux-lac-edouard	Lake edward sentinel-2.jpg	Contains modified Copernicus Sentinel data 2021	Attribution
-eaux-lac-sevan	Sevan aerial.jpg	Earth Science and Remote Sensing Unit, Lyndon B. Johnson Space Center	domaine public
+eaux-lac-sevan	Sevan aerial.jpg	Earth Science and Remote Sensing Unit, Lyndon B. Johnson Space Center	domaine public	h
 eaux-grand-lac-de-l-ours	Great Bear Lake.jpg	NASA	domaine public	p
 eaux-lac-toba	Toba zoom.jpg	NASA Landsat	domaine public	p
 eaux-lac-majeur	Lago Maggiore Traghetto.JPG	Corradox	CC BY-SA 3.0
@@ -2848,21 +2845,21 @@ eaux-mer-d-alboran	Mar de Alborán - BM WMS 2004.jpg	Serg!o	domaine public
 eaux-lac-qinghai	青海湖航拍.jpg	三猎	CC BY-SA 4.0
 eaux-grand-lac-sale	Great Salt Lake by Sentinel-2.jpg	Copernicus Sentinel-2, ESA	CC BY-SA 3.0 igo
 eaux-lac-mweru	Lake Mweru Sentinel-2.png	Contains modified Copernicus Sentinel data 2026	Attribution
-eaux-lac-peipous	Lake Peipus, LandSat-8, 2016-10-20.jpg	NASA	domaine public
+eaux-lac-peipous	Lake Peipus, LandSat-8, 2016-10-20.jpg	NASA	domaine public	h
 eaux-etang-de-berre	Étang de Berre SPOT 1293.jpg	Cnes - Spot Image	CC BY-SA 3.0	p
-eaux-lac-vattern	Vättern by Sentinel-2.jpg	Copernicus Sentinel-2, ESA	CC BY-SA 3.0 igo
+eaux-lac-vattern	Vättern by Sentinel-2.jpg	Copernicus Sentinel-2, ESA	CC BY-SA 3.0 igo	h
 eaux-lac-de-zurich	Zuerichsee.jpg	Adrian Michael	CC BY 2.5
 eaux-lac-malar	Mälaren Slagsta 2009.jpg	Holger.Ellgaard	CC BY-SA 3.0
 eaux-lac-biwa	Top view of Lake Biwa.jpg	Lonely Planet Japan	CC BY-SA 4.0
 eaux-lac-d-ohrid	Lake Ohrid, Macedonia-Albania viewed from a NASA satellite.jpg	NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team	domaine public
 eaux-lac-de-lugano	Lake Lugano Panorama.jpg	Samuel Ferrara	CC BY-SA 4.0
-eaux-lac-khovsgol	Hovsgol.jpg	Damiano Luchetti	domaine public	p
+eaux-lac-khovsgol	Hovsgol.jpg	Damiano Luchetti	domaine public	ph
 eaux-lac-inari	BoatInari1.jpg	Francisco M. Marzoa Alonso	CC BY-SA 2.5
 eaux-lac-tahoe	Tahoe North Shore from the East Shore.jpg	Lara Farhadi	CC BY 2.0
 eaux-lac-des-quatre-cantons	Vierwaldstaettersee.jpg	Ttrainer	CC BY-SA 3.0	p
 eaux-lac-athabasca	Lake Athabasca, Canada.jpg	Jacques Descloitres, MODIS Land Rapid Response Team, NASA/GSFC	domaine public
 eaux-lac-volta	Volta lake.jpg	NASA	domaine public	p
-eaux-lac-natron	Lake Natron (Tanzania) – 2017-03-06 (very early in rainy season) – satellite image (cropped).jpg	Joshua Stevens/NASA	domaine public
+eaux-lac-natron	Lake Natron (Tanzania) – 2017-03-06 (very early in rainy season) – satellite image (cropped).jpg	Joshua Stevens/NASA	domaine public	h
 eaux-lac-taupo	Lake taupo landsat.jpg	NASA	domaine public
 eaux-lac-khanka	Lake Khanka Landsat 7 2001-09-25.jpg	Jesse Allen	domaine public
 eaux-lac-prespa	Lake Prespa Albania.jpg	ILMOTOREDIRICERCA	CC BY 2.0
@@ -2877,7 +2874,7 @@ eaux-lough-neagh	Ducks on Lough Neagh - geograph.org.uk - 267285.jpg	Kenneth All
 eaux-lac-poopo	Poopo 1991.jpg	auteur inconnu	domaine public	p
 eaux-loch-lomond	View of loch lomond.JPG	Abubakr Hussain, Mohammed-Hayat Ashrafi, Maaz Farooq, Farmaan Akhtar, Mohammed Shah	CC BY-SA 2.5
 eaux-lac-de-sainte-croix	Aerial image of Lake of Sainte-Croix (view from the west).jpg	Carsten Steger	CC BY-SA 4.0
-eaux-lac-champlain	Lake Champlain by Sentinel-2.jpg	Copernicus Sentinel-2, ESA	CC BY-SA 3.0 igo
+eaux-lac-champlain	Lake Champlain by Sentinel-2.jpg	Copernicus Sentinel-2, ESA	CC BY-SA 3.0 igo	h
 eaux-lac-namtso	Tashi Dor.jpg	auteur inconnu	CC BY-SA 3.0	p
 eaux-lac-de-gerardmer	Gerardmer vue de Merelle.jpg	Copyright © Christian Amet	CC BY 2.5
 eaux-lac-zaysan	Zaysan.jpg	NASA	domaine public
@@ -2928,7 +2925,7 @@ eaux-lac-de-laffrey	Grand Lac de Laffrey.jpg	Johannes38	CC BY-SA 2.5	p
 eaux-lac-chambon	Lac chambon 2.jpg	auteur inconnu	CC BY-SA 2.0 fr
 eaux-lac-de-matemale	Aerial view of the Matemale lake.jpg	EvaSDK	CC BY-SA 3.0
 eaux-lac-d-hossegor	Hossegor lac.jpg	Remi Jouan	CC BY-SA 3.0
-iles-corse-ile	Corse-photosat.jpg	auteur inconnu	domaine public	p
+iles-corse-ile	Corse-photosat.jpg	auteur inconnu	domaine public	ph
 iles-la-reunion-ile	L'île de la Réunion vue par le satellite Sentinel-2 (cropped).jpg	Contains modified Copernicus Sentinel data 2021	Attribution
 iles-martinique-ile	Martinique 14.6346N 61.0051W Landsat7.jpg	auteur inconnu	domaine public
 iles-guadeloupe-ile	Pointe de la Petite-Tortue.JPG	LPLT	CC BY-SA 3.0
@@ -2937,7 +2934,7 @@ iles-ile-d-oleron-ile	Île d'Oléron aerial view.jpg	Till Niermann	CC BY-SA 3.0
 iles-mayotte-ile	Mayotte, vue par Sentinel 2 (cropped).jpg	Contains modified Copernicus Sentinel data 2021	Attribution
 iles-islande-ile	Cloud-free Iceland ESA22181280 (cropped).jpeg	Contains modified Copernicus Sentinel data 2020	Attribution
 iles-cuba-ile	Santa Clara (Cuba).jpg	Виктор Пинчук (автор фото и книги)	CC BY-SA 4.0
-iles-madagascar-ile	Satellite image of Madagascar in September 2003.jpg	auteur inconnu	domaine public
+iles-madagascar-ile	Satellite image of Madagascar in September 2003.jpg	auteur inconnu	domaine public	h
 iles-ouessant-ile	Aerial image of Ouessant (view from the east).jpg	Carsten Steger	CC BY-SA 4.0
 iles-djerba-ile	ISD highres ISS002 ISS002-749-82 3.JPG	auteur inconnu	domaine public
 iles-jamaique-ile	Satellite image of Jamaica in November 2001.jpg	Jacques Descloitres, MODIS Land Rapid Response Team, NASA/GSFC	domaine public	p
@@ -3059,7 +3056,6 @@ iles-halmahera-ile	Halmahera Island, North Maluku, Indonesia 4.jpg	Eustaquio San
 iles-leyte-ile	Aerial view of San Juanico Bridge.jpg	Rabosajr	domaine public
 iles-usedom-ile	StrandDüne.JPG	Zeppelubil / Th. Haft / Torgau	CC BY-SA 3.0
 iles-ile-axel-heiberg-ile	Wfm axel heibergIsland.jpg	NASA	domaine public
-iles-seram-ile	Seram de.png	Lencer	CC BY-SA 3.0
 iles-mindoro-ile	Sabang (Mindoro) banner seafront.jpg	Emmanuel Campos	CC BY-SA 4.0
 iles-paros-ile	Paros Alyki2 tango7174.jpg	Tango7174	CC BY-SA 4.0
 iles-el-hierro-ile	Santa Cruz de Tenerife SPOT 1320.jpg	Cnes - Spot Image	CC BY-SA 3.0	p
@@ -3096,7 +3092,6 @@ iles-tsushima-ile	Tsushima Island ISS034.jpg	Image Science and Analysis Laborato
 iles-savaii-ile	Savai'i OnEarth WMS.png	NASA	domaine public
 iles-leucade-ile	LefkadaWW.jpg	auteur inconnu	domaine public	p
 iles-sao-tome-ile	Sao tome fish.jpg	Kotoviski	CC BY-SA 3.0	p
-iles-nias-ile	Nias Indonesien.png	bearbeitet durch Heinz Lohmann	domaine public	p
 iles-korcula-ile	Korcula City.jpg	auteur inconnu	CC BY-SA 3.0
 iles-ile-de-mull-ile	Ben More (Mull).jpg	Deus Ex	domaine public	p
 iles-cres-ile	Aerial image of the northern part of Cres (view from the south).jpg	Carsten Steger	CC BY-SA 4.0
@@ -3169,13 +3164,13 @@ iles-lifou-ile	Santal Bay, Lifou, 2007 (3).JPG	Bahnfrend	CC BY-SA 3.0
 iles-houat-ile	Houat.jpg	Toubabmaster	CC BY-SA 3.0
 iles-ile-d-arz-ile	Île-d'Arz-Ostréiculture.jpg	Ji-Elle	CC BY-SA 3.0
 joueurs-jakub-b-aszczykowski-pologne	Jakub Błaszczykowski 2019.jpg	Kancelaria Premiera from Poland	domaine public	p
-joueurs-simon-kj-r-danemark	Simon Kjær 2017 (cropped).jpg	Дмитрий Садовников	CC BY-SA 3.0	p
+joueurs-simon-kj-r-danemark	Simon Kjær 2017 (cropped).jpg	Дмитрий Садовников	CC BY-SA 3.0	ph
 joueurs-gylfi-sigur-sson-islande	ISL-HRV (21) (cropped).jpg	Светлана Бекетова	CC BY-SA 3.0	p
 joueurs-hamit-alt-ntop-turquie	Hamit Altıntop Akhisar.JPG	Ultraslansi	CC BY-SA 3.0
 joueurs-ole-gunnar-solskj-r-norvege	Ole Gunnar Solskjaer Trondheim2011-1 crop.jpg	Tor Atle Kleven	CC BY-SA 2.0	p
 joueurs-burak-y-lmaz-turquie	Burak Yılmaz 20231008 3 (cropped).jpg	Beşiktaş JK	CC BY 2.0
 joueurs-kevin-gro-kreutz-allemagne	Kevin grosskreutz.jpg	Jeollo von vfb-exklusiv.de	CC BY-SA 3.0	p
-joueurs-kenan-y-ld-z-turquie	Kenan Yıldız in the international match (March 2025) (cropped).jpg	mlsz.hu – Hungarian Football Federation	Attribution	p
+joueurs-kenan-y-ld-z-turquie	Kenan Yıldız in the international match (March 2025) (cropped).jpg	mlsz.hu – Hungarian Football Federation	Attribution	ph
 joueurs-ilhan-mans-z-turquie	2013 Nebelhorn Trophy Ilhan MANSIZ IMG 5900 (cropped).JPG	Luu	CC BY-SA 3.0
 joueurs-ei-ur-gu-johnsen-islande	Eiður Guðjohnsen 2018.jpg	Светлана Бекетова	CC BY-SA 3.0
 joueurs-pierre-emile-h-jbjerg-danemark	Pierre-Emile Højbjerg.jpg	Ardfern	CC BY-SA 4.0	p
@@ -3230,7 +3225,7 @@ dinosaures-giganotosaure	Giganotos Db.jpg	Dmitry Bogdanov	domaine public
 dinosaures-brontosaure	Brontosaurus Yale Peabody cropped.jpg	Ad Meskens	CC BY-SA 3.0
 dinosaures-dilophosaure	Dilophosaurus wetherilli.PNG	Leandra Walters, published by Phil Senter and James H. Robins	CC BY 2.5
 dinosaures-archeopteryx	Berlin Archaeopteryx.jpg	Emily Willoughby	CC BY-SA 4.0
-dinosaures-tigre-de-tasmanie	Thylacinus.jpg	Baker; E.J. Keller.	domaine public
+dinosaures-tigre-de-tasmanie	ThylacineHobart1933.jpg	auteur inconnu (National Archives of Australia)	domaine public	p
 dinosaures-therizinosaure	Therizinosaurus arms.jpg	Yuya Tamai from Gifu, Japan	CC BY 2.0
 dinosaures-carcharodontosaure	Carcharodontosaurus.jpg	Franko Fonseca from Redondo Beach, USA	CC BY-SA 2.0
 dinosaures-apatosaure	Louisae.jpg	Tadek Kurpaski from London, Poland	CC BY 2.0
@@ -3251,15 +3246,14 @@ dinosaures-corythosaure	Corythosaurus restoration.jpg	Drawing by John Conway [1]
 dinosaures-lambeosaure	Lambeosaurus lambei.jpg	Ryan Somma	CC BY-SA 2.0
 dinosaures-ouranosaure	Ouranosaurus nigeriensis restoration.png	Audrey.m.horn	CC BY-SA 4.0
 dinosaures-euoplocephale	Euoplocephalus BW transparent.png	Nobu Tamura (spinops.blogspot.com)	CC BY-SA 3.0	p
-dinosaures-caudipteryx	Caudipteryx zoui 2.JPG	I, Laikayiu	CC BY-SA 3.0	p
+dinosaures-caudipteryx	Caudipteryx zoui 2.JPG	I, Laikayiu	CC BY-SA 3.0	ph
 dinosaures-elasmosaure	Elasmosaurus platyurus (transparent).png	DiBgd	CC BY-SA 4.0
 dinosaures-kronosaure	Kronosaurus boyacensis fossil.jpg	Edward M Johnson	CC BY-SA 2.0
 dinosaures-dimetrodon	Dimetrodon pair.jpg	D'Arcy Norman from Calgary, Canada	CC BY 2.0
 dinosaures-megatherium	Megatherum DB.jpg	ДиБгд at Russian Wikipedia	domaine public	p
-dinosaures-libellule-geante	Meganeura monyi type.jpg	Ghedo	CC BY-SA 4.0
+dinosaures-libellule-geante	Meganeura fossil.JPG	Ghedoghedo	CC BY-SA 3.0
 dinosaures-basilosaure	Basilosaurus skeleton.jpg	auteur inconnu	CC BY-SA 2.0	p
 dinosaures-paraceratherium	Indricotherium11.jpg	Dmitry Bogdanov	CC BY 3.0
-dinosaures-entelodon	Size comparison between Entelodon deguilhemi and a human male.png	Djublonskopf	CC BY-SA 3.0	p
 dinosaures-amargasaure	Amargasaurus1 Melb Museum email.jpg	Casliber	domaine public	p
 dinosaures-nigersaure	Nigersaurus mount.jpg	Kabacchi	CC BY 2.0	p
 dinosaures-majungasaure	Majungasaurus size reference.png	Primeval Artist	CC BY-SA 4.0
@@ -3309,10 +3303,10 @@ table-donut	Krispy Kreme in Delta (14597037418).jpg	GoToVan	CC BY 2.0
 table-cheesecake	Plain New York-style cheesecake.JPG	Dllu	CC BY-SA 4.0
 table-tarte-aux-pommes	Apple pie.jpg	Dan Parsons	CC BY-SA 2.0
 table-pate-a-tartiner-noisette-et-chocolat	Nutella on toast (6278920981).jpg	Andres Rodriguez from Salt Lake City, United States of America	CC BY 2.0
-table-miel	Runny hunny.jpg	Scott Bauer, USDA ARS	domaine public
+table-miel	Runny hunny.jpg	Scott Bauer, USDA ARS	domaine public	h
 table-confiture	Marmeladesorten.jpg	Alice Wiegand	CC BY-SA 3.0
 table-sucre	Sugar 2xmacro.jpg	Lauri Andler (Phantom)	CC BY-SA 3.0
-table-sirop-d-erable	Maple syrup.jpg	Miguel Andrade	domaine public	p
+table-sirop-d-erable	Maple syrup.jpg	Miguel Andrade	domaine public	ph
 table-glace-a-la-vanille	A bowl of Ice cream.jpg	Geoffreyrabbit	CC BY-SA 4.0
 table-marshmallow	White Marshmallows.jpg	John Morgan	CC BY 2.0
 table-chocolat-au-lait	Milk chocolate.jpg	Siona Watson	CC BY 2.0
@@ -3330,17 +3324,17 @@ table-pignons-de-pin	Pinoli.jpg	Burgkirsch	CC BY-SA 2.0 de	p
 table-banane	Banana on whitebackground.jpg	Filo gèn'	CC BY-SA 4.0
 table-pomme	Honeycrisp.jpg	Jonathunder	CC BY-SA 3.0
 table-fraise	Fraises 1 Luc Viatour.jpg	I, Luc Viatour	CC BY-SA 3.0
-table-pasteque	Watermelon-garden.jpg	Kumon	CC BY 2.0	p
+table-pasteque	Liat Portal for Foodie Disorder - Watermelon slices.jpg	HaJunkiyada	CC BY-SA 4.0
 table-citron	Lemon.jpg	André Karwath aka Aka	CC BY-SA 2.5
 table-mangue	Mangos - single and halved.jpg	Ivar Leidus	CC BY-SA 4.0
-table-ananas	Nanas variegata cheche.jpg	Zulf	CC BY-SA 4.0
+table-ananas	AnanasComosusOnPlant.jpg	Markus Leupold-Löwenthal	CC BY-SA 3.0
 table-kiwi	Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg	I, Luc Viatour	CC BY-SA 2.5
 table-cerise	Cherry Stella444.jpg	Benjamint444, edited by Fir0002	CC BY-SA 3.0
-table-poire	Pears.jpg	Keith Weller	domaine public	p
+table-poire	Pears.jpg	Keith Weller	domaine public	ph
 table-myrtille	Blueberries (3084735551).jpg	Josefine Stenudd from Gothenburg, Sweden	CC BY 2.0
-table-datte	Dates on date palm.jpg	auteur inconnu	domaine public	p
+table-datte	Dattes deglet from Biskra.jpg	M. Dhifallah	CC BY-SA 3.0
 table-figue	Bowl of Figs.jpg	BenAveling	CC BY-SA 3.0
-table-litchi	Starr-090617-0938-Litchi chinensis-fruiting habit-Haiku-Maui (41353189901).jpg	Forest & Kim Starr	CC BY 3.0 us
+table-litchi	Litchi chinensis fruits.JPG	B.navez	CC BY-SA 3.0
 table-olive-verte	Olives mg 3828.jpg	Rama	CC BY-SA 2.0 fr
 table-noix-de-coco	Revendeuses de Noix de Coco 03.jpg	Adewi97	CC BY-SA 4.0
 table-abricot	Apricots.jpg	Fir0002	CC BY-SA 3.0
@@ -3351,8 +3345,8 @@ table-clementine	Clementines whole, peeled, half and sectioned.jpg	carol	CC BY-S
 table-pamplemousse	Grapefruit and pomelo.jpg	Gaurav	CC BY 4.0
 table-tomate	Pomodorini sulla pianta.jpg	Luigi Chiesa	CC BY-SA 3.0
 table-carotte	Carrots on Display.jpg	MarkBuckawicki	CC0
-table-laitue	Lactuca sativa, botersla.jpg	Rasbak	CC BY-SA 3.0
-table-oignon	Allium cepa, Amol.jpg	Mehdi	CC BY-SA 3.0
+table-laitue	Kropsla herfst.jpg	Rasbak	CC BY-SA 3.0	p
+table-oignon	Onion on White.JPG	Colin / Wikimedia Commons	CC BY-SA 3.0
 table-champignon-de-paris	ChampignonMushroom.jpg	chris_73	CC BY-SA 3.0	p
 table-chou-fleur-cru	Woolworths-cauliflower.jpg	Etbe	CC BY-SA 3.0
 table-poivron-rouge	RedBellPepper.jpg	Renee Comet (photographer)	domaine public
@@ -3368,11 +3362,11 @@ table-pois-chiches-cuits	Sa-whitegreen-chickpea.jpg	Sanjay Acharya	CC BY-SA 3.0
 table-houmous	Hummus from The Nile.jpg	Paul Goyette	CC BY-SA 2.0
 table-falafel	Falafel beim Isarinselfest München 2.jpg	Burkhard Mücke	CC BY-SA 4.0
 table-tofu	Japanese SilkyTofu (Kinugoshi Tofu).JPG	DryPot	CC BY-SA 3.0
-table-riz-blanc-cuit	WhiteRice.jpg	Sanjay Acharya	CC BY-SA 3.0
-table-pates-cuites	(Pasta) by David Adam Kess (pic.2).jpg	David Adam Kess	CC BY-SA 4.0
-table-quinoa-cuit	Quinua.JPG	Maurice Chédel	domaine public
+table-riz-blanc-cuit	A bowl of rice.jpg	Douglas Perkins	CC0
+table-pates-cuites	Spaghetti alla Carbonara (Madrid).JPG	Tamorlan	CC BY-SA 3.0
+table-quinoa-cuit	QuinoaGrains.jpg	Ben_pcc .	domaine public
 table-beurre	2023 Masło w maselniczce.jpg	Jacek Halicki	CC BY-SA 4.0
-table-huile-d-olive	Italian olive oil 2007.jpg	I, Alex Ex	CC BY 2.5	p
+table-huile-d-olive	Italian olive oil 2007.jpg	I, Alex Ex	CC BY 2.5	ph
 table-sauce-soja	Soja Sauce zum Sushi (25966205154).jpg	Tim Reckmann from Hamm, Deutschland	CC BY 2.0
 table-vinaigre-balsamique	Balsamico-1.jpg	Rainer Zenz	CC BY-SA 3.0
 table-mozzarella	Mozzarella di bufala3.jpg	Popo le Chien	CC BY-SA 3.0
@@ -3387,11 +3381,11 @@ table-jambon	Jamón ibérico de bellota Gran Reserva Or.jpg	Guanbirra	CC BY-SA 3
 table-boudin-noir	Morcilla-burgos 2.jpg	PincasPhoto	CC BY 2.0
 table-gigot-d-agneau-roti	Gigot de 7H avant.JPG	Jean Riviera	CC BY-SA 3.0	p
 table-cuisses-de-grenouille	Herbal frog leg soup, Zi Yean Restaurant, Singapore - 20090714.jpg	William Cho .	CC BY-SA 2.0	p
-table-crevettes	Palaemon serratus Croazia.jpg	Etrusko25	domaine public	p
+table-crevettes	NCI steamed shrimp.jpg	auteur inconnu	domaine public	p
 table-biere	NCI Visuals Food Beer.jpg	Len Rizzi (photographer)	domaine public
 table-vin-rouge	Glass of Red Wine with a bottle of Red Wine - Evan Swigart.jpg	Evan Swigart from Chicago, USA	CC BY 2.0	p
 table-vodka	Monopolowa Baczewski.JPG	Gryffindor	CC BY-SA 3.0
-table-pina-colada	Piña Colada.jpg	User Barmix on de.wikipedia	domaine public	p
+table-pina-colada	Piña Colada.jpg	User Barmix on de.wikipedia	domaine public	ph
 table-limonade	LemonadeJuly2006.JPG	Polylerus	CC BY-SA 3.0	p
 table-red-bull	Redbull Dose.jpg	DYVER	CC BY-SA 4.0
 table-jus-de-pomme	Apfelsaft.jpg	Metoc	CC BY-SA 3.0
@@ -3399,16 +3393,16 @@ table-cheerios	Cheerios.png	Conrad.Irwin	domaine public	p
 table-cola-la-boisson	Glass cola.jpg	pic_p_ter	domaine public
 table-salami	Salami aka.jpg	André Karwath aka Aka	CC BY-SA 2.5
 table-foie-gras-en-boite	Foie gras IMGP2349.jpg	Nikodem Nijaki	CC BY-SA 3.0
-table-saumon-d-elevage-cru	Atlantischer Lachs.jpg	Hartley, William W.	domaine public
+table-saumon-d-elevage-cru	Salmon2.jpg	Tiia Monto	CC BY-SA 3.0
 table-saumon-fume	Flickr - cyclonebill - Laksemadder.jpg	cyclonebill	CC BY-SA 2.0
 table-cabillaud-cru	Pacific cod - cropped.jpg	auteur inconnu	domaine public	p
 table-sardines-a-l-huile	Sardina pilchardus Italy.jpg	margherita_bg	CC0
 table-maquereau-cru	Maquereaux etal.jpg	Jastrow	domaine public	p
 table-caviar	Caviar spoons.jpg	THOR	CC BY 2.0
-table-anchois-a-l-huile	Anchovy closeup.jpg	auteur inconnu	domaine public
-table-homard-cuit	KreeftbijDenOsse.jpg	Bart Braun	domaine public
+table-anchois-a-l-huile	Filetti di Alici.jpg	AlMare	CC BY-SA 3.0
+table-homard-cuit	Lobster meal.jpg	Hartmut Inerle	CC BY-SA 3.0
 table-huitre-crue	Oyster(L).jpg	Anthere	CC BY-SA 3.0
-table-poulpe-cuit	Octopus vulgaris 2.jpg	Albert Kok at Dutch Wikipedia (Original text: Albert Kok)	domaine public
+table-poulpe-cuit	Grilled octopus2.jpg	Iannis Karakatsanes from Athens, Greece (Original) Wolfymoza (Commons upload)	CC BY-SA 2.0
 table-escargot	Snail.jpg	Geierunited	CC BY-SA 3.0
 table-chorizo	Palacioschorizo.jpg	Asturnut at English Wikipedia	CC BY-SA 3.0
 table-mayonnaise	Zaanse mayonaise.jpg	Kliek	CC BY-SA 3.0
@@ -3418,14 +3412,13 @@ table-brownie	Chocolate brownies without table.jpg	auteur inconnu	CC BY-SA 3.0
 table-pain-de-mie	Pain de mie.jpg	Bryan Alexander	CC BY 2.0	p
 table-pain-de-seigle	Ruisleipä-limppu reikäleipä reissumies hapankorppu-1.JPG	Hellahulla (Hellahulla)	CC BY-SA 3.0
 table-semoule-cuite	Sa semolina far.jpg	I, Sanjay ach	CC BY-SA 3.0
-table-petits-pois-crus	Pois Vilmorin - Prince Albert.jpg	Vilmorin-Andrieux et Cie	domaine public	p
+table-petits-pois-crus	Peas in pods - Studio.jpg	Bill Ebbesen	CC BY-SA 3.0
 table-courgette-crue	Courgette Cucurbita pepo 2.jpg	Meanos	domaine public
 table-flocons-d-avoine	Rolled oats.jpg	en:user:Hankwang	domaine public	p
 table-caramel-mou	Wyborowa krowka belchatowska (edit) (cropped).jpg	Ministerstwo Rolnictwa i Rozwoju Wsi, retouche : white balance automatically altered using GIMP 2.10.22, cropped using CropTool	CC BY 3.0 pl	p
-table-lapin-roti	Ikesbunny.jpg	Danni505	CC0	p
-table-cheval-roti	Biandintz eta zaldiak - modified2.jpg	Mikel Ortega from Errenteria, Basque Country, Spain, with a retouche by Richard Bartz .	CC BY-SA 2.0
-table-cerf-roti	Rothirsch.jpg	auteur inconnu	domaine public	p
-table-bison-roti	American bison k5680-1.jpg	Jack Dykinga	domaine public
+table-lapin-roti	Lapin à la moutarde 01.jpg	Arnaud 25	CC0
+table-cheval-roti	Jielbeaumadier contrefilet de cheval 2010.jpg	Jiel Beaumadier	CC BY-SA 4.0
+table-cerf-roti	Venison Steaks.jpg	FotoosVanRobin from Netherlands	CC BY-SA 2.0	p
 table-miso	Miso 001.jpg	publicdomainq.net/miso-0018849	CC0
 table-edamame	Edamame on a bamboo bowl by yomi955.jpg	yomi955	CC BY 2.0	p
 table-chili-con-carne-en-boite	Bowl of chili.jpg	Carstor	CC BY-SA 2.5
@@ -3446,7 +3439,7 @@ table-kitkat	Kit-Kat-Split.jpg	Evan-Amos	domaine public
 table-bretzels	Brezel l Bäckerei-Raisch.jpg	LenaRaisch	CC BY-SA 4.0
 table-avocat	Avocado Hass - single and halved.jpg	Ivar Leidus	CC BY-SA 4.0
 table-orange	Oranges - whole-halved-segment.jpg	Ivar Leidus	CC BY-SA 4.0
-table-peche	Flameprince peaches.jpg	auteur inconnu	domaine public
+table-peche	Flameprince peaches.jpg	auteur inconnu	domaine public	h
 table-grenade-le-fruit	Pomegranate fruit - whole and piece with arils.jpg	Ivar Leidus	CC BY-SA 4.0
 table-ail	Garlic bulbs and cloves.jpg	Ivar Leidus	CC BY-SA 4.0
 table-moutarde	Senf-Variationen.jpg	Rainer Zenz	CC BY-SA 3.0

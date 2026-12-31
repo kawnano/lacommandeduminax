@@ -66,9 +66,12 @@ async function variantes(u: URL): Promise<URL[]> {
   return [...new Set([...exactes, ...ici])].flatMap((x) => adresseAcceptee(x) ?? []);
 }
 
+/** À la fin de l'adresse d'une photo très haute : ses bords coupés le sont en bas, jamais la tête d'un joueur debout. */
+export const HAUT = "#haut";
+
 /** Les images Steam gardées avant le 17/12 pouvaient être la vignette 231 × 87 : la version 2 les fait recharger. */
 /** Ce qui suit le « ? » ne change pas l'image (un numéro de version, une date) : une image n'est gardée qu'une fois. */
-const versionCache = (u: URL) => `${u.origin}${u.pathname}${u.hostname.includes("steam") ? "#2" : ""}`;
+const versionCache = (u: URL) => `${u.origin}${u.pathname}${u.hostname.includes("steam") ? "#2" : u.hash === HAUT ? HAUT : ""}`;
 
 const cheminCache = (u: URL) => path.join(dossierFichiers(), "catalogue", `${createHash("sha256").update(versionCache(u)).digest("hex")}.webp`);
 
@@ -88,11 +91,11 @@ async function telechargerWikimedia(u: URL) {
 }
 
 /** Une photo remplit une carte haute, même prise en largeur : environ 640 pixels sur son petit côté, 1 000 au plus sur le grand, et les bords d'un panorama coupés. */
-async function cadrePhoto(photo: Sharp) {
+async function cadrePhoto(photo: Sharp, haut: boolean) {
   const { autoOrient } = await photo.metadata();
   const rapport = Math.min(2.4, Math.max(0.66, autoOrient.width / autoOrient.height));
   const width = Math.min(1000, 640 * Math.max(1, rapport));
-  return { width: Math.round(width), height: Math.round(width / rapport), fit: "cover" as const, withoutEnlargement: true };
+  return { width: Math.round(width), height: Math.round(width / rapport), fit: "cover" as const, position: haut ? "top" : "centre", withoutEnlargement: true };
 }
 
 /**
@@ -123,7 +126,7 @@ export async function imageAServir(brute: string | null, peutChercher: () => boo
   let webp: Buffer;
   try {
     const lue = sharp(image.octets, { limitInputPixels: 40_000_000, animated: false }).rotate();
-    webp = await (u.hostname === "upload.wikimedia.org" ? lue.resize(await cadrePhoto(lue)).webp({ quality: 74 }) : lue.resize({ width: 500, height: 750, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 })).toBuffer();
+    webp = await (u.hostname === "upload.wikimedia.org" ? lue.resize(await cadrePhoto(lue, u.hash === HAUT)).webp({ quality: 74 }) : lue.resize({ width: 500, height: 750, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 })).toBuffer();
   } catch {
     return null;
   }
