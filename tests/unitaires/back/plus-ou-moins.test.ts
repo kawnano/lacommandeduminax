@@ -10,7 +10,7 @@ import { FIXES, idFixe, type IdPaquet, type Ligne } from "@/server/plus-ou-moins
 import { PHOTOS } from "@/server/plus-ou-moins/donnees/photos";
 import { fermer, ouvrir, repondre } from "@/server/plus-ou-moins/parties";
 import { adressePhoto, creditsPhotos, pageLicence } from "@/server/plus-ou-moins/photos";
-import { lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
+import { compterCartes, lirePaquets, paquetReserve } from "@/server/plus-ou-moins/reserve";
 import type { Paquets } from "@/server/plus-ou-moins/tirage";
 import { avancer, cercle, commencer, ecartDe, jouables, reponseJuste, tourDTO } from "@/server/plus-ou-moins/tirage";
 import { avecBase } from "./outils-base";
@@ -410,6 +410,13 @@ describe.skipIf(!avecBase)("plus ou moins (base réelle)", async () => {
 });
 
 describe("plus ou moins : les photos libres", () => {
+  it("se compte par paquet, images à part", async () => {
+    const n = await compterCartes();
+    expect(n.jeux.cartes).toBe(FIXES.jeux.lignes.length);
+    // Catalogues coupés pendant les tests : que des dessins.
+    expect(n.villes).toEqual({ cartes: FIXES.villes.lignes.length, images: 0 });
+  });
+
   it("chaque photo va à une carte, a son auteur et une licence qui permet de s'en servir", () => {
     const cartes = new Set(Object.entries(FIXES).flatMap(([id, p]) => (p.lignes as readonly Ligne[]).map(([nom, sous]) => idFixe(id as IdPaquet, nom, sous))));
     const lignes = PHOTOS.trim().split("\n").map((l) => l.split("\t"));
