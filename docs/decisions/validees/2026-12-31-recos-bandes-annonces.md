@@ -9,3 +9,5 @@ Le PO, le 31/12/2026 : « je veux ajouter pour les recos les trailers avec une r
 - Les recos déjà publiées se complètent toutes seules.
 
 Le lecteur est celui de la cérémonie (version sans cookie), chargé seulement au toucher : même exception que `2026-12-17-youtube.md`, aucun nouveau service.
+
+Le clap a été remplacé le soir même par une petite télé : `2026-12-31-recos-petite-tele.md`.

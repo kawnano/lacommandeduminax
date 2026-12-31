@@ -168,7 +168,7 @@ test("la bande-annonce se lit sur le site, ou chez YouTube quand il l'exige, et 
   const reco = page.getByRole("article", { name: film });
   await expect(reco.getByRole("button", { name: "Bande-annonce" })).toBeVisible();
   expect(lecteur).toEqual([]);
-  await reco.locator(".r-clap").click();
+  await reco.locator(".r-tele").click();
   const salle = page.getByRole("dialog");
   await expect(salle.getByTitle(`Bande-annonce : ${film}`)).toBeVisible();
   expect(lecteur[0]).toContain("/embed/aaaaaaaaaaa?autoplay=1");
