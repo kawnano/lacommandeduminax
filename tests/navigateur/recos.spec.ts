@@ -146,9 +146,10 @@ test("un long avis montre l'essentiel dans le fil, et tout d'un toucher", async 
   await expect(reco.getByText("Le prix")).toHaveCount(0);
 });
 
-test("la bande-annonce se lit sur le site, et s'ouvre chez YouTube quand il l'exige", async ({ page }) => {
+test("la bande-annonce se lit sur le site, ou chez YouTube quand il l'exige, et un jeu s'ouvre chez Steam", async ({ page }) => {
   const id = Date.now().toString(36);
   const [film, jeu] = [`Film ${id}`, `Jeu ${id}`];
+  const numero = String(Date.now() % 1_000_000_000);
   const lecteur: string[] = [];
   await page.route("https://www.youtube-nocookie.com/**", (r) => {
     lecteur.push(r.request().url());
@@ -159,7 +160,7 @@ test("la bande-annonce se lit sur le site, et s'ouvre chez YouTube quand il l'ex
   // Les catalogues sont coupés pendant les tests : les deux œuvres sont posées en base, bande-annonce trouvée.
   const [{ auteur_id: auteur }] = await sql`select auteur_id from reco where titre = ${`Chez ${id}`}`;
   for (const [type, titre, ici] of [["jeu", jeu, false], ["film", film, true]] as const) {
-    const [o] = await sql`insert into oeuvre (cle, type, titre, source, annonce, annonce_ici) values (${`essai:${type}:${id}`}, ${type}, ${titre}, 'essai', 'aaaaaaaaaaa', ${ici}) returning id`;
+    const [o] = await sql`insert into oeuvre (cle, type, titre, source, annonce, annonce_ici) values (${type === "jeu" ? `steam:jeu:${numero}` : `essai:${type}:${id}`}, ${type}, ${titre}, 'essai', 'aaaaaaaaaaa', ${ici}) returning id`;
     await sql`insert into reco (auteur_id, genre, titre, oeuvre_id) values (${auteur}, ${type}, ${titre}, ${o.id})`;
   }
   await page.reload();
@@ -180,4 +181,8 @@ test("la bande-annonce se lit sur le site, et s'ouvre chez YouTube quand il l'ex
 
   await expect(page.getByRole("article", { name: jeu }).getByRole("link", { name: /Bande-annonce/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=aaaaaaaaaaa");
   await expect(page.getByRole("article", { name: `Chez ${id}` }).getByText("Bande-annonce")).toHaveCount(0);
+
+  // Un jeu venu de Steam s'ouvre chez Steam ; un film, non.
+  await expect(page.getByRole("article", { name: jeu }).getByRole("link", { name: /Jouer/ })).toHaveAttribute("href", `https://store.steampowered.com/app/${numero}/`);
+  await expect(reco.getByRole("link", { name: /Jouer/ })).toHaveCount(0);
 });

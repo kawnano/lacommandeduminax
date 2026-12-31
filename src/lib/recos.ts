@@ -83,6 +83,8 @@ export type RecoDTO = Avis & {
   importable: boolean;
   importee: string | null;
   imdb: string | null;
+  /** Un jeu trouvé chez Steam : son numéro, pour ouvrir sa fiche. */
+  steam: string | null;
   /** Sa bande-annonce chez YouTube ; `ici` : YouTube permet de la lire sur notre site. */
   annonce: { video: string; ici: boolean } | null;
   /** Une réaction par personne, la plus récente d'abord. */
@@ -232,6 +234,9 @@ export function lienRegarder(r: Pick<RecoDTO, "genre" | "titre" | "imdb">, ou: S
   const type = r.genre === "film" ? "movie" : "series";
   return `${ou === "appli" ? "stremio:///" : "https://web.stremio.com/#/"}${r.imdb ? `detail/${type}/${r.imdb}${type === "movie" ? `/${r.imdb}` : ""}` : `search?search=${encodeURIComponent(r.titre)}`}`;
 }
+
+/** La fiche du jeu ; sur un téléphone où Steam est installé, l'appli prend le relais. */
+export const lienSteam = (numero: string) => `https://store.steampowered.com/app/${numero}/`;
 
 export function lienEcouter(r: Pick<RecoDTO, "titre" | "precision">, service: Service): string {
   const q = encodeURIComponent(`${r.titre} ${r.precision ?? ""}`.trim());

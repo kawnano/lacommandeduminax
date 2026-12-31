@@ -70,6 +70,7 @@ Un resto ou un bon plan (promo, bonne affaire, outil) s'ajoute sur un seul écra
 ## Écouter, regarder, importer
 
 - « Regarder » ouvre la fiche du film ou de la série dans Stremio. La première fois, on choisit l'appli ou le navigateur ; le choix est retenu par appareil, car l'appli peut être sur l'un et pas sur l'autre. Sur iPhone, où l'appli n'est pas dans l'App Store, on va droit au navigateur. Si l'appli ne s'ouvre pas, le site le dit.
+- « Jouer » (jeux trouvés chez Steam) : ouvre la fiche du jeu sur Steam, avec la manette du menu. Un jeu ajouté à la main n'en a pas.
 - « Bande-annonce » (films, séries, animés, jeux) : un clap en 3D (`clap.py`) dans le coin de l'affiche et à côté de « Regarder ». La vidéo s'ouvre en plein écran devant l'affiche floue, le lecteur YouTube ne se charge qu'au toucher, et la musique du site se tait. Rien quand il n'y en a pas ; « YouTube » sous le mot quand elle ne peut se lire que là-bas. Où on la trouve : `src/server/recos/annonces.ts`.
 - « Écouter » demande une seule fois « Tu écoutes sur quoi ? » (Spotify, YouTube Music, Apple Music), puis ouvre directement. Le choix est gardé dans le compte. Il se change dans Ma liste, « Mes applis », comme celui de Stremio, et dans « Toi, en ce moment ». Quand l'album n'y est pas, les autres services sont proposés.
 - Une playlist se partage en collant son lien. « Importer » la copie dans le service de chacun, en un toucher, et dit combien de titres ont été trouvés.
